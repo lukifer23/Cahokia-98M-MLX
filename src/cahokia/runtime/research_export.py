@@ -9,6 +9,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, timedelta
 
 from cahokia.campaign import artifact_home
+from cahokia.eval.depth_review import PROTOCOL, compare_depths
 from cahokia.eval.language import summarize_language
 from cahokia.runtime.report import json_lines, ledger_rows
 from cahokia.runtime.supervisor import run_path
@@ -79,6 +80,8 @@ def performance(header, stream, segment):
 def paired_rows(path):
     stream = json_lines(path)
     header = next(stream, {})
+    if header.get("record") != "header" or header.get("protocol") != PROTOCOL:
+        return
     records = defaultdict(list)
     for row in stream:
         if row["record"] != "document":
@@ -87,12 +90,32 @@ def paired_rows(path):
     else:
         return
     if (row["record"] != "summary" or set(records) != {1, 2, 3}
-            or any(len(group) != header["document_count"] for group in records.values())):
+            or any(len(group) != header["document_count"] for group in records.values()) or next(stream, None)):
         return
+    for group in records.values():
+        ids = {row["document_id"] for row in group}
+        if len(ids) != len(group) or any(
+            row["checkpoint_sha256"] != header["checkpoint_sha256"] or row["context"] != header["context"]
+            or row["applied_targets"] != header["applied_targets"] for row in group
+        ):
+            raise ValueError("depth review has inconsistent document or checkpoint identities")
+    paired = compare_depths(records)
     for depth, group in sorted(records.items()):
-        if any(row["checkpoint_sha256"] != header["checkpoint_sha256"] for row in group):
-            raise ValueError("depth review has mismatched checkpoint identities")
-        yield header, depth, summarize_language(group)
+        yield header, depth, summarize_language(group), paired, row.get("depth_seconds", {}).get(str(depth))
+
+
+def comparison_columns(depth, domain, paired):
+    result = {}
+    for baseline, name in ((1, "fast"), (2, "standard")):
+        comparison = paired.get(f"{depth}-{baseline}", {})
+        values = comparison.get("corpus", {}) if domain == "all" else comparison.get("by_domain", {}).get(domain, {})
+        lower, upper = values.get("paired_bootstrap_95", (None, None))
+        result.update({
+            f"vs_{name}_bits_per_byte": values.get("bits_per_byte_delta"),
+            f"vs_{name}_interval_low": lower, f"vs_{name}_interval_high": upper,
+            f"vs_{name}_fraction_improved": values.get("fraction_improved"),
+        })
+    return result
 
 
 def milestone_rows(phase, evaluations, checkpoints, known):
@@ -110,7 +133,7 @@ def milestone_rows(phase, evaluations, checkpoints, known):
         yield ({"checkpoint_sha256": marker, "checkpoint_update": state["update"], "phase": phase,
                 "applied_targets": state["targets_seen"], "protocol": "routine-language-standard",
                 "panel": f"{row['documents']}-routine", "context": row.get("context", state.get("context")),
-                "depth": 2, "metadata_id": identity(info, known)}, row)
+                "depth": 2, "metadata_id": identity(info, known), "evaluation_seconds": None}, row, {})
 
 
 def write_csv(path, rows):
@@ -143,7 +166,7 @@ def export_research(name, report, output):
                 checkpoints[state["update"]] = path.parent
     measurements = list(milestone_rows(phase, report["evaluations"], checkpoints, known))
     for path in sorted((home / "private" / "language-depth").glob("review-*.jsonl")):
-        for header, depth, totals in paired_rows(path):
+        for header, depth, totals, paired, seconds in paired_rows(path):
             if header.get("run") != name:
                 continue
             info = {key: value for key, value in header.items() if key in (
@@ -152,15 +175,17 @@ def export_research(name, report, output):
             )}
             common = {key: header[key] for key in ("checkpoint_sha256", "checkpoint_update", "phase", "applied_targets",
                                                    "protocol", "panel", "context")}
-            measurements.append(({**common, "depth": depth, "metadata_id": identity(info, known)}, totals))
+            metadata_id = identity(info, known)
+            measurements.append(({**common, "depth": depth, "metadata_id": metadata_id,
+                                  "evaluation_seconds": seconds}, totals, paired))
     unique = {}
-    for common, totals in measurements:
+    for common, totals, paired in measurements:
         for domain, metrics in [("all", totals), *sorted(totals["by_domain"].items())]:
             key = tuple(common[column] for column in ("checkpoint_sha256", "protocol", "panel", "depth", "context"))
             unique[(*key, domain)] = {"run": name, **common, "domain": domain, **{
                 column: metrics.get(column) for column in ("documents", "targets", "utf8_bytes", "loss_nats",
                                                             "bits_per_original_byte", "perplexity")
-            }}
+            }, **comparison_columns(common["depth"], domain, paired)}
     milestones = sorted(unique.values(), key=lambda row: (row["checkpoint_update"], row["protocol"], row["panel"],
                                                           row["context"] or 0, row["depth"], row["domain"]))
     output.mkdir(parents=True, exist_ok=True)
