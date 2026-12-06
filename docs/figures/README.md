@@ -1,0 +1,25 @@
+# Cahokia research figures
+
+The first two figures report completed measurements from the broad run. The charts are versioned snapshots. The CSV files contain every plotted point along with its update range and source segment.
+
+![Standard validation loss by source and applied targets](standard-validation.png)
+
+[Validation measurements CSV](standard-validation.csv)
+
+The six recorded Standard-depth validation points all use the same 72 holdout documents and 1,024-token context. The source lines use each source's observed bytes and loss. The overall line divides summed loss by summed original bytes. The lines connect observed points for readability. They do not identify an effect of recurrent depth.
+
+![Training throughput and update latency by recurrent depth](broad-depth-cost.png)
+
+[Depth cost measurements CSV](broad-depth-cost.csv)
+
+The comparison uses ten complete cycles covering broad updates 2,971–3,170. Each update contributes 4,096 useful targets. There are 30 Fast, 140 Standard, and 30 Deep updates. Throughput divides the total useful targets by the sum of synchronized update and data assembly times. The p95 is the nearest-rank percentile.
+
+## Rebuild from the CSV files
+
+From the repository root, run the following with a separate, pinned plotting environment.
+
+```sh
+uv run --no-project --python 3.12 --with matplotlib==3.10.8 python scripts/plot-research.py docs/figures docs/figures
+```
+
+Checkpoint-level tables and raw log availability are described in the [paired evaluation protocol](../evaluation.md). Curves comparing prediction quality by depth and uncertainty will use completed paired receipts.
