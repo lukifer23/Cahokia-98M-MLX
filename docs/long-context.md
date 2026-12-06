@@ -32,3 +32,14 @@ Use `context-inventory --updates 4883 --broad-targets BROAD_CURSOR` to assess th
 `cahokia prepare-sft` on the pre-SFT branch writes a separate `instructions-v2` corpus. Its builder and trainer admit an 8,192-token bucket. Both training record families have qualified examples with more than 4,096 tokens between required facts. Encoding with the campaign tokenizer placed the inspected examples at 6,338 and 6,065 total tokens, and CPU batch checks confirmed external tool results, the user prefix, and padding were masked out of next-token loss. Full-corpus staging and masked Metal training await their scheduled slot. Existing v1 artifacts and managed resumes retain their original limits and paths.
 
 Arithmetic training now balances tool assistance and second-operand sign within the operation. The v2 manifest records counts by operation, sign, and assistance, plus the long-example distribution and minimum evidence distance.
+
+## Active-time estimate from the first-hour qualification
+
+The 40-update continuation ran for 114.7 charged seconds, of which 107.6 were synchronized update time. Observed useful targets per synchronized second were 3,434 at 1K, 3,397 at 2K, 2,922 at 4K, and 1,875 at 8K. To estimate a longer run, sum the scheduled targets at each width divided by its measured rate, then multiply by 114.7 / 107.6 for the observed overhead. This is provisional because the qualification contains four full 8K updates.
+
+| Continuation scenario | Equal-target updates | Required 8K targets | Estimated active time |
+| --- | ---: | ---: | ---: |
+| Approximately 40M total targets | 4,883 | 19.87M | 5.0 h |
+| Approximately 53.1M total targets | 6,484 | 26.43M | 6.6 h |
+
+At the early projection of about 922M broad targets, the 40M scenario reaches roughly 9.87 targets per parameter. The 53.1M scenario would reach roughly 10.0 if broad throughput and context inventory support it. The current 8K pool has 10.68M eligible targets, so both scenarios require more long documents. Count overlap with the actual broad cursor separately. No phase allocation, recipe, or continuation target has been changed. Recalculate from the six-hour result and the post-append inventory before choosing the production schedule.
