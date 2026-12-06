@@ -1,0 +1,22 @@
+# Recurrent decoder
+
+Twelve distinct blocks are executed in the order 1–5, then the pair 6–7 one, two, or three times, then blocks 8–12. The execution lengths are 12, 14, and 16. The recurrent pair shares parameter objects and uses separate attention state at each invocation. A fourth pass is available for out-of-distribution experiments. Depth support in this document refers to the implementation.
+
+| Component | Distinct parameters |
+| --- | ---: |
+| Embedding and tied output | 12,582,912 |
+| Q, K, V, output per block | 1,474,560 |
+| SwiGLU per block | 5,603,328 |
+| Gate per block | 768 |
+| Pre-FFN norm per block | 768 |
+| Twelve blocks | 84,953,088 |
+| Final norm | 768 |
+| Total | 97,536,768 |
+
+The default has three KV heads, twelve query heads of width 64, and FFN width 2,432. The six-KV layout uses width 2,304 and preserves the total. Each gate uses a different 64-channel slice of the normalized block input and multiplies the corresponding head by twice the sigmoid of a learned logit. Its zero initialization gives exactly one. Each linear receives a reproducible Gaussian draw with standard deviation equal to inverse square root of fan-in. Attention output and FFN down projections additionally scale by the inverse square root of 24. Embeddings start with standard deviation equal to inverse square root of 768.
+
+RMSNorm uses epsilon 1e-5. Attention input and per-head Q/K norms are parameter-free. Q and K are normalized before non-interleaved RoPE. The initial candidate fixes base 100,000 and position scale 1.0 during a request. The native attention scale is 1/8. Model parameters are FP32 with BF16 compute by default and a separately callable explicit FP32 attention reference.
+
+A request fixes its depth, position origin, and capacity. Appending reuses each occurrence's own KV slot and advances the visible prefix once per chunk. MLX's lower-right causal mask aligns the new queries to the end of that prefix. Allocation grows in 256-token increments bounded by capacity. Raw full KV storage at Standard depth with three KV heads is 84 MiB at 8,192 tokens in BF16. The position and request interfaces accept up to 16,384 tokens. Useful trained context remains unmeasured.
+
+On MLX 0.32.5, tests check full-sequence, chunked, and token-by-token logits at every supported depth, BF16 grouped attention backward against the explicit reference, and recurrent gate-gradient accumulation. Uncached queries of up to eight tokens use explicit attention because this release's Metal vector kernel cannot return the log-sum-exp needed for backward. Cached inference retains native vector attention. The upstream mixed-precision gradient fix is present in this release. [MLX PR 4910](https://github.com/ml-explore/mlx/pull/4910)

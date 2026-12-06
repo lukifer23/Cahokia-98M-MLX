@@ -1,10 +1,11 @@
 import argparse
 import json
-import os
 import platform
 import shutil
 import subprocess
 from pathlib import Path
+
+from cahokia.campaign import artifact_home
 
 GIB = 1024**3
 
@@ -77,7 +78,7 @@ def main():
     if args.command == "inspect":
         print(json.dumps(inspect_host(), indent=2))
         return
-    home = Path(os.environ.get("CAHOKIA_HOME", Path.home() / ".local/share/cahokia"))
+    home = artifact_home()
     try:
         result = storage_plan(
             home,

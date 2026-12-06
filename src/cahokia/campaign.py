@@ -1,0 +1,83 @@
+"""Exclusive local compute admission and persistent active-time accounting."""
+
+import fcntl
+import os
+import sqlite3
+import time
+from threading import Event, Thread
+from contextlib import contextmanager
+from datetime import UTC, datetime
+from pathlib import Path
+
+BUDGET_SECONDS = 168 * 3600
+
+
+def artifact_home():
+    return Path(os.environ.get("CAHOKIA_HOME", Path.home() / ".local/share/cahokia")).expanduser().resolve()
+
+
+def utc_now():
+    return datetime.now(UTC).isoformat()
+
+
+@contextmanager
+def compute_session(phase):
+    home = artifact_home()
+    checkout = Path(__file__).resolve().parents[2]
+    if home == checkout or checkout in home.parents or home in checkout.parents:
+        raise ValueError("CAHOKIA_HOME must be separate from the checkout")
+    home.mkdir(parents=True, exist_ok=True)
+    with (home / "compute.lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise RuntimeError("A Cahokia compute process already holds the campaign lock") from exc
+        with sqlite3.connect(home / "campaign.sqlite3") as ledger:
+            ledger.execute("""
+                CREATE TABLE IF NOT EXISTS compute (
+                    id INTEGER PRIMARY KEY, phase TEXT NOT NULL, pid INTEGER NOT NULL,
+                    start_utc TEXT NOT NULL, finish_utc TEXT, seconds REAL, outcome TEXT
+                )
+            """)
+            start_utc = utc_now()
+            # Charge at most one unobserved heartbeat interval after an interrupted process.
+            ledger.execute("""
+                UPDATE compute SET finish_utc = ?, outcome = 'interrupted',
+                    seconds = coalesce(seconds, 0) + 15
+                WHERE finish_utc IS NULL
+            """, (start_utc,))
+            used, = ledger.execute("SELECT coalesce(sum(seconds), 0) FROM compute").fetchone()
+            if used >= BUDGET_SECONDS:
+                raise RuntimeError("Cahokia active compute budget has been exhausted")
+            row_id = ledger.execute(
+                "INSERT INTO compute (phase, pid, start_utc) VALUES (?, ?, ?)",
+                (phase, os.getpid(), start_utc),
+            ).lastrowid
+            ledger.commit()
+            started = time.monotonic()
+            finished = Event()
+
+            def heartbeat():
+                with sqlite3.connect(home / "campaign.sqlite3") as writer:
+                    while not finished.wait(15):
+                        with writer:
+                            writer.execute(
+                                "UPDATE compute SET seconds = ? WHERE id = ?",
+                                (time.monotonic() - started, row_id),
+                            )
+
+            ticker = Thread(target=heartbeat, daemon=True)
+            ticker.start()
+            outcome = "completed"
+            try:
+                yield BUDGET_SECONDS - used
+            except BaseException:
+                outcome = "failed"
+                raise
+            finally:
+                finished.set()
+                ticker.join()
+                ledger.execute(
+                    "UPDATE compute SET finish_utc = ?, seconds = ?, outcome = ? WHERE id = ?",
+                    (utc_now(), time.monotonic() - started, outcome, row_id),
+                )
