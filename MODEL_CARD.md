@@ -1,6 +1,6 @@
 # Cahokia-98M model card
 
-Cahokia-98M is a 97,536,768-parameter research language model trained from scratch on an Apple M3 Pro with 18 GiB of unified memory. The experiment measures whether extra passes through the same two learned blocks improve predictions and answers enough to justify their compute cost. Broad pretraining is in progress. The latest language-validation point described below is update 3,932, and the locally exported base weights come from update 1,157.
+Cahokia-98M is a 97,536,768-parameter research language model trained from scratch on an Apple M3 Pro with 18 GiB of unified memory. The experiment measures whether extra passes through the same two learned blocks improve predictions and answers enough to justify their compute cost. Broad pretraining is in progress. The latest routine language-validation point described below is update 3,932. The depth review extends through pinned update 4,767. The locally exported base weights come from update 1,157.
 
 ## Model and training
 
@@ -14,7 +14,7 @@ Cahokia-98M is a 97,536,768-parameter research language model trained from scrat
 | Broad recipe | Native MLX 0.32.5, BF16 compute, FP32 parameters and optimizer state, hybrid Muon and AdamW |
 | Broad inputs | 1,024-token sequences and 4,096 useful targets per update, with 250 warmup updates and a repeating 3 Fast / 3 Deep / 14 Standard schedule |
 
-Pinned sources are educational web text, English Wikipedia, and license-filtered Python code. The verified initial corpus contains 96.02M training IDs in approximately 70/20/10 proportions. Source-document and repository assignments separate the language holdout before tokenizer fitting. [Architecture](docs/architecture.md) · [Training plan](docs/training-plan.md) · [Data provenance and source licensing](docs/data.md)
+Pinned sources are educational web text, English Wikipedia, and license-filtered Python code. The audited corpus contains 296.02M training IDs in approximately 70/20/10 proportions after the 200.00M-ID append. Source-document and repository assignments separate the language holdout before tokenizer fitting. [Architecture](docs/architecture.md) · [Training plan](docs/training-plan.md) · [Data provenance and source licensing](docs/data.md)
 
 ## Measured results
 
@@ -22,12 +22,15 @@ Pinned sources are educational web text, English Wikipedia, and license-filtered
 | --- | --- |
 | Fixed language holdout | 72 documents, 24 per source, with 260,659 scored next-token targets. Routine points use Standard depth and 1,024-token context. |
 | Standard loss | Fell from 3.759 bits/byte at initialization to 1.810 at update 2,622 and 1.692 at update 3,932. Perplexity at those two trained points was 134.0 and 97.6. |
+| Paired depth at update 4,767 | Fast 1.66186, Standard 1.64769, Deep 1.64860 bits/byte on the same 12 passages. Standard improved loss in all 12 relative to Fast. Deep raised aggregate loss by 0.00091 bits/byte relative to Standard. |
 | Early instruction following | At update 2,622, none of three informal prompts received a correct answer at any depth. Each of the nine generations reached the 64-token limit and was repetitive. |
 | Training cost | In the same ten complete depth cycles, Fast, Standard, and Deep measured 3,444, 3,124, and 2,846 useful targets/s. Median synchronized step time was 1.190, 1.314, and 1.439 s, respectively. |
 | Long context | A separate 40-update qualification completed four full 8,192-token hybrid updates, with 7.09 GiB peak MLX allocation across the run. Useful 8K task performance remains unmeasured. |
 | Local export | Update 1,157 reloaded in a fresh process at all three depths. The 4-bit derivative used 52.4 MiB of weight storage versus 186.0 MiB for BF16. Packed-vs-BF16 quality remains unmeasured on a capable checkpoint. |
 
 ![Standard-depth held-out loss fell across all three data sources during broad training](docs/figures/standard-validation.png)
+
+![Paired depth differences and document-bootstrap intervals on the same 12 held-out passages](docs/figures/paired-effects-subset-1024.png)
 
 [Figures and reproducible series](docs/figures/README.md) · [Campaign progress](docs/progress.md) · [Local export results](docs/export.md)
 
