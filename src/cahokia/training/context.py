@@ -52,7 +52,7 @@ def learning_fraction(index, total, cooldown):
 
 def continue_context(
     dataset, base, output, checkpoint_root, *, run, epochs_updates, maximum, cooldown_updates,
-    time_budget, checkpoint_interval, resume, control, guard, admit_checkpoint,
+    time_budget, checkpoint_interval, resume, control, guard, admit_checkpoint, session=None,
 ):
     if not mx.metal.is_available():
         raise RuntimeError("context continuation requires Metal")
@@ -113,7 +113,7 @@ def continue_context(
     with report.open("x", buffering=1) as log, open_tokens(parts) as tokens:
         source_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
         dirty = bool(subprocess.check_output(["git", "status", "--porcelain"]))
-        print(json.dumps({**identity, "start_update": first, "end_update": len(plan),
+        print(json.dumps({**identity, **(session or {}), "start_update": first, "end_update": len(plan),
                           "source_commit": source_commit, "source_dirty": dirty}), file=log)
 
         def checkpoint():
@@ -123,7 +123,7 @@ def continue_context(
             admit_checkpoint()
             began = time.monotonic()
             generation = save_checkpoint(checkpoint_root, model, optimizer, {
-                **identity, "update": completed, "targets_seen": completed * TARGETS_PER_UPDATE,
+                **identity, **(session or {}), "update": completed, "targets_seen": completed * TARGETS_PER_UPDATE,
                 "targets_by_context": dict(prior), "global_optimizer_update": base_state["update"] + completed,
                 "source_commit": source_commit, "source_dirty": dirty, "ledger_path": "campaign.sqlite3",
             })

@@ -84,7 +84,7 @@ def microbatch(example, size):
 
 def supervised_fit(
     dataset, tokenizer_path, base, output, checkpoint_root, *, epochs, accumulation, time_budget,
-    resume, control, guard, checkpoint_interval, admit_checkpoint, phase="common-sft",
+    resume, control, guard, checkpoint_interval, admit_checkpoint, phase="common-sft", session=None,
 ):
     import os
     import subprocess
@@ -150,7 +150,7 @@ def supervised_fit(
     with report.open("x", buffering=1) as log:
         source_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
         source_dirty = bool(subprocess.check_output(["git", "status", "--porcelain"]))
-        print(json.dumps({**identity, "start_update": first, "end_update": total_updates,
+        print(json.dumps({**identity, **(session or {}), "start_update": first, "end_update": total_updates,
                           "source_commit": source_commit, "source_dirty": source_dirty}), file=log)
 
         def checkpoint():
@@ -160,7 +160,7 @@ def supervised_fit(
             admit_checkpoint()
             began = time.monotonic()
             generation = save_checkpoint(checkpoint_root, model, optimizer, {
-                **identity, "update": completed, "targets_seen": targets, "source_commit": source_commit,
+                **identity, **(session or {}), "update": completed, "targets_seen": targets, "source_commit": source_commit,
                 "source_dirty": source_dirty, "ledger_path": "campaign.sqlite3",
             })
             event = {"checkpoint": str(generation), "seconds": time.monotonic() - began,

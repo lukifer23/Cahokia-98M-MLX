@@ -5,6 +5,8 @@ import math
 import re
 import sqlite3
 import statistics
+from contextlib import closing
+from datetime import UTC, datetime
 
 from cahokia.campaign import BROAD_BUDGET_SECONDS, artifact_home
 from cahokia.config import PARAMETERS
@@ -28,7 +30,8 @@ def summarize(name):
     receipts = []
     attempted = 0
     observed_seconds = 0.0
-    pids = set()
+    ledger = ledger_rows()
+    counted_ledger_rows = set()
     segmented = []
     plan = None
     for path in sorted(root.glob("*.jsonl")):
@@ -36,13 +39,23 @@ def summarize(name):
         header = next(lines, None)
         if header is None:
             continue
-        pids.add(int(path.stem.rsplit("-", 2)[-2]))
         start = header["start_update"]
         if header.get("phase") == "broad-pretraining":
             plan = header
         updates = {index: row for index, row in updates.items() if index <= start}
         evaluations = [row for row in evaluations if row["update"] <= start]
-        segment = {"start_update": start, "updates": 0, "useful_targets": 0, "update_seconds": 0.0}
+        stamp, raw_pid, _ = path.stem.rsplit("-", 2)
+        started = datetime.strptime(stamp, "%Y%m%dT%H%M%S%fZ").replace(tzinfo=UTC)
+        matches = match_ledger(header, int(raw_pid), started, ledger)
+        session = matches[0] if len(matches) == 1 and matches[0]["id"] not in counted_ledger_rows else None
+        if session:
+            counted_ledger_rows.add(session["id"])
+        attribution = ("matched" if session else "ambiguous" if matches else "unavailable")
+        segment = {"segment": path.stem, "phase": header.get("phase"), "start_update": start,
+                   "training_commit": header.get("source_commit"), "training_dirty": header.get("source_dirty"),
+                   "ledger_row_id": session["id"] if session else None, "ledger_attribution": attribution,
+                   "active_seconds": session["seconds"] if session else None,
+                   "updates": 0, "useful_targets": 0, "update_seconds": 0.0}
         for row in lines:
             if "update_seconds" in row and "useful_targets" in row:
                 if "context" not in row and "context" in header:
@@ -61,9 +74,10 @@ def summarize(name):
             elif "checkpoint" in row:
                 receipts.append(row)
         segmented.append(segment)
-    active_seconds = ledger_time(pids)
+    active_seconds = sum(segment["active_seconds"] or 0.0 for segment in segmented)
+    active_accounting_complete = all(segment["ledger_attribution"] == "matched" for segment in segmented)
     applied = sum(row["useful_targets"] for row in updates.values())
-    rate = applied / active_seconds if active_seconds else None
+    rate = applied / active_seconds if active_seconds and active_accounting_complete else None
     rows = list(updates.values())
     by_depth = {}
     for depth in sorted({row["depth"] for row in rows}):
@@ -100,6 +114,7 @@ def summarize(name):
         step_profile["profiled_updates"] = len(profiled)
     durable_update = durable_boundary(name)
     recovery, milestones = retained(name)
+    durable_targets = next((item["targets_seen"] for item in recovery if item["update"] == durable_update), None)
     config = json.loads((root / "config.json").read_text())
     system = [row["system"] for row in rows if "system" in row]
     gpu = [sample["gpu_device_utilization_percent"] for sample in system
@@ -115,7 +130,10 @@ def summarize(name):
                                "min": min(gpu), "max": max(gpu)} if gpu else None,
         "applied_targets": applied, "targets_per_parameter": applied / PARAMETERS,
         "observed_attempted_targets": attempted, "observed_update_seconds": observed_seconds,
-        "ledger_active_seconds": active_seconds,
+        "durably_checkpointed_targets": durable_targets, "replayed_or_discarded_targets": attempted - applied,
+        "fresh_broad_targets": applied if config.get("phase") == "broad-pretraining" else 0,
+        "context_continuation_targets": applied if config.get("phase") == "context-continuation" else 0,
+        "ledger_active_seconds": active_seconds, "active_accounting_complete": active_accounting_complete,
         "active_targets_per_second": rate,
         "by_depth": by_depth, "by_context": by_context, "recent_step_profile": step_profile, "segments": segmented, "evaluations": evaluations, "checkpoint_writes": receipts,
     }
@@ -152,17 +170,25 @@ def durable_boundary(name):
     return int(generation[1:13])
 
 
-def ledger_time(pids):
-    if not pids:
-        return 0.0
+def ledger_rows():
     database = artifact_home() / "campaign.sqlite3"
     if not database.is_file():
-        return 0.0
-    placeholders = ",".join("?" for _ in pids)
-    with sqlite3.connect(f"file:{database}?mode=ro", uri=True) as db:
-        count, = db.execute("SELECT coalesce(sum(seconds), 0) FROM compute WHERE pid IN (" + placeholders + ")",
-                            tuple(pids)).fetchone()
-    return count
+        return []
+    with closing(sqlite3.connect(f"{database.as_uri()}?mode=ro", uri=True)) as db:
+        db.row_factory = sqlite3.Row
+        return db.execute(
+            "SELECT id, phase, pid, start_utc, finish_utc, coalesce(seconds, 0.0) AS seconds FROM compute"
+        ).fetchall()
+
+
+def match_ledger(header, pid, started, ledger):
+    phase = f"managed-{header.get('phase')}"
+    in_phase = [row for row in ledger if row["phase"] == phase and row["pid"] == pid]
+    if "ledger_row_id" in header:
+        return [row for row in in_phase if row["id"] == header["ledger_row_id"]
+                and row["start_utc"] == header["ledger_start_utc"]]
+    return [row for row in in_phase if datetime.fromisoformat(row["start_utc"]) <= started
+            and (row["finish_utc"] is None or started <= datetime.fromisoformat(row["finish_utc"]))]
 
 
 def retained(name):

@@ -70,7 +70,7 @@ def ledger_report():
 
 
 @contextmanager
-def compute_session(phase):
+def compute_session(phase, *, receipt=None):
     home = artifact_home()
     home.mkdir(parents=True, exist_ok=True)
     with (home / "compute.lock").open("a") as lock:
@@ -100,6 +100,8 @@ def compute_session(phase):
                 (phase, os.getpid(), start_utc),
             ).lastrowid
             ledger.commit()
+            if receipt is not None:
+                receipt.update(ledger_row_id=row_id, ledger_phase=phase, ledger_start_utc=start_utc)
             started = time.monotonic()
             finished = Event()
 

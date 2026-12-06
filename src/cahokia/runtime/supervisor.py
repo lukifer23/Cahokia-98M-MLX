@@ -180,7 +180,8 @@ def worker(name, attempt, inherited_lock):
 
         if phase not in {"qualification", "broad-pretraining", "common-sft", "context-continuation", "supervised-control", "verifiable-reward"}:
             raise ValueError("invalid supervised phase")
-        with compute_session(f"managed-{phase}") as remaining:
+        session = {"run": name, "attempt": attempt}
+        with compute_session(f"managed-{phase}", receipt=session) as remaining:
             admit_checkpoint()
             if phase == "broad-pretraining" and not checkpoints.exists():
                 from cahokia.data.audit import audit_dataset
@@ -195,7 +196,7 @@ def worker(name, attempt, inherited_lock):
             controls = {
                 "checkpoint_root": checkpoints, "resume": checkpoints.exists(), "control": control,
                 "guard": ResourceGuard(home), "checkpoint_interval": checkpoint_interval,
-                "admit_checkpoint": admit_checkpoint,
+                "admit_checkpoint": admit_checkpoint, "session": session,
             }
             if phase == "context-continuation":
                 from cahokia.training.context import continue_context

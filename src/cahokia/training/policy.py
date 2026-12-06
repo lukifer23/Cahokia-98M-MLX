@@ -86,7 +86,7 @@ def make_update(model, tokenizer, depth, temperature, max_new_tokens):
 
 def fit(
     base, probe_path, tokenizer_path, output, checkpoints, *, accepted_updates, prompt_budget,
-    time_budget, control, guard, checkpoint_interval, admit_checkpoint, resume,
+    time_budget, control, guard, checkpoint_interval, admit_checkpoint, resume, session=None,
 ):
     if not mx.metal.is_available():
         raise RuntimeError("policy fitting requires Metal")
@@ -141,7 +141,7 @@ def fit(
     report = output / f"{datetime.now(UTC):%Y%m%dT%H%M%S%fZ}-{os.getpid()}-adamw.jsonl"
     with report.open("x", buffering=1) as log:
         source_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-        print(json.dumps({**identity, "start_update": first_update, "start_task": cursor,
+        print(json.dumps({**identity, **(session or {}), "start_update": first_update, "start_task": cursor,
                           "source_commit": source_commit}), file=log)
 
         def checkpoint():
@@ -151,7 +151,7 @@ def fit(
             admit_checkpoint()
             began = time.monotonic()
             output_path = save_checkpoint(checkpoints, model, optimizer, {
-                **identity, "update": update, "next_task": cursor, "targets_seen": total_targets,
+                **identity, **(session or {}), "update": update, "next_task": cursor, "targets_seen": total_targets,
                 "source_commit": source_commit, "ledger_path": "campaign.sqlite3",
             })
             event = {"checkpoint": str(output_path), "seconds": time.monotonic() - began,
