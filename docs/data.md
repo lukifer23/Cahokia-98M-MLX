@@ -61,3 +61,15 @@ Use `uv run cahokia extend-mixture --train-ids 200000000 --dry-run` for an exact
 Keep `train.uint16`, indexes, tokenizer, manifests, and duplicate receipts for the retained training history. Range reads do not leave full source downloads. The builder removes its temporary SQLite stage after publication or a handled failure. The private development and final capability sets serve a different purpose from the source-language split. [Evaluation protocol](evaluation.md)
 
 The first extension added 80,002,320 IDs from 65,706 training documents after excluding 112 exact or approximate duplicate candidates. Including the original tranche, the verified stream contains 96,019,358 training IDs. The tokenizer and validation files are unchanged. The extension's temporary database was removed after publication.
+
+### Source-row runway for the next 200M IDs
+
+The last published extension ended in shard zero for all three pinned sources. A metadata-only check of those exact Parquet files gave the row counts below. The estimated rows needed apply the observed accepted training IDs per traversed source row to the 70/20/10 quota.
+
+| Stratum | Rows in shard zero | Last committed row | Observed IDs per traversed row | Estimated rows for next quota |
+| --- | ---: | ---: | ---: | ---: |
+| Educational | 812,684 | 60,033 | 1,119 | 125,100 |
+| Encyclopedic | 156,289 | 16,258 | 1,182 | 33,850 |
+| Code | 49,985 | 10,292 | 933 | 21,440 |
+
+Each first shard has enough rows at the observed yield for its next quota. These are estimates from file metadata and prior acceptance. The next tranche qualifies only after the existing filters, deduplication, checksum, and audit pass. Later broad tranches may need additional already-pinned shards, particularly for code.
