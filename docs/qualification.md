@@ -115,3 +115,18 @@ uv run python scripts/profile-broad.py CHECKPOINT_GENERATION --projection-mode p
 Use the same checkpoint and verified corpus prefix for both commands. The receipts identify each update's data cursor, depth, learning rate fraction, loss, global gradient norm, and elapsed time. Run the pair sequentially in a released compute slot. The packed path is opt-in for the disposable replay.
 
 Save both replay outputs and run `uv run python scripts/compare-profiles.py REFERENCE.json PACKED.json`. It requires matched checkpoint and corpus digests, shape, tokenizer, MLX version, and update-by-update cursor, depth, and learning-rate fraction. Both runs also score the same Standard-depth holdout after their measured 40-update replay. The comparison reports end-to-end and per-depth throughput, loss and gradient-norm changes, held-out bits-per-byte change, and peak allocation. These measurements are still pending the scheduled compute slot.
+
+### Packed SwiGLU result at update 4,767
+
+Both arms replayed the same checkpoint, token IDs, scheduled depths, effective batch, learning rate fractions, and optimizer moments. Each took 20 warmup updates and then timed one complete 20-update cycle. The Standard holdout scores use the same 72 documents after update 4,807.
+
+| Measurement | Reference | Packed SwiGLU |
+| --- | ---: | ---: |
+| Warm-cycle useful targets/s | 3,143 | 3,069 |
+| Fast useful targets/s | 3,485 | 3,333 |
+| Standard useful targets/s | 3,141 | 3,095 |
+| Deep useful targets/s | 2,869 | 2,741 |
+| Peak MLX GiB | 3.932 | 3.995 |
+| Standard held-out bits/byte | 1.667139 | 1.667154 |
+
+Packing reduced throughput by 2.36% in this matched replay. Maximum differences were 0.000645 nats per target in training loss and 0.001371 in global gradient norm. The overnight run retains the reference projections.
