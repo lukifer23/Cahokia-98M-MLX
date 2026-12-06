@@ -29,4 +29,6 @@ uv run cahokia verify-export PACKED_NAME --prompt-file PROMPT.txt
 uv run cahokia compare-exports PATH_TO_BF16_BUNDLE PATH_TO_PACKED_BUNDLE --cases 6
 ```
 
-The comparison loads the two bundles sequentially and pairs their outputs on the frozen development set. It records scores, memory, prefill and decode latency, cached decoding agreement, and gate drift at each depth. The packed matrix operations have CPU unit coverage. Full-model Metal comparison remains pending.
+The comparison loads the two bundles sequentially and pairs their outputs on the frozen development set. It records scores, memory, prefill and decode latency, cached decoding agreement, and gate drift at each depth.
+
+On the M3 Pro, the 4-bit derivative of broad update 1,157 reduced weights from 186.0 MiB to 52.4 MiB, a 72% decrease. Across three short development prompts per depth, median answer latency fell from 116–144 ms to 77–92 ms. The gate weights matched, tied embeddings and shared block identity passed, and cache-logit relative RMS stayed at or below 0.0031 across depths. Eight of nine answers changed and both formats scored zero exact answers on this early checkpoint. This verifies the packed Metal path and measures a small latency sample. Quality retention after instruction tuning remains unmeasured.

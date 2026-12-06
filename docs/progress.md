@@ -39,3 +39,18 @@ The worker published update 1,147 after 886 updates since the previous save, and
 ## Device resource sample
 
 During the resumed broad run, 16 IORegistry device-counter samples over eight seconds showed 98% median GPU utilization and a 96–99% range. This is the whole Apple GPU device. It measures occupancy in a short window and does not attribute work by process. Recent update logs showed about 0.77 GiB active MLX allocation, 3.16 GiB peak, and 2 GiB allocator cache. At the measurement, swap was about 5.54 GiB and declining from the post-review restart. The resource guard saw 64% system memory free and no thermal warning. Run `uv run cahokia gpu-samples` for the non-privileged device sample. [Apple Metal counter terminology](https://developer.apple.com/documentation/xcode/analyzing-apple-gpu-performance-using-counter-statistics)
+
+## First active-hour checkpoint
+
+Broad update 2,622 is pinned locally as `first-hour`. The worker applied 10,739,712 targets in 3,604 charged seconds, or 2,980 targets/s including startup, evaluation, and checkpoint I/O. At that rate, the 86-hour broad budget projects about 923M targets. With 40M separately qualified continuation targets, that would be about 9.87 targets per trainable parameter. The registered broad corpus supplies 96.0M targets, so sustaining the projection depends on publishing further tranches.
+
+| Fixed 72-document language holdout | Nats per target | Bits per original byte | Perplexity |
+| --- | ---: | ---: | ---: |
+| Initialization | 10.175 | 3.759 | 26,245 |
+| Broad update 1,157 | 5.930 | 2.191 | 376.2 |
+| Broad update 2,490 | 4.908 | 1.813 | 135.3 |
+| Broad update 2,622 | 4.898 | 1.810 | 134.0 |
+
+At update 2,622 the source scores were 1.621 bits per byte on educational text, 1.849 on Wikipedia, and 1.798 on code. The informal explanation, correction-extraction, and arithmetic prompts produced zero correct answers out of nine depth/prompt combinations. All nine generations reached the 64-token cap and were repetitive. The prompts and raw responses are recorded locally for repetition at future checkpoints. This is a qualitative baseline for the early base model. The frozen capability holdout was untouched.
+
+Starting from this pin, the sequential context qualification completed 40 real hybrid Muon updates, including four full 8,192-token updates. The median 8K update took 4.35 seconds. The run-wide peak MLX allocation was 7.09 GiB. This qualifies full 8K backward on the tested shapes. Useful 8K context remains unmeasured on the paired capability panel. The broad worker resumed from update 2,622 once the context and packed-inference reviews released the compute slot.
