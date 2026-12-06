@@ -77,3 +77,21 @@ The slower window affected all three depths while update-time proportions stayed
 The forward/backward path is the largest measured cost. The current evidence supports keeping the qualified batch and optimizer while measuring whether the extra depth improves held-out prediction.
 
 The next routine Standard-depth evaluation at update 3,932 used the same 72 validation documents and 260,659 scored targets. It reached 1.6925 bits per original byte and 97.59 perplexity, down from 1.8096 and 133.98 at the first-hour pin. The source losses were 1.5530 educational, 1.7594 encyclopedic, and 1.5995 code in bits per byte. This is a running evaluation point. The comparison across depths still requires the scheduled checkpoint review.
+
+## Performance pause and corpus expansion
+
+A requested early pause published and pinned broad update 4,767 at 19,525,632 applied targets. The matched Metal replay gave 3,143 useful targets/s on the reference path and 3,069 on packed SwiGLU, a 2.36% reduction with about 64 MiB higher peak MLX allocation. Standard held-out loss after the replay was 1.667139 and 1.667154 bits/byte respectively. One warm Standard update was captured locally for kernel analysis. On the untraced baseline cycle, forward/backward accounted for about 75% of synchronized update time, the optimizer 23%, and gradient reduction about 2%.
+
+The new corpus tranche published 200,003,509 training IDs after 326 seconds of preparation. It added 140,000,637 educational, 40,000,166 encyclopedic, and 20,002,706 code IDs, with 581 duplicate rejections. Checksums of the original prefix manifests, tokenizer, and validation split remained identical, and the full audit passed. The total corpus is 296,022,867 stored train IDs. The new 8K bucket holds 32,407,552 targets, and the complete 40M continuation schedule now fits the verified windows.
+
+Broad training resumed on the reference implementation. The first resumed update was 4,768 at cursor 19,525,632, Standard depth, with the three-part verified prefix registered. The scheduled six-hour checkpoint will score the same panels again and resume without repeating the completed corpus append.
+
+### Same-weight depth comparison
+
+| Checkpoint | Fast bits/byte | Standard bits/byte | Deep bits/byte | Standard − Fast | Deep − Standard |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 261 | 2.45128 | 2.44932 | 2.45211 | −0.00196 | +0.00278 |
+| 2,622 | 1.84550 | 1.82618 | 1.82840 | −0.01932 | +0.00222 |
+| 4,767 | 1.66186 | 1.64769 | 1.64860 | −0.01417 | +0.00091 |
+
+At 4,767 the second pass improved all 12 documents, with a paired 95% interval of −0.01587 to −0.01194 bits/byte. Its domain differences were −0.00817 educational, −0.01328 encyclopedic, and −0.02216 code. The third pass had a paired interval of +0.00014 to +0.00213 bits/byte relative to Standard and improved 2 of 12 documents. The Standard path matched the routine evaluator at every measured checkpoint within the declared tolerance, with observed differences of zero. These exploratory intervals describe document variation in a single training run. Answer quality and full-panel depth effects remain open. [Paired figures and data](figures/README.md#first-paired-depth-results)

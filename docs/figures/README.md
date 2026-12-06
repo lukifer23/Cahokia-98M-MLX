@@ -46,3 +46,17 @@ The local CSV and figure rebuild commands are:
 uv run python scripts/export-active-history.py broad-first docs/figures/active-history.csv --through-update 2622
 uv run --no-project --python 3.12 --with matplotlib==3.10.8 python scripts/plot-research.py docs/figures docs/figures --active-history docs/figures/active-history.csv
 ```
+
+## First paired depth results
+
+![Held-out loss at Fast, Standard, and Deep on the same passages](paired-depth-subset-1024.png)
+
+![Paired loss change with uncertainty for each additional depth](paired-effects-subset-1024.png)
+
+[Sanitized paired measurements CSV](paired-language-subset.csv)
+
+The same 12 passages, four per source, were evaluated at pinned broad updates 261, 2,622, and 4,767. Curves connect measured points. Bands describe stratified document variation within this run. At update 4,767 Standard improved on Fast in all 12 passages. Deep slightly increased overall loss relative to Standard.
+
+```sh
+uv run --no-project --python 3.12 --with matplotlib==3.10.8 python scripts/plot-research.py docs/figures docs/figures --milestones docs/figures/paired-language-subset.csv --panel subset --context 1024
+```
