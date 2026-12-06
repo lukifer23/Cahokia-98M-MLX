@@ -43,3 +43,16 @@ The 40-update continuation ran for 114.7 charged seconds, of which 107.6 were sy
 | Approximately 53.1M total targets | 6,484 | 26.43M | 6.6 h |
 
 At the early projection of about 922M broad targets, the 40M scenario reaches roughly 9.87 targets per parameter. The 53.1M scenario would reach roughly 10.0 if broad throughput and context inventory support it. The current 8K pool has 10.68M eligible targets, so both scenarios require more long documents. Count overlap with the actual broad cursor separately. No phase allocation, recipe, or continuation target has been changed. Recalculate from the six-hour result and the post-append inventory before choosing the production schedule.
+
+### Inventory after the 200M-ID corpus append
+
+The audited 296.02M-ID corpus now supports both continuation scenarios by window count. The 53.1M-target scenario has 5.98M eligible 8K targets in reserve.
+
+| Context | Verified target capacity | Demand for 6,484 updates |
+| --- | ---: | ---: |
+| 1,024 | 64.90M | 13.28M |
+| 2,048 | 38.16M | 6.73M |
+| 4,096 | 28.86M | 6.68M |
+| 8,192 | 32.41M | 26.43M |
+
+The 8K pool contains 20.50M educational, 5.05M Wikipedia, and 6.86M code targets. At the expansion checkpoint's broad cursor, 3.12M scheduled targets in the 40M scenario repeat already seen broad positions. Recompute that count at the actual phase transition because the broad cursor continues to advance. The 10-target-per-parameter projection counts applied targets and includes repeated exposure. This capacity check does not select a new phase budget.
