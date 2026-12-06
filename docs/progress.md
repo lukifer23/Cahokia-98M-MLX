@@ -54,3 +54,24 @@ Broad update 2,622 is pinned locally as `first-hour`. The worker applied 10,739,
 At update 2,622 the source scores were 1.621 bits per byte on educational text, 1.849 on Wikipedia, and 1.798 on code. The informal explanation, correction-extraction, and arithmetic prompts produced zero correct answers out of nine depth/prompt combinations. All nine generations reached the 64-token cap and were repetitive. The prompts and raw responses are recorded locally for repetition at future checkpoints. This is a qualitative baseline for the early base model. The frozen capability holdout was untouched.
 
 Starting from this pin, the sequential context qualification completed 40 real hybrid Muon updates, including four full 8,192-token updates. The median 8K update took 4.35 seconds. The run-wide peak MLX allocation was 7.09 GiB. This qualifies full 8K backward on the tested shapes. Useful 8K context remains unmeasured on the paired capability panel. The broad worker resumed from update 2,622 once the context and packed-inference reviews released the compute slot.
+
+## Complete-cycle performance after the first-hour restart
+
+These windows contain ten complete post-warmup depth cycles each. Every update used 4,096 useful targets at 1,024 context. Timing includes the synchronized update and data assembly, with the initial updates after each resume left in ledger totals and outside these windows.
+
+| Updates | Useful targets/s | Median update | p95 update | Forward/backward share | Optimizer share |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1,191–1,390 | 3,110 | 1.315 s | 1.447 s | 74.9% | 23.2% |
+| 2,411–2,610 | 2,871 | 1.368 s | 1.780 s | 74.8% | 23.4% |
+| 2,651–2,850 | 3,081 | 1.299 s | 1.575 s | 75.0% | 23.3% |
+| 2,971–3,170 | 3,122 | 1.314 s | 1.442 s | 74.7% | 23.4% |
+
+The slower window affected all three depths while update-time proportions stayed close. Median data assembly stayed between 0.47 and 0.59 ms across the four windows, and process peak MLX allocation stayed at 3.16 GiB. Swap fell from 3,190 to 2,894 MiB during the slow window. These measurements show a temporary slowdown without identifying its cause. Throughput recovered without a recipe or batching change.
+
+| Depth, updates 2,971–3,170 | Targets/s | Median update | p95 update | Clipped updates | Median recurrent grad norm | Median gate grad norm |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fast | 3,444 | 1.190 s | 1.196 s | 3.3% | 0.079 | 0.0635 |
+| Standard | 3,124 | 1.314 s | 1.328 s | 12.9% | 0.107 | 0.0661 |
+| Deep | 2,846 | 1.439 s | 1.473 s | 6.7% | 0.128 | 0.0651 |
+
+The forward/backward path is the largest measured cost. The current evidence supports keeping the qualified batch and optimizer while measuring whether the extra depth improves held-out prediction.
