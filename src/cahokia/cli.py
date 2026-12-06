@@ -175,6 +175,9 @@ def main():
     panel = commands.add_parser("freeze-eval", help="freeze local development and final capability panels")
     panel.add_argument("--examples-per-family", type=int, default=12)
     commands.add_parser("verify-eval", help="validate the frozen local capability panels")
+    commands.add_parser("freeze-challenge", help="freeze a separate development record-edit challenge")
+    challenge = commands.add_parser("evaluate-challenge", help="score paired relevant and irrelevant record edits")
+    challenge.add_argument("generation", type=Path)
     calculator = commands.add_parser("exact", help="verify a typed arithmetic call on the bundled WebAssembly module")
     calculator.add_argument("call")
     export = commands.add_parser("export", help="write a standalone local BF16 model bundle")
@@ -619,6 +622,20 @@ def main():
         with compute_session("reward-probe"):
             summary = probe(args.common_checkpoint, home / "data" / "broad-v1" / "tokenizer.json", report)
         print(json.dumps({"report": str(report), **summary}, indent=2))
+        return
+    if args.command in {"freeze-challenge", "evaluate-challenge"}:
+        import uuid
+        from cahokia.eval.challenge import PROTOCOL, evaluate, freeze
+
+        destination = home / "private" / PROTOCOL
+        tokenizer = home / "data" / "broad-v1" / "tokenizer.json"
+        if args.command == "freeze-challenge":
+            result = freeze(destination, tokenizer)
+        else:
+            output = home / "private" / "eval-runs" / f"{PROTOCOL}-{uuid.uuid4().hex}.jsonl"
+            with compute_session("development-challenge-evaluation"):
+                result = evaluate(destination, tokenizer, args.generation, output)
+        print(json.dumps(result, indent=2))
         return
     if args.command in {"freeze-eval", "verify-eval"}:
         from cahokia.eval.panel import audit_panel, freeze_panel

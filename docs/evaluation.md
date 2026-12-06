@@ -42,3 +42,12 @@ Use `uv run cahokia run-report RUN --export DIRECTORY` to export milestone and p
 ## Next review
 
 The first-hour run improved Standard held-out loss while passing none of the three informal prompts. Keep the original broad recipe and repeat the prompts after more exposure. The batch-two pilot is closed for broad training because it gained under 1% and raised peak allocation. The next review measures whether the same checkpoint benefits from extra recurrent passes on frozen passages. A separately trained single-pass control would be required for a claim about training efficiency.
+
+## Record-edit development challenge
+
+```sh
+uv run cahokia freeze-challenge
+uv run cahokia evaluate-challenge PINNED_GENERATION
+```
+
+The separate v1 challenge contains 24 scenarios across auction and inventory. Each has the original, a single relevant edit that reverses the decision, and a single irrelevant edit that preserves it. Records share the same format, and the evidence position is balanced across three locations. Reports group pairwise exact success, correct decisions, evidence correctness, and whether the predicted decision changed as intended. These runs do not read or amend the reserved final panel.
