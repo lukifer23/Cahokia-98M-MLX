@@ -31,3 +31,18 @@ uv run --no-project --python 3.12 --with matplotlib==3.10.8 python scripts/plot-
 ```
 
 Use `--panel full` for the full 72-document curve. The plotter requires complete Fast, Standard, and Deep observations for every included checkpoint.
+
+## Throughput and loss over active training
+
+![Broad-worker throughput and Standard-depth validation loss across the first hour](active-history.png)
+
+[Active-history measurements CSV](active-history.csv)
+
+The first-hour timeline joins three completed broad-worker segments to their compute ledger rows. Throughput includes all charged worker time in each segment. Dashed separators mark the resumes, including the append that expanded corpus capacity to 96M IDs. A validation point is located within bounds set by logged update and data times and the segment's total charged time. The older logs lack exact evaluation timestamps, so the plot shows horizontal timing bounds. Pauses between worker segments contribute no active time.
+
+The local CSV and figure rebuild commands are:
+
+```sh
+uv run python scripts/export-active-history.py broad-first docs/figures/active-history.csv --through-update 2622
+uv run --no-project --python 3.12 --with matplotlib==3.10.8 python scripts/plot-research.py docs/figures docs/figures --active-history docs/figures/active-history.csv
+```

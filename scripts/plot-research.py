@@ -97,6 +97,46 @@ def cost(source, output):
     finish(fig, output, "broad-depth-cost")
 
 
+def active_history(source, output):
+    rows = table(source)
+    series = defaultdict(list)
+    for row in rows:
+        series[row["kind"]].append((
+            float(row["active_hours_start"]), float(row["active_hours_end"]), row["value"], row["label"],
+        ))
+    if not series["throughput"] or not series["validation"]:
+        raise ValueError("active history requires completed throughput intervals and validation measurements")
+    fig, (speed, loss) = plt.subplots(2, 1, figsize=(8.4, 5.2), sharex=True,
+                                      gridspec_kw={"height_ratios": (1, 1.25)})
+    fig.subplots_adjust(left=.13, right=.96, top=.76, bottom=.18, hspace=.26)
+    speed_color, loss_color = DEPTH["Fast"], DEPTH["Standard"]
+    for start, end, value, _ in series["throughput"]:
+        rate = float(value)
+        speed.hlines(rate, start, end, color=speed_color, lw=3)
+        speed.annotate(f"{rate:,.0f}", ((start + end) / 2, rate), xytext=(0, 6),
+                       textcoords="offset points", ha="center", color=speed_color, fontsize=9)
+    rates = [float(value) for _, _, value, _ in series["throughput"]]
+    speed.set_ylim(min(rates) - 120, max(rates) + 120)
+    speed.set_ylabel("Useful targets/s")
+    speed.yaxis.set_major_locator(MaxNLocator(4))
+    for start, end, value, _ in series["validation"]:
+        midpoint = (start + end) / 2
+        loss.errorbar(midpoint, float(value), xerr=(end - start) / 2, fmt="o",
+                      color=loss_color, capsize=3, markersize=4)
+    loss.set(xlabel="Cumulative broad-worker active hours", ylabel="Held-out bits/byte")
+    for start, _, _, label in series["event"]:
+        for ax in (speed, loss):
+            ax.axvline(start, color="#7d8896", lw=.8, linestyle="--", zorder=1)
+        speed.text(start, 1.07, label, transform=speed.get_xaxis_transform(), fontsize=8,
+                   color=MUTED, ha="left", va="bottom")
+    for ax in (speed, loss):
+        ax.grid(axis="y")
+        ax.tick_params(length=0)
+    heading(fig, "Throughput and loss over active training", "Completed broad-worker segments · Standard-depth language holdout",
+            "Intervals show worker throughput averages and bounds on validation timing. Paused time is excluded.")
+    finish(fig, output, "active-history")
+
+
 def paired_checkpoints(source, panel, context):
     grouped = defaultdict(dict)
     for row in table(source):
@@ -172,6 +212,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="folder holding the two sanitized CSV snapshots")
     parser.add_argument("output", type=Path, help="destination for rendered PNG figures")
+    parser.add_argument("--active-history", type=Path, help="completed broad-worker active-history export")
     parser.add_argument("--milestones", type=Path, help="completed milestone CSV for paired figures")
     parser.add_argument("--panel", choices=("subset", "full"), default="subset")
     parser.add_argument("--context", type=int, default=1024)
@@ -181,6 +222,8 @@ def main():
     setup()
     validation(args.source / "standard-validation.csv", args.output)
     cost(args.source / "broad-depth-cost.csv", args.output)
+    if args.active_history is not None:
+        active_history(args.active_history, args.output)
     if points is not None:
         paired_figures(points, args.output, args.panel, args.context)
 
