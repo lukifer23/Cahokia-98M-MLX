@@ -6,16 +6,17 @@ import mlx.core as mx
 
 from cahokia.config import ModelConfig
 from cahokia.data.chat import control_ids, user_prompt_ids
-from cahokia.data.fineweb import sha256_file
 from cahokia.data.tokenizer import encode_text, load_tokenizer
 from cahokia.model import Cahokia
-from cahokia.training.checkpoint import verify_generation
 
 # The largest result is a signed i32 represented in short JSON with two delimiters.
 MAX_RESULT_TOKENS = 48
 
 
 def load_checkpoint(generation, tokenizer_path):
+    from cahokia.data.fineweb import sha256_file
+    from cahokia.training.checkpoint import verify_generation
+
     if not mx.metal.is_available():
         raise RuntimeError("checkpoint inference requires Metal")
     mx.set_default_device(mx.gpu)

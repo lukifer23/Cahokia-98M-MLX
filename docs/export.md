@@ -1,0 +1,18 @@
+# Local model export
+
+The reference inference format contains BF16 weights, the original 16,384-entry tokenizer, the hashed chat template, RoPE and model configuration, supported depth options, and a minimal MLX loader. The bundle carries the source checkpoint digest, update, training phase, and source revision. Reports linked to a verified checkpoint can attest to observed trained depths. The loader allows all three architectural depths and labels depth training evidence gaps.
+
+```sh
+uv run cahokia export CHECKPOINT_GENERATION EXPORT_NAME
+uv run cahokia verify-export EXPORT_NAME --prompt-file PROMPT.txt
+```
+
+Exports live under the local campaign's `exports` directory. The export command checks the recovery checkpoint and tokenizer before writing. It validates exact parameter inventory and payload SHA-256 digests, flushes a temporary directory, and publishes by rename. The temporary and final inference bundle fit inside the campaign's disk guard. The optimizer remains in the retained recovery generation. A BF16 weights file should occupy about 186 MiB for this model.
+
+For a standalone Mac installation, enter the bundle directory, install its pinned `requirements.txt` under Python 3.12, and run the bundled module from that directory.
+
+```sh
+python -m cahokia.model.bundle_cli . --prompt-file PROMPT.txt --depth 1 --depth 2 --depth 3
+```
+
+Add `--tool` to enable the bundled fixed arithmetic module. The launcher loads one model and executes depths sequentially, recording prefill and decode timings, token counts, peak Metal allocation, and tool events. The declared format is Cahokia MLX. Quantized exports and non-MLX loading remain separate experiments.

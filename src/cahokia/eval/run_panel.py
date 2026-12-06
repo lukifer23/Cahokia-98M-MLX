@@ -17,7 +17,7 @@ def evaluate(panel, tokenizer_path, generation, output, *, split, context, cases
         raise ValueError("maximum answer length exceeds the panel reserve")
     if split == "final" and (cases is not None or context is not None):
         raise ValueError("final evaluation requires the entire frozen panel")
-    audit_panel(panel, tokenizer_path)
+    validated = audit_panel(panel, tokenizer_path)
     if context is not None and context not in (0, *SIZES):
         raise ValueError("invalid panel context")
     model, tokenizer, state = load_checkpoint(generation, tokenizer_path)
@@ -31,6 +31,10 @@ def evaluate(panel, tokenizer_path, generation, output, *, split, context, cases
     with (panel / f"{split}-answers.jsonl").open() as handle:
         answers = {row["case"]: parse_answer(json.dumps(row["gold"])) for row in map(json.loads, handle)}
 
+    expected_prompts = None
+    if cases is None:
+        counts = validated["counts"][split]
+        expected_prompts = sum(counts.values()) if context is None else counts[str(context)]
     profile = defaultdict(lambda: defaultdict(int))
     paired = defaultdict(lambda: defaultdict(int))
     total = 0
@@ -41,7 +45,7 @@ def evaluate(panel, tokenizer_path, generation, output, *, split, context, cases
             "checkpoint_sha256": sha256_file(generation / "complete.json"),
             "panel_sha256": sha256_file(panel / "manifest.json"), "chat_template_sha256": CHAT_TEMPLATE_SHA256,
             "split": split, "context_filter": context, "case_limit": cases, "decoding": "greedy",
-            "max_new_tokens": max_new_tokens, "tool_module_sha256": tool_module,
+            "max_new_tokens": max_new_tokens, "tool_module_sha256": tool_module, "expected_prompts": expected_prompts,
         }), file=result)
         selected = set()
         for row in map(json.loads, source):
@@ -69,4 +73,6 @@ def evaluate(panel, tokenizer_path, generation, output, *, split, context, cases
             pattern = "".join("1" if value else "0" for value in correct)
             paired[family][pattern] += 1
             total += 1
+    if expected_prompts is not None and total != expected_prompts:
+        raise ValueError("evaluation did not cover the expected panel")
     return {"evaluated_prompts": total, "by_family_and_depth": profile, "paired_exact_patterns": paired}

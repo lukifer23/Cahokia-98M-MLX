@@ -148,6 +148,12 @@ def main():
     commands.add_parser("verify-eval", help="validate the frozen local capability panels")
     calculator = commands.add_parser("exact", help="verify a typed arithmetic call on the bundled WebAssembly module")
     calculator.add_argument("call")
+    export = commands.add_parser("export", help="write a standalone local BF16 model bundle")
+    export.add_argument("generation", type=Path)
+    export.add_argument("name")
+    verify_export = commands.add_parser("verify-export", help="decode a local BF16 export in a fresh process")
+    verify_export.add_argument("name")
+    verify_export.add_argument("--prompt-file", type=Path, required=True)
     demo = commands.add_parser("generate", help="decode a local checkpoint at a selected recurrent depth")
     demo.add_argument("generation", type=Path)
     demo.add_argument("--prompt-file", type=Path, required=True)
@@ -161,6 +167,9 @@ def main():
     evaluate.add_argument("--cases", type=int)
     evaluate.add_argument("--max-new-tokens", type=int, default=157)
     evaluate.add_argument("--tool", action="store_true", help="allow model-requested arithmetic calls")
+    analysis = commands.add_parser("summarize-panel", help="summarize paired accuracy, uncertainty, and latency")
+    analysis.add_argument("receipt", type=Path)
+    analysis.add_argument("--paired-against", type=Path)
     scorer = commands.add_parser("score-record", help="score a saved JSON response against a reserved answer")
     scorer.add_argument("response", type=Path)
     scorer.add_argument("gold", type=Path)
@@ -178,6 +187,12 @@ def main():
         except ValueError as exc:
             parser.error(str(exc))
         print(json.dumps(asdict(result), indent=2))
+        return
+    if args.command == "summarize-panel":
+        from cahokia.eval.analysis import summarize
+
+        report = summarize(args.receipt, paired_against=args.paired_against)
+        print(json.dumps(report, indent=2))
         return
     if args.command == "score-record":
         from cahokia.eval.records import parse_answer, score
@@ -322,6 +337,42 @@ def main():
                 batch_size=args.batch_size, guard=ResourceGuard(home),
             )
         print(report)
+        return
+    if args.command in {"export", "verify-export"}:
+        import os
+        import sys
+        from cahokia.runtime.supervisor import run_path
+
+        name = run_path(args.name).name
+        output = home / "exports" / name
+        if args.command == "export":
+            from cahokia.model.export import export_bundle
+
+            with compute_session("export"):
+                plan = storage_plan(home, Path(__file__).resolve().parents[2], 20 * GIB, 15 * GIB, GIB)
+                if not plan["fits"]:
+                    parser.error("export exceeds available storage budget")
+                manifest = export_bundle(
+                    args.generation, home / "data" / "broad-v1" / "tokenizer.json",
+                    output, runs=home / "runs" / "managed",
+                )
+            summary = {key: manifest[key] for key in
+                       ("dtype", "trainable_parameters", "source_update", "source_phase", "observed_training_depths")}
+            print(json.dumps({"path": str(output), **summary}, indent=2))
+        else:
+            from cahokia.model.bundle import read_manifest
+
+            with compute_session("export-verification"):
+                read_manifest(output)
+                env = dict(os.environ)
+                for key in ("PYTHONPATH", "PYTHONHOME"):
+                    env.pop(key, None)
+                subprocess.run(
+                    [sys.executable, "-s", "-m", "cahokia.model.bundle_cli", str(output),
+                     "--prompt-file", str(args.prompt_file.resolve()), "--max-new-tokens", "8",
+                     "--depth", "1", "--depth", "2", "--depth", "3"],
+                    cwd=output, env=env, check=True,
+                )
         return
     if args.command == "generate":
         from cahokia.model.inference import generate, load_checkpoint

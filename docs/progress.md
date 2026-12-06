@@ -1,0 +1,20 @@
+# Campaign progress
+
+## Initial qualification and first broad tranche
+
+| Item | Verified result |
+| --- | --- |
+| Machine | Apple M3 Pro Mac15,6, 18 GiB unified memory. macOS 27.3 build 26C5056a, Python 3.12.12, MLX 0.32.5, Metal probe passed. |
+| Storage | About 203 GiB device free during the first broad tranche. Campaign cap 20 GiB, system reserve 15 GiB. Resource guard checks memory, swap, thermal state, and power. |
+| First commit | Local root `b46795fd80f8f4722d58cbc701800525b95e6cda` was pushed and verified on origin. Main has advanced since then. |
+| Model | Exactly 97,536,768 distinct trainables. Fast, Standard, and Deep use one, two, and three passes through the tied block pair. Numerical cache tests cover all three. Broad training has applied updates at all three depths. |
+| Main run | Three-step hybrid Muon on internal matrices, grouped AdamW on embeddings, gates and norms. BF16 compute, FP32 weights and moments, 1,024-token sequences, 4,096 useful targets per update. Linear warmup for 250 updates, then stable rates and a 3/3/14 Fast/Deep/Standard cycle. |
+| Interim sustained rate | At update 963, 3.94M applied targets and about 3,007 useful targets/s across roughly 22 ledger minutes. The synchronized depth rates were about 3.4K Fast, 3.1K Standard, and 2.8K Deep. Peak MLX allocation was 3.16 GiB. |
+| Optimizer comparison | At 122,880 matched targets, held-out bits per byte were 2.7370 for hybrid and 2.8575 for AdamW. Update time was 46.33 vs 30.44 seconds. At about 30 synchronized seconds, held-out bits per byte were 2.7754 vs 2.8626. |
+| Recovery | The broad update-261 checkpoint occupied 830,728,040 bytes and took 1.23 seconds to write. It restored update 261 and resumed at its exact cursor after appending a tranche. A separate uninterrupted comparison matched 110 model and 142 optimizer tensors bit for bit by name and content. |
+| Initial language trajectory | The frozen three-source language panel scored 3.7595 bits per original byte initially and 2.5159 at broad update 261. |
+| Longest qualified backward | A complete synchronized hybrid update at 2,048 tokens. The late context stage needs separate 4K and 8K qualification. The implementation has accepted cached short examples at absolute positions above 9K. |
+| Forecast | At 3,007 useful targets/s, 86 active broad hours yield approximately 931M targets. Adding a separately qualified 40M context stage would give about 9.96 targets per parameter. This is provisional until the one-hour and six-hour measurements and actual context throughput. |
+| Next optimization | Compare batch-one accumulation-four with batch-two accumulation-two at identical target counts, recurrent depths, corpus and optimizer. Timing instrumentation is ready. The running worker began before that instrumentation and continues on its original shape. |
+
+The qualified engineering source was a pilot. The sustained launch used the new broad tokenizer and pinned 70/20/10 three-source mixture. Checkpointed broad training began from the same reproducible initialization. The held-out capability panel is separate from the loss used here. [Training plan](training-plan.md) · [Qualification measurements](qualification.md)
