@@ -2,6 +2,7 @@
 """Render publication figures from Cahokia's sanitized CSV exports."""
 import argparse
 import csv
+import math
 from collections import defaultdict
 from pathlib import Path
 
@@ -96,15 +97,92 @@ def cost(source, output):
     finish(fig, output, "broad-depth-cost")
 
 
+def paired_checkpoints(source, panel, context):
+    grouped = defaultdict(dict)
+    for row in table(source):
+        if (row["protocol"], row["panel"], row["domain"], row["context"]) != (
+            "paired-language-v1", panel, "all", str(context),
+        ):
+            continue
+        key = int(row["applied_targets"]), row["checkpoint_sha256"]
+        depth = int(row["depth"])
+        if depth in grouped[key]:
+            raise ValueError("milestone file has duplicate observations for a depth")
+        grouped[key][depth] = row
+    if len(grouped) < 2:
+        raise ValueError("paired figures require at least two scored checkpoints in one panel and context")
+    for key, rows in grouped.items():
+        if set(rows) != {1, 2, 3}:
+            raise ValueError(f"incomplete depth comparison at {key[0]} targets")
+        if len({(row["documents"], row["targets"], row["utf8_bytes"]) for row in rows.values()}) != 1:
+            raise ValueError(f"inconsistent scored passages at {key[0]} targets")
+    if len({rows[1]["targets"] for rows in grouped.values()}) != 1:
+        raise ValueError("paired curve requires one fixed held-out target count")
+    return sorted(grouped.items())
+
+
+def paired_figures(points, output, panel, context):
+    if len({key[0] for key, _ in points}) != len(points):
+        raise ValueError("paired curve has multiple checkpoints at the same training exposure")
+    x = [key[0] / 1e6 for key, _ in points]
+    sample = points[0][1][1]["documents"]
+    description = f"{sample} fixed documents · {context:,}-token context"
+    if panel == "subset":
+        description += " · exploratory"
+
+    fig, ax = plt.subplots(figsize=(8.4, 4.55))
+    fig.subplots_adjust(left=.11, right=.96, top=.78, bottom=.18)
+    for depth, (label, shade) in enumerate(DEPTH.items(), 1):
+        ax.plot(x, [float(rows[depth]["bits_per_original_byte"]) for _, rows in points],
+                marker="o", color=shade, lw=1.7, label=label)
+    ax.set(xlabel="Applied training targets (millions)", ylabel="Bits per original UTF-8 byte")
+    ax.grid(axis="y")
+    ax.legend(ncols=3, loc="best")
+    heading(fig, "Held-out prediction by recurrent depth", description,
+            "Fast, Standard, and Deep use identical weights and passages at each checkpoint.")
+    finish(fig, output, f"paired-depth-{panel}-{context}")
+
+    fig, ax = plt.subplots(figsize=(8.4, 4.55))
+    fig.subplots_adjust(left=.14, right=.96, top=.78, bottom=.18)
+    comparisons = ((2, "fast", "Standard − Fast", DEPTH["Standard"]),
+                   (3, "standard", "Deep − Standard", DEPTH["Deep"]),
+                   (3, "fast", "Deep − Fast", DEPTH["Fast"]))
+    for depth, baseline, label, shade in comparisons:
+        def values(field):
+            result = [float(rows[depth][f"vs_{baseline}_{field}"]) for _, rows in points]
+            if not all(math.isfinite(value) for value in result):
+                raise ValueError(f"non-finite result for {label}")
+            return result
+
+        effect, lower, upper = (values(field) for field in ("bits_per_byte", "interval_low", "interval_high"))
+        if any(lo > hi for lo, hi in zip(lower, upper, strict=True)):
+            raise ValueError(f"reversed confidence bounds for {label}")
+        ax.plot(x, effect, marker="o", lw=1.7, color=shade, label=label)
+        ax.fill_between(x, lower, upper, color=shade, alpha=.10)
+    ax.axhline(0, lw=1, linestyle="--", color=MUTED)
+    ax.set(xlabel="Applied training targets (millions)", ylabel="Paired difference (bits/byte)")
+    ax.grid(axis="y")
+    ax.legend(ncols=3, loc="best", fontsize=8.5)
+    heading(fig, "Prediction changes with extra passes", description,
+            "Negative favors extra passes. Bands show 95% paired document-bootstrap intervals.")
+    finish(fig, output, f"paired-effects-{panel}-{context}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="folder holding the two sanitized CSV snapshots")
     parser.add_argument("output", type=Path, help="destination for rendered PNG figures")
+    parser.add_argument("--milestones", type=Path, help="completed milestone CSV for paired figures")
+    parser.add_argument("--panel", choices=("subset", "full"), default="subset")
+    parser.add_argument("--context", type=int, default=1024)
     args = parser.parse_args()
+    points = paired_checkpoints(args.milestones, args.panel, args.context) if args.milestones else None
     args.output.mkdir(parents=True, exist_ok=True)
     setup()
     validation(args.source / "standard-validation.csv", args.output)
     cost(args.source / "broad-depth-cost.csv", args.output)
+    if points is not None:
+        paired_figures(points, args.output, args.panel, args.context)
 
 
 if __name__ == "__main__":

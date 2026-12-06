@@ -23,3 +23,11 @@ uv run --no-project --python 3.12 --with matplotlib==3.10.8 python scripts/plot-
 ```
 
 Checkpoint-level tables and raw log availability are described in the [paired evaluation protocol](../evaluation.md). Curves comparing prediction quality by depth and uncertainty will use completed paired receipts.
+
+After at least two checkpoints have completed the same paired panel and context, pass the exported milestone table to also render the depth curves and paired prediction differences with 95% document-bootstrap intervals.
+
+```sh
+uv run --no-project --python 3.12 --with matplotlib==3.10.8 python scripts/plot-research.py docs/figures FIGURE_OUTPUT --milestones RESEARCH_OUTPUT/milestones.csv --panel subset --context 1024
+```
+
+Use `--panel full` for the full 72-document curve. The plotter requires complete Fast, Standard, and Deep observations for every included checkpoint.
