@@ -146,7 +146,9 @@ def main():
     gpu = commands.add_parser("gpu-samples", help="sample the read-only Apple GPU device counter")
     gpu.add_argument("--count", type=int, default=16)
     gpu.add_argument("--interval", type=float, default=0.5)
-    commands.add_parser("run-report", help="summarize depth, exposure, and active throughput").add_argument("name")
+    run_report = commands.add_parser("run-report", help="summarize depth, exposure, and active throughput")
+    run_report.add_argument("name")
+    run_report.add_argument("--export", type=Path, help="write sanitized research tables and a Markdown log")
     pin = commands.add_parser("pin-checkpoint", help="preserve a full local checkpoint outside rolling retention")
     pin.add_argument("run")
     pin.add_argument("name")
@@ -275,7 +277,12 @@ def main():
     if args.command == "run-report":
         from cahokia.runtime.report import summarize
 
-        print(json.dumps(summarize(args.name), indent=2))
+        report = summarize(args.name)
+        if args.export is not None:
+            from cahokia.runtime.research_export import export_research
+
+            report["export"] = export_research(args.name, report, args.export)
+        print(json.dumps(report, indent=2))
         return
     if args.command == "prepare-sft":
         from cahokia.data.instructions import build_instructions
@@ -443,6 +450,13 @@ def main():
             evaluation_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=source, text=True).strip()
             dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=source))
             panel = home / "private" / "language-depth" / f"{PROTOCOL}.json"
+            checkpoint_parent = args.generation.resolve().parent
+            if checkpoint_parent.parent == home / "milestones":
+                source_run = checkpoint_parent.name
+            elif checkpoint_parent.parent == home / "checkpoints" and checkpoint_parent.name.startswith("managed-"):
+                source_run = checkpoint_parent.name.removeprefix("managed-")
+            else:
+                source_run = None
             receipt = panel.parent / f"review-{uuid.uuid4().hex}.jsonl"
             with compute_session("paired-language-review"):
                 model, _, state = load_checkpoint(args.generation, dataset / "tokenizer.json")
@@ -451,7 +465,7 @@ def main():
                     "checkpoint_update": state["update"],
                     "applied_targets": state["targets_seen"],
                     "base_applied_targets": state.get("base_targets_seen"),
-                    "run": state.get("run"),
+                    "run": state.get("run", source_run),
                     "attempt": state.get("attempt"),
                     "training_ledger_row_id": state.get("ledger_row_id"),
                     "phase": state["phase"],

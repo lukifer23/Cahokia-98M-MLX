@@ -67,6 +67,8 @@ def summarize(name):
                 segment["useful_targets"] += row["useful_targets"]
                 segment["update_seconds"] += row["update_seconds"]
             elif "evaluation" in row:
+                row.setdefault("evaluation_commit", header.get("source_commit"))
+                row.setdefault("evaluation_dirty", header.get("source_dirty"))
                 for metric in (row, *row.get("by_domain", {}).values()):
                     if "perplexity" not in metric and "loss_nats_per_target" in metric:
                         metric["perplexity"] = math.exp(metric["loss_nats_per_target"])
