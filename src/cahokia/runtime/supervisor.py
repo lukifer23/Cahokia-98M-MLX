@@ -166,7 +166,7 @@ def worker(name, attempt, inherited_lock):
         from cahokia.runtime.resources import GIB, ResourceGuard
         from cahokia.training import qualify
 
-        if phase not in {"qualification", "broad-pretraining"}:
+        if phase not in {"qualification", "broad-pretraining", "common-sft"}:
             raise ValueError("invalid supervised phase")
         with compute_session(f"managed-{phase}") as remaining:
             admit_checkpoint()
@@ -180,12 +180,28 @@ def worker(name, attempt, inherited_lock):
                 max_seconds = review_window(elapsed)
                 if max_seconds < 60:
                     raise RuntimeError("broad pretraining has reached its active budget allocation")
-            report, outcome = qualify(
-                home / "data" / dataset_name, root, **config, target=True,
-                time_budget=min(max_seconds, remaining), checkpoint_root=checkpoints,
-                resume=checkpoints.exists(), control=control, guard=ResourceGuard(home),
-                checkpoint_interval=checkpoint_interval, admit_checkpoint=admit_checkpoint,
-            )
+            controls = {
+                "checkpoint_root": checkpoints, "resume": checkpoints.exists(), "control": control,
+                "guard": ResourceGuard(home), "checkpoint_interval": checkpoint_interval,
+                "admit_checkpoint": admit_checkpoint,
+            }
+            if phase == "common-sft":
+                from cahokia.training.instructions import supervised_fit
+
+                elapsed = previous_phase_seconds("managed-common-sft")
+                allowance = 10 * 3600 - elapsed
+                if allowance < 60:
+                    raise RuntimeError("common supervised training has reached its active budget allocation")
+                report, outcome = supervised_fit(
+                    home / "data" / "instructions-v1", home / "data" / dataset_name / "tokenizer.json",
+                    Path(config["base_generation"]), root, epochs=config["epochs"], accumulation=config["accumulation"],
+                    time_budget=min(allowance, remaining), **controls,
+                )
+            else:
+                report, outcome = qualify(
+                    home / "data" / dataset_name, root, **config, target=True,
+                    time_budget=min(max_seconds, remaining), **controls,
+                )
             update(state=outcome, report=str(report), failure_streak=0)
     except BaseException as exc:
         update(state="failed", error=str(exc), failure_streak=failures + 1)

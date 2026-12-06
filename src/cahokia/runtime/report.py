@@ -67,9 +67,13 @@ def summarize(name):
             "median_step_seconds": statistics.median(row["update_seconds"] for row in group),
         }
     durable_update = durable_boundary(name)
+    recovery, milestones = retained(name)
+    config = json.loads((root / "config.json").read_text())
     return {
         "state": current["state"], "worker_lock_held": current["worker_lock_held"],
         "last_update": max(updates, default=0), "published_checkpoint_update": durable_update,
+        "checkpoint_interval_seconds": config.get("checkpoint_interval", 1200),
+        "rolling_generations": recovery, "pinned_milestones": milestones,
         "applied_targets": applied, "targets_per_parameter": applied / PARAMETERS,
         "observed_attempted_targets": attempted, "observed_update_seconds": observed_seconds,
         "ledger_active_seconds": active_seconds,
@@ -100,3 +104,24 @@ def ledger_time(pids):
         count, = db.execute("SELECT coalesce(sum(seconds), 0) FROM compute WHERE pid IN (" + placeholders + ")",
                             tuple(pids)).fetchone()
     return count
+
+
+def retained(name):
+    home = artifact_home()
+    recovery_root = home / "checkpoints" / ("managed-" + name)
+    archive_root = home / "milestones" / name
+    groups = []
+    for directory in (recovery_root, archive_root):
+        rows = []
+        if directory.is_dir():
+            for path in sorted(directory.iterdir()):
+                if path.name.startswith(".") or not (path / "complete.json").is_file():
+                    continue
+                try:
+                    state = json.loads((path / "state.json").read_text())
+                except FileNotFoundError:
+                    continue
+                rows.append({"name": path.name, "update": state["update"],
+                             "targets_seen": state["targets_seen"]})
+        groups.append(rows)
+    return groups

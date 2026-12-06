@@ -19,9 +19,12 @@ from cahokia.optim import optimizer_for
 from cahokia.training.checkpoint import restore_checkpoint, save_checkpoint
 
 
-def build_update(model, optimizer, depth, rates):
-    def loss(tokens, targets):
-        return mx.mean(mx.fast.cross_entropy(model(tokens, depth), targets))
+def build_update(model, optimizer, depth, rates, *, supervised=False):
+    def loss(tokens, targets, assistant=None):
+        losses = mx.fast.cross_entropy(model(tokens, depth), targets)
+        if supervised:
+            return mx.sum(mx.where(assistant, losses, 0.0)) / mx.maximum(mx.sum(assistant), 1)
+        return mx.mean(losses)
 
     value_and_grad = nn.value_and_grad(model, loss)
     gradient = mx.compile(value_and_grad, inputs=model.state, outputs=model.state)
@@ -38,12 +41,22 @@ def build_update(model, optimizer, depth, rates):
     def update(batches, lr_fraction):
         start = time.monotonic()
         gradients = loss_total = None
-        for x, y in batches:
-            value, current = gradient(x, y)
+        count = 0
+        for batch in batches:
+            weight = 1
+            if supervised:
+                x, y, assistant, weight = batch
+                if weight <= 0:
+                    raise ValueError("instruction microbatch has no assistant targets")
+                value, current = gradient(x, y, assistant)
+                value = value * weight
+                current = tree_map(lambda leaf: leaf * weight, current)
+            else:
+                value, current = gradient(*batch)
+            count += weight
             gradients = current if gradients is None else tree_map(mx.add, gradients, current)
             loss_total = value if loss_total is None else loss_total + value
             mx.eval(gradients, loss_total)
-        count = len(batches)
         if count > 1:
             gradients = tree_map(lambda leaf: leaf / count, gradients)
         squared = [mx.sum(leaf.astype(mx.float32) ** 2) for _, leaf in tree_flatten(gradients)]

@@ -52,9 +52,16 @@ def storage_plan(home, checkout, cap_bytes, floor_bytes, additional_bytes):
     mount_path = next(path for path in (home, *home.parents) if path.exists())
     usage = shutil.disk_usage(mount_path)
     # Count allocated bytes, including incomplete writes and local staging.
-    project_bytes = sum(
-        path.lstat().st_blocks * 512 for path in home.rglob("*") if not path.is_dir()
-    )
+    project_bytes = 0
+    charged_inodes = set()
+    for path in home.rglob("*"):
+        if path.is_dir():
+            continue
+        inode = path.lstat()
+        identity = (inode.st_dev, inode.st_ino)
+        if identity not in charged_inodes:
+            project_bytes += inode.st_blocks * 512
+            charged_inodes.add(identity)
     return {
         "home": str(home),
         "project_allocated_bytes": project_bytes,
@@ -98,6 +105,13 @@ def main():
     qualify.add_argument("--eval-documents", type=int, default=0)
     qualify.add_argument("--max-update-seconds", type=float)
     qualify.add_argument("--varying", action="store_true", help="train the deterministic depth schedule")
+    instructions = commands.add_parser("prepare-sft", help="prepare the local, masked instruction corpus")
+    instructions.add_argument("--synthetic-count", type=int, default=4096)
+    sft = commands.add_parser("launch-sft", help="launch common instruction tuning from a verified base")
+    sft.add_argument("name")
+    sft.add_argument("base_generation", type=Path)
+    sft.add_argument("--epochs", type=int, default=1)
+    sft.add_argument("--accumulation", type=int, default=4)
     pretrain = commands.add_parser("launch-pretraining", help="launch a verified broad pretraining tranche")
     pretrain.add_argument("name")
     pretrain.add_argument("--plan", type=Path, required=True)
@@ -114,21 +128,45 @@ def main():
     for action in ("status", "pause", "resume", "stop"):
         commands.add_parser(action, help=f"{action} a managed run").add_argument("name")
     commands.add_parser("run-report", help="summarize depth, exposure, and active throughput").add_argument("name")
+    pin = commands.add_parser("pin-checkpoint", help="preserve a full local checkpoint outside rolling retention")
+    pin.add_argument("run")
+    pin.add_argument("name")
+    pin.add_argument("--update", type=int)
     panel = commands.add_parser("freeze-eval", help="freeze local development and final capability panels")
     panel.add_argument("--examples-per-family", type=int, default=12)
     commands.add_parser("verify-eval", help="validate the frozen local capability panels")
+    calculator = commands.add_parser("exact", help="verify a typed arithmetic call on the bundled WebAssembly module")
+    calculator.add_argument("call")
+    demo = commands.add_parser("generate", help="decode a local checkpoint at a selected recurrent depth")
+    demo.add_argument("generation", type=Path)
+    demo.add_argument("--prompt-file", type=Path, required=True)
+    demo.add_argument("--depth", type=int, choices=(1, 2, 3), action="append")
+    demo.add_argument("--max-new-tokens", type=int, default=96)
+    demo.add_argument("--tool", action="store_true", help="enable the bounded arithmetic tool")
     evaluate = commands.add_parser("evaluate-panel", help="score paired depths on a frozen capability panel")
     evaluate.add_argument("generation", type=Path)
     evaluate.add_argument("--split", choices=("development", "final"), default="development")
     evaluate.add_argument("--context", choices=(0, 1024, 2048, 4096, 8192), type=int)
     evaluate.add_argument("--cases", type=int)
     evaluate.add_argument("--max-new-tokens", type=int, default=157)
+    evaluate.add_argument("--tool", action="store_true", help="allow model-requested arithmetic calls")
     scorer = commands.add_parser("score-record", help="score a saved JSON response against a reserved answer")
     scorer.add_argument("response", type=Path)
     scorer.add_argument("gold", type=Path)
     args = parser.parse_args()
     if args.command == "inspect":
         print(json.dumps(inspect_host(), indent=2))
+        return
+    if args.command == "exact":
+        from dataclasses import asdict
+
+        from cahokia.compute import Arithmetic, parse_call
+
+        try:
+            result = Arithmetic().execute(parse_call(args.call))
+        except ValueError as exc:
+            parser.error(str(exc))
+        print(json.dumps(asdict(result), indent=2))
         return
     if args.command == "score-record":
         from cahokia.eval.records import parse_answer, score
@@ -137,12 +175,39 @@ def main():
         print(json.dumps(score(args.response.read_text(), expected), indent=2))
         return
     home = artifact_home()
+    if args.command == "pin-checkpoint":
+        from cahokia.runtime.supervisor import run_path
+        from cahokia.training.milestones import pin_checkpoint
+
+        try:
+            run_name = run_path(args.run).name
+            record = pin_checkpoint(
+                home / "checkpoints" / ("managed-" + run_name),
+                home / "milestones" / run_name,
+                args.name,
+                update=args.update,
+            )
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
+        print(json.dumps(record, indent=2))
+        return
     if args.command == "run-report":
         from cahokia.runtime.report import summarize
 
         print(json.dumps(summarize(args.name), indent=2))
         return
-    if args.command in {"launch-pretraining", "launch-qualification", "status", "pause", "resume", "stop"}:
+    if args.command == "prepare-sft":
+        from cahokia.data.instructions import build_instructions
+
+        with compute_session("sft-data"):
+            plan = storage_plan(home, Path(__file__).resolve().parents[2], 20 * GIB, 15 * GIB, GIB)
+            if not plan["fits"]:
+                parser.error("instruction data exceeds the storage budget")
+            data = home / "data"
+            print(json.dumps(build_instructions(data / "instructions-v1", data / "broad-v1" / "tokenizer.json",
+                                                synthetic_count=args.synthetic_count), indent=2))
+        return
+    if args.command in {"launch-sft", "launch-pretraining", "launch-qualification", "status", "pause", "resume", "stop"}:
         from cahokia.runtime import supervisor
 
         try:
@@ -156,6 +221,16 @@ def main():
                     "dataset_name": "broad-v1" if args.mixture else "fineweb-qualification-v1",
                 }
                 result = supervisor.launch(args.name, config)
+            elif args.command == "launch-sft":
+                if not 1 <= args.epochs <= 6 or not 1 <= args.accumulation <= 8:
+                    parser.error("supervised training allows 1–6 epochs and 1–8 microbatches per update")
+                if not (home / "data" / "instructions-v1" / "manifest.json").is_file():
+                    parser.error("prepare the masked instruction corpus before launching")
+                result = supervisor.launch(args.name, {
+                    "dataset_name": "broad-v1", "phase": "common-sft",
+                    "base_generation": str(args.base_generation.resolve()),
+                    "epochs": args.epochs, "accumulation": args.accumulation,
+                })
             elif args.command == "launch-pretraining":
                 from cahokia.training.plan import PretrainPlan
 
@@ -214,6 +289,25 @@ def main():
             )
         print(report)
         return
+    if args.command == "generate":
+        from cahokia.model.inference import generate, load_checkpoint
+
+        if not 1 <= args.max_new_tokens <= 1024:
+            parser.error("maximum new tokens must be between 1 and 1024")
+        prompt = args.prompt_file.read_text()
+        with compute_session("generation"):
+            model, tokenizer, _ = load_checkpoint(args.generation, home / "data" / "broad-v1" / "tokenizer.json")
+            arithmetic = None
+            if args.tool:
+                from cahokia.compute import Arithmetic
+
+                arithmetic = Arithmetic()
+            for depth in dict.fromkeys(args.depth or [2]):
+                observation = generate(
+                    model, tokenizer, prompt, depth=depth, max_new_tokens=args.max_new_tokens, arithmetic=arithmetic,
+                )
+                print(json.dumps(observation, ensure_ascii=False))
+        return
     if args.command == "evaluate-panel":
         import uuid
 
@@ -226,7 +320,7 @@ def main():
             report = home / "private" / "eval-runs" / f"{args.split}-{uuid.uuid4().hex}.jsonl"
             result = evaluate(
                 panel, home / "data" / "broad-v1" / "tokenizer.json", args.generation, report,
-                split=args.split, context=args.context, cases=args.cases, max_new_tokens=args.max_new_tokens,
+                split=args.split, context=args.context, cases=args.cases, max_new_tokens=args.max_new_tokens, tool=args.tool,
             )
         print(json.dumps({"report": str(report), **result}, indent=2))
         return

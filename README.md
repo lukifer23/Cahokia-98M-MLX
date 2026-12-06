@@ -6,7 +6,7 @@ Cahokia is a from-scratch language model experiment for an 18 GiB Apple M3 Pro. 
 
 - **Variable depth.** Two middle blocks repeat one, two, or three times for 12, 14, or 16 total block executions. Standard uses two passes. Paired evaluation reports answer changes, evidence, latency, generated tokens, and memory.
 - **Long documents.** The primary target is useful context at 8,192 tokens. The held-out tasks include corrections, distant evidence, distractors, aggregation, and justified abstention.
-- **Exact computation.** A switchable local WASM runtime is planned for a small set of bounded integer operations. The model must select the operation and operands. The demo will show calls and results beside an unaided answer.
+- **Exact computation.** A switchable local WASM runtime implements bounded integer operations. The model must select each operation and its operands. The CLI can show this trace beside unaided answers. Learned tool accuracy is measured after instruction tuning.
 - **Training recipe.** Hybrid Muon updates the internal projection matrices, with AdamW on embeddings, gates, and learned norms. A matched AdamW control uses the same recurrent architecture.
 
 ## Current status
@@ -35,6 +35,8 @@ The default artifact directory is `~/.local/share/cahokia`. Set `CAHOKIA_HOME` t
 | [Campaign plan](docs/campaign.md) | Phase budgets, stop conditions, and primary-source decisions |
 | [Architecture](docs/architecture.md) | Parameter accounting, initialization, recurrent attention, and cache behavior |
 | [Reserved evaluation](docs/evaluation.md) | Separate development and final generator families, paired contexts, and scoring |
+| [Checkpoints and milestones](docs/checkpoints.md) | Save cadence, rolling cleanup, and compare-ready pins |
+| [Exact computation](docs/exact-computation.md) | WebAssembly arithmetic, transcript masking, and experiment boundaries |
 | [Data](docs/data.md) | Source provenance, tokenizer, local shard format, and current coverage |
 | [Qualification](docs/qualification.md) | Runnable pilots, preliminary measurements, and current recovery behavior |
 | [Operating contract](AGENTS.md) | Repository and machine limits |

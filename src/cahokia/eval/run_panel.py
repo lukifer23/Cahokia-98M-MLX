@@ -6,12 +6,13 @@ from collections import defaultdict
 from cahokia.data.fineweb import sha256_file
 from cahokia.eval.panel import ANSWER_RESERVE, SIZES, audit_panel
 from cahokia.eval.records import parse_answer, score
-from cahokia.model.inference import CHAT_TEMPLATE_SHA256, generate, load_checkpoint
+from cahokia.data.chat import CHAT_TEMPLATE_SHA256
+from cahokia.model.inference import generate, load_checkpoint
 
 DEPTHS = (1, 2, 3)
 
 
-def evaluate(panel, tokenizer_path, generation, output, *, split, context, cases, max_new_tokens):
+def evaluate(panel, tokenizer_path, generation, output, *, split, context, cases, max_new_tokens, tool=False):
     if not 1 <= max_new_tokens <= ANSWER_RESERVE - 3:
         raise ValueError("maximum answer length exceeds the panel reserve")
     if split == "final" and (cases is not None or context is not None):
@@ -20,6 +21,13 @@ def evaluate(panel, tokenizer_path, generation, output, *, split, context, cases
     if context is not None and context not in (0, *SIZES):
         raise ValueError("invalid panel context")
     model, tokenizer, state = load_checkpoint(generation, tokenizer_path)
+    arithmetic = None
+    tool_module = None
+    if tool:
+        from cahokia.compute import MODULE_SHA256, Arithmetic
+
+        arithmetic = Arithmetic()
+        tool_module = MODULE_SHA256
     with (panel / f"{split}-answers.jsonl").open() as handle:
         answers = {row["case"]: parse_answer(json.dumps(row["gold"])) for row in map(json.loads, handle)}
 
@@ -33,7 +41,7 @@ def evaluate(panel, tokenizer_path, generation, output, *, split, context, cases
             "checkpoint_sha256": sha256_file(generation / "complete.json"),
             "panel_sha256": sha256_file(panel / "manifest.json"), "chat_template_sha256": CHAT_TEMPLATE_SHA256,
             "split": split, "context_filter": context, "case_limit": cases, "decoding": "greedy",
-            "max_new_tokens": max_new_tokens,
+            "max_new_tokens": max_new_tokens, "tool_module_sha256": tool_module,
         }), file=result)
         selected = set()
         for row in map(json.loads, source):
@@ -46,7 +54,10 @@ def evaluate(panel, tokenizer_path, generation, output, *, split, context, cases
             family = f"{row['family']}/{row['context'] or 'short'}"
             correct = []
             for depth in DEPTHS:
-                observation = generate(model, tokenizer, row["prompt"], depth=depth, max_new_tokens=max_new_tokens)
+                observation = generate(
+                    model, tokenizer, row["prompt"], depth=depth, max_new_tokens=max_new_tokens,
+                    arithmetic=arithmetic, context_limit=row["context"] or 1024,
+                )
                 scores = score(observation["response"], answers[key])
                 print(json.dumps({"case": key, "family": row["family"], "context": row["context"],
                                   "scores": scores, **observation}), file=result)

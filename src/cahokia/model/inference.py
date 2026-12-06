@@ -1,22 +1,21 @@
 """Sequential cached decoding from a verified local checkpoint."""
 
-import hashlib
 import time
 
 import mlx.core as mx
 
 from cahokia.config import ModelConfig
-from cahokia.data.tokenizer import CONTROLS, encode_text, load_tokenizer
+from cahokia.data.chat import control_ids, user_prompt_ids
+from cahokia.data.fineweb import sha256_file
+from cahokia.data.tokenizer import encode_text, load_tokenizer
 from cahokia.model import Cahokia
 from cahokia.training.checkpoint import verify_generation
 
-CHAT_TEMPLATE = "<|user|>{literal_user_text}<|end_turn|><|assistant|>"
-CHAT_TEMPLATE_SHA256 = hashlib.sha256(CHAT_TEMPLATE.encode()).hexdigest()
+# The largest result is a signed i32 represented in short JSON with two delimiters.
+MAX_RESULT_TOKENS = 48
 
 
 def load_checkpoint(generation, tokenizer_path):
-    from cahokia.data.fineweb import sha256_file
-
     if not mx.metal.is_available():
         raise RuntimeError("checkpoint inference requires Metal")
     mx.set_default_device(mx.gpu)
@@ -32,42 +31,98 @@ def load_checkpoint(generation, tokenizer_path):
     return model, tokenizer, state
 
 
-def user_prompt_ids(tokenizer, prompt):
-    control = {token: tokenizer.token_to_id(token) for token in CONTROLS}
-    return [control["<|user|>"], *encode_text(tokenizer, prompt),
-            control["<|end_turn|>"], control["<|assistant|>"]]
+def generate(model, tokenizer, prompt, *, depth, max_new_tokens, chunk_size=512, arithmetic=None, context_limit=None):
+    if arithmetic is not None:
+        from cahokia.compute import MAX_CALLS, MAX_CALL_TOKENS, parse_call
 
-
-def generate(model, tokenizer, prompt, *, depth, max_new_tokens, chunk_size=512):
     ids = user_prompt_ids(tokenizer, prompt)
+    limit = min(context_limit, model.config.context_limit) if context_limit else model.config.context_limit
     capacity = len(ids) + max_new_tokens
-    if max_new_tokens < 1 or chunk_size < 1 or capacity > model.config.context_limit:
+    if max_new_tokens < 1 or chunk_size < 1 or capacity > limit:
         raise ValueError("prompt and answer budget exceed model context")
-    generated = []
+    if arithmetic is not None:
+        capacity = min(limit, capacity + MAX_CALLS * MAX_RESULT_TOKENS)
     cache = model.new_cache(depth, capacity=capacity)
-    stop = {tokenizer.token_to_id(token) for token in ("<|end_turn|>", "<|end_document|>")}
+    control = control_ids(tokenizer)
+    stop = {control["end_turn"], control["end_document"]}
+    ordinary_ids = mx.arange(tokenizer.get_vocab_size()) >= len(control)
+    normal = ordinary_ids | (mx.arange(tokenizer.get_vocab_size()) == control["end_turn"])
+    normal |= mx.arange(tokenizer.get_vocab_size()) == control["end_document"]
+    with_call = normal | (mx.arange(tokenizer.get_vocab_size()) == control["tool_call"])
+    in_call = ordinary_ids | (mx.arange(tokenizer.get_vocab_size()) == control["end_call"])
+
+    def consume(tokens):
+        logits = model(mx.array([tokens]), depth, cache=cache, last_only=True)
+        mx.eval(logits, cache.slots)
+        return logits
+
+    answer = []
+    events = []
+    call_ids = None
+    emitted = 0
+    injected = 0
+    first = None
     mx.reset_peak_memory()
     started = time.monotonic()
     for offset in range(0, len(ids), chunk_size):
-        logits = model(mx.array([ids[offset:offset + chunk_size]]), depth, cache=cache, last_only=True)
-        mx.eval(logits, cache.slots)
-    first = None
+        logits = consume(ids[offset:offset + chunk_size])
     for step in range(max_new_tokens):
-        token = int(mx.argmax(logits[0, 0]).item())
-        end = time.monotonic()
+        if cache.length >= capacity:
+            break
+        if call_ids is not None:
+            allowed = in_call
+        elif arithmetic is not None and len(events) < MAX_CALLS and capacity - cache.length > MAX_RESULT_TOKENS + 2:
+            allowed = with_call
+        else:
+            allowed = normal
+        token = int(mx.argmax(mx.where(allowed, logits[0, 0], -mx.inf)).item())
+        emitted += 1
         if first is None:
-            first = end
+            first = time.monotonic()
         if token in stop:
             break
-        generated.append(token)
+        suffix = [token]
+        if token == control["tool_call"]:
+            call_ids = []
+        elif token == control["end_call"] and call_ids is not None:
+            text = tokenizer.decode(call_ids, skip_special_tokens=False)
+            event = {"request": text}
+            try:
+                call = parse_call(text)
+            except ValueError:
+                result_text = '{"error":"invalid_call"}'
+            else:
+                result = arithmetic.execute(call)
+                result_text = result.text()
+                event.update(fuel=result.fuel, seconds=result.seconds)
+            external = [control["tool_result"], *encode_text(tokenizer, result_text), control["end_result"]]
+            if len(external) > MAX_RESULT_TOKENS:
+                raise RuntimeError("arithmetic result exceeded the transcript budget")
+            if 1 + len(external) > capacity - cache.length:
+                events.append({**event, "result": None, "error": "context_budget"})
+                call_ids = None
+                break
+            injected += len(external)
+            suffix.extend(external)
+            events.append({**event, "result": result_text})
+            call_ids = None
+        elif call_ids is not None:
+            call_ids.append(token)
+            if len(call_ids) >= MAX_CALL_TOKENS:
+                events.append({"request": None, "result": None, "error": "call_token_budget"})
+                call_ids = None
+                break
+        else:
+            answer.append(token)
         if step + 1 < max_new_tokens:
-            logits = model(mx.array([[token]]), depth, cache=cache, last_only=True)
-            mx.eval(logits, cache.slots)
+            logits = consume(suffix)
+    if call_ids is not None:
+        events.append({"request": None, "result": None, "error": "incomplete_call"})
+    end = time.monotonic()
     return {
-        "response": tokenizer.decode(generated, skip_special_tokens=False), "prompt_tokens": len(ids),
-        "generated_tokens": len(generated), "latency_seconds": end - started,
-        "first_token_seconds": first - started,
-        "decode_tokens_per_second": (len(generated) - 1) / (end - first) if len(generated) > 1 else None,
-        "mlx_peak_bytes": mx.get_peak_memory(),
-        "mlx_active_bytes": mx.get_active_memory(), "depth": depth,
+        "response": tokenizer.decode(answer, skip_special_tokens=False), "prompt_tokens": len(ids),
+        "generated_tokens": emitted, "external_result_tokens": injected, "tool_calls": events,
+        "latency_seconds": end - started, "first_token_seconds": first - started,
+        "decode_tokens_per_second": (emitted - 1) / (end - first) if emitted > 1 and end > first else None,
+        "mlx_peak_bytes": mx.get_peak_memory(), "mlx_active_bytes": mx.get_active_memory(), "depth": depth,
     }
