@@ -54,6 +54,9 @@ def summarize(name):
                 segment["useful_targets"] += row["useful_targets"]
                 segment["update_seconds"] += row["update_seconds"]
             elif "evaluation" in row:
+                for metric in (row, *row.get("by_domain", {}).values()):
+                    if "perplexity" not in metric and "loss_nats_per_target" in metric:
+                        metric["perplexity"] = math.exp(metric["loss_nats_per_target"])
                 evaluations.append(row)
             elif "checkpoint" in row:
                 receipts.append(row)

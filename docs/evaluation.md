@@ -21,3 +21,7 @@ The first frozen private panels contain 96 development and 96 final cases, each 
 To score a verified local generation on the entire development panel, use `uv run cahokia evaluate-panel GENERATION`. The optional `--context 0 --cases 1 --max-new-tokens 12` settings reproduce a small development smoke test. The final option requires the whole frozen panel. Output stays in the local private artifact directory and records checkpoint, panel, and chat-template digests.
 
 Use `uv run cahokia summarize-panel RECEIPT.jsonl` for per-family Wilson intervals, paired depth outcomes, latency, token count, and peak memory. The complete 8K report pairs each long answer with its short counterpart, and applies the absolute and retention thresholds independently for each depth. Add `--paired-against PLAIN_RECEIPT.jsonl` to an assisted receipt to compare tool outcomes on the same checkpoint, panel, prompts, and decode budget. Incomplete depth pairs are rejected, and newly generated complete-panel receipts declare the expected prompt count.
+
+## Language modeling metrics
+
+The language holdout reports mean negative log-likelihood in nats per target, tokenizer perplexity (`exp(mean nats per target)`), and bits per original UTF-8 byte, overall and by source. Use the same tokenizer and evaluation split when comparing perplexity across checkpoints. Capability-panel results measure task performance separately.

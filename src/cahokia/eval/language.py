@@ -46,9 +46,11 @@ def evaluate_language(model, dataset, *, context, depth, documents):
     return {
         "documents": examples, "targets": targets, "utf8_bytes": source_bytes,
         "loss_nats_per_target": loss_sum / targets,
+        "perplexity": math.exp(loss_sum / targets),
         "bits_per_original_byte": loss_sum / math.log(2) / source_bytes,
         "by_domain": {
             name: {"targets": count, "utf8_bytes": byte_count, "loss_nats_per_target": loss / count,
+                   "perplexity": math.exp(loss / count),
                    "bits_per_original_byte": loss / math.log(2) / byte_count}
             for name, (loss, count, byte_count) in by_domain.items()
         },
