@@ -37,6 +37,7 @@ The default artifact directory is `~/.local/share/cahokia`. Set `CAHOKIA_HOME` t
 | [Reserved evaluation](docs/evaluation.md) | Separate development and final generator families, paired contexts, and scoring |
 | [Checkpoints and milestones](docs/checkpoints.md) | Save cadence, rolling cleanup, and compare-ready pins |
 | [Exact computation](docs/exact-computation.md) | WebAssembly arithmetic, transcript masking, and experiment boundaries |
+| [Long-context continuation](docs/long-context.md) | Coherent windows, progressive context schedule, and cooldown |
 | [Data](docs/data.md) | Source provenance, tokenizer, local shard format, and current coverage |
 | [Qualification](docs/qualification.md) | Runnable pilots, preliminary measurements, and current recovery behavior |
 | [Operating contract](AGENTS.md) | Repository and machine limits |

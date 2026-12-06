@@ -66,6 +66,26 @@ def summarize(name):
             "sync_targets_per_second": tokens / seconds,
             "median_step_seconds": statistics.median(row["update_seconds"] for row in group),
         }
+    by_context = {}
+    for context in sorted({row["context"] for row in rows if "context" in row}):
+        group = [row for row in rows if row.get("context") == context]
+        total = sum(row["useful_targets"] for row in group)
+        by_context[str(context)] = {
+            "targets": total, "updates": len(group),
+            "sync_targets_per_second": total / sum(row["update_seconds"] for row in group),
+        }
+    recent = rows[-100:]
+    profiled = [row for row in recent if "optimizer_seconds" in row]
+    step_profile = {
+        field: statistics.median(row[field] for row in profiled) for field in
+        ("forward_backward_seconds", "gradient_norm_seconds", "optimizer_seconds", "data_seconds")
+    } if profiled else {}
+    if recent:
+        step_profile["useful_targets_per_second"] = sum(row["useful_targets"] for row in recent) / sum(
+            row["update_seconds"] + row["data_seconds"] for row in recent
+        )
+        step_profile["updates"] = len(recent)
+        step_profile["profiled_updates"] = len(profiled)
     durable_update = durable_boundary(name)
     recovery, milestones = retained(name)
     config = json.loads((root / "config.json").read_text())
@@ -78,7 +98,7 @@ def summarize(name):
         "observed_attempted_targets": attempted, "observed_update_seconds": observed_seconds,
         "ledger_active_seconds": active_seconds,
         "active_targets_per_second": applied / active_seconds if active_seconds else None,
-        "by_depth": by_depth, "segments": segmented, "evaluations": evaluations, "checkpoint_writes": receipts,
+        "by_depth": by_depth, "by_context": by_context, "recent_step_profile": step_profile, "segments": segmented, "evaluations": evaluations, "checkpoint_writes": receipts,
     }
 
 

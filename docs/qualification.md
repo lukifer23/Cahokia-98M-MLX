@@ -65,3 +65,16 @@ The pilots used the first 12 reserved educational documents, totaling 21,428 tar
 The comparisons favor hybrid Muon on this small educational split and starting recipe. They establish neither a durable capability advantage nor a final recipe. Longer matched trials on the campaign mixture and a reserved capability panel are still required. These four comparisons preceded the consistent 2 GiB allocator-cache cap for foreground qualification.
 
 The independent `cahokia score-record RESPONSE GOLD` command reports format, extracted facts, evidence, missing data, arithmetic, rule application, decision, and exact correctness. It rejects duplicate keys, duplicate citations, and text outside the structured answer. Keep the gold file in local reserved evaluation storage.
+
+## Equal-token microbatch comparison
+
+Use a released compute slot to compare shape and accumulation at the same 4,096 useful targets per update. Both commands use the same seed, source cursor, context, optimizer, and depth schedule. Run sequentially.
+
+```sh
+uv run cahokia qualify --mixture --steps 30 --varying --context 1024 --batch-size 1 --accumulation 4 --ns-steps 3 --eval-documents 12
+uv run cahokia qualify --mixture --steps 30 --varying --context 1024 --batch-size 2 --accumulation 2 --ns-steps 3 --eval-documents 12
+```
+
+The sequence and shifted labels are identical across shapes. The grouped form changes Metal's parallel work and FP32 accumulation order. Compare cold setup, complete synchronized updates, per-depth timing, held-out bits per byte, peak allocation, and resource pressure. The per-update profile now records the forward/backward and accumulation slice, norm calculation, optimizer application, and input time. This measurement uses synchronization already needed for accumulation, clipping, and safe publication.
+
+The currently running process predates the new timers. In a recent mixed-depth sample, about 0.44 ms of input time per update compared with roughly 1.32 s of synchronized compute. Peak MLX allocation was about 3.16 GiB. These figures motivate testing a wider microbatch and measuring optimizer cost before investing in data prefetch or a custom Metal kernel. A wider microbatch remains a candidate until measured.

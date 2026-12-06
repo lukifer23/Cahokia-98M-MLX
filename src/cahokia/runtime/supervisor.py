@@ -166,7 +166,7 @@ def worker(name, attempt, inherited_lock):
         from cahokia.runtime.resources import GIB, ResourceGuard
         from cahokia.training import qualify
 
-        if phase not in {"qualification", "broad-pretraining", "common-sft"}:
+        if phase not in {"qualification", "broad-pretraining", "common-sft", "context-continuation"}:
             raise ValueError("invalid supervised phase")
         with compute_session(f"managed-{phase}") as remaining:
             admit_checkpoint()
@@ -185,7 +185,19 @@ def worker(name, attempt, inherited_lock):
                 "guard": ResourceGuard(home), "checkpoint_interval": checkpoint_interval,
                 "admit_checkpoint": admit_checkpoint,
             }
-            if phase == "common-sft":
+            if phase == "context-continuation":
+                from cahokia.training.context import continue_context
+
+                elapsed = previous_phase_seconds("managed-context-continuation")
+                allowance = 16 * 3600 - elapsed
+                if allowance < 60:
+                    raise RuntimeError("context continuation has reached its active budget allocation")
+                report, outcome = continue_context(
+                    home / "data" / dataset_name, Path(config["base_generation"]), root, run=name,
+                    epochs_updates=config["updates"], maximum=config["maximum"],
+                    cooldown_updates=config["cooldown_updates"], time_budget=min(allowance, remaining), **controls,
+                )
+            elif phase == "common-sft":
                 from cahokia.training.instructions import supervised_fit
 
                 elapsed = previous_phase_seconds("managed-common-sft")

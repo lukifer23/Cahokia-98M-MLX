@@ -1,0 +1,22 @@
+# Long-context continuation
+
+The active broad run uses 1,024-token examples. The context stage starts from a pinned broad checkpoint, including its hybrid Muon moments and step counters, and preserves the fixed tokenizer, RoPE, and recurrence architecture.
+
+```sh
+uv run cahokia context-inventory
+uv run cahokia context-inventory --updates 40 --max-context 8192
+uv run cahokia launch-context CONTEXT_RUN PINNED_BASE --updates 40 --max-context 8192
+uv run cahokia run-report CONTEXT_RUN
+```
+
+Use the bounded 40-update schedule to qualify physical Metal updates for the three larger shapes before committing the long-context allocation. Schedule this work at a checkpoint review when the broad worker has released the compute lock. The procedure preserves the selected base. Use a separately named production run after checking the measured latency, memory, and held-out trajectory.
+
+The first 16 updates mix 1,024 and 2,048 inputs. The next 16 introduce 4,096. A subsequent cycle includes 1,024, 2,048, 4,096, and real 8,192-token causal examples. Each update has 8,192 useful targets with a single sequence per microbatch. At 8,192 that is one microbatch. The schedule keeps short inputs in circulation and uses existing recurrence depth scheduling across all three depths.
+
+The reader assigns each indexed training document to a single length bucket. Each example consumes consecutive tokens and a next-token target from that same document. It rejects an undersupplied schedule before loading the base. Selected broad documents can be re-exposed in this stage, and the accounting treats that as repeated exposure. The fixed corpus manifest and deterministic window order make the update cursor replayable. The current two-tranche inventory includes 995 documents assigned to the 8K bucket, yielding 1,304 usable windows and 10,682,368 targets. A 40M continuation at about half 8K requires more inventory.
+
+Use a separate small evidence-based instruction mixture to test distant-evidence retention. The independent capability panels contain paired short and long cases for development and final evaluation. The language-loss probe reports short context throughout and adds the longest context after a real update at that length. It does not establish usable long context by itself. [Evaluation protocol](evaluation.md)
+
+The worker tracks time, exposure by context and depth, Metal peak, and process memory. Full optimizer updates need to fit normal resource guards. If 8K memory is the bottleneck, measure the saved activations and test selective recomputation before making an architectural change. The 12K stretch follows a successful measured 8K run.
+
+Select `--cooldown-updates` from the remaining token forecast. Continuation keeps the base group rates before cooldown and decays toward 10% by a cosine calculated from accepted updates, each worth the same 8,192 targets. When decay follows a stable interval, a verified pre-cooldown generation is pinned before the first decayed update. If the entire stage is a cooldown, the required pinned base is the pre-cooldown point. Preserve a named final base and score it before common instruction tuning.

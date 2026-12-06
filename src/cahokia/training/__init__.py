@@ -57,6 +57,7 @@ def build_update(model, optimizer, depth, rates, *, supervised=False):
             gradients = current if gradients is None else tree_map(mx.add, gradients, current)
             loss_total = value if loss_total is None else loss_total + value
             mx.eval(gradients, loss_total)
+        backward_done = time.monotonic()
         if count > 1:
             gradients = tree_map(lambda leaf: leaf / count, gradients)
         squared = [mx.sum(leaf.astype(mx.float32) ** 2) for _, leaf in tree_flatten(gradients)]
@@ -66,17 +67,24 @@ def build_update(model, optimizer, depth, rates, *, supervised=False):
         value, grad_norm = mean.item(), norm.item()
         if not math.isfinite(value) or not math.isfinite(grad_norm) or grad_norm == 0:
             raise ArithmeticError(f"unusable update signal: loss={value}, gradient norm={grad_norm}")
+        reduce_done = time.monotonic()
         apply_update(gradients, mx.array(lr_fraction, dtype=mx.float32), norm)
         mx.eval(model.state, optimizer.state)
-        return value, grad_norm, time.monotonic() - start
+        end = time.monotonic()
+        profile = {"forward_backward_seconds": backward_done - start,
+                   "gradient_norm_seconds": reduce_done - backward_done,
+                   "optimizer_seconds": end - reduce_done}
+        return value, grad_norm, end - start, profile
 
     return update
 
 
-def read_batch(tokens, start, length):
-    packed = tokens.take(start, length + 1)
-    ids = struct.unpack(f"<{length + 1}H", packed)
-    return mx.array([ids[:-1]], dtype=mx.int32), mx.array([ids[1:]], dtype=mx.int32)
+def read_batch(tokens, start, length, batch_size=1):
+    block = length * batch_size
+    packed = tokens.take(start, block + 1)
+    ids = struct.unpack(f"<{block + 1}H", packed)
+    return (mx.array(ids[:-1], dtype=mx.int32).reshape(batch_size, length),
+            mx.array(ids[1:], dtype=mx.int32).reshape(batch_size, length))
 
 
 def scheduled_depth(index, varying, standard_updates):
@@ -90,11 +98,15 @@ def qualify(
     dataset, output, *, recipe, context, steps, accumulation, repeat, ns_steps, time_budget,
     checkpoint_root=None, resume=False, varying=False, target=False, control=None, guard=None,
     checkpoint_interval=None, admit_checkpoint=None, eval_documents=0, max_update_seconds=None,
-    phase="qualification", warmup_updates=5, standard_updates=10, validation_interval=None,
+    phase="qualification", warmup_updates=5, standard_updates=10, validation_interval=None, batch_size=1,
 ):
     if not mx.metal.is_available():
         raise RuntimeError("qualification requires Metal")
     mx.set_default_device(mx.gpu)
+    if batch_size not in (1, 2, 4) or context * batch_size > 8192:
+        raise ValueError("microbatch shape exceeds the supported qualification envelope")
+    microbatch_targets = context * batch_size
+    targets_per_update = microbatch_targets * accumulation
     parts = read_parts(dataset)
     manifest = parts[0].manifest
     input_tokens = sum(part.manifest["splits"]["train"]["tokens"] for part in parts)
@@ -114,6 +126,8 @@ def qualify(
         "tokenizer_sha256": manifest["sha256"]["tokenizer.json"], "phase": phase,
         "schedule": {"warmup_updates": warmup_updates, "depth": 2, "base_rates": list(rates)},
     }
+    if batch_size != 1:
+        identity["batch_size"] = batch_size
     if varying:
         identity["schedule"] = {"warmup_updates": warmup_updates, "standard_updates": standard_updates,
                                 "cycle": [[1, 3], [3, 3], [2, 14]], "base_rates": list(rates)}
@@ -121,7 +135,7 @@ def qualify(
     if resume:
         def validate_replay(state):
             if phase == "broad-pretraining":
-                validate_checkpoint_prefix(state, parts, accumulation * context)
+                validate_checkpoint_prefix(state, parts, targets_per_update)
 
         restored, state = restore_checkpoint(checkpoint_root, model, optimizer, identity, validate=validate_replay)
         start_update = state["update"]
@@ -131,10 +145,10 @@ def qualify(
     if steps is None:
         if phase != "broad-pretraining" or repeat:
             raise ValueError("only broad pretraining can consume an entire tranche")
-        end_update = (input_tokens - 1) // (accumulation * context)
+        end_update = (input_tokens - 1) // targets_per_update
     else:
         end_update = steps if target else start_update + steps
-    if (1 if repeat else end_update) * accumulation * context >= input_tokens:
+    if (1 if repeat else end_update) * targets_per_update >= input_tokens:
         raise ValueError("qualification does not wrap the corpus")
     mx.eval(model.state, optimizer.state)
     updates = {}
@@ -173,8 +187,8 @@ def qualify(
             generation = save_checkpoint(checkpoint_root, model, optimizer, {
                 **identity, "update": completed,
                 "dataset_prefix_sha256": [part.digest for part in parts],
-                "targets_seen": completed * accumulation * context,
-                "next_source_cursor": 0 if repeat else completed * accumulation * context,
+                "targets_seen": completed * targets_per_update,
+                "next_source_cursor": 0 if repeat else completed * targets_per_update,
                 "source_commit": context_record["source_commit"],
                 "source_dirty": context_record["source_dirty"],
                 "python": os.sys.version.split()[0], "ledger_path": "campaign.sqlite3",
@@ -203,17 +217,18 @@ def qualify(
                 if depth not in updates:
                     updates[depth] = build_update(model, optimizer, depth, rates)
                 batch_start = time.monotonic()
-                cursor = (0 if repeat else index) * accumulation * context
-                batches = [read_batch(tokens, cursor + j * context, context) for j in range(accumulation)]
+                cursor = (0 if repeat else index) * targets_per_update
+                batches = [read_batch(tokens, cursor + j * microbatch_targets, context, batch_size)
+                           for j in range(accumulation)]
                 data_seconds = time.monotonic() - batch_start
                 fraction = min(1.0, (index + 1) / warmup_updates)
-                loss, norm, seconds = updates[depth](batches, fraction)
+                loss, norm, seconds, profile = updates[depth](batches, fraction)
                 completed = index + 1
                 measured_update_seconds += seconds
                 row = {
-                    "update": index + 1, "useful_targets": accumulation * context, "depth": depth,
+                    "update": index + 1, "useful_targets": targets_per_update, "depth": depth, "context": context,
                     "cursor": cursor, "lr_fraction": fraction, "loss": loss, "gradient_norm": norm,
-                    "update_seconds": seconds, "data_seconds": data_seconds,
+                    "update_seconds": seconds, "data_seconds": data_seconds, **profile,
                     "active_bytes": mx.get_active_memory(), "peak_bytes": mx.get_peak_memory(),
                     "cache_bytes": mx.get_cache_memory(), "rss_high_water_bytes": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
                 }
@@ -235,10 +250,10 @@ def qualify(
                 if validation_interval is not None and time.monotonic() - last_validation_at >= validation_interval:
                     validate("periodic")
                     last_validation_at = time.monotonic()
-                if row["rss_high_water_bytes"] > 11 * 1024**3:
+                if max(row["rss_high_water_bytes"], row["peak_bytes"]) > 11 * 1024**3:
                     if control is None:
                         raise RuntimeError("qualification exceeded its 11 GiB process memory target")
-                    print(json.dumps({"boundary": completed, "reason": "process RSS over 11 GiB"}), file=report)
+                    print(json.dumps({"boundary": completed, "reason": "MLX peak or process RSS over 11 GiB"}), file=report)
                     outcome = "paused"
                     break
                 if max_update_seconds is not None and measured_update_seconds >= max_update_seconds:

@@ -97,6 +97,7 @@ def main():
     qualify.add_argument("--context", choices=(512, 1024, 2048, 4096, 8192), type=int, default=512)
     qualify.add_argument("--steps", type=int, default=10)
     qualify.add_argument("--accumulation", type=int, default=1)
+    qualify.add_argument("--batch-size", type=int, choices=(1, 2, 4), default=1)
     qualify.add_argument("--ns-steps", choices=(3, 5), type=int, default=5)
     qualify.add_argument("--repeat", action="store_true", help="overfit the first effective batch")
     qualify.add_argument("--checkpoint-run", help="write recovery state under this local run name")
@@ -112,6 +113,15 @@ def main():
     sft.add_argument("base_generation", type=Path)
     sft.add_argument("--epochs", type=int, default=1)
     sft.add_argument("--accumulation", type=int, default=4)
+    context_plan = commands.add_parser("context-inventory", help="count nonoverlapping full-document training windows")
+    context_plan.add_argument("--updates", type=int)
+    context_plan.add_argument("--max-context", type=int, choices=(1024, 2048, 4096, 8192), default=8192)
+    context_run = commands.add_parser("launch-context", help="continue a pinned broad checkpoint on coherent long documents")
+    context_run.add_argument("name")
+    context_run.add_argument("base_generation", type=Path)
+    context_run.add_argument("--updates", type=int, required=True)
+    context_run.add_argument("--max-context", type=int, choices=(1024, 2048, 4096, 8192), default=8192)
+    context_run.add_argument("--cooldown-updates", type=int, default=0)
     pretrain = commands.add_parser("launch-pretraining", help="launch a verified broad pretraining tranche")
     pretrain.add_argument("name")
     pretrain.add_argument("--plan", type=Path, required=True)
@@ -121,6 +131,7 @@ def main():
     launch.add_argument("--context", choices=(512, 1024, 2048, 4096, 8192), type=int, default=1024)
     launch.add_argument("--steps", type=int, required=True)
     launch.add_argument("--accumulation", type=int, default=4)
+    launch.add_argument("--batch-size", type=int, choices=(1, 2, 4), default=1)
     launch.add_argument("--ns-steps", choices=(3, 5), type=int, default=3)
     launch.add_argument("--varying", action="store_true")
     launch.add_argument("--mixture", action="store_true")
@@ -207,7 +218,18 @@ def main():
             print(json.dumps(build_instructions(data / "instructions-v1", data / "broad-v1" / "tokenizer.json",
                                                 synthetic_count=args.synthetic_count), indent=2))
         return
-    if args.command in {"launch-sft", "launch-pretraining", "launch-qualification", "status", "pause", "resume", "stop"}:
+    if args.command == "context-inventory":
+        from cahokia.training.context import inventory
+
+        if args.updates is not None and not 1 <= args.updates <= 30000:
+            parser.error("context inventory supports 1–30000 planned updates")
+        try:
+            result = inventory(home / "data" / "broad-v1", updates=args.updates, maximum=args.max_context)
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
+        print(json.dumps(result, indent=2))
+        return
+    if args.command in {"launch-context", "launch-sft", "launch-pretraining", "launch-qualification", "status", "pause", "resume", "stop"}:
         from cahokia.runtime import supervisor
 
         try:
@@ -217,10 +239,22 @@ def main():
                 config = {
                     "recipe": args.recipe, "context": 512 if args.low_resource else args.context,
                     "steps": args.steps, "accumulation": 1 if args.low_resource else args.accumulation,
+                    "batch_size": 1 if args.low_resource else args.batch_size,
                     "repeat": False, "ns_steps": args.ns_steps, "varying": args.varying,
                     "dataset_name": "broad-v1" if args.mixture else "fineweb-qualification-v1",
                 }
                 result = supervisor.launch(args.name, config)
+            elif args.command == "launch-context":
+                if not 1 <= args.updates <= 30000 or not 0 <= args.cooldown_updates <= args.updates:
+                    parser.error("select a valid context update and cooldown count")
+                base = args.base_generation.resolve()
+                if (home / "milestones") not in base.parents or not (base / "complete.json").is_file():
+                    parser.error("context continuation requires a pinned local base generation")
+                result = supervisor.launch(args.name, {
+                    "dataset_name": "broad-v1", "phase": "context-continuation",
+                    "base_generation": str(base), "updates": args.updates, "maximum": args.max_context,
+                    "cooldown_updates": args.cooldown_updates,
+                })
             elif args.command == "launch-sft":
                 if not 1 <= args.epochs <= 6 or not 1 <= args.accumulation <= 8:
                     parser.error("supervised training allows 1–6 epochs and 1–8 microbatches per update")
@@ -285,7 +319,7 @@ def main():
                 ns_steps=args.ns_steps, time_budget=min(900, remaining),
                 checkpoint_root=checkpoint_root, resume=args.resume, varying=args.varying,
                 eval_documents=args.eval_documents, max_update_seconds=args.max_update_seconds,
-                guard=ResourceGuard(home),
+                batch_size=args.batch_size, guard=ResourceGuard(home),
             )
         print(report)
         return

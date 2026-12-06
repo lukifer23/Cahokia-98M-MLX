@@ -183,13 +183,13 @@ def supervised_fit(
                 data_seconds = time.monotonic() - load_started
                 useful = sum(batch[3] for batch in batches)
                 fraction = min(1.0, (completed + 1) / warmup)
-                loss, norm, seconds = updates[depth](batches, fraction)
+                loss, norm, seconds, profile = updates[depth](batches, fraction)
                 completed += 1
                 targets += useful
                 event = {
                     "update": completed, "cursor": completed - 1, "useful_targets": useful,
                     "context": context, "depth": depth, "loss": loss, "gradient_norm": norm,
-                    "update_seconds": seconds, "data_seconds": data_seconds, "lr_fraction": fraction,
+                    "update_seconds": seconds, "data_seconds": data_seconds, **profile, "lr_fraction": fraction,
                     "active_bytes": mx.get_active_memory(), "peak_bytes": mx.get_peak_memory(),
                     "cache_bytes": mx.get_cache_memory(), "families": dict(Counter(x.family for x in group)),
                 }
