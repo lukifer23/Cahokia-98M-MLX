@@ -93,3 +93,14 @@ In the matched updates 2,971–3,170, forward/backward consumed 74.7% of synchro
 Halving the optimizer slice would give about 13% higher total throughput at the measured fractions. Reducing forward/backward time by 20% would give about 18% higher throughput. These are arithmetic scenarios. At 2,980 targets/s, a sustained 10% increase would add about 92M targets over an 86-hour broad allocation. The 15-target-per-parameter stretch with 40M continuation targets would require about 4,597 broad targets/s, roughly 54% above 2,980.
 
 Test at most one candidate initially on a disposable checkpoint. Use matching starting weights and optimizer moments, corpus positions, depths, effective batch, learning rates, and fixed holdout. Verify numerical agreement and break-even time before adopting any change. The current broad worker and six-hour review stay on their original recipe and evaluator revisions.
+
+### Warm checkpoint replay
+
+Run this only during a released compute slot. The profiler replays the real schedule, cursor, weights, and moments in memory. It writes no training checkpoints. Its first 20 updates warm the shapes, and the next full 20 updates are the timing sample.
+
+```sh
+uv run python scripts/profile-broad.py CHECKPOINT_GENERATION
+MTL_CAPTURE_ENABLED=1 uv run python scripts/profile-broad.py CHECKPOINT_GENERATION --depth 2 --trace broad-standard
+```
+
+The second form adds a single warm Metal capture after the timing sample. The trace stays under the local campaign directory and its timing is excluded from the summary. The Mac currently has Command Line Tools and MLX's capture API. Opening a saved GPU trace requires an Xcode installation. [MLX Metal capture](https://ml-explore.github.io/mlx/build/html/dev/metal_debugger.html)
