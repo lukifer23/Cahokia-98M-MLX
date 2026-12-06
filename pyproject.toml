@@ -7,7 +7,12 @@ name = "cahokia"
 version = "0.1.0"
 description = "Variable-depth language model research on Apple Silicon"
 requires-python = ">=3.12,<3.13"
-dependencies = ["mlx==0.32.5; sys_platform == 'darwin' and platform_machine == 'arm64'"]
+dependencies = [
+    "huggingface-hub>=2.6.0",
+    "mlx==0.32.5; sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "pyarrow>=26.0.1",
+    "tokenizers>=0.23.3",
+]
 
 [project.scripts]
 cahokia = "cahokia.cli:main"

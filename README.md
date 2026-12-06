@@ -13,4 +13,6 @@ uv run python -m unittest discover -s tests
 
 Set `CAHOKIA_HOME` to a dedicated local directory outside the checkout. The default is `~/.local/share/cahokia`. The storage command checks a proposed additional peak allocation against a 20 GiB project cap and 15 GiB volume reserve. It performs a dry run.
 
+See the [architecture](docs/architecture.md) and [qualification corpus](docs/data.md) for what has been validated locally.
+
 The campaign plan and initial decisions are in [docs/campaign.md](docs/campaign.md).

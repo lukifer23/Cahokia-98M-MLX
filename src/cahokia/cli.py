@@ -5,7 +5,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from cahokia.campaign import artifact_home
+from cahokia.campaign import artifact_home, compute_session
 
 GIB = 1024**3
 
@@ -74,11 +74,26 @@ def main():
     storage.add_argument("--peak-gib", type=float, required=True, help="additional peak allocation")
     storage.add_argument("--cap-gib", type=float, default=20)
     storage.add_argument("--floor-gib", type=float, default=15)
+    prepare = commands.add_parser("prepare-fineweb", help="prepare the pinned FineWeb-Edu qualification sample")
+    prepare.add_argument("--documents", type=int, default=4096)
+    commands.add_parser("verify-data", help="verify the local FineWeb-Edu qualification artifacts")
     args = parser.parse_args()
     if args.command == "inspect":
         print(json.dumps(inspect_host(), indent=2))
         return
     home = artifact_home()
+    if args.command in {"prepare-fineweb", "verify-data"}:
+        from cahokia.data.fineweb import prepare_fineweb, verify_dataset
+
+        dataset = home / "data" / "fineweb-qualification-v1"
+        with compute_session("data-qualification"):
+            if args.command == "prepare-fineweb":
+                plan = storage_plan(home, Path(__file__).resolve().parents[2], 20 * GIB, 15 * GIB, GIB)
+                if not plan["fits"]:
+                    parser.error("qualification corpus exceeds the storage budget")
+                prepare_fineweb(dataset, args.documents)
+            print(json.dumps(verify_dataset(dataset), indent=2))
+        return
     try:
         result = storage_plan(
             home,
