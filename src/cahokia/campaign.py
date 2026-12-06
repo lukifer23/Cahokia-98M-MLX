@@ -4,7 +4,7 @@ import fcntl
 import os
 import sqlite3
 import time
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from threading import Event, Thread
@@ -35,6 +35,38 @@ def previous_phase_seconds(phase):
             (phase,),
         ).fetchone()
     return elapsed
+
+
+def ledger_report():
+    home = artifact_home()
+    database = home / "campaign.sqlite3"
+    attempts = []
+    if database.is_file():
+        with closing(sqlite3.connect(f"{database.as_uri()}?mode=ro", uri=True)) as ledger:
+            ledger.row_factory = sqlite3.Row
+            attempts = [dict(row) for row in ledger.execute(
+                "SELECT phase, start_utc, finish_utc, coalesce(seconds, 0) AS seconds, outcome "
+                "FROM compute ORDER BY id"
+            )]
+    phases = {}
+    for row in attempts:
+        phase = phases.setdefault(row["phase"], {"ledger_seconds": 0.0, "attempts": 0, "outcomes": {}})
+        phase["ledger_seconds"] += row["seconds"]
+        phase["attempts"] += 1
+        outcome = row["outcome"] or "open"
+        phase["outcomes"][outcome] = phase["outcomes"].get(outcome, 0) + 1
+    used = sum(row["seconds"] for row in attempts)
+    snapshot = datetime.now(UTC)
+    start = attempts[0]["start_utc"] if attempts else None
+    elapsed = (snapshot - datetime.fromisoformat(start)).total_seconds() if start else 0.0
+    return {
+        "snapshot_utc": snapshot.isoformat(), "campaign_first_session_utc": start,
+        "budget_seconds": BUDGET_SECONDS, "ledger_seconds": used,
+        "remaining_budget_seconds": max(0.0, BUDGET_SECONDS - used),
+        "unaccounted_wall_seconds": max(0.0, elapsed - used),
+        "open_session": next((row for row in reversed(attempts) if row["finish_utc"] is None), None),
+        "phases": phases,
+    }
 
 
 @contextmanager

@@ -43,3 +43,7 @@ These decisions combine primary-source findings with local hypotheses. Full conf
 [Cut Your Losses v1](https://arxiv.org/abs/2411.09009v1) streams classifier tiles and avoids allocating the complete vocabulary tensor. The installed MLX fused cross-entropy has FP32 accumulation and consumes materialized logits. Profile vocabulary projection and loss independently at larger contexts before implementing a streaming variant. Validate embedding gradients from both input and output use for any change.
 
 The installed MLX Muon couples decay into the gradient before Newton–Schulz. Cahokia disables that behavior and applies decoupled parameter shrinkage while preserving Q, K, V, output, and SwiGLU logical matrices. The preliminary five-step cost at batch one motivates accumulation and a three-step comparison before more complex polynomials. [KellerJordan/Muon source revision](https://github.com/KellerJordan/Muon/tree/f98f1cacc0263b04290753e32be8d498c1efc806)
+
+## Reading the live compute ledger
+
+Run `uv run cahokia campaign-report` for active seconds by phase and the remaining 168-hour budget. Each attempt contributes the elapsed time recorded by the ledger, including failed and interrupted work. The open attempt's duration reflects the latest 15-second heartbeat. Unaccounted wall time includes idle time, planning, and any time since the latest heartbeat.

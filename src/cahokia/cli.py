@@ -78,6 +78,7 @@ def main():
     parser = argparse.ArgumentParser(prog="cahokia")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("inspect", help="inspect the host and run a small Metal operation")
+    commands.add_parser("campaign-report", help="read active-time use and the remaining campaign budget")
     storage = commands.add_parser("storage", help="dry-run disk admission")
     storage.add_argument("--peak-gib", type=float, required=True, help="additional peak allocation")
     storage.add_argument("--cap-gib", type=float, default=20)
@@ -217,6 +218,11 @@ def main():
     scorer.add_argument("response", type=Path)
     scorer.add_argument("gold", type=Path)
     args = parser.parse_args()
+    if args.command == "campaign-report":
+        from cahokia.campaign import ledger_report
+
+        print(json.dumps(ledger_report(), indent=2))
+        return
     if args.command == "inspect":
         print(json.dumps(inspect_host(), indent=2))
         return
