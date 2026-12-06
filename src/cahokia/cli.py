@@ -79,6 +79,8 @@ def main():
     prepare.add_argument("--documents", type=int, default=4096)
     mixture = commands.add_parser("prepare-mixture", help="build the pinned multi-source campaign corpus")
     mixture.add_argument("--train-ids", type=int, required=True)
+    extension = commands.add_parser("extend-mixture", help="append a deduplicated broad training tranche")
+    extension.add_argument("--train-ids", type=int, required=True)
     verify = commands.add_parser("verify-data", help="verify local corpus checksums")
     verify.add_argument("--mixture", action="store_true")
     audit = commands.add_parser("audit-data", help="independently inspect all indexed corpus tokens")
@@ -110,7 +112,17 @@ def main():
     launch.add_argument("--mixture", action="store_true")
     launch.add_argument("--low-resource", action="store_true", help="use context 512 and accumulation one")
     for action in ("status", "pause", "resume", "stop"):
-        commands.add_parser(action, help=f"{action} a managed pilot").add_argument("name")
+        commands.add_parser(action, help=f"{action} a managed run").add_argument("name")
+    commands.add_parser("run-report", help="summarize depth, exposure, and active throughput").add_argument("name")
+    panel = commands.add_parser("freeze-eval", help="freeze local development and final capability panels")
+    panel.add_argument("--examples-per-family", type=int, default=12)
+    commands.add_parser("verify-eval", help="validate the frozen local capability panels")
+    evaluate = commands.add_parser("evaluate-panel", help="score paired depths on a frozen capability panel")
+    evaluate.add_argument("generation", type=Path)
+    evaluate.add_argument("--split", choices=("development", "final"), default="development")
+    evaluate.add_argument("--context", choices=(0, 1024, 2048, 4096, 8192), type=int)
+    evaluate.add_argument("--cases", type=int)
+    evaluate.add_argument("--max-new-tokens", type=int, default=157)
     scorer = commands.add_parser("score-record", help="score a saved JSON response against a reserved answer")
     scorer.add_argument("response", type=Path)
     scorer.add_argument("gold", type=Path)
@@ -125,6 +137,11 @@ def main():
         print(json.dumps(score(args.response.read_text(), expected), indent=2))
         return
     home = artifact_home()
+    if args.command == "run-report":
+        from cahokia.runtime.report import summarize
+
+        print(json.dumps(summarize(args.name), indent=2))
+        return
     if args.command in {"launch-pretraining", "launch-qualification", "status", "pause", "resume", "stop"}:
         from cahokia.runtime import supervisor
 
@@ -197,6 +214,48 @@ def main():
             )
         print(report)
         return
+    if args.command == "evaluate-panel":
+        import uuid
+
+        from cahokia.eval.run_panel import evaluate
+
+        if args.cases is not None and args.cases < 1:
+            parser.error("case limit must be positive")
+        panel = home / "private" / "record-panel-v1"
+        with compute_session("capability-evaluation"):
+            report = home / "private" / "eval-runs" / f"{args.split}-{uuid.uuid4().hex}.jsonl"
+            result = evaluate(
+                panel, home / "data" / "broad-v1" / "tokenizer.json", args.generation, report,
+                split=args.split, context=args.context, cases=args.cases, max_new_tokens=args.max_new_tokens,
+            )
+        print(json.dumps({"report": str(report), **result}, indent=2))
+        return
+    if args.command in {"freeze-eval", "verify-eval"}:
+        from cahokia.eval.panel import audit_panel, freeze_panel
+
+        with compute_session("evaluation-preparation"):
+            panel_path = home / "private" / "record-panel-v1"
+            tokenizer_path = home / "data" / "broad-v1" / "tokenizer.json"
+            if args.command == "freeze-eval":
+                freeze_panel(panel_path, tokenizer_path, args.examples_per_family)
+            print(json.dumps(audit_panel(panel_path, tokenizer_path), indent=2))
+        return
+    if args.command == "extend-mixture":
+        from cahokia.data.extend import extend_mixture
+
+        with compute_session("data-mixture"):
+            checkout = Path(__file__).resolve().parents[2]
+
+            def admit():
+                plan = storage_plan(home, checkout, 20 * GIB, 15 * GIB, GIB // 2)
+                if not plan["fits"]:
+                    raise RuntimeError("extension staging exceeded the available disk budget")
+
+            plan = storage_plan(home, checkout, 20 * GIB, 15 * GIB, 2 * GIB + 40 * args.train_ids)
+            if not plan["fits"]:
+                parser.error("extension exceeds the available staging budget")
+            print(json.dumps(extend_mixture(home / "data" / "broad-v1", args.train_ids, admit=admit), indent=2))
+        return
     if args.command in {"prepare-fineweb", "prepare-mixture", "verify-data", "audit-data"}:
         from cahokia.data.fineweb import prepare_fineweb, verify_dataset
 
@@ -220,7 +279,16 @@ def main():
 
                 print(json.dumps(audit_dataset(dataset), indent=2))
             else:
-                print(json.dumps(verify_dataset(dataset), indent=2))
+                if broad and args.command == "verify-data":
+                    from cahokia.data.stream import read_parts
+
+                    parts = read_parts(dataset)
+                    print(json.dumps({"base": parts[0].manifest, "extensions": [
+                        {"name": part.path.name, "manifest_sha256": part.digest, **part.manifest}
+                        for part in parts[1:]
+                    ]}, indent=2))
+                else:
+                    print(json.dumps(verify_dataset(dataset), indent=2))
         return
     try:
         result = storage_plan(

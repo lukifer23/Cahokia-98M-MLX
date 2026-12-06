@@ -49,3 +49,13 @@ The published tranche carries a versioned manifest with pinned paths, source cur
 The first tranche passed the independent audit across 16,277,769 IDs. The number probe was 15 tokens for 41 original UTF-8 bytes, code 21 for 50, JSON 24 for 54, and the whitespace and Unicode probe 18 for 27. These are exact results only for the included probe strings. Corpus-average measurements by source are listed above.
 
 Expansion needs a persisted or deterministically replayed duplicate index, a resumable cursor per source and row group, and an immutable tranche inventory. Track rejection reasons including size, source metadata, exact and approximate overlap, and train/holdout overlap. Before each tranche is attached, verify source sample and validation provenance, packed token integrity, and tokenizer identity. Formatting preservation, duplicate quality, and source diversity are measured separately.
+
+## Append-only tranches and retention
+
+`cahokia extend-mixture --train-ids N` publishes a numbered training-only extension. It resumes each pinned source after its last cursor, independently audits the ID and source ranges, and saves no raw documents. It reconstructs the initial duplicate index from reversible tokenized documents, then imports compact fingerprints saved by later extensions. These fingerprints retain no raw content. The original tokenizer, its 16,384 IDs, and the 72 reserved language documents remain fixed.
+
+Run data preparation while the training worker is paused at a checkpoint or waiting for more corpus. The campaign lock serializes substantive work. Resume verifies the original manifest and all extension digests and reads the same logical token stream across physical boundaries. Checkpoints store which prefix was available. Added verified suffixes can extend the run while a missing or changed prefix is rejected.
+
+Keep `train.uint16`, indexes, tokenizer, manifests, and duplicate receipts for the retained training history. Range reads do not leave full source downloads. The builder removes its temporary SQLite stage after publication or a handled failure. The private development and final capability sets serve a different purpose from the source-language split. [Evaluation protocol](evaluation.md)
+
+The first extension added 80,002,320 IDs from 65,706 training documents after excluding 112 exact or approximate duplicate candidates. Including the original tranche, the verified stream contains 96,019,358 training IDs. The tokenizer and validation files are unchanged. The extension's temporary database was removed after publication.

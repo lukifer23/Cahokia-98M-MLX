@@ -102,13 +102,15 @@ def prune(root, retain, *, published):
     fsync_path(root)
 
 
-def restore_checkpoint(root, model, optimizer, expected):
+def restore_checkpoint(root, model, optimizer, expected, *, validate=None):
     failures = []
     for path in generations(root):
         try:
             metadata = verify_generation(path)
             if any(metadata.get(key) != value for key, value in expected.items()):
                 raise ValueError("checkpoint configuration or provenance differs")
+            if validate is not None:
+                validate(metadata)
             weights = mx.load(str(path / FILES[0]))
             state = mx.load(str(path / FILES[1]))
             for actual, template in (

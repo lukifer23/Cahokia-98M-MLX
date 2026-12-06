@@ -1,6 +1,5 @@
 import json
 import math
-import mmap
 import os
 import resource
 import struct
@@ -13,7 +12,7 @@ import mlx.core as mx
 import mlx.nn as nn
 from mlx.utils import tree_flatten, tree_map
 
-from cahokia.data.fineweb import sha256_file, verify_dataset
+from cahokia.data.stream import open_tokens, read_parts, validate_checkpoint_prefix
 from cahokia.eval.language import evaluate_language
 from cahokia.model import Cahokia
 from cahokia.optim import optimizer_for
@@ -62,9 +61,7 @@ def build_update(model, optimizer, depth, rates):
 
 
 def read_batch(tokens, start, length):
-    packed = tokens[2 * start:2 * (start + length + 1)]
-    if len(packed) != 2 * (length + 1):
-        raise ValueError("qualification cursor exceeds source tokens")
+    packed = tokens.take(start, length + 1)
     ids = struct.unpack(f"<{length + 1}H", packed)
     return mx.array([ids[:-1]], dtype=mx.int32), mx.array([ids[1:]], dtype=mx.int32)
 
@@ -85,8 +82,9 @@ def qualify(
     if not mx.metal.is_available():
         raise RuntimeError("qualification requires Metal")
     mx.set_default_device(mx.gpu)
-    manifest = verify_dataset(dataset)
-    input_tokens = manifest["splits"]["train"]["tokens"]
+    parts = read_parts(dataset)
+    manifest = parts[0].manifest
+    input_tokens = sum(part.manifest["splits"]["train"]["tokens"] for part in parts)
     output.mkdir(parents=True, exist_ok=True)
     if guard is not None:
         _, reason = guard.sample()
@@ -99,7 +97,7 @@ def qualify(
     identity = {
         "recipe": recipe, "context": context, "accumulation": accumulation, "repeat": repeat,
         "depth": 2, "ns_steps": ns_steps, "mlx": mx.__version__,
-        "model": asdict(model.config), "dataset_sha256": sha256_file(dataset / "manifest.json"),
+        "model": asdict(model.config), "dataset_sha256": parts[0].digest,
         "tokenizer_sha256": manifest["sha256"]["tokenizer.json"], "phase": phase,
         "schedule": {"warmup_updates": warmup_updates, "depth": 2, "base_rates": list(rates)},
     }
@@ -108,7 +106,11 @@ def qualify(
                                 "cycle": [[1, 3], [3, 3], [2, 14]], "base_rates": list(rates)}
     start_update = 0
     if resume:
-        restored, state = restore_checkpoint(checkpoint_root, model, optimizer, identity)
+        def validate_replay(state):
+            if phase == "broad-pretraining":
+                validate_checkpoint_prefix(state, parts, accumulation * context)
+
+        restored, state = restore_checkpoint(checkpoint_root, model, optimizer, identity, validate=validate_replay)
         start_update = state["update"]
         print(json.dumps({"restored": str(restored), "update": start_update}), flush=True)
     elif checkpoint_root is not None and checkpoint_root.exists():
@@ -129,9 +131,10 @@ def qualify(
     outcome = "completed"
     measured_update_seconds = 0.0
     mx.reset_peak_memory()
-    with path.open("x", buffering=1) as report, (dataset / "train.uint16").open("rb") as handle:
+    with path.open("x", buffering=1) as report:
         context_record = {
             **identity, "start_update": start_update, "end_update": end_update,
+            "dataset_prefix_sha256": [part.digest for part in parts],
             "source_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
             "source_dirty": bool(subprocess.check_output(["git", "status", "--porcelain"])),
         }
@@ -146,6 +149,7 @@ def qualify(
             print(json.dumps(record), flush=True)
 
         validate("before")
+
         def checkpoint():
             nonlocal last_saved, last_checkpoint_at
             if checkpoint_root is None or completed == last_saved:
@@ -155,6 +159,7 @@ def qualify(
             checkpoint_started = time.monotonic()
             generation = save_checkpoint(checkpoint_root, model, optimizer, {
                 **identity, "update": completed,
+                "dataset_prefix_sha256": [part.digest for part in parts],
                 "targets_seen": completed * accumulation * context,
                 "next_source_cursor": 0 if repeat else completed * accumulation * context,
                 "source_commit": context_record["source_commit"],
@@ -170,7 +175,7 @@ def qualify(
             last_saved = completed
             last_checkpoint_at = time.monotonic()
 
-        with mmap.mmap(handle.fileno(), 0, access=mmap.ACCESS_READ) as tokens:
+        with open_tokens(parts) as tokens:
             for index in range(start_update, end_update):
                 if time.monotonic() - started >= time_budget:
                     if control is None:
@@ -228,4 +233,6 @@ def qualify(
         checkpoint()
         if outcome == "completed":
             validate("after")
+    if phase == "broad-pretraining" and outcome == "completed":
+        outcome = "awaiting-corpus"
     return (path, outcome) if control is not None else path

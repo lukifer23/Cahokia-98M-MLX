@@ -10,7 +10,7 @@ import uuid
 from pathlib import Path
 from threading import Event, Thread
 
-from cahokia.campaign import artifact_home, compute_session, utc_now
+from cahokia.campaign import BROAD_BUDGET_SECONDS, artifact_home, compute_session, previous_phase_seconds, utc_now
 
 
 def run_path(name):
@@ -78,10 +78,24 @@ def launch(name, config=None):
             previous = read_json(path / "status.json")
             if previous["state"] in {"completed", "stopped"}:
                 raise RuntimeError("run already reached a terminal state")
-            if len(list(path.glob("*.log"))) >= 12:
-                raise RuntimeError("managed run reached its attempt limit; inspect its logs")
+            if previous["state"] == "awaiting-corpus":
+                from cahokia.data.stream import part_path
+
+                with Path(previous["report"]).open() as report:
+                    consumed_parts = len(json.loads(report.readline())["dataset_prefix_sha256"])
+                base = artifact_home() / "data" / config["dataset_name"]
+                if not part_path(base, consumed_parts).is_dir():
+                    raise RuntimeError("publish the next corpus tranche before resuming")
+            failure_streak = previous.get("failure_streak", 0)
+            if previous["state"] in {"launching", "running"}:
+                failure_streak += 1
+            if failure_streak >= 3:
+                raise RuntimeError("managed run reached three consecutive failed attempts; inspect its logs")
+        else:
+            failure_streak = 0
         attempt = uuid.uuid4().hex
-        atomic_json(path / "status.json", {"attempt": attempt, "state": "launching", "heartbeat": utc_now()})
+        atomic_json(path / "status.json", {"attempt": attempt, "state": "launching", "heartbeat": utc_now(),
+                                           "failure_streak": failure_streak})
         with (path / f"{attempt}.log").open("xb") as output:
             process = subprocess.Popen(
                 [sys.executable, "-m", "cahokia.runtime.supervisor", name, attempt, str(lock.fileno())],
@@ -90,6 +104,15 @@ def launch(name, config=None):
                 cwd=Path(__file__).resolve().parents[3],
             )
     return {"run": name, "pid": process.pid, "attempt": attempt}
+
+
+def review_window(elapsed):
+    milestones = (3600, 21600, 86400, 172800, 259200, BROAD_BUDGET_SECONDS)
+    # Charge startup and checkpoint latency in the ledger. Avoid sub-minute restart windows.
+    for milestone in milestones[:-1]:
+        if milestone - elapsed >= 60:
+            return milestone - elapsed
+    return milestones[-1] - elapsed
 
 
 def worker(name, attempt, inherited_lock):
@@ -103,7 +126,9 @@ def worker(name, attempt, inherited_lock):
     if dataset_name not in {"fineweb-qualification-v1", "broad-v1"}:
         raise ValueError("invalid managed corpus")
     checkpoints = home / "checkpoints" / ("managed-" + name)
-    record = {"attempt": attempt, "pid": os.getpid(), "state": "running", "heartbeat": utc_now()}
+    failures = read_json(root / "status.json").get("failure_streak", 0)
+    record = {"attempt": attempt, "pid": os.getpid(), "state": "running", "heartbeat": utc_now(),
+              "failure_streak": failures}
     finish = Event()
     signal_request = Event()
 
@@ -149,16 +174,21 @@ def worker(name, attempt, inherited_lock):
                 from cahokia.data.audit import audit_dataset
 
                 print(json.dumps({"corpus_audit": audit_dataset(home / "data" / dataset_name)}), flush=True)
-            max_seconds = 3600 if phase == "broad-pretraining" else 900
+            max_seconds = 900
+            if phase == "broad-pretraining":
+                elapsed = previous_phase_seconds("managed-broad-pretraining")
+                max_seconds = review_window(elapsed)
+                if max_seconds < 60:
+                    raise RuntimeError("broad pretraining has reached its active budget allocation")
             report, outcome = qualify(
                 home / "data" / dataset_name, root, **config, target=True,
                 time_budget=min(max_seconds, remaining), checkpoint_root=checkpoints,
                 resume=checkpoints.exists(), control=control, guard=ResourceGuard(home),
                 checkpoint_interval=checkpoint_interval, admit_checkpoint=admit_checkpoint,
             )
-            update(state=outcome, report=str(report))
+            update(state=outcome, report=str(report), failure_streak=0)
     except BaseException as exc:
-        update(state="failed", error=str(exc))
+        update(state="failed", error=str(exc), failure_streak=failures + 1)
         traceback.print_exc()
         raise
     finally:

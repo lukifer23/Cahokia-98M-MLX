@@ -34,6 +34,7 @@ The default artifact directory is `~/.local/share/cahokia`. Set `CAHOKIA_HOME` t
 | [Full-run training plan](docs/training-plan.md) | Target count, source split, tokenizer, workers, optimizer, and schedule |
 | [Campaign plan](docs/campaign.md) | Phase budgets, stop conditions, and primary-source decisions |
 | [Architecture](docs/architecture.md) | Parameter accounting, initialization, recurrent attention, and cache behavior |
+| [Reserved evaluation](docs/evaluation.md) | Separate development and final generator families, paired contexts, and scoring |
 | [Data](docs/data.md) | Source provenance, tokenizer, local shard format, and current coverage |
 | [Qualification](docs/qualification.md) | Runnable pilots, preliminary measurements, and current recovery behavior |
 | [Operating contract](AGENTS.md) | Repository and machine limits |

@@ -1,0 +1,21 @@
+# Reserved evaluation
+
+The training corpus has a fixed source-language split of 72 documents, 24 from each stratum. Its next-token loss and bits per byte track broad training. Broad extensions leave those documents and their digests alone. The optimizer pilots used a separate qualification split.
+
+The independent capability panel pairs a short version of each auction or inventory case with versions sized for 1K, 2K, 4K, and 8K including the answer allowance. Distractors are entries in the same synthetic log with other lot or SKU identifiers. The development and final panels use different generator families, wording, and numeric ranges. Cases cover current facts, corrections, negation, missing fields, simple limits, and totals from separated entries. The final set is procedurally reserved for the frozen checkpoint and prompt configuration. Training and tuning artifacts must use other generator families and seeds. Reserve the final output files outside Git and keep answers separate from prompts.
+
+```sh
+uv run cahokia freeze-eval
+uv run cahokia verify-eval
+uv run cahokia score-record RESPONSE.json GOLD.json
+```
+
+The default is eight generator families per split and 12 independent cases per family. Each case has one gold answer and five prompt lengths. The verifier checks checksums, tokenizer identity, evidence citations, generator-family disjointness, and complete pairing. Save the local generator source revision and manifest when recording results. Use the development set for threshold selection and diagnosis. Run the final set after freezing the checkpoint, prompt, decoding settings, and depth and tool comparisons.
+
+A useful 8K result requires at least 70% exact answer accuracy and at least 85% of paired short accuracy. Report format, facts, evidence, missing fields, arithmetic, rule and decision separately, with family-level uncertainty. Include evidence position and context sizes alongside answers. Report the Fast-to-Standard and Fast-to-Deep changes in both directions. Tool comparisons use the same checkpoint and prompts with independently verified function results.
+
+This is a synthetic, procedurally reserved record-reasoning panel. Source-language loss and broad capability claims require their own evidence.
+
+The first frozen private panels contain 96 development and 96 final cases, each with five paired prompts. A single short development prompt was decoded from broad pretraining update 261 at all three depths to verify the measurement path. It is an interface smoke test of an early base checkpoint. Keep final results reserved until the candidate, prompt, and decode settings are frozen.
+
+To score a verified local generation on the entire development panel, use `uv run cahokia evaluate-panel GENERATION`. The optional `--context 0 --cases 1 --max-new-tokens 12` settings reproduce a small development smoke test. The final option requires the whole frozen panel. Output stays in the local private artifact directory and records checkpoint, panel, and chat-template digests.

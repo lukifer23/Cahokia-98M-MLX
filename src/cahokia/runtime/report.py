@@ -1,0 +1,102 @@
+"""Summarize applied updates and charge replayed compute separately."""
+
+import json
+import re
+import sqlite3
+import statistics
+
+from cahokia.campaign import artifact_home
+from cahokia.config import PARAMETERS
+from cahokia.runtime.supervisor import run_path, status
+
+GENERATION = re.compile(r"u[0-9]{12}-[0-9a-f]{32}")
+
+
+def json_lines(path):
+    with path.open() as handle:
+        for line in handle:
+            if line.endswith("\n"):
+                yield json.loads(line)
+
+
+def summarize(name):
+    root = run_path(name)
+    current = status(name)
+    updates = {}
+    evaluations = []
+    receipts = []
+    attempted = 0
+    observed_seconds = 0.0
+    pids = set()
+    segmented = []
+    for path in sorted(root.glob("*.jsonl")):
+        lines = json_lines(path)
+        header = next(lines, None)
+        if header is None:
+            continue
+        pids.add(int(path.stem.rsplit("-", 2)[-2]))
+        start = header["start_update"]
+        updates = {index: row for index, row in updates.items() if index <= start}
+        evaluations = [row for row in evaluations if row["update"] <= start]
+        segment = {"start_update": start, "updates": 0, "useful_targets": 0, "update_seconds": 0.0}
+        for row in lines:
+            if "cursor" in row:
+                updates[row["update"]] = row
+                attempted += row["useful_targets"]
+                observed_seconds += row["update_seconds"]
+                segment["updates"] += 1
+                segment["useful_targets"] += row["useful_targets"]
+                segment["update_seconds"] += row["update_seconds"]
+            elif "evaluation" in row:
+                evaluations.append(row)
+            elif "checkpoint" in row:
+                receipts.append(row)
+        segmented.append(segment)
+    active_seconds = ledger_time(pids)
+    applied = sum(row["useful_targets"] for row in updates.values())
+    rows = list(updates.values())
+    by_depth = {}
+    for depth in sorted({row["depth"] for row in rows}):
+        group = [row for row in rows if row["depth"] == depth]
+        tokens = sum(row["useful_targets"] for row in group)
+        seconds = sum(row["update_seconds"] for row in group)
+        by_depth[str(depth)] = {
+            "targets": tokens,
+            "updates": len(group),
+            "sync_targets_per_second": tokens / seconds,
+            "median_step_seconds": statistics.median(row["update_seconds"] for row in group),
+        }
+    durable_update = durable_boundary(name)
+    return {
+        "state": current["state"], "worker_lock_held": current["worker_lock_held"],
+        "last_update": max(updates, default=0), "published_checkpoint_update": durable_update,
+        "applied_targets": applied, "targets_per_parameter": applied / PARAMETERS,
+        "observed_attempted_targets": attempted, "observed_update_seconds": observed_seconds,
+        "ledger_active_seconds": active_seconds,
+        "active_targets_per_second": applied / active_seconds if active_seconds else None,
+        "by_depth": by_depth, "segments": segmented, "evaluations": evaluations, "checkpoint_writes": receipts,
+    }
+
+
+def durable_boundary(name):
+    root = artifact_home() / "checkpoints" / ("managed-" + name)
+    try:
+        generation = (root / "latest").read_text().strip()
+    except FileNotFoundError:
+        return None
+    if not GENERATION.fullmatch(generation) or not (root / generation / "complete.json").is_file():
+        return None
+    return int(generation[1:13])
+
+
+def ledger_time(pids):
+    if not pids:
+        return 0.0
+    database = artifact_home() / "campaign.sqlite3"
+    if not database.is_file():
+        return 0.0
+    placeholders = ",".join("?" for _ in pids)
+    with sqlite3.connect(f"file:{database}?mode=ro", uri=True) as db:
+        count, = db.execute("SELECT coalesce(sum(seconds), 0) FROM compute WHERE pid IN (" + placeholders + ")",
+                            tuple(pids)).fetchone()
+    return count

@@ -10,6 +10,7 @@ from pathlib import Path
 from threading import Event, Thread
 
 BUDGET_SECONDS = 168 * 3600
+BROAD_BUDGET_SECONDS = 86 * 3600
 
 
 def artifact_home():
@@ -22,6 +23,18 @@ def artifact_home():
 
 def utc_now():
     return datetime.now(UTC).isoformat()
+
+
+def previous_phase_seconds(phase):
+    database = artifact_home() / "campaign.sqlite3"
+    if not database.is_file():
+        return 0.0
+    with sqlite3.connect(f"file:{database}?mode=ro", uri=True) as ledger:
+        elapsed, = ledger.execute(
+            "SELECT coalesce(sum(seconds), 0) FROM compute WHERE phase = ? AND finish_utc IS NOT NULL",
+            (phase,),
+        ).fetchone()
+    return elapsed
 
 
 @contextmanager
