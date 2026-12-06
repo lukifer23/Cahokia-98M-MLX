@@ -14,3 +14,9 @@ The 16,384-entry byte-level BPE is trained locally with no normalizer. Ten reser
 Each split stores little-endian uint16 IDs. The binary index gives start token, token count, source row cursor, and original byte count per document as little-endian `<QQQI` records. Both boundary tokens are included in the token count. The manifest records hashes, source revision, source cursor, shuffle seed and split statistics. The CLI publishes a new corpus by renaming the completed directory and validates checksums and file sizes.
 
 The first local qualification build produced 4,012 training documents with 4,437,621 IDs and 84 validation documents with 114,930 IDs. Training text averaged about 4.30 original UTF-8 bytes per ID including boundary tokens. This single-source sample is for engineering qualification. The main-run tokenizer and source schedule require a stratified corpus and cross-source leakage checks before freeze.
+
+## Campaign data targets
+
+The proposed broad mixture allocates useful targets approximately 70% to educational and expository prose, 20% to curated narrative or textbook-style material, and 10% to code or worked technical examples. The continuation mixture adds coherent long documents, evidence-grounded questions, and worked transformations. Final proportions depend on source permissions, held-out leakage checks, and measured token capacity.
+
+Training and selection use distinct document or problem-family assignments. Final evaluation reserves its generator families and wording, combinations, and numeric ranges before model selection. The record tasks use synthetic auction-style and inventory or scheduling examples. No employer exports, customer records, or operational purchase data enter the corpus. Evaluation answers and source text stay local.

@@ -37,3 +37,9 @@ These decisions combine primary-source findings with local hypotheses. Full conf
 | [Shallow Training, Deep Gains v1](https://arxiv.org/abs/2612.03067v1) reports transfer to deeper rollout settings when shallow rewards are informative. | Probe Fast and Standard from common SFT; choose by informative groups per minute and compare each branch at all trained depths. |
 | [Transformer VM](https://github.com/Percepta-Core/transformer-vm) describes compiled transformer programs. The [fused nanochat preview](https://huggingface.co/eastlondoner/nanochat-wasm-fused-preview-02) describes a separate computational stream. | Implement a bounded external WASM path first. Reserve trainable count and compare internal injection only if the primary path works and time remains. |
 | [PreTrainBench](https://pretrainbench.org/) was inaccessible through the initial web lookup. | Verify the benchmark rules and failure cases before adopting its scoring. |
+
+## Optimization follow-up
+
+[Cut Your Losses v1](https://arxiv.org/abs/2411.09009v1) streams classifier tiles and avoids allocating the complete vocabulary tensor. The installed MLX fused cross-entropy has FP32 accumulation and consumes materialized logits. Profile vocabulary projection and loss independently at larger contexts before implementing a streaming variant. Validate embedding gradients from both input and output use for any change.
+
+The installed MLX Muon couples decay into the gradient before Newton–Schulz. Cahokia disables that behavior and applies decoupled parameter shrinkage while preserving Q, K, V, output, and SwiGLU logical matrices. The preliminary five-step cost at batch one motivates accumulation and a three-step comparison before more complex polynomials. [KellerJordan/Muon source revision](https://github.com/KellerJordan/Muon/tree/f98f1cacc0263b04290753e32be8d498c1efc806)
