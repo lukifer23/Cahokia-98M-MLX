@@ -51,3 +51,5 @@ uv run cahokia evaluate-challenge PINNED_GENERATION
 ```
 
 The separate v1 challenge contains 24 scenarios across auction and inventory. Each has the original, a single relevant edit that reverses the decision, and a single irrelevant edit that preserves it. Records share the same format, and the evidence position is balanced across three locations. Reports group pairwise exact success, correct decisions, evidence correctness, and whether the predicted decision changed as intended. These runs do not read or amend the reserved final panel.
+
+The extended milestone CSV derives paired deltas and confidence intervals again from complete per-document receipts. Standard and Deep rows carry comparisons against Fast, and Deep also carries the comparison against Standard. The elapsed evaluation column records the whole panel pass for that depth and is repeated across its domain rows. Routine Standard-only measurements have no paired values.
