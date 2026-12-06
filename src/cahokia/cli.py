@@ -211,6 +211,8 @@ def main():
     evaluate.add_argument("--cases", type=int)
     evaluate.add_argument("--max-new-tokens", type=int, default=157)
     evaluate.add_argument("--tool", action="store_true", help="allow model-requested arithmetic calls")
+    evaluate.add_argument("--tool-condition", choices=("tokens", "hidden", "corrupt", "wrong-operand"),
+                          default="tokens", help="select an assisted development control")
     analysis = commands.add_parser("summarize-panel", help="summarize paired accuracy, uncertainty, and latency")
     analysis.add_argument("receipt", type=Path)
     analysis.add_argument("--paired-against", type=Path)
@@ -524,12 +526,15 @@ def main():
 
         if args.cases is not None and args.cases < 1:
             parser.error("case limit must be positive")
+        if args.tool_condition != "tokens" and (not args.tool or args.split != "development"):
+            parser.error("tool interventions require --tool and the development split")
         panel = home / "private" / "record-panel-v1"
         with compute_session("capability-evaluation"):
             report = home / "private" / "eval-runs" / f"{args.split}-{uuid.uuid4().hex}.jsonl"
             result = evaluate(
                 panel, home / "data" / "broad-v1" / "tokenizer.json", args.generation, report,
-                split=args.split, context=args.context, cases=args.cases, max_new_tokens=args.max_new_tokens, tool=args.tool,
+                split=args.split, context=args.context, cases=args.cases, max_new_tokens=args.max_new_tokens,
+                tool=args.tool, tool_condition=args.tool_condition,
             )
         print(json.dumps({"report": str(report), **result}, indent=2))
         return

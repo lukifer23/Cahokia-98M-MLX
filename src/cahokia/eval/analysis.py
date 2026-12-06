@@ -72,12 +72,19 @@ def summarize(path, *, paired_against=None):
     families = {}
     for (family, context, depth), rows in sorted(scores.items()):
         key = f"{family}/{context or 'short'}/depth{depth}"
+        calls = [event for row in rows for event in row.get("tool_calls", ())]
         families[key] = {
             "exact": interval(sum(row["scores"]["exact"] for row in rows), len(rows)),
             "component_correct": {name: sum(row["scores"][name] for row in rows) for name in rows[0]["scores"]},
             "median_latency_seconds": statistics.median(row["latency_seconds"] for row in rows),
             "median_generated_tokens": statistics.median(row["generated_tokens"] for row in rows),
             "peak_mlx_bytes": max(row["mlx_peak_bytes"] for row in rows),
+            "responses_with_tool_events": sum(bool(row.get("tool_calls")) for row in rows),
+            "verified_numeric_results": sum(
+                json.loads(event.get("verified_result", event.get("result")) or "{}").get("value") is not None
+                for event in calls
+            ),
+            "bridged_results": sum("bridge_position" in event for event in calls),
         }
     context_quality = {}
     for depth in DEPTHS:
@@ -101,16 +108,26 @@ def summarize(path, *, paired_against=None):
         other, baseline = load_results(paired_against)
         fields = ("checkpoint_sha256", "panel_sha256", "split", "context_filter", "case_limit",
                   "chat_template_sha256", "decoding", "max_new_tokens")
+        modules = [item.get("tool_module_sha256") for item in (header, other)]
+        conditions = [item.get("tool_condition", "tokens" if module else "off")
+                      for item, module in zip((header, other), modules, strict=True)]
         if (any(header.get(key) != other.get(key) for key in fields) or records.keys() != baseline.keys()
-                or bool(header.get("tool_module_sha256")) == bool(other.get("tool_module_sha256"))):
-            raise ValueError("tool comparison requires matched settings and one assisted report")
-        tool, plain = (records, baseline) if header.get("tool_module_sha256") else (baseline, records)
+                or conditions[0] == conditions[1] or (all(modules) and modules[0] != modules[1])):
+            raise ValueError("tool comparison requires matched settings and distinct conditions")
+        if "off" in conditions:
+            off = conditions.index("off")
+            comparison, control = (baseline, records) if off == 0 else (records, baseline)
+            compared, against = conditions[1 - off], "off"
+        else:
+            comparison, control = records, baseline
+            compared, against = conditions
         changes = defaultdict(Counter)
-        for key, answer in tool.items():
-            before = plain[key]["scores"]["exact"]
+        for key, answer in comparison.items():
+            before = control[key]["scores"]["exact"]
             after = answer["scores"]["exact"]
             category = ("helped" if not before and after else "hurt" if before and not after
                         else "correct_both" if before else "wrong_both")
             changes[f"{answer['family']}/{answer['context'] or 'short'}/depth{answer['depth']}"][category] += 1
         summary["paired_tool_counts"] = changes
+        summary["paired_tool_conditions"] = {"comparison": compared, "baseline": against}
     return summary

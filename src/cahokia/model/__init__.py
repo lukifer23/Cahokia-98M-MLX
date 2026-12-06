@@ -8,6 +8,19 @@ from cahokia.config import HEAD_DIM, PARAMETERS, QUERY_HEADS, VOCAB, WIDTH, Mode
 
 EPSILON = 1e-5
 ATTENTION_SCALE = HEAD_DIM**-0.5
+RESULT_BRIDGE_SCALE = 0.25
+
+
+def inject_result(states, position, vector):
+    """Add a frozen, RMS-matched result vector at exactly one sequence position."""
+    if not 0 <= position < states.shape[1] or vector.shape != (states.shape[-1],):
+        raise ValueError("invalid result bridge position or vector width")
+    local = states[:, position:position + 1].astype(mx.float32)
+    local_rms = mx.sqrt(mx.mean(mx.square(local), axis=-1, keepdims=True))
+    vector_rms = mx.sqrt(mx.mean(mx.square(vector)))
+    delta = mx.stop_gradient(vector * (RESULT_BRIDGE_SCALE * local_rms / mx.maximum(vector_rms, EPSILON)))
+    mask = (mx.arange(states.shape[1]) == position)[None, :, None]
+    return states + mx.where(mask, delta, 0).astype(states.dtype)
 
 
 class KVCache:
@@ -153,7 +166,8 @@ class Cahokia(nn.Module):
     def input_embeddings(self, tokens):
         return self.embedding[tokens]
 
-    def hidden(self, tokens, depth=2, *, dtype=mx.bfloat16, cache=None, offset=0, reference=False):
+    def hidden(self, tokens, depth=2, *, dtype=mx.bfloat16, cache=None, offset=0, reference=False,
+               result_bridge=None):
         order = execution_order(depth)
         if tokens.ndim != 2 or not 1 <= tokens.shape[1] <= self.config.context_limit or offset < 0:
             raise ValueError("expected a nonempty token matrix within the context limit")
@@ -167,6 +181,8 @@ class Cahokia(nn.Module):
         x = self.input_embeddings(tokens).astype(dtype)
         pending = []
         for slot, index in enumerate(order):
+            if slot == 5 and result_bridge is not None:
+                x = inject_result(x, *result_bridge)
             x, stored = self.blocks[index](x, offset, cache, slot, reference)
             if cache is not None:
                 pending.append(stored)

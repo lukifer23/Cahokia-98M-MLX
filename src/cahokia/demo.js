@@ -26,8 +26,8 @@ example.addEventListener('change', () => {
       + 'Answer with the location and cite the record ID. Use only this log.\n\n' + records.join('\n');
     expected.textContent = 'Expected evidence is locker 47 in record B-184.';
   } else if (example.value === 'exact') {
-    promptInput.value = 'What is 1937 multiplied by 682? Give the exact integer.';
-    expected.textContent = 'Expected answer is 1321034. Compare with exact computation enabled and disabled.';
+    promptInput.value = 'What is 1937 plus 682? Give the exact integer.';
+    expected.textContent = 'Expected answer is 2619. Compare with exact computation enabled and disabled.';
   } else if (example.value === 'missing') {
     promptInput.value = 'The log says R-10 arrived at noon and R-11 arrived at 14:00. '
       + 'When did R-12 arrive? Say if the log leaves it unknown.';

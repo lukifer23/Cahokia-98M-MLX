@@ -12,11 +12,14 @@ from cahokia.model.inference import generate, load_checkpoint
 DEPTHS = (1, 2, 3)
 
 
-def evaluate(panel, tokenizer_path, generation, output, *, split, context, cases, max_new_tokens, tool=False):
+def evaluate(panel, tokenizer_path, generation, output, *, split, context, cases, max_new_tokens,
+             tool=False, tool_condition="tokens"):
     if not 1 <= max_new_tokens <= ANSWER_RESERVE - 3:
         raise ValueError("maximum answer length exceeds the panel reserve")
     if split == "final" and (cases is not None or context is not None):
         raise ValueError("final evaluation requires the entire frozen panel")
+    if tool_condition != "tokens" and (not tool or split != "development"):
+        raise ValueError("tool interventions require an assisted development evaluation")
     validated = audit_panel(panel, tokenizer_path)
     if context is not None and context not in (0, *SIZES):
         raise ValueError("invalid panel context")
@@ -46,6 +49,7 @@ def evaluate(panel, tokenizer_path, generation, output, *, split, context, cases
             "panel_sha256": sha256_file(panel / "manifest.json"), "chat_template_sha256": CHAT_TEMPLATE_SHA256,
             "split": split, "context_filter": context, "case_limit": cases, "decoding": "greedy",
             "max_new_tokens": max_new_tokens, "tool_module_sha256": tool_module, "expected_prompts": expected_prompts,
+            "tool_condition": tool_condition if tool else "off",
         }), file=result)
         selected = set()
         for row in map(json.loads, source):
@@ -60,7 +64,7 @@ def evaluate(panel, tokenizer_path, generation, output, *, split, context, cases
             for depth in DEPTHS:
                 observation = generate(
                     model, tokenizer, row["prompt"], depth=depth, max_new_tokens=max_new_tokens,
-                    arithmetic=arithmetic, context_limit=row["context"] or 1024,
+                    arithmetic=arithmetic, context_limit=row["context"] or 1024, tool_condition=tool_condition,
                 )
                 scores = score(observation["response"], answers[key])
                 print(json.dumps({"case": key, "family": row["family"], "context": row["context"],

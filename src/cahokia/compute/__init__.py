@@ -17,6 +17,7 @@ MAX_CALL_TOKENS = 96
 MODULE_SHA256 = "1bc5de79f0e0f179b1a22838c39a4242fd92a59661c5304a869ad38985d44ac0"
 OPS = frozenset({"add", "sub", "cmp", "sum"})
 FUEL = 128
+TOOL_CONDITIONS = ("tokens", "hidden", "corrupt", "wrong-operand")
 
 
 @dataclass(frozen=True)
@@ -112,3 +113,28 @@ class Arithmetic:
             raise RuntimeError("WebAssembly arithmetic disagrees with host verifier")
         error = None if MIN_I32 <= value <= MAX_I32 else "overflow"
         return Result(None if error else value, error, FUEL - store.get_fuel(), time.monotonic() - start)
+
+
+def neighboring(value):
+    return value + 1 if value < MAX_I32 else value - 1
+
+
+def observed_result(arithmetic, call, condition):
+    """Return supplied JSON, the actual verification result, and the executed call."""
+    if condition not in TOOL_CONDITIONS:
+        raise ValueError("unknown arithmetic condition")
+    executed = call
+    if condition == "wrong-operand":
+        first, *others = call.args
+        if call.op == "cmp" and first != others[0]:
+            changed = others[0]
+        else:
+            changed = neighboring(first)
+        executed = Call(call.op, (changed, *others))
+    result = arithmetic.execute(executed)
+    if condition == "corrupt" and result.error is None:
+        changed = (-result.value or 1) if call.op == "cmp" else neighboring(result.value)
+        supplied = json.dumps({"value": changed}, separators=(",", ":"))
+    else:
+        supplied = result.text()
+    return supplied, result, executed

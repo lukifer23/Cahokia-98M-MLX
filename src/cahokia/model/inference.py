@@ -35,14 +35,19 @@ def load_checkpoint(generation, tokenizer_path):
 
 def generate(
     model, tokenizer, prompt, *, depth, max_new_tokens, chunk_size=512, arithmetic=None,
-    context_limit=None, temperature=0.0, seed=0,
+    context_limit=None, temperature=0.0, seed=0, tool_condition="tokens",
 ):
     if not math.isfinite(temperature) or temperature < 0 or temperature > 2:
         raise ValueError("sampling temperature must be between zero and two")
     if arithmetic is not None:
         if temperature:
             raise ValueError("sampling receipts currently support unaided rollouts")
-        from cahokia.compute import MAX_CALLS, MAX_CALL_TOKENS, parse_call
+        from cahokia.compute import MAX_CALLS, MAX_CALL_TOKENS, TOOL_CONDITIONS, observed_result, parse_call
+
+        if tool_condition not in TOOL_CONDITIONS:
+            raise ValueError("unknown arithmetic condition")
+    elif tool_condition != "tokens":
+        raise ValueError("tool conditions require the arithmetic runtime")
 
     ids = user_prompt_ids(tokenizer, prompt)
     limit = min(context_limit, model.config.context_limit) if context_limit else model.config.context_limit
@@ -60,8 +65,8 @@ def generate(
     with_call = normal | (mx.arange(tokenizer.get_vocab_size()) == control["tool_call"])
     in_call = ordinary_ids | (mx.arange(tokenizer.get_vocab_size()) == control["end_call"])
 
-    def consume(tokens):
-        logits = model(mx.array([tokens]), depth, cache=cache, last_only=True)
+    def consume(tokens, result_bridge=None):
+        logits = model(mx.array([tokens]), depth, cache=cache, last_only=True, result_bridge=result_bridge)
         mx.eval(logits, cache.slots)
         return logits
 
@@ -108,6 +113,7 @@ def generate(
         if token in stop:
             break
         suffix = [token]
+        result_bridge = None
         if token == control["tool_call"]:
             call_ids = []
         elif token == control["end_call"] and call_ids is not None:
@@ -117,10 +123,12 @@ def generate(
                 call = parse_call(text)
             except ValueError:
                 result_text = '{"error":"invalid_call"}'
+                result = None
             else:
-                result = arithmetic.execute(call)
-                result_text = result.text()
+                result_text, result, executed = observed_result(arithmetic, call, tool_condition)
                 event.update(fuel=result.fuel, seconds=result.seconds)
+                if tool_condition != "tokens":
+                    event.update(condition=tool_condition, verified_result=result.text(), executed_call=executed.text())
             external = [control["tool_result"], *encode_text(tokenizer, result_text), control["end_result"]]
             if len(external) > MAX_RESULT_TOKENS:
                 raise RuntimeError("arithmetic result exceeded the transcript budget")
@@ -130,6 +138,12 @@ def generate(
                 break
             injected += len(external)
             suffix.extend(external)
+            if (tool_condition == "hidden" and result is not None and result.error is None
+                    and step + 1 < max_new_tokens):
+                digits = mx.array(encode_text(tokenizer, str(result.value)))
+                vector = model.input_embeddings(digits).astype(mx.float32).mean(axis=0)
+                result_bridge = (len(suffix) - 1, vector)
+                event["bridge_position"] = cache.length + len(suffix) - 1
             events.append({**event, "result": result_text})
             call_ids = None
         elif call_ids is not None:
@@ -141,7 +155,7 @@ def generate(
         else:
             answer.append(token)
         if step + 1 < max_new_tokens:
-            logits = consume(suffix)
+            logits = consume(suffix, result_bridge)
     if call_ids is not None:
         events.append({"request": None, "result": None, "error": "incomplete_call"})
     end = time.monotonic()

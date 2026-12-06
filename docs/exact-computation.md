@@ -16,7 +16,22 @@ The tool runtime is verified against exact arithmetic, type and range errors, an
 
 ## B. Frozen computation with an internal bridge
 
-The fused Nanochat preview describes a 1.4B language model connected by learned cross-attention to a frozen interpreter transformer. Its additional bridge parameters and GPU setup differ from Cahokia's fixed-size contract. Cahokia's possible follow-up is to inject a fixed normalized tied-embedding representation of a model-requested, verified result before the recurrent core, at its result position. It would add no trainable weights. Compare identical ordinary result tokens, injection, disabled tool, corrupted result, and wrong operands. This remains a hypothesis. [Pinned fused Nanochat preview](https://huggingface.co/eastlondoner/nanochat-wasm-fused-preview-02/tree/1840806aabb1908db52f494825c7f11203526752)
+The fused Nanochat preview describes a 1.4B language model connected by learned cross-attention to a frozen interpreter. Cahokia's development intervention adds a frozen result vector to one residual position without adding trainable parameters. [Pinned fused Nanochat preview](https://huggingface.co/eastlondoner/nanochat-wasm-fused-preview-02/tree/1840806aabb1908db52f494825c7f11203526752)
+
+In the `hidden` condition, the model emits its own call. After successful independent verification, the runner averages the tied embeddings of the signed decimal result in FP32. At the closing tool-result delimiter, just before the first shared block, it scales this vector to 25% of the local residual RMS and adds it with stopped gradients. The ordinary result tokens are identical to the `tokens` condition. The experiment tests whether adding the representation changes how the model uses the same information.
+
+Run the same development subset from one pinned checkpoint and keep the response budget fixed.
+
+```sh
+uv run cahokia evaluate-panel GENERATION --split development --context 0 --cases 12
+uv run cahokia evaluate-panel GENERATION --split development --context 0 --cases 12 --tool --tool-condition tokens
+uv run cahokia evaluate-panel GENERATION --split development --context 0 --cases 12 --tool --tool-condition hidden
+uv run cahokia evaluate-panel GENERATION --split development --context 0 --cases 12 --tool --tool-condition corrupt
+uv run cahokia evaluate-panel GENERATION --split development --context 0 --cases 12 --tool --tool-condition wrong-operand
+uv run cahokia summarize-panel HIDDEN_RECEIPT --paired-against TOKENS_RECEIPT
+```
+
+The corrupt control alters the numeric value after verification. The wrong-operand control changes one argument and verifies the altered call. Receipts retain the model request, executed call, verified value or error, and supplied text for intervention events. The scorer grades the original task under all conditions. Run the interventions only on development examples and report call coverage with paired outcomes. Trained-model results remain pending.
 
 ## C. Execution through transformer weights
 
