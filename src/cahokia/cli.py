@@ -117,6 +117,7 @@ def main():
     sft.add_argument("--accumulation", type=int, default=4)
     context_plan = commands.add_parser("context-inventory", help="count nonoverlapping full-document training windows")
     context_plan.add_argument("--updates", type=int)
+    context_plan.add_argument("--broad-targets", type=int, help="completed broad cursor for repeated-exposure accounting")
     context_plan.add_argument("--max-context", type=int, choices=(1024, 2048, 4096, 8192), default=8192)
     context_run = commands.add_parser("launch-context", help="continue a pinned broad checkpoint on coherent long documents")
     context_run.add_argument("name")
@@ -300,8 +301,11 @@ def main():
 
         if args.updates is not None and not 1 <= args.updates <= 30000:
             parser.error("context inventory supports 1–30000 planned updates")
+        if args.broad_targets is not None and args.updates is None:
+            parser.error("--broad-targets requires --updates")
         try:
-            result = inventory(home / "data" / "broad-v1", updates=args.updates, maximum=args.max_context)
+            result = inventory(home / "data" / "broad-v1", updates=args.updates, maximum=args.max_context,
+                               broad_targets=args.broad_targets)
         except (OSError, ValueError) as exc:
             parser.error(str(exc))
         print(json.dumps(result, indent=2))
@@ -635,16 +639,23 @@ def main():
             return
         from cahokia.data.extend import extend_mixture
 
+        import time
+
         with compute_session("data-mixture"):
-            def admit():
-                plan = storage_plan(home, checkout, 20 * GIB, 15 * GIB, GIB // 2)
+            began = time.monotonic()
+            peak_allocated = 0
+
+            def admit(additional=GIB // 2):
+                nonlocal peak_allocated
+                plan = storage_plan(home, checkout, 20 * GIB, 15 * GIB, additional)
+                peak_allocated = max(peak_allocated, plan["project_allocated_bytes"])
                 if not plan["fits"]:
                     raise RuntimeError("extension staging exceeded the available disk budget")
 
-            plan = storage_plan(home, checkout, 20 * GIB, 15 * GIB, peak)
-            if not plan["fits"]:
-                parser.error("extension exceeds the available staging budget")
-            print(json.dumps(extend_mixture(home / "data" / "broad-v1", args.train_ids, admit=admit), indent=2))
+            admit(peak)
+            result = extend_mixture(home / "data" / "broad-v1", args.train_ids, admit=admit)
+            print(json.dumps({**result, "preparation_seconds": time.monotonic() - began,
+                              "peak_observed_project_allocated_bytes": peak_allocated}, indent=2))
         return
     if args.command in {"prepare-fineweb", "prepare-mixture", "verify-data", "audit-data"}:
         from cahokia.data.fineweb import prepare_fineweb, verify_dataset

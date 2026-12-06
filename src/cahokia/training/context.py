@@ -13,7 +13,7 @@ from datetime import UTC, datetime
 import mlx.core as mx
 
 from cahokia.config import ModelConfig
-from cahokia.data.context import SEED, TARGETS_PER_UPDATE, context_plan, context_windows
+from cahokia.data.context import SEED, TARGETS_PER_UPDATE, context_plan, context_windows, planned_context
 from cahokia.data.fineweb import sha256_file
 from cahokia.data.stream import open_tokens, read_parts, validate_checkpoint_prefix
 from cahokia.eval.language import evaluate_language
@@ -25,18 +25,35 @@ from cahokia.training.checkpoint import restore_checkpoint, save_checkpoint, ver
 GIB = 1024**3
 
 
-def inventory(dataset, *, updates=None, maximum=8192):
+def inventory(dataset, *, updates=None, maximum=8192, broad_targets=None):
     parts = read_parts(dataset)
     windows = context_windows(parts)
-    result = {
-        "corpus_parts": len(parts), "policy": SEED,
-        "size": {str(size): {"documents": len(pool.documents), "windows": len(pool),
-                             "available_targets": len(pool) * size} for size, pool in windows.items()},
-    }
-    if updates is not None:
-        _, used = context_plan(windows, updates, maximum)
-        result["planned_updates"] = updates
-        result["planned_targets"] = {str(size): count * size for size, count in used.items()}
+    domains = ["unclassified", *(row["domain"] for row in parts[0].manifest.get("sources", ()))]
+    sizes = {}
+    for size, pool in windows.items():
+        by_domain = Counter()
+        for doc in pool.documents:
+            by_domain[domains[doc.source_cursor >> 56]] += (doc.length - 1) // size * size
+        sizes[str(size)] = {"documents": len(pool.documents), "windows": len(pool),
+                            "available_targets": len(pool) * size, "available_targets_by_domain": dict(by_domain)}
+    result = {"corpus_parts": len(parts), "policy": SEED, "size": sizes}
+    if updates is None:
+        return result
+    demand = Counter(planned_context(index, maximum) for index in range(updates))
+    result["planned_updates"] = updates
+    result["planned_targets"] = {str(size): demand[size] * TARGETS_PER_UPDATE for size in windows}
+    result["missing_targets"] = {str(size): max(0, demand[size] * TARGETS_PER_UPDATE - len(pool) * size)
+                                 for size, pool in windows.items()}
+    if broad_targets is not None:
+        if not 0 <= broad_targets < sum(part.manifest["splits"]["train"]["tokens"] for part in parts):
+            raise ValueError("broad target cursor exceeds the verified corpus")
+        repeated, scheduled = {}, {}
+        for size, pool in windows.items():
+            count = min(len(pool), demand[size] * TARGETS_PER_UPDATE // size)
+            scheduled[str(size)] = count * size
+            repeated[str(size)] = sum(max(0, min(size, broad_targets - pool.at(index))) for index in range(count))
+        result["verified_scheduled_targets"] = scheduled
+        result["targets_repeated_from_broad"] = repeated
     return result
 
 

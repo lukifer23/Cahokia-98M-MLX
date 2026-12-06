@@ -24,3 +24,5 @@ Select `--cooldown-updates` from the remaining token forecast. Continuation keep
 ## Capacity check for the first review
 
 The current 96.0M-ID broad corpus covers the 40-update qualification schedule, including four full 8,192-token updates. For the planned 40M-target context stage, that same schedule would assign about 19.87M targets to 8,192-token windows. The current inventory contains 10.68M targets at that width, with adequate supply at 1,024, 2,048, and 4,096. Re-run `uv run cahokia context-inventory` after adding broad tranches and confirm the final full schedule fits before starting sustained continuation.
+
+Use `context-inventory --updates 4883 --broad-targets BROAD_CURSOR` to assess the whole 40M-target schedule. The inventory reports eligible windows by source, any per-width shortages, and which scheduled token positions overlap the broad-training prefix. At the first-hour cursor the verified 8K pool comprised 6.21M educational, 2.38M encyclopedic, and 2.09M code targets. The broad run stays at 1K while the planned corpus append supplies more long documents.

@@ -89,6 +89,8 @@ def extend_mixture(base, targets, *, admit=None):
                 os.fsync(handle.fileno())
         with directory_fd(staged) as fd:
             os.fsync(fd)
+        if admit is not None:
+            admit()
         staged.rename(location)
         with directory_fd(base.parent) as fd:
             os.fsync(fd)
