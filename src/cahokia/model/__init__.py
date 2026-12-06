@@ -104,6 +104,9 @@ class Block(nn.Module):
     def attention_gate(self, x):
         return 2 * mx.sigmoid(x[..., self._gate_start:self._gate_start + HEAD_DIM] @ self.gate.astype(x.dtype))
 
+    def feed_forward(self, x):
+        return self.down(nn.silu(self.positive(x)) * self.up(x))
+
     def __call__(self, x, offset, cache=None, slot=0, reference=False):
         batch, length, _ = x.shape
         normalized = mx.fast.rms_norm(x, None, EPSILON)
@@ -135,17 +138,19 @@ class Block(nn.Module):
         gated = attended.transpose(0, 2, 1, 3) * self.attention_gate(normalized)[..., None]
         x = x + self.out(gated.reshape(batch, length, WIDTH))
         normalized = mx.fast.rms_norm(x, self.ffn_norm.astype(x.dtype), EPSILON)
-        x = x + self.down(nn.silu(self.positive(normalized)) * self.up(normalized))
+        x = x + self.feed_forward(normalized)
         return x, stored
 
 
 class Cahokia(nn.Module):
+    _block_type = Block
+
     def __init__(self, config=ModelConfig()):
         super().__init__()
         self._config = config
         keys = mx.random.split(mx.random.key(config.seed), 13)
         self.embedding = mx.random.normal((VOCAB, WIDTH), key=keys[0]) * WIDTH**-0.5
-        self.blocks = [Block(config, index, keys[index + 1]) for index in range(12)]
+        self.blocks = [self._block_type(config, index, keys[index + 1]) for index in range(12)]
         self.final_norm = mx.ones((WIDTH,))
         self.parameter_inventory()
 

@@ -13,6 +13,13 @@ from pathlib import Path
 from cahokia.campaign import artifact_home, compute_session
 
 
+def packed_swiglu_inputs(x, positive, up):
+    import mlx.core as mx
+
+    joined = mx.concatenate((positive.astype(x.dtype), up.astype(x.dtype)), axis=0)
+    return mx.split(x @ joined.T, 2, axis=-1)
+
+
 def replay(args, trace):
     import mlx.core as mx
     from mlx.utils import tree_flatten, tree_unflatten
@@ -20,7 +27,7 @@ def replay(args, trace):
     from cahokia.cli import GIB, storage_plan
     from cahokia.config import ModelConfig
     from cahokia.data.stream import open_tokens, read_parts, validate_checkpoint_prefix
-    from cahokia.model import Cahokia
+    from cahokia.model import Block, Cahokia
     from cahokia.optim import optimizer_for
     from cahokia.runtime.resources import ResourceGuard
     from cahokia.training import build_update, read_batch, scheduled_depth
@@ -54,7 +61,20 @@ def replay(args, trace):
     start = state["update"]
     if start < schedule["standard_updates"]:
         raise ValueError("profile requires a checkpoint after the Standard warmup")
-    model = Cahokia(ModelConfig(**state["model"]))
+    model_class = Cahokia
+    if args.projection_mode == "packed-swiglu":
+        import mlx.nn as nn
+
+        class PackedBlock(Block):
+            def feed_forward(self, x):
+                positive, up = packed_swiglu_inputs(x, self.positive.weight, self.up.weight)
+                return self.down(nn.silu(positive) * up)
+
+        class PackedReplay(Cahokia):
+            _block_type = PackedBlock
+
+        model_class = PackedReplay
+    model = model_class(ModelConfig(**state["model"]))
     optimizer = optimizer_for(model, state["recipe"], state["ns_steps"])
     weights = mx.load(str(generation / "model.safetensors"))
     moments = mx.load(str(generation / "optimizer.safetensors"))
@@ -81,17 +101,19 @@ def replay(args, trace):
             batches = [read_batch(tokens, index * targets + offset * micro_targets, context, batch)
                        for offset in range(accumulation)]
             data_seconds = time.monotonic() - read_start
+            lr_fraction = min(1.0, (index + 1) / schedule["warmup_updates"])
             capture = trace is not None and index == begin_capture
             if capture:
                 trace.parent.mkdir(mode=0o700, exist_ok=True)
                 mx.metal.start_capture(str(trace))
             try:
-                loss, norm, seconds, details = kernels[depth](batches, min(1.0, (index + 1) / schedule["warmup_updates"]))
+                loss, norm, seconds, details = kernels[depth](batches, lr_fraction)
             finally:
                 if capture:
                     mx.metal.stop_capture()
-            samples.append({"update": index + 1, "depth": depth, "loss": loss, "gradient_norm": norm, "seconds": seconds,
-                            "data_seconds": data_seconds, "captured": capture, **details})
+            samples.append({"update": index + 1, "depth": depth, "cursor": index * targets, "lr_fraction": lr_fraction,
+                            "loss": loss, "gradient_norm": norm, "seconds": seconds, "data_seconds": data_seconds,
+                            "captured": capture, **details})
             _, reason = guard.sample(mx.get_active_memory())
             if reason or mx.get_peak_memory() > 11 * GIB:
                 raise RuntimeError(f"profile stopped after update {index + 1}: {reason or 'MLX peak allocation'}")
@@ -99,6 +121,9 @@ def replay(args, trace):
         raise RuntimeError("Metal capture did not produce a trace")
     warm = [sample for sample in samples[20:40] if not sample["captured"]]
     return {"checkpoint_update": start, "checkpoint_sha256": hashlib.sha256((generation / "complete.json").read_bytes()).hexdigest(),
+            "projection_mode": args.projection_mode, "context": context, "accumulation": accumulation,
+            "batch_size": batch, "dataset_prefix_sha256": [part.digest for part in parts],
+            "tokenizer_sha256": state["tokenizer_sha256"], "mlx": mx.__version__,
             "targets_per_update": targets, "mlx_peak_bytes": mx.get_peak_memory(), "trace": str(trace) if trace else None,
             "median_warm_update_seconds": statistics.median(item["seconds"] for item in warm),
             "warm_useful_targets_per_second": len(warm) * targets / sum(item["seconds"] + item["data_seconds"] for item in warm),
@@ -110,6 +135,8 @@ def main():
     parser.add_argument("checkpoint", type=Path, help="one verified rolling or pinned checkpoint")
     parser.add_argument("--trace", help="optional new trace name under local campaign profiles")
     parser.add_argument("--depth", type=int, choices=(1, 2, 3), default=2)
+    parser.add_argument("--projection-mode", choices=("reference", "packed-swiglu"), default="reference",
+                        help="opt in to one fused-projection experiment for the disposable replay")
     args = parser.parse_args()
     trace = None
     if args.trace:

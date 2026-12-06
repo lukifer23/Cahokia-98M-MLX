@@ -104,3 +104,12 @@ MTL_CAPTURE_ENABLED=1 uv run python scripts/profile-broad.py CHECKPOINT_GENERATI
 ```
 
 The second form adds a single warm Metal capture after the timing sample. The trace stays under the local campaign directory and its timing is excluded from the summary. The Mac currently has Command Line Tools and MLX's capture API. Opening a saved GPU trace requires an Xcode installation. [MLX Metal capture](https://ml-explore.github.io/mlx/build/html/dev/metal_debugger.html)
+
+A disposable replay can also test packed SwiGLU inputs. This replaces the two input projections of the feed-forward block with one wider multiplication and slices the result before the SwiGLU operation. The two original parameters and their Muon moments keep their normal names and shapes. The packed array is transient, so its materialization is included in timing. A small CPU check matched the loss and gradients of both input weights and the activation. Full-model Metal performance and replay parity remain unmeasured.
+
+```sh
+uv run python scripts/profile-broad.py CHECKPOINT_GENERATION --projection-mode reference
+uv run python scripts/profile-broad.py CHECKPOINT_GENERATION --projection-mode packed-swiglu
+```
+
+Use the same checkpoint and verified corpus prefix for both commands. The receipts identify each update's data cursor, depth, learning rate fraction, loss, global gradient norm, and elapsed time. Run the pair sequentially in a released compute slot. The packed path is opt-in for the disposable replay.
