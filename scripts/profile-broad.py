@@ -27,6 +27,7 @@ def replay(args, trace):
     from cahokia.cli import GIB, storage_plan
     from cahokia.config import ModelConfig
     from cahokia.data.stream import open_tokens, read_parts, validate_checkpoint_prefix
+    from cahokia.eval.language import evaluate_language
     from cahokia.model import Block, Cahokia
     from cahokia.optim import optimizer_for
     from cahokia.runtime.resources import ResourceGuard
@@ -94,6 +95,7 @@ def replay(args, trace):
         raise ValueError("insufficient verified tokens for the replay window")
     mx.reset_peak_memory()
     samples = []
+    validation = None
     with open_tokens(parts) as tokens:
         for index in range(start, end):
             depth = scheduled_depth(index, True, schedule["standard_updates"])
@@ -117,6 +119,8 @@ def replay(args, trace):
             _, reason = guard.sample(mx.get_active_memory())
             if reason or mx.get_peak_memory() > 11 * GIB:
                 raise RuntimeError(f"profile stopped after update {index + 1}: {reason or 'MLX peak allocation'}")
+            if index + 1 == start + 40:
+                validation = evaluate_language(model, parts[0].path, context=context, depth=2, documents=72)
     if trace is not None and not trace.exists():
         raise RuntimeError("Metal capture did not produce a trace")
     warm = [sample for sample in samples[20:40] if not sample["captured"]]
@@ -125,6 +129,7 @@ def replay(args, trace):
             "batch_size": batch, "dataset_prefix_sha256": [part.digest for part in parts],
             "tokenizer_sha256": state["tokenizer_sha256"], "mlx": mx.__version__,
             "targets_per_update": targets, "mlx_peak_bytes": mx.get_peak_memory(), "trace": str(trace) if trace else None,
+            "validation_after_update": start + 40, "validation_at_standard_depth": validation,
             "median_warm_update_seconds": statistics.median(item["seconds"] for item in warm),
             "warm_useful_targets_per_second": len(warm) * targets / sum(item["seconds"] + item["data_seconds"] for item in warm),
             "updates": samples}

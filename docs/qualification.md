@@ -113,3 +113,5 @@ uv run python scripts/profile-broad.py CHECKPOINT_GENERATION --projection-mode p
 ```
 
 Use the same checkpoint and verified corpus prefix for both commands. The receipts identify each update's data cursor, depth, learning rate fraction, loss, global gradient norm, and elapsed time. Run the pair sequentially in a released compute slot. The packed path is opt-in for the disposable replay.
+
+Save both replay outputs and run `uv run python scripts/compare-profiles.py REFERENCE.json PACKED.json`. It requires matched checkpoint and corpus digests, shape, tokenizer, MLX version, and update-by-update cursor, depth, and learning-rate fraction. Both runs also score the same Standard-depth holdout after their measured 40-update replay. The comparison reports end-to-end and per-depth throughput, loss and gradient-norm changes, held-out bits-per-byte change, and peak allocation. These measurements are still pending the scheduled compute slot.
