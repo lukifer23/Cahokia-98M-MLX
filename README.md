@@ -1,6 +1,6 @@
 # Cahokia-98M
 
-Cahokia is a from-scratch language model experiment for an 18 GiB Apple M3 Pro. It asks whether a 97,536,768-parameter model can solve more problems by spending extra inference compute through the same shared blocks. The eventual local demo compares Fast, Standard, and Deep answers from one checkpoint, including when added depth turns a correct answer into a wrong one.
+Cahokia is a from-scratch language model experiment for an 18 GiB Apple M3 Pro. It asks whether a 97,536,768-parameter model can solve more problems by spending extra inference compute through the same shared blocks. The local demo compares Fast, Standard, and Deep answers from one checkpoint.
 
 ## What the experiment measures
 
@@ -11,7 +11,7 @@ Cahokia is a from-scratch language model experiment for an 18 GiB Apple M3 Pro. 
 
 ## Current status
 
-The recurrent model, cached decoding, and Metal gradient checks are implemented. The first educational qualification corpus and tokenizer were built locally. Full-size optimizer pilots have run, including a repeated-batch overfit. See [qualification results](docs/qualification.md) for measured behavior and [campaign requirements](docs/requirements.md) for the acceptance criteria.
+Broad pretraining is underway on the pinned three-source corpus. An early recovery checkpoint has been exported in BF16 and reloaded in a fresh process for cached decoding at all three depths. Long-context training and paired capability results are still pending. [Campaign progress](docs/progress.md) · [Campaign requirements](docs/requirements.md)
 
 ## Stack and quick start
 
@@ -25,6 +25,8 @@ uv run python -m unittest discover -s tests
 ```
 
 The default artifact directory is `~/.local/share/cahokia`. Set `CAHOKIA_HOME` to another dedicated local path outside the checkout if needed. The storage dry run uses a 20 GiB project cap and a 15 GiB free-space reserve by default. Large artifacts, corpus text, credentials, private evaluation records, and weights stay local.
+
+To compare a local export, run `uv run cahokia demo PATH_TO_BUNDLE` and open the printed loopback address. Select one or more depths, type a prompt or load a local text document, and optionally enable exact computation. The page shows each answer, tool transcript, token counts, latency, and peak MLX allocation. A comparison needs the campaign compute slot, so the page can open during training and inference becomes available when the slot is free. The examples include expected answers for inspection. The bundled terminal runner is also available. [Export guide](docs/export.md)
 
 ## Documentation
 

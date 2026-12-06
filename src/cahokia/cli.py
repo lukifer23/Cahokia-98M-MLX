@@ -200,6 +200,9 @@ def main():
     demo.add_argument("--depth", type=int, choices=(1, 2, 3), action="append")
     demo.add_argument("--max-new-tokens", type=int, default=96)
     demo.add_argument("--tool", action="store_true", help="enable the bounded arithmetic tool")
+    local_demo = commands.add_parser("demo", help="serve a loopback interface for a local export")
+    local_demo.add_argument("bundle", type=Path)
+    local_demo.add_argument("--port", type=int, default=8765)
     evaluate = commands.add_parser("evaluate-panel", help="score paired depths on a frozen capability panel")
     evaluate.add_argument("generation", type=Path)
     evaluate.add_argument("--split", choices=("development", "final"), default="development")
@@ -481,6 +484,13 @@ def main():
                      "--depth", "1", "--depth", "2", "--depth", "3"],
                     cwd=output, env=env, check=True,
                 )
+        return
+    if args.command == "demo":
+        from cahokia.demo import serve
+
+        if not 0 <= args.port <= 65535:
+            parser.error("port must be between 0 and 65535")
+        serve(args.bundle, args.port)
         return
     if args.command == "generate":
         from cahokia.model.inference import generate, load_checkpoint
