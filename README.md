@@ -40,6 +40,7 @@ The default artifact directory is `~/.local/share/cahokia`. Set `CAHOKIA_HOME` t
 | [Long-context continuation](docs/long-context.md) | Coherent windows, progressive context schedule, and cooldown |
 | [Campaign progress](docs/progress.md) | Verified training, checkpoint, machine and forecast evidence |
 | [Local export](docs/export.md) | Reference BF16 format and independent loader |
+| [Reward probe and supervised control](docs/reward.md) | Signal gate, matched branch, and recovery |
 | [Data](docs/data.md) | Source provenance, tokenizer, local shard format, and current coverage |
 | [Qualification](docs/qualification.md) | Runnable pilots, preliminary measurements, and current recovery behavior |
 | [Operating contract](AGENTS.md) | Repository and machine limits |

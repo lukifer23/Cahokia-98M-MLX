@@ -86,7 +86,7 @@ def launch(name, config=None, *, batch_size=None):
             config = {**config, "batch_size": batch_size, "accumulation": new_accumulation}
         if (path / "status.json").is_file():
             previous = read_json(path / "status.json")
-            if previous["state"] in {"completed", "stopped"}:
+            if previous["state"] in {"completed", "stopped", "insufficient-reward"}:
                 raise RuntimeError("run already reached a terminal state")
             if previous["state"] == "awaiting-corpus":
                 from cahokia.data.stream import part_path
@@ -178,7 +178,7 @@ def worker(name, attempt, inherited_lock):
         from cahokia.runtime.resources import GIB, ResourceGuard
         from cahokia.training import qualify
 
-        if phase not in {"qualification", "broad-pretraining", "common-sft", "context-continuation"}:
+        if phase not in {"qualification", "broad-pretraining", "common-sft", "context-continuation", "supervised-control", "verifiable-reward"}:
             raise ValueError("invalid supervised phase")
         with compute_session(f"managed-{phase}") as remaining:
             admit_checkpoint()
@@ -209,17 +209,32 @@ def worker(name, attempt, inherited_lock):
                     epochs_updates=config["updates"], maximum=config["maximum"],
                     cooldown_updates=config["cooldown_updates"], time_budget=min(allowance, remaining), **controls,
                 )
-            elif phase == "common-sft":
+            elif phase == "verifiable-reward":
+                from cahokia.training.policy import fit
+                from cahokia.training.reward import RL_ACTIVE_SECONDS
+
+                elapsed = previous_phase_seconds("managed-verifiable-reward")
+                allowance = RL_ACTIVE_SECONDS - elapsed
+                if allowance < 60:
+                    raise RuntimeError("verifiable reward has reached its active budget allocation")
+                report, outcome = fit(
+                    Path(config["base_generation"]), Path(config["probe"]),
+                    home / "data" / dataset_name / "tokenizer.json", root,
+                    accepted_updates=config["updates"], prompt_budget=config["prompt_budget"],
+                    time_budget=min(allowance, remaining), **controls,
+                )
+            elif phase in {"common-sft", "supervised-control"}:
                 from cahokia.training.instructions import supervised_fit
 
-                elapsed = previous_phase_seconds("managed-common-sft")
-                allowance = 10 * 3600 - elapsed
+                elapsed = previous_phase_seconds(f"managed-{phase}")
+                allowance = (10 if phase == "common-sft" else 6) * 3600 - elapsed
                 if allowance < 60:
-                    raise RuntimeError("common supervised training has reached its active budget allocation")
+                    raise RuntimeError("supervised training has reached its active budget allocation")
+                instruction_directory = "instructions-v1" if phase == "common-sft" else "reward-control-v1"
                 report, outcome = supervised_fit(
-                    home / "data" / "instructions-v1", home / "data" / dataset_name / "tokenizer.json",
+                    home / "data" / instruction_directory, home / "data" / dataset_name / "tokenizer.json",
                     Path(config["base_generation"]), root, epochs=config["epochs"], accumulation=config["accumulation"],
-                    time_budget=min(allowance, remaining), **controls,
+                    time_budget=min(allowance, remaining), phase=phase, **controls,
                 )
             else:
                 report, outcome = qualify(

@@ -89,11 +89,17 @@ def summarize(name):
     durable_update = durable_boundary(name)
     recovery, milestones = retained(name)
     config = json.loads((root / "config.json").read_text())
+    system = [row["system"] for row in rows if "system" in row]
+    gpu = [sample["gpu_device_utilization_percent"] for sample in system
+           if sample.get("gpu_device_utilization_percent") is not None]
     return {
         "state": current["state"], "worker_lock_held": current["worker_lock_held"],
         "last_update": max(updates, default=0), "published_checkpoint_update": durable_update,
         "checkpoint_interval_seconds": config.get("checkpoint_interval", 1200),
         "rolling_generations": recovery, "pinned_milestones": milestones,
+        "latest_system_sample": system[-1] if system else None,
+        "gpu_device_percent": {"samples": len(gpu), "median": statistics.median(gpu),
+                               "min": min(gpu), "max": max(gpu)} if gpu else None,
         "applied_targets": applied, "targets_per_parameter": applied / PARAMETERS,
         "observed_attempted_targets": attempted, "observed_update_seconds": observed_seconds,
         "ledger_active_seconds": active_seconds,

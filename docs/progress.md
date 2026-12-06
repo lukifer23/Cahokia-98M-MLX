@@ -35,3 +35,7 @@ The worker published update 1,147 after 886 updates since the previous save, and
 | Export | A 187 MiB local standalone BF16 bundle from update 1,157 reloaded in a fresh process and generated eight tokens at each depth. This is an export and cache check of an early base model. |
 
 `cahokia compare-checkpoints BEFORE AFTER` verifies saved tensor changes by name and `cahokia measure-checkpoint GENERATION` scores the fixed language validation split and a reserved activation prefix. The upcoming training logs include recurrent and gate-specific pre-clip gradient norms and the applied clipping scale alongside the global norm.
+
+## Device resource sample
+
+During the resumed broad run, 16 IORegistry device-counter samples over eight seconds showed 98% median GPU utilization and a 96–99% range. This is the whole Apple GPU device. It measures occupancy in a short window and does not attribute work by process. Recent update logs showed about 0.77 GiB active MLX allocation, 3.16 GiB peak, and 2 GiB allocator cache. At the measurement, swap was about 5.54 GiB and declining from the post-review restart. The resource guard saw 64% system memory free and no thermal warning. Run `uv run cahokia gpu-samples` for the non-privileged device sample. [Apple Metal counter terminology](https://developer.apple.com/documentation/xcode/analyzing-apple-gpu-performance-using-counter-statistics)

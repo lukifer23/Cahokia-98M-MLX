@@ -141,11 +141,32 @@ def main():
         managed.add_argument("name")
         if action == "resume":
             managed.add_argument("--batch-size", type=int, choices=(1, 2, 4), help="regroup unchanged broad sequences")
+    gpu = commands.add_parser("gpu-samples", help="sample the read-only Apple GPU device counter")
+    gpu.add_argument("--count", type=int, default=16)
+    gpu.add_argument("--interval", type=float, default=0.5)
     commands.add_parser("run-report", help="summarize depth, exposure, and active throughput").add_argument("name")
     pin = commands.add_parser("pin-checkpoint", help="preserve a full local checkpoint outside rolling retention")
     pin.add_argument("run")
     pin.add_argument("name")
     pin.add_argument("--update", type=int)
+    reward = commands.add_parser("probe-reward", help="compare Fast and Standard exact-verifier signal")
+    reward.add_argument("common_checkpoint", type=Path)
+    reward.add_argument("name")
+    control = commands.add_parser("prepare-reward-control", help="build matched exact-gold supervised examples")
+    control.add_argument("probe", type=Path)
+    control.add_argument("common_checkpoint", type=Path)
+    control.add_argument("--examples", type=int, default=1024)
+    launch_control = commands.add_parser("launch-reward-control", help="launch the matched supervised branch")
+    launch_control.add_argument("name")
+    launch_control.add_argument("base_generation", type=Path)
+    launch_control.add_argument("--epochs", type=int, default=1)
+    launch_control.add_argument("--accumulation", type=int, default=4)
+    policy = commands.add_parser("launch-policy", help="launch depth-matched group-relative updates after a passing probe")
+    policy.add_argument("name")
+    policy.add_argument("base_generation", type=Path)
+    policy.add_argument("probe", type=Path)
+    policy.add_argument("--updates", type=int, default=20)
+    policy.add_argument("--attempts", type=int, default=256)
     panel = commands.add_parser("freeze-eval", help="freeze local development and final capability panels")
     panel.add_argument("--examples-per-family", type=int, default=12)
     commands.add_parser("verify-eval", help="validate the frozen local capability panels")
@@ -253,7 +274,7 @@ def main():
             parser.error(str(exc))
         print(json.dumps(result, indent=2))
         return
-    if args.command in {"launch-context", "launch-sft", "launch-pretraining", "launch-qualification", "status", "pause", "resume", "stop"}:
+    if args.command in {"launch-context", "launch-sft", "launch-reward-control", "launch-policy", "launch-pretraining", "launch-qualification", "status", "pause", "resume", "stop"}:
         from cahokia.runtime import supervisor
 
         try:
@@ -279,13 +300,32 @@ def main():
                     "base_generation": str(base), "updates": args.updates, "maximum": args.max_context,
                     "cooldown_updates": args.cooldown_updates,
                 })
-            elif args.command == "launch-sft":
+            elif args.command == "launch-policy":
+                from cahokia.training.reward import MIN_UPDATES, read_probe
+
+                if not MIN_UPDATES <= args.updates <= args.attempts <= 1024:
+                    parser.error("policy updates require a bounded, viable prompt budget")
+                base = args.base_generation.resolve()
+                if (home / "milestones") not in base.parents:
+                    parser.error("policy fitting requires a pinned common checkpoint")
+                probe = args.probe.resolve()
+                decision = read_probe(probe, base)
+                if decision["selected"] is None:
+                    parser.error("reward probe did not qualify a signal")
+                result = supervisor.launch(args.name, {
+                    "dataset_name": "broad-v1", "phase": "verifiable-reward",
+                    "base_generation": str(base), "probe": str(probe),
+                    "updates": args.updates, "prompt_budget": args.attempts,
+                })
+            elif args.command in {"launch-sft", "launch-reward-control"}:
                 if not 1 <= args.epochs <= 6 or not 1 <= args.accumulation <= 8:
                     parser.error("supervised training allows 1–6 epochs and 1–8 microbatches per update")
-                if not (home / "data" / "instructions-v1" / "manifest.json").is_file():
+                control_branch = args.command == "launch-reward-control"
+                instruction_directory = "reward-control-v1" if control_branch else "instructions-v1"
+                if not (home / "data" / instruction_directory / "manifest.json").is_file():
                     parser.error("prepare the masked instruction corpus before launching")
                 result = supervisor.launch(args.name, {
-                    "dataset_name": "broad-v1", "phase": "common-sft",
+                    "dataset_name": "broad-v1", "phase": "supervised-control" if control_branch else "common-sft",
                     "base_generation": str(args.base_generation.resolve()),
                     "epochs": args.epochs, "accumulation": args.accumulation,
                 })
@@ -346,6 +386,13 @@ def main():
                 batch_size=args.batch_size, guard=ResourceGuard(home),
             )
         print(report)
+        return
+    if args.command == "gpu-samples":
+        from cahokia.runtime.resources import sample_gpu
+
+        if not 1 <= args.count <= 120 or not 0.25 <= args.interval <= 5 or args.count * args.interval > 60:
+            parser.error("select a sampling window of at most one minute")
+        print(json.dumps(sample_gpu(args.count, args.interval), indent=2))
         return
     if args.command == "compare-checkpoints":
         from cahokia.training.tensor_report import compare
@@ -441,6 +488,29 @@ def main():
                 split=args.split, context=args.context, cases=args.cases, max_new_tokens=args.max_new_tokens, tool=args.tool,
             )
         print(json.dumps({"report": str(report), **result}, indent=2))
+        return
+    if args.command == "prepare-reward-control":
+        from cahokia.training.reward import build_control
+
+        data = home / "data"
+        with compute_session("reward-control-data"):
+            plan = storage_plan(home, Path(__file__).resolve().parents[2], 20 * GIB, 15 * GIB, GIB)
+            if not plan["fits"]:
+                parser.error("reward control data exceeds the storage budget")
+            result = build_control(
+                args.probe, args.common_checkpoint, data / "broad-v1" / "tokenizer.json",
+                data / "reward-control-v1", count=args.examples,
+            )
+        print(json.dumps(result, indent=2))
+        return
+    if args.command == "probe-reward":
+        from cahokia.runtime.supervisor import run_path
+        from cahokia.training.reward import probe
+
+        report = home / "private" / "reward-probes" / (run_path(args.name).name + ".jsonl")
+        with compute_session("reward-probe"):
+            summary = probe(args.common_checkpoint, home / "data" / "broad-v1" / "tokenizer.json", report)
+        print(json.dumps({"report": str(report), **summary}, indent=2))
         return
     if args.command in {"freeze-eval", "verify-eval"}:
         from cahokia.eval.panel import audit_panel, freeze_panel

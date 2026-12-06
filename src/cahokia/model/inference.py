@@ -1,5 +1,6 @@
 """Sequential cached decoding from a verified local checkpoint."""
 
+import math
 import time
 
 import mlx.core as mx
@@ -32,8 +33,15 @@ def load_checkpoint(generation, tokenizer_path):
     return model, tokenizer, state
 
 
-def generate(model, tokenizer, prompt, *, depth, max_new_tokens, chunk_size=512, arithmetic=None, context_limit=None):
+def generate(
+    model, tokenizer, prompt, *, depth, max_new_tokens, chunk_size=512, arithmetic=None,
+    context_limit=None, temperature=0.0, seed=0,
+):
+    if not math.isfinite(temperature) or temperature < 0 or temperature > 2:
+        raise ValueError("sampling temperature must be between zero and two")
     if arithmetic is not None:
+        if temperature:
+            raise ValueError("sampling receipts currently support unaided rollouts")
         from cahokia.compute import MAX_CALLS, MAX_CALL_TOKENS, parse_call
 
     ids = user_prompt_ids(tokenizer, prompt)
@@ -58,6 +66,9 @@ def generate(model, tokenizer, prompt, *, depth, max_new_tokens, chunk_size=512,
         return logits
 
     answer = []
+    sampled_ids = []
+    behavior_logprobs = []
+    rng = mx.random.key(seed) if temperature else None
     events = []
     call_ids = None
     emitted = 0
@@ -76,7 +87,21 @@ def generate(model, tokenizer, prompt, *, depth, max_new_tokens, chunk_size=512,
             allowed = with_call
         else:
             allowed = normal
-        token = int(mx.argmax(mx.where(allowed, logits[0, 0], -mx.inf)).item())
+        masked = mx.where(allowed, logits[0, 0], -mx.inf)
+        if rng is None:
+            token = int(mx.argmax(masked).item())
+        else:
+            rng, sample_key = mx.random.split(rng)
+            logits_fp32 = masked.astype(mx.float32) / temperature
+            selected = mx.random.categorical(logits_fp32, key=sample_key)
+            logprob = logits_fp32[selected] - mx.logsumexp(logits_fp32)
+            mx.eval(selected, logprob)
+            token = int(selected.item())
+            probability = float(logprob.item())
+            if not math.isfinite(probability):
+                raise ArithmeticError("nonfinite behavior log probability")
+            sampled_ids.append(token)
+            behavior_logprobs.append(probability)
         emitted += 1
         if first is None:
             first = time.monotonic()
@@ -120,10 +145,14 @@ def generate(model, tokenizer, prompt, *, depth, max_new_tokens, chunk_size=512,
     if call_ids is not None:
         events.append({"request": None, "result": None, "error": "incomplete_call"})
     end = time.monotonic()
-    return {
+    result = {
         "response": tokenizer.decode(answer, skip_special_tokens=False), "prompt_tokens": len(ids),
         "generated_tokens": emitted, "external_result_tokens": injected, "tool_calls": events,
         "latency_seconds": end - started, "first_token_seconds": first - started,
         "decode_tokens_per_second": (emitted - 1) / (end - first) if emitted > 1 and end > first else None,
         "mlx_peak_bytes": mx.get_peak_memory(), "mlx_active_bytes": mx.get_active_memory(), "depth": depth,
     }
+    if rng is not None:
+        result.update(prompt_ids=ids, sampled_ids=sampled_ids, behavior_logprobs=behavior_logprobs,
+                      temperature=temperature, sample_seed=seed, terminated=sampled_ids[-1] in stop)
+    return result

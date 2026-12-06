@@ -84,7 +84,7 @@ def microbatch(example, size):
 
 def supervised_fit(
     dataset, tokenizer_path, base, output, checkpoint_root, *, epochs, accumulation, time_budget,
-    resume, control, guard, checkpoint_interval, admit_checkpoint,
+    resume, control, guard, checkpoint_interval, admit_checkpoint, phase="common-sft",
 ):
     import os
     import subprocess
@@ -109,8 +109,12 @@ def supervised_fit(
     base_state = verify_generation(base)
     if base_state["tokenizer_sha256"] != manifest["tokenizer_sha256"]:
         raise ValueError("instruction vocabulary differs from the base checkpoint")
-    if base_state["phase"] not in {"broad-pretraining", "context-continuation"}:
+    if phase == "common-sft" and base_state["phase"] not in {"broad-pretraining", "context-continuation"}:
         raise ValueError("common instruction tuning requires a base checkpoint")
+    if phase == "supervised-control" and (
+        base_state["phase"] != "common-sft" or manifest.get("base_generation_sha256") != sha256_file(base / "complete.json")
+    ):
+        raise ValueError("the supervised control must start from the common checkpoint named in the probe")
     model = Cahokia(ModelConfig(**base_state["model"]))
     optimizer = optimizer_for(model, "adamw")
     rates = (0.0001,) * len(optimizer.optimizers)
@@ -120,7 +124,7 @@ def supervised_fit(
     updates_per_epoch = len(epoch_batches(examples, accumulation, seed=epoch_seed, epoch=0))
     total_updates = updates_per_epoch * epochs
     identity = {
-        "phase": "common-sft", "model": asdict(model.config), "mlx": mx.__version__,
+        "phase": phase, "model": asdict(model.config), "mlx": mx.__version__,
         "tokenizer_sha256": manifest["tokenizer_sha256"], "chat_template_sha256": CHAT_TEMPLATE_SHA256,
         "instruction_dataset_sha256": sha256_file(dataset / "manifest.json"),
         "base_generation_sha256": sha256_file(base / "complete.json"), "base_update": base_state["update"],
