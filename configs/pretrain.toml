@@ -1,0 +1,11 @@
+# First broad tranche. Repeatable data and optimizer state are required for extension.
+dataset_name = "broad-v1"
+recipe = "hybrid"
+context = 1024
+accumulation = 4
+ns_steps = 3
+warmup_updates = 250
+standard_updates = 250
+checkpoint_seconds = 1200
+validation_documents = 72
+validation_seconds = 1800

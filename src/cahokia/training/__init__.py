@@ -1,9 +1,9 @@
 import json
-import struct
 import math
 import mmap
 import os
 import resource
+import struct
 import subprocess
 import time
 from dataclasses import asdict
@@ -14,6 +14,7 @@ import mlx.nn as nn
 from mlx.utils import tree_flatten, tree_map
 
 from cahokia.data.fineweb import sha256_file, verify_dataset
+from cahokia.eval.language import evaluate_language
 from cahokia.model import Cahokia
 from cahokia.optim import optimizer_for
 from cahokia.training.checkpoint import restore_checkpoint, save_checkpoint
@@ -68,9 +69,18 @@ def read_batch(tokens, start, length):
     return mx.array([ids[:-1]], dtype=mx.int32), mx.array([ids[1:]], dtype=mx.int32)
 
 
+def scheduled_depth(index, varying, standard_updates):
+    if not varying or index < standard_updates:
+        return 2
+    slot = (index - standard_updates) % 20
+    return 1 if slot < 3 else 3 if slot < 6 else 2
+
+
 def qualify(
     dataset, output, *, recipe, context, steps, accumulation, repeat, ns_steps, time_budget,
-    checkpoint_root=None, resume=False,
+    checkpoint_root=None, resume=False, varying=False, target=False, control=None, guard=None,
+    checkpoint_interval=None, admit_checkpoint=None, eval_documents=0, max_update_seconds=None,
+    phase="qualification", warmup_updates=5, standard_updates=10, validation_interval=None,
 ):
     if not mx.metal.is_available():
         raise RuntimeError("qualification requires Metal")
@@ -78,17 +88,24 @@ def qualify(
     manifest = verify_dataset(dataset)
     input_tokens = manifest["splits"]["train"]["tokens"]
     output.mkdir(parents=True, exist_ok=True)
-    depth = 2
+    if guard is not None:
+        _, reason = guard.sample()
+        if reason:
+            raise RuntimeError(f"resource admission: {reason}")
+        mx.set_cache_limit(2 * 1024**3)
     model = Cahokia()
     optimizer = optimizer_for(model, recipe, ns_steps)
     rates = tuple(group.learning_rate.item() for group in optimizer.optimizers)
     identity = {
         "recipe": recipe, "context": context, "accumulation": accumulation, "repeat": repeat,
-        "depth": depth, "ns_steps": ns_steps, "mlx": mx.__version__,
+        "depth": 2, "ns_steps": ns_steps, "mlx": mx.__version__,
         "model": asdict(model.config), "dataset_sha256": sha256_file(dataset / "manifest.json"),
-        "tokenizer_sha256": manifest["sha256"]["tokenizer.json"], "phase": "qualification",
-        "schedule": {"warmup_updates": 5, "depth": depth, "base_rates": list(rates)},
+        "tokenizer_sha256": manifest["sha256"]["tokenizer.json"], "phase": phase,
+        "schedule": {"warmup_updates": warmup_updates, "depth": 2, "base_rates": list(rates)},
     }
+    if varying:
+        identity["schedule"] = {"warmup_updates": warmup_updates, "standard_updates": standard_updates,
+                                "cycle": [[1, 3], [3, 3], [2, 14]], "base_rates": list(rates)}
     start_update = 0
     if resume:
         restored, state = restore_checkpoint(checkpoint_root, model, optimizer, identity)
@@ -96,30 +113,85 @@ def qualify(
         print(json.dumps({"restored": str(restored), "update": start_update}), flush=True)
     elif checkpoint_root is not None and checkpoint_root.exists():
         raise FileExistsError(f"checkpoint run already exists: {checkpoint_root}")
-    if (1 if repeat else start_update + steps) * accumulation * context >= input_tokens:
+    if steps is None:
+        if phase != "broad-pretraining" or repeat:
+            raise ValueError("only broad pretraining can consume an entire tranche")
+        end_update = (input_tokens - 1) // (accumulation * context)
+    else:
+        end_update = steps if target else start_update + steps
+    if (1 if repeat else end_update) * accumulation * context >= input_tokens:
         raise ValueError("qualification does not wrap the corpus")
     mx.eval(model.state, optimizer.state)
-    update = build_update(model, optimizer, depth, rates)
+    updates = {}
     path = output / f"{datetime.now(UTC):%Y%m%dT%H%M%S%fZ}-{os.getpid()}-{recipe}.jsonl"
-    started = time.monotonic()
+    started = last_checkpoint_at = last_validation_at = time.monotonic()
+    last_saved = completed = start_update
+    outcome = "completed"
+    measured_update_seconds = 0.0
     mx.reset_peak_memory()
     with path.open("x", buffering=1) as report, (dataset / "train.uint16").open("rb") as handle:
         context_record = {
-            **identity, "start_update": start_update, "steps": steps,
+            **identity, "start_update": start_update, "end_update": end_update,
             "source_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
             "source_dirty": bool(subprocess.check_output(["git", "status", "--porcelain"])),
         }
         print(json.dumps(context_record), file=report)
+
+        def validate(label):
+            if not eval_documents:
+                return
+            row = evaluate_language(model, dataset, context=context, depth=2, documents=eval_documents)
+            record = {"evaluation": label, "update": completed, **row}
+            print(json.dumps(record), file=report)
+            print(json.dumps(record), flush=True)
+
+        validate("before")
+        def checkpoint():
+            nonlocal last_saved, last_checkpoint_at
+            if checkpoint_root is None or completed == last_saved:
+                return
+            if admit_checkpoint is not None:
+                admit_checkpoint()
+            checkpoint_started = time.monotonic()
+            generation = save_checkpoint(checkpoint_root, model, optimizer, {
+                **identity, "update": completed,
+                "targets_seen": completed * accumulation * context,
+                "next_source_cursor": 0 if repeat else completed * accumulation * context,
+                "source_commit": context_record["source_commit"],
+                "source_dirty": context_record["source_dirty"],
+                "python": os.sys.version.split()[0], "ledger_path": "campaign.sqlite3",
+            })
+            receipt = {
+                "checkpoint": str(generation), "seconds": time.monotonic() - checkpoint_started,
+                "bytes": sum(file.stat().st_size for file in generation.iterdir()),
+            }
+            print(json.dumps(receipt), file=report)
+            print(json.dumps(receipt), flush=True)
+            last_saved = completed
+            last_checkpoint_at = time.monotonic()
+
         with mmap.mmap(handle.fileno(), 0, access=mmap.ACCESS_READ) as tokens:
-            for index in range(start_update, start_update + steps):
+            for index in range(start_update, end_update):
                 if time.monotonic() - started >= time_budget:
-                    raise RuntimeError("qualification exceeded its active time budget")
+                    if control is None:
+                        raise RuntimeError("qualification exceeded its active time budget")
+                    outcome = "paused"
+                    break
+                action = control(None) if control is not None else None
+                if action:
+                    outcome = "stopped" if action == "stop" else "paused"
+                    break
+                depth = scheduled_depth(index, varying, standard_updates)
+                if depth not in updates:
+                    updates[depth] = build_update(model, optimizer, depth, rates)
                 batch_start = time.monotonic()
                 cursor = (0 if repeat else index) * accumulation * context
                 batches = [read_batch(tokens, cursor + j * context, context) for j in range(accumulation)]
                 data_seconds = time.monotonic() - batch_start
-                fraction = min(1.0, (index + 1) / 5)
-                loss, norm, seconds = update(batches, fraction)
+                fraction = min(1.0, (index + 1) / warmup_updates)
+                loss, norm, seconds = updates[depth](batches, fraction)
+                completed = index + 1
+                measured_update_seconds += seconds
                 row = {
                     "update": index + 1, "useful_targets": accumulation * context, "depth": depth,
                     "cursor": cursor, "lr_fraction": fraction, "loss": loss, "gradient_norm": norm,
@@ -127,26 +199,33 @@ def qualify(
                     "active_bytes": mx.get_active_memory(), "peak_bytes": mx.get_peak_memory(),
                     "cache_bytes": mx.get_cache_memory(), "rss_high_water_bytes": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
                 }
+                if guard is not None:
+                    sample, reason = guard.sample(row["active_bytes"])
+                    if sample is not None:
+                        row["system"] = sample
+                else:
+                    reason = None
                 print(json.dumps(row), file=report)
                 print(json.dumps(row), flush=True)
+                action = control(row) if control is not None else None
+                if reason or action:
+                    print(json.dumps({"boundary": completed, "reason": reason or action}), file=report)
+                    outcome = "stopped" if action == "stop" else "paused"
+                    break
+                if checkpoint_interval is not None and time.monotonic() - last_checkpoint_at >= checkpoint_interval:
+                    checkpoint()
+                if validation_interval is not None and time.monotonic() - last_validation_at >= validation_interval:
+                    validate("periodic")
+                    last_validation_at = time.monotonic()
                 if row["rss_high_water_bytes"] > 11 * 1024**3:
-                    raise RuntimeError("qualification exceeded its 11 GiB process memory target")
-    if checkpoint_root is not None:
-        checkpoint_started = time.monotonic()
-        generation = save_checkpoint(checkpoint_root, model, optimizer, {
-            **identity, "update": start_update + steps,
-            "targets_seen": (start_update + steps) * accumulation * context,
-            "next_source_cursor": 0 if repeat else (start_update + steps) * accumulation * context,
-            "source_commit": context_record["source_commit"],
-            "source_dirty": context_record["source_dirty"],
-            "python": os.sys.version.split()[0],
-            "ledger_path": "campaign.sqlite3",
-        })
-        receipt = {
-            "checkpoint": str(generation), "seconds": time.monotonic() - checkpoint_started,
-            "bytes": sum(file.stat().st_size for file in generation.iterdir()),
-        }
-        with path.open("a") as report:
-            print(json.dumps(receipt), file=report)
-        print(json.dumps(receipt), flush=True)
-    return path
+                    if control is None:
+                        raise RuntimeError("qualification exceeded its 11 GiB process memory target")
+                    print(json.dumps({"boundary": completed, "reason": "process RSS over 11 GiB"}), file=report)
+                    outcome = "paused"
+                    break
+                if max_update_seconds is not None and measured_update_seconds >= max_update_seconds:
+                    break
+        checkpoint()
+        if outcome == "completed":
+            validate("after")
+    return (path, outcome) if control is not None else path

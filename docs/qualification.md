@@ -36,3 +36,32 @@ The first fresh-process comparison detected a resumed warmup rate that was multi
 ## Initial context measurements
 
 Three-step hybrid Muon completed native Metal backward and full optimizer updates at 2,048 tokens. After the first update, the two 2,048-token updates took 0.824 and 0.815 seconds, with 2.90 GiB peak MLX allocation. At 1,024 tokens with four microbatches per update, the median synchronized time after the first update was about 1.30 seconds for 4,096 useful targets, or about 3,160 targets per second. Peak MLX allocation was 3.01 GiB. These are short compute checks. Sustained throughput, useful long context, and the final token forecast remain open.
+
+## Managed qualification
+
+```sh
+uv run cahokia launch-qualification depth-pilot --steps 35 --varying --low-resource
+uv run cahokia status depth-pilot
+uv run cahokia pause depth-pilot
+uv run cahokia resume depth-pilot
+uv run cahokia stop depth-pilot
+```
+
+Launch starts a detached worker. Status reads the worker lock and heartbeat without loading MLX. A pause request is applied after a synchronized update, with a checkpoint if the run advanced. Resume opens the most recent verified generation in a fresh process and continues to the original update target. Stop closes the run at a completed boundary. The managed worker samples AC and battery state, disk free space, memory pressure, swap growth, and thermal constraints. It limits the MLX cache to 2 GiB and pauses on sustained distress. The low-resource setting uses a 512-token context and accumulation one.
+
+The verified 35-update run paused at update 5, released its lock, resumed from that update, and finished with 24 Standard, 6 Fast, and 5 Deep updates. Its deterministic schedule starts with ten Standard updates, then cycles in blocks of 3 Fast, 3 Deep, and 14 Standard. Qualification and production training budgets are separate.
+
+## Matched optimizer pilots with a reserved language split
+
+The pilots used the first 12 reserved educational documents, totaling 21,428 targets and 86,256 original UTF-8 bytes. Before training, held-out loss was 3.6618 bits per byte. Both optimizers used 1,024-token microbatches, accumulation four, identical initial weights and a shared depth schedule. Timing covers synchronized optimizer updates, including the first update and shape changes. Validation and startup are counted separately in the campaign ledger.
+
+| Comparison | Hybrid Muon, three steps | AdamW |
+| --- | ---: | ---: |
+| 122,880 targets, update seconds | 46.33 | 30.44 |
+| Held-out bits per byte at 122,880 targets | 2.7370 | 2.8575 |
+| Approximately 30 synchronized update seconds, targets | 94,208 | 118,784 |
+| Held-out bits per byte at approximately 30 update seconds | 2.7754 | 2.8626 |
+
+The comparisons favor hybrid Muon on this small educational split and starting recipe. They establish neither a durable capability advantage nor a final recipe. Longer matched trials on the campaign mixture and a reserved capability panel are still required. These four comparisons preceded the consistent 2 GiB allocator-cache cap for foreground qualification.
+
+The independent `cahokia score-record RESPONSE GOLD` command reports format, extracted facts, evidence, missing data, arithmetic, rule application, decision, and exact correctness. It rejects duplicate keys, duplicate citations, and text outside the structured answer. Keep the gold file in local reserved evaluation storage.

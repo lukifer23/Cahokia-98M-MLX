@@ -4,16 +4,20 @@ import fcntl
 import os
 import sqlite3
 import time
-from threading import Event, Thread
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
+from threading import Event, Thread
 
 BUDGET_SECONDS = 168 * 3600
 
 
 def artifact_home():
-    return Path(os.environ.get("CAHOKIA_HOME", Path.home() / ".local/share/cahokia")).expanduser().resolve()
+    home = Path(os.environ.get("CAHOKIA_HOME", Path.home() / ".local/share/cahokia")).expanduser().resolve()
+    checkout = Path(__file__).resolve().parents[2]
+    if home == checkout or checkout in home.parents or home in checkout.parents:
+        raise ValueError("CAHOKIA_HOME must be separate from the checkout")
+    return home
 
 
 def utc_now():
@@ -23,9 +27,6 @@ def utc_now():
 @contextmanager
 def compute_session(phase):
     home = artifact_home()
-    checkout = Path(__file__).resolve().parents[2]
-    if home == checkout or checkout in home.parents or home in checkout.parents:
-        raise ValueError("CAHOKIA_HOME must be separate from the checkout")
     home.mkdir(parents=True, exist_ok=True)
     with (home / "compute.lock").open("a") as lock:
         try:

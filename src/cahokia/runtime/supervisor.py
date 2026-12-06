@@ -1,0 +1,170 @@
+import fcntl
+import json
+import os
+import re
+import signal
+import subprocess
+import sys
+import traceback
+import uuid
+from pathlib import Path
+from threading import Event, Thread
+
+from cahokia.campaign import artifact_home, compute_session, utc_now
+
+
+def run_path(name):
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", name):
+        raise ValueError("invalid local run name")
+    return artifact_home() / "runs" / "managed" / name
+
+
+def atomic_json(path, value):
+    scratch = path.with_name(f".{path.name}-{uuid.uuid4().hex}")
+    try:
+        scratch.write_text(json.dumps(value, indent=2) + "\n")
+        scratch.replace(path)
+    finally:
+        scratch.unlink(missing_ok=True)
+
+
+def read_json(path):
+    return json.loads(path.read_text())
+
+
+def status(name):
+    path = run_path(name)
+    record = read_json(path / "status.json")
+    with (path / "run.lock").open("rb") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            record["worker_lock_held"] = True
+        else:
+            record["worker_lock_held"] = False
+            if record["state"] in {"launching", "running"}:
+                record["state"] = "interrupted"
+    try:
+        heartbeat = read_json(path / "heartbeat.json")
+        if heartbeat["attempt"] == record["attempt"]:
+            record["heartbeat"] = max(record["heartbeat"], heartbeat["utc"])
+    except FileNotFoundError:
+        pass
+    return record
+
+
+def request(name, action):
+    path = run_path(name)
+    current = status(name)
+    if not current["worker_lock_held"]:
+        raise RuntimeError("no active worker for this run")
+    atomic_json(path / "request.json", {"attempt": current["attempt"], "action": action})
+    return {"run": name, "requested": action, "attempt": current["attempt"]}
+
+
+def launch(name, config=None):
+    path = run_path(name)
+    if config is not None:
+        path.mkdir(parents=True, exist_ok=False)
+        atomic_json(path / "config.json", config)
+    else:
+        config = read_json(path / "config.json")
+    with (path / "run.lock").open("a+b") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise RuntimeError(f"worker is already running: {name}") from exc
+        if (path / "status.json").is_file():
+            previous = read_json(path / "status.json")
+            if previous["state"] in {"completed", "stopped"}:
+                raise RuntimeError("run already reached a terminal state")
+            if len(list(path.glob("*.log"))) >= 12:
+                raise RuntimeError("managed run reached its attempt limit; inspect its logs")
+        attempt = uuid.uuid4().hex
+        atomic_json(path / "status.json", {"attempt": attempt, "state": "launching", "heartbeat": utc_now()})
+        with (path / f"{attempt}.log").open("xb") as output:
+            process = subprocess.Popen(
+                [sys.executable, "-m", "cahokia.runtime.supervisor", name, attempt, str(lock.fileno())],
+                stdin=subprocess.DEVNULL, stdout=output, stderr=subprocess.STDOUT,
+                start_new_session=True, pass_fds=(lock.fileno(),),
+                cwd=Path(__file__).resolve().parents[3],
+            )
+    return {"run": name, "pid": process.pid, "attempt": attempt}
+
+
+def worker(name, attempt, inherited_lock):
+    os.fstat(inherited_lock)
+    root = run_path(name)
+    home = artifact_home()
+    config = read_json(root / "config.json")
+    phase = config.get("phase", "qualification")
+    checkpoint_interval = config.pop("checkpoint_interval", 1200)
+    dataset_name = config.pop("dataset_name", "fineweb-qualification-v1")
+    if dataset_name not in {"fineweb-qualification-v1", "broad-v1"}:
+        raise ValueError("invalid managed corpus")
+    checkpoints = home / "checkpoints" / ("managed-" + name)
+    record = {"attempt": attempt, "pid": os.getpid(), "state": "running", "heartbeat": utc_now()}
+    finish = Event()
+    signal_request = Event()
+
+    def heartbeat():
+        while not finish.wait(3):
+            atomic_json(root / "heartbeat.json", {"attempt": attempt, "utc": utc_now()})
+
+    def update(**values):
+        record.update(values, heartbeat=utc_now())
+        atomic_json(root / "status.json", record)
+
+    def control(row):
+        if row is not None:
+            update(update=row["update"], loss=row["loss"], depth=row["depth"])
+        if signal_request.is_set():
+            return "stop"
+        try:
+            pending = read_json(root / "request.json")
+        except FileNotFoundError:
+            return None
+        return pending["action"] if pending["attempt"] == attempt else None
+
+    def admit_checkpoint():
+        plan = storage_plan(home, Path(__file__).resolve().parents[3], 20 * GIB, 15 * GIB, 2 * GIB)
+        if not plan["fits"]:
+            raise RuntimeError("checkpoint generation would exceed disk cap or reserve")
+
+    for signum in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(signum, lambda *_: signal_request.set())
+    ticker = Thread(target=heartbeat, daemon=True)
+    ticker.start()
+    update()
+    try:
+        from cahokia.cli import storage_plan
+        from cahokia.runtime.resources import GIB, ResourceGuard
+        from cahokia.training import qualify
+
+        if phase not in {"qualification", "broad-pretraining"}:
+            raise ValueError("invalid supervised phase")
+        with compute_session(f"managed-{phase}") as remaining:
+            admit_checkpoint()
+            if phase == "broad-pretraining" and not checkpoints.exists():
+                from cahokia.data.audit import audit_dataset
+
+                print(json.dumps({"corpus_audit": audit_dataset(home / "data" / dataset_name)}), flush=True)
+            max_seconds = 3600 if phase == "broad-pretraining" else 900
+            report, outcome = qualify(
+                home / "data" / dataset_name, root, **config, target=True,
+                time_budget=min(max_seconds, remaining), checkpoint_root=checkpoints,
+                resume=checkpoints.exists(), control=control, guard=ResourceGuard(home),
+                checkpoint_interval=checkpoint_interval, admit_checkpoint=admit_checkpoint,
+            )
+            update(state=outcome, report=str(report))
+    except BaseException as exc:
+        update(state="failed", error=str(exc))
+        traceback.print_exc()
+        raise
+    finally:
+        finish.set()
+        ticker.join()
+
+
+if __name__ == "__main__":
+    worker(sys.argv[1], sys.argv[2], int(sys.argv[3]))

@@ -20,3 +20,32 @@ The first local qualification build produced 4,012 training documents with 4,437
 The proposed broad mixture allocates useful targets approximately 70% to educational and expository prose, 20% to curated narrative or textbook-style material, and 10% to code or worked technical examples. The continuation mixture adds coherent long documents, evidence-grounded questions, and worked transformations. Final proportions depend on source permissions, held-out leakage checks, and measured token capacity.
 
 Training and selection use distinct document or problem-family assignments. Final evaluation reserves its generator families and wording, combinations, and numeric ranges before model selection. The record tasks use synthetic auction-style and inventory or scheduling examples. No employer exports, customer records, or operational purchase data enter the corpus. Evaluation answers and source text stay local.
+
+## Pinned source candidates for the first campaign mixture
+
+| Stratum | Source | Selection |
+| --- | --- | --- |
+| Educational | [SmolLM-Corpus FineWeb-Edu-Dedup](https://huggingface.co/datasets/HuggingFaceTB/smollm-corpus/tree/3ba9d605774198c5868892d7a8deda78031a781f) | Deduplicated educational web text. Dataset card lists ODC-BY-1.0. |
+| Encyclopedic | [Wikimedia Wikipedia English snapshot](https://huggingface.co/datasets/wikimedia/wikipedia/tree/b04c8d1ceb2f5cd4588862100d08de323dccfbaa/20231101.en) | Complete English articles from the November 2023 snapshot. Dataset card lists CC BY-SA 3.0 and GFDL. |
+| Code | [CodeParrot Clean Parquet conversion](https://huggingface.co/datasets/codeparrot/codeparrot-clean/tree/9456261576d61e16b127fc97699663d6bf75b52a/default/partial-train) | Non-generated Python files with a row license tagged Apache-2.0, BSD-2-Clause, BSD-3-Clause, MIT, ISC, Unlicense, or CC0-1.0. The source revision and original row cursor preserve attribution lookup. |
+
+The builder uses range requests for Parquet and discards raw text after encoding. Code is split by repository and prose by source document ID. Whitespace-normalized exact digests and a bottom-hash five-word-shingle filter screen incoming documents across sources. This near-duplicate filter is approximate. Training-only tokenizer strata share the filter, and candidate validation documents are screened against the tokenizer sample. Full final evaluation remains procedurally reserved.
+
+The broad BPE is a separate candidate from the engineering qualification tokenizer. The first campaign run will bind its BPE digest and keep it across recovery and subsequent phases. Broad shards retain the same index format. The top byte of the source cursor is a one-based source number, and the lower bytes encode shard number and source row.
+
+## First broad tranche
+
+```sh
+uv run cahokia prepare-mixture --train-ids 16000000
+uv run cahokia verify-data --mixture
+```
+
+The verified generation contains 16,017,038 training IDs across 11,236 documents and 72 reserved documents, 24 per source. The training shares are 69.93% educational, 20.07% encyclopedic, and 10.00% code. The three strata contain approximately 4.14, 4.04, and 3.47 original UTF-8 bytes per stored ID, respectively, inclusive of document controls. The resulting tokenizer SHA-256 is `51664427093e04fc68966cb4a9ab7a5889d82c3633403d4c46e5fe89e0929e41`.
+
+## Corpus harness and audits
+
+The published tranche carries a versioned manifest with pinned paths, source cursors, split counts, original byte totals, duplicate counts, and SHA-256 digests. Run `uv run cahokia audit-data --mixture` to inspect every token range and document boundary, confirm source IDs are unique across both splits, reconcile per-source statistics, and verify the frozen tokenizer on Unicode, whitespace, numbers, code, and JSON. The audit preserves original case and formatting. Whitespace collapse and case folding apply to duplicate fingerprints only. The builder filters bounds and source metadata, and preserves complete documents. It records approximate duplicate decisions as counts without copying discarded text into logs.
+
+The first tranche passed the independent audit across 16,277,769 IDs. The number probe was 15 tokens for 41 original UTF-8 bytes, code 21 for 50, JSON 24 for 54, and the whitespace and Unicode probe 18 for 27. These are exact results only for the included probe strings. Corpus-average measurements by source are listed above.
+
+Expansion needs a persisted or deterministically replayed duplicate index, a resumable cursor per source and row group, and an immutable tranche inventory. Track rejection reasons including size, source metadata, exact and approximate overlap, and train/holdout overlap. Before each tranche is attached, verify source sample and validation provenance, packed token integrity, and tokenizer identity. Formatting preservation, duplicate quality, and source diversity are measured separately.

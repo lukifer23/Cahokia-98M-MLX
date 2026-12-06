@@ -77,7 +77,12 @@ def main():
     storage.add_argument("--floor-gib", type=float, default=15)
     prepare = commands.add_parser("prepare-fineweb", help="prepare the pinned FineWeb-Edu qualification sample")
     prepare.add_argument("--documents", type=int, default=4096)
-    commands.add_parser("verify-data", help="verify the local FineWeb-Edu qualification artifacts")
+    mixture = commands.add_parser("prepare-mixture", help="build the pinned multi-source campaign corpus")
+    mixture.add_argument("--train-ids", type=int, required=True)
+    verify = commands.add_parser("verify-data", help="verify local corpus checksums")
+    verify.add_argument("--mixture", action="store_true")
+    audit = commands.add_parser("audit-data", help="independently inspect all indexed corpus tokens")
+    audit.add_argument("--mixture", action="store_true")
     qualify = commands.add_parser("qualify", help="run a bounded full-model optimizer pilot")
     qualify.add_argument("--recipe", choices=("hybrid", "adamw"), default="hybrid")
     qualify.add_argument("--context", choices=(512, 1024, 2048, 4096, 8192), type=int, default=512)
@@ -87,16 +92,86 @@ def main():
     qualify.add_argument("--repeat", action="store_true", help="overfit the first effective batch")
     qualify.add_argument("--checkpoint-run", help="write recovery state under this local run name")
     qualify.add_argument("--resume", action="store_true", help="resume the named qualification run")
+    qualify.add_argument("--mixture", action="store_true", help="train on the verified broader corpus")
+    qualify.add_argument("--eval-documents", type=int, default=0)
+    qualify.add_argument("--max-update-seconds", type=float)
+    qualify.add_argument("--varying", action="store_true", help="train the deterministic depth schedule")
+    pretrain = commands.add_parser("launch-pretraining", help="launch a verified broad pretraining tranche")
+    pretrain.add_argument("name")
+    pretrain.add_argument("--plan", type=Path, required=True)
+    launch = commands.add_parser("launch-qualification", help="launch a detached, checkpointed pilot")
+    launch.add_argument("name")
+    launch.add_argument("--recipe", choices=("hybrid", "adamw"), default="hybrid")
+    launch.add_argument("--context", choices=(512, 1024, 2048, 4096, 8192), type=int, default=1024)
+    launch.add_argument("--steps", type=int, required=True)
+    launch.add_argument("--accumulation", type=int, default=4)
+    launch.add_argument("--ns-steps", choices=(3, 5), type=int, default=3)
+    launch.add_argument("--varying", action="store_true")
+    launch.add_argument("--mixture", action="store_true")
+    launch.add_argument("--low-resource", action="store_true", help="use context 512 and accumulation one")
+    for action in ("status", "pause", "resume", "stop"):
+        commands.add_parser(action, help=f"{action} a managed pilot").add_argument("name")
+    scorer = commands.add_parser("score-record", help="score a saved JSON response against a reserved answer")
+    scorer.add_argument("response", type=Path)
+    scorer.add_argument("gold", type=Path)
     args = parser.parse_args()
     if args.command == "inspect":
         print(json.dumps(inspect_host(), indent=2))
         return
+    if args.command == "score-record":
+        from cahokia.eval.records import parse_answer, score
+
+        expected = parse_answer(args.gold.read_text())
+        print(json.dumps(score(args.response.read_text(), expected), indent=2))
+        return
     home = artifact_home()
+    if args.command in {"launch-pretraining", "launch-qualification", "status", "pause", "resume", "stop"}:
+        from cahokia.runtime import supervisor
+
+        try:
+            if args.command == "launch-qualification":
+                if not 1 <= args.steps <= 100 or not 1 <= args.accumulation <= 8:
+                    parser.error("qualification allows 1–100 updates and 1–8 accumulation steps")
+                config = {
+                    "recipe": args.recipe, "context": 512 if args.low_resource else args.context,
+                    "steps": args.steps, "accumulation": 1 if args.low_resource else args.accumulation,
+                    "repeat": False, "ns_steps": args.ns_steps, "varying": args.varying,
+                    "dataset_name": "broad-v1" if args.mixture else "fineweb-qualification-v1",
+                }
+                result = supervisor.launch(args.name, config)
+            elif args.command == "launch-pretraining":
+                from cahokia.training.plan import PretrainPlan
+
+                plan = PretrainPlan.read(args.plan)
+                if not (home / "data" / plan.dataset_name / "manifest.json").is_file():
+                    parser.error("prepare and verify the broad corpus before launching pretraining")
+                result = supervisor.launch(args.name, {
+                    "recipe": plan.recipe, "context": plan.context, "accumulation": plan.accumulation,
+                    "steps": None, "repeat": False, "ns_steps": plan.ns_steps, "varying": True,
+                    "dataset_name": plan.dataset_name, "phase": "broad-pretraining",
+                    "warmup_updates": plan.warmup_updates, "standard_updates": plan.standard_updates,
+                    "checkpoint_interval": plan.checkpoint_seconds,
+                    "eval_documents": plan.validation_documents, "validation_interval": plan.validation_seconds,
+                })
+            elif args.command == "status":
+                result = supervisor.status(args.name)
+            elif args.command == "resume":
+                result = supervisor.launch(args.name)
+            else:
+                result = supervisor.request(args.name, args.command)
+        except (OSError, RuntimeError, ValueError) as exc:
+            parser.error(str(exc))
+        print(json.dumps(result, indent=2))
+        return
     if args.command == "qualify":
         from cahokia.training import qualify
 
         if not 1 <= args.steps <= 100 or not 1 <= args.accumulation <= 8:
             parser.error("qualification allows 1–100 updates and 1–8 accumulation steps")
+        if not 0 <= args.eval_documents <= 84:
+            parser.error("select 0–84 held-out documents")
+        if args.max_update_seconds is not None and not 1 <= args.max_update_seconds <= 600:
+            parser.error("update-time limit must be 1–600 seconds")
         if args.resume and not args.checkpoint_run:
             parser.error("--resume requires --checkpoint-run")
         checkpoint_root = None
@@ -104,7 +179,9 @@ def main():
             if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", args.checkpoint_run):
                 parser.error("invalid checkpoint run name")
             checkpoint_root = home / "checkpoints" / args.checkpoint_run
-        dataset = home / "data" / "fineweb-qualification-v1"
+        from cahokia.runtime.resources import ResourceGuard
+
+        dataset = home / "data" / ("broad-v1" if args.mixture else "fineweb-qualification-v1")
         with compute_session("optimizer-qualification") as remaining:
             if checkpoint_root is not None:
                 plan = storage_plan(home, Path(__file__).resolve().parents[2], 20 * GIB, 15 * GIB, 2 * GIB)
@@ -114,21 +191,36 @@ def main():
                 dataset, home / "runs" / "qualification", recipe=args.recipe, context=args.context,
                 steps=args.steps, accumulation=args.accumulation, repeat=args.repeat,
                 ns_steps=args.ns_steps, time_budget=min(900, remaining),
-                checkpoint_root=checkpoint_root, resume=args.resume,
+                checkpoint_root=checkpoint_root, resume=args.resume, varying=args.varying,
+                eval_documents=args.eval_documents, max_update_seconds=args.max_update_seconds,
+                guard=ResourceGuard(home),
             )
         print(report)
         return
-    if args.command in {"prepare-fineweb", "verify-data"}:
+    if args.command in {"prepare-fineweb", "prepare-mixture", "verify-data", "audit-data"}:
         from cahokia.data.fineweb import prepare_fineweb, verify_dataset
 
-        dataset = home / "data" / "fineweb-qualification-v1"
-        with compute_session("data-qualification"):
+        broad = args.command == "prepare-mixture" or (args.command in {"verify-data", "audit-data"} and args.mixture)
+        dataset = home / "data" / ("broad-v1" if broad else "fineweb-qualification-v1")
+        with compute_session("data-mixture" if broad else "data-qualification"):
+            if args.command == "prepare-mixture":
+                from cahokia.data.mixture import build_mixture
+
+                plan = storage_plan(home, Path(__file__).resolve().parents[2], 20 * GIB, 15 * GIB, 2 * GIB + 40 * args.train_ids)
+                if not plan["fits"]:
+                    parser.error("mixture exceeds the available staging budget")
+                build_mixture(dataset, args.train_ids)
             if args.command == "prepare-fineweb":
                 plan = storage_plan(home, Path(__file__).resolve().parents[2], 20 * GIB, 15 * GIB, GIB)
                 if not plan["fits"]:
                     parser.error("qualification corpus exceeds the storage budget")
                 prepare_fineweb(dataset, args.documents)
-            print(json.dumps(verify_dataset(dataset), indent=2))
+            if args.command == "audit-data":
+                from cahokia.data.audit import audit_dataset
+
+                print(json.dumps(audit_dataset(dataset), indent=2))
+            else:
+                print(json.dumps(verify_dataset(dataset), indent=2))
         return
     try:
         result = storage_plan(

@@ -31,6 +31,7 @@ The default artifact directory is `~/.local/share/cahokia`. Set `CAHOKIA_HOME` t
 | Document | Contents |
 | --- | --- |
 | [Experiment requirements](docs/requirements.md) | Research question, scope, constraints, and acceptance criteria |
+| [Full-run training plan](docs/training-plan.md) | Target count, source split, tokenizer, workers, optimizer, and schedule |
 | [Campaign plan](docs/campaign.md) | Phase budgets, stop conditions, and primary-source decisions |
 | [Architecture](docs/architecture.md) | Parameter accounting, initialization, recurrent attention, and cache behavior |
 | [Data](docs/data.md) | Source provenance, tokenizer, local shard format, and current coverage |
