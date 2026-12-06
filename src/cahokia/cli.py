@@ -154,6 +154,12 @@ def main():
     export = commands.add_parser("export", help="write a standalone local BF16 model bundle")
     export.add_argument("generation", type=Path)
     export.add_argument("name")
+    compare = commands.add_parser("compare-checkpoints", help="verify which checkpoint tensors changed")
+    compare.add_argument("before", type=Path)
+    compare.add_argument("after", type=Path)
+    measure = commands.add_parser("measure-checkpoint", help="score reserved language loss and inspect activations")
+    measure.add_argument("generation", type=Path)
+    measure.add_argument("--documents", type=int, default=72)
     verify_export = commands.add_parser("verify-export", help="decode a local BF16 export in a fresh process")
     verify_export.add_argument("name")
     verify_export.add_argument("--prompt-file", type=Path, required=True)
@@ -340,6 +346,30 @@ def main():
                 batch_size=args.batch_size, guard=ResourceGuard(home),
             )
         print(report)
+        return
+    if args.command == "compare-checkpoints":
+        from cahokia.training.tensor_report import compare
+
+        with compute_session("checkpoint-diagnostics"):
+            print(json.dumps(compare(args.before, args.after), indent=2))
+        return
+    if args.command == "measure-checkpoint":
+        import mlx.core as mx
+        from cahokia.eval.language import evaluate_language
+        from cahokia.model.diagnostics import inspect_prefix
+        from cahokia.model.inference import load_checkpoint
+
+        if not 1 <= args.documents <= 72:
+            parser.error("select 1–72 reserved documents")
+        dataset = home / "data" / "broad-v1"
+        with compute_session("checkpoint-diagnostics"):
+            model, _, state = load_checkpoint(args.generation, dataset / "tokenizer.json")
+            scores = evaluate_language(model, dataset, context=1024, depth=2, documents=args.documents)
+            with (dataset / "validation.uint16").open("rb") as file:
+                import struct
+                tokens = mx.array([struct.unpack("<128H", file.read(256))], dtype=mx.int32)
+            print(json.dumps({"checkpoint_update": state["update"], "language": scores,
+                              "activation_probe": inspect_prefix(model, tokens, 2)}, indent=2))
         return
     if args.command in {"export", "verify-export"}:
         import os

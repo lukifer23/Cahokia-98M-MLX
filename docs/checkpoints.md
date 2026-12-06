@@ -18,3 +18,15 @@ uv run cahokia pin-checkpoint broad-first first-hour --update UPDATE
 Pin creates a verified, immutable archive entry outside the rolling directory. It hardlinks the files on the same volume so a recent pin and its source generation share physical storage. Once the rolling entry expires, the milestone remains. Storage admission counts each inode once. Every milestone that remains after rotation uses its own roughly 792 MiB unless it shares an inode with another pin.
 
 The initial broad recovery point at update 261 is already pinned as `first-broad-recovery`. Preserve the first sustained-hour comparison checkpoint, the pre-cooldown continuation point, the final base used for evaluations, and the common SFT point used for branching. Pin after the checkpoint has published and before it ages out. Keep named major milestones deliberately and use a weights-only export for inference handoffs.
+
+## Resume after an interruption
+
+```sh
+uv run cahokia status broad-first
+uv run cahokia run-report broad-first
+uv run cahokia resume broad-first
+```
+
+Resume when the run lock has been released. The worker checksums the candidate model and optimizer, checks the parameter schema and the saved corpus prefix, and rebuilds the next data batch from the committed optimizer boundary. It considers earlier verified generations if the newest one fails validation. An appended corpus can extend the run. A removed or changed corpus prefix is rejected.
+
+Graceful pause writes at the next completed update when there is new work. An abrupt process or power loss can require replay after the last successful publication. In the broad run, the first scheduled save moved the recovery boundary from update 261 to update 1,147 after 886 updates. A subsequent graceful pause for qualification published update 1,157. The local compute ledger charges attempted runtime, including work that would have to be replayed. A new CLI process can recover after interruption, and the worker lock prevents another substantive run from using the campaign concurrently.

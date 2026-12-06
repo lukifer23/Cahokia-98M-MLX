@@ -60,10 +60,13 @@ def build_update(model, optimizer, depth, rates, *, supervised=False):
         backward_done = time.monotonic()
         if count > 1:
             gradients = tree_map(lambda leaf: leaf / count, gradients)
-        squared = [mx.sum(leaf.astype(mx.float32) ** 2) for _, leaf in tree_flatten(gradients)]
-        norm = mx.sqrt(mx.sum(mx.stack(squared)))
+        squared = [(name, mx.sum(leaf.astype(mx.float32) ** 2)) for name, leaf in tree_flatten(gradients)]
+        norm = mx.sqrt(mx.sum(mx.stack([value for _, value in squared])))
+        core = mx.sqrt(mx.sum(mx.stack([value for name, value in squared
+                                       if name.startswith(("blocks.5.", "blocks.6."))])))
+        gates = mx.sqrt(mx.sum(mx.stack([value for name, value in squared if name.endswith(".gate")])))
         mean = loss_total / count
-        mx.eval(mean, norm)
+        mx.eval(mean, norm, core, gates)
         value, grad_norm = mean.item(), norm.item()
         if not math.isfinite(value) or not math.isfinite(grad_norm) or grad_norm == 0:
             raise ArithmeticError(f"unusable update signal: loss={value}, gradient norm={grad_norm}")
@@ -73,7 +76,9 @@ def build_update(model, optimizer, depth, rates, *, supervised=False):
         end = time.monotonic()
         profile = {"forward_backward_seconds": backward_done - start,
                    "gradient_norm_seconds": reduce_done - backward_done,
-                   "optimizer_seconds": end - reduce_done}
+                   "optimizer_seconds": end - reduce_done,
+                   "recurrent_grad_norm": core.item(), "gate_grad_norm": gates.item(),
+                   "clip_scale": min(1.0, 1.0 / grad_norm)}
         return value, grad_norm, end - start, profile
 
     return update

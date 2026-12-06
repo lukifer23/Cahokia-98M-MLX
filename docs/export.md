@@ -16,3 +16,5 @@ python -m cahokia.model.bundle_cli . --prompt-file PROMPT.txt --depth 1 --depth 
 ```
 
 Add `--tool` to enable the bundled fixed arithmetic module. The launcher loads one model and executes depths sequentially, recording prefill and decode timings, token counts, peak Metal allocation, and tool events. The declared format is Cahokia MLX. Quantized exports and non-MLX loading remain separate experiments.
+
+The first reference round trip used broad update 1,157. The folder occupied about 187 MiB. Its standalone loader verified bundle contents and completed cached decoding at depths 1, 2, and 3 in a fresh process. The probe exercised the export path and does not estimate answer quality.

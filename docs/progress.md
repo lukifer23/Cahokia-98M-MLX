@@ -18,3 +18,20 @@
 | Next optimization | Compare batch-one accumulation-four with batch-two accumulation-two at identical target counts, recurrent depths, corpus and optimizer. Timing instrumentation is ready. The running worker began before that instrumentation and continues on its original shape. |
 
 The qualified engineering source was a pilot. The sustained launch used the new broad tokenizer and pinned 70/20/10 three-source mixture. Checkpointed broad training began from the same reproducible initialization. The held-out capability panel is separate from the loss used here. [Training plan](training-plan.md) · [Qualification measurements](qualification.md)
+
+## First scheduled checkpoint review
+
+The worker published update 1,147 after 886 updates since the previous save, and a graceful pause published update 1,157. Both rolling generations fit alongside the named first recovery milestone.
+
+| Measurement | Result |
+| --- | --- |
+| Training loss | 10.191 nats/target at update 1, 5.615 at update 1,157, and 5.648 over the last 100 updates before the pause |
+| Reserved language loss | 3.759 bits/byte at initialization, 2.516 at update 261, 2.191 at update 1,157 |
+| Reserved loss at update 1,157 | 1.834 educational, 2.121 encyclopedic, 2.489 code, all in bits per original UTF-8 byte |
+| Actual changed weights | All 110 tensors changed between updates 1,147 and 1,157, including all 18 recurrent tensors, the tied embedding, and the final norm |
+| Recurrent and gate probe | On one reserved prefix at Standard depth, pass-change RMS was 21.31 and 17.40. Gate saturation across the shared block occurrences ranged from 1.69% to 10.42%. This is a one-prefix diagnostic. |
+| Equal-token shape comparison | Batch one with accumulation four gave 3,147 targets/s, 2.5016 held-out bits/byte and 3.16 GiB MLX peak. Batch two with accumulation two gave 3,175 targets/s, 2.5032 bits/byte and 3.92 GiB peak. Each used the same 30 updates on broad data. |
+| Main-run decision | Keep batch one. The sub-1% higher observed throughput with batch two does not justify the additional allocation. Median batch-one optimizer time was 0.303 seconds against 0.972 seconds of forward/backward and accumulation. |
+| Export | A 187 MiB local standalone BF16 bundle from update 1,157 reloaded in a fresh process and generated eight tokens at each depth. This is an export and cache check of an early base model. |
+
+`cahokia compare-checkpoints BEFORE AFTER` verifies saved tensor changes by name and `cahokia measure-checkpoint GENERATION` scores the fixed language validation split and a reserved activation prefix. The upcoming training logs include recurrent and gate-specific pre-clip gradient norms and the applied clipping scale alongside the global norm.
