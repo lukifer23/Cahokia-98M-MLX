@@ -62,18 +62,28 @@ def request(name, action):
     return {"run": name, "requested": action, "attempt": current["attempt"]}
 
 
-def launch(name, config=None):
+def launch(name, config=None, *, batch_size=None):
     path = run_path(name)
     if config is not None:
         path.mkdir(parents=True, exist_ok=False)
         atomic_json(path / "config.json", config)
     else:
-        config = read_json(path / "config.json")
+        if not (path / "config.json").is_file():
+            raise FileNotFoundError(f"managed run does not exist: {name}")
     with (path / "run.lock").open("a+b") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as exc:
             raise RuntimeError(f"worker is already running: {name}") from exc
+        config = read_json(path / "config.json")
+        if batch_size is not None:
+            if config.get("phase") != "broad-pretraining" or not batch_size in (1, 2, 4):
+                raise ValueError("batch regrouping is supported only for broad pretraining")
+            sequences = config.get("batch_size", 1) * config["accumulation"]
+            new_accumulation, remainder = divmod(sequences, batch_size)
+            if remainder or not 1 <= new_accumulation <= 8 or batch_size * config["context"] > 8192:
+                raise ValueError("candidate shape changes the number of independent sequences per update")
+            config = {**config, "batch_size": batch_size, "accumulation": new_accumulation}
         if (path / "status.json").is_file():
             previous = read_json(path / "status.json")
             if previous["state"] in {"completed", "stopped"}:
@@ -93,6 +103,8 @@ def launch(name, config=None):
                 raise RuntimeError("managed run reached three consecutive failed attempts; inspect its logs")
         else:
             failure_streak = 0
+        if batch_size is not None:
+            atomic_json(path / "config.json", config)
         attempt = uuid.uuid4().hex
         atomic_json(path / "status.json", {"attempt": attempt, "state": "launching", "heartbeat": utc_now(),
                                            "failure_streak": failure_streak})

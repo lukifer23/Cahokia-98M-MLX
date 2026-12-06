@@ -137,7 +137,10 @@ def main():
     launch.add_argument("--mixture", action="store_true")
     launch.add_argument("--low-resource", action="store_true", help="use context 512 and accumulation one")
     for action in ("status", "pause", "resume", "stop"):
-        commands.add_parser(action, help=f"{action} a managed run").add_argument("name")
+        managed = commands.add_parser(action, help=f"{action} a managed run")
+        managed.add_argument("name")
+        if action == "resume":
+            managed.add_argument("--batch-size", type=int, choices=(1, 2, 4), help="regroup unchanged broad sequences")
     commands.add_parser("run-report", help="summarize depth, exposure, and active throughput").add_argument("name")
     pin = commands.add_parser("pin-checkpoint", help="preserve a full local checkpoint outside rolling retention")
     pin.add_argument("run")
@@ -297,7 +300,7 @@ def main():
             elif args.command == "status":
                 result = supervisor.status(args.name)
             elif args.command == "resume":
-                result = supervisor.launch(args.name)
+                result = supervisor.launch(args.name, batch_size=args.batch_size)
             else:
                 result = supervisor.request(args.name, args.command)
         except (OSError, RuntimeError, ValueError) as exc:

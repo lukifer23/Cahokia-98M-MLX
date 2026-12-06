@@ -133,11 +133,21 @@ def qualify(
                                 "cycle": [[1, 3], [3, 3], [2, 14]], "base_rates": list(rates)}
     start_update = 0
     if resume:
+        replay_identity = identity
+        if phase == "broad-pretraining":
+            # Regrouping identical sequences may change floating-point rounding, but not the data boundary.
+            replay_identity = {key: value for key, value in identity.items() if key not in {"batch_size", "accumulation"}}
+
         def validate_replay(state):
             if phase == "broad-pretraining":
+                old_targets = state["context"] * state["accumulation"] * state.get("batch_size", 1)
+                if old_targets != targets_per_update:
+                    raise ValueError("batch regrouping changed targets per optimizer update")
                 validate_checkpoint_prefix(state, parts, targets_per_update)
 
-        restored, state = restore_checkpoint(checkpoint_root, model, optimizer, identity, validate=validate_replay)
+        restored, state = restore_checkpoint(
+            checkpoint_root, model, optimizer, replay_identity, validate=validate_replay,
+        )
         start_update = state["update"]
         print(json.dumps({"restored": str(restored), "update": start_update}), flush=True)
     elif checkpoint_root is not None and checkpoint_root.exists():
