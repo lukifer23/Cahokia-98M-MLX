@@ -1,11 +1,12 @@
 """Summarize applied updates and charge replayed compute separately."""
 
 import json
+import math
 import re
 import sqlite3
 import statistics
 
-from cahokia.campaign import artifact_home
+from cahokia.campaign import BROAD_BUDGET_SECONDS, artifact_home
 from cahokia.config import PARAMETERS
 from cahokia.runtime.supervisor import run_path, status
 
@@ -29,6 +30,7 @@ def summarize(name):
     observed_seconds = 0.0
     pids = set()
     segmented = []
+    plan = None
     for path in sorted(root.glob("*.jsonl")):
         lines = json_lines(path)
         header = next(lines, None)
@@ -36,11 +38,15 @@ def summarize(name):
             continue
         pids.add(int(path.stem.rsplit("-", 2)[-2]))
         start = header["start_update"]
+        if header.get("phase") == "broad-pretraining":
+            plan = header
         updates = {index: row for index, row in updates.items() if index <= start}
         evaluations = [row for row in evaluations if row["update"] <= start]
         segment = {"start_update": start, "updates": 0, "useful_targets": 0, "update_seconds": 0.0}
         for row in lines:
-            if "cursor" in row:
+            if "update_seconds" in row and "useful_targets" in row:
+                if "context" not in row and "context" in header:
+                    row["context"] = header["context"]
                 updates[row["update"]] = row
                 attempted += row["useful_targets"]
                 observed_seconds += row["update_seconds"]
@@ -54,17 +60,20 @@ def summarize(name):
         segmented.append(segment)
     active_seconds = ledger_time(pids)
     applied = sum(row["useful_targets"] for row in updates.values())
+    rate = applied / active_seconds if active_seconds else None
     rows = list(updates.values())
     by_depth = {}
     for depth in sorted({row["depth"] for row in rows}):
         group = [row for row in rows if row["depth"] == depth]
         tokens = sum(row["useful_targets"] for row in group)
         seconds = sum(row["update_seconds"] for row in group)
+        delays = sorted(row["update_seconds"] for row in group)
         by_depth[str(depth)] = {
             "targets": tokens,
             "updates": len(group),
             "sync_targets_per_second": tokens / seconds,
-            "median_step_seconds": statistics.median(row["update_seconds"] for row in group),
+            "median_step_seconds": statistics.median(delays),
+            "p95_step_seconds": delays[math.ceil(0.95 * len(delays)) - 1],
         }
     by_context = {}
     for context in sorted({row["context"] for row in rows if "context" in row}):
@@ -82,7 +91,7 @@ def summarize(name):
     } if profiled else {}
     if recent:
         step_profile["useful_targets_per_second"] = sum(row["useful_targets"] for row in recent) / sum(
-            row["update_seconds"] + row["data_seconds"] for row in recent
+            row["update_seconds"] + row.get("data_seconds", 0.0) for row in recent
         )
         step_profile["updates"] = len(recent)
         step_profile["profiled_updates"] = len(profiled)
@@ -92,10 +101,11 @@ def summarize(name):
     system = [row["system"] for row in rows if "system" in row]
     gpu = [sample["gpu_device_utilization_percent"] for sample in system
            if sample.get("gpu_device_utilization_percent") is not None]
-    return {
+    report = {
         "state": current["state"], "worker_lock_held": current["worker_lock_held"],
         "last_update": max(updates, default=0), "published_checkpoint_update": durable_update,
         "checkpoint_interval_seconds": config.get("checkpoint_interval", 1200),
+        "validation_interval_seconds": config.get("validation_interval"),
         "rolling_generations": recovery, "pinned_milestones": milestones,
         "latest_system_sample": system[-1] if system else None,
         "gpu_device_percent": {"samples": len(gpu), "median": statistics.median(gpu),
@@ -103,9 +113,29 @@ def summarize(name):
         "applied_targets": applied, "targets_per_parameter": applied / PARAMETERS,
         "observed_attempted_targets": attempted, "observed_update_seconds": observed_seconds,
         "ledger_active_seconds": active_seconds,
-        "active_targets_per_second": applied / active_seconds if active_seconds else None,
+        "active_targets_per_second": rate,
         "by_depth": by_depth, "by_context": by_context, "recent_step_profile": step_profile, "segments": segmented, "evaluations": evaluations, "checkpoint_writes": receipts,
     }
+    if plan is not None:
+        report["broad_forecast"] = broad_forecast(plan, applied, active_seconds, rate)
+    return report
+
+
+def broad_forecast(plan, applied, elapsed, rate):
+    per_update = plan["context"] * plan["accumulation"] * plan.get("batch_size", 1)
+    available = plan["end_update"] * per_update
+    remaining = max(0, available - applied)
+    result = {
+        "registered_corpus_targets": available, "registered_corpus_targets_remaining": remaining,
+        "registered_corpus_percent_consumed": 100 * applied / available if available else None,
+        "active_seconds_to_corpus_boundary": remaining / rate if rate else None,
+    }
+    if rate:
+        projected = applied + round(rate * max(0, BROAD_BUDGET_SECONDS - elapsed))
+        result.update(projected_broad_targets=projected,
+                      projected_broad_targets_per_parameter=projected / PARAMETERS,
+                      additional_corpus_targets_needed=max(0, projected - available))
+    return result
 
 
 def durable_boundary(name):
