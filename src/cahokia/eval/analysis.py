@@ -77,6 +77,10 @@ def summarize(path, *, paired_against=None):
             "exact": interval(sum(row["scores"]["exact"] for row in rows), len(rows)),
             "component_correct": {name: sum(row["scores"][name] for row in rows) for name in rows[0]["scores"]},
             "median_latency_seconds": statistics.median(row["latency_seconds"] for row in rows),
+            "median_first_token_seconds": statistics.median(row["first_token_seconds"] for row in rows)
+            if all("first_token_seconds" in row for row in rows) else None,
+            "median_prefill_seconds": statistics.median(row["prefill_seconds"] for row in rows)
+            if all("prefill_seconds" in row for row in rows) else None,
             "median_generated_tokens": statistics.median(row["generated_tokens"] for row in rows),
             "peak_mlx_bytes": max(row["mlx_peak_bytes"] for row in rows),
             "responses_with_tool_events": sum(bool(row.get("tool_calls")) for row in rows),

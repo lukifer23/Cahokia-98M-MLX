@@ -112,6 +112,10 @@ def compare(reference, packed, panel, destination, *, context, limit, answer_bud
             "packed_exact": sum(new["scores"]["exact"] for _, new in pairs),
             "reference_median_latency_s": statistics.median(old["latency_seconds"] for old, _ in pairs),
             "packed_median_latency_s": statistics.median(new["latency_seconds"] for _, new in pairs),
+            "reference_median_prefill_s": statistics.median(old["prefill_seconds"] for old, _ in pairs),
+            "packed_median_prefill_s": statistics.median(new["prefill_seconds"] for _, new in pairs),
+            "reference_median_decode_s": statistics.median(old["decode_seconds"] for old, _ in pairs),
+            "packed_median_decode_s": statistics.median(new["decode_seconds"] for _, new in pairs),
         }
     for side in (original, compact):
         for check in side["diagnostics"].values():

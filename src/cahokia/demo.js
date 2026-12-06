@@ -78,6 +78,7 @@ function render(result) {
     const metrics = append(card, 'dl', '');
     for (const [name, value] of [
       ['Prompt tokens', row.prompt_tokens], ['Generated tokens', row.generated_tokens],
+      ['Prefill', `${row.prefill_seconds.toFixed(2)} s`],
       ['First token', `${row.first_token_seconds.toFixed(2)} s`],
       ['Decode', row.decode_tokens_per_second === null ? '—' : `${row.decode_tokens_per_second.toFixed(1)} tokens/s`],
       ['Total', `${row.latency_seconds.toFixed(2)} s`],

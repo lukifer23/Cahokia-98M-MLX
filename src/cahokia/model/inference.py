@@ -83,6 +83,7 @@ def generate(
     started = time.monotonic()
     for offset in range(0, len(ids), chunk_size):
         logits = consume(ids[offset:offset + chunk_size])
+    prefill_done = time.monotonic()
     for step in range(max_new_tokens):
         if cache.length >= capacity:
             break
@@ -163,6 +164,7 @@ def generate(
         "response": tokenizer.decode(answer, skip_special_tokens=False), "prompt_tokens": len(ids),
         "generated_tokens": emitted, "external_result_tokens": injected, "tool_calls": events,
         "latency_seconds": end - started, "first_token_seconds": first - started,
+        "prefill_seconds": prefill_done - started, "decode_seconds": end - prefill_done,
         "decode_tokens_per_second": (emitted - 1) / (end - first) if emitted > 1 and end > first else None,
         "mlx_peak_bytes": mx.get_peak_memory(), "mlx_active_bytes": mx.get_active_memory(), "depth": depth,
     }
