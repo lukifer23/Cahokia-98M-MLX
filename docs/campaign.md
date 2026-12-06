@@ -1,0 +1,39 @@
+# Campaign plan
+
+## Baseline
+
+The initial host inspection found Mac15,6 with an Apple M3 Pro, 18 GiB unified memory, macOS 27.3 build 26C5056a, and 120 GiB available. It was on AC with no reported thermal warning. Existing swap was about 5.5 GiB. Recheck the trend at admission and during full updates. These figures describe the host before training.
+
+## Sequence and phase budget
+
+| Phase | Active hours | Exit evidence |
+| --- | ---: | --- |
+| Qualification | 16 | Full-size recurrent cache and gradient parity, data replay, matched optimizer pilots, overfit and fresh-process resume |
+| Main pretraining | 86 | Stable learning, measured exposure by depth and context, held-out loss, pre-cooldown recovery point |
+| Context continuation | 16 | Progressively qualified full attention and paired held-out context results |
+| Common SFT | 10 | Assistant-only supervision and one pinned branch point across all trained depths |
+| Exact computation and demo | 4 | Model-selected audited calls, disabled and corruption controls, sequential local demo |
+| Additional SFT | 6 | Control branch at matching task distribution |
+| Reward training | 6 | Reward variation probe first, then matched comparison if viable |
+| Evaluation and export | 12 | Frozen holdout results, fresh export reload and cached decode |
+| Recovery and extensions | 12 | Measured value or recovery need |
+| Total ceiling | 168 | Shared monotonic ledger |
+
+Initialize on main with inspection and publication checks. Follow with model and cache, data and independent scoring, trainer and recovery, measured qualification, then experimental milestones. Use `uv run cahokia inspect`, `uv run cahokia storage --peak-gib 8`, and `uv run python -m unittest discover -s tests` at bootstrap. Document subsequent command invocations after implementation. Stop a run on sustained resource distress, repeated failure, nonfinite updates, or broken data signal. Budget long-run tokens from measured synchronized useful-target throughput at each shape, with reforecasts at one hour, six hours, and daily.
+
+## Initial research decisions
+
+These decisions combine primary-source findings with local hypotheses. Full configuration freeze follows qualification.
+
+| Evidence | Local decision and measurement |
+| --- | --- |
+| [How to Loop Your Transformer v1](https://arxiv.org/abs/2610.40325v1) studies from-scratch models up to 1B parameters and 155B tokens. Middle-block reuse helps under a training-compute constraint. | Adopt shared blocks 6–7, full backpropagation, Standard depth from update one. Track residuals and paired depth changes. Avoid loop-specific trainables. |
+| [Parcae v1](https://arxiv.org/abs/2604.12946v1) studies recurrent stability up to 1.3B parameters; [Closing the Loop v2](https://arxiv.org/abs/2610.00673v2) reports a 310B-token from-scratch recipe at 1.4B parameters. | Start with output projection scaling, warmup and clipping. Investigate one parameter-free blending intervention if recurrent residuals or loss destabilize. |
+| [Gated Attention v1](https://arxiv.org/abs/2505.06708v1) compares attention gating at 1.7B dense and 15B MoE scale over a 3.5T-token dataset. [GQA v3](https://arxiv.org/abs/2305.13245v3) evaluates uptraining from MHA checkpoints. | Adopt the specified compact zero-initialized gate and three KV heads. Measure gate movement and saturation and qualify GQA backward independently of cache bandwidth. |
+| [MLX issue 4904](https://github.com/ml-explore/mlx/issues/4904) documents plausible forward outputs with incorrect low-precision gradients at high scores in 0.32.4. | Pin 0.32.5 for qualification. Compare normalized BF16 causal GQA against explicit FP32 attention including gradients before timing; inspect exact Metal dispatch at representative lengths. |
+| [Muon](https://github.com/KellerJordan/Muon) orthogonalizes momentum updates for internal matrices. | Qualify decoupled decay numerically and compare hybrid Muon with AdamW at identical initial state and exposure. Compare both wall time and tokens before freezing. |
+| [PoSE v3](https://arxiv.org/abs/2309.10400v3) and [YaRN v3](https://arxiv.org/abs/2309.00071v3) extend existing model context. [RULER v3](https://arxiv.org/abs/2404.06654v3) measures several forms of long input use. | Start with a fixed position policy and real coherent long-document updates. Require paired retrieval, correction, aggregation, and abstention evidence. Set thresholds before final evaluation. |
+| [L20-Edu v1](https://arxiv.org/abs/2606.22189v1) uses approximately 13B pretraining tokens on one NVIDIA L20 for a 134.5M model. | Adopt auditable source selection and split/dedup before tokenization. Establish a separate local token forecast. |
+| [Shallow Training, Deep Gains v1](https://arxiv.org/abs/2612.03067v1) reports transfer to deeper rollout settings when shallow rewards are informative. | Probe Fast and Standard from common SFT; choose by informative groups per minute and compare each branch at all trained depths. |
+| [Transformer VM](https://github.com/Percepta-Core/transformer-vm) describes compiled transformer programs. The [fused nanochat preview](https://huggingface.co/eastlondoner/nanochat-wasm-fused-preview-02) describes a separate computational stream. | Implement a bounded external WASM path first. Reserve trainable count and compare internal injection only if the primary path works and time remains. |
+| [PreTrainBench](https://pretrainbench.org/) was inaccessible through the initial web lookup. | Verify the benchmark rules and failure cases before adopting its scoring. |
