@@ -183,6 +183,9 @@ def main():
     measure = commands.add_parser("measure-checkpoint", help="score reserved language loss and inspect activations")
     measure.add_argument("generation", type=Path)
     measure.add_argument("--documents", type=int, default=72)
+    measure.add_argument("--paired-depths", choices=("subset", "full"), help="score identical passages at all three depths")
+    measure.add_argument("--context", type=int, choices=(1024, 2048, 4096, 8192), default=1024)
+    measure.add_argument("--verify-standard", action="store_true", help="repeat Standard through the routine evaluator")
     quantize = commands.add_parser("quantize-export", help="pack a verified BF16 export for local MLX inference")
     quantize.add_argument("reference", type=Path)
     quantize.add_argument("name")
@@ -431,6 +434,42 @@ def main():
         if not 1 <= args.documents <= 72:
             parser.error("select 1–72 reserved documents")
         dataset = home / "data" / "broad-v1"
+        if args.paired_depths:
+            import sys
+            import uuid
+            from cahokia.eval.depth_review import PROTOCOL, evaluate_depths, file_digest
+
+            source = Path(__file__).resolve().parents[2]
+            evaluation_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=source, text=True).strip()
+            dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=source))
+            panel = home / "private" / "language-depth" / f"{PROTOCOL}.json"
+            receipt = panel.parent / f"review-{uuid.uuid4().hex}.jsonl"
+            with compute_session("paired-language-review"):
+                model, _, state = load_checkpoint(args.generation, dataset / "tokenizer.json")
+                result = evaluate_depths(model, dataset, panel, receipt, {
+                    "checkpoint_sha256": file_digest(args.generation / "complete.json"),
+                    "checkpoint_update": state["update"],
+                    "applied_targets": state["targets_seen"],
+                    "base_applied_targets": state.get("base_targets_seen"),
+                    "run": state.get("run"),
+                    "attempt": state.get("attempt"),
+                    "training_ledger_row_id": state.get("ledger_row_id"),
+                    "phase": state["phase"],
+                    "training_commit": state.get("source_commit"),
+                    "training_dirty": state.get("source_dirty"),
+                    "evaluation_commit": evaluation_commit,
+                    "evaluation_dirty": dirty,
+                    "tokenizer_sha256": state["tokenizer_sha256"],
+                    "corpus_prefix_sha256": state.get("dataset_prefix_sha256"),
+                    "checkpoint_config": {key: state[key] for key in
+                                          ("model", "schedule", "recipe", "context", "accumulation", "batch_size")
+                                          if key in state},
+                    "software": {"mlx": mx.__version__, "python": sys.version.split()[0]},
+                }, panel_name=args.paired_depths, context=args.context, verify_standard=args.verify_standard)
+            print(json.dumps(result, indent=2))
+            return
+        if args.verify_standard or args.context != 1024:
+            parser.error("--verify-standard and non-default context require --paired-depths")
         with compute_session("checkpoint-diagnostics"):
             model, _, state = load_checkpoint(args.generation, dataset / "tokenizer.json")
             scores = evaluate_language(model, dataset, context=1024, depth=2, documents=args.documents)

@@ -25,3 +25,14 @@ Use `uv run cahokia summarize-panel RECEIPT.jsonl` for per-family Wilson interva
 ## Language modeling metrics
 
 The language holdout reports mean negative log-likelihood in nats per target, tokenizer perplexity (`exp(mean nats per target)`), and bits per original UTF-8 byte, overall and by source. Use the same tokenizer and evaluation split when comparing perplexity across checkpoints. Capability-panel results measure task performance separately.
+
+## Paired recurrent depth on the language holdout
+
+```sh
+uv run cahokia measure-checkpoint PINNED_GENERATION --paired-depths subset --verify-standard
+uv run cahokia measure-checkpoint PINNED_GENERATION --paired-depths full
+```
+
+The subset freezes four documents per source, selected by the smallest opaque source-document hashes. Both panels bind the original validation files and tokenizer before scoring. Each depth uses the same document order, token and context chunk boundaries, and BF16 precision. The opt-in Standard check reruns the routine evaluator on the same passages and requires equal counts and agreement within one millionth of a nat per target. Routine Standard-only training validation keeps its existing cadence.
+
+The local receipt stores summed per-document loss, byte and target counts, checkpoint digest, training and evaluation revisions, and panel fingerprint. Reported differences are additional depth minus baseline, so negative values indicate a reduction in loss. Stratified paired bootstrap intervals measure document variation within this campaign. Treat the 12-document panel as exploratory and keep its curve separate from the 72-document panel.
