@@ -293,7 +293,7 @@ def main():
             if not plan["fits"]:
                 parser.error("instruction data exceeds the storage budget")
             data = home / "data"
-            print(json.dumps(build_instructions(data / "instructions-v1", data / "broad-v1" / "tokenizer.json",
+            print(json.dumps(build_instructions(data / "instructions-v2", data / "broad-v1" / "tokenizer.json",
                                                 synthetic_count=args.synthetic_count), indent=2))
         return
     if args.command == "context-inventory":
@@ -357,13 +357,14 @@ def main():
                 if not 1 <= args.epochs <= 6 or not 1 <= args.accumulation <= 8:
                     parser.error("supervised training allows 1–6 epochs and 1–8 microbatches per update")
                 control_branch = args.command == "launch-reward-control"
-                instruction_directory = "reward-control-v1" if control_branch else "instructions-v1"
+                instruction_directory = "reward-control-v1" if control_branch else "instructions-v2"
                 if not (home / "data" / instruction_directory / "manifest.json").is_file():
                     parser.error("prepare the masked instruction corpus before launching")
                 result = supervisor.launch(args.name, {
                     "dataset_name": "broad-v1", "phase": "supervised-control" if control_branch else "common-sft",
                     "base_generation": str(args.base_generation.resolve()),
                     "epochs": args.epochs, "accumulation": args.accumulation,
+                    "instruction_directory": instruction_directory,
                 })
             elif args.command == "launch-pretraining":
                 from cahokia.training.plan import PretrainPlan

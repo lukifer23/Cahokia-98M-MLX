@@ -26,3 +26,9 @@ Select `--cooldown-updates` from the remaining token forecast. Continuation keep
 The current 96.0M-ID broad corpus covers the 40-update qualification schedule, including four full 8,192-token updates. For the planned 40M-target context stage, that same schedule would assign about 19.87M targets to 8,192-token windows. The current inventory contains 10.68M targets at that width, with adequate supply at 1,024, 2,048, and 4,096. Re-run `uv run cahokia context-inventory` after adding broad tranches and confirm the final full schedule fits before starting sustained continuation.
 
 Use `context-inventory --updates 4883 --broad-targets BROAD_CURSOR` to assess the whole 40M-target schedule. The inventory reports eligible windows by source, any per-width shortages, and which scheduled token positions overlap the broad-training prefix. At the first-hour cursor the verified 8K pool comprised 6.21M educational, 2.38M encyclopedic, and 2.09M code targets. The broad run stays at 1K while the planned corpus append supplies more long documents.
+
+## Long instruction tuning
+
+`cahokia prepare-sft` on the pre-SFT branch writes a separate `instructions-v2` corpus. Its builder and trainer admit an 8,192-token bucket. Both training record families have qualified examples with more than 4,096 tokens between required facts. Encoding with the campaign tokenizer placed the inspected examples at 6,338 and 6,065 total tokens, and CPU batch checks confirmed external tool results, the user prefix, and padding were masked out of next-token loss. Full-corpus staging and masked Metal training await their scheduled slot. Existing v1 artifacts and managed resumes retain their original limits and paths.
+
+Arithmetic training now balances tool assistance and second-operand sign within the operation. The v2 manifest records counts by operation, sign, and assistance, plus the long-example distribution and minimum evidence distance.
