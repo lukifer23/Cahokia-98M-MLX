@@ -130,3 +130,9 @@ Both arms replayed the same checkpoint, token IDs, scheduled depths, effective b
 | Standard held-out bits/byte | 1.667139 | 1.667154 |
 
 Packing reduced throughput by 2.36% in this matched replay. Maximum differences were 0.000645 nats per target in training loss and 0.001371 in global gradient norm. The overnight run retains the reference projections.
+
+### Inspecting the saved Metal trace
+
+The local machine provides Apple's `gpudebug` command even though `xctrace` is unavailable. The saved warm Standard-depth trace can be inspected locally during a released GPU slot. Apple's debugger replays on the local GPU by default, so opening this trace belongs outside the live training session. [Apple command-line Metal debugger](https://developer.apple.com/documentation/xcode/debugging-with-interactive-command-line-tools)
+
+During an attended pause, open the trace with `gpudebug -t LOCAL_CAPTURE.gputrace`. Check `profile list` for embedded counters; `profile run --exec overlapping` can collect them on a supported device. Inspect `performance/timeline` and compare kernel cost with the untraced replay timings. End the replay with `exit --terminate` before resuming training. The capture contains local Metal buffers and stays outside the public repository. Kernel timings have yet to be recovered from it.
