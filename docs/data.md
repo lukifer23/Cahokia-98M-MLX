@@ -56,6 +56,8 @@ Expansion needs a persisted or deterministically replayed duplicate index, a res
 
 Run data preparation while the training worker is paused at a checkpoint or waiting for more corpus. The campaign lock serializes substantive work. Resume verifies the original manifest and all extension digests and reads the same logical token stream across physical boundaries. Checkpoints store which prefix was available. Added verified suffixes can extend the run while a missing or changed prefix is rejected.
 
+Use `uv run cahokia extend-mixture --train-ids 200000000 --dry-run` for an exact check against the staging allowance and current disk usage. The dry run can run while training holds the campaign lock. Launch the extension after the worker pauses and the live disk check admits it. The builder verifies the new tranche before publication and resumes from the last pinned source cursors.
+
 Keep `train.uint16`, indexes, tokenizer, manifests, and duplicate receipts for the retained training history. Range reads do not leave full source downloads. The builder removes its temporary SQLite stage after publication or a handled failure. The private development and final capability sets serve a different purpose from the source-language split. [Evaluation protocol](evaluation.md)
 
 The first extension added 80,002,320 IDs from 65,706 training documents after excluding 112 exact or approximate duplicate candidates. Including the original tranche, the verified stream contains 96,019,358 training IDs. The tokenizer and validation files are unchanged. The extension's temporary database was removed after publication.

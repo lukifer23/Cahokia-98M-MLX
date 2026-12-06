@@ -89,6 +89,7 @@ def main():
     mixture.add_argument("--train-ids", type=int, required=True)
     extension = commands.add_parser("extend-mixture", help="append a deduplicated broad training tranche")
     extension.add_argument("--train-ids", type=int, required=True)
+    extension.add_argument("--dry-run", action="store_true", help="check staging capacity without opening a compute session")
     verify = commands.add_parser("verify-data", help="verify local corpus checksums")
     verify.add_argument("--mixture", action="store_true")
     audit = commands.add_parser("audit-data", help="independently inspect all indexed corpus tokens")
@@ -572,17 +573,22 @@ def main():
             print(json.dumps(audit_panel(panel_path, tokenizer_path), indent=2))
         return
     if args.command == "extend-mixture":
+        if not 1_000_000 <= args.train_ids <= 250_000_000:
+            parser.error("extension size must be 1–250 million train IDs")
+        checkout = Path(__file__).resolve().parents[2]
+        peak = 2 * GIB + 40 * args.train_ids
+        if args.dry_run:
+            print(json.dumps(storage_plan(home, checkout, 20 * GIB, 15 * GIB, peak), indent=2))
+            return
         from cahokia.data.extend import extend_mixture
 
         with compute_session("data-mixture"):
-            checkout = Path(__file__).resolve().parents[2]
-
             def admit():
                 plan = storage_plan(home, checkout, 20 * GIB, 15 * GIB, GIB // 2)
                 if not plan["fits"]:
                     raise RuntimeError("extension staging exceeded the available disk budget")
 
-            plan = storage_plan(home, checkout, 20 * GIB, 15 * GIB, 2 * GIB + 40 * args.train_ids)
+            plan = storage_plan(home, checkout, 20 * GIB, 15 * GIB, peak)
             if not plan["fits"]:
                 parser.error("extension exceeds the available staging budget")
             print(json.dumps(extend_mixture(home / "data" / "broad-v1", args.train_ids, admit=admit), indent=2))
