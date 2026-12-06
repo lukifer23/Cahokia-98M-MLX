@@ -150,6 +150,9 @@ class Cahokia(nn.Module):
     def new_cache(self, depth=2, *, capacity, position_offset=0):
         return KVCache(self, depth, capacity, position_offset)
 
+    def input_embeddings(self, tokens):
+        return self.embedding[tokens]
+
     def hidden(self, tokens, depth=2, *, dtype=mx.bfloat16, cache=None, offset=0, reference=False):
         order = execution_order(depth)
         if tokens.ndim != 2 or not 1 <= tokens.shape[1] <= self.config.context_limit or offset < 0:
@@ -161,7 +164,7 @@ class Cahokia(nn.Module):
             if cache.length + length > cache.capacity:
                 raise ValueError("request exceeds cache capacity")
             offset = cache.position_offset + cache.length
-        x = self.embedding[tokens].astype(dtype)
+        x = self.input_embeddings(tokens).astype(dtype)
         pending = []
         for slot, index in enumerate(order):
             x, stored = self.blocks[index](x, offset, cache, slot, reference)

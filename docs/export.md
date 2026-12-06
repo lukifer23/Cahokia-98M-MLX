@@ -15,6 +15,18 @@ For a standalone Mac installation, enter the bundle directory, install its pinne
 python -m cahokia.model.bundle_cli . --prompt-file PROMPT.txt --depth 1 --depth 2 --depth 3
 ```
 
-Add `--tool` to enable the bundled fixed arithmetic module. The launcher loads one model and executes depths sequentially, recording prefill and decode timings, token counts, peak Metal allocation, and tool events. The declared format is Cahokia MLX. Quantized exports and non-MLX loading remain separate experiments.
+Add `--tool` to enable the bundled fixed arithmetic module. The launcher loads one model and executes depths sequentially, recording prefill and decode timings, token counts, peak Metal allocation, and tool events.
 
 The first reference round trip used broad update 1,157. The folder occupied about 187 MiB. Its standalone loader verified bundle contents and completed cached decoding at depths 1, 2, and 3 in a fresh process. The probe exercised the export path and does not estimate answer quality.
+
+## Packed MLX inference
+
+Create a local experimental affine export from a verified BF16 bundle. The converter supports 4-bit and 8-bit groups of 64 weights. It shares the packed embedding and output projection and keeps attention gates and normalization weights in BF16.
+
+```sh
+uv run cahokia quantize-export PATH_TO_BF16_BUNDLE PACKED_NAME --bits 4
+uv run cahokia verify-export PACKED_NAME --prompt-file PROMPT.txt
+uv run cahokia compare-exports PATH_TO_BF16_BUNDLE PATH_TO_PACKED_BUNDLE --cases 6
+```
+
+The comparison loads the two bundles sequentially and pairs their outputs on the frozen development set. It records scores, memory, prefill and decode latency, cached decoding agreement, and gate drift at each depth. The packed matrix operations have CPU unit coverage. Full-model Metal comparison remains pending.

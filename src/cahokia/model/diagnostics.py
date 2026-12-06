@@ -7,7 +7,7 @@ from cahokia.model import EPSILON
 
 
 def inspect_prefix(model, tokens, depth):
-    state = model.embedding[tokens].astype(mx.bfloat16)
+    state = model.input_embeddings(tokens).astype(mx.bfloat16)
     rows = []
     core_start = None
     for slot, index in enumerate(execution_order(depth)):

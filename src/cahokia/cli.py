@@ -181,6 +181,16 @@ def main():
     measure = commands.add_parser("measure-checkpoint", help="score reserved language loss and inspect activations")
     measure.add_argument("generation", type=Path)
     measure.add_argument("--documents", type=int, default=72)
+    quantize = commands.add_parser("quantize-export", help="pack a verified BF16 export for local MLX inference")
+    quantize.add_argument("reference", type=Path)
+    quantize.add_argument("name")
+    quantize.add_argument("--bits", type=int, choices=(4, 8), default=4)
+    compare_exports = commands.add_parser("compare-exports", help="evaluate BF16 and affine exports sequentially")
+    compare_exports.add_argument("reference", type=Path)
+    compare_exports.add_argument("packed", type=Path)
+    compare_exports.add_argument("--context", type=int, choices=(0, 1024, 2048, 4096, 8192), default=0)
+    compare_exports.add_argument("--cases", type=int, default=6)
+    compare_exports.add_argument("--max-new-tokens", type=int, default=64)
     verify_export = commands.add_parser("verify-export", help="decode a local BF16 export in a fresh process")
     verify_export.add_argument("name")
     verify_export.add_argument("--prompt-file", type=Path, required=True)
@@ -418,26 +428,44 @@ def main():
             print(json.dumps({"checkpoint_update": state["update"], "language": scores,
                               "activation_probe": inspect_prefix(model, tokens, 2)}, indent=2))
         return
-    if args.command in {"export", "verify-export"}:
+    if args.command == "compare-exports":
+        import uuid
+        from cahokia.model.compare_bundles import compare
+
+        if not 1 <= args.cases <= 96:
+            parser.error("compare 1–96 frozen development cases")
+        folder = home / "private" / "record-panel-v1"
+        receipt = home / "private" / "eval-runs" / f"bundle-{uuid.uuid4().hex}.jsonl"
+        with compute_session("quantized-export-evaluation"):
+            result = compare(args.reference, args.packed, folder, receipt, context=args.context,
+                             limit=args.cases, answer_budget=args.max_new_tokens)
+        print(json.dumps({"report": str(receipt), **result}, indent=2))
+        return
+    if args.command in {"export", "verify-export", "quantize-export"}:
         import os
         import sys
         from cahokia.runtime.supervisor import run_path
 
         name = run_path(args.name).name
         output = home / "exports" / name
-        if args.command == "export":
-            from cahokia.model.export import export_bundle
+        if args.command in {"export", "quantize-export"}:
+            from cahokia.model.export import export_bundle, quantize_bundle
 
             with compute_session("export"):
                 plan = storage_plan(home, Path(__file__).resolve().parents[2], 20 * GIB, 15 * GIB, GIB)
                 if not plan["fits"]:
                     parser.error("export exceeds available storage budget")
-                manifest = export_bundle(
-                    args.generation, home / "data" / "broad-v1" / "tokenizer.json",
-                    output, runs=home / "runs" / "managed",
-                )
+                if args.command == "export":
+                    manifest = export_bundle(
+                        args.generation, home / "data" / "broad-v1" / "tokenizer.json",
+                        output, runs=home / "runs" / "managed",
+                    )
+                else:
+                    manifest = quantize_bundle(args.reference, output, bits=args.bits)
             summary = {key: manifest[key] for key in
-                       ("dtype", "trainable_parameters", "source_update", "source_phase", "observed_training_depths")}
+                       ("format", "dtype", "trainable_parameters", "source_update", "source_phase", "observed_training_depths")}
+            if "quantization" in manifest:
+                summary["quantization"] = manifest["quantization"]
             print(json.dumps({"path": str(output), **summary}, indent=2))
         else:
             from cahokia.model.bundle import read_manifest
