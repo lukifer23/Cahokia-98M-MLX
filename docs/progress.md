@@ -75,3 +75,5 @@ The slower window affected all three depths while update-time proportions stayed
 | Deep | 2,846 | 1.439 s | 1.473 s | 6.7% | 0.128 | 0.0651 |
 
 The forward/backward path is the largest measured cost. The current evidence supports keeping the qualified batch and optimizer while measuring whether the extra depth improves held-out prediction.
+
+The next routine Standard-depth evaluation at update 3,932 used the same 72 validation documents and 260,659 scored targets. It reached 1.6925 bits per original byte and 97.59 perplexity, down from 1.8096 and 133.98 at the first-hour pin. The source losses were 1.5530 educational, 1.7594 encyclopedic, and 1.5995 code in bits per byte. This is a running evaluation point. The comparison across depths still requires the scheduled checkpoint review.
