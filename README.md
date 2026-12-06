@@ -36,6 +36,7 @@ To compare a local export, run `uv run cahokia demo PATH_TO_BUNDLE` and open the
 | [Full-run training plan](docs/training-plan.md) | Target count, source split, tokenizer, workers, optimizer, and schedule |
 | [Campaign plan](docs/campaign.md) | Phase budgets, stop conditions, and primary-source decisions |
 | [Architecture](docs/architecture.md) | Parameter accounting, initialization, recurrent attention, and cache behavior |
+| [Model card](MODEL_CARD.md) | Checkpoint measurements, intended use, and current limitations |
 | [Reserved evaluation](docs/evaluation.md) | Separate development and final generator families, paired contexts, and scoring |
 | [Checkpoints and milestones](docs/checkpoints.md) | Save cadence, rolling cleanup, and compare-ready pins |
 | [Exact computation](docs/exact-computation.md) | WebAssembly arithmetic, transcript masking, and experiment boundaries |

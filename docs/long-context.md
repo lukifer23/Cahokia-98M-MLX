@@ -20,3 +20,7 @@ Use a separate small evidence-based instruction mixture to test distant-evidence
 The worker tracks time, exposure by context and depth, Metal peak, and process memory. Full optimizer updates need to fit normal resource guards. If 8K memory is the bottleneck, measure the saved activations and test selective recomputation before making an architectural change. The 12K stretch follows a successful measured 8K run.
 
 Select `--cooldown-updates` from the remaining token forecast. Continuation keeps the base group rates before cooldown and decays toward 10% by a cosine calculated from accepted updates, each worth the same 8,192 targets. When decay follows a stable interval, a verified pre-cooldown generation is pinned before the first decayed update. If the entire stage is a cooldown, the required pinned base is the pre-cooldown point. Preserve a named final base and score it before common instruction tuning.
+
+## Capacity check for the first review
+
+The current 96.0M-ID broad corpus covers the 40-update qualification schedule, including four full 8,192-token updates. For the planned 40M-target context stage, that same schedule would assign about 19.87M targets to 8,192-token windows. The current inventory contains 10.68M targets at that width, with adequate supply at 1,024, 2,048, and 4,096. Re-run `uv run cahokia context-inventory` after adding broad tranches and confirm the final full schedule fits before starting sustained continuation.
