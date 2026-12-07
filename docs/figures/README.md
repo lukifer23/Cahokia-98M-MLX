@@ -6,7 +6,7 @@ The first two figures report completed measurements from the broad run. The char
 
 [Validation measurements CSV](standard-validation.csv)
 
-The nine recorded Standard-depth validation points all use the same 72 holdout documents and 1,024-token context. The source lines use each source's observed bytes and loss. The overall line divides summed loss by summed original bytes. The lines connect observed points for readability. They do not identify an effect of recurrent depth.
+The ten recorded Standard-depth validation points all use the same 72 holdout documents and 1,024-token context. The source lines use each source's observed bytes and loss. The overall line divides summed loss by summed original bytes. The lines connect observed points for readability. They do not identify an effect of recurrent depth.
 
 ![Training throughput and update latency by recurrent depth](broad-depth-cost.png)
 
