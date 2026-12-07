@@ -105,3 +105,5 @@ The research exporter produced identical output twice from a fixed snapshot thro
 ## Post-append validation
 
 The first post-append rolling generation published at update 5,650 with 23,142,400 applied targets. The next routine Standard evaluation at update 6,085 used the original 72 documents and 260,659 scored targets. Loss reached 1.56915 bits per byte and 69.89 perplexity, compared with 1.62902 bits per byte and 82.19 perplexity at the update 4,767 restart check. The 200M-ID extension was registered but lay ahead of the training cursor at this evaluation. The same-weight depth review still ends at the pinned update 4,767.
+
+At update 7,443 the same panel returned 1.58173 bits per byte and 72.32 perplexity. Educational and encyclopedic loss improved, and code rose from 1.41901 to 1.51331 bits per byte. Counting exact target positions against the training document indexes shows that code represented 9.76% of targets between updates 4,767 and 6,085, then 10.30% between updates 6,085 and 7,443. The higher loss coincided with a small rise in code exposure. This is one routine validation point, with the training recipe held fixed.
