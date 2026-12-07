@@ -109,3 +109,18 @@ The first post-append rolling generation published at update 5,650 with 23,142,4
 At update 7,443 the same panel returned 1.58173 bits per byte and 72.32 perplexity. Educational and encyclopedic loss improved, and code rose from 1.41901 to 1.51331 bits per byte. Counting exact target positions against the training document indexes shows that code represented 9.76% of targets between updates 4,767 and 6,085, then 10.30% between updates 6,085 and 7,443. The higher loss coincided with a small rise in code exposure. This is one routine validation point, with the training recipe held fixed.
 
 At update 8,799, pooled Standard loss improved slightly to 1.57926 bits per byte and perplexity 71.83. Educational and encyclopedic loss continued to improve. Code rose again, from 1.51331 to 1.54186 bits per byte. Overall code exposure fell to 9.68%. Within Standard updates it increased from 10.12% to 10.61%, and within Fast updates it fell from 12.26% to 6.14%. The shared weights make these exposure comparisons descriptive. The six-hour review is queued to score every code holdout document at both pinned update 4,767 and the new checkpoint under the same evaluator.
+
+At update 10,158 the same holdout scored 1.57485 bits per byte with 70.98 perplexity. Educational and encyclopedic loss improved again. Code rose to 1.57706 bits per byte, about 11% above its best observed point at update 6,085. The training recipe remained fixed.
+
+## Code repository audit
+
+The code holdout has 24 documents from 23 repositories. The largest repository represents 28.0% of its UTF-8 bytes, and the three largest account for 49.2%. The tokenizer and validation hashes match their frozen manifests. Repository membership was resolved using the code index and only the repository-name column of the pinned Parquet files. No held-out repository appeared in the training windows checked through update 8,799. [Data provenance](data.md)
+
+| Updates | Code targets | Repositories | Effective repositories by target share | Three largest target share |
+| --- | ---: | ---: | ---: | ---: |
+| 4,768–6,085 | 526,741 | 222 | 91.5 | 8.93% |
+| 6,086–7,443 | 573,031 | 144 | 46.3 | 18.06% |
+| 7,444–8,799 | 537,813 | 175 | 40.4 | 18.29% |
+| 8,800–10,158 | 582,988 | 205 | 57.0 | 14.88% |
+
+The effective count is the reciprocal of the sum of squared repository target shares. The latest window had both a higher code share and more even repository coverage than the preceding window, while held-out code loss rose. The scheduled comparison uses the same 24 code documents at both checkpoints and reports pooled and equal-repository changes, plus sensitivity to excluding the largest repository. This tests the concentration of the evaluation change before selecting any data-order intervention.
