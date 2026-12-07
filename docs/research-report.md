@@ -1,6 +1,6 @@
 # Cahokia-98M interim research report
 
-**Broad pretraining through the performance pause at update 4,767 · December 6, 2026**
+**Paired depth review through update 4,767 and routine Standard validation through update 6,085 · December 6, 2026**
 
 A second pass through the shared recurrent blocks improved next-token prediction at all three reviewed checkpoints on the same 12 unseen passages. A third pass increased aggregate loss slightly at each checkpoint. At update 4,767 the second pass reduced loss by 0.01417 bits per byte and added 0.355 seconds to the panel scoring time. These are exploratory results from one training run.
 
@@ -32,7 +32,7 @@ Scoring the 12 passages at update 4,767 took 2.358 s at Fast, 2.713 s at Standar
 
 ## Corpus, recovery, and open questions
 
-The routine 72-document Standard holdout improved from 3.759 bits per byte at initialization to 1.629 at the update 4,767 restart check, where perplexity was 82.19. The pause pinned update 4,767. It added 200,003,509 training IDs in 326 seconds and preserved the original corpus prefix, tokenizer, and holdout. Broad training resumed at update 4,768 from cursor 19,525,632. The resulting corpus contains 296,022,867 training IDs. [Progress and recovery](progress.md#performance-pause-and-corpus-expansion) · [Data provenance](data.md)
+The routine 72-document Standard holdout improved from 3.759 bits per byte at initialization to 1.629 at the update 4,767 restart check, where perplexity was 82.19. The pause pinned update 4,767. It added 200,003,509 training IDs in 326 seconds and preserved the original corpus prefix, tokenizer, and holdout. Broad training resumed at update 4,768 from cursor 19,525,632. The resulting corpus contains 296,022,867 training IDs. The next routine evaluation reached 1.569 at update 6,085, with perplexity 69.89. [Progress and recovery](progress.md#performance-pause-and-corpus-expansion) · [Data provenance](data.md)
 
 The first-hour informal prompt check had zero correct answers across nine depth/prompt combinations. The paired language result supports a prediction improvement from the second pass within these weights. An improvement in held-out task answers remains open. An equal-compute comparison against a separately trained single-pass model requires its own control. Four complete 8K backward updates qualified the shape, and useful long-context behavior awaits separate evaluation. [Model card](../MODEL_CARD.md) · [Long-context qualification](long-context.md)
 
