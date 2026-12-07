@@ -33,12 +33,43 @@ def load_checkpoint(generation, tokenizer_path):
     return model, tokenizer, state
 
 
+def document_prefix_ids(tokenizer, prefix):
+    if not prefix:
+        raise ValueError("document prefix must contain text")
+    return [control_ids(tokenizer)["document"], *encode_text(tokenizer, prefix)]
+
+
+def document_reference_ids(tokenizer, prefix, continuation):
+    prefix_ids = document_prefix_ids(tokenizer, prefix)
+    joined_ids = document_prefix_ids(tokenizer, prefix + continuation)
+    if joined_ids[:len(prefix_ids)] != prefix_ids:
+        raise ValueError("prefix and reference boundary splits a token")
+    answer = joined_ids[len(prefix_ids):]
+    if not answer:
+        raise ValueError("reference continuation must contain tokens")
+    return prefix_ids, answer
+
+
+def score_document_reference(model, prefix_ids, reference_ids, *, depth):
+    from cahokia.eval.language import reference_target_nll
+
+    tokens = [*prefix_ids, *reference_ids]
+    if len(tokens) > model.config.context_limit:
+        raise ValueError("document reference exceeds model context")
+    states = model.hidden(mx.array([tokens[:-1]], dtype=mx.int32), depth)
+    targets = mx.array([reference_ids], dtype=mx.int32)
+    loss = mx.sum(reference_target_nll(model.logits(states[:, -len(reference_ids):]), targets)).item()
+    return {"targets": len(reference_ids), "loss_nats": loss, "nats_per_target": loss / len(reference_ids)}
+
+
 def generate(
     model, tokenizer, prompt, *, depth, max_new_tokens, chunk_size=512, arithmetic=None,
-    context_limit=None, temperature=0.0, seed=0, tool_condition="tokens",
+    context_limit=None, temperature=0.0, seed=0, tool_condition="tokens", document_prefix=False,
 ):
     if not math.isfinite(temperature) or temperature < 0 or temperature > 2:
         raise ValueError("sampling temperature must be between zero and two")
+    if document_prefix and arithmetic is not None:
+        raise ValueError("plain document completion has no tool transcript")
     if arithmetic is not None:
         if temperature:
             raise ValueError("sampling receipts currently support unaided rollouts")
@@ -49,7 +80,7 @@ def generate(
     elif tool_condition != "tokens":
         raise ValueError("tool conditions require the arithmetic runtime")
 
-    ids = user_prompt_ids(tokenizer, prompt)
+    ids = document_prefix_ids(tokenizer, prompt) if document_prefix else user_prompt_ids(tokenizer, prompt)
     limit = min(context_limit, model.config.context_limit) if context_limit else model.config.context_limit
     capacity = len(ids) + max_new_tokens
     if max_new_tokens < 1 or chunk_size < 1 or capacity > limit:
@@ -58,10 +89,12 @@ def generate(
         capacity = min(limit, capacity + MAX_CALLS * MAX_RESULT_TOKENS)
     cache = model.new_cache(depth, capacity=capacity)
     control = control_ids(tokenizer)
-    stop = {control["end_turn"], control["end_document"]}
-    ordinary_ids = mx.arange(tokenizer.get_vocab_size()) >= len(control)
-    normal = ordinary_ids | (mx.arange(tokenizer.get_vocab_size()) == control["end_turn"])
-    normal |= mx.arange(tokenizer.get_vocab_size()) == control["end_document"]
+    stop = {control["end_document"]} if document_prefix else {control["end_turn"], control["end_document"]}
+    vocabulary = mx.arange(tokenizer.get_vocab_size())
+    ordinary_ids = vocabulary >= len(control)
+    normal = ordinary_ids | (vocabulary == control["end_document"])
+    if not document_prefix:
+        normal |= vocabulary == control["end_turn"]
     with_call = normal | (mx.arange(tokenizer.get_vocab_size()) == control["tool_call"])
     in_call = ordinary_ids | (mx.arange(tokenizer.get_vocab_size()) == control["end_call"])
 
@@ -79,6 +112,7 @@ def generate(
     emitted = 0
     injected = 0
     first = None
+    terminal = None
     mx.reset_peak_memory()
     started = time.monotonic()
     for offset in range(0, len(ids), chunk_size):
@@ -112,6 +146,7 @@ def generate(
         if first is None:
             first = time.monotonic()
         if token in stop:
+            terminal = token
             break
         suffix = [token]
         result_bridge = None
@@ -168,6 +203,12 @@ def generate(
         "decode_tokens_per_second": (emitted - 1) / (end - first) if emitted > 1 and end > first else None,
         "mlx_peak_bytes": mx.get_peak_memory(), "mlx_active_bytes": mx.get_active_memory(), "depth": depth,
     }
+    if document_prefix:
+        trigrams = list(zip(answer, answer[1:], answer[2:]))
+        result.update(mode="document-prefix-v1", terminated=terminal is not None,
+                      termination="end_document" if terminal is not None else "token_limit",
+                      content_tokens=len(answer), repeated_token_trigram_fraction=(
+                          1 - len(set(trigrams)) / len(trigrams) if trigrams else None))
     if rng is not None:
         result.update(prompt_ids=ids, sampled_ids=sampled_ids, behavior_logprobs=behavior_logprobs,
                       temperature=temperature, sample_seed=seed, terminated=sampled_ids[-1] in stop)
