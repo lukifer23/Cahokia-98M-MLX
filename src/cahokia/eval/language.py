@@ -1,5 +1,6 @@
 """Score reserved documents with deterministic, document-local context chunks."""
 
+import hashlib
 import json
 import math
 import mmap
@@ -38,7 +39,8 @@ def reference_target_nll(logits, targets):
     return mx.logsumexp(logits, axis=-1) - chosen
 
 
-def score_documents(model, dataset, *, context, depth, documents, check_loss=False, forward_dtype=None):
+def score_documents(model, dataset, *, context, depth, documents, check_loss=False, forward_dtype=None,
+                    record_windows=False):
     import mlx.core as mx
 
     forward = {} if forward_dtype is None else {"dtype": forward_dtype}
@@ -50,6 +52,7 @@ def score_documents(model, dataset, *, context, depth, documents, check_loss=Fal
                     or 2 * (document.start + document.length) > len(tokens)):
                 raise ValueError("invalid held-out document bounds")
             loss = reference_loss = 0.0
+            windows = []
             for cursor in range(0, document.length - 1, context):
                 count = min(context, document.length - 1 - cursor)
                 ids = struct.unpack_from(f"<{count + 1}H", tokens, 2 * (document.start + cursor))
@@ -61,11 +64,18 @@ def score_documents(model, dataset, *, context, depth, documents, check_loss=Fal
                     reference = mx.sum(reference_target_nll(logits, y))
                     mx.eval(fused, reference)
                     reference_loss += reference.item()
-                loss += fused.item()
+                nll = fused.item()
+                loss += nll
+                if record_windows:
+                    start = 2 * (document.start + cursor)
+                    windows.append({"offset": cursor, "targets": count, "loss_nats": nll,
+                                    "token_sha256": hashlib.sha256(tokens[start:start + 2 * (count + 1)]).hexdigest()})
             row = {"domain": document.domain, "targets": document.length - 1,
                    "utf8_bytes": document.utf8_bytes, "loss_nats": loss}
             if check_loss:
                 row["reference_loss_nats"] = reference_loss
+            if record_windows:
+                row["windows"] = windows
             yield row
 
 
@@ -97,3 +107,11 @@ def evaluate_language(model, dataset, *, context, depth, documents, selection=No
     """Score complete reserved documents, with no attention across document boundaries."""
     selected = language_documents(dataset)[:documents] if selection is None else selection
     return summarize_language(list(score_documents(model, dataset, context=context, depth=depth, documents=selected)))
+
+
+def mixture_nll(totals):
+    weights = {"educational": 0.7, "encyclopedic": 0.2, "code": 0.1}
+    domains = totals["by_domain"]
+    if not weights.keys() <= domains.keys():
+        return None
+    return math.fsum(weight * domains[domain]["loss_nats_per_target"] for domain, weight in weights.items())

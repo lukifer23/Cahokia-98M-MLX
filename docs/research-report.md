@@ -1,8 +1,8 @@
 # Cahokia-98M interim research report
 
-**Matched checkpoint review through update 10,629 and routine Standard validation through update 13,348 · December 6, 2026**
+**Matched checkpoint review through update 10,629 and routine Standard validation through update 14,713 · December 6, 2026**
 
-A second pass through the shared recurrent blocks improved next-token prediction at all three reviewed checkpoints on the same 12 unseen passages. A third pass increased aggregate loss slightly at each checkpoint. At update 4,767 the second pass reduced loss by 0.01417 bits per byte and added 0.355 seconds to the panel scoring time. These are exploratory results from one training run.
+A second pass through the shared recurrent blocks improved next-token prediction at all three reviewed checkpoints on the same 12 unseen passages. A third pass increased aggregate loss slightly at each checkpoint. At update 4,767 the second pass reduced loss by 0.01417 bits per byte on the fixed subset. These are exploratory results from one training run.
 
 ## Model and protocol
 
@@ -28,7 +28,7 @@ Negative differences mean the added pass lowered loss. At 4,767 Standard improve
 | Encyclopedic | −0.01328 | +0.00043 | −0.01285 |
 | Code | −0.02216 | +0.00191 | −0.02025 |
 
-Scoring the 12 passages at update 4,767 took 2.358 s at Fast, 2.713 s at Standard, and 3.135 s at Deep. These are sequential language evaluation timings. Training costs come from ten complete depth cycles and measured 3,444, 3,124, and 2,846 useful targets/s at the respective depths. Forward and backward passes took about 75% of measured update time, the optimizer about 23%, and gradient norm calculation about 2%. The matched packed SwiGLU replay was 2.36% slower and used about 64 MiB more peak allocation, so broad training resumed on the reference implementation. [Plotted measurements and CSVs](figures/README.md) · [Matched replay details](qualification.md#packed-swiglu-result-at-update-4767)
+The early panel scoring times used a single sequential pass and varying audit work. Comparable inference latency remains unmeasured. Training costs come from ten complete depth cycles and measured 3,444, 3,124, and 2,846 useful targets/s at the respective depths. Forward and backward passes took about 75% of measured update time, the optimizer about 23%, and gradient norm calculation about 2%. The matched packed SwiGLU replay was 2.36% slower and used about 64 MiB more peak allocation, so broad training resumed on the reference implementation. [Plotted measurements and CSVs](figures/README.md) · [Matched replay details](qualification.md#packed-swiglu-result-at-update-4767)
 
 ## Corpus, recovery, and open questions
 

@@ -137,6 +137,7 @@ def qualify(
         identity["schedule"] = {"warmup_updates": warmup_updates, "standard_updates": standard_updates,
                                 "cycle": [[1, 3], [3, 3], [2, 14]], "base_rates": list(rates)}
     start_update = 0
+    restored = None
     if resume:
         replay_identity = identity
         if phase == "broad-pretraining":
@@ -171,6 +172,8 @@ def qualify(
     started = last_checkpoint_at = last_validation_at = time.monotonic()
     last_saved = completed = start_update
     outcome = "completed"
+    natural_boundary = False
+    latest_generation = restored
     measured_update_seconds = 0.0
     mx.reset_peak_memory()
     with path.open("x", buffering=1) as report:
@@ -183,18 +186,58 @@ def qualify(
         }
         print(json.dumps(context_record), file=report)
 
-        def validate(label):
+        def validate(label, *, outgoing=False):
             if not eval_documents:
                 return
-            row = evaluate_language(model, dataset, context=context, depth=2, documents=eval_documents)
-            record = {"evaluation": label, "update": completed, **row}
+            record = {"evaluation": label, "update": completed}
+            previous = None
+            checkpoint_digest = None
+            if latest_generation is not None and phase == "broad-pretraining" and (outgoing or label == "before"):
+                from cahokia.eval.depth_review import file_digest
+                from cahokia.eval.restart import compare_restart, score_restart
+
+                checkpoint_digest = file_digest(latest_generation / "complete.json")
+                if label == "before":
+                    from cahokia.runtime.report import json_lines
+
+                    for source in sorted(output.glob("*.jsonl"), reverse=True):
+                        if source == path:
+                            continue
+                        records = json_lines(source)
+                        header = next(records, {})
+                        if state.get("attempt") and header.get("attempt") != state["attempt"]:
+                            continue
+                        for candidate in records:
+                            if (candidate.get("evaluation") == "after"
+                                    and candidate.get("restart_checkpoint_sha256") == checkpoint_digest):
+                                previous = candidate
+                        if previous is not None:
+                            break
+                record.update(score_restart(
+                    model, dataset, context=context, documents=eval_documents, checkpoint=checkpoint_digest,
+                    evaluator={"commit": context_record["source_commit"], "dirty": context_record["source_dirty"]},
+                ))
+                record["restart_event_id"] = f"{path.stem}:{label}"
+                if label == "before" and previous is None:
+                    record["restart_parity"] = "outgoing receipt unavailable"
+            if "restart_documents" not in record:
+                record.update(evaluate_language(model, dataset, context=context, depth=2, documents=eval_documents))
             print(json.dumps(record), file=report)
-            print(json.dumps(record), flush=True)
+            print(json.dumps({key: value for key, value in record.items() if key != "restart_documents"}), flush=True)
+            if previous is not None:
+                try:
+                    comparison = compare_restart(previous, record)
+                except ValueError as error:
+                    print(json.dumps({"restart_parity_error": str(error),
+                                      "outgoing_event": previous["restart_event_id"],
+                                      "restored_event": record["restart_event_id"]}), file=report)
+                    raise
+                print(json.dumps({"restart_parity": comparison}), file=report)
 
         validate("before")
 
         def checkpoint():
-            nonlocal last_saved, last_checkpoint_at
+            nonlocal last_saved, last_checkpoint_at, latest_generation
             if checkpoint_root is None or completed == last_saved:
                 return
             if admit_checkpoint is not None:
@@ -216,6 +259,7 @@ def qualify(
             }
             print(json.dumps(receipt), file=report)
             print(json.dumps(receipt), flush=True)
+            latest_generation = generation
             last_saved = completed
             last_checkpoint_at = time.monotonic()
 
@@ -225,6 +269,7 @@ def qualify(
                     if control is None:
                         raise RuntimeError("qualification exceeded its active time budget")
                     outcome = "paused"
+                    natural_boundary = True
                     break
                 action = control(None) if control is not None else None
                 if action:
@@ -276,8 +321,8 @@ def qualify(
                 if max_update_seconds is not None and measured_update_seconds >= max_update_seconds:
                     break
         checkpoint()
-        if outcome == "completed":
-            validate("after")
+        if outcome == "completed" or (natural_boundary and phase == "broad-pretraining"):
+            validate("after", outgoing=phase == "broad-pretraining" and completed > start_update)
     if phase == "broad-pretraining" and outcome == "completed":
         outcome = "awaiting-corpus"
     return (path, outcome) if control is not None else path

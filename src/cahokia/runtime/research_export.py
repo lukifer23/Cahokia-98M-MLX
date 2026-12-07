@@ -10,14 +10,15 @@ from datetime import datetime, timedelta
 
 from cahokia.campaign import artifact_home
 from cahokia.eval.depth_review import PROTOCOL, compare_depths
-from cahokia.eval.language import summarize_language
+from cahokia.eval.language import mixture_nll, summarize_language
 from cahokia.runtime.report import json_lines, ledger_rows
 from cahokia.runtime.supervisor import run_path
 from cahokia.training.checkpoint import cumulative_targets
 
 
 def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    with path.open("rb") as source:
+        return hashlib.file_digest(source, "sha256").hexdigest()
 
 
 def identity(metadata, known):
@@ -101,8 +102,9 @@ def paired_rows(path):
         ):
             raise ValueError("depth review has inconsistent document or checkpoint identities")
     paired = compare_depths(records)
+    event_id = "paired:" + digest(path)
     for depth, group in sorted(records.items()):
-        yield header, depth, summarize_language(group), paired, row.get("depth_seconds", {}).get(str(depth))
+        yield header, depth, summarize_language(group), paired, event_id
 
 
 def comparison_columns(depth, domain, paired):
@@ -128,6 +130,9 @@ def comparison_columns(depth, domain, paired):
 def milestone_rows(phase, evaluations, checkpoints, segment_headers, known):
     for row in evaluations:
         checkpoint = checkpoints.get(row["update"])
+        if row.get("restart_checkpoint_sha256") and (not checkpoint or
+                digest(checkpoint / "complete.json") != row["restart_checkpoint_sha256"]):
+            checkpoint = None
         state = json.loads((checkpoint / "state.json").read_text()) if checkpoint else {}
         header = segment_headers.get(row.get("evaluation_segment"), {})
         provenance = state or header
@@ -148,12 +153,16 @@ def milestone_rows(phase, evaluations, checkpoints, segment_headers, known):
                                       ("model", "recipe", "schedule", "context", "accumulation") if key in provenance},
                 "mlx": provenance.get("mlx"), "python": provenance.get("python"),
                 "panel_fingerprint": row.get("panel_fingerprint"), "evaluation_segment": row.get("evaluation_segment")}
-        yield ({"checkpoint_sha256": digest(checkpoint / "complete.json") if checkpoint else None,
+        checkpoint_digest = row.get("restart_checkpoint_sha256")
+        if checkpoint_digest is None and checkpoint is not None:
+            checkpoint_digest = digest(checkpoint / "complete.json")
+        yield ({"checkpoint_sha256": checkpoint_digest,
                 "checkpoint_update": row["update"], "phase": metadata_phase,
                 "applied_targets": targets, "phase_applied_targets": targets,
                 "cumulative_applied_targets": cumulative, "protocol": "routine-language-standard",
                 "panel": row.get("language_panel", f"{row['documents']}-routine"), "context": context,
-                "depth": 2, "metadata_id": identity(info, known), "evaluation_seconds": None}, row, {})
+                "depth": 2, "metadata_id": identity(info, known), "evaluation_seconds": None,
+                "evaluation_event_id": row["evaluation_event_id"], "evaluation_kind": row["evaluation"]}, row, {})
 
 
 def write_csv(path, rows):
@@ -186,9 +195,9 @@ def export_research(name, report, output):
             if (path.parent / "complete.json").is_file():
                 state = json.loads(path.read_text())
                 checkpoints[state["update"]] = path.parent
-    measurements = list(milestone_rows(phase, report["evaluations"], checkpoints, segment_headers, known))
+    measurements = list(milestone_rows(phase, report["evaluation_events"], checkpoints, segment_headers, known))
     for path in sorted((home / "private" / "language-depth").glob("review-*.jsonl")):
-        for header, depth, totals, paired, seconds in paired_rows(path):
+        for header, depth, totals, paired, event_id in paired_rows(path):
             if header.get("run") != name:
                 continue
             info = {key: value for key, value in header.items() if key in (
@@ -209,22 +218,30 @@ def export_research(name, report, output):
                     cumulative = prior + local
             common["cumulative_applied_targets"] = cumulative
             measurements.append(({**common, "depth": depth, "metadata_id": metadata_id,
-                                  "evaluation_seconds": seconds}, totals, paired))
+                                  "evaluation_seconds": None, "evaluation_event_id": event_id,
+                                  "evaluation_kind": "paired"}, totals, paired))
     unique = {}
     for common, totals, paired in measurements:
         for domain, metrics in [("all", totals), *sorted(totals["by_domain"].items())]:
-            key = tuple(common[column] for column in ("checkpoint_update", "checkpoint_sha256", "protocol", "panel", "depth", "context"))
-            unique[(*key, domain)] = {"run": name, **common, "domain": domain, **{
+            key = (common["evaluation_event_id"], common["depth"], domain)
+            row = {"run": name, **common, "domain": domain,
+                   "mixture_nll_nats_per_target": mixture_nll(totals) if domain == "all" else None, **{
                 column: metrics.get(column) for column in ("documents", "targets", "utf8_bytes", "loss_nats",
                                                             "bits_per_original_byte", "perplexity")
             }, **comparison_columns(common["depth"], domain, paired)}
+            if row["loss_nats"] is None and "loss_nats_per_target" in metrics:
+                row["loss_nats"] = metrics["loss_nats_per_target"] * metrics["targets"]
+            if unique.setdefault(key, row) != row:
+                raise ValueError(f"conflicting measurements for source event {key}")
     milestones = sorted(unique.values(), key=lambda row: (row["checkpoint_update"], row["protocol"], row["panel"],
-                                                          row["context"] or 0, row["depth"], row["domain"]))
+                                                          row["context"] or 0, row["evaluation_event_id"],
+                                                          row["depth"], row["domain"]))
     output.mkdir(parents=True, exist_ok=True)
     if milestones:
         write_csv(output / "milestones.csv", milestones)
     if performance_rows:
         write_csv(output / "performance.csv", performance_rows)
+    (output / "provenance.json").write_text(json.dumps(known, sort_keys=True, indent=2) + "\n")
     ledger = ledger_rows()
     ids = {segment["ledger_row_id"] for segment in report["segments"]}
     own = [row for row in ledger if row["id"] in ids]

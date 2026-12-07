@@ -28,6 +28,7 @@ def summarize(name):
     current = status(name)
     updates = {}
     evaluations = []
+    evaluation_events = []
     receipts = []
     attempted = 0
     observed_seconds = 0.0
@@ -57,7 +58,7 @@ def summarize(name):
                    "ledger_row_id": session["id"] if session else None, "ledger_attribution": attribution,
                    "active_seconds": session["seconds"] if session else None,
                    "updates": 0, "useful_targets": 0, "update_seconds": 0.0}
-        for row in lines:
+        for line_number, row in enumerate(lines, start=2):
             if "update_seconds" in row and "useful_targets" in row:
                 if "context" not in row and "context" in header:
                     row["context"] = header["context"]
@@ -70,12 +71,15 @@ def summarize(name):
                 segment["update_seconds"] += row["update_seconds"]
             elif "evaluation" in row:
                 row["evaluation_segment"] = segment["segment"]
+                row["evaluation_event_id"] = row.get("restart_event_id", f"{path.stem}:{line_number}")
+                row.pop("restart_documents", None)
                 row.setdefault("evaluation_commit", header.get("source_commit"))
                 row.setdefault("evaluation_dirty", header.get("source_dirty"))
                 for metric in (row, *row.get("by_domain", {}).values()):
                     if "perplexity" not in metric and "loss_nats_per_target" in metric:
                         metric["perplexity"] = math.exp(metric["loss_nats_per_target"])
                 evaluations.append(row)
+                evaluation_events.append(row)
             elif "checkpoint" in row:
                 receipts.append(row)
         segmented.append(segment)
@@ -145,7 +149,8 @@ def summarize(name):
         "repeated_broad_targets_in_continuation": repeated,
         "ledger_active_seconds": active_seconds, "active_accounting_complete": active_accounting_complete,
         "active_targets_per_second": rate,
-        "by_depth": by_depth, "by_context": by_context, "recent_step_profile": step_profile, "segments": segmented, "evaluations": evaluations, "checkpoint_writes": receipts,
+        "by_depth": by_depth, "by_context": by_context, "recent_step_profile": step_profile, "segments": segmented, "evaluations": evaluations,
+        "evaluation_events": evaluation_events, "checkpoint_writes": receipts,
     }
     if plan is not None:
         report["broad_forecast"] = broad_forecast(plan, applied, active_seconds, rate)
