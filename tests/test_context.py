@@ -1,7 +1,9 @@
+from collections import Counter, defaultdict
 import unittest
 
 from cahokia.data.context import Document, SIZES, TARGETS_PER_UPDATE, Windows, context_plan, planned_context
-from cahokia.training.context import learning_fraction
+from cahokia.training import scheduled_depth
+from cahokia.training.context import BUCKET_DEPTH_POLICY, context_depth, learning_fraction
 
 
 class ContextPlanTest(unittest.TestCase):
@@ -22,6 +24,29 @@ class ContextPlanTest(unittest.TestCase):
         self.assertGreater(used[1024], 0)
         with self.assertRaises(ValueError):
             context_plan({size: Windows(size, []) for size in SIZES}, 1, 8192)
+
+    def test_depth_balances_each_length_over_full_schedule_and_resume(self):
+        windows = {size: Windows(size, [Document(0, 6500 * TARGETS_PER_UPDATE + 1, size)]) for size in SIZES}
+        plan, _ = context_plan(windows, 6484, 8192)
+        for phase in range(20):
+            def depths(entries, start=0, policy=BUCKET_DEPTH_POLICY):
+                return [context_depth(policy, index=index, cursor=cursor, count=count,
+                                      base_update=4250 + phase, standard_updates=250)
+                        for index, (_, cursor, count) in enumerate(entries, start)]
+
+            full = depths(plan)
+            for boundary in (16, 32, 251, 1023, 4883):
+                self.assertEqual(depths(plan[boundary:], boundary), full[boundary:])
+            buckets = defaultdict(list)
+            for depth, (length, cursor, count) in zip(full, plan, strict=True):
+                self.assertEqual(cursor, count * len(buckets[length]))
+                buckets[length].append(depth)
+            self.assertEqual(set(buckets), set(SIZES))
+            for series in buckets.values():
+                for start in range(0, len(series) - 19, 20):
+                    self.assertEqual(Counter(series[start:start + 20]), {1: 3, 2: 14, 3: 3})
+            self.assertEqual(depths(plan, policy=None),
+                             [scheduled_depth(index + 4250 + phase, True, 250) for index in range(len(plan))])
 
     def test_cooldown_depends_on_committed_update_boundary(self):
         self.assertEqual(learning_fraction(7, 10, 2), 1.0)

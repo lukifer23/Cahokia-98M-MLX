@@ -20,8 +20,10 @@ from cahokia.data.tokenizer import load_tokenizer
 from cahokia.model import Cahokia
 from cahokia.model.inference import generate
 from cahokia.optim import optimizer_for
-from cahokia.training.checkpoint import restore_checkpoint, save_checkpoint, verify_generation
-from cahokia.training.reward import GROUP_SIZE, MIN_UPDATES, PROBE_TEMPERATURE, read_probe, reward, tasks
+from cahokia.training.checkpoint import cumulative_targets, restore_checkpoint, save_checkpoint, verify_generation
+from cahokia.training.reward import (
+    GROUP_SIZE, MIN_UPDATES, PROBE_TEMPERATURE, RESPONSE_BUDGETS, read_probe, reward, tasks, verify_gold_budget,
+)
 
 CLIP = 0.2
 KL_COEFFICIENT = 0.02
@@ -86,7 +88,7 @@ def make_update(model, tokenizer, depth, temperature, max_new_tokens):
 
 def fit(
     base, probe_path, tokenizer_path, output, checkpoints, *, accepted_updates, prompt_budget,
-    time_budget, control, guard, checkpoint_interval, admit_checkpoint, resume,
+    time_budget, control, guard, checkpoint_interval, admit_checkpoint, resume, session=None,
 ):
     if not mx.metal.is_available():
         raise RuntimeError("policy fitting requires Metal")
@@ -105,7 +107,7 @@ def fit(
     mx.set_default_device(mx.gpu)
     mx.set_cache_limit(2 * 1024**3)
     depth, difficulty = selected["depth"], selected["difficulty"]
-    max_new_tokens = 96 if difficulty == "full" else 16
+    max_new_tokens = RESPONSE_BUDGETS[difficulty]
     tokenizer = load_tokenizer(tokenizer_path)
     model = Cahokia(ModelConfig(**base_state["model"]))
     optimizer = optimizer_for(model, "adamw")
@@ -117,6 +119,7 @@ def fit(
         "group_size": GROUP_SIZE, "maximum_response_ids": max_new_tokens, "clip": CLIP, "kl_coefficient": KL_COEFFICIENT,
         "planned_updates": accepted_updates, "prompt_budget": prompt_budget, "base_rates": list(RATES),
     }
+    lineage = {"base_cumulative_targets_seen": cumulative_targets(base_state)}
     update = cursor = total_targets = 0
     reference_weights = mx.load(str(base / "model.safetensors"))
     if resume:
@@ -129,6 +132,7 @@ def fit(
         group.learning_rate = rate
     score, gradient = make_update(model, tokenizer, depth, PROBE_TEMPERATURE, max_new_tokens)
     prompt_set = list(tasks(prompt_budget, difficulty))
+    verify_gold_budget(tokenizer, prompt_set, difficulty)
     if not 0 <= cursor <= len(prompt_set) or not 0 <= update <= accepted_updates:
         raise ValueError("invalid policy resume boundary")
     mx.eval(model.state, optimizer.state)
@@ -141,7 +145,7 @@ def fit(
     report = output / f"{datetime.now(UTC):%Y%m%dT%H%M%S%fZ}-{os.getpid()}-adamw.jsonl"
     with report.open("x", buffering=1) as log:
         source_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-        print(json.dumps({**identity, "start_update": first_update, "start_task": cursor,
+        print(json.dumps({**identity, **lineage, **(session or {}), "start_update": first_update, "start_task": cursor,
                           "source_commit": source_commit}), file=log)
 
         def checkpoint():
@@ -151,7 +155,7 @@ def fit(
             admit_checkpoint()
             began = time.monotonic()
             output_path = save_checkpoint(checkpoints, model, optimizer, {
-                **identity, "update": update, "next_task": cursor, "targets_seen": total_targets,
+                **identity, **lineage, **(session or {}), "update": update, "next_task": cursor, "targets_seen": total_targets,
                 "source_commit": source_commit, "ledger_path": "campaign.sqlite3",
             })
             event = {"checkpoint": str(output_path), "seconds": time.monotonic() - began,

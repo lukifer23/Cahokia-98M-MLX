@@ -54,6 +54,8 @@ Expansion needs a persisted or deterministically replayed duplicate index, a res
 
 ## Append-only tranches and retention
 
+The broad worker first consumed part zero at update 1 and the 80M-ID extension at update 3,911. The 200M-ID extension is registered from absolute cursor 96,019,358. Its first target is due at update 23,443 and remains unobserved at the December 6 post-append snapshot. The staged run report derives first exposure from the token cursor and the worker's registered manifest digests. Part registration and first use are distinct events.
+
 `cahokia extend-mixture --train-ids N` publishes a numbered training-only extension. It resumes each pinned source after its last cursor, independently audits the ID and source ranges, and saves no raw documents. It reconstructs the initial duplicate index from reversible tokenized documents, then imports compact fingerprints saved by later extensions. These fingerprints retain no raw content. The original tokenizer, its 16,384 IDs, and the 72 reserved language documents remain fixed.
 
 Run data preparation while the training worker is paused at a checkpoint or waiting for more corpus. The campaign lock serializes substantive work. Resume verifies the original manifest and all extension digests and reads the same logical token stream across physical boundaries. Checkpoints store which prefix was available. Added verified suffixes can extend the run while a missing or changed prefix is rejected.
@@ -84,4 +86,4 @@ At that cursor, each first shard had enough rows at the observed yield to projec
 
 The campaign cap is 20 GiB. After the 200M-ID append and Metal capture, the project used 13.58 GiB, including the local trace. A 2 GiB checkpoint write allowance still fit. At that snapshot, the unchanged conservative staging formula admitted about 118M IDs in one extension. Retaining another independent full checkpoint would lower that estimate to about 98M. Check again before preparing a tranche because checkpoints and corpus shards accumulate.
 
-The last 200M-ID build raised project allocation by about 0.56 GiB at its observed high-water point. The staging guard still uses its larger planning allowance. The dry run on the [pre-SFT research revision](https://github.com/lukifer23/Cahokia-98M-MLX/tree/233c22aa349b417cc56daec8c42f32af39ceb522) also reports the largest request that fits that allowance at the current storage snapshot. Keep the captured trace local and use the live dry run when sizing the next append.
+The last 200M-ID build raised project allocation by about 0.56 GiB at its observed high-water point. The staging guard still uses its larger planning allowance. The dry run also reports the largest request that fits that allowance at the current storage snapshot. Keep the captured trace local and use the live dry run when sizing the next append.

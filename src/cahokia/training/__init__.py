@@ -103,7 +103,7 @@ def qualify(
     dataset, output, *, recipe, context, steps, accumulation, repeat, ns_steps, time_budget,
     checkpoint_root=None, resume=False, varying=False, target=False, control=None, guard=None,
     checkpoint_interval=None, admit_checkpoint=None, eval_documents=0, max_update_seconds=None,
-    phase="qualification", warmup_updates=5, standard_updates=10, validation_interval=None, batch_size=1,
+    phase="qualification", warmup_updates=5, standard_updates=10, validation_interval=None, batch_size=1, session=None,
 ):
     if not mx.metal.is_available():
         raise RuntimeError("qualification requires Metal")
@@ -175,7 +175,8 @@ def qualify(
     mx.reset_peak_memory()
     with path.open("x", buffering=1) as report:
         context_record = {
-            **identity, "start_update": start_update, "end_update": end_update,
+            **identity, **(session or {}), "start_update": start_update, "end_update": end_update,
+            "optimizer_metadata": {"adamw_bias_correction": False},
             "dataset_prefix_sha256": [part.digest for part in parts],
             "source_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
             "source_dirty": bool(subprocess.check_output(["git", "status", "--porcelain"])),
@@ -200,7 +201,8 @@ def qualify(
                 admit_checkpoint()
             checkpoint_started = time.monotonic()
             generation = save_checkpoint(checkpoint_root, model, optimizer, {
-                **identity, "update": completed,
+                **identity, **(session or {}), "update": completed,
+                "optimizer_metadata": context_record["optimizer_metadata"],
                 "dataset_prefix_sha256": [part.digest for part in parts],
                 "targets_seen": completed * targets_per_update,
                 "next_source_cursor": 0 if repeat else completed * targets_per_update,

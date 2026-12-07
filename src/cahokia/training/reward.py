@@ -10,6 +10,7 @@ from pathlib import Path
 from cahokia.compute import Arithmetic
 from cahokia.data.fineweb import sha256_file
 from cahokia.data.instructions import synthetic
+from cahokia.data.tokenizer import encode_text
 from cahokia.eval.records import parse_answer, score
 from cahokia.model.inference import generate, load_checkpoint
 
@@ -20,6 +21,7 @@ MIN_MIXED_FRACTION = 0.20
 MIN_MIXED_GROUPS = 5
 MIN_UPDATES = 20
 RL_ACTIVE_SECONDS = 6 * 3600
+RESPONSE_BUDGETS = {"full": 96, "short-answer": 16}
 INTEGER = re.compile(r"-?(?:0|[1-9][0-9]{0,9})")
 
 
@@ -55,6 +57,13 @@ def tasks(count=PROBE_PROMPTS, difficulty="full"):
         if accepted == count:
             return
     raise ValueError("insufficient independent training reward prompts")
+
+
+def verify_gold_budget(tokenizer, prompt_set, difficulty):
+    maximum = max(len(encode_text(tokenizer, task.answer)) + 1 for task in prompt_set)
+    if maximum > RESPONSE_BUDGETS[difficulty]:
+        raise ValueError("reward gold response exceeds the rollout budget including termination")
+    return maximum
 
 
 def reward(task, response, terminated=True):
@@ -113,6 +122,7 @@ def probe(base, tokenizer_path, destination):
         print(json.dumps({"settings": settings}), file=handle)
         for difficulty in ("full", "short-answer"):
             prompt_set = list(tasks(difficulty=difficulty))
+            verify_gold_budget(tokenizer, prompt_set, difficulty)
             trials = {}
             for depth in (1, 2):
                 started = time.monotonic()
@@ -122,7 +132,7 @@ def probe(base, tokenizer_path, destination):
                     for sample_index in range(GROUP_SIZE):
                         result = generate(
                             model, tokenizer, task.prompt, depth=depth,
-                            max_new_tokens=96 if difficulty == "full" else 16,
+                            max_new_tokens=RESPONSE_BUDGETS[difficulty],
                             temperature=PROBE_TEMPERATURE, seed=20_260 + task.identifier * GROUP_SIZE + sample_index,
                         )
                         began = time.monotonic()

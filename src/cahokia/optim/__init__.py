@@ -27,11 +27,11 @@ def optimizer_for(model, recipe, ns_steps=5):
     if recipe == "hybrid":
         internal = DecoupledMuon(0.015, weight_decay=0.01, ns_steps=ns_steps)
     elif recipe == "adamw":
-        internal = optim.AdamW(0.001, betas=[0.9, 0.95], weight_decay=0.01)
+        internal = optim.AdamW(0.001, betas=[0.9, 0.95], weight_decay=0.01, bias_correction=False)
     else:
         raise ValueError(f"unknown optimizer recipe: {recipe}")
-    embedding = optim.AdamW(0.001, betas=[0.9, 0.95], weight_decay=0.01)
-    auxiliary = optim.AdamW(0.001, betas=[0.9, 0.95], weight_decay=0)
+    embedding = optim.AdamW(0.001, betas=[0.9, 0.95], weight_decay=0.01, bias_correction=False)
+    auxiliary = optim.AdamW(0.001, betas=[0.9, 0.95], weight_decay=0, bias_correction=False)
     optimizer = optim.MultiOptimizer(
         [internal, embedding, auxiliary],
         [is_internal_matrix, lambda name, _: name == "embedding"],

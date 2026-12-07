@@ -117,6 +117,7 @@ def main():
     sft.add_argument("--accumulation", type=int, default=4)
     context_plan = commands.add_parser("context-inventory", help="count nonoverlapping full-document training windows")
     context_plan.add_argument("--updates", type=int)
+    context_plan.add_argument("--broad-targets", type=int, help="completed broad cursor for repeated-exposure accounting")
     context_plan.add_argument("--max-context", type=int, choices=(1024, 2048, 4096, 8192), default=8192)
     context_run = commands.add_parser("launch-context", help="continue a pinned broad checkpoint on coherent long documents")
     context_run.add_argument("name")
@@ -146,7 +147,9 @@ def main():
     gpu = commands.add_parser("gpu-samples", help="sample the read-only Apple GPU device counter")
     gpu.add_argument("--count", type=int, default=16)
     gpu.add_argument("--interval", type=float, default=0.5)
-    commands.add_parser("run-report", help="summarize depth, exposure, and active throughput").add_argument("name")
+    run_report = commands.add_parser("run-report", help="summarize depth, exposure, and active throughput")
+    run_report.add_argument("name")
+    run_report.add_argument("--export", type=Path, help="write sanitized research tables and a Markdown log")
     pin = commands.add_parser("pin-checkpoint", help="preserve a full local checkpoint outside rolling retention")
     pin.add_argument("run")
     pin.add_argument("name")
@@ -172,6 +175,11 @@ def main():
     panel = commands.add_parser("freeze-eval", help="freeze local development and final capability panels")
     panel.add_argument("--examples-per-family", type=int, default=12)
     commands.add_parser("verify-eval", help="validate the frozen local capability panels")
+    freeze_challenge = commands.add_parser("freeze-challenge", help="freeze a separate development record-edit challenge")
+    freeze_challenge.add_argument("--version", type=int, choices=(1, 2), default=1)
+    challenge = commands.add_parser("evaluate-challenge", help="score paired relevant and irrelevant record edits")
+    challenge.add_argument("generation", type=Path)
+    challenge.add_argument("--version", type=int, choices=(1, 2), default=1)
     calculator = commands.add_parser("exact", help="verify a typed arithmetic call on the bundled WebAssembly module")
     calculator.add_argument("call")
     export = commands.add_parser("export", help="write a standalone local BF16 model bundle")
@@ -183,6 +191,11 @@ def main():
     measure = commands.add_parser("measure-checkpoint", help="score reserved language loss and inspect activations")
     measure.add_argument("generation", type=Path)
     measure.add_argument("--documents", type=int, default=72)
+    measure.add_argument("--paired-depths", choices=("subset", "full"), help="score identical passages at all three depths")
+    measure.add_argument("--context", type=int, choices=(1024, 2048, 4096, 8192), default=1024)
+    measure.add_argument("--verify-standard", action="store_true", help="check Standard against routine and independent loss")
+    measure.add_argument("--check-forward-precision", action="store_true",
+                         help="compare BF16 and FP32 forward on one frozen document per domain")
     quantize = commands.add_parser("quantize-export", help="pack a verified BF16 export for local MLX inference")
     quantize.add_argument("reference", type=Path)
     quantize.add_argument("name")
@@ -202,6 +215,8 @@ def main():
     demo.add_argument("--depth", type=int, choices=(1, 2, 3), action="append")
     demo.add_argument("--max-new-tokens", type=int, default=96)
     demo.add_argument("--tool", action="store_true", help="enable the bounded arithmetic tool")
+    demo.add_argument("--document-prefix", action="store_true", help="complete a raw document prefix without chat controls")
+    demo.add_argument("--reference-file", type=Path, help="score a fixed reference continuation in document-prefix mode")
     local_demo = commands.add_parser("demo", help="serve a loopback interface for a local export")
     local_demo.add_argument("bundle", type=Path)
     local_demo.add_argument("--port", type=int, default=8765)
@@ -272,7 +287,12 @@ def main():
     if args.command == "run-report":
         from cahokia.runtime.report import summarize
 
-        print(json.dumps(summarize(args.name), indent=2))
+        report = summarize(args.name)
+        if args.export is not None:
+            from cahokia.runtime.research_export import export_research
+
+            report["export"] = export_research(args.name, report, args.export)
+        print(json.dumps(report, indent=2))
         return
     if args.command == "prepare-sft":
         from cahokia.data.instructions import build_instructions
@@ -282,7 +302,7 @@ def main():
             if not plan["fits"]:
                 parser.error("instruction data exceeds the storage budget")
             data = home / "data"
-            print(json.dumps(build_instructions(data / "instructions-v1", data / "broad-v1" / "tokenizer.json",
+            print(json.dumps(build_instructions(data / "instructions-v3", data / "broad-v1" / "tokenizer.json",
                                                 synthetic_count=args.synthetic_count), indent=2))
         return
     if args.command == "context-inventory":
@@ -290,8 +310,11 @@ def main():
 
         if args.updates is not None and not 1 <= args.updates <= 30000:
             parser.error("context inventory supports 1–30000 planned updates")
+        if args.broad_targets is not None and args.updates is None:
+            parser.error("--broad-targets requires --updates")
         try:
-            result = inventory(home / "data" / "broad-v1", updates=args.updates, maximum=args.max_context)
+            result = inventory(home / "data" / "broad-v1", updates=args.updates, maximum=args.max_context,
+                               broad_targets=args.broad_targets)
         except (OSError, ValueError) as exc:
             parser.error(str(exc))
         print(json.dumps(result, indent=2))
@@ -343,13 +366,14 @@ def main():
                 if not 1 <= args.epochs <= 6 or not 1 <= args.accumulation <= 8:
                     parser.error("supervised training allows 1–6 epochs and 1–8 microbatches per update")
                 control_branch = args.command == "launch-reward-control"
-                instruction_directory = "reward-control-v1" if control_branch else "instructions-v1"
+                instruction_directory = "reward-control-v1" if control_branch else "instructions-v3"
                 if not (home / "data" / instruction_directory / "manifest.json").is_file():
                     parser.error("prepare the masked instruction corpus before launching")
                 result = supervisor.launch(args.name, {
                     "dataset_name": "broad-v1", "phase": "supervised-control" if control_branch else "common-sft",
                     "base_generation": str(args.base_generation.resolve()),
                     "epochs": args.epochs, "accumulation": args.accumulation,
+                    "instruction_directory": instruction_directory,
                 })
             elif args.command == "launch-pretraining":
                 from cahokia.training.plan import PretrainPlan
@@ -431,6 +455,52 @@ def main():
         if not 1 <= args.documents <= 72:
             parser.error("select 1–72 reserved documents")
         dataset = home / "data" / "broad-v1"
+        if args.paired_depths:
+            import sys
+            import uuid
+            from cahokia.eval.depth_review import PROTOCOL, evaluate_depths, file_digest
+            from cahokia.training.checkpoint import cumulative_targets
+
+            source = Path(__file__).resolve().parents[2]
+            evaluation_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=source, text=True).strip()
+            dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=source))
+            panel = home / "private" / "language-depth" / f"{PROTOCOL}.json"
+            checkpoint_parent = args.generation.resolve().parent
+            if checkpoint_parent.parent == home / "milestones":
+                source_run = checkpoint_parent.name
+            elif checkpoint_parent.parent == home / "checkpoints" and checkpoint_parent.name.startswith("managed-"):
+                source_run = checkpoint_parent.name.removeprefix("managed-")
+            else:
+                source_run = None
+            receipt = panel.parent / f"review-{uuid.uuid4().hex}.jsonl"
+            with compute_session("paired-language-review"):
+                model, _, state = load_checkpoint(args.generation, dataset / "tokenizer.json")
+                result = evaluate_depths(model, dataset, panel, receipt, {
+                    "checkpoint_sha256": file_digest(args.generation / "complete.json"),
+                    "checkpoint_update": state["update"],
+                    "applied_targets": state["targets_seen"],
+                    "base_applied_targets": state.get("base_targets_seen"),
+                    "cumulative_applied_targets": cumulative_targets(state),
+                    "run": state.get("run", source_run),
+                    "attempt": state.get("attempt"),
+                    "training_ledger_row_id": state.get("ledger_row_id"),
+                    "phase": state["phase"],
+                    "training_commit": state.get("source_commit"),
+                    "training_dirty": state.get("source_dirty"),
+                    "evaluation_commit": evaluation_commit,
+                    "evaluation_dirty": dirty,
+                    "tokenizer_sha256": state["tokenizer_sha256"],
+                    "corpus_prefix_sha256": state.get("dataset_prefix_sha256"),
+                    "checkpoint_config": {key: state[key] for key in
+                                          ("model", "schedule", "recipe", "context", "accumulation", "batch_size")
+                                          if key in state},
+                    "software": {"mlx": mx.__version__, "python": sys.version.split()[0]},
+                }, panel_name=args.paired_depths, context=args.context, verify_standard=args.verify_standard,
+                   check_forward_precision=args.check_forward_precision)
+            print(json.dumps(result, indent=2))
+            return
+        if args.verify_standard or args.check_forward_precision or args.context != 1024:
+            parser.error("verification options and non-default context require --paired-depths")
         with compute_session("checkpoint-diagnostics"):
             model, _, state = load_checkpoint(args.generation, dataset / "tokenizer.json")
             scores = evaluate_language(model, dataset, context=1024, depth=2, documents=args.documents)
@@ -502,13 +572,21 @@ def main():
         serve(args.bundle, args.port)
         return
     if args.command == "generate":
-        from cahokia.model.inference import generate, load_checkpoint
+        from cahokia.model.inference import document_reference_ids, generate, load_checkpoint, score_document_reference
 
+        if args.reference_file and not args.document_prefix:
+            parser.error("--reference-file requires --document-prefix")
+        if args.document_prefix and args.tool:
+            parser.error("--document-prefix cannot use --tool")
         if not 1 <= args.max_new_tokens <= 1024:
             parser.error("maximum new tokens must be between 1 and 1024")
-        prompt = args.prompt_file.read_text()
+        prompt = (args.prompt_file.read_bytes().decode("utf-8") if args.document_prefix
+                  else args.prompt_file.read_text())
+        reference = args.reference_file.read_bytes().decode("utf-8") if args.reference_file else None
         with compute_session("generation"):
-            model, tokenizer, _ = load_checkpoint(args.generation, home / "data" / "broad-v1" / "tokenizer.json")
+            model, tokenizer, state = load_checkpoint(args.generation, home / "data" / "broad-v1" / "tokenizer.json")
+            if reference is not None:
+                prefix_ids, reference_ids = document_reference_ids(tokenizer, prompt, reference)
             arithmetic = None
             if args.tool:
                 from cahokia.compute import Arithmetic
@@ -517,7 +595,20 @@ def main():
             for depth in dict.fromkeys(args.depth or [2]):
                 observation = generate(
                     model, tokenizer, prompt, depth=depth, max_new_tokens=args.max_new_tokens, arithmetic=arithmetic,
+                    document_prefix=args.document_prefix,
                 )
+                if args.document_prefix:
+                    import hashlib
+
+                    from cahokia.eval.depth_review import file_digest
+
+                    observation.update(checkpoint_update=state["update"],
+                                       checkpoint_sha256=file_digest(args.generation / "complete.json"),
+                                       prefix_sha256=hashlib.sha256(prompt.encode()).hexdigest())
+                    if reference is not None:
+                        observation["reference_sha256"] = hashlib.sha256(reference.encode()).hexdigest()
+                        observation["reference"] = score_document_reference(
+                            model, prefix_ids, reference_ids, depth=depth)
                 print(json.dumps(observation, ensure_ascii=False))
         return
     if args.command == "evaluate-panel":
@@ -562,6 +653,21 @@ def main():
             summary = probe(args.common_checkpoint, home / "data" / "broad-v1" / "tokenizer.json", report)
         print(json.dumps({"report": str(report), **summary}, indent=2))
         return
+    if args.command in {"freeze-challenge", "evaluate-challenge"}:
+        import uuid
+        from cahokia.eval.challenge import PROTOCOL, V2_PROTOCOL, evaluate, freeze
+
+        protocol = PROTOCOL if args.version == 1 else V2_PROTOCOL
+        destination = home / "private" / protocol
+        tokenizer = home / "data" / "broad-v1" / "tokenizer.json"
+        if args.command == "freeze-challenge":
+            result = freeze(destination, tokenizer, protocol=protocol)
+        else:
+            output = home / "private" / "eval-runs" / f"{protocol}-{uuid.uuid4().hex}.jsonl"
+            with compute_session("development-challenge-evaluation"):
+                result = evaluate(destination, tokenizer, args.generation, output, protocol=protocol)
+        print(json.dumps(result, indent=2))
+        return
     if args.command in {"freeze-eval", "verify-eval"}:
         from cahokia.eval.panel import audit_panel, freeze_panel
 
@@ -578,20 +684,33 @@ def main():
         checkout = Path(__file__).resolve().parents[2]
         peak = 2 * GIB + 40 * args.train_ids
         if args.dry_run:
-            print(json.dumps(storage_plan(home, checkout, 20 * GIB, 15 * GIB, peak), indent=2))
+            plan = storage_plan(home, checkout, 20 * GIB, 15 * GIB, peak)
+            space = min(plan["project_cap_bytes"] - plan["project_allocated_bytes"],
+                        plan["available_bytes"] - plan["free_space_floor_bytes"])
+            maximum = min(250_000_000, (space - 2 * GIB) // 40)
+            plan.update(requested_train_ids=args.train_ids,
+                        max_train_ids_at_current_headroom=maximum if maximum >= 1_000_000 else 0)
+            print(json.dumps(plan, indent=2))
             return
         from cahokia.data.extend import extend_mixture
 
+        import time
+
         with compute_session("data-mixture"):
-            def admit():
-                plan = storage_plan(home, checkout, 20 * GIB, 15 * GIB, GIB // 2)
+            began = time.monotonic()
+            peak_allocated = 0
+
+            def admit(additional=GIB // 2):
+                nonlocal peak_allocated
+                plan = storage_plan(home, checkout, 20 * GIB, 15 * GIB, additional)
+                peak_allocated = max(peak_allocated, plan["project_allocated_bytes"])
                 if not plan["fits"]:
                     raise RuntimeError("extension staging exceeded the available disk budget")
 
-            plan = storage_plan(home, checkout, 20 * GIB, 15 * GIB, peak)
-            if not plan["fits"]:
-                parser.error("extension exceeds the available staging budget")
-            print(json.dumps(extend_mixture(home / "data" / "broad-v1", args.train_ids, admit=admit), indent=2))
+            admit(peak)
+            result = extend_mixture(home / "data" / "broad-v1", args.train_ids, admit=admit)
+            print(json.dumps({**result, "preparation_seconds": time.monotonic() - began,
+                              "peak_observed_project_allocated_bytes": peak_allocated}, indent=2))
         return
     if args.command in {"prepare-fineweb", "prepare-mixture", "verify-data", "audit-data"}:
         from cahokia.data.fineweb import prepare_fineweb, verify_dataset

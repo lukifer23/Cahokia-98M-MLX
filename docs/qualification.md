@@ -96,7 +96,7 @@ The initial candidate test used a disposable checkpoint. Use matching starting w
 
 ### Warm checkpoint replay
 
-The commands below use the [pre-SFT research revision](https://github.com/lukifer23/Cahokia-98M-MLX/tree/233c22aa349b417cc56daec8c42f32af39ceb522). Run them during a released compute slot. The profiler replays the real schedule, cursor, weights, and moments in memory. It writes no training checkpoints. Its first 20 updates warm the shapes, and the next full 20 updates are the timing sample.
+Run these commands during a released compute slot. The profiler replays the real schedule, cursor, weights, and moments in memory. It writes no training checkpoints. Its first 20 updates warm the shapes, and the next full 20 updates are the timing sample.
 
 ```sh
 uv run python scripts/profile-broad.py CHECKPOINT_GENERATION
@@ -136,3 +136,9 @@ Packing reduced throughput by 2.36% in this matched replay. Maximum differences 
 The local machine provides Apple's `gpudebug` command even though `xctrace` is unavailable. The saved warm Standard-depth trace can be inspected locally during a released GPU slot. Apple's debugger replays on the local GPU by default, so opening this trace belongs outside the live training session. [Apple command-line Metal debugger](https://developer.apple.com/documentation/xcode/debugging-with-interactive-command-line-tools)
 
 During an attended pause, open the trace with `gpudebug -t LOCAL_CAPTURE.gputrace`. Check `profile list` for embedded counters; `profile run --exec overlapping` can collect them on a supported device. Inspect `performance/timeline` and compare kernel cost with the untraced replay timings. End the replay with `exit --terminate` before resuming training. The capture contains local Metal buffers and stays outside the public repository. Kernel timings have yet to be recovered from it.
+
+## Next isolated performance checks
+
+Inspect the existing private Metal capture during a released compute slot before selecting the broad candidate. The matched replay will test one candidate in reference, candidate, candidate, reference order. Choose two-microbatch gradient evaluation only if the trace shows material synchronization gaps. Choose FFN-only FP32 Gram Newton–Schulz only if rectangular Muon products dominate the measured avoidable cost. Keep the reference unless parity, fresh-process resume, and repeated end-to-end timings justify adoption.
+
+The isolated SFT projection benchmark uses a staged 8K assisted example, the real shifted assistant mask, and a verified checkpoint. It compares dense and target-gathered projections under the same tied weights, including the gradient contribution of both embedding uses. The benchmark awaits the staged v3 corpus and a released Metal slot.

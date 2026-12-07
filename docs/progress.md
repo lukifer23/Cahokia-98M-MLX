@@ -96,6 +96,12 @@ Broad training resumed on the reference implementation. The first resumed update
 
 At 4,767 the second pass improved all 12 documents, with a paired 95% interval of −0.01587 to −0.01194 bits/byte. Its domain differences were −0.00817 educational, −0.01328 encyclopedic, and −0.02216 code. The third pass had a paired interval of +0.00014 to +0.00213 bits/byte relative to Standard and improved 2 of 12 documents. The Standard path matched the routine evaluator at every measured checkpoint within the declared tolerance, with observed differences of zero. These exploratory intervals describe document variation in a single training run. Answer quality and full-panel depth effects remain open. [Paired figures and data](figures/README.md#first-paired-depth-results)
 
+## Post-append engineering checks
+
+The first post-append rolling generation published at update 5,650, with 23,142,400 applied targets and the three-part corpus prefix. The audited append remains ahead of the worker's cursor. In matched ten-cycle windows before and after the restart, useful throughput was 3,009 and 3,089 targets per second, respectively. Median update time stayed about 1.315 seconds and p95 fell from 1.577 to 1.462 seconds. Both windows used the reference training path.
+
+The research exporter produced identical output twice from a fixed snapshot through update 5,370. It matched five distinct ledger sessions, counted zero replayed targets, and preserved the recorded worker time and the verified resume cursor. The next review is queued for the six-hour pause. It includes a full 72-document paired evaluation, the existing 12-document series, and separate raw-document and chat probes.
+
 ## Post-append validation
 
 The first post-append rolling generation published at update 5,650 with 23,142,400 applied targets. The next routine Standard evaluation at update 6,085 used the original 72 documents and 260,659 scored targets. Loss reached 1.56915 bits per byte and 69.89 perplexity, compared with 1.62902 bits per byte and 82.19 perplexity at the update 4,767 restart check. The 200M-ID extension was registered but lay ahead of the training cursor at this evaluation. The same-weight depth review still ends at the pinned update 4,767.

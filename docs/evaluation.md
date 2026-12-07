@@ -28,11 +28,11 @@ The language holdout reports mean negative log-likelihood in nats per target, to
 
 ## Paired recurrent depth on the language holdout
 
-The commands in this section use the [paired review revision](https://github.com/lukifer23/Cahokia-98M-MLX/tree/12ba54a0b7a75f9caa41a9c207259bcd3559b43a). Use a released compute slot. The default branch provides routine Standard-depth scoring.
+Use a released compute slot. Routine training validation continues to score Standard only. The scheduled review uses the [frozen evaluator commit](https://github.com/lukifer23/Cahokia-98M-MLX/commit/0c587ae) to qualify the extra diagnostics on the established panels.
 
 ```sh
 uv run cahokia measure-checkpoint PINNED_GENERATION --paired-depths subset --verify-standard
-uv run cahokia measure-checkpoint PINNED_GENERATION --paired-depths full
+uv run cahokia measure-checkpoint PINNED_GENERATION --paired-depths full --verify-standard --check-forward-precision
 ```
 
 The subset freezes four documents per source, selected by the smallest opaque source-document hashes. Both panels bind the original validation files and tokenizer before scoring. Each depth uses the same document order, token and context chunk boundaries, and BF16 precision. The opt-in Standard check reruns the routine evaluator on the same passages and requires equal counts and agreement within one millionth of a nat per target. Routine Standard-only training validation keeps its existing cadence.
@@ -41,15 +41,26 @@ The local receipt stores summed per-document loss, byte and target counts, check
 
 Use `uv run cahokia run-report RUN --export DIRECTORY` to export milestone and performance CSVs and the compact Markdown research log. A paired receipt needs its original run lineage to enter the export. Performance rows group attempted updates by segment, depth, context, and window. Complete post-warmup depth cycles stay separate from the first updates after resume and partial cycles. The ledger log keeps these costs in total active time. Peak allocation is the process high-water value observed in each group. Historical fields without evidence stay empty.
 
-The extended milestone CSV derives paired deltas and confidence intervals again from complete per-document receipts. Standard and Deep rows carry comparisons against Fast, and Deep also carries the comparison against Standard. The elapsed evaluation column records the whole panel pass for that depth and is repeated across its domain rows. Routine Standard-only measurements have no paired values.
+The next-review evaluator computes an equal-domain sensitivity estimate by averaging the three paired domain effects. The pooled estimate continues to weight by original bytes. Both estimates report stratified document-bootstrap intervals. The optional Standard audit uses FP32 logsumexp minus the target logit on the same BF16 logits. The optional precision check holds the BF16-rounded checkpoint weights fixed and uses FP32 forward computation on one frozen document per source.
+
+The extended milestone CSV derives paired deltas and confidence intervals again from complete per-document receipts. Standard and Deep rows carry comparisons against Fast, and Deep also carries the comparison against Standard. The CSV retains phase-local and cumulative applied targets in separate columns. Older lineage without evidence stays blank. The elapsed evaluation column records the whole panel pass for that depth and is repeated across its domain rows. Routine Standard-only measurements have no paired values.
 
 ## Next review
 
 The first-hour run improved Standard held-out loss while passing none of the three informal prompts. Keep the original broad recipe and repeat the prompts after more exposure. The batch-two pilot is closed for broad training because it gained under 1% and raised peak allocation. The first paired review measured [three early checkpoints](progress.md#same-weight-depth-comparison) on the frozen subset. The next scheduled review adds the full language panel and repeats the informal prompts. A separately trained single-pass control would be required for a claim about training efficiency.
 
+## Base document completions
+
+The next scheduled review also runs two fixed document prefixes, one prose and one Python, at all depths. Document mode uses the training document delimiter and terminates at the end-document token or the token limit. Reports include repetition, termination, and FP32 next-token likelihood of the supplied reference continuation. These are diagnostic probes. Existing chat checks stay separate.
+
+```sh
+uv run cahokia generate PINNED_GENERATION --document-prefix --prompt-file PREFIX.txt \
+  --reference-file REFERENCE.txt --depth 1 --depth 2 --depth 3 --max-new-tokens 64
+```
+
 ## Record-edit development challenge
 
-The commands in this section use the [pre-SFT research revision](https://github.com/lukifer23/Cahokia-98M-MLX/tree/233c22aa349b417cc56daec8c42f32af39ceb522). The challenge has no reported model scores yet.
+Neither challenge has reported model scores yet.
 
 ```sh
 uv run cahokia freeze-challenge
@@ -57,3 +68,5 @@ uv run cahokia evaluate-challenge PINNED_GENERATION
 ```
 
 The separate v1 challenge contains 24 scenarios across auction and inventory. Each has the original, a single relevant edit that reverses the decision, and a single irrelevant edit that preserves it. Records share the same format, and the evidence position is balanced across three locations. Reports group pairwise exact success, correct decisions, evidence correctness, and whether the predicted decision changed as intended. These runs do not read or amend the reserved final panel.
+
+Challenge v2 is frozen separately with 96 rows across 24 scenarios. The records use equal-width entity IDs, near-threshold amounts, randomized evidence positions, matched edit magnitudes, and an entity-swap variant that changes only the requested ID. Its longest canonical gold response takes 48 tokens including termination against a 128-token limit. Select v2 with `--version 2` on both challenge commands. Challenge v1 and the reserved final panel retain their original digests.

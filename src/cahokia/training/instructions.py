@@ -13,7 +13,7 @@ from cahokia.config import VOCAB
 from cahokia.data.chat import CHAT_TEMPLATE_SHA256
 from cahokia.data.fineweb import sha256_file
 
-BUCKETS = (256, 512, 1024, 2048, 4096)
+BUCKETS = (256, 512, 1024, 2048, 4096, 8192)
 
 
 @dataclass(frozen=True)
@@ -29,7 +29,10 @@ class Encoded:
 
 def open_instructions(path, tokenizer_path):
     manifest = json.loads((path / "manifest.json").read_text())
-    if (manifest["format"] != 1 or manifest["chat_template_sha256"] != CHAT_TEMPLATE_SHA256
+    format_version = manifest["format"]
+    limit = 4096 if format_version == 1 else 8192
+    if (format_version not in (1, 2, 3) or (format_version >= 2 and manifest.get("max_context") != limit)
+            or manifest["chat_template_sha256"] != CHAT_TEMPLATE_SHA256
             or manifest["tokenizer_sha256"] != sha256_file(tokenizer_path)):
         raise ValueError("instruction provenance differs")
     file = path / "train.arrow"
@@ -42,7 +45,7 @@ def open_instructions(path, tokenizer_path):
         for index in range(reader.num_record_batches):
             for row in reader.get_batch(index).to_pylist():
                 example = Encoded(row["family"], row["ids"], row["assistant"])
-                if (not 2 <= len(example.ids) <= BUCKETS[-1] + 1 or len(example.ids) != len(example.assistant)
+                if (not 2 <= len(example.ids) <= limit + 1 or len(example.ids) != len(example.assistant)
                         or min(example.ids) < 0 or max(example.ids) >= VOCAB
                         or example.assistant[0] or not example.assistant[-1] or example.ids[-1] != 5):
                     raise ValueError("malformed encoded instruction")
@@ -84,7 +87,7 @@ def microbatch(example, size):
 
 def supervised_fit(
     dataset, tokenizer_path, base, output, checkpoint_root, *, epochs, accumulation, time_budget,
-    resume, control, guard, checkpoint_interval, admit_checkpoint, phase="common-sft",
+    resume, control, guard, checkpoint_interval, admit_checkpoint, phase="common-sft", session=None,
 ):
     import os
     import subprocess
@@ -96,7 +99,7 @@ def supervised_fit(
     from cahokia.model import Cahokia
     from cahokia.optim import optimizer_for
     from cahokia.training import build_update, scheduled_depth
-    from cahokia.training.checkpoint import restore_checkpoint, save_checkpoint, verify_generation
+    from cahokia.training.checkpoint import cumulative_targets, restore_checkpoint, save_checkpoint, verify_generation
 
     if not mx.metal.is_available():
         raise RuntimeError("supervised training requires Metal")
@@ -132,6 +135,7 @@ def supervised_fit(
         "epochs": epochs, "epoch_seed": epoch_seed, "base_rates": list(rates),
         "warmup_updates": warmup, "standard_updates": standard,
     }
+    lineage = {"base_cumulative_targets_seen": cumulative_targets(base_state)}
     completed = targets = 0
     if resume:
         _, state = restore_checkpoint(checkpoint_root, model, optimizer, identity)
@@ -150,7 +154,7 @@ def supervised_fit(
     with report.open("x", buffering=1) as log:
         source_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
         source_dirty = bool(subprocess.check_output(["git", "status", "--porcelain"]))
-        print(json.dumps({**identity, "start_update": first, "end_update": total_updates,
+        print(json.dumps({**identity, **lineage, **(session or {}), "start_update": first, "end_update": total_updates,
                           "source_commit": source_commit, "source_dirty": source_dirty}), file=log)
 
         def checkpoint():
@@ -160,7 +164,7 @@ def supervised_fit(
             admit_checkpoint()
             began = time.monotonic()
             generation = save_checkpoint(checkpoint_root, model, optimizer, {
-                **identity, "update": completed, "targets_seen": targets, "source_commit": source_commit,
+                **identity, **lineage, **(session or {}), "update": completed, "targets_seen": targets, "source_commit": source_commit,
                 "source_dirty": source_dirty, "ledger_path": "campaign.sqlite3",
             })
             event = {"checkpoint": str(generation), "seconds": time.monotonic() - began,

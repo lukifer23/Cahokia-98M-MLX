@@ -40,7 +40,7 @@ Use `--panel full` for the full 72-document curve. The plotter requires complete
 
 The first-hour timeline joins three completed broad-worker segments to their compute ledger rows. Throughput includes all charged worker time in each segment. Dashed separators mark the resumes, including the append that expanded corpus capacity to 96M IDs. A validation point is located within bounds set by logged update and data times and the segment's total charged time. The older logs lack exact evaluation timestamps, so the plot shows horizontal timing bounds. Pauses between worker segments contribute no active time.
 
-Rebuild from the checked-in CSV with the command below. The original CSV was exported with `uv run python scripts/export-active-history.py broad-first OUTPUT.csv --through-update 2622` on the [pre-SFT research revision](https://github.com/lukifer23/Cahokia-98M-MLX/tree/233c22aa349b417cc56daec8c42f32af39ceb522). That command requires local logs and ledger records.
+Rebuild from the checked-in CSV with the command below. The original CSV was exported with `uv run python scripts/export-active-history.py broad-first OUTPUT.csv --through-update 2622`. That command requires local logs and ledger records.
 
 ```sh
 uv run --no-project --python 3.12 --with matplotlib==3.10.8 python scripts/plot-research.py docs/figures docs/figures --active-history docs/figures/active-history.csv

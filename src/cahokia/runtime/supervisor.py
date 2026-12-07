@@ -180,7 +180,8 @@ def worker(name, attempt, inherited_lock):
 
         if phase not in {"qualification", "broad-pretraining", "common-sft", "context-continuation", "supervised-control", "verifiable-reward"}:
             raise ValueError("invalid supervised phase")
-        with compute_session(f"managed-{phase}") as remaining:
+        session = {"run": name, "attempt": attempt}
+        with compute_session(f"managed-{phase}", receipt=session) as remaining:
             admit_checkpoint()
             if phase == "broad-pretraining" and not checkpoints.exists():
                 from cahokia.data.audit import audit_dataset
@@ -195,7 +196,7 @@ def worker(name, attempt, inherited_lock):
             controls = {
                 "checkpoint_root": checkpoints, "resume": checkpoints.exists(), "control": control,
                 "guard": ResourceGuard(home), "checkpoint_interval": checkpoint_interval,
-                "admit_checkpoint": admit_checkpoint,
+                "admit_checkpoint": admit_checkpoint, "session": session,
             }
             if phase == "context-continuation":
                 from cahokia.training.context import continue_context
@@ -230,7 +231,12 @@ def worker(name, attempt, inherited_lock):
                 allowance = (10 if phase == "common-sft" else 6) * 3600 - elapsed
                 if allowance < 60:
                     raise RuntimeError("supervised training has reached its active budget allocation")
-                instruction_directory = "instructions-v1" if phase == "common-sft" else "reward-control-v1"
+                if phase == "common-sft":
+                    instruction_directory = config.get("instruction_directory", "instructions-v1")
+                    if instruction_directory not in ("instructions-v1", "instructions-v2", "instructions-v3"):
+                        raise ValueError("unknown common instruction corpus")
+                else:
+                    instruction_directory = "reward-control-v1"
                 report, outcome = supervised_fit(
                     home / "data" / instruction_directory, home / "data" / dataset_name / "tokenizer.json",
                     Path(config["base_generation"]), root, epochs=config["epochs"], accumulation=config["accumulation"],
