@@ -653,7 +653,13 @@ def main():
         checkout = Path(__file__).resolve().parents[2]
         peak = 2 * GIB + 40 * args.train_ids
         if args.dry_run:
-            print(json.dumps(storage_plan(home, checkout, 20 * GIB, 15 * GIB, peak), indent=2))
+            plan = storage_plan(home, checkout, 20 * GIB, 15 * GIB, peak)
+            space = min(plan["project_cap_bytes"] - plan["project_allocated_bytes"],
+                        plan["available_bytes"] - plan["free_space_floor_bytes"])
+            maximum = min(250_000_000, (space - 2 * GIB) // 40)
+            plan.update(requested_train_ids=args.train_ids,
+                        max_train_ids_at_current_headroom=maximum if maximum >= 1_000_000 else 0)
+            print(json.dumps(plan, indent=2))
             return
         from cahokia.data.extend import extend_mixture
 

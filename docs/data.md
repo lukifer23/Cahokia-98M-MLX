@@ -73,3 +73,9 @@ The last published extension ended in shard zero for all three pinned sources. A
 | Code | 49,985 | 10,292 | 933 | 21,440 |
 
 Each first shard has enough rows at the observed yield for its next quota. These are estimates from file metadata and prior acceptance. The next tranche qualifies only after the existing filters, deduplication, checksum, and audit pass. Later broad tranches may need additional already-pinned shards, particularly for code.
+
+### Staging headroom after the performance review
+
+The campaign cap is 20 GiB. After the 200M-ID append and Metal capture, the project used 13.58 GiB, including the local trace. A 2 GiB checkpoint write allowance still fit. At that snapshot, the unchanged conservative staging formula admitted about 118M IDs in one extension. Retaining another independent full checkpoint would lower that estimate to about 98M. Check again before preparing a tranche because checkpoints and corpus shards accumulate.
+
+The last 200M-ID build raised project allocation by about 0.56 GiB at its observed high-water point. The staging guard still uses its larger planning allowance. The extension dry run now reports the largest request that fits that allowance at the current storage snapshot. Keep the captured trace local and use the live dry run when sizing the next append.
