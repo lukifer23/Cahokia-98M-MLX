@@ -30,9 +30,18 @@ def language_documents(dataset):
     ]
 
 
-def score_documents(model, dataset, *, context, depth, documents):
+def reference_target_nll(logits, targets):
     import mlx.core as mx
 
+    logits = logits.astype(mx.float32)
+    chosen = mx.take_along_axis(logits, targets[..., None], axis=-1)[..., 0]
+    return mx.logsumexp(logits, axis=-1) - chosen
+
+
+def score_documents(model, dataset, *, context, depth, documents, check_loss=False, forward_dtype=None):
+    import mlx.core as mx
+
+    forward = {} if forward_dtype is None else {"dtype": forward_dtype}
     with (dataset / "validation.uint16").open("rb") as stream, mmap.mmap(
         stream.fileno(), 0, access=mmap.ACCESS_READ,
     ) as tokens:
@@ -40,15 +49,24 @@ def score_documents(model, dataset, *, context, depth, documents):
             if (document.length < 2 or document.utf8_bytes < 1
                     or 2 * (document.start + document.length) > len(tokens)):
                 raise ValueError("invalid held-out document bounds")
-            loss = 0.0
+            loss = reference_loss = 0.0
             for cursor in range(0, document.length - 1, context):
                 count = min(context, document.length - 1 - cursor)
                 ids = struct.unpack_from(f"<{count + 1}H", tokens, 2 * (document.start + cursor))
                 x = mx.array([ids[:-1]], dtype=mx.int32)
                 y = mx.array([ids[1:]], dtype=mx.int32)
-                loss += mx.sum(mx.fast.cross_entropy(model(x, depth), y)).item()
-            yield {"domain": document.domain, "targets": document.length - 1,
+                logits = model(x, depth, **forward)
+                fused = mx.sum(mx.fast.cross_entropy(logits, y))
+                if check_loss:
+                    reference = mx.sum(reference_target_nll(logits, y))
+                    mx.eval(fused, reference)
+                    reference_loss += reference.item()
+                loss += fused.item()
+            row = {"domain": document.domain, "targets": document.length - 1,
                    "utf8_bytes": document.utf8_bytes, "loss_nats": loss}
+            if check_loss:
+                row["reference_loss_nats"] = reference_loss
+            yield row
 
 
 def language_metrics(rows):

@@ -188,7 +188,9 @@ def main():
     measure.add_argument("--documents", type=int, default=72)
     measure.add_argument("--paired-depths", choices=("subset", "full"), help="score identical passages at all three depths")
     measure.add_argument("--context", type=int, choices=(1024, 2048, 4096, 8192), default=1024)
-    measure.add_argument("--verify-standard", action="store_true", help="repeat Standard through the routine evaluator")
+    measure.add_argument("--verify-standard", action="store_true", help="check Standard against routine and independent loss")
+    measure.add_argument("--check-forward-precision", action="store_true",
+                         help="compare BF16 and FP32 forward on one frozen document per domain")
     quantize = commands.add_parser("quantize-export", help="pack a verified BF16 export for local MLX inference")
     quantize.add_argument("reference", type=Path)
     quantize.add_argument("name")
@@ -483,11 +485,12 @@ def main():
                                           ("model", "schedule", "recipe", "context", "accumulation", "batch_size")
                                           if key in state},
                     "software": {"mlx": mx.__version__, "python": sys.version.split()[0]},
-                }, panel_name=args.paired_depths, context=args.context, verify_standard=args.verify_standard)
+                }, panel_name=args.paired_depths, context=args.context, verify_standard=args.verify_standard,
+                   check_forward_precision=args.check_forward_precision)
             print(json.dumps(result, indent=2))
             return
-        if args.verify_standard or args.context != 1024:
-            parser.error("--verify-standard and non-default context require --paired-depths")
+        if args.verify_standard or args.check_forward_precision or args.context != 1024:
+            parser.error("verification options and non-default context require --paired-depths")
         with compute_session("checkpoint-diagnostics"):
             model, _, state = load_checkpoint(args.generation, dataset / "tokenizer.json")
             scores = evaluate_language(model, dataset, context=1024, depth=2, documents=args.documents)
