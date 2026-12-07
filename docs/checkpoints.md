@@ -6,7 +6,7 @@ A generation contains model and optimizer SafeTensors, the update and data curso
 
 ## Rolling cleanup
 
-Keep the newest two verified recovery generations per run. Publish the incoming generation before deleting an older verified generation, so disk admission budgets for the temporary third copy. Leave incomplete and corrupt snapshots outside the count of two. Keep checkpoint data and its source shards under the local campaign directory. The repository excludes weights, optimizer state, shards, private evaluations, and milestones. Git LFS is unnecessary.
+Keep the newest two verified recovery generations per run. Publish the incoming generation before deleting an older verified generation, so disk admission budgets for the temporary third copy. Incomplete and corrupt snapshots stay outside the count of two and pruning leaves them on disk. Include their allocated bytes when investigating unexpected storage pressure. Keep checkpoint data and its source shards under the local campaign directory. The repository excludes weights, optimizer state, shards, private evaluations, and milestones. Git LFS is unnecessary.
 
 ## Named milestones
 

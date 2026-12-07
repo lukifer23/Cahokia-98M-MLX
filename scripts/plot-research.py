@@ -44,8 +44,10 @@ def finish(fig, output, name):
 
 
 def validation(source, output):
+    rows = table(source)
+    latest_update = max(int(row["update"]) for row in rows)
     groups = defaultdict(list)
-    for row in table(source):
+    for row in rows:
         groups[row["domain"]].append((int(row["applied_targets"]) / 1e6, float(row["bits_per_byte"])))
     fig, ax = plt.subplots(figsize=(8.4, 4.55))
     fig.subplots_adjust(left=.11, right=.96, top=.78, bottom=.18)
@@ -61,7 +63,7 @@ def validation(source, output):
     ax.grid(axis="y")
     ax.legend(ncols=2, loc="upper right")
     heading(fig, "Held-out prediction across training", "Standard depth · 72 documents · 1,024-token context",
-            "Source: fixed language validation logs through update 3,932. Lower loss is better.")
+            f"Fixed language validation logs through update {latest_update:,}. Lower loss is better.")
     finish(fig, output, "standard-validation")
 
 

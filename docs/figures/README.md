@@ -6,13 +6,15 @@ The first two figures report completed measurements from the broad run. The char
 
 [Validation measurements CSV](standard-validation.csv)
 
-The fourteen recorded Standard-depth validation points all use the same 72 holdout documents and 1,024-token context. The source lines use each source's observed bytes and loss. The overall line divides summed loss by summed original bytes. The lines connect observed points for readability. They do not identify an effect of recurrent depth.
+The fifteen recorded Standard-depth validation points all use the same 72 holdout documents and 1,024-token context. The source lines use each source's observed bytes and loss. The overall line divides summed loss by summed original bytes. The lines connect observed points for readability. They do not identify an effect of recurrent depth.
 
 ![Training throughput and update latency by recurrent depth](broad-depth-cost.png)
 
 [Depth cost measurements CSV](broad-depth-cost.csv)
 
 The comparison uses ten complete cycles covering broad updates 2,971–3,170. Each update contributes 4,096 useful targets. There are 30 Fast, 140 Standard, and 30 Deep updates. Throughput divides the total useful targets by the sum of synchronized update and data assembly times. The p95 is the nearest-rank percentile.
+
+The [sustained audit CSV](broad-sustained-audit.csv) preserves two later 600-update windows from the same resumed worker. Each contains 30 complete depth cycles at 1,024 context and 4,096 targets per update. The file includes an aggregate row and a row per depth for each window. Divide useful targets by synchronized update seconds for training throughput. Data assembly is recorded separately. The p95 uses nearest rank. Clipping frequency is the number of clipped updates divided by all updates in the row.
 
 ## Rebuild from the CSV files
 

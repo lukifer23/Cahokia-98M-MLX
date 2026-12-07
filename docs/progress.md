@@ -134,3 +134,11 @@ The trainer paused at update 10,629, with 43,536,384 applied targets. Full check
 At update 11,980, the same 72-document 1K Standard panel scored 1.50390 bits per byte and 58.58 perplexity. Educational loss reached 1.39704, encyclopedic loss reached 1.58610, and code held at 1.36411 bits per byte, close to the 1.36438 on the verified 10,629 pin. Update 11,980 is a validation observation. Its exact weights were not retained. The full paired review and independent Python follow-up remain scheduled for the six-hour checkpoint.
 
 At update 13,348 the same holdout reached 1.49716 bits per byte and 57.52 perplexity. Python improved from 1.36411 to 1.33408, educational text improved from 1.39704 to 1.38176, and encyclopedic text rose from 1.58610 to 1.59139. The standard validation observation was ten updates after the rolling save at 13,338. The independent Python panel remains queued at the six-hour review.
+
+## Pre-six-hour training and staging audit
+
+At update 14,713 the same Standard panel reached 1.48389 bits per byte and 55.49 perplexity. Educational, encyclopedic, and Python loss improved to 1.37673, 1.57366, and 1.32742 bits per byte. This was a routine observation between checkpoint writes. The independent Python comparison remains tied to the scheduled checkpoint review.
+
+At the audit snapshot, live update 14,795 had applied 60.60M targets. The durable generation at update 14,233 covered 58.30M targets. The run held two rolling generations and four named pins. The corpus indexes account for 42,259,534 educational, 12,088,610 encyclopedic, and 6,043,280 Python targets through update 14,744, within 0.03 percentage points of the configured 70/20/10 mixture.
+
+At about 3,022 useful targets per charged worker second, the registered corpus covered another 21.6 active hours. The 24-hour pause would leave about 3.2 active hours of verified data. Reaching the 48-hour review at that rate requires about 226M additional targets. At 15.14 GiB allocated against the 20 GiB project cap, the live staging dry runs admitted 50M IDs and rejected 80M. Those dry runs preceded the six-hour pin. Recheck staging capacity after pin rotation and before each append. The 86-hour projection was 936M broad targets, conditional on registering roughly 640M additional targets. [Training plan](training-plan.md)

@@ -63,3 +63,11 @@ Both code panels favored the current pin, so the data-order comparison was skipp
 The first routine Standard check after resume reached 1.50390 bits per byte and 58.58 perplexity at update 11,980. Python held near the pinned result at 1.36411, and both prose domains improved. This observation has no matching saved generation and remains separate from the paired checkpoint measurements.
 
 At update 13,348, routine pooled loss improved again to 1.49716 bits per byte with 57.52 perplexity. Python reached 1.33408 bits per byte, below both its pinned 10,629 value and its previous routine best. Encyclopedic loss rose slightly. The next independent Python-panel comparison still awaits the six-hour review.
+
+### Pre-six-hour run audit
+
+Routine Standard validation at update 14,713 reached **1.48389 bits per byte and 55.49 perplexity**. All three domains improved from update 13,348. Python reached **1.32742 bits per byte**. The independent Python panel and the paired-depth series still await their next checkpoint measurement. [Validation chart and CSV](figures/README.md)
+
+The reference trainer sustained 3,143 and 3,158 useful targets per synchronized second over updates 10,661–11,260 and 14,141–14,740, respectively. These windows each contain 30 complete depth cycles after restart warmup. In the later window, forward, backward and accumulation accounted for 75.1% of synchronized update time, optimizer work 23.3%, and gradient norms 1.6%. Data assembly took an additional 0.03% of synchronized time. Fast, Standard, and Deep sustained 3,495, 3,161, and 2,871 targets per synchronized second. Gradient clipping occurred in 20%, 25%, and 31% of updates at those depths. The audit found steady throughput and kept the reference recipe. The next profiling decision depends on the saved Metal trace, inspected during a released compute slot. [Sustained audit CSV](figures/broad-sustained-audit.csv)
+
+The audit confirmed that Standard’s reported panel duration includes the optional reference-loss checks when enabled. These durations record work actually performed and should be labeled as audit-inclusive. Comparable depth latency requires timing all depths with the audit disabled. This timing detail leaves the paired loss and uncertainty estimates valid. [Evaluation protocol](evaluation.md#paired-recurrent-depth-on-the-language-holdout)
