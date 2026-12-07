@@ -10,15 +10,18 @@ from pathlib import Path
 from cahokia.config import DEPTHS
 from cahokia.data.chat import CHAT_TEMPLATE_SHA256, user_prompt_ids
 from cahokia.data.fineweb import sha256_file
-from cahokia.data.tokenizer import load_tokenizer
+from cahokia.data.tokenizer import encode_text, load_tokenizer
 from cahokia.eval.panel import FORMAT
 from cahokia.eval.records import Answer, parse_answer, score
 
 PROTOCOL = "record-edit-development-v1"
 SEED = 813992
+V2_PROTOCOL = "record-edit-development-v2"
+V2_SEED = 819271
 CONTEXT = 1024
 ANSWER_BUDGET = 128
 VARIANTS = ("original", "relevant_edit", "irrelevant_edit")
+V2_VARIANTS = (*VARIANTS, "entity_swap")
 
 
 def cases(tokenizer):
@@ -57,7 +60,47 @@ def cases(tokenizer):
                        "prompt": prompt, "gold": asdict(gold)}
 
 
-def freeze(destination, tokenizer_path):
+def cases_v2(tokenizer):
+    rng = random.Random(V2_SEED)
+    for domain, field, sense in (("auction", "offer", "at most"), ("inventory", "stock", "at least")):
+        for index in range(12):
+            limit = rng.randrange(150, 850)
+            margin = rng.randrange(1, 6)
+            delta = margin if index % 2 else -margin
+            initial, changed = limit + delta, limit - delta
+            selected, alternate, distractor = rng.sample(range(23), 3)
+            entities = rng.sample(range(100_000, 1_000_000), 23)
+            records = [(f"case-{index:02d}-{row:02d}", f"{domain}-{entity:06d}", limit + rng.randint(-12, 12))
+                       for row, entity in enumerate(entities)]
+            for position, value in ((selected, initial), (alternate, changed), (distractor, initial)):
+                record, entity, _ = records[position]
+                records[position] = (record, entity, value)
+            for variant in V2_VARIANTS:
+                rows = records.copy()
+                target = alternate if variant == "entity_swap" else selected
+                edited = {"relevant_edit": selected, "irrelevant_edit": distractor}.get(variant)
+                if edited is not None:
+                    record, entity, _ = rows[edited]
+                    rows[edited] = (record, entity, changed)
+                evidence, entity, amount = rows[target]
+                accepted = amount <= limit if sense == "at most" else amount >= limit
+                prefix = (
+                    f'Evaluate {entity}. Rule "threshold": accept when {field} is {sense} {limit}; otherwise reject. '
+                    f'Set computed to the selected {field}.\n{FORMAT}\nRECORDS\n'
+                )
+                prompt = prefix + "\n".join(f"{record} | {item} | {field}={value}" for record, item, value in rows)
+                gold = asdict(Answer({field: amount}, [evidence], [], amount, "threshold",
+                                     "accept" if accepted else "reject"))
+                if len(user_prompt_ids(tokenizer, prompt)) + ANSWER_BUDGET > CONTEXT:
+                    raise ValueError("record edit exceeds its frozen context budget")
+                yield {"pair": f"{domain}-{index:02d}", "domain": domain, "evidence_position": target,
+                       "variant": variant, "prompt": prompt, "gold": gold}
+
+
+def freeze(destination, tokenizer_path, *, protocol=PROTOCOL):
+    if protocol not in (PROTOCOL, V2_PROTOCOL):
+        raise ValueError("unknown development challenge protocol")
+    v2 = protocol == V2_PROTOCOL
     tokenizer = load_tokenizer(tokenizer_path)
     destination.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     if destination.exists():
@@ -65,14 +108,21 @@ def freeze(destination, tokenizer_path):
     with tempfile.TemporaryDirectory(dir=destination.parent, prefix=".record-edit-") as scratch:
         stage = Path(scratch) / "deck"
         stage.mkdir(mode=0o700)
-        items = list(cases(tokenizer))
+        items = list(cases_v2(tokenizer) if v2 else cases(tokenizer))
+        gold_tokens = [len(encode_text(tokenizer, json.dumps(item["gold"], separators=(",", ":")))) + 1
+                       for item in items]
+        if max(gold_tokens) > ANSWER_BUDGET:
+            raise ValueError("development challenge gold exceeds the generation budget including termination")
         with (stage / "cases.jsonl").open("x", encoding="utf-8") as output:
             for item in items:
                 print(json.dumps(item, sort_keys=True), file=output)
-        manifest = {"protocol": PROTOCOL, "seed": SEED, "context": CONTEXT, "max_new_tokens": ANSWER_BUDGET,
-                    "pairs": len(items) // len(VARIANTS), "rows": len(items),
+        manifest = {"protocol": protocol, "seed": V2_SEED if v2 else SEED,
+                    "context": CONTEXT, "max_new_tokens": ANSWER_BUDGET,
+                    "pairs": len(items) // len(V2_VARIANTS if v2 else VARIANTS), "rows": len(items),
                     "tokenizer_sha256": sha256_file(tokenizer_path), "chat_template_sha256": CHAT_TEMPLATE_SHA256,
                     "cases_sha256": sha256_file(stage / "cases.jsonl")}
+        if v2:
+            manifest["max_gold_tokens_with_termination"] = max(gold_tokens)
         (stage / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
         stage.rename(destination)
     return manifest
@@ -88,12 +138,15 @@ def paired_scores(original, alternative, *, expect_change):
             "decision_relation_correct": int(valid and ((decisions[0] != decisions[1]) == expect_change))}
 
 
-def evaluate(destination, tokenizer_path, generation, output):
+def evaluate(destination, tokenizer_path, generation, output, *, protocol=PROTOCOL):
     from cahokia.model.inference import generate, load_checkpoint
 
     manifest = json.loads((destination / "manifest.json").read_text())
     stream = destination / "cases.jsonl"
-    if (manifest["protocol"] != PROTOCOL or manifest["cases_sha256"] != sha256_file(stream)
+    if protocol not in (PROTOCOL, V2_PROTOCOL):
+        raise ValueError("unknown development challenge protocol")
+    variants = V2_VARIANTS if protocol == V2_PROTOCOL else VARIANTS
+    if (manifest["protocol"] != protocol or manifest["cases_sha256"] != sha256_file(stream)
             or manifest["tokenizer_sha256"] != sha256_file(tokenizer_path)
             or manifest["chat_template_sha256"] != CHAT_TEMPLATE_SHA256):
         raise ValueError("development challenge provenance differs")
@@ -102,23 +155,23 @@ def evaluate(destination, tokenizer_path, generation, output):
     by_pair = defaultdict(dict)
     for item in items:
         group = by_pair[item["pair"]]
-        if item["variant"] not in VARIANTS or item["variant"] in group:
+        if item["variant"] not in variants or item["variant"] in group:
             raise ValueError("invalid development challenge variants")
         group[item["variant"]] = item
     if (len(items) != manifest["rows"] or len(by_pair) != manifest["pairs"]
-            or any(set(group) != set(VARIANTS) for group in by_pair.values())):
+            or any(set(group) != set(variants) for group in by_pair.values())):
         raise ValueError("incomplete development challenge")
     model, tokenizer, state = load_checkpoint(generation, tokenizer_path)
     metrics = defaultdict(Counter)
     output.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     with output.open("x", buffering=1) as receipt:
-        print(json.dumps({"record": "header", "protocol": PROTOCOL, "checkpoint_update": state["update"],
+        print(json.dumps({"record": "header", "protocol": protocol, "checkpoint_update": state["update"],
                           "checkpoint_sha256": sha256_file(generation / "complete.json"),
                           "manifest_sha256": sha256_file(destination / "manifest.json")}), file=receipt)
         for depth in DEPTHS:
             for pair, group in by_pair.items():
                 responses = {}
-                for variant in VARIANTS:
+                for variant in variants:
                     row = group[variant]
                     generated = generate(model, tokenizer, row["prompt"], depth=depth,
                                          max_new_tokens=ANSWER_BUDGET, context_limit=CONTEXT)
@@ -128,10 +181,10 @@ def evaluate(destination, tokenizer_path, generation, output):
                     responses[variant] = {"scores": result, "decision": decision}
                     print(json.dumps({"record": "answer", "pair": pair, "variant": variant, "depth": depth,
                                       "scores": result, **generated}), file=receipt)
-                for variant in VARIANTS[1:]:
+                for variant in variants[1:]:
                     original = group["original"]
-                    changed = variant == "relevant_edit"
+                    changed = variant != "irrelevant_edit"
                     key = f"{original['domain']}/depth{depth}/{variant}"
                     metrics[key].update(paired_scores(responses["original"], responses[variant], expect_change=changed))
         print(json.dumps({"record": "summary", "metrics": metrics}, sort_keys=True), file=receipt)
-    return {"receipt": str(output), "protocol": PROTOCOL, "metrics": metrics}
+    return {"receipt": str(output), "protocol": protocol, "metrics": metrics}
