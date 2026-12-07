@@ -1,6 +1,6 @@
 # Cahokia-98M interim research report
 
-**Matched checkpoint review through update 15,939 and routine Standard validation through update 39,344 · December 7, 2026**
+**Matched checkpoint review through update 15,939 and routine Standard validation through update 50,466 · December 7, 2026**
 
 A second pass through the shared recurrent blocks improved next-token prediction at all three reviewed checkpoints on the same 12 unseen passages. A third pass increased aggregate loss slightly at each checkpoint. At update 4,767 the second pass reduced loss by 0.01417 bits per byte on the fixed subset. At the six-hour pin it reduced loss by 0.01159 bits per byte on the full panel. These are exploratory results from one training run.
 
@@ -110,3 +110,7 @@ The released-slot Metal inspection opened the existing trace and enumerated 351 
 ## Overnight routine validation
 
 At update 39,344, the original 72-document Standard holdout reached 1.43455 bits per byte and 48.55 perplexity, both best observed. The 70/20/10 mixture-weighted loss also reached a new low of 3.92396 nats per target. Educational, Wikipedia, and Python loss were 1.32642, 1.50629, and 1.31849 bits per byte. The overnight Python series remained volatile. It reached 1.28282 at update 28,335 and 1.58054 at 33,852 before returning to 1.31849. These are routine observations. The independent Python comparison and matched-depth review still end at pin 15,939. [Validation chart and full overnight series](figures/README.md)
+
+## Morning routine validation
+
+Standard validation reached a new pooled best of 1.41223 bits per byte, 3.82227 nats per target, and 45.71 perplexity at update 49,094. The 70/20/10 mixture-weighted loss was 3.88425 nats per target. Educational, Wikipedia, and Python loss were 1.31656, 1.48480, and 1.28937 bits per byte. The routine Python score had risen to 1.55041 at update 47,722 before recovering at 49,094. The latest observation at update 50,466 scored 1.42230 bits per byte with 46.97 perplexity. The scheduled 24-active-hour review is the next checkpoint comparison on the frozen independent Python panel. [Validation chart and CSV](figures/README.md)

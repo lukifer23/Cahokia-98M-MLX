@@ -158,3 +158,7 @@ The six-hour resume verified the unchanged registered prefix. The original 96,01
 The worker crossed into the appended 200M-ID tranche at update 23,443. Its cursor moved from 96,018,432 to 96,022,528 targets across that update, and the observer recorded the crossing at 01:07 CST. The first saved generation that included it was update 24,076. After the six-hour pin rotated out of the rolling window, the campaign used 15.92 GiB of the 20 GiB cap and the 40M-ID staging dry run passed.
 
 At the morning snapshot the campaign retained two rolling broad generations and five milestone pins. Training was running at 3,070 useful targets per charged second with 39,602 as its durable update. At that rate the estimated data runway exceeded the 24-hour gate by about 2.8 active hours. The post-rotation result is a capacity check. The next append and restart parity check remain scheduled for the 24-hour gate. [Overnight validation](research-report.md#overnight-routine-validation)
+
+## Morning run through update 50,509
+
+The reference worker reached 206.88M applied targets, or 2.12 per parameter. The latest rolling generation was update 49,729 with 203.69M durable targets. Throughput was 3,081 useful targets per charged broad second. The registered prefix had 89.14M usable targets remaining, or about 8.04 active hours at that rate. The 24-hour review was 5.35 active hours away, leaving 2.69 hours of verified data at the gate. [Morning validation](research-report.md#morning-routine-validation)
