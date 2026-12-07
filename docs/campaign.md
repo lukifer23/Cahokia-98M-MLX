@@ -47,3 +47,18 @@ The installed MLX Muon couples decay into the gradient before Newton–Schulz. C
 ## Reading the live compute ledger
 
 Run `uv run cahokia campaign-report` for active seconds by phase and the remaining 168-hour budget. Each attempt contributes the elapsed time recorded by the ledger, including failed and interrupted work. The open attempt's duration reflects the latest 15-second heartbeat. Unaccounted wall time includes idle time, planning, and any time since the latest heartbeat.
+
+## Post-append storage and time forecast
+
+The December 6 snapshot used 13.58 GiB of the 20 GiB project cap. The local Metal capture accounted for 3.44 GiB, checkpoints occupied 7.74 GiB, and milestone files occupied another 1.55 GiB after counting shared hard links once. The broad recoverable generations each occupy about 0.77 GiB. The staged corpus occupies about 0.61 GiB, and the existing BF16 and affine bundles together occupy about 0.24 GiB. The live staging check admitted 100M IDs and estimated a ceiling of 118.6M IDs for this allocation. It reserves 2 GiB plus 40 bytes per requested ID while the most recent published tranche used about 2.14 bytes per stored ID.
+
+| Remaining allocation | Planning case |
+| --- | --- |
+| Broad corpus growth | About 624M additional IDs to sustain the 86-hour broad projection. At the latest measured committed density, about 1.31 GiB before staging. Resize each later request against the live ceiling. |
+| Retained pins | Up to about 3.1 GiB for four additional distinct hybrid-sized generations, using the current broad generation size as a proxy. A common SFT pin can be larger. A pin shares bytes with its rolling generation while both exist. |
+| Rolling phase transitions | Keep the active phase's rolling pair plus one temporary write. Retaining each finished phase's full rolling pair adds about 1.55 GiB per hybrid pair. An FP32 AdamW generation with two dense moment tensors has a first-order estimate of 1.09 GiB. |
+| Final export | Reserve about 0.24 GiB for BF16 plus affine weights at the measured early bundle sizes. Leave space for the new bundle while a previous export is retained. |
+
+Retaining all qualification artifacts, the trace, and every future rolling generation can exceed the cap before final export. Recheck the live peak and preserve checkpointed recovery at each transition. Any cleanup needs a file-level inventory and verified pins before completed-phase or qualification-only generations can be retired. This forecast counts storage once for shared files.
+
+At about 2,973 useful targets per active second, the 86-hour broad projection is roughly 920M targets. About 55.0M context-stage targets would then reach 10 applied targets per parameter. The unchanged length schedule assigns about 27.38M of those to 8K, below the verified 32.41M 8K capacity. The first-hour timing rates imply about 6.8 active hours of continuation, leaving about 9.2 hours of the original context allocation. This is a forecast from short qualification windows. Recheck throughput, long-window mixture, and repeated broad exposure before assigning the context schedule or moving any hours. The 168-hour ceiling and existing phase limits remain in force.

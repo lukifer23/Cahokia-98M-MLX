@@ -76,7 +76,7 @@ The slower window affected all three depths while update-time proportions stayed
 
 The forward/backward path is the largest measured cost. The current evidence supports keeping the qualified batch and optimizer while measuring whether the extra depth improves held-out prediction.
 
-The next routine Standard-depth evaluation at update 3,932 used the same 72 validation documents and 260,659 scored targets. It reached 1.6925 bits per original byte and 97.59 perplexity, down from 1.8096 and 133.98 at the first-hour pin. The source losses were 1.5530 educational, 1.7594 encyclopedic, and 1.5995 code in bits per byte. This is a running evaluation point. The comparison across depths still requires the scheduled checkpoint review.
+The next routine Standard-depth evaluation at update 3,932 used the same 72 validation documents and 260,659 scored targets. It reached 1.6925 bits per original byte and 97.59 perplexity, down from 1.8096 and 133.98 at the first-hour pin. The source losses were 1.5530 educational, 1.7594 encyclopedic, and 1.5995 code in bits per byte. This is a running evaluation point. The paired comparison below uses a separate frozen subset.
 
 ## Performance pause and corpus expansion
 
@@ -84,7 +84,7 @@ A requested early pause published and pinned broad update 4,767 at 19,525,632 ap
 
 The new corpus tranche published 200,003,509 training IDs after 326 seconds of preparation. It added 140,000,637 educational, 40,000,166 encyclopedic, and 20,002,706 code IDs, with 581 duplicate rejections. Checksums of the original prefix manifests, tokenizer, and validation split remained identical, and the full audit passed. The total corpus is 296,022,867 stored train IDs. The new 8K bucket holds 32,407,552 targets, and the complete 40M continuation schedule now fits the verified windows.
 
-Broad training resumed on the reference implementation. The first resumed update was 4,768 at cursor 19,525,632, Standard depth, with the three-part verified prefix registered. The scheduled six-hour checkpoint will score the same panels again and resume without repeating the completed corpus append.
+Broad training resumed on the reference implementation. The first resumed update was 4,768 at cursor 19,525,632, Standard depth, with the three-part verified prefix registered. Full-panel Standard scoring before the first update returned 1.62902 bits per byte and 82.19 perplexity on the same 72 documents and 260,659 targets. The scheduled six-hour checkpoint will score the same panels again and resume without repeating the completed corpus append.
 
 ### Same-weight depth comparison
 
@@ -95,3 +95,9 @@ Broad training resumed on the reference implementation. The first resumed update
 | 4,767 | 1.66186 | 1.64769 | 1.64860 | −0.01417 | +0.00091 |
 
 At 4,767 the second pass improved all 12 documents, with a paired 95% interval of −0.01587 to −0.01194 bits/byte. Its domain differences were −0.00817 educational, −0.01328 encyclopedic, and −0.02216 code. The third pass had a paired interval of +0.00014 to +0.00213 bits/byte relative to Standard and improved 2 of 12 documents. The Standard path matched the routine evaluator at every measured checkpoint within the declared tolerance, with observed differences of zero. These exploratory intervals describe document variation in a single training run. Answer quality and full-panel depth effects remain open. [Paired figures and data](figures/README.md#first-paired-depth-results)
+
+## Post-append engineering checks
+
+The first post-append rolling generation published at update 5,650, with 23,142,400 applied targets and the three-part corpus prefix. The audited append remains ahead of the worker's cursor. In matched ten-cycle windows before and after the restart, useful throughput was 3,009 and 3,089 targets per second, respectively. Median update time stayed about 1.315 seconds and p95 fell from 1.577 to 1.462 seconds. Both windows used the reference training path.
+
+The research exporter produced identical output twice from a fixed snapshot through update 5,370. It matched five distinct ledger sessions, counted zero replayed targets, and preserved the recorded worker time and the verified resume cursor. The next review is queued for the six-hour pause. It includes a full 72-document paired evaluation, the existing 12-document series, and separate raw-document and chat probes.

@@ -1,6 +1,6 @@
 # Cahokia-98M model card
 
-Cahokia-98M is a 97,536,768-parameter research language model trained from scratch on an Apple M3 Pro with 18 GiB of unified memory. The experiment measures whether extra passes through the same two learned blocks improve predictions and answers enough to justify their compute cost. Broad pretraining is in progress. The latest routine language-validation point described below is update 3,932. The depth review extends through pinned update 4,767. The locally exported base weights come from update 1,157.
+Cahokia-98M is a 97,536,768-parameter research language model trained from scratch on an Apple M3 Pro with 18 GiB of unified memory. The experiment measures whether extra passes through the same two learned blocks improve predictions and answers enough to justify their compute cost. Broad pretraining is in progress. The latest full-panel Standard validation described below is the restart check at update 4,767. The depth review extends through pinned update 4,767. The locally exported base weights come from update 1,157.
 
 ## Model and training
 
@@ -21,7 +21,7 @@ Pinned sources are educational web text, English Wikipedia, and license-filtered
 | Measurement | Evidence |
 | --- | --- |
 | Fixed language holdout | 72 documents, 24 per source, with 260,659 scored next-token targets. Routine points use Standard depth and 1,024-token context. |
-| Standard loss | Fell from 3.759 bits/byte at initialization to 1.810 at update 2,622 and 1.692 at update 3,932. Perplexity at those two trained points was 134.0 and 97.6. |
+| Standard loss | Fell from 3.759 bits/byte at initialization to 1.810 at update 2,622 and 1.629 at update 4,767. Perplexity at those two trained points was 134.0 and 82.2. |
 | Paired depth at update 4,767 | Fast 1.66186, Standard 1.64769, Deep 1.64860 bits/byte on the same 12 passages. Standard improved loss in all 12 relative to Fast. Deep raised aggregate loss by 0.00091 bits/byte relative to Standard. |
 | Early instruction following | At update 2,622, none of three informal prompts received a correct answer at any depth. Each of the nine generations reached the 64-token limit and was repetitive. |
 | Training cost | In the same ten complete depth cycles, Fast, Standard, and Deep measured 3,444, 3,124, and 2,846 useful targets/s. Median synchronized step time was 1.190, 1.314, and 1.439 s, respectively. |

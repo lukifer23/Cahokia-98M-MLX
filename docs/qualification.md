@@ -85,27 +85,27 @@ For a measured broad-run improvement, `cahokia resume RUN --batch-size 2` can re
 
 In the matched updates 2,971–3,170, forward/backward consumed 74.7% of synchronized update time, the optimizer 23.4%, and norm calculation the remainder. Median input assembly was 0.585 ms per update. Broad microbatch two had already raised peak allocation for under 1% more throughput. A previous coarse device-utilization sample peaked near saturation, so a useful investigation needs to distinguish bandwidth, dispatch overhead, and arithmetic throughput.
 
-1. Capture a few warm, full training updates at the next available profiling slot, after the corpus and paired reviews. Inspect attention, the Q/K/V and SwiGLU projections, the tied vocabulary projection, and the waits at microbatch boundaries. Use a toolchain trace to choose a candidate and untraced updates to time it. [Apple GPU visual timeline](https://developer.apple.com/documentation/xcode/analyzing-apple-gpu-performance-using-a-visual-timeline)
+1. The performance pause captured one warm Standard update. Inspect the capture at a released profiling slot. Inspect attention, the Q/K/V and SwiGLU projections, the tied vocabulary projection, and the waits at microbatch boundaries. Use a toolchain trace to choose a candidate and untraced updates to time it. [Apple GPU visual timeline](https://developer.apple.com/documentation/xcode/analyzing-apple-gpu-performance-using-a-visual-timeline)
 2. If projection dispatch or repeated activation reads dominate, prototype packing Q/K/V or the paired SwiGLU input projections into a wider multiplication. Preserve the logical matrices, the checkpoint layout, and their independent Muon updates. Include packing and slicing in the end-to-end measurement.
 3. If the vocabulary projection and loss are a major bandwidth cost, profile the tied weight gradients as well as forward loss. The BF16 logit tensor alone is 32 MiB per 1K example and 256 MiB per 8K example. Apple’s Cut Cross-Entropy demonstrates streaming the logits in a different backend. The benefit, backward support, and implementation cost on this exact MLX geometry need measurement. [Apple CCE source and paper](https://github.com/apple-aiml-research/ml-cross-entropy)
 4. Consider compiling more of the full optimizer-boundary step if the trace shows material graph or wait overhead. Preserve the four independent microbatches, their gradient accumulation, and the loss, clipping, and nonfinite checks. Validate peak allocation and full update time. [MLX training graph compilation](https://ml-explore.github.io/mlx/build/html/usage/compile.html)
 
 Halving the optimizer slice would give about 13% higher total throughput at the measured fractions. Reducing forward/backward time by 20% would give about 18% higher throughput. These are arithmetic scenarios. At 2,980 targets/s, a sustained 10% increase would add about 92M targets over an 86-hour broad allocation. The 15-target-per-parameter stretch with 40M continuation targets would require about 4,597 broad targets/s, roughly 54% above 2,980.
 
-Test at most one candidate initially on a disposable checkpoint. Use matching starting weights and optimizer moments, corpus positions, depths, effective batch, learning rates, and fixed holdout. Verify numerical agreement and break-even time before adopting any change. The current broad worker and six-hour review stay on their original recipe and evaluator revisions.
+The initial candidate test used a disposable checkpoint. Use matching starting weights and optimizer moments, corpus positions, depths, effective batch, learning rates, and fixed holdout. Verify numerical agreement and break-even time before adopting any change. The current broad worker and six-hour review stay on their original recipe and evaluator revisions.
 
 ### Warm checkpoint replay
 
-Run this only during a released compute slot. The profiler replays the real schedule, cursor, weights, and moments in memory. It writes no training checkpoints. Its first 20 updates warm the shapes, and the next full 20 updates are the timing sample.
+The commands below use the [pre-SFT research revision](https://github.com/lukifer23/Cahokia-98M-MLX/tree/233c22aa349b417cc56daec8c42f32af39ceb522). Run them during a released compute slot. The profiler replays the real schedule, cursor, weights, and moments in memory. It writes no training checkpoints. Its first 20 updates warm the shapes, and the next full 20 updates are the timing sample.
 
 ```sh
 uv run python scripts/profile-broad.py CHECKPOINT_GENERATION
 MTL_CAPTURE_ENABLED=1 uv run python scripts/profile-broad.py CHECKPOINT_GENERATION --depth 2 --trace broad-standard
 ```
 
-The second form adds a single warm Metal capture after the timing sample. The trace stays under the local campaign directory and its timing is excluded from the summary. The Mac currently has Command Line Tools and MLX's capture API. Opening a saved GPU trace requires an Xcode installation. [MLX Metal capture](https://ml-explore.github.io/mlx/build/html/dev/metal_debugger.html)
+The second form adds a single warm Metal capture after the timing sample. The trace stays under the local campaign directory and its timing is excluded from the summary. The Mac currently has Command Line Tools and MLX's capture API. The installed command-line debugger also opens saved GPU traces. [MLX Metal capture](https://ml-explore.github.io/mlx/build/html/dev/metal_debugger.html)
 
-A disposable replay can also test packed SwiGLU inputs. This replaces the two input projections of the feed-forward block with one wider multiplication and slices the result before the SwiGLU operation. The two original parameters and their Muon moments keep their normal names and shapes. The packed array is transient, so its materialization is included in timing. A small CPU check matched the loss and gradients of both input weights and the activation. Full-model Metal performance and replay parity remain unmeasured.
+A disposable replay can also test packed SwiGLU inputs. This replaces the two input projections of the feed-forward block with one wider multiplication and slices the result before the SwiGLU operation. The two original parameters and their Muon moments keep their normal names and shapes. The packed array is transient, so its materialization is included in timing. A small CPU check matched the loss and gradients of both input weights and the activation. The matched full-model Metal result follows below.
 
 ```sh
 uv run python scripts/profile-broad.py CHECKPOINT_GENERATION --projection-mode reference
@@ -114,11 +114,11 @@ uv run python scripts/profile-broad.py CHECKPOINT_GENERATION --projection-mode p
 
 Use the same checkpoint and verified corpus prefix for both commands. The receipts identify each update's data cursor, depth, learning rate fraction, loss, global gradient norm, and elapsed time. Run the pair sequentially in a released compute slot. The packed path is opt-in for the disposable replay.
 
-Save both replay outputs and run `uv run python scripts/compare-profiles.py REFERENCE.json PACKED.json`. It requires matched checkpoint and corpus digests, shape, tokenizer, MLX version, and update-by-update cursor, depth, and learning-rate fraction. Both runs also score the same Standard-depth holdout after their measured 40-update replay. The comparison reports end-to-end and per-depth throughput, loss and gradient-norm changes, held-out bits-per-byte change, and peak allocation. These measurements are still pending the scheduled compute slot.
+Save both replay outputs and run `uv run python scripts/compare-profiles.py REFERENCE.json PACKED.json`. It requires matched checkpoint and corpus digests, shape, tokenizer, MLX version, and update-by-update cursor, depth, and learning-rate fraction. Both runs also score the same Standard-depth holdout after their measured 40-update replay. The comparison reports end-to-end and per-depth throughput, loss and gradient-norm changes, held-out bits-per-byte change, and peak allocation.
 
 ### Packed SwiGLU result at update 4,767
 
-Both arms replayed the same checkpoint, token IDs, scheduled depths, effective batch, learning rate fractions, and optimizer moments. Each took 20 warmup updates and then timed one complete 20-update cycle. The Standard holdout scores use the same 72 documents after update 4,807.
+Both arms replayed the same checkpoint, token IDs, scheduled depths, effective batch, learning rate fractions, and optimizer moments. Each took 20 warmup updates and then timed one complete 20-update cycle. The Standard holdout scores compare the two disposable states after update 4,807. The production restart check scored the original pinned state at update 4,767.
 
 | Measurement | Reference | Packed SwiGLU |
 | --- | ---: | ---: |
@@ -136,3 +136,9 @@ Packing reduced throughput by 2.36% in this matched replay. Maximum differences 
 The local machine provides Apple's `gpudebug` command even though `xctrace` is unavailable. The saved warm Standard-depth trace can be inspected locally during a released GPU slot. Apple's debugger replays on the local GPU by default, so opening this trace belongs outside the live training session. [Apple command-line Metal debugger](https://developer.apple.com/documentation/xcode/debugging-with-interactive-command-line-tools)
 
 During an attended pause, open the trace with `gpudebug -t LOCAL_CAPTURE.gputrace`. Check `profile list` for embedded counters; `profile run --exec overlapping` can collect them on a supported device. Inspect `performance/timeline` and compare kernel cost with the untraced replay timings. End the replay with `exit --terminate` before resuming training. The capture contains local Metal buffers and stays outside the public repository. Kernel timings have yet to be recovered from it.
+
+## Next isolated performance checks
+
+Inspect the existing private Metal capture during a released compute slot before selecting the broad candidate. The matched replay will test one candidate in reference, candidate, candidate, reference order. Choose two-microbatch gradient evaluation only if the trace shows material synchronization gaps. Choose FFN-only FP32 Gram Newton–Schulz only if rectangular Muon products dominate the measured avoidable cost. Keep the reference unless parity, fresh-process resume, and repeated end-to-end timings justify adoption.
+
+The isolated SFT projection benchmark uses a staged 8K assisted example, the real shifted assistant mask, and a verified checkpoint. It compares dense and target-gathered projections under the same tied weights, including the gradient contribution of both embedding uses. The benchmark awaits the staged v3 corpus and a released Metal slot.
