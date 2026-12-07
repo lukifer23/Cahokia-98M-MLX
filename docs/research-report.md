@@ -1,6 +1,6 @@
 # Cahokia-98M interim research report
 
-**Matched checkpoint review through update 10,629 and routine Standard validation through update 10,158 · December 6, 2026**
+**Matched checkpoint review through update 10,629 and routine Standard validation through update 11,980 · December 6, 2026**
 
 A second pass through the shared recurrent blocks improved next-token prediction at all three reviewed checkpoints on the same 12 unseen passages. A third pass increased aggregate loss slightly at each checkpoint. At update 4,767 the second pass reduced loss by 0.01417 bits per byte and added 0.355 seconds to the panel scoring time. These are exploratory results from one training run.
 
@@ -59,3 +59,5 @@ Byte pooling preserves the established evaluation series. The mixture metric wei
 The same raw prose and Python prefixes were tested at all three depths. At Standard, reference code continuation NLL improved from 2.903 to 2.406 nats per target and prose from 5.364 to 5.218. Every generation reached the 64-token cap. The Standard prose probe became more repetitive, while the code probe repeated fewer trigrams. Generation timing was measured before reference scoring. These two probes offer limited evidence of useful generation.
 
 Both code panels favored the current pin, so the data-order comparison was skipped and the reference run resumed at update 10,630 from the verified cursor. The review charged 7.00 active minutes across preparation, restore, scoring, and probes, including 2.24 minutes to prepare the independent panel. A summary field-name mismatch required repeating the confirmation scoring. Both published original checkpoints retained their original observations and no tokenizer or corpus change was applied.
+
+The first routine Standard check after resume reached 1.50390 bits per byte and 58.58 perplexity at update 11,980. Python held near the pinned result at 1.36411, and both prose domains improved. This observation has no matching saved generation and remains separate from the paired checkpoint measurements.

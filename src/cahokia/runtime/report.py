@@ -69,6 +69,7 @@ def summarize(name):
                 segment["useful_targets"] += row["useful_targets"]
                 segment["update_seconds"] += row["update_seconds"]
             elif "evaluation" in row:
+                row["evaluation_segment"] = segment["segment"]
                 row.setdefault("evaluation_commit", header.get("source_commit"))
                 row.setdefault("evaluation_dirty", header.get("source_dirty"))
                 for metric in (row, *row.get("by_domain", {}).values()):

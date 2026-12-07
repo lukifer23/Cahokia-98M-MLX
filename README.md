@@ -11,7 +11,7 @@ Cahokia is a from-scratch language model experiment for an 18 GiB Apple M3 Pro. 
 
 ## Current status
 
-Broad pretraining is underway on the pinned three-source corpus. An early recovery checkpoint has been exported in BF16 and reloaded in a fresh process for cached decoding at all three depths. An 8,192-token continuation update has been qualified. The audited corpus holds 296.02M training IDs. Standard improved prediction over Fast on both evaluated full language panels. The checkpoint review found lower Python loss on both the original and independent repository panels, and broad training resumed on the reference recipe. Useful long-context behavior and paired answer quality remain open. [Campaign progress](docs/progress.md) · [Campaign requirements](docs/requirements.md)
+Broad pretraining is underway on the pinned three-source corpus. An early recovery checkpoint has been exported in BF16 and reloaded in a fresh process for cached decoding at all three depths. An 8,192-token continuation update has been qualified. The audited corpus holds 296.02M training IDs. Standard improved prediction over Fast on both evaluated full language panels. The checkpoint review found lower Python loss on both the original and independent repository panels. Broad training resumed on the reference recipe, and the next routine validation held the Python gain with pooled loss at 1.50390 bits per byte. Useful long-context behavior and paired answer quality remain open. [Campaign progress](docs/progress.md) · [Campaign requirements](docs/requirements.md)
 
 ## Stack and quick start
 

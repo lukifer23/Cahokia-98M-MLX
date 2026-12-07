@@ -128,3 +128,7 @@ The effective count is the reciprocal of the sum of squared repository target sh
 ## Checkpoint-based Python review
 
 The trainer paused at update 10,629, with 43,536,384 applied targets. Full checkpoint restoration verified the model, optimizer, learning-rate and depth schedules, tokenizer, and data cursor. Both the original 23-repository Python holdout and the frozen independent 64-repository panel improved against update 4,767. The reference run resumed at update 10,630 from the verified cursor at Standard depth. The next paired review remains scheduled for six charged broad-training hours. [Decision, measurements, and limitations](research-report.md#python-decision-at-update-10629)
+
+## First routine validation after the checkpoint review
+
+At update 11,980, the same 72-document 1K Standard panel scored 1.50390 bits per byte and 58.58 perplexity. Educational loss reached 1.39704, encyclopedic loss reached 1.58610, and code held at 1.36411 bits per byte, close to the 1.36438 on the verified 10,629 pin. Update 11,980 is a validation observation. Its exact weights were not retained. The full paired review and independent Python follow-up remain scheduled for the six-hour checkpoint.

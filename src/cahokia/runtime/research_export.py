@@ -125,22 +125,34 @@ def comparison_columns(depth, domain, paired):
     return result
 
 
-def milestone_rows(phase, evaluations, checkpoints, known):
+def milestone_rows(phase, evaluations, checkpoints, segment_headers, known):
     for row in evaluations:
         checkpoint = checkpoints.get(row["update"])
-        if checkpoint is None:
-            continue
-        marker = digest(checkpoint / "complete.json")
-        state = json.loads((checkpoint / "state.json").read_text())
-        info = {"training_commit": state.get("source_commit"), "evaluation_commit": row.get("evaluation_commit"),
-                "training_dirty": state.get("source_dirty"), "evaluation_dirty": row.get("evaluation_dirty"),
-                "tokenizer_sha256": state.get("tokenizer_sha256"), "corpus_prefix_sha256": state.get("dataset_prefix_sha256"),
-                "checkpoint_config": {key: state[key] for key in ("model", "recipe", "schedule", "context", "accumulation")
-                                      if key in state}, "mlx": state.get("mlx"), "python": state.get("python"), "panel_fingerprint": row.get("panel_fingerprint")}
-        yield ({"checkpoint_sha256": marker, "checkpoint_update": state["update"], "phase": phase,
-                "applied_targets": state["targets_seen"], "phase_applied_targets": state["targets_seen"],
-                "cumulative_applied_targets": cumulative_targets(state), "protocol": "routine-language-standard",
-                "panel": row.get("language_panel", f"{row['documents']}-routine"), "context": row.get("context", state.get("context")),
+        state = json.loads((checkpoint / "state.json").read_text()) if checkpoint else {}
+        header = segment_headers.get(row.get("evaluation_segment"), {})
+        provenance = state or header
+        metadata_phase = provenance.get("phase", phase)
+        context = row.get("context", provenance.get("context"))
+        targets = state.get("targets_seen")
+        if targets is None and metadata_phase == "broad-pretraining" and context and header.get("accumulation"):
+            targets = row["update"] * context * header["accumulation"] * header.get("batch_size", 1)
+        cumulative = cumulative_targets(state) if state else None
+        if metadata_phase == "broad-pretraining":
+            cumulative = targets
+        training = state or (header if row["evaluation"] != "before" else {})
+        info = {"training_commit": training.get("source_commit"), "evaluation_commit": row.get("evaluation_commit"),
+                "training_dirty": training.get("source_dirty"), "evaluation_dirty": row.get("evaluation_dirty"),
+                "tokenizer_sha256": provenance.get("tokenizer_sha256"),
+                "corpus_prefix_sha256": provenance.get("dataset_prefix_sha256"),
+                "checkpoint_config": {key: provenance[key] for key in
+                                      ("model", "recipe", "schedule", "context", "accumulation") if key in provenance},
+                "mlx": provenance.get("mlx"), "python": provenance.get("python"),
+                "panel_fingerprint": row.get("panel_fingerprint"), "evaluation_segment": row.get("evaluation_segment")}
+        yield ({"checkpoint_sha256": digest(checkpoint / "complete.json") if checkpoint else None,
+                "checkpoint_update": row["update"], "phase": metadata_phase,
+                "applied_targets": targets, "phase_applied_targets": targets,
+                "cumulative_applied_targets": cumulative, "protocol": "routine-language-standard",
+                "panel": row.get("language_panel", f"{row['documents']}-routine"), "context": context,
                 "depth": 2, "metadata_id": identity(info, known), "evaluation_seconds": None}, row, {})
 
 
@@ -157,9 +169,11 @@ def export_research(name, report, output):
     phase = config.get("phase", "qualification")
     known = {}
     performance_rows = []
+    segment_headers = {}
     for segment in report["segments"]:
         stream = json_lines(run_path(name) / (segment["segment"] + ".jsonl"))
         header = next(stream)
+        segment_headers[segment["segment"]] = header
         info = {key: header.get(key) for key in ("source_commit", "source_dirty", "mlx", "tokenizer_sha256",
                                                 "dataset_prefix_sha256", "recipe", "model", "schedule",
                                                 "accumulation", "batch_size", "optimizer_metadata")}
@@ -172,7 +186,7 @@ def export_research(name, report, output):
             if (path.parent / "complete.json").is_file():
                 state = json.loads(path.read_text())
                 checkpoints[state["update"]] = path.parent
-    measurements = list(milestone_rows(phase, report["evaluations"], checkpoints, known))
+    measurements = list(milestone_rows(phase, report["evaluations"], checkpoints, segment_headers, known))
     for path in sorted((home / "private" / "language-depth").glob("review-*.jsonl")):
         for header, depth, totals, paired, seconds in paired_rows(path):
             if header.get("run") != name:
@@ -199,7 +213,7 @@ def export_research(name, report, output):
     unique = {}
     for common, totals, paired in measurements:
         for domain, metrics in [("all", totals), *sorted(totals["by_domain"].items())]:
-            key = tuple(common[column] for column in ("checkpoint_sha256", "protocol", "panel", "depth", "context"))
+            key = tuple(common[column] for column in ("checkpoint_update", "checkpoint_sha256", "protocol", "panel", "depth", "context"))
             unique[(*key, domain)] = {"run": name, **common, "domain": domain, **{
                 column: metrics.get(column) for column in ("documents", "targets", "utf8_bytes", "loss_nats",
                                                             "bits_per_original_byte", "perplexity")
