@@ -12,10 +12,12 @@ from datetime import UTC, datetime
 
 import mlx.core as mx
 
+from cahokia.campaign import artifact_home
 from cahokia.config import ModelConfig
 from cahokia.data.context import SEED, TARGETS_PER_UPDATE, context_plan, context_windows, planned_context
 from cahokia.data.fineweb import sha256_file
 from cahokia.data.stream import open_tokens, read_parts, validate_checkpoint_prefix
+from cahokia.eval.depth_review import PROTOCOL as LANGUAGE_PANEL_PROTOCOL, freeze_panel
 from cahokia.eval.language import evaluate_language
 from cahokia.model import Cahokia
 from cahokia.optim import optimizer_for
@@ -23,6 +25,21 @@ from cahokia.training import build_update, read_batch, scheduled_depth
 from cahokia.training.checkpoint import restore_checkpoint, save_checkpoint, verify_generation
 
 GIB = 1024**3
+BUCKET_DEPTH_POLICY = "context-depth-by-bucket-v2"
+
+
+def context_depth(policy, *, index, cursor, count, base_update, standard_updates):
+    if policy is None:
+        return scheduled_depth(base_update + index, True, standard_updates)
+    if policy != BUCKET_DEPTH_POLICY:
+        raise ValueError(f"unsupported context depth policy: {policy}")
+    phase = max(0, base_update - standard_updates) % 20
+    return scheduled_depth(phase + cursor // count, True, 0)
+
+
+def validate_context_policy(state):
+    if state.get("context_depth_policy") not in (None, BUCKET_DEPTH_POLICY):
+        raise ValueError("unsupported context checkpoint depth policy")
 
 
 def inventory(dataset, *, updates=None, maximum=8192, broad_targets=None):
@@ -100,7 +117,8 @@ def continue_context(
         "max_context": maximum, "planned_updates": epochs_updates, "cooldown_updates": cooldown_updates,
     }
     if resume:
-        _, state = restore_checkpoint(checkpoint_root, model, optimizer, identity)
+        _, state = restore_checkpoint(checkpoint_root, model, optimizer, identity, validate=validate_context_policy)
+        depth_policy = state.get("context_depth_policy")
         completed = state["update"]
         if not 0 <= completed <= len(plan) or state["targets_seen"] != completed * TARGETS_PER_UPDATE:
             raise ValueError("context checkpoint schedule cursor differs")
@@ -115,7 +133,13 @@ def continue_context(
             raise ValueError("base optimizer tensor schema differs")
         model.load_weights(str(base / "model.safetensors"))
         optimizer.state = tree_unflatten(list(weights.items()))
+        depth_policy = BUCKET_DEPTH_POLICY
         completed = 0
+    if depth_policy is not None:
+        identity["context_depth_policy"] = depth_policy
+    panel_path = artifact_home() / "private" / "language-depth" / f"{LANGUAGE_PANEL_PROTOCOL}.json"
+    panel, documents = freeze_panel(dataset, panel_path)
+    selected = [documents[document_id] for document_id in panel["subset"]]
     mx.eval(model.state, optimizer.state)
     mx.reset_peak_memory()
     first = last_saved = completed
@@ -154,8 +178,10 @@ def continue_context(
         def heldout(label):
             widths = (1024, maximum) if maximum > 1024 and prior[maximum] else (1024,)
             for width in widths:
-                scores = evaluate_language(model, dataset, context=width, depth=2, documents=12)
-                row = {"evaluation": label, "update": completed, "context": width, **scores}
+                scores = evaluate_language(model, dataset, context=width, depth=2, documents=len(selected),
+                                           selection=selected)
+                row = {"evaluation": label, "update": completed, "context": width,
+                       "language_panel": "balanced-subset", "panel_fingerprint": panel["fingerprint"], **scores}
                 print(json.dumps(row), file=log)
                 print(json.dumps(row), flush=True)
 
@@ -167,7 +193,6 @@ def continue_context(
                 break
             length, cursor, count = plan[index]
             if cooldown_updates and index == len(plan) - cooldown_updates and completed > 0:
-                from cahokia.campaign import artifact_home
                 from cahokia.training.milestones import pin_checkpoint
 
                 checkpoint()
@@ -176,8 +201,9 @@ def continue_context(
                     print(json.dumps({"pin": pin_checkpoint(checkpoint_root, archive, "pre-cooldown",
                                                            update=completed)}), file=log)
 
-            depth = scheduled_depth(base_state["update"] + index, True,
-                                    base_state["schedule"].get("standard_updates", 250))
+            depth = context_depth(depth_policy, index=index, cursor=cursor, count=count,
+                                  base_update=base_state["update"],
+                                  standard_updates=base_state["schedule"].get("standard_updates", 250))
             if depth not in kernels:
                 kernels[depth] = build_update(model, optimizer, depth, rates)
             data_started = time.monotonic()
