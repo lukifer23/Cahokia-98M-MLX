@@ -151,4 +151,10 @@ The post-pin dry run measured 16,259,567,616 allocated campaign bytes and 199,41
 
 At the six-hour rate, exhaustion projects to 27.21 charged broad hours. The 24-hour gate starts with about 3.21 hours of verified runway. Preserve at least one hour of runway by treating 26.21 active hours as the latest staging boundary at this rate. To reach the 48-hour gate, stage at least 226.2M additional usable targets. The recent 200M append used 428.1 MB of persistent allocation, peaked at 11.06 GB of absolute campaign allocation in that earlier footprint, and took 326 seconds. Using the more conservative 3 persistent bytes per ID, the post-rotation storage forecast fits 240M IDs as eleven 20M and two 10M appends, with a dry run at each step. These are proposed tranche sizes. The live ceiling controls admission.
 
-The original 96,019,358-ID boundary lies within update 23,443, with expected start cursor 96,018,432. A local observer will record the actual first applied and durable crossing from the worker log. A second observer will capture physical allocation after the six-hour pin leaves rolling retention. The six-hour resume verified the unchanged registered prefix. No new tranche was written during this review.
+The six-hour resume verified the unchanged registered prefix. The original 96,019,358-ID boundary and post-rotation storage were subsequently verified overnight.
+
+## Overnight run through December 7
+
+The worker crossed into the appended 200M-ID tranche at update 23,443. Its cursor moved from 96,018,432 to 96,022,528 targets across that update, and the observer recorded the crossing at 01:07 CST. The first saved generation that included it was update 24,076. After the six-hour pin rotated out of the rolling window, the campaign used 15.92 GiB of the 20 GiB cap and the 40M-ID staging dry run passed.
+
+At the morning snapshot the campaign retained two rolling broad generations and five milestone pins. Training was running at 3,070 useful targets per charged second with 39,602 as its durable update. At that rate the estimated data runway exceeded the 24-hour gate by about 2.8 active hours. The post-rotation result is a capacity check. The next append and restart parity check remain scheduled for the 24-hour gate. [Overnight validation](research-report.md#overnight-routine-validation)

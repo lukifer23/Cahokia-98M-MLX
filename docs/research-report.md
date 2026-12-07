@@ -1,6 +1,6 @@
 # Cahokia-98M interim research report
 
-**Matched checkpoint review and restored Standard validation through update 15,939 · December 6, 2026**
+**Matched checkpoint review through update 15,939 and routine Standard validation through update 39,344 · December 7, 2026**
 
 A second pass through the shared recurrent blocks improved next-token prediction at all three reviewed checkpoints on the same 12 unseen passages. A third pass increased aggregate loss slightly at each checkpoint. At update 4,767 the second pass reduced loss by 0.01417 bits per byte on the fixed subset. At the six-hour pin it reduced loss by 0.01159 bits per byte on the full panel. These are exploratory results from one training run.
 
@@ -106,3 +106,7 @@ All six document completions reached the 64-token cap. Their likelihood results 
 The outgoing worker did not record Standard loss at 15,939. The resumed worker recorded the restored observation, per-document NLL, and window token hashes before update 15,940. That restored observation matched Standard’s per-document NLL from the separately restored full-panel evaluator on the same pin. Both restored reads matched. Outgoing-versus-restored parity remains unmeasured. The next natural broad boundary captures both sides under the new restart protocol. Recovery verified the saved optimizer state, source prefix, tokenizer, and cursor. The first resumed update used 1,024 context and Standard depth at cursor 65,286,144. [Restart protocol](checkpoints.md#resume-after-an-interruption)
 
 The released-slot Metal inspection opened the existing trace and enumerated 351 command buffers, 212 encoders, and 8,554 dispatches. It found no embedded profiles. The timed replay failed to produce kernel timings within its 55-second cap. The debugger session cleared before the trainer resumed. The trace supplied no basis for a new optimizer or synchronization replay. The earlier −2.36% packed-SwiGLU result remains the measured rejected candidate. The ledger charged about 239 seconds across the six-hour review and trace attempts. The reference recipe resumed.
+
+## Overnight routine validation
+
+At update 39,344, the original 72-document Standard holdout reached 1.43455 bits per byte and 48.55 perplexity, both best observed. The 70/20/10 mixture-weighted loss also reached a new low of 3.92396 nats per target. Educational, Wikipedia, and Python loss were 1.32642, 1.50629, and 1.31849 bits per byte. The overnight Python series remained volatile. It reached 1.28282 at update 28,335 and 1.58054 at 33,852 before returning to 1.31849. These are routine observations. The independent Python comparison and matched-depth review still end at pin 15,939. [Validation chart and full overnight series](figures/README.md)
