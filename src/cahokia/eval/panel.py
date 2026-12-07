@@ -25,6 +25,7 @@ FORMAT = (
 )
 SIZES = (1024, 2048, 4096, 8192)
 ANSWER_RESERVE = 160
+ANSWER_GENERATION_BUDGET = ANSWER_RESERVE - 3
 
 
 def identifier(rng):
@@ -187,18 +188,25 @@ def audit_panel(directory, tokenizer_path, *, tokenizer=None):
     previous_cases = set()
     previous_families = set()
     previous_prompts = set()
+    max_gold_tokens = {}
     for split in FAMILIES:
         families = set(manifest["families"][split])
         if not families or previous_families.intersection(families):
             raise ValueError("evaluation generator families overlap")
         previous_families.update(families)
         gold = {}
+        max_gold_tokens[split] = 0
         with (directory / f"{split}-answers.jsonl").open() as handle:
             for line in handle:
                 row = json.loads(line)
                 if row["case"] in gold or row["case"] in previous_cases:
                     raise ValueError("duplicate evaluation answer identifier")
-                gold[row["case"]] = parse_answer(json.dumps(row["gold"]))
+                compact = json.dumps(row["gold"], separators=(",", ":"))
+                gold[row["case"]] = parse_answer(compact)
+                length = len(encode_text(tokenizer, compact)) + 1
+                if length > ANSWER_GENERATION_BUDGET:
+                    raise ValueError("frozen gold response exceeds the default generation budget including termination")
+                max_gold_tokens[split] = max(max_gold_tokens[split], length)
         lengths = {}
         pairs = {}
         case_families = {}
@@ -228,4 +236,6 @@ def audit_panel(directory, tokenizer_path, *, tokenizer=None):
         if lengths != manifest["counts"][split]:
             raise ValueError("evaluation manifest counts differ")
         previous_cases.update(gold)
-    return {key: manifest[key] for key in ("authority", "counts", "families", "tokenizer_sha256", "useful_context")}
+    return {**{key: manifest[key] for key in ("authority", "counts", "families", "tokenizer_sha256", "useful_context")},
+            "generation_budget": ANSWER_GENERATION_BUDGET,
+            "max_gold_tokens_with_termination": max_gold_tokens}

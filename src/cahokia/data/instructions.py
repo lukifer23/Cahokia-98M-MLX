@@ -23,7 +23,7 @@ REPO = "HuggingFaceTB/everyday-conversations-llama3.1-2k"
 REVISION = "14f543216b9ba42b6b951dc5bd199460d193b162"
 SHARD = "data/train_sft-00000-of-00001.parquet"
 SEED = 8_217_612
-INSTRUCTION_FORMAT = 2
+INSTRUCTION_FORMAT = 3
 MAX_INSTRUCTION_CONTEXT = 8192
 FAMILIES = ("yard_net_transfer", "stock_free_units", "local_arithmetic", "deterministic_text")
 SCHEMA = pa.schema([("family", pa.string()), ("ids", pa.large_list(pa.uint16())),
@@ -66,6 +66,7 @@ def arithmetic_conditions(ordinal):
 
 def instruction_examples(total, runtime, *, tokenizer=None):
     rng = random.Random(SEED)
+    calculation_ordinals = Counter()
     for index in range(total):
         family = FAMILIES[index % len(FAMILIES)]
         ordinal = index // len(FAMILIES)
@@ -122,13 +123,22 @@ def instruction_examples(total, runtime, *, tokenizer=None):
             gold = Answer({amount: first, "damaged": None if missing else second, field: gate}, row_ids,
                           ["damaged"] if missing else [], computed, rule, decision)
             trace = []
-            if computed is not None and ordinal % 3 == 0:
+            metadata = {}
+            use_tool = computed is not None and ordinal % 3 == 0
+            if tokenizer is not None and computed is not None:
+                length = "long" if long_evidence else "medium" if count == 82 else "short"
+                key = family, length
+                # Balance the eligible calculations within each family and length with a seeded starting arm.
+                arm = random.Random(f"{SEED}:record-assistance-v3:{family}:{length}").randrange(2)
+                use_tool = (calculation_ordinals[key] + arm) % 2 == 0
+                calculation_ordinals[key] += 1
+                metadata.update(record_length=length, record_tool="assisted" if use_tool else "unaided")
+            if use_tool:
                 call = Call("sub", (first, second))
                 result = runtime.execute(call)
                 if result.value != computed:
                     raise ValueError("training answer disagrees with arithmetic")
                 trace = [Message("call", call.text()), Message("result", result.text())]
-            metadata = {}
             if long_evidence:
                 left, right = records.index(relevant[0]), records.index(relevant[-1])
                 distance = len(encode_text(tokenizer, "\n".join(records[left:right]) + "\n"))
@@ -154,6 +164,7 @@ def build_instructions(destination, tokenizer_path, *, synthetic_count):
     long_counts = Counter()
     eight_k_counts = Counter()
     arithmetic_counts = Counter()
+    record_calculation_counts = Counter()
     minimum_evidence_distance = {}
     with tempfile.TemporaryDirectory(dir=destination.parent, prefix=".instructions-") as scratch:
         stage = Path(scratch) / "dataset"
@@ -187,6 +198,8 @@ def build_instructions(destination, tokenizer_path, *, synthetic_count):
                     eight_k_counts[family] += len(encoded.tokens) > 4097
                     if "operation" in metadata:
                         arithmetic_counts[(metadata["operation"], metadata["second_sign"], metadata["tool"])] += 1
+                    if "record_tool" in metadata:
+                        record_calculation_counts[family, metadata["record_length"], metadata["record_tool"]] += 1
                     if "evidence_distance_tokens" in metadata:
                         if len(encoded.tokens) <= 4097:
                             raise ValueError("distant evidence example did not fill the 8K training bucket")
@@ -214,6 +227,12 @@ def build_instructions(destination, tokenizer_path, *, synthetic_count):
             "minimum_evidence_distance_tokens": minimum_evidence_distance,
             "arithmetic_examples": [{"operation": key[0], "second_sign": key[1], "tool": key[2], "count": value}
                                     for key, value in sorted(arithmetic_counts.items())],
+            "record_calculation_examples": [
+                {"family": family, "record_length": length, "tool": arm,
+                 "count": record_calculation_counts[family, length, arm]}
+                for family, length, arm in product(
+                    ("yard_net_transfer", "stock_free_units"), ("short", "medium", "long"), ("assisted", "unaided"))
+            ],
             "sha256": sha256_file(file),
         }
         (stage / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")

@@ -21,7 +21,9 @@ from cahokia.model import Cahokia
 from cahokia.model.inference import generate
 from cahokia.optim import optimizer_for
 from cahokia.training.checkpoint import restore_checkpoint, save_checkpoint, verify_generation
-from cahokia.training.reward import GROUP_SIZE, MIN_UPDATES, PROBE_TEMPERATURE, read_probe, reward, tasks
+from cahokia.training.reward import (
+    GROUP_SIZE, MIN_UPDATES, PROBE_TEMPERATURE, RESPONSE_BUDGETS, read_probe, reward, tasks, verify_gold_budget,
+)
 
 CLIP = 0.2
 KL_COEFFICIENT = 0.02
@@ -105,7 +107,7 @@ def fit(
     mx.set_default_device(mx.gpu)
     mx.set_cache_limit(2 * 1024**3)
     depth, difficulty = selected["depth"], selected["difficulty"]
-    max_new_tokens = 96 if difficulty == "full" else 16
+    max_new_tokens = RESPONSE_BUDGETS[difficulty]
     tokenizer = load_tokenizer(tokenizer_path)
     model = Cahokia(ModelConfig(**base_state["model"]))
     optimizer = optimizer_for(model, "adamw")
@@ -129,6 +131,7 @@ def fit(
         group.learning_rate = rate
     score, gradient = make_update(model, tokenizer, depth, PROBE_TEMPERATURE, max_new_tokens)
     prompt_set = list(tasks(prompt_budget, difficulty))
+    verify_gold_budget(tokenizer, prompt_set, difficulty)
     if not 0 <= cursor <= len(prompt_set) or not 0 <= update <= accepted_updates:
         raise ValueError("invalid policy resume boundary")
     mx.eval(model.state, optimizer.state)

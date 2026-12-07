@@ -233,7 +233,7 @@ def worker(name, attempt, inherited_lock):
                     raise RuntimeError("supervised training has reached its active budget allocation")
                 if phase == "common-sft":
                     instruction_directory = config.get("instruction_directory", "instructions-v1")
-                    if instruction_directory not in ("instructions-v1", "instructions-v2"):
+                    if instruction_directory not in ("instructions-v1", "instructions-v2", "instructions-v3"):
                         raise ValueError("unknown common instruction corpus")
                 else:
                     instruction_directory = "reward-control-v1"

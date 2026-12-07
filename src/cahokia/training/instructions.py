@@ -31,7 +31,7 @@ def open_instructions(path, tokenizer_path):
     manifest = json.loads((path / "manifest.json").read_text())
     format_version = manifest["format"]
     limit = 4096 if format_version == 1 else 8192
-    if (format_version not in (1, 2) or (format_version == 2 and manifest.get("max_context") != limit)
+    if (format_version not in (1, 2, 3) or (format_version >= 2 and manifest.get("max_context") != limit)
             or manifest["chat_template_sha256"] != CHAT_TEMPLATE_SHA256
             or manifest["tokenizer_sha256"] != sha256_file(tokenizer_path)):
         raise ValueError("instruction provenance differs")

@@ -4,7 +4,7 @@ import json
 from collections import defaultdict
 
 from cahokia.data.fineweb import sha256_file
-from cahokia.eval.panel import ANSWER_RESERVE, SIZES, audit_panel
+from cahokia.eval.panel import ANSWER_GENERATION_BUDGET, SIZES, audit_panel
 from cahokia.eval.records import parse_answer, score
 from cahokia.data.chat import CHAT_TEMPLATE_SHA256
 from cahokia.model.inference import generate, load_checkpoint
@@ -14,7 +14,7 @@ DEPTHS = (1, 2, 3)
 
 def evaluate(panel, tokenizer_path, generation, output, *, split, context, cases, max_new_tokens,
              tool=False, tool_condition="tokens"):
-    if not 1 <= max_new_tokens <= ANSWER_RESERVE - 3:
+    if not 1 <= max_new_tokens <= ANSWER_GENERATION_BUDGET:
         raise ValueError("maximum answer length exceeds the panel reserve")
     if split == "final" and (cases is not None or context is not None):
         raise ValueError("final evaluation requires the entire frozen panel")
