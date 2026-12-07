@@ -1,8 +1,8 @@
 # Cahokia-98M interim research report
 
-**Matched checkpoint review through update 10,629 and routine Standard validation through update 14,713 · December 6, 2026**
+**Matched checkpoint review and restored Standard validation through update 15,939 · December 6, 2026**
 
-A second pass through the shared recurrent blocks improved next-token prediction at all three reviewed checkpoints on the same 12 unseen passages. A third pass increased aggregate loss slightly at each checkpoint. At update 4,767 the second pass reduced loss by 0.01417 bits per byte on the fixed subset. These are exploratory results from one training run.
+A second pass through the shared recurrent blocks improved next-token prediction at all three reviewed checkpoints on the same 12 unseen passages. A third pass increased aggregate loss slightly at each checkpoint. At update 4,767 the second pass reduced loss by 0.01417 bits per byte on the fixed subset. At the six-hour pin it reduced loss by 0.01159 bits per byte on the full panel. These are exploratory results from one training run.
 
 ## Model and protocol
 
@@ -71,3 +71,38 @@ Routine Standard validation at update 14,713 reached **1.48389 bits per byte and
 The reference trainer sustained 3,143 and 3,158 useful targets per synchronized second over updates 10,661–11,260 and 14,141–14,740, respectively. These windows each contain 30 complete depth cycles after restart warmup. In the later window, forward, backward and accumulation accounted for 75.1% of synchronized update time, optimizer work 23.3%, and gradient norms 1.6%. Data assembly took an additional 0.03% of synchronized time. Fast, Standard, and Deep sustained 3,495, 3,161, and 2,871 targets per synchronized second. Gradient clipping occurred in 20%, 25%, and 31% of updates at those depths. The audit found steady throughput and kept the reference recipe. The next profiling decision depends on the saved Metal trace, inspected during a released compute slot. [Sustained audit CSV](figures/broad-sustained-audit.csv)
 
 The audit confirmed that Standard’s reported panel duration includes the optional reference-loss checks when enabled. These durations record work actually performed and should be labeled as audit-inclusive. Comparable depth latency requires timing all depths with the audit disabled. This timing detail leaves the paired loss and uncertainty estimates valid. [Evaluation protocol](evaluation.md#paired-recurrent-depth-on-the-language-holdout)
+
+## Six-hour review at update 15,939
+
+The worker paused with 65,286,144 applied and durable targets. The full, subset, and independent Python panels used this verified pin. The full 1K panel scored 260,659 targets. The table reports bits per original byte except for the last column, which applies the training mixture weights to each source’s mean negative log-likelihood per target.
+
+| Depth | Pooled | Educational | Wikipedia | Python | 70/20/10 nats per target |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Fast | 1.49659 | 1.38165 | 1.57722 | 1.36351 | 4.08933 |
+| Standard | 1.48500 | 1.37341 | 1.56828 | 1.34469 | 4.06247 |
+| Deep | 1.48700 | 1.37513 | 1.57034 | 1.34667 | 4.06769 |
+
+| Added passes | Pooled BPB change [95% paired interval] | Equal-domain change | Educational | Wikipedia | Python | Documents improved |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Standard over Fast | −0.01159 [−0.01313, −0.01023] | −0.01200 | −0.00824 | −0.00893 | −0.01881 | 72/72 |
+| Deep over Standard | +0.00200 [+0.00161, +0.00240] | +0.00192 | +0.00172 | +0.00206 | +0.00197 | 5/72 |
+| Deep over Fast | −0.00959 [−0.01131, −0.00799] | −0.01008 | −0.00651 | −0.00687 | −0.01684 | 67/72 |
+
+The historical 12-document subset scored 1.51322, 1.50178, and 1.50281 BPB at Fast, Standard, and Deep. On the full panel, Standard matched routine scoring and the independent FP32 calculation differed by at most 6.73e-7 nats per target on any document. On the three frozen precision-probe documents, Deep minus Standard stayed positive with BF16 and FP32 forward computation (+0.000258 and +0.000429 BPB). Comparable depth latency remains unpublished. The raw panel timing included extra Standard verification work. [Full and subset tables](figures/README.md)
+
+Original Python loss improved by 0.01968 BPB from pin 10,629, with 14 of 24 documents improving. On the independent 64-repository panel, pooled loss fell from 1.37537 to 1.36106 BPB. The equal-repository change was −0.01538 [−0.03045, −0.00153], and 39 of 64 repositories improved. The restored pooled Standard score was slightly higher than the earlier periodic 1.48389, while the training-mixture-weighted NLL fell from 4.06792 to 4.06247. [Python comparison CSV](figures/python-checkpoint-comparison.csv) · [Routine and restored series](figures/standard-validation.csv)
+
+The fixed explanation, extraction, and reasoning probes scored **0/3 at each depth** by manual review. All nine reached 64 tokens. The mean fraction of repeated word trigrams in decoded responses was 83.5%, 77.4%, and 77.4% at Fast, Standard, and Deep. The reserved final panel stayed sealed.
+
+| Document completion | Fast | Standard | Deep |
+| --- | ---: | ---: | ---: |
+| Prose reference NLL per target | 4.935 | 4.971 | 4.994 |
+| Prose repeated token trigrams | 69.4% | 79.0% | 79.0% |
+| Python reference NLL per target | 1.990 | 1.969 | 1.965 |
+| Python repeated token trigrams | 64.5% | 64.5% | 46.8% |
+
+All six document completions reached the 64-token cap. Their likelihood results support continued prediction learning on these two references. Useful task answers remain unproven.
+
+The outgoing worker did not record Standard loss at 15,939. The resumed worker recorded the restored observation, per-document NLL, and window token hashes before update 15,940. That restored observation matched Standard’s per-document NLL from the separately restored full-panel evaluator on the same pin. Both restored reads matched. Outgoing-versus-restored parity remains unmeasured. The next natural broad boundary captures both sides under the new restart protocol. Recovery verified the saved optimizer state, source prefix, tokenizer, and cursor. The first resumed update used 1,024 context and Standard depth at cursor 65,286,144. [Restart protocol](checkpoints.md#resume-after-an-interruption)
+
+The released-slot Metal inspection opened the existing trace and enumerated 351 command buffers, 212 encoders, and 8,554 dispatches. It found no embedded profiles. The timed replay failed to produce kernel timings within its 55-second cap. The debugger session cleared before the trainer resumed. The trace supplied no basis for a new optimizer or synchronization replay. The earlier −2.36% packed-SwiGLU result remains the measured rejected candidate. The ledger charged about 239 seconds across the six-hour review and trace attempts. The reference recipe resumed.

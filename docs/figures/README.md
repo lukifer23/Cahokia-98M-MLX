@@ -6,7 +6,7 @@ The first two figures report completed measurements from the broad run. The char
 
 [Validation measurements CSV](standard-validation.csv)
 
-The fifteen recorded Standard-depth validation points all use the same 72 holdout documents and 1,024-token context. The source lines use each source's observed bytes and loss. The overall line divides summed loss by summed original bytes. The lines connect observed points for readability. They do not identify an effect of recurrent depth.
+The sixteen recorded Standard-depth validation points all use the same 72 holdout documents and 1,024-token context. The source lines use each source's observed bytes and loss. The overall line divides summed loss by summed original bytes. The lines connect observed points for readability. They do not identify an effect of recurrent depth.
 
 ![Training throughput and update latency by recurrent depth](broad-depth-cost.png)
 
@@ -58,7 +58,7 @@ uv run --no-project --python 3.12 --with matplotlib==3.10.8 python scripts/plot-
 
 Join the paired CSV to the metadata by `metadata_id`. The metadata gives the training and evaluation revisions separately, plus the panel fingerprint, corpus-prefix and tokenizer hashes, checkpoint configuration, and software versions. The earliest checkpoint has no recorded prefix hash. The update 2,622 checkpoint records a dirty training checkout.
 
-The same 12 passages, four per source, were evaluated at pinned broad updates 261, 2,622, and 4,767. Curves connect measured points. Bands describe stratified document variation within this run. At update 4,767 Standard improved on Fast in all 12 passages. Deep slightly increased overall loss relative to Standard.
+The same 12 passages, four per source, were evaluated at pinned broad updates 261, 2,622, 4,767, and 15,939. Curves connect measured points. Bands describe stratified document variation within this run. At update 4,767 Standard improved on Fast in all 12 passages. Deep slightly increased overall loss relative to Standard.
 
 ```sh
 uv run --no-project --python 3.12 --with matplotlib==3.10.8 python scripts/plot-research.py docs/figures docs/figures --milestones docs/figures/paired-language-subset.csv --panel subset --context 1024
@@ -72,7 +72,7 @@ uv run --no-project --python 3.12 --with matplotlib==3.10.8 python scripts/plot-
 
 [Full language measurements CSV](paired-language-full.csv) · [Python checkpoint comparison CSV](python-checkpoint-comparison.csv)
 
-The full language figures cover pinned updates 4,767 and 10,629 on the same 72 documents. The Python comparison reports cross-checkpoint changes on two panels at Standard depth. Its intervals resample repositories. Both source and evaluation revisions belong to the original checkpoint records described in the [research report](../research-report.md#python-decision-at-update-10629).
+The full language figures cover pinned updates 4,767, 10,629, and 15,939 on the same 72 documents. The Python comparison reports cross-checkpoint changes on two panels at Standard depth. Its intervals resample repositories. Both source and evaluation revisions belong to the original checkpoint records described in the [research report](../research-report.md#python-decision-at-update-10629).
 
 ```sh
 uv run --no-project --python 3.12 --with matplotlib==3.10.8 python scripts/plot-research.py docs/figures docs/figures --milestones docs/figures/paired-language-full.csv --panel full --context 1024
