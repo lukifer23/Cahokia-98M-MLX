@@ -1,4 +1,6 @@
-# Qualification corpus
+# Data and tokenizer
+
+## Engineering qualification corpus
 
 ```sh
 uv run cahokia prepare-fineweb --documents 4096
@@ -17,7 +19,7 @@ The first local qualification build produced 4,012 training documents with 4,437
 
 ## Campaign data targets
 
-The proposed broad mixture allocates useful targets approximately 70% to educational and expository prose, 20% to curated narrative or textbook-style material, and 10% to code or worked technical examples. The continuation mixture adds coherent long documents, evidence-grounded questions, and worked transformations. Final proportions depend on source permissions, held-out leakage checks, and measured token capacity.
+The implemented broad mixture uses approximately 70% educational web text, 20% English Wikipedia, and 10% license-filtered Python code. Continuation draws coherent windows from these sources. The instruction phase adds separate evidence-grounded questions and worked transformations.
 
 Training and selection use distinct document or problem-family assignments. Final evaluation reserves its generator families and wording, combinations, and numeric ranges before model selection. The record tasks use synthetic auction-style and inventory or scheduling examples. No employer exports, customer records, or operational purchase data enter the corpus. Evaluation answers and source text stay local.
 
@@ -31,7 +33,7 @@ Training and selection use distinct document or problem-family assignments. Fina
 
 The builder uses range requests for Parquet and discards raw text after encoding. Code is split by repository and prose by source document ID. Whitespace-normalized exact digests and a bottom-hash five-word-shingle filter screen incoming documents across sources. This near-duplicate filter is approximate. Training-only tokenizer strata share the filter, and candidate validation documents are screened against the tokenizer sample. Full final evaluation remains procedurally reserved.
 
-The broad BPE is a separate candidate from the engineering qualification tokenizer. The first campaign run will bind its BPE digest and keep it across recovery and subsequent phases. Broad shards retain the same index format. The top byte of the source cursor is a one-based source number, and the lower bytes encode shard number and source row.
+The broad BPE is a separate candidate from the engineering qualification tokenizer. The campaign binds the original broad BPE digest and keeps it across recovery and subsequent phases. Broad shards retain the same index format. The top byte of the source cursor is a one-based source number, and the lower bytes encode shard number and source row.
 
 ## First broad tranche
 
@@ -56,8 +58,30 @@ Expansion needs a persisted or deterministically replayed duplicate index, a res
 
 Run data preparation while the training worker is paused at a checkpoint or waiting for more corpus. The campaign lock serializes substantive work. Resume verifies the original manifest and all extension digests and reads the same logical token stream across physical boundaries. Checkpoints store which prefix was available. Added verified suffixes can extend the run while a missing or changed prefix is rejected.
 
-Use `uv run cahokia extend-mixture --train-ids 200000000 --dry-run` for an exact check against the staging allowance and current disk usage. The dry run can run while training holds the campaign lock. Launch the extension after the worker pauses and the live disk check admits it. The builder verifies the new tranche before publication and resumes from the last pinned source cursors.
+Use `uv run cahokia extend-mixture --train-ids 200000000 --dry-run` to check a proposed extension against the staging allowance and current disk usage. The dry run can run while training holds the campaign lock. Launch the extension after the worker pauses and the live disk check admits it. The builder verifies the new tranche before publication and resumes from the last pinned source cursors.
 
 Keep `train.uint16`, indexes, tokenizer, manifests, and duplicate receipts for the retained training history. Range reads do not leave full source downloads. The builder removes its temporary SQLite stage after publication or a handled failure. The private development and final capability sets serve a different purpose from the source-language split. [Evaluation protocol](evaluation.md)
 
-The first extension added 80,002,320 IDs from 65,706 training documents after excluding 112 exact or approximate duplicate candidates. Including the original tranche, the verified stream contains 96,019,358 training IDs. The tokenizer and validation files are unchanged. The extension's temporary database was removed after publication.
+The first extension added 80,002,320 IDs from 65,706 training documents after excluding 112 exact or approximate duplicate candidates. Including the original tranche, the verified stream then contained 96,019,358 training IDs. The tokenizer and validation files are unchanged. The extension's temporary database was removed after publication.
+
+### Completed 200M-ID append
+
+The second extension added 200,003,509 IDs, bringing the three-part corpus to 296,022,867 stored training IDs. It accepted 161,740 documents after rejecting 581 duplicates. The corpus audit passed and the original prefix, tokenizer, and 72-document language holdout matched their original hashes. See the [pause and resume record](progress.md#performance-pause-and-corpus-expansion) for timing and cursor details.
+
+### Source-row forecast before the 200M-ID append
+
+Before the 200M-ID append, the preceding extension ended in shard zero for all three pinned sources. A metadata-only check of those exact Parquet files gave the row counts below. The estimated rows needed apply the observed accepted training IDs per traversed source row to the 70/20/10 quota.
+
+| Stratum | Rows in shard zero | Last committed row | Observed IDs per traversed row | Estimated rows for next quota |
+| --- | ---: | ---: | ---: | ---: |
+| Educational | 812,684 | 60,033 | 1,119 | 125,100 |
+| Encyclopedic | 156,289 | 16,258 | 1,182 | 33,850 |
+| Code | 49,985 | 10,292 | 933 | 21,440 |
+
+At that cursor, each first shard had enough rows at the observed yield to project the next quota. This table records the forecast made before the append. Later broad tranches may need additional already-pinned shards, particularly for code.
+
+### Staging headroom after the performance review
+
+The campaign cap is 20 GiB. After the 200M-ID append and Metal capture, the project used 13.58 GiB, including the local trace. A 2 GiB checkpoint write allowance still fit. At that snapshot, the unchanged conservative staging formula admitted about 118M IDs in one extension. Retaining another independent full checkpoint would lower that estimate to about 98M. Check again before preparing a tranche because checkpoints and corpus shards accumulate.
+
+The last 200M-ID build raised project allocation by about 0.56 GiB at its observed high-water point. The staging guard still uses its larger planning allowance. The dry run on the [pre-SFT research revision](https://github.com/lukifer23/Cahokia-98M-MLX/tree/233c22aa349b417cc56daec8c42f32af39ceb522) also reports the largest request that fits that allowance at the current storage snapshot. Keep the captured trace local and use the live dry run when sizing the next append.

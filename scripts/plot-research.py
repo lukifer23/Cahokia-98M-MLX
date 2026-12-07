@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+"""Render publication figures from Cahokia's sanitized CSV exports."""
+import argparse
+import csv
+import math
+from collections import defaultdict
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.ticker import MaxNLocator, StrMethodFormatter
+
+INK, MUTED, GRID = "#182331", "#47586b", "#dde5ed"
+DEPTH = {"Fast": "#1f6688", "Standard": "#a1432f", "Deep": "#547435"}
+SOURCES = {"all": INK, "educational": "#1f6688", "encyclopedic": "#865189", "code": "#547435"}
+
+
+def table(path):
+    with path.open(newline="") as stream:
+        return list(csv.DictReader(stream))
+
+
+def setup():
+    plt.rcParams.update({
+        "font.family": "DejaVu Sans", "font.size": 10, "axes.labelcolor": INK,
+        "xtick.color": MUTED, "ytick.color": MUTED, "text.color": INK,
+        "axes.spines.top": False, "axes.spines.right": False, "axes.spines.left": False,
+        "axes.spines.bottom": False, "axes.axisbelow": True, "grid.color": GRID,
+        "legend.frameon": False, "figure.facecolor": "white", "savefig.facecolor": "white",
+    })
+
+
+def heading(fig, title, subtitle, note):
+    fig.text(.11, .94, title, fontsize=19, fontweight="bold", va="top")
+    fig.text(.11, .866, subtitle, fontsize=9.5, color=MUTED, va="top")
+    fig.text(.11, .036, note, fontsize=8, color=MUTED, va="bottom")
+
+
+def finish(fig, output, name):
+    fig.savefig(output / (name + ".png"), dpi=200, metadata={"Software": "Cahokia research plots"})
+    plt.close(fig)
+
+
+def validation(source, output):
+    groups = defaultdict(list)
+    for row in table(source):
+        groups[row["domain"]].append((int(row["applied_targets"]) / 1e6, float(row["bits_per_byte"])))
+    fig, ax = plt.subplots(figsize=(8.4, 4.55))
+    fig.subplots_adjust(left=.11, right=.96, top=.78, bottom=.18)
+    for domain, shade in SOURCES.items():
+        x, y = zip(*sorted(groups[domain]), strict=True)
+        ax.plot(x, y, marker="o", ms=4 if domain == "all" else 3, lw=2.5 if domain == "all" else 1.4,
+                color=shade, label={"all": "All sources", "encyclopedic": "Wikipedia"}.get(domain, domain.title()),
+                zorder=4 if domain == "all" else 3)
+    x, y = max(groups["all"])
+    ax.annotate(f"{y:.3f}", (x, y), xytext=(8, 1), textcoords="offset points", color=INK, fontweight="bold")
+    ax.set(xlabel="Applied training targets (millions)", ylabel="Bits per original UTF-8 byte")
+    ax.set_xlim(-.35, x * 1.13)
+    ax.grid(axis="y")
+    ax.legend(ncols=2, loc="upper right")
+    heading(fig, "Held-out prediction across training", "Standard depth · 72 documents · 1,024-token context",
+            "Source: fixed language validation logs through update 3,932. Lower loss is better.")
+    finish(fig, output, "standard-validation")
+
+
+def cost(source, output):
+    rows = table(source)
+    names = [row["depth"] for row in rows]
+    colors = [DEPTH[name] for name in names]
+    rates = [float(row["useful_targets_per_second"]) for row in rows]
+    medians = [float(row["median_update_seconds"]) for row in rows]
+    tails = [float(row["p95_update_seconds"]) for row in rows]
+    fig, (speed, latency) = plt.subplots(1, 2, figsize=(8.4, 4.55), sharey=True, gridspec_kw={"wspace": .22})
+    fig.subplots_adjust(left=.15, right=.95, top=.73, bottom=.18)
+    positions = list(range(len(names)))
+    speed.barh(positions, rates, height=.38, color=colors)
+    for pos, rate in zip(positions, rates, strict=True):
+        speed.text(rate + 45, pos, f"{rate:,.0f}", va="center", fontsize=9, color=INK)
+    speed.set(xlim=(0, max(rates) * 1.26), xlabel="Useful targets per second", yticks=positions, yticklabels=names)
+    speed.invert_yaxis()
+    speed.xaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
+    speed.xaxis.set_major_locator(MaxNLocator(4))
+    for pos, low, high, shade in zip(positions, medians, tails, colors, strict=True):
+        latency.hlines(pos, low, high, color=shade, lw=2)
+        latency.plot(low, pos, "o", color=shade, ms=5)
+        latency.plot(high, pos, "|", color=shade, ms=9)
+    latency.set(xlim=(1.12, 1.53), xlabel="Synchronized update time (seconds)")
+    latency.xaxis.set_major_locator(MaxNLocator(4))
+    latency.set_title("● Median    | p95", fontsize=9, color=MUTED, loc="left")
+    for ax in (speed, latency):
+        ax.grid(axis="x")
+        ax.tick_params(axis="both", length=0)
+    heading(fig, "Training cost by recurrent depth", "Apple M3 Pro · 10 complete depth cycles · 4,096 targets per update",
+            "Source: broad updates 2,971–3,170. Throughput includes data assembly.")
+    finish(fig, output, "broad-depth-cost")
+
+
+def active_history(source, output):
+    rows = table(source)
+    series = defaultdict(list)
+    for row in rows:
+        series[row["kind"]].append((
+            float(row["active_hours_start"]), float(row["active_hours_end"]), row["value"], row["label"],
+        ))
+    if not series["throughput"] or not series["validation"]:
+        raise ValueError("active history requires completed throughput intervals and validation measurements")
+    fig, (speed, loss) = plt.subplots(2, 1, figsize=(8.4, 5.2), sharex=True,
+                                      gridspec_kw={"height_ratios": (1, 1.25)})
+    fig.subplots_adjust(left=.13, right=.96, top=.76, bottom=.18, hspace=.26)
+    speed_color, loss_color = DEPTH["Fast"], DEPTH["Standard"]
+    for start, end, value, _ in series["throughput"]:
+        rate = float(value)
+        speed.hlines(rate, start, end, color=speed_color, lw=3)
+        speed.annotate(f"{rate:,.0f}", ((start + end) / 2, rate), xytext=(0, 6),
+                       textcoords="offset points", ha="center", color=speed_color, fontsize=9)
+    rates = [float(value) for _, _, value, _ in series["throughput"]]
+    speed.set_ylim(min(rates) - 120, max(rates) + 120)
+    speed.set_ylabel("Useful targets/s")
+    speed.yaxis.set_major_locator(MaxNLocator(4))
+    for start, end, value, _ in series["validation"]:
+        midpoint = (start + end) / 2
+        loss.errorbar(midpoint, float(value), xerr=(end - start) / 2, fmt="o",
+                      color=loss_color, capsize=3, markersize=4)
+    loss.set(xlabel="Cumulative broad-worker active hours", ylabel="Held-out bits/byte")
+    for start, _, _, label in series["event"]:
+        for ax in (speed, loss):
+            ax.axvline(start, color="#7d8896", lw=.8, linestyle="--", zorder=1)
+        speed.text(start, 1.07, label, transform=speed.get_xaxis_transform(), fontsize=8,
+                   color=MUTED, ha="left", va="bottom")
+    for ax in (speed, loss):
+        ax.grid(axis="y")
+        ax.tick_params(length=0)
+    heading(fig, "Throughput and loss over active training", "Completed broad-worker segments · Standard-depth language holdout",
+            "Intervals show worker throughput averages and bounds on validation timing. Paused time is excluded.")
+    finish(fig, output, "active-history")
+
+
+def paired_checkpoints(source, panel, context):
+    grouped = defaultdict(dict)
+    for row in table(source):
+        if (row["protocol"], row["panel"], row["domain"], row["context"]) != (
+            "paired-language-v1", panel, "all", str(context),
+        ):
+            continue
+        key = int(row["applied_targets"]), row["checkpoint_sha256"]
+        depth = int(row["depth"])
+        if depth in grouped[key]:
+            raise ValueError("milestone file has duplicate observations for a depth")
+        grouped[key][depth] = row
+    if len(grouped) < 2:
+        raise ValueError("paired figures require at least two scored checkpoints in one panel and context")
+    for key, rows in grouped.items():
+        if set(rows) != {1, 2, 3}:
+            raise ValueError(f"incomplete depth comparison at {key[0]} targets")
+        if len({(row["documents"], row["targets"], row["utf8_bytes"]) for row in rows.values()}) != 1:
+            raise ValueError(f"inconsistent scored passages at {key[0]} targets")
+    if len({rows[1]["targets"] for rows in grouped.values()}) != 1:
+        raise ValueError("paired curve requires one fixed held-out target count")
+    return sorted(grouped.items())
+
+
+def paired_figures(points, output, panel, context):
+    if len({key[0] for key, _ in points}) != len(points):
+        raise ValueError("paired curve has multiple checkpoints at the same training exposure")
+    x = [key[0] / 1e6 for key, _ in points]
+    sample = points[0][1][1]["documents"]
+    description = f"{sample} fixed documents · {context:,}-token context"
+    if panel == "subset":
+        description += " · exploratory"
+
+    fig, ax = plt.subplots(figsize=(8.4, 4.55))
+    fig.subplots_adjust(left=.11, right=.96, top=.78, bottom=.18)
+    for depth, (label, shade) in enumerate(DEPTH.items(), 1):
+        ax.plot(x, [float(rows[depth]["bits_per_original_byte"]) for _, rows in points],
+                marker="o", color=shade, lw=1.7, label=label)
+    ax.set(xlabel="Applied training targets (millions)", ylabel="Bits per original UTF-8 byte")
+    ax.grid(axis="y")
+    ax.legend(ncols=3, loc="best")
+    heading(fig, "Held-out prediction by recurrent depth", description,
+            "Fast, Standard, and Deep use identical weights and passages at each checkpoint.")
+    finish(fig, output, f"paired-depth-{panel}-{context}")
+
+    fig, ax = plt.subplots(figsize=(8.4, 4.55))
+    fig.subplots_adjust(left=.14, right=.96, top=.78, bottom=.18)
+    comparisons = ((2, "fast", "Standard − Fast", DEPTH["Standard"]),
+                   (3, "standard", "Deep − Standard", DEPTH["Deep"]),
+                   (3, "fast", "Deep − Fast", DEPTH["Fast"]))
+    for depth, baseline, label, shade in comparisons:
+        def values(field):
+            result = [float(rows[depth][f"vs_{baseline}_{field}"]) for _, rows in points]
+            if not all(math.isfinite(value) for value in result):
+                raise ValueError(f"non-finite result for {label}")
+            return result
+
+        effect, lower, upper = (values(field) for field in ("bits_per_byte", "interval_low", "interval_high"))
+        if any(lo > hi for lo, hi in zip(lower, upper, strict=True)):
+            raise ValueError(f"reversed confidence bounds for {label}")
+        ax.plot(x, effect, marker="o", lw=1.7, color=shade, label=label)
+        ax.fill_between(x, lower, upper, color=shade, alpha=.10)
+    ax.axhline(0, lw=1, linestyle="--", color=MUTED)
+    ax.set(xlabel="Applied training targets (millions)", ylabel="Paired difference (bits/byte)")
+    ax.grid(axis="y")
+    ax.legend(ncols=3, loc="best", fontsize=8.5)
+    heading(fig, "Prediction changes with extra passes", description,
+            "Negative favors extra passes. Bands show 95% paired document-bootstrap intervals.")
+    finish(fig, output, f"paired-effects-{panel}-{context}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path, help="folder holding the two sanitized CSV snapshots")
+    parser.add_argument("output", type=Path, help="destination for rendered PNG figures")
+    parser.add_argument("--active-history", type=Path, help="completed broad-worker active-history export")
+    parser.add_argument("--milestones", type=Path, help="completed milestone CSV for paired figures")
+    parser.add_argument("--panel", choices=("subset", "full"), default="subset")
+    parser.add_argument("--context", type=int, default=1024)
+    args = parser.parse_args()
+    points = paired_checkpoints(args.milestones, args.panel, args.context) if args.milestones else None
+    args.output.mkdir(parents=True, exist_ok=True)
+    setup()
+    validation(args.source / "standard-validation.csv", args.output)
+    cost(args.source / "broad-depth-cost.csv", args.output)
+    if args.active_history is not None:
+        active_history(args.active_history, args.output)
+    if points is not None:
+        paired_figures(points, args.output, args.panel, args.context)
+
+
+if __name__ == "__main__":
+    main()

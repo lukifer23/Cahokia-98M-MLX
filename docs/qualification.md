@@ -80,3 +80,59 @@ The sequence and shifted labels are identical across shapes. The grouped form ch
 The currently running process predates the new timers. In a recent mixed-depth sample, about 0.44 ms of input time per update compared with roughly 1.32 s of synchronized compute. Peak MLX allocation was about 3.16 GiB. These figures motivate testing a wider microbatch and measuring optimizer cost before investing in data prefetch or a custom Metal kernel. A wider microbatch remains a candidate until measured.
 
 For a measured broad-run improvement, `cahokia resume RUN --batch-size 2` can regroup a released worker's existing independent sequences. It keeps context, total targets per update, corpus order, depth schedule, weights, and optimizer state fixed. The restore gate verifies the old and new effective target counts match. Floating-point accumulation can differ across groupings, so compare measured quality and throughput before changing the production run.
+
+## Performance options with the broad recipe held fixed
+
+In the matched updates 2,971–3,170, forward/backward consumed 74.7% of synchronized update time, the optimizer 23.4%, and norm calculation the remainder. Median input assembly was 0.585 ms per update. Broad microbatch two had already raised peak allocation for under 1% more throughput. A previous coarse device-utilization sample peaked near saturation, so a useful investigation needs to distinguish bandwidth, dispatch overhead, and arithmetic throughput.
+
+1. The performance pause captured one warm Standard update. Inspect the capture at a released profiling slot. Inspect attention, the Q/K/V and SwiGLU projections, the tied vocabulary projection, and the waits at microbatch boundaries. Use a toolchain trace to choose a candidate and untraced updates to time it. [Apple GPU visual timeline](https://developer.apple.com/documentation/xcode/analyzing-apple-gpu-performance-using-a-visual-timeline)
+2. If projection dispatch or repeated activation reads dominate, prototype packing Q/K/V or the paired SwiGLU input projections into a wider multiplication. Preserve the logical matrices, the checkpoint layout, and their independent Muon updates. Include packing and slicing in the end-to-end measurement.
+3. If the vocabulary projection and loss are a major bandwidth cost, profile the tied weight gradients as well as forward loss. The BF16 logit tensor alone is 32 MiB per 1K example and 256 MiB per 8K example. Apple’s Cut Cross-Entropy demonstrates streaming the logits in a different backend. The benefit, backward support, and implementation cost on this exact MLX geometry need measurement. [Apple CCE source and paper](https://github.com/apple-aiml-research/ml-cross-entropy)
+4. Consider compiling more of the full optimizer-boundary step if the trace shows material graph or wait overhead. Preserve the four independent microbatches, their gradient accumulation, and the loss, clipping, and nonfinite checks. Validate peak allocation and full update time. [MLX training graph compilation](https://ml-explore.github.io/mlx/build/html/usage/compile.html)
+
+Halving the optimizer slice would give about 13% higher total throughput at the measured fractions. Reducing forward/backward time by 20% would give about 18% higher throughput. These are arithmetic scenarios. At 2,980 targets/s, a sustained 10% increase would add about 92M targets over an 86-hour broad allocation. The 15-target-per-parameter stretch with 40M continuation targets would require about 4,597 broad targets/s, roughly 54% above 2,980.
+
+The initial candidate test used a disposable checkpoint. Use matching starting weights and optimizer moments, corpus positions, depths, effective batch, learning rates, and fixed holdout. Verify numerical agreement and break-even time before adopting any change. The current broad worker and six-hour review stay on their original recipe and evaluator revisions.
+
+### Warm checkpoint replay
+
+The commands below use the [pre-SFT research revision](https://github.com/lukifer23/Cahokia-98M-MLX/tree/233c22aa349b417cc56daec8c42f32af39ceb522). Run them during a released compute slot. The profiler replays the real schedule, cursor, weights, and moments in memory. It writes no training checkpoints. Its first 20 updates warm the shapes, and the next full 20 updates are the timing sample.
+
+```sh
+uv run python scripts/profile-broad.py CHECKPOINT_GENERATION
+MTL_CAPTURE_ENABLED=1 uv run python scripts/profile-broad.py CHECKPOINT_GENERATION --depth 2 --trace broad-standard
+```
+
+The second form adds a single warm Metal capture after the timing sample. The trace stays under the local campaign directory and its timing is excluded from the summary. The Mac currently has Command Line Tools and MLX's capture API. The installed command-line debugger also opens saved GPU traces. [MLX Metal capture](https://ml-explore.github.io/mlx/build/html/dev/metal_debugger.html)
+
+A disposable replay can also test packed SwiGLU inputs. This replaces the two input projections of the feed-forward block with one wider multiplication and slices the result before the SwiGLU operation. The two original parameters and their Muon moments keep their normal names and shapes. The packed array is transient, so its materialization is included in timing. A small CPU check matched the loss and gradients of both input weights and the activation. The matched full-model Metal result follows below.
+
+```sh
+uv run python scripts/profile-broad.py CHECKPOINT_GENERATION --projection-mode reference
+uv run python scripts/profile-broad.py CHECKPOINT_GENERATION --projection-mode packed-swiglu
+```
+
+Use the same checkpoint and verified corpus prefix for both commands. The receipts identify each update's data cursor, depth, learning rate fraction, loss, global gradient norm, and elapsed time. Run the pair sequentially in a released compute slot. The packed path is opt-in for the disposable replay.
+
+Save both replay outputs and run `uv run python scripts/compare-profiles.py REFERENCE.json PACKED.json`. It requires matched checkpoint and corpus digests, shape, tokenizer, MLX version, and update-by-update cursor, depth, and learning-rate fraction. Both runs also score the same Standard-depth holdout after their measured 40-update replay. The comparison reports end-to-end and per-depth throughput, loss and gradient-norm changes, held-out bits-per-byte change, and peak allocation.
+
+### Packed SwiGLU result at update 4,767
+
+Both arms replayed the same checkpoint, token IDs, scheduled depths, effective batch, learning rate fractions, and optimizer moments. Each took 20 warmup updates and then timed one complete 20-update cycle. The Standard holdout scores compare the two disposable states after update 4,807. The production restart check scored the original pinned state at update 4,767.
+
+| Measurement | Reference | Packed SwiGLU |
+| --- | ---: | ---: |
+| Warm-cycle useful targets/s | 3,143 | 3,069 |
+| Fast useful targets/s | 3,485 | 3,333 |
+| Standard useful targets/s | 3,141 | 3,095 |
+| Deep useful targets/s | 2,869 | 2,741 |
+| Peak MLX GiB | 3.932 | 3.995 |
+| Standard held-out bits/byte | 1.667139 | 1.667154 |
+
+Packing reduced throughput by 2.36% in this matched replay. Maximum differences were 0.000645 nats per target in training loss and 0.001371 in global gradient norm. The overnight run retains the reference projections.
+
+### Inspecting the saved Metal trace
+
+The local machine provides Apple's `gpudebug` command even though `xctrace` is unavailable. The saved warm Standard-depth trace can be inspected locally during a released GPU slot. Apple's debugger replays on the local GPU by default, so opening this trace belongs outside the live training session. [Apple command-line Metal debugger](https://developer.apple.com/documentation/xcode/debugging-with-interactive-command-line-tools)
+
+During an attended pause, open the trace with `gpudebug -t LOCAL_CAPTURE.gputrace`. Check `profile list` for embedded counters; `profile run --exec overlapping` can collect them on a supported device. Inspect `performance/timeline` and compare kernel cost with the untraced replay timings. End the replay with `exit --terminate` before resuming training. The capture contains local Metal buffers and stays outside the public repository. Kernel timings have yet to be recovered from it.

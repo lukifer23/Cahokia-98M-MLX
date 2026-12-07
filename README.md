@@ -11,7 +11,7 @@ Cahokia is a from-scratch language model experiment for an 18 GiB Apple M3 Pro. 
 
 ## Current status
 
-Broad pretraining is underway on the pinned three-source corpus. An early recovery checkpoint has been exported in BF16 and reloaded in a fresh process for cached decoding at all three depths. Long-context training and paired capability results are still pending. [Campaign progress](docs/progress.md) · [Campaign requirements](docs/requirements.md)
+Broad pretraining is underway on the pinned three-source corpus. An early recovery checkpoint has been exported in BF16 and reloaded in a fresh process for cached decoding at all three depths. An 8,192-token continuation update has been qualified. The audited corpus holds 296.02M training IDs. On a frozen 12-document language panel, Standard improved prediction over Fast at all three measured checkpoints. Useful long-context behavior and paired answer quality remain open. [Campaign progress](docs/progress.md) · [Campaign requirements](docs/requirements.md)
 
 ## Stack and quick start
 
@@ -42,6 +42,8 @@ To compare a local export, run `uv run cahokia demo PATH_TO_BUNDLE` and open the
 | [Exact computation](docs/exact-computation.md) | WebAssembly arithmetic, transcript masking, and experiment boundaries |
 | [Long-context continuation](docs/long-context.md) | Coherent windows, progressive context schedule, and cooldown |
 | [Campaign progress](docs/progress.md) | Verified training, checkpoint, machine and forecast evidence |
+| [Interim research report](docs/research-report.md) | Same-weight depth results, measured costs, and remaining questions |
+| [Research figures](docs/figures/README.md) | Validation and depth-cost charts, plotted data, and rebuild command |
 | [Local export](docs/export.md) | Reference BF16 format and independent loader |
 | [Reward probe and supervised control](docs/reward.md) | Signal gate, matched branch, and recovery |
 | [Data](docs/data.md) | Source provenance, tokenizer, local shard format, and current coverage |
