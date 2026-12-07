@@ -31,6 +31,18 @@ def write_json(path, data):
     fsync_path(path)
 
 
+def cumulative_targets(state):
+    local = state.get("targets_seen")
+    if local is None:
+        return None
+    if state["phase"] == "broad-pretraining":
+        return local
+    base = state.get("base_cumulative_targets_seen")
+    if base is None and state["phase"] == "context-continuation":
+        base = state.get("base_targets_seen")
+    return base + local if base is not None else None
+
+
 def verify_generation(path):
     marker = json.loads((path / "complete.json").read_text())
     if marker["format"] != FORMAT or set(marker["files"]) != set(FILES):

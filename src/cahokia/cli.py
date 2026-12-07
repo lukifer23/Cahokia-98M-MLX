@@ -459,6 +459,7 @@ def main():
             import sys
             import uuid
             from cahokia.eval.depth_review import PROTOCOL, evaluate_depths, file_digest
+            from cahokia.training.checkpoint import cumulative_targets
 
             source = Path(__file__).resolve().parents[2]
             evaluation_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=source, text=True).strip()
@@ -479,6 +480,7 @@ def main():
                     "checkpoint_update": state["update"],
                     "applied_targets": state["targets_seen"],
                     "base_applied_targets": state.get("base_targets_seen"),
+                    "cumulative_applied_targets": cumulative_targets(state),
                     "run": state.get("run", source_run),
                     "attempt": state.get("attempt"),
                     "training_ledger_row_id": state.get("ledger_row_id"),

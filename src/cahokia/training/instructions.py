@@ -99,7 +99,7 @@ def supervised_fit(
     from cahokia.model import Cahokia
     from cahokia.optim import optimizer_for
     from cahokia.training import build_update, scheduled_depth
-    from cahokia.training.checkpoint import restore_checkpoint, save_checkpoint, verify_generation
+    from cahokia.training.checkpoint import cumulative_targets, restore_checkpoint, save_checkpoint, verify_generation
 
     if not mx.metal.is_available():
         raise RuntimeError("supervised training requires Metal")
@@ -135,6 +135,7 @@ def supervised_fit(
         "epochs": epochs, "epoch_seed": epoch_seed, "base_rates": list(rates),
         "warmup_updates": warmup, "standard_updates": standard,
     }
+    lineage = {"base_cumulative_targets_seen": cumulative_targets(base_state)}
     completed = targets = 0
     if resume:
         _, state = restore_checkpoint(checkpoint_root, model, optimizer, identity)
@@ -153,7 +154,7 @@ def supervised_fit(
     with report.open("x", buffering=1) as log:
         source_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
         source_dirty = bool(subprocess.check_output(["git", "status", "--porcelain"]))
-        print(json.dumps({**identity, **(session or {}), "start_update": first, "end_update": total_updates,
+        print(json.dumps({**identity, **lineage, **(session or {}), "start_update": first, "end_update": total_updates,
                           "source_commit": source_commit, "source_dirty": source_dirty}), file=log)
 
         def checkpoint():
@@ -163,7 +164,7 @@ def supervised_fit(
             admit_checkpoint()
             began = time.monotonic()
             generation = save_checkpoint(checkpoint_root, model, optimizer, {
-                **identity, **(session or {}), "update": completed, "targets_seen": targets, "source_commit": source_commit,
+                **identity, **lineage, **(session or {}), "update": completed, "targets_seen": targets, "source_commit": source_commit,
                 "source_dirty": source_dirty, "ledger_path": "campaign.sqlite3",
             })
             event = {"checkpoint": str(generation), "seconds": time.monotonic() - began,

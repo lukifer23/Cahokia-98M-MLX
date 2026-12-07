@@ -207,7 +207,9 @@ def continue_context(
             if depth not in kernels:
                 kernels[depth] = build_update(model, optimizer, depth, rates)
             data_started = time.monotonic()
-            micro = [read_batch(tokens, windows[length].at(cursor + j), length) for j in range(count)]
+            positions = [windows[length].at(cursor + j) for j in range(count)]
+            micro = [read_batch(tokens, position, length) for position in positions]
+            repeated = sum(max(0, min(length, base_state["targets_seen"] - position)) for position in positions)
             data_seconds = time.monotonic() - data_started
             fraction = learning_fraction(index, len(plan), cooldown_updates)
             loss, norm, seconds, profile = kernels[depth](micro, fraction)
@@ -215,7 +217,7 @@ def continue_context(
             prior[length] += length * count
             row = {
                 "update": completed, "cursor": cursor, "context": length, "depth": depth,
-                "useful_targets": length * count, "loss": loss, "gradient_norm": norm,
+                "useful_targets": length * count, "repeated_broad_targets": repeated, "loss": loss, "gradient_norm": norm,
                 "data_seconds": data_seconds, "update_seconds": seconds, **profile, "lr_fraction": fraction,
                 "active_bytes": mx.get_active_memory(), "peak_bytes": mx.get_peak_memory(),
                 "cache_bytes": mx.get_cache_memory(), "rss_high_water_bytes": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,

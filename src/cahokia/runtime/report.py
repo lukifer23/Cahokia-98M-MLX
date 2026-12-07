@@ -1,5 +1,6 @@
 """Summarize applied updates and charge replayed compute separately."""
 
+import hashlib
 import json
 import math
 import re
@@ -60,6 +61,7 @@ def summarize(name):
             if "update_seconds" in row and "useful_targets" in row:
                 if "context" not in row and "context" in header:
                     row["context"] = header["context"]
+                row["source_segment"] = segment["segment"]
                 updates[row["update"]] = row
                 attempted += row["useful_targets"]
                 observed_seconds += row["update_seconds"]
@@ -121,6 +123,10 @@ def summarize(name):
     system = [row["system"] for row in rows if "system" in row]
     gpu = [sample["gpu_device_utilization_percent"] for sample in system
            if sample.get("gpu_device_utilization_percent") is not None]
+    repeated = 0
+    if config.get("phase") == "context-continuation":
+        repeated = (sum(row["repeated_broad_targets"] for row in rows)
+                    if all("repeated_broad_targets" in row for row in rows) else None)
     report = {
         "state": current["state"], "worker_lock_held": current["worker_lock_held"],
         "last_update": max(updates, default=0), "published_checkpoint_update": durable_update,
@@ -135,13 +141,44 @@ def summarize(name):
         "durably_checkpointed_targets": durable_targets, "replayed_or_discarded_targets": attempted - applied,
         "fresh_broad_targets": applied if config.get("phase") == "broad-pretraining" else 0,
         "context_continuation_targets": applied if config.get("phase") == "context-continuation" else 0,
+        "repeated_broad_targets_in_continuation": repeated,
         "ledger_active_seconds": active_seconds, "active_accounting_complete": active_accounting_complete,
         "active_targets_per_second": rate,
         "by_depth": by_depth, "by_context": by_context, "recent_step_profile": step_profile, "segments": segmented, "evaluations": evaluations, "checkpoint_writes": receipts,
     }
     if plan is not None:
         report["broad_forecast"] = broad_forecast(plan, applied, active_seconds, rate)
+        report["registered_tranche_exposure"] = tranche_exposure(plan, rows, durable_update)
     return report
+
+
+def tranche_exposure(plan, rows, durable_update):
+    from cahokia.data.stream import part_path
+
+    prefix = plan.get("dataset_prefix_sha256")
+    if not prefix:
+        return None
+    base = artifact_home() / "data" / "broad-v1"
+    offset = 0
+    exposure = []
+    for number, expected in enumerate(prefix):
+        part = part_path(base, number) if number else base
+        try:
+            source = (part / "manifest.json").read_bytes()
+            if hashlib.sha256(source).hexdigest() != expected:
+                return None
+            count = json.loads(source)["splits"]["train"]["tokens"]
+        except (OSError, ValueError, KeyError):
+            return None
+        first = next((row for row in rows
+                      if "cursor" in row and row["cursor"] <= offset <= row["cursor"] + row["useful_targets"]), None)
+        exposure.append({"part": number, "prefix_sha256": expected, "start_token": offset, "stored_ids": count,
+                         "first_applied_update": first["update"] if first else None,
+                         "first_applied_segment": first["source_segment"] if first else None,
+                         "first_durable_update": first["update"] if first and durable_update is not None
+                         and first["update"] <= durable_update else None})
+        offset += count
+    return exposure
 
 
 def broad_forecast(plan, applied, elapsed, rate):

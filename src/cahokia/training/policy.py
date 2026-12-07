@@ -20,7 +20,7 @@ from cahokia.data.tokenizer import load_tokenizer
 from cahokia.model import Cahokia
 from cahokia.model.inference import generate
 from cahokia.optim import optimizer_for
-from cahokia.training.checkpoint import restore_checkpoint, save_checkpoint, verify_generation
+from cahokia.training.checkpoint import cumulative_targets, restore_checkpoint, save_checkpoint, verify_generation
 from cahokia.training.reward import (
     GROUP_SIZE, MIN_UPDATES, PROBE_TEMPERATURE, RESPONSE_BUDGETS, read_probe, reward, tasks, verify_gold_budget,
 )
@@ -119,6 +119,7 @@ def fit(
         "group_size": GROUP_SIZE, "maximum_response_ids": max_new_tokens, "clip": CLIP, "kl_coefficient": KL_COEFFICIENT,
         "planned_updates": accepted_updates, "prompt_budget": prompt_budget, "base_rates": list(RATES),
     }
+    lineage = {"base_cumulative_targets_seen": cumulative_targets(base_state)}
     update = cursor = total_targets = 0
     reference_weights = mx.load(str(base / "model.safetensors"))
     if resume:
@@ -144,7 +145,7 @@ def fit(
     report = output / f"{datetime.now(UTC):%Y%m%dT%H%M%S%fZ}-{os.getpid()}-adamw.jsonl"
     with report.open("x", buffering=1) as log:
         source_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-        print(json.dumps({**identity, **(session or {}), "start_update": first_update, "start_task": cursor,
+        print(json.dumps({**identity, **lineage, **(session or {}), "start_update": first_update, "start_task": cursor,
                           "source_commit": source_commit}), file=log)
 
         def checkpoint():
@@ -154,7 +155,7 @@ def fit(
             admit_checkpoint()
             began = time.monotonic()
             output_path = save_checkpoint(checkpoints, model, optimizer, {
-                **identity, **(session or {}), "update": update, "next_task": cursor, "targets_seen": total_targets,
+                **identity, **lineage, **(session or {}), "update": update, "next_task": cursor, "targets_seen": total_targets,
                 "source_commit": source_commit, "ledger_path": "campaign.sqlite3",
             })
             event = {"checkpoint": str(output_path), "seconds": time.monotonic() - began,
