@@ -1,6 +1,6 @@
 # Cahokia-98M interim research report
 
-**Paired depth review through update 4,767 and routine Standard validation through update 10,158 · December 6, 2026**
+**Matched checkpoint review through update 10,629 and routine Standard validation through update 10,158 · December 6, 2026**
 
 A second pass through the shared recurrent blocks improved next-token prediction at all three reviewed checkpoints on the same 12 unseen passages. A third pass increased aggregate loss slightly at each checkpoint. At update 4,767 the second pass reduced loss by 0.01417 bits per byte and added 0.355 seconds to the panel scoring time. These are exploratory results from one training run.
 
@@ -36,4 +36,26 @@ The routine 72-document Standard holdout improved from 3.759 bits per byte at in
 
 The first-hour informal prompt check had zero correct answers across nine depth/prompt combinations. The paired language result supports a prediction improvement from the second pass within these weights. An improvement in held-out task answers remains open. An equal-compute comparison against a separately trained single-pass model requires its own control. Four complete 8K backward updates qualified the shape, and useful long-context behavior awaits separate evaluation. [Model card](../MODEL_CARD.md) · [Long-context qualification](long-context.md)
 
-The next scheduled review extends same-weight scoring to the full 72-document language panel, repeats the informal prompts, and keeps the two language panels separate. The [figure guide](figures/README.md) links the aggregate measurements, revision metadata, and exact rebuild commands.
+The six-hour review will repeat the full panel and informal prompts. The 12-document exploratory series remains separate. The [figure guide](figures/README.md) links the aggregate measurements, revision metadata, and exact rebuild commands.
+
+## Python decision at update 10,629
+
+The rise across three routine code observations triggered a graceful pause. Update 10,629 restored with the original optimizer, schedule, tokenizer, and cursor at 43,536,384 targets. Update 6,085 was a routine observation with no retained generation. The earlier comparison therefore uses pinned update 4,767. Both models were scored by evaluator `0c587ae` on identical document-local 1K windows. The largest difference between fused Standard loss and the independent FP32 calculation was 5.3e-07 nats per target. The earlier result reproduced its published pooled score.
+
+| Python panel | Repositories | Earlier pooled bits/byte | Current pooled bits/byte | Equal-repository change and 95% interval | Repositories improved |
+| --- | ---: | ---: | ---: | --- | ---: |
+| Original 24 files | 23 | 1.50189 | 1.36438 | −0.14516 [−0.17090, −0.12071] | 23 |
+| Independent confirmation | 64 | 1.51766 | 1.37537 | −0.13225 [−0.15436, −0.10767] | 61 |
+
+The intervals resample paired repositories. On the original panel, all 24 files improved. Leave-one-repository-out pooled changes ranged from −0.14563 to −0.13277 bits per byte. Excluding the three largest repositories together gave −0.14851. There were no worsening original files to attribute to lexical spans. The confirmation panel uses one whole eligible Python document per repository, 90,144 targets, and four nonadjacent pinned source shards. Identifiers and token hashes were frozen before scoring. The original repositories, overlaps with consumed training repositories, and duplicate candidates were excluded. [Aggregate Python comparison](figures/python-checkpoint-comparison.csv)
+
+| Full 72-document checkpoint | Fast bits/byte | Standard bits/byte | Deep bits/byte | Standard 70/20/10 nats/target |
+| --- | ---: | ---: | ---: | ---: |
+| 4,767 | 1.64498 | 1.62902 | 1.63128 | 4.47101 |
+| 10,629 | 1.51851 | 1.50622 | 1.50864 | 4.14107 |
+
+Byte pooling preserves the established evaluation series. The mixture metric weights each source’s mean NLL per scored target by 70%, 20%, and 10%, respectively. It tracks the training mixture. Equal-repository code loss and its paired interval decide whether a code intervention is warranted. Had both panels shown distributed deterioration, a candidate would have needed a fresh-code gain of at least 0.03 bits per byte with its paired interval excluding zero. The separate prose and mixture guards would have allowed at most +0.02 NLL per target for either prose domain and +0.01 for the mixture. [Full depth comparison](figures/paired-language-full.csv)
+
+The same raw prose and Python prefixes were tested at all three depths. At Standard, reference code continuation NLL improved from 2.903 to 2.406 nats per target and prose from 5.364 to 5.218. Every generation reached the 64-token cap. The Standard prose probe became more repetitive, while the code probe repeated fewer trigrams. Generation timing was measured before reference scoring. These two probes offer limited evidence of useful generation.
+
+Both code panels favored the current pin, so the data-order comparison was skipped and the reference run resumed at update 10,630 from the verified cursor. The review charged 7.00 active minutes across preparation, restore, scoring, and probes, including 2.24 minutes to prepare the independent panel. A summary field-name mismatch required repeating the confirmation scoring. Both published original checkpoints retained their original observations and no tokenizer or corpus change was applied.

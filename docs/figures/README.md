@@ -61,3 +61,17 @@ The same 12 passages, four per source, were evaluated at pinned broad updates 26
 ```sh
 uv run --no-project --python 3.12 --with matplotlib==3.10.8 python scripts/plot-research.py docs/figures docs/figures --milestones docs/figures/paired-language-subset.csv --panel subset --context 1024
 ```
+
+## Full language and Python checkpoint review
+
+![Same-weight depth comparison on the full language holdout](paired-depth-full-1024.png)
+
+![Paired differences for the full language holdout](paired-effects-full-1024.png)
+
+[Full language measurements CSV](paired-language-full.csv) · [Python checkpoint comparison CSV](python-checkpoint-comparison.csv)
+
+The full language figures cover pinned updates 4,767 and 10,629 on the same 72 documents. The Python comparison reports cross-checkpoint changes on two panels at Standard depth. Its intervals resample repositories. Both source and evaluation revisions belong to the original checkpoint records described in the [research report](../research-report.md#python-decision-at-update-10629).
+
+```sh
+uv run --no-project --python 3.12 --with matplotlib==3.10.8 python scripts/plot-research.py docs/figures docs/figures --milestones docs/figures/paired-language-full.csv --panel full --context 1024
+```

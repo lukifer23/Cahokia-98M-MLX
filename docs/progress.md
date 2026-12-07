@@ -124,3 +124,7 @@ The code holdout has 24 documents from 23 repositories. The largest repository r
 | 8,800–10,158 | 582,988 | 205 | 57.0 | 14.88% |
 
 The effective count is the reciprocal of the sum of squared repository target shares. The latest window had both a higher code share and more even repository coverage than the preceding window, while held-out code loss rose. The scheduled comparison uses the same 24 code documents at both checkpoints and reports pooled and equal-repository changes, plus sensitivity to excluding the largest repository. This tests the concentration of the evaluation change before selecting any data-order intervention.
+
+## Checkpoint-based Python review
+
+The trainer paused at update 10,629, with 43,536,384 applied targets. Full checkpoint restoration verified the model, optimizer, learning-rate and depth schedules, tokenizer, and data cursor. Both the original 23-repository Python holdout and the frozen independent 64-repository panel improved against update 4,767. The reference run resumed at update 10,630 from the verified cursor at Standard depth. The next paired review remains scheduled for six charged broad-training hours. [Decision, measurements, and limitations](research-report.md#python-decision-at-update-10629)
