@@ -1,6 +1,6 @@
 # Cahokia-98M model card
 
-Cahokia-98M is a 97,536,768-parameter research language model trained from scratch on an Apple M3 Pro with 18 GiB of unified memory. The experiment measures whether extra passes through the same two learned blocks improve predictions and answers enough to justify their compute cost. Broad pretraining is in progress. The latest routine Standard validation described below is update 11,980. The matched full-panel depth review extends through pinned update 10,629. The locally exported base weights come from update 1,157.
+Cahokia-98M is a 97,536,768-parameter research language model trained from scratch on an Apple M3 Pro with 18 GiB of unified memory. The experiment measures whether extra passes through the same two learned blocks improve predictions and answers enough to justify their compute cost. Broad pretraining is in progress. The latest routine Standard validation described below is update 13,348. The matched full-panel depth review extends through pinned update 10,629. The locally exported base weights come from update 1,157.
 
 ## Model and training
 
@@ -21,7 +21,7 @@ Pinned sources are educational web text, English Wikipedia, and license-filtered
 | Measurement | Evidence |
 | --- | --- |
 | Fixed language holdout | 72 documents, 24 per source, with 260,659 scored next-token targets. Routine points use Standard depth and 1,024-token context. |
-| Standard loss | Fell from 3.759 bits/byte at initialization to 1.629 at update 4,767 and 1.569 at update 6,085. Update 11,980 measured 1.504 bits/byte and 58.58 perplexity. After the checkpoint review, routine Python loss held near 1.364 bits/byte. |
+| Standard loss | Fell from 3.759 bits/byte at initialization to 1.629 at update 4,767 and 1.569 at update 6,085. Update 13,348 measured 1.497 bits/byte and 57.52 perplexity. Routine Python loss reached a new low of 1.334 bits/byte. |
 | Paired depth at update 10,629 | Fast 1.51851, Standard 1.50622, and Deep 1.50864 bits/byte on the same 72 documents. Standard improved loss in 71 of 72 relative to Fast. Deep improved 8 of 72 relative to Standard and raised aggregate loss by 0.00243 bits/byte. |
 | Independent Python confirmation | At Standard depth, update 10,629 improved 61 of 64 independent repositories relative to 4,767. Byte-weighted loss fell from 1.51766 to 1.37537 bits/byte. |
 | Early instruction following | At update 2,622, none of three informal prompts received a correct answer at any depth. Each of the nine generations reached the 64-token limit and was repetitive. |

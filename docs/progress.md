@@ -132,3 +132,5 @@ The trainer paused at update 10,629, with 43,536,384 applied targets. Full check
 ## First routine validation after the checkpoint review
 
 At update 11,980, the same 72-document 1K Standard panel scored 1.50390 bits per byte and 58.58 perplexity. Educational loss reached 1.39704, encyclopedic loss reached 1.58610, and code held at 1.36411 bits per byte, close to the 1.36438 on the verified 10,629 pin. Update 11,980 is a validation observation. Its exact weights were not retained. The full paired review and independent Python follow-up remain scheduled for the six-hour checkpoint.
+
+At update 13,348 the same holdout reached 1.49716 bits per byte and 57.52 perplexity. Python improved from 1.36411 to 1.33408, educational text improved from 1.39704 to 1.38176, and encyclopedic text rose from 1.58610 to 1.59139. The standard validation observation was ten updates after the rolling save at 13,338. The independent Python panel remains queued at the six-hour review.

@@ -1,6 +1,6 @@
 # Cahokia-98M interim research report
 
-**Matched checkpoint review through update 10,629 and routine Standard validation through update 11,980 · December 6, 2026**
+**Matched checkpoint review through update 10,629 and routine Standard validation through update 13,348 · December 6, 2026**
 
 A second pass through the shared recurrent blocks improved next-token prediction at all three reviewed checkpoints on the same 12 unseen passages. A third pass increased aggregate loss slightly at each checkpoint. At update 4,767 the second pass reduced loss by 0.01417 bits per byte and added 0.355 seconds to the panel scoring time. These are exploratory results from one training run.
 
@@ -61,3 +61,5 @@ The same raw prose and Python prefixes were tested at all three depths. At Stand
 Both code panels favored the current pin, so the data-order comparison was skipped and the reference run resumed at update 10,630 from the verified cursor. The review charged 7.00 active minutes across preparation, restore, scoring, and probes, including 2.24 minutes to prepare the independent panel. A summary field-name mismatch required repeating the confirmation scoring. Both published original checkpoints retained their original observations and no tokenizer or corpus change was applied.
 
 The first routine Standard check after resume reached 1.50390 bits per byte and 58.58 perplexity at update 11,980. Python held near the pinned result at 1.36411, and both prose domains improved. This observation has no matching saved generation and remains separate from the paired checkpoint measurements.
+
+At update 13,348, routine pooled loss improved again to 1.49716 bits per byte with 57.52 perplexity. Python reached 1.33408 bits per byte, below both its pinned 10,629 value and its previous routine best. Encyclopedic loss rose slightly. The next independent Python-panel comparison still awaits the six-hour review.
