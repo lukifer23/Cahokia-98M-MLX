@@ -213,6 +213,8 @@ def main():
     demo.add_argument("--depth", type=int, choices=(1, 2, 3), action="append")
     demo.add_argument("--max-new-tokens", type=int, default=96)
     demo.add_argument("--tool", action="store_true", help="enable the bounded arithmetic tool")
+    demo.add_argument("--document-prefix", action="store_true", help="complete a raw document prefix without chat controls")
+    demo.add_argument("--reference-file", type=Path, help="score a fixed reference continuation in document-prefix mode")
     local_demo = commands.add_parser("demo", help="serve a loopback interface for a local export")
     local_demo.add_argument("bundle", type=Path)
     local_demo.add_argument("--port", type=int, default=8765)
@@ -566,13 +568,21 @@ def main():
         serve(args.bundle, args.port)
         return
     if args.command == "generate":
-        from cahokia.model.inference import generate, load_checkpoint
+        from cahokia.model.inference import document_reference_ids, generate, load_checkpoint, score_document_reference
 
+        if args.reference_file and not args.document_prefix:
+            parser.error("--reference-file requires --document-prefix")
+        if args.document_prefix and args.tool:
+            parser.error("--document-prefix cannot use --tool")
         if not 1 <= args.max_new_tokens <= 1024:
             parser.error("maximum new tokens must be between 1 and 1024")
-        prompt = args.prompt_file.read_text()
+        prompt = (args.prompt_file.read_bytes().decode("utf-8") if args.document_prefix
+                  else args.prompt_file.read_text())
+        reference = args.reference_file.read_bytes().decode("utf-8") if args.reference_file else None
         with compute_session("generation"):
-            model, tokenizer, _ = load_checkpoint(args.generation, home / "data" / "broad-v1" / "tokenizer.json")
+            model, tokenizer, state = load_checkpoint(args.generation, home / "data" / "broad-v1" / "tokenizer.json")
+            if reference is not None:
+                prefix_ids, reference_ids = document_reference_ids(tokenizer, prompt, reference)
             arithmetic = None
             if args.tool:
                 from cahokia.compute import Arithmetic
@@ -581,7 +591,20 @@ def main():
             for depth in dict.fromkeys(args.depth or [2]):
                 observation = generate(
                     model, tokenizer, prompt, depth=depth, max_new_tokens=args.max_new_tokens, arithmetic=arithmetic,
+                    document_prefix=args.document_prefix,
                 )
+                if args.document_prefix:
+                    import hashlib
+
+                    from cahokia.eval.depth_review import file_digest
+
+                    observation.update(checkpoint_update=state["update"],
+                                       checkpoint_sha256=file_digest(args.generation / "complete.json"),
+                                       prefix_sha256=hashlib.sha256(prompt.encode()).hexdigest())
+                    if reference is not None:
+                        observation["reference_sha256"] = hashlib.sha256(reference.encode()).hexdigest()
+                        observation["reference"] = score_document_reference(
+                            model, prefix_ids, reference_ids, depth=depth)
                 print(json.dumps(observation, ensure_ascii=False))
         return
     if args.command == "evaluate-panel":
