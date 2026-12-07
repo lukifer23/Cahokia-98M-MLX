@@ -80,7 +80,19 @@ Before the 200M-ID append, the preceding extension ended in shard zero for all t
 | Encyclopedic | 156,289 | 16,258 | 1,182 | 33,850 |
 | Code | 49,985 | 10,292 | 933 | 21,440 |
 
-At that cursor, each first shard had enough rows at the observed yield to project the next quota. This table records the forecast made before the append. Later broad tranches may need additional already-pinned shards, particularly for code.
+At that cursor, each first shard had enough rows at the observed yield to project the next quota. This table records the forecast made before the append.
+
+### Source-row forecast for the remaining broad run
+
+After the 200M-ID append, about 628M additional targets were projected for the full 86-hour broad allocation. The estimate applies the 70/20/10 quota and uses the lower realized token yield per traversed source row from the two completed extensions. The available rows below were verified from the Parquet footers at the same pinned source revisions.
+
+| Stratum | Further quota | Estimated rows needed | Remaining rows checked | Pinned shards needed |
+| --- | ---: | ---: | ---: | --- |
+| Code | 62.8M | 42,312 | 74,759 | 0 and 1 |
+| Educational | 439.4M | 390,668 | 631,447 | 0 |
+| Encyclopedic | 125.5M | 109,987 | 261,276 | 0 and 1 |
+
+Shard numbers are zero-based. Shard zero contributes only rows after the last committed cursor. The Wikipedia and code forecasts reach shard one of their existing pinned source lists. Accepted token counts still depend on document filters and deduplication. The [storage forecast](campaign.md#post-append-storage-and-time-forecast) governs how much can be staged in one build.
 
 ### Staging headroom after the performance review
 
