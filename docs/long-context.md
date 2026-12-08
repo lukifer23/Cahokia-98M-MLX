@@ -46,7 +46,7 @@ At the early projection of about 922M broad targets, the 40M scenario reaches ro
 
 ### Inventory after the 200M-ID corpus append
 
-The audited 296.02M-ID corpus now supports both continuation scenarios by window count. The 53.1M-target scenario has 5.98M eligible 8K targets in reserve.
+At the 296.02M-ID corpus snapshot, window counts supported both continuation scenarios. The 53.1M-target scenario has 5.98M eligible 8K targets in reserve.
 
 | Context | Verified target capacity | Demand for 6,484 updates |
 | --- | ---: | ---: |

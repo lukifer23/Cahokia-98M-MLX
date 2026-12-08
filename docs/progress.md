@@ -162,3 +162,11 @@ At the morning snapshot the campaign retained two rolling broad generations and 
 ## Morning run through update 50,509
 
 The reference worker reached 206.88M applied targets, or 2.12 per parameter. The latest rolling generation was update 49,729 with 203.69M durable targets. Throughput was 3,081 useful targets per charged broad second. The registered prefix had 89.14M usable targets remaining, or about 8.04 active hours at that rate. The 24-hour review was 5.35 active hours away, leaving 2.69 hours of verified data at the gate. [Morning validation](research-report.md#morning-routine-validation)
+
+## Day-one corpus extension and verified resume
+
+The run paused at update 65,292 with 267,436,032 applied and durable targets. Its charged broad-worker rate was 3,095 targets per second. The existing prefix left 28,585,984 usable targets, or 2.57 active hours. The day-one generation was pinned before staging.
+
+The serial extension added 250,004,956 training IDs in 11 admitted parts. Those parts accepted 174,969,831 educational, 49,992,187 Wikipedia, and 25,042,938 Python IDs. Exact or near-duplicate documents rejected by source were 46, 70, and 857, respectively. The per-part staging receipts recorded 13.1 aggregate minutes and a 16.75 GiB peak measured campaign footprint. The final physical dry run reserved checkpoint space for the day-one pin after rotation and fit the 20 GiB cap. The complete corpus audit verified 546,027,823 stored training IDs and the frozen validation split. The worker registered 546,025,472 usable targets at full update boundaries. At the day-one rate this covers the 48-hour review with about 1.01 active hours of margin.
+
+The outgoing and fresh restored Standard observations at update 65,292 scored the same 72 documents and 260,659 targets at 1K context. Maximum window, document, and pooled differences were 0, 0, and 0 nats per target, within the declared 1e-6 tolerance. The first resumed update was 65,293 at cursor 267,436,032, using Fast depth and the original recipe. Startup verified the complete appended prefix while preserving the original three manifests and tokenizer. [Day-one review](research-report.md#day-one-review-at-update-65292)

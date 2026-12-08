@@ -1,8 +1,8 @@
 # Cahokia-98M interim research report
 
-**Matched checkpoint review through update 15,939 and routine Standard validation through update 50,466 · December 7, 2026**
+**Matched checkpoint review and Standard validation through update 65,292 · December 7, 2026**
 
-A second pass through the shared recurrent blocks improved next-token prediction at all three reviewed checkpoints on the same 12 unseen passages. A third pass increased aggregate loss slightly at each checkpoint. At update 4,767 the second pass reduced loss by 0.01417 bits per byte on the fixed subset. At the six-hour pin it reduced loss by 0.01159 bits per byte on the full panel. These are exploratory results from one training run.
+A second pass through the shared recurrent blocks improved next-token prediction at all five reviewed checkpoints on the same 12 unseen passages. A third pass increased aggregate loss slightly at each checkpoint. At update 4,767 the second pass reduced loss by 0.01417 bits per byte on the fixed subset. At the six-hour pin it reduced loss by 0.01159 bits per byte on the full panel. These are exploratory results from one training run.
 
 ## Model and protocol
 
@@ -114,3 +114,27 @@ At update 39,344, the original 72-document Standard holdout reached 1.43455 bits
 ## Morning routine validation
 
 Standard validation reached a new pooled best of 1.41223 bits per byte, 3.82227 nats per target, and 45.71 perplexity at update 49,094. The 70/20/10 mixture-weighted loss was 3.88425 nats per target. Educational, Wikipedia, and Python loss were 1.31656, 1.48480, and 1.28937 bits per byte. The routine Python score had risen to 1.55041 at update 47,722 before recovering at 49,094. The latest observation at update 50,466 scored 1.42230 bits per byte with 46.97 perplexity. The scheduled 24-active-hour review is the next checkpoint comparison on the frozen independent Python panel. [Validation chart and CSV](figures/README.md)
+
+## Day-one review at update 65,292
+
+The worker paused with 267,436,032 applied and durable targets after 24 hours and 21 seconds of charged broad training. Routine Standard validation had set a new best at update 64,420 with 1.40686 bits per byte and 45.05 perplexity. The matched day-one pin used the same 72 documents and scored 260,659 targets at 1K context.
+
+| Depth | Pooled BPB | Educational BPB | Wikipedia BPB | Python BPB | 70/20/10 nats per target |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Fast | 1.44419 | 1.35055 | 1.53750 | 1.27448 | 3.98007 |
+| Standard | 1.43160 | 1.34177 | 1.52740 | 1.25485 | 3.95125 |
+| Deep | 1.43296 | 1.34293 | 1.52838 | 1.25716 | 3.95479 |
+
+| Added passes | Pooled BPB change [95% paired interval] | Equal-domain change | Educational | Wikipedia | Python | Documents improved |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Standard over Fast | −0.01259 [−0.01425, −0.01124] | −0.01283 | −0.00878 | −0.01010 | −0.01963 | 71/72 |
+| Deep over Standard | +0.00137 [+0.00084, +0.00190] | +0.00148 | +0.00116 | +0.00098 | +0.00231 | 17/72 |
+| Deep over Fast | −0.01122 [−0.01309, −0.00964] | −0.01135 | −0.00762 | −0.00912 | −0.01732 | 69/72 |
+
+The historical subset scored 1.46380, 1.45306, and 1.45492 bits per byte at Fast, Standard, and Deep. Standard matched routine scoring. The largest absolute difference from independent FP32 target log-sum-exp was 4.46e-7 nats per target across documents. The three-document precision check kept Deep minus Standard positive with BF16 and FP32 forward evaluation. [Paired validation figures and tables](figures/README.md)
+
+The original Python panel fell from 1.34469 to 1.25485 bits per byte relative to the six-hour pin, with 22 of 23 repositories improving. The independent panel fell from 1.36106 to 1.25362, with 63 of 64 improving. Its paired equal-repository change was −0.11780 bits per byte [−0.13879, −0.09926]. These matched results support keeping the reference corpus order and training recipe despite sharp spikes in the routine Python series. [Python comparison CSV](figures/python-checkpoint-comparison.csv)
+
+The frozen explanation, extraction, and reasoning probes again scored 0/3 at every depth. All nine hit the 64-token cap. Mean repetition by word trigram fell from 83.5%, 77.4%, and 77.4% to 69.4%, 61.1%, and 69.5% at Fast, Standard, and Deep, respectively. All six prose and Python prefix completions also hit the cap. Standard reference NLL improved from 4.971 to 4.561 nats per target on prose and from 1.969 to 1.696 on Python. The final reserved panel stayed sealed.
+
+The day-one restart closed the parity gap. The outgoing and fresh restored measurements at update 65,292 used the same evaluator revision, window token hashes, document IDs, context and scored targets. Maximum window, document, and pooled NLL differences were 0, 0, and 0 nats per target. The staged corpus passed a complete audit and training resumed with the original recipe. [Staging and restart evidence](progress.md#day-one-corpus-extension-and-verified-resume)

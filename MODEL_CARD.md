@@ -1,6 +1,6 @@
 # Cahokia-98M model card
 
-Cahokia-98M is a 97,536,768-parameter research language model trained from scratch on an Apple M3 Pro with 18 GiB of unified memory. The experiment measures whether extra passes through the same two learned blocks improve predictions and answers enough to justify their compute cost. Broad pretraining is in progress. The latest matched full-panel depth review is at pinned update 15,939. Later routine Standard validation is recorded through update 50,466. The locally exported base weights come from update 1,157.
+Cahokia-98M is a 97,536,768-parameter research language model trained from scratch on an Apple M3 Pro with 18 GiB of unified memory. The experiment measures whether extra passes through the same two learned blocks improve predictions and answers enough to justify their compute cost. Broad pretraining is in progress. The latest matched full-panel depth review is at the day-one pin, update 65,292. The best routine Standard result so far was recorded at update 64,420. The locally exported base weights come from update 1,157.
 
 ## Model and training
 
@@ -14,14 +14,14 @@ Cahokia-98M is a 97,536,768-parameter research language model trained from scrat
 | Broad recipe | Native MLX 0.32.5, BF16 compute, FP32 parameters and optimizer state, hybrid Muon and AdamW |
 | Broad inputs | 1,024-token sequences and 4,096 useful targets per update, with 250 warmup updates and a repeating 3 Fast / 3 Deep / 14 Standard schedule |
 
-Pinned sources are educational web text, English Wikipedia, and license-filtered Python code. The audited corpus contains 296.02M training IDs in approximately 70/20/10 proportions after the 200.00M-ID append. Source-document and repository assignments separate the language holdout before tokenizer fitting. [Architecture](docs/architecture.md) · [Training plan](docs/training-plan.md) · [Data provenance and source licensing](docs/data.md)
+Pinned sources are educational web text, English Wikipedia, and license-filtered Python code. The audited corpus contains 546.03M training IDs in approximately 70/20/10 proportions after the day-one extension. Source-document and repository assignments separate the language holdout before tokenizer fitting. [Architecture](docs/architecture.md) · [Training plan](docs/training-plan.md) · [Data provenance and source licensing](docs/data.md)
 
 ## Measured results
 
 | Measurement | Evidence |
 | --- | --- |
 | Fixed language holdout | 72 documents, 24 per source, with 260,659 scored next-token targets. Routine points use Standard depth and 1,024-token context. |
-| Standard loss | Fell from 3.759 bits/byte at initialization to 1.629 at update 4,767 and 1.569 at update 6,085. Update 49,094 measured 1.412 bits/byte and 45.71 perplexity. The routine Python score was 1.289 bits/byte at that update. The six-hour pin scored 1.485 bits/byte pooled and 1.345 on the original Python holdout. On 64 independent Python repositories it improved from 1.375 to 1.361 bits/byte versus the previous pin. |
+| Standard loss | Fell from 3.759 bits/byte at initialization to 1.629 at update 4,767 and 1.569 at update 6,085. Update 64,420 measured 1.407 bits/byte pooled, 45.05 perplexity, and 1.243 bits/byte on Python. The day-one pin scored 1.432 bits/byte pooled and 1.255 on the original Python holdout. On the independent Python panel, loss fell from 1.361 to 1.254 bits/byte between the six-hour and day-one pins. |
 | Paired depth at update 10,629 | Fast 1.51851, Standard 1.50622, and Deep 1.50864 bits/byte on the same 72 documents. Standard improved loss in 71 of 72 relative to Fast. Deep improved 8 of 72 relative to Standard and raised aggregate loss by 0.00243 bits/byte. |
 | Independent Python confirmation | At Standard depth, update 10,629 improved 61 of 64 independent repositories relative to 4,767. Byte-weighted loss fell from 1.51766 to 1.37537 bits/byte. |
 | Early instruction following | At update 2,622, none of three informal prompts received a correct answer at any depth. Each of the nine generations reached the 64-token limit and was repetitive. |
