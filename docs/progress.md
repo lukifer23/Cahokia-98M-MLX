@@ -188,3 +188,18 @@ The final complete JSONL update, worker log, status and published generation all
 Managed resume verified the model and optimizer schema, training schedule, tokenizer and all 14 registered corpus manifests. The restored Standard measurement scored 260,659 targets on 72 documents at 3.802132 nats per target. Update **86,268** consumed cursor **353,349,632** at depth 2, learning-rate fraction 1, loss 3.884168, gradient norm 0.956386 and clip scale 1. The run kept 1,024-token context and batch size one with four accumulation steps. At restart the ledger held 31.6359 charged broad hours. The 192,675,840 remaining registered targets covered 17.25 active hours at the historical 3,102.6 targets per charged second, with 16.36 hours to the review.
 
 The corrected tranche report places first application and first covering checkpoint at 1 and 261 for part 0, 3,911 and 4,347 for part 1, 23,443 and 24,076 for part 2, 72,272 and 72,683 for part 3, and 79,841 and 80,067 for part 4. The day-one outgoing and restored events both resolve to the day-one manifest. The restored event at 86,267 resolves to the pre-update manifest.
+
+### First post-update rolling checkpoint
+
+Update **87,168** published the first post-update rolling checkpoint in 1.87 seconds. Its manifest verified 830,729,347 bytes. Since restore the worker applied 3,690,496 fresh targets, bringing attempted, uniquely applied and durable exposure at that save to 357,040,128 targets each. Replay remained at zero.
+
+The last 30 complete pre-shutdown cycles (updates 85,651–86,250) and the first 30 complete post-warmup cycles (updates 86,291–86,890) each contained 600 updates of 4,096 targets. The first 20 updates of the new segment were excluded. Rates are useful targets per synchronized update second.
+
+| Depth | Before | After |
+|---|---:|---:|
+| All | 3,159.1 | 3,176.3 |
+| Fast | 3,491.8 | 3,513.9 |
+| Standard | 3,159.3 | 3,178.9 |
+| Deep | 2,883.6 | 2,887.6 |
+
+The pre-shutdown window had 75/75 AC samples and the new window had 0/75. These are sequential windows over different training tokens. At the forecast snapshot (update 87,187), the campaign averaged 3,102.5 useful targets per charged broad second. The registered corpus had 188,907,520 usable targets left, covering 16.91 charged hours, with 16.03 hours to the 48-hour review. [Recovery measurements and manifest digests](figures/reboot-recovery.json)

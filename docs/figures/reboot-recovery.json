@@ -1,0 +1,140 @@
+{
+  "outgoing_build": "26C5056a",
+  "incoming_build": "26C60",
+  "python": "3.12.12",
+  "mlx": "0.32.5",
+  "mlx_metal": "0.32.5",
+  "outgoing_update": 86267,
+  "observed_pre_shutdown_update": 86267,
+  "outgoing_rolling_updates": [
+    85513,
+    86267
+  ],
+  "next_source_cursor": 353349632,
+  "registered_manifest_sha256": [
+    "8577ca24855870d000bd334088787302b8d5af7cc1af2dad8b06700dba58a101",
+    "3066be0183c404f290a2c93c6220de264c4b5ba9fd0194bc0aa01a61eb70c118",
+    "9d1f1cb6fe49cc5d1156b98fc5ffd55505dcf19ef27bb142a1b05fd5d1363bba",
+    "0ffc71a0c3fa76afff38ef94d596c0b5e73ed1db7357c5dbb2f02114396ccc26",
+    "d0a61457ee100a51c5471fadfe536a5d206db69f99429b8dfe866c057ef0cf6e",
+    "092cd7138140dc4f0de2f64b0657629c4ca14353e0e16ef7db8e179ee3eae895",
+    "663fc390314d7a8a5879e1929b9f20549bece1a717213bfa7e7973a18c5cb108",
+    "da7778ed7f2c34fc60d9e070ead5875cbe5a457f6171e148f0f440dcd13ed710",
+    "2a5f720d53f5d1c2fb5e5a61b38b6a13a2db864267043b247bb7e7786a24e746",
+    "dea32c30e7b4e2b9eed810a973edbcda69ffceafcb7aadd152925f96c48530f5",
+    "5779d68399f9634b22ad692a056e2f1cd4ab0bcda2adf2be559be9a26c1f6b92",
+    "fe621d50b699cb36d37e52d02494064b63a24e01d9d5878e55d93d082b63b0dc",
+    "da4aa4218ccd304f1603a131627cd024e9916b8b8f9eaaed6cc80cca7184080c",
+    "3951b13d23eb876d4468427f0c4ed1744442da24ae404d590c9e6f83266b9664"
+  ],
+  "restored_manifest_sha256": "e6196a8c83aa057a9235edc8fa7954e554b5ae2ca46a180d2e378b529da60ffe",
+  "outgoing_exact_boundary_validation": false,
+  "day_one_control_max_window_nats_per_target": 0.0,
+  "day_one_control_max_document_nats_per_target": 0.0,
+  "day_one_control_pooled_nats_per_target": 0.0,
+  "first_resumed": {
+    "update": 86268,
+    "cursor": 353349632,
+    "depth": 2,
+    "lr_fraction": 1.0,
+    "loss": 3.8841679096221924,
+    "gradient_norm": 0.956385612487793,
+    "clip_scale": 1.0
+  },
+  "overlapping_updates": 0,
+  "replayed_targets": 0,
+  "replay_update_seconds": 0,
+  "first_post_update_save": {
+    "generation": "u000000087168-dbc086642c774bd681515601d2b6e7e8",
+    "manifest_sha256": "caccd8fb63a5a8ef72a1a0a642d0d0bcea0649e61fb5cd540d4b37149416f3c1",
+    "update": 87168,
+    "bytes": 830729347,
+    "seconds": 1.8746765420000884,
+    "durable_targets": 357040128,
+    "new_attempted_targets": 3690496,
+    "cumulative_attempted_targets": 357040128,
+    "unique_applied_targets": 357040128
+  },
+  "before_cycles": {
+    "start": 85651,
+    "end": 86250,
+    "by_depth": {
+      "all": {
+        "updates": 600,
+        "targets_per_sync_second": 3159.1455650095654,
+        "median_seconds": 1.295446771007846,
+        "clipped": 298
+      },
+      "1": {
+        "updates": 90,
+        "targets_per_sync_second": 3491.776149255995,
+        "median_seconds": 1.1726457710028626,
+        "clipped": 41
+      },
+      "2": {
+        "updates": 420,
+        "targets_per_sync_second": 3159.3492617411866,
+        "median_seconds": 1.295446771007846,
+        "clipped": 214
+      },
+      "3": {
+        "updates": 90,
+        "targets_per_sync_second": 2883.584408058581,
+        "median_seconds": 1.4196976869861828,
+        "clipped": 43
+      }
+    },
+    "ac_samples": 75,
+    "system_samples": 75,
+    "swap_range_mib": [
+      1589.69,
+      1597.69
+    ]
+  },
+  "after_cycles": {
+    "start": 86291,
+    "end": 86890,
+    "by_depth": {
+      "all": {
+        "updates": 600,
+        "targets_per_sync_second": 3176.289964313047,
+        "median_seconds": 1.2909727080000266,
+        "clipped": 272
+      },
+      "1": {
+        "updates": 90,
+        "targets_per_sync_second": 3513.893559457055,
+        "median_seconds": 1.167797812500055,
+        "clipped": 44
+      },
+      "2": {
+        "updates": 420,
+        "targets_per_sync_second": 3178.942473040381,
+        "median_seconds": 1.2909727080000266,
+        "clipped": 192
+      },
+      "3": {
+        "updates": 90,
+        "targets_per_sync_second": 2887.6133776126935,
+        "median_seconds": 1.418233291500087,
+        "clipped": 36
+      }
+    },
+    "ac_samples": 0,
+    "system_samples": 75,
+    "swap_range_mib": [
+      0.0,
+      0.0
+    ]
+  },
+  "forecast_snapshot": {
+    "utc": "2026-12-11T17:20:03.828861+00:00",
+    "update": 87187,
+    "charged_broad_seconds": 115104.71223958604,
+    "targets_per_charged_broad_second": 3102.5484973775247,
+    "registered_usable_targets": 546025472,
+    "registered_remaining": 188907520,
+    "hours_to_review": 16.02646882233721,
+    "registered_hours_remaining": 16.91329278348616
+  }
+}
