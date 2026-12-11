@@ -203,3 +203,11 @@ The last 30 complete pre-shutdown cycles (updates 85,651–86,250) and the first
 | Deep | 2,883.6 | 2,887.6 |
 
 The pre-shutdown window had 75/75 AC samples and the new window had 0/75. These are sequential windows over different training tokens. At the forecast snapshot (update 87,187), the campaign averaged 3,102.5 useful targets per charged broad second. The registered corpus had 188,907,520 usable targets left, covering 16.91 charged hours, with 16.03 hours to the 48-hour review. [Recovery measurements and manifest digests](figures/reboot-recovery.json)
+
+### Pause before transport
+
+At 11:51 a.m. CST on December 11 the managed worker paused at **88,601** and released its lock. Manifest verification covered the model, optimizer and state files. The next token cursor is **362,909,696**. Rolling generations 88,072 and 88,601 and both pre-update pins were present. The post-update segment completed 2,334 updates, applied 9,560,064 fresh targets and charged 3,116.20 seconds. Tranche 5 first contributed at 87,166 and its first covering save was 87,168.
+
+Across nine worker segments, observed attempted, uniquely applied and durable counts all reached 362,909,696 targets. Replay remained zero. Broad time totaled 32.5015 charged hours, averaging 3,101.65 useful targets per charged second. The latest periodic Standard evaluation at 87,625 scored 1.40757 bits per byte and 45.13 perplexity on 260,659 targets. The transport checkpoint has no separate validation measurement.
+
+The verified registered prefix had 183,115,776 usable targets left, or 16.40 charged hours at that rate. The 48-hour review was **15 hours 30 minutes of training** away, leaving about 54 minutes of data margin. Time with the worker paused is outside the broad ledger. [Validation, charged-time and restart throughput charts](figures/README.md)

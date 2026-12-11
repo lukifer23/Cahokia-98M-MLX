@@ -11,7 +11,9 @@ Cahokia is a from-scratch language model experiment for an 18 GiB Apple M3 Pro. 
 
 ## Current status
 
-Broad pretraining is underway on the pinned three-source corpus. An early recovery checkpoint has been exported in BF16 and reloaded in a fresh process for cached decoding at all three depths. An 8,192-token continuation update has been qualified. The audited corpus holds 546.03M training IDs. At the six-hour pin, update 15,939, Standard improved prediction over Fast on all 72 held-out passages. Python improved on both the original and independent repository panels at the six-hour pin. Broad training resumed on the reference recipe, crossed into the 200M-ID tranche at update 23,443, and reached a routine Standard best of 1.40686 bits per byte and 45.05 perplexity at update 64,420. At the day-one pin, update 65,292, Standard beat Fast on 71 of 72 passages and Python improved on 63 of 64 independent repositories compared with the six-hour pin. Useful long-context behavior and paired answer quality remain open. [Campaign progress](docs/progress.md) · [Campaign requirements](docs/requirements.md)
+Broad pretraining paused for transport at update **88,601**, with **362,909,696 targets** durable after **32.50 charged broad hours**. The post-update run restored from 86,267 with zero replay and sustained 3,176 targets per synchronized second over 30 complete depth cycles. The latest routine Standard validation scored 1.40757 bits per byte at update 87,625. The registered corpus covers another 16.40 charged hours at the campaign rate, with 15.50 hours to the 48-hour review.
+
+At the day-one pin, Standard beat Fast on 71 of 72 held-out passages, and Python improved on 63 of 64 independent repositories compared with the six-hour pin. The early BF16 export supports cached decoding at all three depths, and a full 8,192-token continuation update has been qualified. Useful long-context behavior and paired answer quality remain open. [Campaign progress](docs/progress.md#pause-before-transport) · [Updated research figures](docs/figures/README.md)
 
 ## Stack and quick start
 

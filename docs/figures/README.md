@@ -1,12 +1,12 @@
 # Cahokia research figures
 
-The first two figures report completed measurements from the broad run. The charts are versioned snapshots. The CSV files contain every plotted point along with its update range and source segment.
+These figures report completed measurements from the broad run. The charts are versioned snapshots. The CSV files contain every plotted point along with its update range and source segment.
 
 ![Standard validation loss by source and applied targets](standard-validation.png)
 
 [Validation measurements CSV](standard-validation.csv)
 
-The Standard-depth validation points all use the same 72 holdout documents and 1,024-token context. At update 65,292 the outgoing and restored source events retain separate CSV rows. Their identical scores overlap in the graph. The source lines use each source's observed bytes and loss. The overall line divides summed loss by summed original bytes. The lines connect observed points for readability. They do not identify an effect of recurrent depth.
+The series contains 70 evaluation events through update 87,625. The Standard-depth validation points all use the same 72 holdout documents and 1,024-token context. At update 65,292 the outgoing and restored source events retain separate CSV rows. Their identical scores overlap in the graph. The source lines use each source's observed bytes and loss. The overall line divides summed loss by summed original bytes. The lines connect observed points for readability. They do not identify an effect of recurrent depth.
 
 ![Training throughput and update latency by recurrent depth](broad-depth-cost.png)
 
@@ -15,6 +15,12 @@ The Standard-depth validation points all use the same 72 holdout documents and 1
 The comparison uses ten complete cycles covering broad updates 2,971–3,170. Each update contributes 4,096 useful targets. There are 30 Fast, 140 Standard, and 30 Deep updates. Throughput divides the total useful targets by the sum of synchronized update and data assembly times. The p95 is the nearest-rank percentile.
 
 The [sustained audit CSV](broad-sustained-audit.csv) preserves two later 600-update windows from the same resumed worker. Each contains 30 complete depth cycles at 1,024 context and 4,096 targets per update. The file includes an aggregate row and a row per depth for each window. Divide useful targets by synchronized update seconds for training throughput. Data assembly is recorded separately. The p95 uses nearest rank. Clipping frequency is the number of clipped updates divided by all updates in the row.
+
+## Matched throughput across the macOS update
+
+![Useful targets per synchronized second before and after the restart](reboot-throughput.png)
+
+Each window contains 600 updates with the same schedule, including 90 Fast, 420 Standard, and 90 Deep. Pre-shutdown and post-restore throughput averaged 3,159 and 3,176 useful targets per synchronized second. The earlier window ran on AC power and the later one on battery. [Window boundaries, timings and recovery receipts](reboot-recovery.json)
 
 ## Rebuild from the CSV files
 
@@ -36,13 +42,13 @@ Use `--panel full` for the full 72-document curve. The plotter requires complete
 
 ## Throughput and loss over active training
 
-![Broad-worker throughput and Standard-depth validation loss across the first hour](active-history.png)
+![Broad-worker throughput and Standard-depth validation loss across 32.50 charged hours](active-history.png)
 
 [Active-history measurements CSV](active-history.csv)
 
-The first-hour timeline joins three completed broad-worker segments to their compute ledger rows. Throughput includes all charged worker time in each segment. Dashed separators mark the resumes, including the append that expanded corpus capacity to 96M IDs. A validation point is located within bounds set by logged update and data times and the segment's total charged time. The older logs lack exact evaluation timestamps, so the plot shows horizontal timing bounds. Pauses between worker segments contribute no active time.
+The timeline joins all nine completed broad-worker segments through the travel checkpoint at update 88,601 to their compute ledger rows. It covers 32.50 charged hours. Segment throughput includes validation and checkpoint work. Dashed lines mark resumes. Horizontal bars around the validation points bound their timing using logged update and data times and total segment time. Time between worker sessions contributes no charged training hours.
 
-Rebuild from the checked-in CSV with the command below. The original CSV was exported with `uv run python scripts/export-active-history.py broad-first OUTPUT.csv --through-update 2622`. That command requires local logs and ledger records.
+Rebuild from the checked-in CSV with the command below. The current CSV was exported with `uv run python scripts/export-active-history.py broad-first OUTPUT.csv --through-update 88601`. That command requires local logs and ledger records.
 
 ```sh
 uv run --no-project --python 3.12 --with matplotlib==3.10.8 python scripts/plot-research.py docs/figures docs/figures --active-history docs/figures/active-history.csv

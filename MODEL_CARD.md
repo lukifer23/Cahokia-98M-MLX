@@ -1,6 +1,6 @@
 # Cahokia-98M model card
 
-Cahokia-98M is a 97,536,768-parameter research language model trained from scratch on an Apple M3 Pro with 18 GiB of unified memory. The experiment measures whether extra passes through the same two learned blocks improve predictions and answers enough to justify their compute cost. Broad pretraining is in progress. The latest matched full-panel depth review is at the day-one pin, update 65,292. The best routine Standard result so far was recorded at update 64,420. The locally exported base weights come from update 1,157.
+Cahokia-98M is a 97,536,768-parameter research language model trained from scratch on an Apple M3 Pro with 18 GiB of unified memory. The experiment measures whether extra passes through the same two learned blocks improve predictions and answers enough to justify their compute cost. Broad pretraining is in progress. The latest matched full-panel depth review is at the day-one pin, update 65,292. Broad weights and optimizer state are durable through the transport pause at update 88,601. The latest periodic Standard measurement at 87,625 scored 1.40757 bits per byte (45.13 perplexity). The lowest observed Standard loss was 1.40479 bits per byte on the restored update 86,267. The locally exported base weights come from update 1,157.
 
 ## Model and training
 

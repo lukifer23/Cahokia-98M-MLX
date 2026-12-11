@@ -2,6 +2,7 @@
 """Render publication figures from Cahokia's sanitized CSV exports."""
 import argparse
 import csv
+import json
 import math
 from collections import defaultdict
 from pathlib import Path
@@ -112,11 +113,13 @@ def active_history(source, output):
                                       gridspec_kw={"height_ratios": (1, 1.25)})
     fig.subplots_adjust(left=.13, right=.96, top=.76, bottom=.18, hspace=.26)
     speed_color, loss_color = DEPTH["Fast"], DEPTH["Standard"]
+    total_hours = series["throughput"][-1][1]
     for start, end, value, _ in series["throughput"]:
         rate = float(value)
         speed.hlines(rate, start, end, color=speed_color, lw=3)
-        speed.annotate(f"{rate:,.0f}", ((start + end) / 2, rate), xytext=(0, 6),
-                       textcoords="offset points", ha="center", color=speed_color, fontsize=9)
+        if end - start > .07 * total_hours:
+            speed.annotate(f"{rate:,.0f}", ((start + end) / 2, rate), xytext=(0, 6),
+                           textcoords="offset points", ha="center", color=speed_color, fontsize=9)
     rates = [float(value) for _, _, value, _ in series["throughput"]]
     speed.set_ylim(min(rates) - 120, max(rates) + 120)
     speed.set_ylabel("Useful targets/s")
@@ -129,14 +132,38 @@ def active_history(source, output):
     for start, _, _, label in series["event"]:
         for ax in (speed, loss):
             ax.axvline(start, color="#7d8896", lw=.8, linestyle="--", zorder=1)
-        speed.text(start, 1.07, label, transform=speed.get_xaxis_transform(), fontsize=8,
-                   color=MUTED, ha="left", va="bottom")
+        if len(series["event"]) <= 3:
+            speed.text(start, 1.07, label, transform=speed.get_xaxis_transform(), fontsize=8,
+                       color=MUTED, ha="left", va="bottom")
     for ax in (speed, loss):
         ax.grid(axis="y")
         ax.tick_params(length=0)
     heading(fig, "Throughput and loss over active training", "Completed broad-worker segments · Standard-depth language holdout",
             "Intervals show worker throughput averages and bounds on validation timing. Paused time is excluded.")
     finish(fig, output, "active-history")
+
+
+def recovery_throughput(source, output):
+    data = json.loads(source.read_text())
+    fig, ax = plt.subplots(figsize=(8.4, 4.55))
+    fig.subplots_adjust(left=.18, right=.96, top=.75, bottom=.18)
+    positions = list(range(4))
+    for window, offset, color, label in (("before_cycles", -.18, "#837d73", "Before shutdown"),
+                                         ("after_cycles", .18, DEPTH["Fast"], "After restore")):
+        rates = data[window]["by_depth"]
+        bars = ax.barh([p + offset for p in positions],
+                       [rates[k]["targets_per_sync_second"] for k in ("all", "1", "2", "3")],
+                       height=.31, color=color, label=label)
+        ax.bar_label(bars, fmt="{:,.0f}", padding=4, fontsize=9)
+    ax.set(yticks=positions, yticklabels=["All depths", "Fast", "Standard", "Deep"],
+           xlabel="Useful targets per synchronized second", xlim=(0, 3950))
+    ax.invert_yaxis()
+    ax.grid(axis="x")
+    ax.legend(loc="lower center", bbox_to_anchor=(.58, .99), ncols=2)
+    heading(fig, "Broad training throughput across the restart",
+            "Apple M3 Pro · 30 complete depth cycles per window · 4,096 targets per update",
+            "Before: updates 85,651–86,250 on AC. After: updates 86,291–86,890 on battery.")
+    finish(fig, output, "reboot-throughput")
 
 
 def paired_checkpoints(source, panel, context):
@@ -224,6 +251,9 @@ def main():
     setup()
     validation(args.source / "standard-validation.csv", args.output)
     cost(args.source / "broad-depth-cost.csv", args.output)
+    recovery = args.source / "reboot-recovery.json"
+    if recovery.exists():
+        recovery_throughput(recovery, args.output)
     if args.active_history is not None:
         active_history(args.active_history, args.output)
     if points is not None:
