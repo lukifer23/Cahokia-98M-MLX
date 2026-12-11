@@ -139,9 +139,12 @@ def main():
     launch.add_argument("--varying", action="store_true")
     launch.add_argument("--mixture", action="store_true")
     launch.add_argument("--low-resource", action="store_true", help="use context 512 and accumulation one")
-    for action in ("status", "pause", "resume", "stop"):
+    for action in ("status", "pause", "resume", "stop", "admit-os-stop"):
         managed = commands.add_parser(action, help=f"{action} a managed run")
         managed.add_argument("name")
+        if action == "admit-os-stop":
+            managed.add_argument("--attempt", required=True)
+            managed.add_argument("--evidence", required=True, help="independent evidence of OS shutdown")
         if action == "resume":
             managed.add_argument("--batch-size", type=int, choices=(1, 2, 4), help="regroup unchanged broad sequences")
     gpu = commands.add_parser("gpu-samples", help="sample the read-only Apple GPU device counter")
@@ -319,7 +322,7 @@ def main():
             parser.error(str(exc))
         print(json.dumps(result, indent=2))
         return
-    if args.command in {"launch-context", "launch-sft", "launch-reward-control", "launch-policy", "launch-pretraining", "launch-qualification", "status", "pause", "resume", "stop"}:
+    if args.command in {"launch-context", "launch-sft", "launch-reward-control", "launch-policy", "launch-pretraining", "launch-qualification", "status", "pause", "resume", "stop", "admit-os-stop"}:
         from cahokia.runtime import supervisor
 
         try:
@@ -391,6 +394,8 @@ def main():
                 })
             elif args.command == "status":
                 result = supervisor.status(args.name)
+            elif args.command == "admit-os-stop":
+                result = supervisor.admit_os_stop(args.name, args.attempt, args.evidence)
             elif args.command == "resume":
                 result = supervisor.launch(args.name, batch_size=args.batch_size)
             else:

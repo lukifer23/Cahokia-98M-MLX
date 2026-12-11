@@ -33,3 +33,7 @@ Graceful pause writes at the next completed update when there is new work. An ab
 
 
 At natural broad-run milestones, the outgoing worker records Standard loss on the just-published generation before releasing compute. The fresh worker restores that generation and scores it before the next update. The local receipts bind the checkpoint digest, evaluator revision, BF16 precision, context, opaque document IDs, and each window's token hash and target count. A difference greater than 0.000001 nats per target holds training at the saved boundary and records the first divergent document or window. Earlier scheduled pauses may lack an outgoing receipt. A fresh restored observation cannot supply that missing measurement.
+
+The managed stop command records an operator stop and keeps it terminal. When the worker receives SIGINT or SIGTERM, it records the external signal and pauses at the next optimizer boundary. A signal alone does not identify its sender. For older workers the boundary reason `stop` covered both cases. Check the attempt-specific request and corroborate the time of termination against the operating system's shutdown records. An absent or stale request alone cannot establish the cause.
+
+For a corroborated legacy OS shutdown, use `cahokia admit-os-stop RUN --attempt ATTEMPT --evidence 'system event and timestamp'`, then the usual managed resume. Admission records the original status, request and evidence beside the attempt log under the run lock. Resume checks the receipt against the same records. Keep an ambiguous stop terminal.

@@ -62,6 +62,30 @@ def request(name, action):
     return {"run": name, "requested": action, "attempt": current["attempt"]}
 
 
+def stop_evidence(path, previous):
+    if previous["state"] != "stopped" or previous.get("reason"):
+        raise ValueError("reclassification applies only to legacy stops without a recorded reason")
+    pending = read_json(path / "request.json") if (path / "request.json").exists() else None
+    if pending and pending["attempt"] == previous["attempt"]:
+        raise ValueError("an operator request exists for this attempt")
+    return {"status": previous, "request": pending}
+
+
+def admit_os_stop(name, attempt, evidence):
+    """Bind the operator's independently corroborated shutdown finding to one legacy attempt."""
+    path = run_path(name)
+    with (path / "run.lock").open("rb") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        previous = read_json(path / "status.json")
+        if previous["attempt"] != attempt or not evidence.strip():
+            raise ValueError("provide the exact stopped attempt and corroborating system evidence")
+        receipt = {**stop_evidence(path, previous), "evidence": evidence, "utc": utc_now()}
+        destination = path / f"{attempt}-os-stop.json"
+        with destination.open("x") as out:
+            print(json.dumps(receipt, indent=2), file=out)
+    return receipt
+
+
 def launch(name, config=None, *, batch_size=None):
     path = run_path(name)
     if config is not None:
@@ -86,7 +110,15 @@ def launch(name, config=None, *, batch_size=None):
             config = {**config, "batch_size": batch_size, "accumulation": new_accumulation}
         if (path / "status.json").is_file():
             previous = read_json(path / "status.json")
-            if previous["state"] in {"completed", "stopped", "insufficient-reward"}:
+            if previous["state"] == "stopped":
+                receipt_path = path / (previous["attempt"] + "-os-stop.json")
+                if not receipt_path.is_file():
+                    raise RuntimeError("terminal stop; legacy records require independently confirmed OS shutdown")
+                expected = stop_evidence(path, previous)
+                receipt = read_json(receipt_path)
+                if any(receipt[key] != value for key, value in expected.items()) or not receipt["evidence"]:
+                    raise RuntimeError("OS shutdown admission differs from the stopped attempt")
+            if previous["state"] in {"completed", "insufficient-reward"}:
                 raise RuntimeError("run already reached a terminal state")
             if previous["state"] == "awaiting-corpus":
                 from cahokia.data.stream import part_path
@@ -142,7 +174,11 @@ def worker(name, attempt, inherited_lock):
     record = {"attempt": attempt, "pid": os.getpid(), "state": "running", "heartbeat": utc_now(),
               "failure_streak": failures}
     finish = Event()
-    signal_request = Event()
+    received_signal = None
+
+    def on_signal(signum, frame):
+        nonlocal received_signal
+        received_signal = signal.Signals(signum).name
 
     def heartbeat():
         while not finish.wait(3):
@@ -155,13 +191,18 @@ def worker(name, attempt, inherited_lock):
     def control(row):
         if row is not None:
             update(update=row["update"], loss=row["loss"], depth=row["depth"])
-        if signal_request.is_set():
-            return "stop"
         try:
             pending = read_json(root / "request.json")
         except FileNotFoundError:
-            return None
-        return pending["action"] if pending["attempt"] == attempt else None
+            pending = None
+        if pending and pending["attempt"] == attempt:
+            update(reason="operator-" + pending["action"])
+            return pending["action"]
+        if received_signal:
+            reason = "external-signal-" + received_signal
+            update(reason=reason)
+            return reason
+        return None
 
     def admit_checkpoint():
         plan = storage_plan(home, Path(__file__).resolve().parents[3], 20 * GIB, 15 * GIB, 2 * GIB)
@@ -169,7 +210,7 @@ def worker(name, attempt, inherited_lock):
             raise RuntimeError("checkpoint generation would exceed disk cap or reserve")
 
     for signum in (signal.SIGINT, signal.SIGTERM):
-        signal.signal(signum, lambda *_: signal_request.set())
+        signal.signal(signum, on_signal)
     ticker = Thread(target=heartbeat, daemon=True)
     ticker.start()
     update()
