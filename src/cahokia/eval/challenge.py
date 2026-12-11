@@ -8,7 +8,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from cahokia.config import DEPTHS
-from cahokia.data.chat import CHAT_TEMPLATE_SHA256, user_prompt_ids
+from cahokia.data.chat import CHAT_TEMPLATE_SHA256, control_ids, user_prompt_ids
 from cahokia.data.fineweb import sha256_file
 from cahokia.data.tokenizer import encode_text, load_tokenizer
 from cahokia.eval.panel import FORMAT
@@ -139,7 +139,7 @@ def paired_scores(original, alternative, *, expect_change):
 
 
 def evaluate(destination, tokenizer_path, generation, output, *, protocol=PROTOCOL):
-    from cahokia.model.inference import generate, load_checkpoint
+    from cahokia.model.inference import generate, load_checkpoint, score_document_reference
 
     manifest = json.loads((destination / "manifest.json").read_text())
     stream = destination / "cases.jsonl"
@@ -163,16 +163,36 @@ def evaluate(destination, tokenizer_path, generation, output, *, protocol=PROTOC
         raise ValueError("incomplete development challenge")
     model, tokenizer, state = load_checkpoint(generation, tokenizer_path)
     metrics = defaultdict(Counter)
+    likelihood = defaultdict(Counter)
     output.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     with output.open("x", buffering=1) as receipt:
         print(json.dumps({"record": "header", "protocol": protocol, "checkpoint_update": state["update"],
                           "checkpoint_sha256": sha256_file(generation / "complete.json"),
-                          "manifest_sha256": sha256_file(destination / "manifest.json")}), file=receipt)
+                          "manifest_sha256": sha256_file(destination / "manifest.json"),
+                          "candidate_protocol": "canonical-complete-answer-logprob-v1"}), file=receipt)
         for depth in DEPTHS:
             for pair, group in by_pair.items():
                 responses = {}
+                candidates = {}
+                for label in ("original", "relevant_edit"):
+                    answer = json.dumps(asdict(Answer(**group[label]["gold"])), separators=(",", ":"))
+                    candidates[label] = [*encode_text(tokenizer, answer), control_ids(tokenizer)["end_turn"]]
+                margins = {}
                 for variant in variants:
                     row = group[variant]
+                    if variant in VARIANTS:
+                        prefix = user_prompt_ids(tokenizer, row["prompt"])
+                        results = {label: score_document_reference(model, prefix, tokens, depth=depth)
+                                   for label, tokens in candidates.items()}
+                        # Positive log odds favor the edited answer, including on the original prompt.
+                        margin = results["original"]["loss_nats"] - results["relevant_edit"]["loss_nats"]
+                        margins[variant] = margin
+                        oriented = margin if variant == "relevant_edit" else -margin
+                        counts = likelihood[f"{row['domain']}/depth{depth}/{variant}"]
+                        counts.update(prompts=1, correct_preference=int(oriented > 0),
+                                      ties=int(margin == 0), gold_log_odds_sum=oriented)
+                        print(json.dumps({"record": "candidate", "pair": pair, "variant": variant,
+                                          "depth": depth, "nll": results, "edited_log_odds": margin}), file=receipt)
                     generated = generate(model, tokenizer, row["prompt"], depth=depth,
                                          max_new_tokens=ANSWER_BUDGET, context_limit=CONTEXT)
                     gold = parse_answer(json.dumps(row["gold"]))
@@ -186,5 +206,11 @@ def evaluate(destination, tokenizer_path, generation, output, *, protocol=PROTOC
                     changed = variant != "irrelevant_edit"
                     key = f"{original['domain']}/depth{depth}/{variant}"
                     metrics[key].update(paired_scores(responses["original"], responses[variant], expect_change=changed))
-        print(json.dumps({"record": "summary", "metrics": metrics}, sort_keys=True), file=receipt)
-    return {"receipt": str(output), "protocol": protocol, "metrics": metrics}
+                    if variant in margins:
+                        difference = margins[variant] - margins["original"]
+                        correct = margins[variant] > 0 if changed else margins[variant] < 0
+                        likelihood[key].update(edited_log_odds_change_sum=difference,
+                                               both_preferences_correct=int(margins["original"] < 0 and correct))
+        summary = {"metrics": metrics, "candidate_likelihood": likelihood}
+        print(json.dumps({"record": "summary", **summary}, sort_keys=True), file=receipt)
+    return {"receipt": str(output), "protocol": protocol, **summary}

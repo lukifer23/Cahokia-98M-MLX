@@ -127,12 +127,20 @@ def comparison_columns(depth, domain, paired):
     return result
 
 
-def milestone_rows(phase, evaluations, checkpoints, segment_headers, known):
+def milestone_rows(phase, evaluations, checkpoints, writes, segment_headers, known):
     for row in evaluations:
-        checkpoint = checkpoints.get(row["update"])
-        if row.get("restart_checkpoint_sha256") and (not checkpoint or
-                digest(checkpoint / "complete.json") != row["restart_checkpoint_sha256"]):
-            checkpoint = None
+        candidates = checkpoints.get(row["update"], {})
+        checkpoint_digest = row.get("restart_checkpoint_sha256")
+        checkpoint = candidates.get(checkpoint_digest)
+        if checkpoint_digest is None and len(candidates) == 1:
+            receipts = writes.get(row["update"], [])
+            if len(receipts) == 1 and receipts[0]["segment"] == row.get("applied_segment"):
+                manifest, path = next(iter(candidates.items()))
+                saved = json.loads((path / "state.json").read_text())
+                producer = segment_headers[receipts[0]["segment"]]
+                if (saved.get("attempt") == producer.get("attempt")
+                        and saved.get("source_commit") == producer.get("source_commit")):
+                    checkpoint_digest, checkpoint = manifest, path
         state = json.loads((checkpoint / "state.json").read_text()) if checkpoint else {}
         header = segment_headers.get(row.get("evaluation_segment"), {})
         provenance = state or header
@@ -153,9 +161,6 @@ def milestone_rows(phase, evaluations, checkpoints, segment_headers, known):
                                       ("model", "recipe", "schedule", "context", "accumulation") if key in provenance},
                 "mlx": provenance.get("mlx"), "python": provenance.get("python"),
                 "panel_fingerprint": row.get("panel_fingerprint"), "evaluation_segment": row.get("evaluation_segment")}
-        checkpoint_digest = row.get("restart_checkpoint_sha256")
-        if checkpoint_digest is None and checkpoint is not None:
-            checkpoint_digest = digest(checkpoint / "complete.json")
         yield ({"checkpoint_sha256": checkpoint_digest,
                 "checkpoint_update": row["update"], "phase": metadata_phase,
                 "applied_targets": targets, "phase_applied_targets": targets,
@@ -189,13 +194,17 @@ def export_research(name, report, output):
         key = identity(info, known)
         performance_rows.extend({"run": name, "phase": header.get("phase"), "metadata_id": key, **row} for row in performance(header, stream, segment))
 
-    checkpoints = {}
+    checkpoints = defaultdict(dict)
     for directory in (home / "checkpoints" / ("managed-" + name), home / "milestones" / name):
         for path in sorted(directory.glob("*/state.json")):
             if (path.parent / "complete.json").is_file():
                 state = json.loads(path.read_text())
-                checkpoints[state["update"]] = path.parent
-    measurements = list(milestone_rows(phase, report["evaluation_events"], checkpoints, segment_headers, known))
+                checkpoints[state["update"]][digest(path.parent / "complete.json")] = path.parent
+    writes = defaultdict(list)
+    for receipt in report["checkpoint_writes"]:
+        if "update" in receipt:
+            writes[receipt["update"]].append(receipt)
+    measurements = list(milestone_rows(phase, report["evaluation_events"], checkpoints, writes, segment_headers, known))
     for path in sorted((home / "private" / "language-depth").glob("review-*.jsonl")):
         for header, depth, totals, paired, event_id in paired_rows(path):
             if header.get("run") != name:
@@ -271,7 +280,7 @@ def export_research(name, report, output):
                   f"ledger attribution {segment['ledger_attribution']}", file=stream)
         for part in report.get("registered_tranche_exposure") or ():
             print(f"- Tranche {part['part']} · {part['stored_ids']} IDs · first recorded applied update "
-                  f"{part['first_applied_update']} · first durable exposure update {part['first_durable_update']}", file=stream)
+                  f"{part['first_applied_update']} · first covering checkpoint {part['first_durable_update']}", file=stream)
         print("\nSee the checked-in progress and qualification reports for research decisions and interventions.\n"
               "\n## Shared provenance\n\n```json", file=stream)
         print(json.dumps(known, sort_keys=True, indent=2), file=stream)

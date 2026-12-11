@@ -8,6 +8,7 @@ import sqlite3
 import statistics
 from contextlib import closing
 from datetime import UTC, datetime
+from pathlib import Path
 
 from cahokia.campaign import BROAD_BUDGET_SECONDS, artifact_home
 from cahokia.config import PARAMETERS
@@ -31,6 +32,10 @@ def summarize(name):
     evaluation_events = []
     receipts = []
     attempted = 0
+    observed_spans = set()
+    replayed_targets = 0
+    replay_seconds = 0.0
+    spans_complete = True
     observed_seconds = 0.0
     ledger = ledger_rows()
     counted_ledger_rows = set()
@@ -65,11 +70,20 @@ def summarize(name):
                 row["source_segment"] = segment["segment"]
                 updates[row["update"]] = row
                 attempted += row["useful_targets"]
+                if header.get("phase") == "broad-pretraining" and "cursor" not in row:
+                    spans_complete = False
+                elif header.get("phase") == "broad-pretraining":
+                    span = row["cursor"], row["useful_targets"]
+                    if span in observed_spans:
+                        replayed_targets += row["useful_targets"]
+                        replay_seconds += row["update_seconds"]
+                    observed_spans.add(span)
                 observed_seconds += row["update_seconds"]
                 segment["updates"] += 1
                 segment["useful_targets"] += row["useful_targets"]
                 segment["update_seconds"] += row["update_seconds"]
             elif "evaluation" in row:
+                row["applied_segment"] = updates.get(row["update"], {}).get("source_segment")
                 row["evaluation_segment"] = segment["segment"]
                 row["evaluation_event_id"] = row.get("restart_event_id", f"{path.stem}:{line_number}")
                 row.pop("restart_documents", None)
@@ -81,6 +95,9 @@ def summarize(name):
                 evaluations.append(row)
                 evaluation_events.append(row)
             elif "checkpoint" in row:
+                generation = Path(row["checkpoint"]).name
+                if GENERATION.fullmatch(generation):
+                    row.update(generation=generation, update=int(generation[1:13]), segment=path.stem)
                 receipts.append(row)
         segmented.append(segment)
     active_seconds = sum(segment["active_seconds"] or 0.0 for segment in segmented)
@@ -153,12 +170,16 @@ def summarize(name):
         "evaluation_events": evaluation_events, "checkpoint_writes": receipts,
     }
     if plan is not None:
+        report.update(observed_replayed_targets=replayed_targets if spans_complete else None,
+                      observed_replay_update_seconds=replay_seconds if spans_complete else None)
         report["broad_forecast"] = broad_forecast(plan, applied, active_seconds, rate)
-        report["registered_tranche_exposure"] = tranche_exposure(plan, rows, durable_update)
+        covering = [receipt for receipt in receipts if receipt.get("update") in updates
+                    and updates[receipt["update"]]["source_segment"] == receipt["segment"]]
+        report["registered_tranche_exposure"] = tranche_exposure(plan, rows, covering)
     return report
 
 
-def tranche_exposure(plan, rows, durable_update):
+def tranche_exposure(plan, rows, covering):
     from cahokia.data.stream import part_path
 
     prefix = plan.get("dataset_prefix_sha256")
@@ -178,11 +199,13 @@ def tranche_exposure(plan, rows, durable_update):
             return None
         first = next((row for row in rows
                       if "cursor" in row and row["cursor"] <= offset <= row["cursor"] + row["useful_targets"]), None)
+        save = next((receipt for receipt in covering if first and receipt["update"] >= first["update"]), None)
         exposure.append({"part": number, "prefix_sha256": expected, "start_token": offset, "stored_ids": count,
                          "first_applied_update": first["update"] if first else None,
                          "first_applied_segment": first["source_segment"] if first else None,
-                         "first_durable_update": first["update"] if first and durable_update is not None
-                         and first["update"] <= durable_update else None})
+                         "first_durable_update": save["update"] if save else None,
+                         "first_covering_generation": save["generation"] if save else None,
+                         "first_covering_segment": save["segment"] if save else None})
         offset += count
     return exposure
 
