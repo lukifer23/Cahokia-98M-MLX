@@ -1,0 +1,21 @@
+{
+  "broad_update": 90668,
+  "broad_seconds": 119818.63793429502,
+  "review_start_ledger_seconds": 124448.08849400296,
+  "review_end_ledger_seconds": 125891.34725858796,
+  "by_phase_seconds": {
+    "capability-evaluation": 297.1186200009979,
+    "generation": 5.739580208999541,
+    "paired-language-review": 122.4578731670008,
+    "paired-language-comparison": 58.76830625000002,
+    "development-challenge-evaluation": 298.88708900000347,
+    "development-decision-probe": 38.66561604200251,
+    "recurrent-diagnostics": 97.90855029099839,
+    "history-probe": 27.061232083000505,
+    "checkpoint-midpoint": 143.42334537499846,
+    "development-components": 31.8022943750002,
+    "completion-pairs": 31.521982999998727,
+    "averaging-controls": 126.7774853339979,
+    "averaged-completion-pairs": 163.12678945800144
+  }
+}

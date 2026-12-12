@@ -1,6 +1,6 @@
 # Cahokia research figures
 
-These figures report completed measurements from the broad run. The charts are versioned snapshots. The CSV files contain every plotted point along with its update range and source segment.
+These figures report completed measurements from the broad run. The charts are versioned snapshots. CSV and JSON files contain the plotted measurements and the checkpoint or segment identities.
 
 ![Standard validation loss by source and applied targets](standard-validation.png)
 
@@ -122,3 +122,5 @@ The [v2 development results](edits-90668.csv) compare updates 65,292 and 90,668.
 The [answer decomposition](answer-components-90668.json) reports losses in nats per response. Its `change` contrasts subtract day one from the interim checkpoint. [Midpoint comparisons](midpoints-90668.json) include changes versus each individual endpoint and versus the mean endpoint loss. The [independent reconstruction](averaging-controls-90668.json) uses the later midpoint as the reference for `minus_mean`. The scalar in the calibration table multiplies logits before softmax. The original 72 documents and 64 independent Python repositories are reused.
 
 The [single-token test](completions-90668.json) records individual binary preferences, both-correct and reversed fractions, ties, greedy top-1 and signed logit sums. Multiply the both-correct fraction by the number of pairs to recover each count. A strict two-token comparison can be correct while neither token is the global maximum. The confidence intervals resample pairs within each template and exclude uncertainty in template choice. [Frozen protocol and commands](../evaluation.md#single-token-counterfactual-stress-test)
+
+The [averaged-model test](averaged-completions-90668.json) reports strict pair results at all three depths and structured v2 generation at Standard only. The later and four-pin mean changes use raw 90,668 as reference. The earlier mean has no matched raw endpoint on this new test. Each comparison is conditional on the chosen templates.

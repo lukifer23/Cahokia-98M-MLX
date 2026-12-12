@@ -11,11 +11,13 @@ Cahokia is a from-scratch language model experiment for an 18 GiB Apple M3 Pro. 
 
 ## Current status
 
-**December 11, 2026.** The interim review at update **90,668** covers **371,376,128 durable targets** and **33.28 charged broad hours**. The worker averaged 3,099 useful targets per charged second with zero observed replay. The registered 24-part corpus supplies **1,000,005,632 usable targets** (10.25 per parameter if fully consumed). The next scheduled review is at 48 broad hours.
+**December 11, 2026.** The interim review at update **90,668** covers **371,376,128 durable targets** and **33.28 charged broad hours**. The worker averaged 3,099 useful targets per charged second with zero observed replay. The registered 24-part corpus supplies **1,000,005,632 usable targets** (10.25 per parameter if fully consumed). Training is paused for a decision before the scheduled 48-hour review.
 
 **Prediction improved unevenly.** On 72 fixed documents, Standard scored **1.42620 bits per byte**, a 0.38% gain over day one that missed the interim threshold. Educational text and Wikipedia improved. Python worsened on 60 of 64 independent repositories. Recent training exposure differed sharply between the two checkpoints.
 
 The second pass improved 70 of 72 documents. The third improved eight. Standard benefited from correct history beyond 64 tokens, but no depth generated a valid answer on the structured factual-edit challenge. The current base model is unsuitable for instruction following.
+
+**Checkpoint averaging improved language loss, with mixed task results.** The [four-pin mean](docs/research-report.md#sensitivity-to-checkpoint-choice) reached **1.30833 BPB** in a read-only experiment. It improved longer lookups but worsened variable binding. All three weight averages scored zero valid answers on the 96-prompt structured edit challenge. The original checkpoints are intact.
 
 [Living manuscript](docs/research-report.md#interim-review-at-update-90668) · [Checkpoint evidence](docs/progress.md#interim-review-at-update-90668) · [Research figures](docs/figures/README.md)
 

@@ -4,7 +4,7 @@
 
 ## Abstract
 
-How much does an extra invocation of a shared block pair buy during small-scale language model training? We study a decoder with 97,536,768 distinct trainable parameters under a 168-hour active compute ceiling on an 18 GiB laptop. We intervene on inference depth while holding weights and validation tokens fixed. At the day-one checkpoint (267,436,032 applied targets), a second pass reduced pooled loss by 0.01259 bits per original byte on 72 documents. A third pass increased it by 0.00137. After another 104 million targets, the second pass still improved 70 of 72 documents, while the third improved eight. The pooled Standard gain across checkpoints was .38%, with a paired interval spanning zero. Better prose coincided with worse Python on 60 of 64 independent repositories. Neither checkpoint solved three informal task probes. Isolating the third pass’s directional change worsened prediction at both checkpoints. Removing earlier history raised loss, but none of the greedy outputs on the structured edit test parsed. We also find a substantial association between training-source composition and gradient clipping. In an exploratory test, averaging four retained checkpoints reduced pooled loss from 1.42620 to 1.30833 bits per byte against the latest raw pin. We report prediction, behavior and cost separately. The dataset is small, checkpoints are dependent, and there is no independently trained untied control.
+How much does an extra invocation of a shared block pair buy during small-scale language model training? We study a decoder with 97,536,768 distinct trainable parameters under a 168-hour active compute ceiling on an 18 GiB laptop. We intervene on inference depth while holding weights and validation tokens fixed. At the day-one checkpoint (267,436,032 applied targets), a second pass reduced pooled loss by 0.01259 bits per original byte on 72 documents. A third pass increased it by 0.00137. After another 104 million targets, the second pass still improved 70 of 72 documents, while the third improved eight. The pooled Standard gain across checkpoints was .38%, with a paired interval spanning zero. Better prose coincided with worse Python on 60 of 64 independent repositories. Neither checkpoint solved three informal task probes. Isolating the third pass’s directional change worsened prediction at both checkpoints. Removing earlier history raised loss, but none of the greedy outputs on the structured edit test parsed. We also find a substantial association between training-source composition and gradient clipping. In an exploratory test, averaging four retained checkpoints reduced pooled loss from 1.42620 to 1.30833 bits per byte against the latest raw pin. The average improved agreement and one lookup task while worsening Python variable binding. No averaged model produced a valid structured answer. The dataset is small, checkpoints are dependent, and there is no independently trained untied control.
 
 ## Questions and design
 
@@ -273,6 +273,27 @@ The [two-pair screen](figures/midpoints-90668.json) passed against **every** raw
 **Replication and competing explanations.** A second implementation constructed a fresh model from a tree of stacked FP32 tensors, used a separate log-sum-exp scorer and reproduced both the latest raw and two-pin mean within 5.3 × 10⁻⁷ nats per target for every document. The best raw logit multiplier on a nine-point grid from .80 to 1.20 was 1.00 for pooled BPB, mixture NLL and independent Python. Matching the averaged tensor norms while retaining raw directions gave 1.42602 pooled BPB. Using averaged directions and raw norms gave 1.33422. The effect survives controlling for per-tensor scale. These controls concern weight geometry, distinct from the recurrent **activation** manipulation above. [Replication results](figures/averaging-controls-90668.json)
 
 We have not isolated learning rate, data order, optimizer or shared weights as the cause. Both implementations reuse the same hardware, architecture, evaluation inputs and original training trajectory. They are a numerical cross-check. A future time-selected pair is required for prospective replication. We did not install an averaged training state or choose a new primary checkpoint.
+
+### Can the model respond to a changed fact without producing JSON?
+
+We froze a new, deliberately small development test after the structured failures. Each pair contains two plain prefixes and two candidate tokens. The correct choice reverses. Below we count **pairs with both strict preferences correct** at Standard. A fixed answer preference earns zero pairs. These are forced comparisons. For example, interim Standard got 93.75% of the individual direct agreement choices right, while full-vocabulary greedy top-1 matched the intended verb on only 40.63%. Alternative grammatical continuations are possible.
+
+| Task | Pairs | Six hours | Day one | Interim | Earlier mean | Later mean | Four-pin mean |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Agreement | 32 | 31 | 32 | 28 | 32 | 27 | 32 |
+| Agreement across a modifier | 32 | 30 | 27 | 28 | 32 | 29 | 32 |
+| Digit copying | 32 | 28 | 30 | 27 | 32 | 26 | 28 |
+| Nearby named lookup | 32 | 4 | 8 | 5 | 10 | 6 | 12 |
+| Lookup with filler | 32 | 5 | 20 | 10 | 14 | 15 | 23 |
+| Python variable binding | 32 | 1 | 4 | 10 | 1 | 10 | 3 |
+| Python conditional | 32 | 0 | 0 | 0 | 0 | 0 | 1 |
+| Small addition | 16 | 1 | 1 | 1 | 2 | 3 | 3 |
+
+[Raw single-token comparisons](figures/completions-90668.json) · [Transfer to weight averages](figures/averaged-completions-90668.json) · [Design](evaluation.md#single-token-counterfactual-stress-test)
+
+No Standard family met the positive change criterion from day one to interim. For the four-pin average versus raw interim, both agreement tasks improved 12.5 percentage points each [3.1, 25.0], and lookup with filler improved 40.6 points [21.9, 59.4]. Python variable binding declined 21.9 points [−37.5, −6.3]. Intervals are paired within template. The distant condition also introduces filler, so the improvement does not identify a benefit of greater distance. The tasks share vocabulary and templates. Multiple exploratory contrasts increase the risk of chance findings.
+
+All three averages also scored zero exact, decision, evidence, parse and termination successes on the 96 v2 prompts at Standard. Repeated trigram fractions were .851, .885 and .830 for the earlier, later and four-pin means. These 288 additional failures demonstrate that the language improvement did not remove the structured generation floor. The averages exist only in evaluation memory. There is no averaged optimizer checkpoint.
 
 ## How training mix relates to clipping and validation
 
