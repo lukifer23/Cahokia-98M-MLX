@@ -53,3 +53,11 @@ The broad report estimates time left in the corpus prefix registered by the work
 ## Theta follow-up
 
 After the 48-hour review, the first proposed Theta experiment is a read-only comparison of movement in the two shared blocks and the ten unshared blocks across consecutive retained broad pins. Match tensors by block and projection, and record update and target distance between pins. Compare the Theta measurement with raw Frobenius weight distance and distance divided by the earlier weight norm. Report per-block results so repeated use of a shared block does not count it twice. The comparison can describe changes across pins. A causal claim about sharing would require a separately trained control. Theta dependencies, downloads and experiments are deferred beyond recovery.
+
+## Prospective marginal return check after update 89,333
+
+Use the first ten complete periodic Standard events after 89,333 at 1,024 context on all 72 documents. Skip restored, outgoing and duplicate events. Use the previous ten periodic events ending at 87,625 as the reference. This check reads existing logs and costs no additional training or evaluation passes. A low-cost early warning matters because the 48-hour review is over 15 broad hours away at restore.
+
+The [reference series](figures/standard-validation.csv) gives median pooled BPB 1.417728 and 1.420075 in the two ten-event windows ending at 73,672 and 87,625. Median 70/20/10 NLL fell from 3.888774 to 3.884542, a 0.109% improvement. The latter window's median absolute deviations are 0.01270 BPB and 0.02254 nats per target. These movements are small relative to within-window variation. Points share documents and training history.
+
+Flag low return if neither median improves by at least 0.5%. Use this threshold as an engineering screen, without a significance claim. If flagged, examine per-source medians, Python recency, clipping and data integrity before allocating further hours. A single volatile Python checkpoint is insufficient evidence to change course. At the scheduled pin, compare paired language and repository effects with day one, and score the independent edit contrasts before extending broad time. Preserve the context, common SFT, matched-control and evaluation allocations. Time ceilings are not spending targets.
