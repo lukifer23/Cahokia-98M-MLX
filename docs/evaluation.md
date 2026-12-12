@@ -4,6 +4,21 @@
 
 At 30-minute intervals the [trainer](../src/cahokia/training/ii.py) scores the 72 original documents at Standard and runs [greedy generation](../src/cahokia/eval/ii.py) on 32 fixed development cases with 32 generation steps per case. Only the generated marker triggers the executor. Count terminated exact answers over all cases, program matches over required calls and false calls over other cases. Report executable and correct-value counts separately. A valid computation can implement the wrong task. These are repeated development observations. The future final family panel remains sealed.
 
+### First pinned review and next decision
+
+The [first review](research-report.md#cahokia-ii-at-two-million-text-targets) used the retained `first-2m` checkpoint, no optimizer steps and no access to the sealed final panel. Reproduce the successful measurements only when both the managed worker and campaign lock are released.
+
+```sh
+uv run --frozen python scripts/ii-review.py --pin first-2m --language --events 32 --depth 1 2 3
+uv run --frozen python scripts/ii-review.py --pin first-2m --maximum 16384 --depth 2
+```
+
+The language scorer reuses the 72 frozen document identities and recomputes the historic subset. It checks the fused loss against FP32 log-sum-exp minus selected logits on identical predictions. This comparison detects denominator and loss implementation discrepancies only to the extent covered by that shared input. The evaluator requires the same registered corpus, module digest and restored state. The local review file records a final digest check. A failed session with partial measurements cannot establish unchanged state.
+
+At the next two periodic observations, inspect required calls (calls minus false calls), false calls, program validity, verified values, terminations and exact answers alongside held-out language loss. The same 32 prompts recur, so these are dependent observations. If both observations still have zero required calls, flag marker selection for diagnosis at the next released checkpoint. Compare first-token marker probability and rank between required and non-required prompts before changing supervision. If calls appear but verified values remain absent, inspect instruction and operand selection. If values are correct but final answers fail, investigate the return path and formatting. Aggregate loss alone cannot distinguish those failures.
+
+At 24 cumulative charged hours, verify the final generation and outgoing scores, pin the review checkpoint, then repeat all-depth measurement on the same panels before changing the recipe. Preserve the early pin. Resolve disagreement in state, data or scoring before interpreting changes. Rerun both pins with document-level records before reporting paired uncertainty. Do not merge these observations into the older lineage's curves or use the sealed panel for this decision.
+
 ## Cahokia I and shared infrastructure
 
 The training corpus has a fixed source-language split of 72 documents, 24 from each stratum. Its next-token loss and bits per byte track broad training. Broad extensions leave those documents and their digests alone. The optimizer pilots used a separate qualification split.

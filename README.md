@@ -10,9 +10,13 @@ input → convolution / local / global stem → [delta memory → global attenti
                                event clock, learned message, checked WASM return
 ```
 
-The same pair runs one, two or three times. A generated call marker can activate a learned writer with eight instruction slots. A fixed local WebAssembly module executes bounded integer operations, with independent checking of every result. The next pass receives an ordered binary representation. UTC and elapsed time come from an explicit event record. See the [architecture and parameter inventory](docs/cahokia-ii.md), [actual configuration](configs/cahokia-ii.toml) and [model card](MODEL_CARD.md).
+The same pair runs one, two or three times. A generated call marker can activate a learned writer with eight instruction slots. A fixed local WebAssembly module executes bounded integer operations, with independent checking of every result. A later pass receives an ordered binary representation. Fast receives it before the suffix. UTC and elapsed time come from an explicit event record. See the [architecture and parameter inventory](docs/cahokia-ii.md), [actual configuration](configs/cahokia-ii.toml) and [model card](MODEL_CARD.md).
 
-**December 11, 2026.** The integrated worker completed its opening curriculum, restored all model and optimizer values in a fresh process, and began broad training at 1,024 tokens per sequence. The first 64 updates include 180,224 natural-text targets. [Early evidence and limitations](docs/research-report.md#cahokia-ii-opening-evidence) · [Training record](docs/progress.md#cahokia-ii-opening). The [single-document continuation path](docs/long-context.md) supports scheduling through 16,384 tokens. Useful long context, instruction following and packed deployment are unestablished.
+**First review · December 11, 2026.** At update 532 the model had seen **2,002,944 natural-text targets**. Standard scored **2.45572 bits per byte** on 72 documents. All three depths answered **1/32** development cases exactly and made **zero tool calls**. The worker restored the same model and optimizer, saved update 533 and resumed toward its first 24 charged hours. [Review and limits](docs/research-report.md#cahokia-ii-at-two-million-text-targets) · [Progress](docs/progress.md#cahokia-ii-first-review) · [Checkpoint evidence and figures](docs/figures/README.md#cahokia-ii-opening)
+
+![Cahokia II training dynamics through the first review](docs/figures/ii-training.png)
+
+Broad training uses 1,024-token sequences. A [read-only forward and backward measurement](docs/long-context.md#measured-backward-cost) on the full checkpoint reached 16,384 positions at 5.68 GiB peak MLX allocation. Long-context training, reliable instruction following and packed deployment remain open.
 
 Read the current local state without starting a job.
 

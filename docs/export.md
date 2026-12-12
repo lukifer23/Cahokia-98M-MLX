@@ -4,6 +4,8 @@
 
 The II schema requires its own decoder and program interface. The [deployment proposal](cahokia-ii.md#planned-edge-deployment-format) is inspired by PrismML and rotation-based quantization. Its 34.173 MiB payload is arithmetic only. The existing I export and demo commands below must not be used as II loaders.
 
+The [16K measurement](long-context.md#measured-backward-cost) includes resident optimizer state and a full-precision training parameter tree. Its peak allocation cannot be used as a packed deployment or decoding footprint. The retained `first-2m` checkpoint is for research comparisons only.
+
 ## Cahokia I and shared infrastructure
 
 The reference inference format contains BF16 weights, the original 16,384-entry tokenizer, the hashed chat template, RoPE and model configuration, supported depth options, and a minimal MLX loader. The bundle carries the source checkpoint digest, update, training phase, and source revision. Reports linked to a verified checkpoint can attest to observed trained depths. The loader allows all three architectural depths and labels depth training evidence gaps.

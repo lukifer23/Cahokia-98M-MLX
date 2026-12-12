@@ -6,7 +6,7 @@
 
 **Cahokia I.** How much does an extra invocation of a shared block pair buy during small-scale language model training? We study a decoder with 97,536,768 distinct trainable parameters under a 168-hour active compute ceiling on an 18 GiB laptop. We intervene on inference depth while holding weights and validation tokens fixed. At the day-one checkpoint (267,436,032 applied targets), a second pass reduced pooled loss by 0.01259 bits per original byte on 72 documents. A third pass increased it by 0.00137. After another 104 million targets, the second pass still improved 70 of 72 documents, while the third improved eight. The pooled Standard gain across checkpoints was .38%, with a paired interval spanning zero. Better prose coincided with worse Python on 60 of 64 independent repositories. Neither checkpoint solved three informal task probes. Isolating the third pass’s directional change worsened prediction at both checkpoints. Removing earlier history raised loss, but none of the greedy outputs on the structured edit test parsed. We also find a substantial association between training-source composition and gradient clipping. In an exploratory test, averaging four retained checkpoints reduced pooled loss from 1.42620 to 1.30833 bits per byte against the latest raw pin. The average improved agreement and one lookup task while worsening Python variable binding. No averaged model produced a valid structured answer. The dataset is small, checkpoints are dependent, and there is no independently trained untied control.
 
-**Cahokia II.** We started a separate 97,536,768-parameter model from random initialization on the same host. We integrate recurrent depth, four sequence operators, event time and a typed program return. A single trajectory receives text and procedural supervision. We report engineering measurements and distinguish them from evidence of transfer. [Methods and attribution](#cahokia-ii-methods-and-attribution) · [Opening evidence](#cahokia-ii-opening-evidence)
+**Cahokia II.** We started a separate 97,536,768-parameter model from random initialization on the same host. We integrate recurrent depth, four sequence operators, event time and a typed program return. A single trajectory receives text and procedural supervision. At 2,002,944 natural targets Standard scored 2.45572 bits per byte. Each depth answered one of 32 development prompts exactly and emitted no tool calls. A tiled delta implementation completed a read-only 16K backward pass at 5.68 GiB peak MLX allocation. [First checkpoint review](#cahokia-ii-at-two-million-text-targets) · [Methods and attribution](#cahokia-ii-methods-and-attribution) · [Opening evidence](#cahokia-ii-opening-evidence)
 
 ## Questions and design
 
@@ -23,6 +23,8 @@ The unit for a same-checkpoint prediction comparison is a matched document, stra
 [SmolLM2](https://arxiv.org/abs/2502.02737) uses stage-wise mixture refinement. [L20-Edu](https://arxiv.org/abs/2606.22189) trains a 134.5M model for approximately 13B tokens on a single accelerator. Even the latter budget is over an order of magnitude larger than our broad projection. We keep the source recipe fixed to interpret checkpoint differences. The hybrid optimizer follows the division of labor in [Muon](https://github.com/KellerJordan/Muon) with a local three-iteration implementation choice. [Moonlight](https://arxiv.org/abs/2502.16982) and [Polar Express](https://arxiv.org/abs/2505.16932) motivate controls for decay, update scale and polynomial choice. Their reported gains cannot be applied as speed estimates for this hardware.
 
 ## Model and protocol
+
+Sections through the restart decision report Cahokia I. The [successor methods](#cahokia-ii-methods-and-attribution) and results follow separately.
 
 Cahokia is a 97,536,768-parameter decoder trained from scratch on an Apple M3 Pro with 18 GiB of unified memory. Fast, Standard, and Deep invoke the same two shared blocks one, two, or three times, for 12, 14, or 16 executed blocks. The broad run uses 1,024-token sequences, 4,096 targets per update, and hybrid Muon with AdamW on the remaining parameter groups. [Architecture](architecture.md) · [Training recipe](training-plan.md)
 
@@ -314,7 +316,7 @@ The multiplier's median, p95 and p99 over all updates were 1 in each window. The
 
 The fixed norm cap changes the contribution of the newest gradient to accumulated moments. MLX Muon uses momentum .95, Nesterov mixing, Frobenius normalization and three polynomial iterations here. A uniform rescaling of the mixed matrix largely cancels in normalization, while changing the incoming gradient relative to prior momentum can rotate that matrix. AdamW's first and second moments also carry history. A .174 multiplier alone says little about the change in parameter step. We retain the cap and optimizer. We tested that mechanism in [three one-step replays](figures/clipping-replay.json) using identical incoming weights, moments, gradients and shifted targets within each pair. The independent clipped calculation matched the production parameter step exactly in all measured groups. With a gradient multiplier of .823 at 65,293, the shared matrices retained 99.84% of the uncapped step norm, yet the norm of the vector difference was 7.29% of the uncapped step. At 88,602 a .799 multiplier left the step norm at 100.46%, with a 9.46% vector difference and cosine .99555. Embedding step differences were 2.97% and 4.79%. The naturally unclipped control at 86,268 yielded zero difference throughout. These data support directional effects despite similar matrix step lengths. The two clipped steps are restart examples, not a representative sample of the extreme tail. The [replay](qualification.md#matched-clipping-diagnostic) took 12.07 seconds with 4.55 GiB peak MLX allocation. No replay produced a checkpoint or changed the worker cursor.
 
-**Exploratory source recency test.** We counted Python targets in the last 100 updates before each periodic validation from update 40,000 onward, with normalized weights proportional to 0.95 raised to the lag (zero for the most recent update). Across 34 observations through 87,625, recent Python fraction correlated −.657 with Python BPB, +.249 with educational BPB and +.131 with Wikipedia BPB. The Python association was weaker after the day-one review (−.386 across 16 events). This suggests measuring recent exposure alongside checkpoint scores. The sources compete for a fixed budget. Repeated measurements on the same documents are dependent, and we selected the analysis after seeing volatility. Freeze the same statistic for subsequent periodic observations through the 48-hour boundary. Consider the association replicated descriptively only if the Python correlation is negative with magnitude at least .3 across at least 15 new events. Preserve the primary panel and checkpoint schedule regardless.
+**Exploratory source recency test.** We counted Python targets in the last 100 updates before each periodic validation from update 40,000 onward, with normalized weights proportional to 0.95 raised to the lag (zero for the most recent update). Across 34 observations through 87,625, recent Python fraction correlated −.657 with Python BPB, +.249 with educational BPB and +.131 with Wikipedia BPB. The Python association was weaker after the day-one review (−.386 across 16 events). This suggests measuring recent exposure alongside checkpoint scores. The sources compete for a fixed budget. Repeated measurements on the same documents are dependent, and we selected the analysis after seeing volatility. We required at least 15 new events before assessing descriptive replication. Only one more event preceded the freeze. With that event at 90,667 the [35-row table](figures/recency.csv) gives correlations of −.655, +.260 and +.141 respectively. The replication criterion remains untested.
 
 **Cost.** Updates 88,731–89,330 sustained 3,138 targets per synchronized second. Fast, Standard and Deep sustained 3,484, 3,137 and 2,855. Overall median and p95 update times were 1.267 and 1.615 seconds. Of 783.25 synchronized seconds, 588.62 included forward, backward and accumulation, 12.17 included norm reduction and finite checks, and 182.46 included clipping and optimizer application. Data preparation added .18 seconds. Peak recorded MLX allocation was 3.16 GiB. Existing timers cannot separate compilation, forward, backward and device waits within those categories.
 
@@ -365,6 +367,7 @@ On December 11 we froze the first training lineage at update 90,668. The unresol
 | [Toolformer](https://arxiv.org/abs/2302.04761), [Meridian](https://huggingface.co/eastlondoner/nanochat-wasm-coprocessor/blob/main/meridian-paper-latex.pdf), [A Tool in the Forward Pass](https://arxiv.org/abs/2611.00783), [Wasmtime](https://wasmtime.dev/) | A directly supervised writer selects a bounded straight-line program. An import-free WebAssembly module executes arithmetic on the host. A checked binary result is injected only at the marker. Meridian's frozen neural interpreter and surrogate gradient are different. |
 | [ChronoState](https://arxiv.org/abs/2608.09124) | Supply explicit elapsed and UTC features alongside event and pass encodings. This is externally supplied time. The model has no autonomous clock. |
 | [DeepSeek-V3](https://arxiv.org/abs/2412.19437), [DeepSeekMath](https://arxiv.org/abs/2402.03300) and [Prover](https://arxiv.org/abs/2405.14333) | The design draws on intermediate supervision, checked procedural data and attention to active cost. The writer predicts instructions rather than future language tokens. No RL results are reported. |
+| [Chen et al., Training Deep Nets with Sublinear Memory Cost](https://arxiv.org/abs/1604.06174) and [MLX checkpointing](https://ml-explore.github.io/mlx/build/html/python/_autosummary/mlx.core.checkpoint.html) | Recompute single-document block activations and output tiles during backward. We separately bound the chunk scan by carrying delta state between 1K tiles. |
 | [PrismML, Bonsai 2](https://prismml.com/news/bonsai-2-family), [QuaRot](https://arxiv.org/abs/2404.00456) and [SpinQuant](https://arxiv.org/abs/2405.16406) | These motivate a deployment format based on fixed rotations with different precision in reused matrices. Training uses BF16 computation and FP32 master weights. A projected packed size is not a deployment measurement. |
 
 See the [source review](research-sources.md) for scope, references and differences in model scale. The [decoder](../src/cahokia/model/ii.py), [delta operator](../src/cahokia/model/delta.py), [supervision](../src/cahokia/data/events.py), [program runtime](../src/cahokia/compute/program.py) and [training code](../src/cahokia/training/ii.py) specify the implementation.
@@ -381,7 +384,63 @@ A fresh process reproduced the checksum of all parameter and optimizer leaves, r
 | Standard | 21 | 3,008 |
 | Deep | 10 | 2,655 |
 
-The complete [64-row record](figures/ii-opening.csv) covers 180,224 natural-text targets, 151 new assistant targets and 782 opening targets. Dividing text targets by summed update seconds over all 44 text updates gives 2,875 targets/s including cold steps. These timings exclude corpus admission, checkpoint writes, data assembly and validation. [State identities and sample boundaries](figures/ii-opening.json) · [Reproduction](figures/README.md#cahokia-ii-opening)
+The first 64 rows of the [update record](figures/ii-opening.csv) cover 180,224 natural-text targets, 151 new assistant targets and 782 opening targets. Dividing text targets by summed update seconds over all 44 text updates gives 2,875 targets/s including cold steps. These timings exclude corpus admission, checkpoint writes, data assembly and validation. [State identities and sample boundaries](figures/ii-opening.json) · [Reproduction](figures/README.md#cahokia-ii-opening)
+
+## Cahokia II at two million text targets
+
+We retained the first optimizer boundary beyond two million text targets as `first-2m`. It is update **532** with 2,005,040 next-token targets. The [training table](figures/ii-opening.csv) extends one update beyond the review to document the restart. All results here stop at 532. The [checkpoint and evaluation receipts](figures/ii-opening.json) bind the training revision, parameter and optimizer digest, evaluation revision, panel, denominators and charged sessions.
+
+### Learning and cost
+
+| Stream | Updates | Next-token targets | Supervised program fields | Updates clipped | Median multiplier |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Repeated opening | 17 | 782 | 1,173 | 17 | .0101 |
+| Fresh events | 26 | 1,314 | 1,543 | 26 | .0620 |
+| Natural text | 489 | 2,002,944 | 0 | 329 | .7949 |
+
+The fresh event stream covered 416 examples beyond the 16 opening examples. Its 26 updates account for 5.05% of the 515 post-opening steps but just 0.066% of their next-token targets. This fraction alone understates the emphasis on the events. Each procedure step optimizes two separately normalized terms, and each step advances the same optimizer. Strong clipping can change the direction of the momentum update. It cannot be interpreted as a proportional reduction in the parameter displacement. For text the minimum and fifth percentile multipliers were .0460 and .1071, with the 95th percentile at 1. The arithmetic mean training loss fell from 8.836 to 6.169 nats per target between the first and last 32 text updates. The windows contain different documents.
+
+![Training loss, gradient multiplier, synchronized cost and throughput by depth](figures/ii-training.png)
+
+The first two worker sessions charged 756.644 seconds, or **2,647 natural targets/s** and **2,650 total next-token targets/s**. These rates include startup, the opening exercise and saves. The review itself used another 109.428 charged seconds, including two failed attempts. All natural updates took 671.323 synchronized seconds, or 2,984 targets/s. Forward and backward accounted for 75.24% of that time, gradient statistics for 1.78% and optimizer application for 22.99% (rounded separately). Mean data preparation was 0.42 ms per text step, measured outside that interval. Peak training allocation reported by MLX was 3.19 GiB.
+
+| Natural stream after the first step of each depth | Steps | Targets/s | Median step (s) | p95 (s) |
+| --- | ---: | ---: | ---: | ---: |
+| Fast | 121 | 3,394 | 1.203 | 1.283 |
+| Standard | 244 | 2,997 | 1.363 | 1.451 |
+| Deep | 121 | 2,675 | 1.524 | 1.629 |
+
+### Prediction and autonomous behavior
+
+We reused the historical panel at a 1,024-token evaluation context. The full score pools 260,659 targets and 1,017,801 original UTF-8 bytes. Each domain contains 24 documents. The smaller 12-document panel is nested. The largest document-level absolute discrepancy between fused and independently recomputed loss was below 0.0000007 nats per target. Both paths used the same logits. The mixture column weights per-target losses 70/20/10, while the equal column averages the three domain losses.
+
+| Depth | 12 BPB | 72 BPB | Educational BPB | Wikipedia BPB | Python BPB | PPL | Mixture NLL | Equal NLL |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fast | 2.350778 | 2.455840 | 2.029531 | 2.301481 | 2.968182 | 770.35 | 6.244972 | 6.638404 |
+| Standard | 2.350726 | 2.455724 | 2.029521 | 2.301441 | 2.967857 | 770.11 | 6.244848 | 6.638081 |
+| Deep | 2.350695 | 2.455683 | 2.029534 | 2.301439 | 2.967706 | 770.02 | 6.244834 | 6.637964 |
+
+The pooled second and third passes reduced loss by 0.000116 and 0.000041 BPB. The largest descriptive change was in Python. Educational loss rose slightly on the third pass. The receipt preserves aggregates only, so we cannot infer the number of individual documents helped or calculate a paired document interval from this observation. These small differences at one early checkpoint provide little reason to prefer deeper inference.
+
+![Marginal depth differences in thousandths of a bit and greedy request latency](figures/ii-depth.png)
+
+We requested 32 greedy generations per depth, four per development family, with up to 32 generation steps each. Each depth terminated 32/32, returned **one exact answer** in the register family, and emitted **zero calls** on 16 requiring a program and 16 requiring none. No generated program could be scored for operand selection or result use. The unaided match gives no evidence for successful execution. The same 32 cases recur across depths.
+
+| Depth | Mean time to first token (ms) | Mean request (ms) | Exact | Correct executed values |
+| --- | ---: | ---: | ---: | ---: |
+| Fast | 8.8 | 23.5 | 1/32 | 0/16 |
+| Standard | 10.2 | 26.5 | 1/32 | 0/16 |
+| Deep | 11.7 | 30.1 | 1/32 | 0/16 |
+
+Timing includes prompt preparation and decoding in fixed depth order. No call was triggered, so these timings cannot forecast successful assisted latency. The first question at the [24-hour review](evaluation.md#cahokia-ii) is whether marker selection emerges alongside lower text loss. We retain the training recipe and separate exactness from triggering, execution and verified value.
+
+### Backward memory at long sequence lengths
+
+On one indexed training document we measured increasingly long prefixes at Standard with the optimizer state resident. The first implementation asked the cross-entropy derivative for integer label gradients and failed before its first result. Stopping gradients on labels fixed that error. The next attempt reached **13.17 GiB at 8K**, exceeding the 11 GiB guard. We then subdivided the delta block into 1,024-position calls and passed the differentiable FP32 state across those calls. The 32-position solve inside each call was unchanged.
+
+![Peak MLX allocation before and after tiling the recurrent memory, and measured execution time](figures/ii-context.png)
+
+At 8K the revised peak was **4.15 GiB**, a 68.5% reduction on this input. The same path completed 16K at **5.68 GiB**. On the four overlapping lengths, logged losses agreed exactly and absolute gradient norm differences were below 0.000001. This checks scalar summaries only. It does not establish equality of every gradient. The two sessions ran under different power conditions. We draw no comparative speed conclusion. The [measurement table](long-context.md#measured-backward-cost) counts shape compilation, forward and backward work and the global norm. There was no optimizer step or distant-retrieval score. A post-review digest matched the pinned model and optimizer state.
 
 ## Threats to validity and reproducibility
 

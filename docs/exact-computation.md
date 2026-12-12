@@ -4,6 +4,8 @@
 
 Cahokia II uses a [typed program writer and result reader](cahokia-ii.md#a-program-inside-the-loop). The host accepts at most one generated marker and eight instructions. It uses a pinned [module](../src/cahokia/compute/program.wat) and [independent integer verifier](../src/cahokia/compute/program.py). It does not execute generated WebAssembly bytes. Marker supervision differs from free generation. See the [Meridian and tape-module attribution](research-report.md#cahokia-ii-methods-and-attribution).
 
+At the [first review](research-report.md#prediction-and-autonomous-behavior), each depth produced one exact answer in the register family but selected no tool calls. The executor received no requests during generation. Conditional accuracy among executed programs is undefined. Do not infer calculation ability from the lone match, or a runtime failure from zero calls. The [supervision path](../src/cahokia/data/events.py) explicitly trains the marker, while the writer during training receives its location.
+
 ## Cahokia I and shared infrastructure
 
 ## A. External WebAssembly arithmetic

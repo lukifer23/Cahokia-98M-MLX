@@ -4,6 +4,8 @@
 
 The [single trajectory](cahokia-ii.md#training-protocol-and-later-stages) has not reached reward learning. Require a verified outcome, observed reward variation within problems and a measured compute allowance before considering this stage. No separate SFT control or comparison claim is planned.
 
+The first 32-case development check used one greedy answer per prompt and depth. One exact answer across prompts supplies no estimate of within-prompt reward variation. Zero generated calls also leaves the execution reward untested. Continue the current supervised event stream. [Observed results](research-report.md#prediction-and-autonomous-behavior)
+
 ## Cahokia I and shared infrastructure
 
 The branch point is a pinned common instruction-tuned checkpoint. The reward probe uses training generator families and the fixed tokenizer. It keeps the development and final capability panels outside the training distribution.

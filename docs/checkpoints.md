@@ -4,6 +4,8 @@
 
 Run `cahokia-ii` has its own recovery root. Its receipts include the complete ordered corpus digest list, trainer source hashes, module digest, schema, schedule, optimizer rates, mastery count and two data cursors. The numeric event cursor counts new examples beyond the 16 opening records. Reconstruct the next stream using `stream_at(update - mastery_updates)`. Restore checks all tensor names, shapes, dtypes and a SHA-256 of materialized parameter and optimizer leaves. Save after mastery, first restored update, first new event update, periodic boundaries and orderly pauses. The archived run has a local `frozen.json` marker. Preserve its pins and rolling files.
 
+The [first review](progress.md#cahokia-ii-first-review) used the hard-linked `first-2m` milestone at update 532. Keep it for comparison with the 24-hour review. The current broad supervisor skips the original lineage's 1- and 6-hour pauses. Verify the latest generation, lock release and outgoing score at the next pause before pinning it. `resume cahokia-ii` continues the current phase. Only `continue-ii` commits the [change to long documents](long-context.md#cahokia-ii-continuation-procedure). That stage records cumulative optimizer steps and exposure, per-length targets and a hash of the pinned broad manifest.
+
 ## Cahokia I and shared infrastructure
 
 The managed worker writes a full recovery generation every 20 active minutes at a completed optimizer-update boundary. It also saves when a graceful pause or stop follows new updates, at a scheduled review boundary, and when the tranche or stage ends. The interval is elapsed time because updates at different depths and context lengths take different amounts of time.

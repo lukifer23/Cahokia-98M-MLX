@@ -6,6 +6,8 @@ The base corpus and BPE below are reused in place. All 24 parts passed startup v
 
 One of each 20 broad-phase updates is procedural. Each has 16 independent padded 128-token rows. Only assistant tokens and active instruction fields are supervised. Event terms use separate denominators. Natural updates retain four 1,024-token sequences. Report counts by stream because the procedural fraction of updates differs greatly from its fraction of target tokens. Training time is synthetic and reproducible. Correct values are checked against WASM plus host arithmetic before learning.
 
+At [update 532](progress.md#cahokia-ii-first-review) the 24-part stream held 1,000,007,423 stored IDs and 1,000,005,632 usable targets in complete 4,096-target updates. Subtracting 2,002,944 natural targets leaves 998,002,688. The event stream does not advance this cursor. An unchanged opening charged rate would consume about 229M text targets in the first 24 hours. Recheck the actual slope after periodic evaluations. The [16K allocation](long-context.md#disjoint-ii-windows) uses this same data and changes its length and source distribution.
+
 ## Cahokia I and shared infrastructure
 
 ## Engineering qualification corpus

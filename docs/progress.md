@@ -1,5 +1,7 @@
 # Campaign progress
 
+**Current lineage** · [Cahokia II first review and restart](#cahokia-ii-first-review) · [Living paper](research-report.md#cahokia-ii-at-two-million-text-targets) · [Figures](figures/README.md#cahokia-ii-opening). Entries before the freeze describe Cahokia I.
+
 ## Initial qualification and first broad tranche
 
 | Item | Verified result |
@@ -274,3 +276,18 @@ The operator released a new initialization on December 11, 2026. The worker rech
 | 64 | 181,157 total next-token targets, including repeated opening positions. The 44 natural updates averaged 2,875 targets per synchronized second. |
 
 The [paper](research-report.md#cahokia-ii-opening-evidence) separates this opening from accuracy on unseen tasks. The original model and evidence remain intact.
+
+## Cahokia II first review
+
+December 11, 2026, Central time. Update 532 reached **2,002,944** natural targets (0.0205 per parameter), 1,314 new assistant targets and 782 repeated opening targets. The two closed broad sessions charged 756.644 seconds. The worker released its lock, and we pinned `first-2m`. The [receipts](figures/ii-opening.json) identify all four attempts at read-only evaluation.
+
+| Ledger row | Observation | Charged seconds |
+| ---: | --- | ---: |
+| 187 | At Fast, Standard and Deep the 72-document scores were 2.455840, 2.455724 and 2.455683 BPB. All three depths terminated every development case, solved one of 32 and called no programs. | 67.262 |
+| 188 | The rematerialized objective attempted to differentiate integer labels. Stopped before a gradient measurement. | 2.393 |
+| 189 | Excluding label gradients allowed measurement through 8K. Peak allocation reached 13.17 GiB, and the guard stopped the session. | 14.982 |
+| 191 | Carrying the FP32 matrix between 1K delta tiles brought the 8K peak to 4.15 GiB and 16K to 5.68 GiB. The final state digest matched. | 24.791 |
+
+**Decision.** Continue the 1K natural and 128-position event streams on the current weights and optimizer. Only 416 fresh examples, including 208 requiring a call, preceded the review. Mean combined event loss declined from 7.020 to 5.256 between the first and last eight fresh batches at the pin. The supplied marker during training leaves autonomous triggering unresolved. Use the [decision rules](evaluation.md#first-pinned-review-and-next-decision) before considering a change.
+
+At 21:46 the managed worker resumed in ledger session 193 from the same update-532 tensor digest. Standard consumed natural positions starting at cursor 2,002,944. The next checkpoint at 533 covered 2,007,040 natural targets, 2,009,136 total, with the fresh event cursor still at 416. It took 2.15 seconds to save. The published update table ends there to keep the snapshot durable. The resumed worker targets **24 cumulative II broad hours**, retaining periodic validation and save cadence. This schedule supersedes the shorter initial review window. No event, clock, tokenizer, optimizer or broad architecture change was made. [Live commands](../README.md#cahokia-ii)

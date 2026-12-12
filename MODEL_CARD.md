@@ -14,7 +14,10 @@
 | Data | Same verified educational, Wikipedia and filtered Python stream as Cahokia I plus a deterministic eight-family [procedural stream](docs/data.md). Training content may contain errors, repetition and bias. |
 | Optimization | BF16 compute, FP32 master parameters and delta state, Muon on internal matrices, AdamW on tied embedding and auxiliary tensors. One initialization and one optimizer history. |
 | Context | 1,024 natural-text positions during broad training, 128-position padded procedural rows. 8,192 is the broad decoder limit. Single-document continuation can set a limit of 12,288 or 16,384. Long-distance performance is unestablished. |
-| Evaluation | [Opening measurements](docs/research-report.md#cahokia-ii-opening-evidence) establish a trainable path and exact state recovery. The opening memorization score is in-sample. No general capability claim follows. |
+| Reviewed checkpoint | `first-2m` at 532. 2,002,944 natural targets plus 782 repeated opening and 1,314 fresh assistant targets. A fresh process verified the state digest before update 533. |
+| Language | On 72 documents Fast / Standard / Deep scored 2.455840 / 2.455724 / 2.455683 bits per byte. Standard perplexity was 770.11. [Denominators and per-source results](docs/research-report.md#prediction-and-autonomous-behavior) |
+| Development behavior | At each depth 32/32 terminated, 1/32 was exact and 0/16 required calls were made. There is no evidence of autonomous program use. Opening memorization was in-sample. |
+| Hardware evidence | Standard forward and backward reached 16K on one training document at 5.68 GiB peak MLX allocation. No optimizer step, retrieval test or end-user context guarantee at this length. [Measurements](docs/long-context.md#measured-backward-cost) |
 
 The [method attribution table](docs/research-report.md#cahokia-ii-methods-and-attribution) credits the component research. The local work is combining and measuring it. The proposed low-bit format has no quality or throughput result for this model. The first model's export, losses, limitations and task counts below apply only to that earlier lineage.
 

@@ -15,6 +15,36 @@ The current run trains on 1,024-token natural sequences. The decoder accepts up 
 
 [Reproducible counts](figures/ii-opening.json). Each document supplies floor((IDs − 1) / length) nonoverlapping windows. The last two rows exceed the original broad decoder limit. The continuation configuration accepts both lengths.
 
+### Measured backward cost
+
+The first-2m pin was loaded with the hybrid optimizer on the M3 Pro for a read-only measurement. All inputs start at the same position in the first 16K training window of the 16K allocation. Each length uses a single sequence at Standard depth. The clock has no external features, and no program is inserted. Single-document global attention uses a causal mask. Activations are recomputed, the vocabulary loss is tiled, and the derivative excludes integer labels. The completed implementation also passes the FP32 memory matrix between 1K tiles inside the delta block without detaching it.
+
+| Tokens | Peak GiB before delta tiling | Peak GiB after | Seconds after | NLL after | Gradient L2 after |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1,024 | 1.97 | 1.97 | 0.342 | 6.272835 | 1.438243 |
+| 2,048 | 2.61 | 2.04 | 0.933 | 6.156772 | 1.143206 |
+| 4,096 | 4.99 | 2.50 | 1.565 | 6.244775 | 1.456533 |
+| 8,192 | 13.17 | 4.15 | 3.367 | 6.378692 | 0.999224 |
+| 12,288 | — | 4.53 | 6.142 | 6.305777 | 0.988003 |
+| 16,384 | — | 5.68 | 9.198 | 6.306435 | 0.962793 |
+
+[Receipts, sessions 189 and 191](figures/ii-opening.json) · [Figure](figures/ii-context.png) · [Method and limitations](research-report.md#backward-memory-at-long-sequence-lengths). Each row includes any first-use compilation, loss, backward and norm synchronization. The earlier attempt stopped after exceeding the memory threshold at 8K. That limit is checked after each measurement and cannot prevent a transient peak. The new path matched the ordinary 1K hidden states on this prefix. A single gradient measurement cannot qualify sustained memory, Deep, a complete optimizer step, restart at length or useful long-context behavior. No broad positions were consumed.
+
+### Disjoint II windows
+
+The 16K policy applied to the same 24 verified parts yielded these counts. Unlike the overlapping counts above, a document contributes to just one row. The last column illustrates demand and does not assign a training budget.
+
+| Width | Assigned documents | Available windows | Requested windows in 256 updates |
+| ---: | ---: | ---: | ---: |
+| 1,024 | 177,361 | 212,520 | 304 |
+| 2,048 | 55,135 | 61,918 | 176 |
+| 4,096 | 21,009 | 22,230 | 72 |
+| 8,192 | 5,669 | 5,837 | 34 |
+| 12,288 | 2,292 | 2,340 | 32 |
+| 16,384 | 2,181 | 2,548 | 72 |
+
+Reproduce with `uv run --frozen cahokia context-inventory --ii --max-context 16384 --updates 256 --broad-targets 2002944`. There was no shortfall. At this early cursor 2,048 requested targets would repeat. The overlap grows as the broad stream advances. Recompute it before the stage change. Of 41,746,432 available targets at 16K, Python accounts for 11,452,416 (27.4%), so the length curriculum can change domain exposure.
+
 ### Cahokia II continuation procedure
 
 Inspect the verified, disjoint allocation with `uv run --frozen cahokia context-inventory --ii --max-context 16384 --updates 256`. This is an illustrative demand calculation. Pass the latest natural-text cursor with `--broad-targets` to estimate repeated exposure. Independent capacities above overlap. The actual scheduler assigns each document to exactly one length with a deterministic source-cursor hash and rejects a shortage before the stage changes.

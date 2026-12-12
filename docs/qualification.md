@@ -4,6 +4,8 @@
 
 The actual full model ran all three depth paths and a fixed set of causal and boundary checks, then learned the opening training events with the production optimizer. It retained every step. Its update-17 recovery generation restored exactly on a new PID. First text and fresh event checkpoints followed. [Numeric receipts](figures/ii-opening.json) · [Methods and limitations](research-report.md#cahokia-ii-opening-evidence).
 
+The same full checkpoint restored again after the [first review](progress.md#cahokia-ii-first-review). An initial document backward attempt failed on integer label derivatives. A subsequent 8K attempt exceeded the memory guard. With gradient flow stopped only on the labels and the differentiable delta scan tiled, the Standard [length measurements](long-context.md#measured-backward-cost) reached 16K. These observations leave full optimizer and retrieval qualification outstanding.
+
 ## Cahokia I and shared infrastructure
 
 The commands below run the full-size recurrent model on real local FineWeb-Edu tokens. They run at Standard depth with BF16 model computation, FP32 master weights, and FP32 gradient accumulation. Each optimizer pilot starts from the same seeded initialization and corpus cursor.
