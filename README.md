@@ -11,7 +11,7 @@ Cahokia is a from-scratch language model experiment for an 18 GiB Apple M3 Pro. 
 
 ## Current status
 
-**December 11, 2026.** Broad training resumed from update **89,333** with **365,907,968 durable targets** after 32.78 charged broad hours. The worker registered 24 verified parts containing **1,000,005,632 usable targets**. That supplies 10.25 targets per parameter if fully consumed. At the measured 3,101 targets per charged second, the 86-hour broad allocation projects about 960 million. The next scheduled review is at 48 charged broad hours.
+**December 11, 2026.** Broad training resumed from update **89,333** with **365,907,968 durable targets** after 32.78 charged broad hours. The next verified save at **90,218** protected **369,532,928 targets** with zero observed replay. A [600-update window](docs/figures/resumed-cycles.csv) sustained 3,112.5 targets per synchronized second. The worker registered 24 verified parts containing **1,000,005,632 usable targets**. That supplies 10.25 targets per parameter if fully consumed. At the measured 3,101 targets per charged second, the 86-hour broad allocation projects about 960 million. The next scheduled review is at 48 charged broad hours.
 
 The restored checkpoint scored **1.41610 bits per byte** at Standard depth on the same 72 documents. At the earlier day-one pin the second pass improved 71 of 72 documents and the third improved 17 of 72. Python improved on 63 of 64 independent repositories against the six-hour pin. All three depths still failed the informal task probes at day one. [Living manuscript](docs/research-report.md) · [Checkpoint evidence](docs/progress.md#post-transport-continuation) · [Research figures](docs/figures/README.md)
 
