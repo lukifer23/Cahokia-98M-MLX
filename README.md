@@ -14,7 +14,7 @@ The same pair runs one, two or three times. A generated call marker can activate
 
 **First review · December 11, 2026.** At update 532 the model had seen **2,002,944 natural-text targets**. Standard scored **2.45572 bits per byte** on 72 documents. All three depths answered **1/32** development cases exactly and made **zero tool calls**. The worker restored the same model and optimizer, saved update 533 and resumed toward its first 24 charged hours. [Review and limits](docs/research-report.md#cahokia-ii-at-two-million-text-targets) · [Progress](docs/progress.md#cahokia-ii-first-review) · [Checkpoint evidence and figures](docs/figures/README.md#cahokia-ii-opening)
 
-**First periodic observation after resume.** At update 1,855 Standard improved to **2.10197 BPB**. It called the tool on 16/16 required prompts and 10/16 others. All 26 calls executed. None produced a correct required value. Exact answers stayed at 1/32. [Measurements and interpretation](docs/research-report.md#early-cahokia-ii-continuation) · [Matched time tests](docs/evaluation.md#matched-temporal-development)
+**After two periodic observations.** At update 3,177 Standard reached **1.97168 BPB**. It called the tool on 16/16 required prompts and 8/16 others. Four programs returned correct values, all on minimum or comparison tasks. Exact answers stayed at **1/32**. [Measurements and interpretation](docs/research-report.md#early-cahokia-ii-continuation) · [Matched time tests](docs/evaluation.md#matched-temporal-development)
 
 ![Language, autonomous calls, objectives and message gates](docs/figures/ii-monitor.png)
 
