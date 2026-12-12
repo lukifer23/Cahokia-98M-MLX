@@ -54,7 +54,7 @@ def read_fingerprints(handle):
         yield digest, [packed[i:i + 8] for i in range(0, len(packed), 8)]
 
 
-def load_previous_fingerprints(parts, tokenizer, seen, admit):
+def load_previous_fingerprints(parts, tokenizer, seen, admit=None):
     base = parts[0].path
     for split in ("train", "validation"):
         with (base / f"{split}.uint16").open("rb") as handle, mmap.mmap(

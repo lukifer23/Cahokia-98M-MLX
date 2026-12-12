@@ -56,3 +56,16 @@ At the 296.02M-ID corpus snapshot, window counts supported both continuation sce
 | 8,192 | 32.41M | 26.43M |
 
 The 8K pool contains 20.50M educational, 5.05M Wikipedia, and 6.86M code targets. At the expansion checkpoint's broad cursor, 3.12M scheduled targets in the 40M scenario repeat already seen broad positions. Recompute that count at the actual phase transition because the broad cursor continues to advance. The 10-target-per-parameter projection counts applied targets and includes repeated exposure. This capacity check does not select a new phase budget.
+
+## Inventory after part 23
+
+`uv run --frozen cahokia context-inventory --updates 6484 --broad-targets 365907968` counted 24 verified parts. Each document contributes to exactly one length bucket. Each window supplies the full number of shifted targets within one document. This rules out concatenating shorter unrelated documents to reach the desired length. It does not guarantee semantic coherence.
+
+| Length | Assigned documents | Nonoverlapping windows | Available targets | Scheduled targets | Already in the 89,333 broad prefix |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1,024 | 177,490 | 214,979 | 220,138,496 | 13,279,232 | 4,769,792 |
+| 2,048 | 55,203 | 62,539 | 128,079,872 | 6,733,824 | 2,416,640 |
+| 4,096 | 21,171 | 22,973 | 94,097,408 | 6,676,480 | 2,449,408 |
+| 8,192 | 9,783 | 13,250 | 108,544,000 | 26,427,392 | 9,969,664 |
+
+At 8K, Python supplies 23,543,808 available targets (21.7%), more than twice its broad share. Wikipedia supplies 13,934,592 (12.8%). Measure the actual scheduled mix before starting continuation. This inventory is a capacity calculation. Repeat the exposure calculation at the selected broad checkpoint.
