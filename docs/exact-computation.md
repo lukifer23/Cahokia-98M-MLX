@@ -1,5 +1,7 @@
 # Exact computation and instruction transcripts
 
+> Cahokia I record. The first lineage is frozen. See the [single-model successor plan](cahokia-ii.md) for the new direction.
+
 ## A. External WebAssembly arithmetic
 
 ```sh

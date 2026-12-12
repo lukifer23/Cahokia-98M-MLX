@@ -1,5 +1,7 @@
 # Full-run training plan
 
+> Cahokia I record. The first lineage is frozen. See the [single-model successor plan](cahokia-ii.md) for the new direction.
+
 ## Research target and budget
 
 Cahokia trains the 97,536,768-trainable-parameter architecture from random initialization. The intended outcome is a usable base checkpoint, a context-extended and instruction-tuned model, and a local paired comparison at different recurrent depths. Early loss tests establish that the implementation learns and resumes correctly. Model utility requires sustained training and reserved evaluation.

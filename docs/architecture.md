@@ -1,5 +1,7 @@
 # Recurrent decoder
 
+> Cahokia I record. The first lineage is frozen. See the [single-model successor plan](cahokia-ii.md) for the new direction.
+
 Twelve distinct blocks are executed in the order 1–5, then the pair 6–7 one, two, or three times, then blocks 8–12. The execution lengths are 12, 14, and 16. The recurrent pair shares parameter objects and uses separate attention state at each invocation. A fourth pass is available for out-of-distribution experiments. Depth support in this document refers to the implementation.
 
 | Component | Distinct parameters |

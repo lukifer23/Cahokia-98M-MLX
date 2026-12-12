@@ -1,5 +1,7 @@
 # Local model export
 
+> Cahokia I record. The first lineage is frozen. See the [single-model successor plan](cahokia-ii.md) for the new direction.
+
 The reference inference format contains BF16 weights, the original 16,384-entry tokenizer, the hashed chat template, RoPE and model configuration, supported depth options, and a minimal MLX loader. The bundle carries the source checkpoint digest, update, training phase, and source revision. Reports linked to a verified checkpoint can attest to observed trained depths. The loader allows all three architectural depths and labels depth training evidence gaps.
 
 ```sh

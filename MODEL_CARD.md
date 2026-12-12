@@ -1,5 +1,7 @@
 # Cahokia-98M model card
 
+**Lineage I · frozen December 11, 2026.** The final retained training boundary is update 90,668. The [Cahokia II design](docs/cahokia-ii.md) is prospective. Its proposed clock, program writer, memory and packing policy are absent from these weights.
+
 Cahokia-98M is a 97,536,768-parameter research language model trained from scratch on an Apple M3 Pro with 18 GiB of unified memory. The experiment measures whether extra passes through the same two learned blocks improve predictions and answers enough to justify their compute cost. The latest [matched review](docs/research-report.md#interim-review-at-update-90668) covers update 90,668 after 33.28 charged broad hours. This is a base model with no demonstrated instruction-following or factual-edit competence. The locally exported base weights come from update 1,157.
 
 ## Model and training

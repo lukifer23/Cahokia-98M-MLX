@@ -1,5 +1,7 @@
 # Verifiable-reward gate and matched control
 
+> Cahokia I record. The first lineage is frozen. See the [single-model successor plan](cahokia-ii.md) for the new direction.
+
 The branch point is a pinned common instruction-tuned checkpoint. The reward probe uses training generator families and the fixed tokenizer. It keeps the development and final capability panels outside the training distribution.
 
 ```sh

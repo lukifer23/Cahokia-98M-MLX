@@ -1,5 +1,7 @@
 # Campaign plan
 
+> Cahokia I record. The first lineage is frozen. See the [single-model successor plan](cahokia-ii.md) for the new direction.
+
 ## Baseline
 
 The initial host inspection found Mac15,6 with an Apple M3 Pro, 18 GiB unified memory, macOS 27.3 build 26C5056a, and 120 GiB available. It was on AC with no reported thermal warning. Existing swap was about 5.5 GiB. Recheck the trend at admission and during full updates. These figures describe the host before training.

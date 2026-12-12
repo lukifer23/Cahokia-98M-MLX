@@ -11,7 +11,9 @@ Cahokia is a from-scratch language model experiment for an 18 GiB Apple M3 Pro. 
 
 ## Current status
 
-**December 11, 2026.** The interim review at update **90,668** covers **371,376,128 durable targets** and **33.28 charged broad hours**. The worker averaged 3,099 useful targets per charged second with zero observed replay. The registered 24-part corpus supplies **1,000,005,632 usable targets** (10.25 per parameter if fully consumed). Training is paused for a decision before the scheduled 48-hour review.
+**December 11, 2026.** The interim review at update **90,668** covers **371,376,128 durable targets** and **33.28 charged broad hours**. The worker averaged 3,099 useful targets per charged second with zero observed replay. The registered 24-part corpus supplies **1,000,005,632 usable targets** (10.25 per parameter if fully consumed). This first lineage is frozen. All project workers stopped before the 48-hour review.
+
+**[Cahokia II design](docs/cahokia-ii.md) · [Primary sources](docs/research-sources.md).** The planned successor is one newly initialized model with a recurrent delta-memory and global-attention pair, gated short convolutions, local attention, event and elapsed time inputs, and a bounded WASM program between passes. The following results and runnable commands describe Cahokia I. No successor has been trained.
 
 **Prediction improved unevenly.** On 72 fixed documents, Standard scored **1.42620 bits per byte**, a 0.38% gain over day one that missed the interim threshold. Educational text and Wikipedia improved. Python worsened on 60 of 64 independent repositories. Recent training exposure differed sharply between the two checkpoints.
 

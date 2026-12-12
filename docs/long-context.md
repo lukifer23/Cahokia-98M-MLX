@@ -1,6 +1,8 @@
 # Long-context continuation
 
-The active broad run uses 1,024-token examples. The context stage starts from a pinned broad checkpoint, including its hybrid Muon moments and step counters, and preserves the fixed tokenizer, RoPE, and recurrence architecture.
+> Cahokia I record. The first lineage is frozen. See the [single-model successor plan](cahokia-ii.md) for the new direction.
+
+The first broad run used 1,024-token examples. The context stage starts from a pinned broad checkpoint, including its hybrid Muon moments and step counters, and preserves the fixed tokenizer, RoPE, and recurrence architecture.
 
 ```sh
 uv run cahokia context-inventory

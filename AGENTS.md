@@ -1,7 +1,9 @@
 # Cahokia operating contract
 
+**December 11, 2026.** The operator froze `broad-first` at 90,668 and requested project shutdown. Preserve that lineage, its pins, data and ledger. Do not resume it as routine recovery. [Cahokia II](docs/cahokia-ii.md) is a design for one new model. No successor worker has been released. Keep its identity separate and use actual training checkpoints for evaluation.
+
 - Use Apple Silicon Metal for the campaign. One substantive compute process at a time.
-- Start from scratch. All model experiments use exactly 97,536,768 distinct trainable parameters with tied embeddings and a shared recurrent pair.
+- Start from scratch with tied embeddings and a shared recurrent pair. Cahokia I requires exactly 97,536,768 distinct trainable parameters. The successor design selects the same count, with sizing flexibility for the target hardware.
 - Keep corpus, checkpoints, private holdout, and logs under CAHOKIA_HOME outside Git. Review staged paths, actual blobs, and sizes before publishing.
 - Preserve the Mac's normal settings and other projects. Use measured memory, swap trend, thermals, and disk to qualify work.
 - Complete a real full-size overfit, hybrid optimizer qualification, and fresh-process exact resume before an unattended run. Resume only from a validated update boundary and charge lost work to the original campaign ledger.
