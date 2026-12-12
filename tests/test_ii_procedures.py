@@ -5,6 +5,7 @@ from cahokia.compute.integers import strict_literals
 from cahokia.compute.program import ProgramEngine, literals
 from cahokia.data.events import event
 from cahokia.data.procedural import candidate
+from cahokia.eval.ii_diagnostics import alternatives, compare_program, result_probes
 from cahokia.eval.temporal import OFFSETS, grade, scenarios
 from cahokia.runtime.ii_health import exposure
 
@@ -84,6 +85,47 @@ class Procedures(unittest.TestCase):
                     result = self.engine.run(case.program, operands)
                     self.assertTrue(result.status == "overflow" or str(result.value) == case.answer)
         self.assertEqual(lengths, set(range(9)))
+
+    def test_interventions_are_isolated_and_addressed(self):
+        seen = Counter()
+        for case in [event("development", i) for i in range(32)] + list(result_probes()):
+            if not case.program:
+                continue
+            inputs = strict_literals(case.text)
+            reference = self.engine.run(case.program, inputs)
+            self.assertEqual(str(reference.value), case.answer)
+            if case.family == "readout":
+                seen[reference.value] += 1
+            trials = {k: (c, r) for k, c, r in alternatives(case, self.engine, inputs, reference)}
+            self.assertEqual(trials["canonical"], (case, reference))
+            self.assertEqual(trials["unavailable"][1].status, "unavailable")
+            for bit in (0, 15, 31):
+                target, changed = trials[f"flipped_{bit}"]
+                self.assertEqual(case, target)
+                self.assertEqual([i for i, (a, b) in enumerate(zip(reference.features(), changed.features()))
+                                  if a != b], [bit])
+            if case.family == "expired":
+                changed, result = trials["relevant_time"]
+                self.assertEqual(changed.text, case.text)
+                self.assertNotEqual(case.program[0][1], changed.program[0][1])
+                self.assertEqual(result.value, inputs[1 if changed.clock.elapsed < inputs[0] else 2]-inputs[3])
+                self.assertNotEqual(reference.value, result.value)
+        self.assertEqual(seen[0], 2)
+        self.assertEqual(sorted(seen.values()), [2]*11)
+
+    def test_alternative_programs_and_accidental_matches(self):
+        case = next(result_probes())
+        inputs = strict_literals(case.text)
+        canonical = self.engine.run(case.program, inputs)
+        def compare(program):
+            return compare_program(case, program, self.engine.run(program, inputs), canonical, self.engine)
+        self.assertTrue(compare(case.program)["exact_program"])
+        self.assertTrue(compare(((2, 1, 0),))["consistent_alternative"])
+        always_zero = compare(((1, 32, 32),))
+        self.assertTrue(always_zero["alternative_value_match"])
+        self.assertFalse(always_zero["consistent_alternative"])
+        self.assertTrue(compare(())["empty"])
+        self.assertTrue(compare(((1, 0, 32),))["wrong_value"])
 
 
 class Accounting(unittest.TestCase):

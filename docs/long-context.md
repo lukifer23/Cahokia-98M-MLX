@@ -2,6 +2,10 @@
 
 ## Cahokia II
 
+At a released checkpoint use the [numerical review](evaluation.md#released-checkpoint-diagnostics) before considering continuation. The [comparison](../src/cahokia/eval/ii_numerics.py) uses 2,053 positions from a verified training document and checks packed against activation-recomputed execution. It compares all gradient leaves, global relative norm, cosine, loss and hidden states at each depth. Investigate relative hidden error ≥2%, relative gradient error ≥5%, cosine ≤0.998 or loss gap ≥0.01 nats. These are discrepancy screens, not quality guarantees. The separate [delta test](../tests/test_delta.py) requires a final read to differentiate through earlier tile writes, including overwrite and reset cases.
+
+The cache test starts with 255 positions, crosses the local window one token at a time and checks the supplied marker and writer against full execution with a document reset. Local caches retain 256 positions and global caches keep the request history. Each invocation has separate storage. The II attention path concatenates old keys and values, and short queries explicitly repeat KV heads fourfold in FP32. Report logical slot bytes separately from the allocator peak. Views can retain larger buffers. Timing here includes synchronization and diagnostic work. Profile before changing storage.
+
 The current run trains on 1,024-token natural sequences. The decoder accepts up to 8,192 positions. No useful long-context claim follows from this limit. Counting each candidate length independently over the same 24 parts yields the capacities below. Rows overlap in documents and must never be added. These include document controls, not a semantic coherence judgment. The assigned buckets in the later historical inventory are smaller because each document is allocated once.
 
 | Length | Eligible documents | Complete windows |

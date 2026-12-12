@@ -16,9 +16,9 @@ from mlx.utils import tree_flatten, tree_unflatten
 from cahokia.campaign import artifact_home, compute_session, utc_now
 from cahokia.compute.program import DIGEST, ProgramEngine
 from cahokia.data.context import II_SIZES, ii_windows
-from cahokia.data.stream import open_tokens, read_parts
+from cahokia.data.stream import ii_registration, open_tokens, read_parts
 from cahokia.data.tokenizer import load_tokenizer
-from cahokia.eval.depth_review import PROTOCOL, file_digest, freeze_panel
+from cahokia.eval.depth_review import PROTOCOL, compare_depths, file_digest, freeze_panel
 from cahokia.eval.ii import evaluate_events
 from cahokia.eval.language import mixture_nll, score_documents, summarize_language
 from cahokia.model.ii import CahokiaII
@@ -31,7 +31,7 @@ from cahokia.training.ii import RUN, state_digest, validate_cursor
 from cahokia.training.long_document import ContinuationConfig, document_objective, validate_document_path
 
 
-def context_profile(model, parts, maximum, depth, guard, emit):
+def context_profile(model, parts, maximum, depth, guard, emit, check):
     windows = ii_windows(parts, maximum)
     # A training-only single document. Keep the same starting position across lengths.
     start = windows[maximum].at(0)
@@ -41,6 +41,7 @@ def context_profile(model, parts, maximum, depth, guard, emit):
         for length in II_SIZES:
             if length > maximum:
                 break
+            check()
             x, y = read_batch(tokens, start, length)
             if mx.any(x[:, 1:] == 0).item():
                 raise ArithmeticError("cross-document measurement")
@@ -66,7 +67,7 @@ def context_profile(model, parts, maximum, depth, guard, emit):
                 raise RuntimeError(reason or "long-document memory threshold")
 
 
-def review(args, emit):
+def review(args, emit, deadline):
     home = artifact_home()
     if status(RUN)["worker_lock_held"] or not mx.metal.is_available():
         raise RuntimeError("review needs exclusive access to the local Metal device")
@@ -92,8 +93,18 @@ def review(args, emit):
         raise ValueError("incompatible checkpoint")
     if state["phase"] == "ii-broad":
         validate_cursor(state)
+    root_source = Path(__file__).resolve().parents[1] / "src/cahokia"
+    bound = state["sources"] if state["phase"] == "ii-broad" else state["base_sources"]
+    if state["phase"] == "ii-context":
+        bound = {**bound, **state["context_sources"]}
+    if not bound or any(file_digest(root_source / k) != digest for k, digest in bound.items()):
+        raise ValueError("checkpoint-bound source changed")
     parts = read_parts(dataset)
-    if state["dataset_prefix_sha256"] != [p.digest for p in parts]:
+    if state["tokenizer_sha256"] != file_digest(dataset / "tokenizer.json") or state["mlx"] != mx.__version__:
+        raise ValueError("tokenizer or MLX revision changed")
+    if state["phase"] == "ii-broad":
+        ii_registration(state, parts)
+    elif state["dataset_prefix_sha256"] != [p.digest for p in parts]:
         raise ValueError("registered corpus changed")
     config = ContinuationConfig(**{**state["model"], "context_limit": max(state["model"]["context_limit"],
                                                                           args.maximum or 0)})
@@ -109,26 +120,76 @@ def review(args, emit):
           "dirty": bool(subprocess.check_output(["git", "status", "--porcelain"])),
           "evaluation_source": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
           "review_sha256": file_digest(Path(__file__)), "utc": utc_now()})
+    last_check = time.monotonic()
+
+    def check():
+        nonlocal last_check
+        if time.monotonic() >= deadline:
+            raise RuntimeError("insufficient campaign time for further scoring")
+        if mx.get_peak_memory() > 11 * GIB:
+            raise RuntimeError("review exceeded peak memory allowance")
+        if time.monotonic() - last_check > 10:
+            _, reason = guard.sample(mx.get_active_memory())
+            if reason:
+                raise RuntimeError(reason)
+            last_check = time.monotonic()
+
+    check()
     if args.language:
+        paired = {}
         panel, documents = freeze_panel(dataset, home / "private" / "language-depth" / f"{PROTOCOL}.json")
         rows = list(documents[key] for key in panel["full"])
         for depth in args.depth:
-            scored = list(score_documents(model, dataset, context=1024, depth=depth, documents=rows, check_loss=True))
+            scored = []
+            for doc in score_documents(model, dataset, context=1024, depth=depth, documents=rows, check_loss=True):
+                scored.append(doc)
+                check()
             error = max(abs(x["reference_loss_nats"] - x["loss_nats"]) / x["targets"] for x in scored)
             if error > 1e-4:
                 raise ArithmeticError("independent scoring disagreement")
             metrics = summarize_language(scored)
+            paired[depth] = [dict(document_id=k, **r) for k, r in zip(panel["full"], scored, strict=True)]
             subset = summarize_language([r for key, r in zip(panel["full"], scored, strict=True) if key in panel["subset"]])
             emit({"language": metrics, "depth": depth, "subset": subset, "mixture_nll": mixture_nll(metrics),
-                  "panel": panel["fingerprint"], "max_reference_delta": error})
-    if args.events:
+                  "panel": panel["fingerprint"], "max_reference_delta": error, "documents": paired[depth]})
+            if args.verify_outgoing and depth == 2:
+                from cahokia.eval.ii_diagnostics import verify_outgoing
+                from cahokia.runtime.report import summarize
+                emit({"outgoing_parity": verify_outgoing(summarize(RUN), state, metrics)})
+            check()
+        if len(paired) == 3:
+            emit({"paired_depth": compare_depths(paired)})
+    if args.events or args.diagnostics or args.temporal or args.numerics:
         engine = ProgramEngine()
         tokenizer = load_tokenizer(dataset / "tokenizer.json")
+    if args.events:
         for depth in args.depth:
             emit({"events": evaluate_events(model, tokenizer, engine, depth=depth, count=args.events), "depth": depth})
+            check()
+    if args.diagnostics:
+        from cahokia.eval.ii_diagnostics import diagnose, transitions
+        from cahokia.eval.ii_recurrence import recurrence
+        previous = None
+        for depth in args.depth:
+            result = diagnose(model, tokenizer, engine, depth, check)
+            if previous is not None:
+                emit({"depth_transition": transitions(previous["cases"], result["cases"]),
+                      "from_depth": previous["depth"], "to_depth": depth})
+            emit({"diagnostics": result})
+            emit({"recurrence": recurrence(model, tokenizer, engine, depth, check)})
+            check()
+            previous = result
+    if args.temporal:
+        from cahokia.eval.temporal import evaluate
+        for depth in args.depth:
+            emit({"temporal": evaluate(model, tokenizer, engine, depth, check)})
+    if args.numerics:
+        from cahokia.eval.ii_numerics import numerics
+        for depth in args.depth:
+            emit({"numerics": numerics(model, parts, tokenizer, engine, depth, check)})
     if args.maximum:
         for depth in args.depth:
-            context_profile(model, parts, args.maximum, depth, guard, emit)
+            context_profile(model, parts, args.maximum, depth, guard, emit, check)
     if state_digest(model, optimizer) != state["state_digest"]:
         raise ArithmeticError("review changed the live state")
     emit({"unchanged": True, "utc": utc_now()})
@@ -137,14 +198,24 @@ def review(args, emit):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--pin", help="review a retained milestone instead of the latest generation")
-    parser.add_argument("--depth", type=int, choices=(1, 2, 3), nargs="+", default=[2])
+    parser.add_argument("--depth", type=int, choices=(1, 2, 3), nargs="+")
     parser.add_argument("--maximum", type=int, choices=II_SIZES)
     parser.add_argument("--events", type=int, default=0)
     parser.add_argument("--language", action="store_true")
+    parser.add_argument("--verify-outgoing", action="store_true", help="require a matching timed Standard exit")
+    parser.add_argument("--diagnostics", action="store_true", help="separate autonomous and supplied-return conditions")
+    parser.add_argument("--temporal", action="store_true", help="score matched development scenarios")
+    parser.add_argument("--numerics", action="store_true", help="compare gradients, resets and cached tool positions")
     args = parser.parse_args()
-    if not (args.maximum or args.language or args.events > 0) or args.events < 0:
+    if args.depth is None:
+        args.depth = [1, 2, 3] if args.diagnostics or args.temporal or args.numerics else [2]
+    if args.verify_outgoing and (not args.language or 2 not in args.depth):
+        parser.error("--verify-outgoing requires --language including Standard")
+    if (not (args.maximum or args.language or args.events > 0 or args.diagnostics or args.temporal or args.numerics)
+            or args.events < 0 or args.depth != sorted(set(args.depth))):
         parser.error("select a review")
-    with compute_session("ii-checkpoint-review"):
+    with compute_session("ii-checkpoint-review") as remaining:
+        deadline = time.monotonic() + remaining - 60
         directory = artifact_home() / "runs" / "ii-reviews"
         directory.mkdir(exist_ok=True)
         with (directory / f"{time.time_ns()}-{os.getpid()}.jsonl").open("x", buffering=1) as log:
@@ -152,7 +223,7 @@ def main():
                 line = json.dumps(row, allow_nan=False)
                 print(line, file=log)
                 print(line, flush=True)
-            review(args, emit)
+            review(args, emit, deadline)
 
 
 if __name__ == "__main__":

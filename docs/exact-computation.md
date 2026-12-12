@@ -6,6 +6,10 @@ Cahokia II uses a [typed program writer and result reader](cahokia-ii.md#a-progr
 
 At the [first review](research-report.md#prediction-and-autonomous-behavior), each depth produced one exact answer in the register family but selected no tool calls. The executor received no requests during generation. Conditional accuracy among executed programs is undefined. Do not infer calculation ability from the lone match, or a runtime failure from zero calls. The [supervision path](../src/cahokia/data/events.py) explicitly trains the marker, while the writer during training receives its location.
 
+The historical integer extractor can silently turn leading fractions and a Unicode minus into positive integers. The [strict grammar](../src/cahokia/compute/integers.py) is confined to new development and proposed training data. It accepts standalone signed ASCII decimal int32 values, up to 32 in a 65,536-character input. It rejects non-ASCII input, percentages, leading zeros, confusable signs, exponents, ambiguous punctuation, separators and ranges. This conservative rule also rejects some legitimate prose. Do not expose the original parser to untrusted free-form arithmetic. Changing the bound training path would require an explicit protocol transition.
+
+On alternate **fresh event batches** the writer sees the teacher-provided marker and a masked future. Its actual result features replace the canonical features. Assistant labels and canonical field labels stay fixed even when the value is wrong. This could teach recovery or reduce reliance on the result channel. The [review protocol](evaluation.md#released-checkpoint-diagnostics) measures both effects before any objective change. Keep canonical field supervision intact.
+
 ## Cahokia I and shared infrastructure
 
 ## A. External WebAssembly arithmetic

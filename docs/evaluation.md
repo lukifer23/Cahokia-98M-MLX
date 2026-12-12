@@ -19,6 +19,38 @@ At the next two periodic observations, inspect required calls (calls minus false
 
 At 24 cumulative charged hours, verify the final generation and outgoing scores, pin the review checkpoint, then repeat all-depth measurement on the same panels before changing the recipe. Preserve the early pin. Resolve disagreement in state, data or scoring before interpreting changes. Rerun both pins with document-level records before reporting paired uncertainty. Do not merge these observations into the older lineage's curves or use the sealed panel for this decision.
 
+### Released-checkpoint diagnostics
+
+These are read-only protocols awaiting a free compute slot. First confirm that the 24-hour outgoing score was logged, both locks are free and the new generation was retained under the milestone name used below. Run one command at a time. The first pin exited on an operator request and has no timed outgoing receipt.
+
+```sh
+uv run --frozen python scripts/ii-review.py --pin broad-24h --verify-outgoing --language --events 32 --depth 1 2 3
+uv run --frozen python scripts/ii-review.py --pin first-2m --language --diagnostics --temporal
+uv run --frozen python scripts/ii-review.py --pin broad-24h --diagnostics --temporal
+uv run --frozen python scripts/ii-review.py --pin broad-24h --numerics
+```
+
+The [review script](../scripts/ii-review.py) charges the campaign ledger, verifies the generation, bound files, corpus registration, tokenizer, MLX revision and restored state, then rechecks the model and optimizer digest on exit. The outgoing check matches the producing ledger row, commit, update, save digest and timed evaluation. Standard must match pooled and per-domain counts and differ by at most 0.000001 nats per target. Paired language intervals resample documents within source. Retain private case records under the campaign home. Repeat all three depths on both pins with the same clean evaluator commit.
+
+The [decision protocol](../src/cahokia/eval/ii_diagnostics.py) observes the first real greedy prediction. Partition the 32 cases by whether a program is required. Record marker probability, rank (lowest ID wins ties), logit margin over the strongest rival, end-turn probability, entropy and greedy outcome. AUC compares all 16 × 16 required/unnecessary scores with half credit for ties. A late generated marker still counts as an autonomous call. Greedy generation length includes control steps. Keep four conditions separate.
+
+| Condition | Model decision | Interpretation |
+|---|---|---|
+| Autonomous | All tokens and any program | Only source of end-to-end capability claims |
+| Supplied marker | Writer on the cached marker | Length, opcode, active addresses, registers, verification status, value |
+| Supplied verified return | Decoder after a canonical program | Conditional likelihood and greedy serialization |
+| Supplied writer return | Decoder after the writer's actual program | Interpretation after correct and incorrect executions |
+
+A program returning the reference number may match by coincidence. Report exact tape matches separately from other matches, including those preserving the reference **program function** on finite single-operand perturbations. That last check cannot prove semantic equivalence. Compare label likelihood including end-turn, exact generation and changed responses under unavailable, bit-flipped, alternative verified and irrelevant event inputs. Bit flips alter only value features and are never labeled successful computation. An expiry edit also changes the target, so analyze it separately. A separate 22-row addition probe includes two decompositions of each signed result including zero. It never enters autonomous accuracy.
+
+The [recurrence protocol](../src/cahokia/eval/ii_recurrence.py) checks traced final states against the real forward pass. It measures clock, residual, message and result RMS, displacement and cosine between invocations, delta state norm and retention/write quantiles. Half-life assumes a constant gate and no subsequent write interference. The first 16 development events yield separate assistant, marker, opcode, left and right argument sums and denominators, verified against the original objective, with raw group gradient norms for both return sources. These are checkpoint probes. They cannot reconstruct historical training components. Matched binding reversals compare two single-token candidates after 0, 8, 32 or 96 distractor assignments. Count both directions correct to guard against a fixed digit preference. This tests the whole model.
+
+### Matched temporal development
+
+The [frozen panel](../src/cahokia/eval/temporal.py) uses 48 classification and 48 record scenarios, each with eleven variants. Within each scenario the UTF-8 prompt, tokenization, entities and operands stay fixed. Six elapsed offsets (−16, −2, −1, 0, +1, +16 seconds) span three threshold bands and both strict-below and at-least rules. Equality is in the latter interval. Missing elapsed time requires unknown. Two UTC-only and two event-index-only perturbations test invariance near the threshold. The second panel revision counterbalances queried name against record position before any model scoring. The first draft remains in commit `5a54a49`. The historical 32 examples are unchanged.
+
+Score exact terminated answers, three disjoint across-threshold pairs, before/equal transitions with both answers right or a change with at least one error, unchanged or missing predictions, boundary accuracy, missing accuracy and first-instruction operand pairs over required cases. Report nuisance invariance alongside both correct, since a constant can be invariant. Empty or unterminated predictions cannot earn invariance. The [baseline table](figures/ii-procedures.json) includes a best in-sample constant and heuristics with access to availability, prompt parsing and arithmetic. Use 2,000 deterministic percentile draws over whole scenarios per family. The 1,056 rows are dependent.
+
 ## Cahokia I and shared infrastructure
 
 The training corpus has a fixed source-language split of 72 documents, 24 from each stratum. Its next-token loss and bits per byte track broad training. Broad extensions leave those documents and their digests alone. The optimizer pilots used a separate qualification split.

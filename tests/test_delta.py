@@ -6,6 +6,34 @@ from cahokia.model.delta import chunked, sequential
 
 
 class DeltaTests(unittest.TestCase):
+    def test_differentiable_carry_overwrite_and_reset(self):
+        # Repeated unit key, a saturated write, then 1,028 orthogonal distractors.
+        # Final retrieval must still depend on the first tile's value.
+        n = 1029
+        i = mx.arange(n)
+        first = i == 0
+        k = mx.stack([first, mx.logical_not(first)], axis=1).astype(mx.float32)[None, None]
+        q = mx.broadcast_to(k[:, :, :1], k.shape)
+        a = mx.zeros((1, 1, n))
+        b = mx.ones_like(a)
+        v = mx.arange(n, dtype=mx.float32).reshape(1, 1, n, 1) + 1
+
+        def probe(overwrite, reset):
+            keys = mx.where((i == overwrite)[None, None, :, None], q, k)
+            def last(values):
+                state = mx.zeros((1, 1, 2, 1))
+                for left, right in ((0, 17), (17, 1024), (1024, n)):
+                    part = (slice(None), slice(None), slice(left, right))
+                    y, state = chunked(q[part], keys[part], values[part], a[part], b[part],
+                                       (i[left:right] == reset)[None], state)
+                return mx.sum(y[:, :, -1])
+            return mx.value_and_grad(last)(v)
+
+        for write, reset, source in ((-1, -1, 0), (1018, -1, 1018), (1018, 1024, None)):
+            value, grad = probe(write, reset)
+            self.assertAlmostEqual(value.item(), source+1 if source is not None else 0)
+            self.assertTrue(mx.array_equal(grad.flatten(), (i == (-1 if source is None else source)).astype(mx.float32)).item())
+
     def test_segmented_parallel_solve_and_backward(self):
         mx.random.seed(731)
         shape = (2, 12, 71, 64)
