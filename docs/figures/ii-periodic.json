@@ -236,6 +236,35 @@
     "last_part": "343d12b73ee2696e0ff3d868c9c0d416a982f008867a42a47f845c1bf7f28f5b"
   },
   "dynamics": {
+    "after_events": {
+      "discovery_through_2285": {
+        "blocks": 97,
+        "warmup_blocks": 12,
+        "last_slot_blocks": 4,
+        "incomplete_steps": 8,
+        "nll": {
+          "mean_difference": -0.07338443938340986,
+          "shuffled_95": [
+            -0.05427947352198213,
+            0.056262249352401
+          ]
+        },
+        "gradient_norm": {
+          "mean_difference": 0.010989443475243072,
+          "shuffled_95": [
+            -0.06933524412514633,
+            0.0865691435435091
+          ]
+        },
+        "clipped": {
+          "mean_difference": 0.03478972344951727,
+          "shuffled_95": [
+            -0.0782850597283587,
+            0.07954508263786614
+          ]
+        }
+      }
+    },
     "peak_bytes": 3424310904,
     "timing": {
       "text": {

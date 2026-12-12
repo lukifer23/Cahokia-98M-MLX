@@ -5,6 +5,7 @@ import csv
 import hashlib
 import json
 import math
+import random
 import re
 import sqlite3
 import statistics
@@ -166,6 +167,57 @@ def language(source):
     return {**numeric(source, fields), "by_domain": domains}
 
 
+def after_events(rows):
+    """Descriptive same-depth contrasts using the pre-existing random event slot."""
+    fresh = [r for r in rows if r["stream"] != "mastery"]
+    eligible = []
+    at_end = warmup = 0
+    for i in range(0, len(fresh)-19, 20):
+        block = fresh[i:i+20]
+        pos, = [j for j, row in enumerate(block) if row["stream"] == "events"]
+        if block[0]["lr_fraction"] < 1:
+            warmup += 1
+        elif pos == 19:
+            at_end += 1
+        else:
+            following = block[pos+1]
+            controls = [r for r in block if r["stream"] == "text" and r is not following
+                        and r["depth"] == following["depth"]]
+            if not controls:
+                raise ValueError("no same-depth text reference")
+            eligible.append([following, *controls])
+    result = dict(blocks=len(eligible), warmup_blocks=warmup, last_slot_blocks=at_end,
+                  incomplete_steps=len(fresh)%20)
+    if not eligible:
+        return result
+    # Freeze the realized losses and depth schedule. Move the label within the
+    # same block and depth. This is a reference distribution, not a new trajectory.
+    for name, metric in (("nll", lambda r: r["loss"]), ("gradient_norm", lambda r: r["gradient_norm"]),
+                         ("clipped", lambda r: float(r["clip_scale"] < 1))):
+        contrasts = []
+        for group in eligible:
+            values = list(map(metric, group))
+            total = sum(values)
+            contrasts.append([v-(total-v)/(len(values)-1) for v in values])
+        rng = random.Random(193)
+        observed = statistics.mean(v[0] for v in contrasts)
+        draws = sorted(sum(rng.choice(v) for v in contrasts)/len(contrasts) for _ in range(2000))
+        result[name] = dict(mean_difference=observed, shuffled_95=[draws[50], draws[1950]])
+    return result
+
+
+def event_followup(rows):
+    """Fixed, disjoint windows. Never score part of the forward window."""
+    if len(rows) < 2285:
+        return {}
+    result = {"discovery_through_2285": after_events(rows[:2285])}
+    if len(rows) >= 3097:
+        if rows[2497]["update"] != 2498 or rows[3096]["update"] != 3097:
+            raise ValueError("unmatched confirmation window")
+        result["forward_2498_to_3097"] = after_events(rows[2497:3097])
+    return result
+
+
 def dynamics(rows):
     """Fixed size aggregate summaries. No training examples or raw event records."""
     def rates(group):
@@ -176,7 +228,8 @@ def dynamics(rows):
 
     text = [r for r in rows if r["stream"] == "text"]
     events = [r for r in rows if r["stream"] == "events"]
-    output = {"peak_bytes": max(r["peak_bytes"] for r in rows), "timing": {"text": rates(text),
+    output = {"after_events": event_followup(rows), "peak_bytes": max(r["peak_bytes"] for r in rows),
+              "timing": {"text": rates(text),
               "events": rates(events), "all": rates(rows)}, "streams": {}}
     for depth in (1, 2, 3):
         output["timing"][f"text_depth_{depth}"] = rates([r for r in text if r["depth"] == depth][1:])
