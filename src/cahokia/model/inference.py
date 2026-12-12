@@ -21,6 +21,9 @@ def load_checkpoint(generation, tokenizer_path):
     if not mx.metal.is_available():
         raise RuntimeError("checkpoint inference requires Metal")
     mx.set_default_device(mx.gpu)
+    # Varying prefix and document lengths can retain many differently sized
+    # buffers. Match the training worker's bound on reusable allocations.
+    mx.set_cache_limit(2 * 1024**3)
     state = verify_generation(generation)
     if state["tokenizer_sha256"] != sha256_file(tokenizer_path):
         raise ValueError("tokenizer differs from the checkpoint")
