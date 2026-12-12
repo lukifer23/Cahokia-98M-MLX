@@ -1,0 +1,128 @@
+"""Read-only CPU verification and small weight-space summaries for retained II generations."""
+
+import argparse
+import hashlib
+import json
+import math
+import re
+import statistics
+from array import array
+from pathlib import Path
+
+from cahokia.campaign import artifact_home
+from cahokia.data.events import BATCH, stream_at
+from cahokia.runtime.report import GENERATION
+
+FILES = ("model.safetensors", "optimizer.safetensors", "state.json")
+TYPES = {"F32": ("mlx.core.float32", 4), "U64": ("mlx.core.uint64", 8)}
+TRACK = ("message", "clock.weight", "reader.weight", "writer.weight", "blocks.5.gate", "blocks.6.gate",
+         "blocks.5.q.weight", "blocks.6.q.weight")
+
+
+def checksum(path):
+    with path.open("rb") as handle:
+        return hashlib.file_digest(handle, "sha256").hexdigest()
+
+
+def validate(path):
+    marker = json.loads((path / "complete.json").read_bytes())
+    if marker["format"] != 1 or set(marker["files"]) != set(FILES) or path.is_symlink():
+        raise ValueError("invalid generation manifest")
+    for name in FILES:
+        if (path / name).is_symlink() or checksum(path / name) != marker["files"][name]:
+            raise ValueError(f"invalid {name}")
+    state = json.loads((path / "state.json").read_bytes())
+    if state["phase"] != "ii-broad" or state["run"] != "cahokia-ii" or not state["mastered"]:
+        raise ValueError("expected a mastered broad checkpoint")
+    root = Path(__file__).resolve().parents[1] / "src/cahokia"
+    if any(checksum(root / k) != v for k, v in state["sources"].items()):
+        raise ValueError("bound source mismatch")
+    if checksum(root / "compute/program.wat") != state["module_sha256"]:
+        raise ValueError("module mismatch")
+    base = artifact_home() / "data/broad-v1"
+    if checksum(base / "tokenizer.json") != state["tokenizer_sha256"]:
+        raise ValueError("tokenizer mismatch")
+    for i, digest in enumerate(state["dataset_prefix_sha256"]):
+        part = base.with_name(f"broad-v1-{i:06d}") if i else base
+        if checksum(part / "manifest.json") != digest:
+            raise ValueError("corpus manifest mismatch")
+    n = state["update"] - state["mastery_updates"]
+    blocks, tail = divmod(n, 20)
+    calls = blocks + sum(stream_at(20*blocks + i)[0] for i in range(tail))
+    if (n < 0 or state["next_source_cursor"] != (n-calls)*4096
+            or state["next_event_cursor"] != calls*BATCH
+            or state["targets_seen"] != state["next_source_cursor"] + state["event_targets_seen"]):
+        raise ValueError("inconsistent event or text cursor")
+    return state
+
+
+def inspect(path, reference):
+    state = validate(path)
+    h = hashlib.sha256()
+    tracked, steps, counts = {}, [], []
+    for name in FILES[:2]:
+        with (path / name).open("rb") as handle:
+            size = int.from_bytes(handle.read(8), "little")
+            if not 0 < size < 2**20:
+                raise ValueError("unexpected tensor header size")
+            header = json.loads(handle.read(size))
+            header.pop("__metadata__", None)
+            counts.append(len(header))
+            for key, entry in sorted(header.items()):
+                kind, width = TYPES[entry["dtype"]]
+                shape = tuple(entry["shape"])
+                start, stop = entry["data_offsets"]
+                if not 0 <= start < stop or stop-start != math.prod(shape)*width:
+                    raise ValueError("invalid tensor offsets")
+                h.update(repr((key, shape, kind)).encode())
+                handle.seek(8 + size + start)
+                for offset in range(start, stop, 2**20):
+                    chunk = handle.read(min(stop-offset, 2**20))
+                    h.update(chunk)
+                    if name == FILES[0] and key in TRACK:
+                        tracked.setdefault(key, array("f")).frombytes(chunk)
+                    if name == FILES[1] and key.endswith(".step"):
+                        steps.append(int.from_bytes(chunk, "little"))
+    if (h.hexdigest() != state["state_digest"] or steps != [state["update"]]*3
+            or counts != [114, 150] or set(tracked) != set(TRACK)):
+        raise ValueError("invalid II leaf counts, digest or optimizer steps")
+    gates = [abs(math.tanh(x)) for x in tracked["message"]]
+    quantiles = statistics.quantiles(gates, n=100, method="inclusive")
+    receipt = {k: state[k] for k in ("update", "targets_seen", "next_source_cursor", "next_event_cursor",
+                                     "event_fields_seen", "state_digest", "source_commit")}
+    receipt.update(manifest=checksum(path / "complete.json"), next_stream=stream_at(
+        state["update"]-state["mastery_updates"]), tensor_counts=counts,
+        mean_absolute_gate=statistics.mean(gates), gate_percentiles=[quantiles[i] for i in (4, 49, 94)],
+        abs_gate_below_0_01=sum(x < .01 for x in gates), abs_gate_above_0_95=sum(x > .95 for x in gates))
+    receipt["l2"] = {k: math.sqrt(sum(x*x for x in v)) for k, v in tracked.items()}
+    if reference is not None:
+        receipt["difference_l2"] = {
+            k: math.sqrt(sum((x-y)**2 for x, y in zip(v, reference[k], strict=True))) for k, v in tracked.items()}
+    return receipt, tracked
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--pin", default="first-2m")
+    args = parser.parse_args()
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", args.pin):
+        parser.error("invalid milestone name")
+    root = artifact_home() / "checkpoints/managed-cahokia-ii"
+    latest = (root / "latest").read_text().strip()
+    if not GENERATION.fullmatch(latest):
+        raise ValueError("invalid generation pointer")
+    first, tensors = inspect(artifact_home() / "milestones/cahokia-ii" / args.pin, None)
+    rolling = []
+    for directory in sorted(root.iterdir()):
+        if GENERATION.fullmatch(directory.name):
+            data, _ = inspect(directory, tensors)
+            if data["update"] != int(directory.name[1:13]):
+                raise ValueError("generation name mismatch")
+            rolling.append(data)
+    if not rolling or (root / "latest").read_text().strip() != latest or rolling[-1]["update"] != int(latest[1:13]):
+        raise ValueError("pointer changed or latest generation not published, inspect and retry")
+    print(json.dumps(dict(reference=first, rolling=rolling), indent=2, allow_nan=False))
+
+
+if __name__ == "__main__":
+    main()

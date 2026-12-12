@@ -41,6 +41,8 @@ def summarize(name):
     counted_ledger_rows = set()
     segmented = []
     plan = None
+    ii_plan = None
+    ii_attempts = []
     for path in sorted(root.glob("*.jsonl")):
         lines = json_lines(path)
         header = next(lines, None)
@@ -49,6 +51,8 @@ def summarize(name):
         start = header["start_update"]
         if header.get("phase") == "broad-pretraining":
             plan = header
+        elif header.get("phase") == "ii-broad":
+            ii_plan = header
         updates = {index: row for index, row in updates.items() if index <= start}
         evaluations = [row for row in evaluations if row["update"] <= start]
         stamp, raw_pid, _ = path.stem.rsplit("-", 2)
@@ -68,6 +72,8 @@ def summarize(name):
                 if "context" not in row and "context" in header:
                     row["context"] = header["context"]
                 row["source_segment"] = segment["segment"]
+                if header.get("phase") == "ii-broad":
+                    ii_attempts.append(row)
                 updates[row["update"]] = row
                 attempted += row["useful_targets"]
                 if header.get("phase") == "broad-pretraining" and "cursor" not in row:
@@ -180,6 +186,14 @@ def summarize(name):
             r.get("repeated_broad_targets", 0) for r in rows)
         if rows:
             report["last_stream"] = rows[-1]["stream"]
+        from cahokia.runtime.ii_health import enrich
+        recorded = json.loads((root / "status.json").read_text())
+        enrich(report, current, recorded, ii_attempts, rows, ledger, ii_plan)
+        if ii_plan:
+            covering = [r for r in receipts if r.get("update") in updates and
+                        updates[r["update"]]["source_segment"] == r["segment"]]
+            report["registered_tranche_exposure"] = tranche_exposure(
+                ii_plan, [r for r in rows if r["stream"] == "text"], covering)
     if plan is not None:
         report.update(observed_replayed_targets=replayed_targets if spans_complete else None,
                       observed_replay_update_seconds=replay_seconds if spans_complete else None)
