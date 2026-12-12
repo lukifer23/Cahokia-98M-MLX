@@ -1,0 +1,545 @@
+{
+  "panel": "88cc2a3684c8fc8f0b4570656c24319ca84bd4bdcf90c72b9ecd2febd4568914",
+  "confirmation": "11b421720693cf2136c16099d05252c74e68e6aaf9799a1bb227d4f87bb1d9d8",
+  "evaluator": "85d6436ed6108e536d9e34d67e32ca73c1bf574bbc7c76d5df4aaaa5cc3b7551",
+  "checkpoints": {
+    "15939": {
+      "checkpoint": "d41b3884097d01e26cfea9b08d28f109d7a5f4d77f2e803f35c518103605231b",
+      "receipt_sha256": "37318f57791a89bebc04f4d7442c035321155fb9194cdbf1d71dedb3553294b6",
+      "1": {
+        "pooled": 1.4965872924083394,
+        "mixture_nll": 4.089325979345069,
+        "confirmation": 1.3802099675197215
+      },
+      "2": {
+        "pooled": 1.484998113527044,
+        "mixture_nll": 4.06246997053993,
+        "confirmation": 1.3610618020167013
+      },
+      "3": {
+        "pooled": 1.4869981371219059,
+        "mixture_nll": 4.067694291888007,
+        "confirmation": 1.36402214750395
+      }
+    },
+    "65292": {
+      "checkpoint": "eb1004b9de19638fe33a9700f0cfcd6f17e308d3c1e91bbc913d4b73da4682cc",
+      "receipt_sha256": "fa04e66ac7e12aa9f13b4e25977059a795825887ec41ee2f961955e3d51ce046",
+      "1": {
+        "pooled": 1.4441860429893323,
+        "mixture_nll": 3.9800703776336865,
+        "confirmation": 1.2743270906903408
+      },
+      "2": {
+        "pooled": 1.431597374527014,
+        "mixture_nll": 3.9512464642907816,
+        "confirmation": 1.2536164210351124
+      },
+      "3": {
+        "pooled": 1.4329649252876056,
+        "mixture_nll": 3.954792330753547,
+        "confirmation": 1.2564295295073473
+      }
+    },
+    "90668": {
+      "checkpoint": "19651e22467935cb9e99c05a574c84fa798a6ff4eaa015d89ea505ae5a383367",
+      "receipt_sha256": "1d1ae8b99c70ab88947b4f99eb0530186f04b213f86e89ffcb6f2e6509ca801d",
+      "1": {
+        "pooled": 1.4354035630672084,
+        "mixture_nll": 3.8970024697421035,
+        "confirmation": 1.3735969685455478
+      },
+      "2": {
+        "pooled": 1.4261958834871389,
+        "mixture_nll": 3.8730596339215912,
+        "confirmation": 1.3616597087234428
+      },
+      "3": {
+        "pooled": 1.4291039422189218,
+        "mixture_nll": 3.879499628939629,
+        "confirmation": 1.3672085888297432
+      }
+    }
+  },
+  "comparisons": {
+    "65292_minus_15939": {
+      "1": {
+        "full": {
+          "pooled": {
+            "bits_per_byte_delta": -0.052401249419007444,
+            "documents": 72,
+            "documents_improved": 67,
+            "documents_tied": 0,
+            "documents_worse": 5,
+            "fraction_improved": 0.9305555555555556,
+            "paired_bootstrap_95": [
+              -0.06027558006682319,
+              -0.04462939873832018
+            ]
+          },
+          "equal_domain": {
+            "bits_per_byte_delta": -0.05328365803809098,
+            "documents": 72,
+            "documents_improved": 67,
+            "documents_tied": 0,
+            "documents_worse": 5,
+            "fraction_improved": 0.9305555555555556,
+            "paired_bootstrap_95": [
+              -0.06295062670753805,
+              -0.04568212352726178
+            ]
+          },
+          "educational": {
+            "bits_per_byte_delta": -0.031102806637738088,
+            "documents": 24,
+            "documents_improved": 21,
+            "documents_tied": 0,
+            "documents_worse": 3,
+            "fraction_improved": 0.875,
+            "paired_bootstrap_95": [
+              -0.04465460527876801,
+              -0.017471664181843698
+            ]
+          },
+          "encyclopedic": {
+            "bits_per_byte_delta": -0.03971577324420439,
+            "documents": 24,
+            "documents_improved": 23,
+            "documents_tied": 0,
+            "documents_worse": 1,
+            "fraction_improved": 0.9583333333333334,
+            "paired_bootstrap_95": [
+              -0.048018690668798006,
+              -0.029935325948324466
+            ]
+          },
+          "code": {
+            "bits_per_byte_delta": -0.08903239423233046,
+            "documents": 24,
+            "documents_improved": 23,
+            "documents_tied": 0,
+            "documents_worse": 1,
+            "fraction_improved": 0.9583333333333334,
+            "paired_bootstrap_95": [
+              -0.11423178775898382,
+              -0.07392393238872383
+            ]
+          }
+        },
+        "confirmation": {
+          "repositories": 64,
+          "improved": 61,
+          "worse": 3,
+          "pooled": -0.10588287682938058,
+          "pooled_95": [
+            -0.12183157516542853,
+            -0.09059439593584372
+          ],
+          "equal_repo": -0.11563729944103801,
+          "equal_repo_95": [
+            -0.1368701599905655,
+            -0.0971042839474282
+          ]
+        }
+      },
+      "2": {
+        "full": {
+          "pooled": {
+            "bits_per_byte_delta": -0.05340073900003004,
+            "documents": 72,
+            "documents_improved": 68,
+            "documents_tied": 0,
+            "documents_worse": 4,
+            "fraction_improved": 0.9444444444444444,
+            "paired_bootstrap_95": [
+              -0.06096403075128054,
+              -0.04586639839448701
+            ]
+          },
+          "equal_domain": {
+            "bits_per_byte_delta": -0.05412260655924844,
+            "documents": 72,
+            "documents_improved": 68,
+            "documents_tied": 0,
+            "documents_worse": 4,
+            "fraction_improved": 0.9444444444444444,
+            "paired_bootstrap_95": [
+              -0.06363691259050065,
+              -0.04689701375813243
+            ]
+          },
+          "educational": {
+            "bits_per_byte_delta": -0.03164147979055369,
+            "documents": 24,
+            "documents_improved": 22,
+            "documents_tied": 0,
+            "documents_worse": 2,
+            "fraction_improved": 0.9166666666666666,
+            "paired_bootstrap_95": [
+              -0.04537784295981706,
+              -0.01886994858684383
+            ]
+          },
+          "encyclopedic": {
+            "bits_per_byte_delta": -0.0408830379727573,
+            "documents": 24,
+            "documents_improved": 23,
+            "documents_tied": 0,
+            "documents_worse": 1,
+            "fraction_improved": 0.9583333333333334,
+            "paired_bootstrap_95": [
+              -0.04888039959549295,
+              -0.031355609630016414
+            ]
+          },
+          "code": {
+            "bits_per_byte_delta": -0.08984330191443435,
+            "documents": 24,
+            "documents_improved": 23,
+            "documents_tied": 0,
+            "documents_worse": 1,
+            "fraction_improved": 0.9583333333333334,
+            "paired_bootstrap_95": [
+              -0.11502930166411562,
+              -0.07487935346552116
+            ]
+          }
+        },
+        "confirmation": {
+          "repositories": 64,
+          "improved": 63,
+          "worse": 1,
+          "pooled": -0.10744538098158893,
+          "pooled_95": [
+            -0.12370369435757908,
+            -0.09187769935315304
+          ],
+          "equal_repo": -0.11780221842829086,
+          "equal_repo_95": [
+            -0.1387879035246011,
+            -0.0992633471225966
+          ]
+        }
+      },
+      "3": {
+        "full": {
+          "pooled": {
+            "bits_per_byte_delta": -0.054033211834300224,
+            "documents": 72,
+            "documents_improved": 68,
+            "documents_tied": 0,
+            "documents_worse": 4,
+            "fraction_improved": 0.9444444444444444,
+            "paired_bootstrap_95": [
+              -0.061480748053694856,
+              -0.04659879847518789
+            ]
+          },
+          "equal_domain": {
+            "bits_per_byte_delta": -0.05455889086884602,
+            "documents": 72,
+            "documents_improved": 68,
+            "documents_tied": 0,
+            "documents_worse": 4,
+            "fraction_improved": 0.9444444444444444,
+            "paired_bootstrap_95": [
+              -0.06384910291349424,
+              -0.04747292964158271
+            ]
+          },
+          "educational": {
+            "bits_per_byte_delta": -0.03220430045783347,
+            "documents": 24,
+            "documents_improved": 22,
+            "documents_tied": 0,
+            "documents_worse": 2,
+            "fraction_improved": 0.9166666666666666,
+            "paired_bootstrap_95": [
+              -0.04563731070028367,
+              -0.019975593576481983
+            ]
+          },
+          "encyclopedic": {
+            "bits_per_byte_delta": -0.04196412829812403,
+            "documents": 24,
+            "documents_improved": 23,
+            "documents_tied": 0,
+            "documents_worse": 1,
+            "fraction_improved": 0.9583333333333334,
+            "paired_bootstrap_95": [
+              -0.04994101463087085,
+              -0.03260847798578481
+            ]
+          },
+          "code": {
+            "bits_per_byte_delta": -0.08950824385058057,
+            "documents": 24,
+            "documents_improved": 23,
+            "documents_tied": 0,
+            "documents_worse": 1,
+            "fraction_improved": 0.9583333333333334,
+            "paired_bootstrap_95": [
+              -0.11484099416231792,
+              -0.07483618489174397
+            ]
+          }
+        },
+        "confirmation": {
+          "repositories": 64,
+          "improved": 63,
+          "worse": 1,
+          "pooled": -0.10759261799660257,
+          "pooled_95": [
+            -0.12410292766561648,
+            -0.09173667811030489
+          ],
+          "equal_repo": -0.11876896142335824,
+          "equal_repo_95": [
+            -0.13998013238459275,
+            -0.09999935213323816
+          ]
+        }
+      }
+    },
+    "90668_minus_65292": {
+      "1": {
+        "full": {
+          "pooled": {
+            "bits_per_byte_delta": -0.008782479922123606,
+            "documents": 72,
+            "documents_improved": 47,
+            "documents_tied": 0,
+            "documents_worse": 25,
+            "fraction_improved": 0.6527777777777778,
+            "paired_bootstrap_95": [
+              -0.025885794876472534,
+              0.01068799269889907
+            ]
+          },
+          "equal_domain": {
+            "bits_per_byte_delta": -0.0013419719462843284,
+            "documents": 72,
+            "documents_improved": 47,
+            "documents_tied": 0,
+            "documents_worse": 25,
+            "fraction_improved": 0.6527777777777778,
+            "paired_bootstrap_95": [
+              -0.014649592033612545,
+              0.009437903415358535
+            ]
+          },
+          "educational": {
+            "bits_per_byte_delta": -0.03823565500370756,
+            "documents": 24,
+            "documents_improved": 22,
+            "documents_tied": 0,
+            "documents_worse": 2,
+            "fraction_improved": 0.9166666666666666,
+            "paired_bootstrap_95": [
+              -0.04816210795362866,
+              -0.03007552122479318
+            ]
+          },
+          "encyclopedic": {
+            "bits_per_byte_delta": -0.041638635590121265,
+            "documents": 24,
+            "documents_improved": 23,
+            "documents_tied": 0,
+            "documents_worse": 1,
+            "fraction_improved": 0.9583333333333334,
+            "paired_bootstrap_95": [
+              -0.05063614056541678,
+              -0.0337385594098236
+            ]
+          },
+          "code": {
+            "bits_per_byte_delta": 0.07584837475497584,
+            "documents": 24,
+            "documents_improved": 2,
+            "documents_tied": 0,
+            "documents_worse": 22,
+            "fraction_improved": 0.08333333333333333,
+            "paired_bootstrap_95": [
+              0.037441609961331675,
+              0.10499740463972333
+            ]
+          }
+        },
+        "confirmation": {
+          "repositories": 64,
+          "improved": 5,
+          "worse": 59,
+          "pooled": 0.09926987785520698,
+          "pooled_95": [
+            0.08448385353934525,
+            0.11459318862368609
+          ],
+          "equal_repo": 0.10874893250503238,
+          "equal_repo_95": [
+            0.08566135529905397,
+            0.13331037097274595
+          ]
+        }
+      },
+      "2": {
+        "full": {
+          "pooled": {
+            "bits_per_byte_delta": -0.00540149103987531,
+            "documents": 72,
+            "documents_improved": 46,
+            "documents_tied": 0,
+            "documents_worse": 26,
+            "fraction_improved": 0.6388888888888888,
+            "paired_bootstrap_95": [
+              -0.022490648771314178,
+              0.013970697785082703
+            ]
+          },
+          "equal_domain": {
+            "bits_per_byte_delta": 0.002226044214158405,
+            "documents": 72,
+            "documents_improved": 46,
+            "documents_tied": 0,
+            "documents_worse": 26,
+            "fraction_improved": 0.6388888888888888,
+            "paired_bootstrap_95": [
+              -0.010266590988711395,
+              0.01255441191952398
+            ]
+          },
+          "educational": {
+            "bits_per_byte_delta": -0.0373315781444975,
+            "documents": 24,
+            "documents_improved": 21,
+            "documents_tied": 0,
+            "documents_worse": 3,
+            "fraction_improved": 0.875,
+            "paired_bootstrap_95": [
+              -0.04657975055749153,
+              -0.029054540651558238
+            ]
+          },
+          "encyclopedic": {
+            "bits_per_byte_delta": -0.03994071266460843,
+            "documents": 24,
+            "documents_improved": 23,
+            "documents_tied": 0,
+            "documents_worse": 1,
+            "fraction_improved": 0.9583333333333334,
+            "paired_bootstrap_95": [
+              -0.04830691108754836,
+              -0.03256842969828103
+            ]
+          },
+          "code": {
+            "bits_per_byte_delta": 0.08395042345158114,
+            "documents": 24,
+            "documents_improved": 2,
+            "documents_tied": 0,
+            "documents_worse": 22,
+            "fraction_improved": 0.08333333333333333,
+            "paired_bootstrap_95": [
+              0.047614219259085114,
+              0.11204013607586435
+            ]
+          }
+        },
+        "confirmation": {
+          "repositories": 64,
+          "improved": 4,
+          "worse": 60,
+          "pooled": 0.10804328768833035,
+          "pooled_95": [
+            0.09291912370569853,
+            0.12376887767860505
+          ],
+          "equal_repo": 0.11672075283039648,
+          "equal_repo_95": [
+            0.09401157782483449,
+            0.1411276396788592
+          ]
+        }
+      },
+      "3": {
+        "full": {
+          "pooled": {
+            "bits_per_byte_delta": -0.0038609830686838847,
+            "documents": 72,
+            "documents_improved": 46,
+            "documents_tied": 0,
+            "documents_worse": 26,
+            "fraction_improved": 0.6388888888888888,
+            "paired_bootstrap_95": [
+              -0.020914078178890287,
+              0.015451950889464397
+            ]
+          },
+          "equal_domain": {
+            "bits_per_byte_delta": 0.0036870960240031983,
+            "documents": 72,
+            "documents_improved": 46,
+            "documents_tied": 0,
+            "documents_worse": 26,
+            "fraction_improved": 0.6388888888888888,
+            "paired_bootstrap_95": [
+              -0.008696676609206174,
+              0.013914273216471694
+            ]
+          },
+          "educational": {
+            "bits_per_byte_delta": -0.03657584646025129,
+            "documents": 24,
+            "documents_improved": 21,
+            "documents_tied": 0,
+            "documents_worse": 3,
+            "fraction_improved": 0.875,
+            "paired_bootstrap_95": [
+              -0.045459900905138094,
+              -0.028443588380343932
+            ]
+          },
+          "encyclopedic": {
+            "bits_per_byte_delta": -0.03859196213722499,
+            "documents": 24,
+            "documents_improved": 23,
+            "documents_tied": 0,
+            "documents_worse": 1,
+            "fraction_improved": 0.9583333333333334,
+            "paired_bootstrap_95": [
+              -0.04690429541347922,
+              -0.03127875436654839
+            ]
+          },
+          "code": {
+            "bits_per_byte_delta": 0.08622909666948587,
+            "documents": 24,
+            "documents_improved": 2,
+            "documents_tied": 0,
+            "documents_worse": 22,
+            "fraction_improved": 0.08333333333333333,
+            "paired_bootstrap_95": [
+              0.05089589782851087,
+              0.11397027854428374
+            ]
+          }
+        },
+        "confirmation": {
+          "repositories": 64,
+          "improved": 3,
+          "worse": 61,
+          "pooled": 0.11077905932239569,
+          "pooled_95": [
+            0.0957476912206842,
+            0.1265243387915549
+          ],
+          "equal_repo": 0.11959983336496564,
+          "equal_repo_95": [
+            0.09654859952537516,
+            0.14462796376287898
+          ]
+        }
+      }
+    }
+  },
+  "elapsed_seconds": 58.76746783299677
+}

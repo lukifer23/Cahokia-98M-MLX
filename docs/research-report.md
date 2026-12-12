@@ -4,7 +4,7 @@
 
 ## Abstract
 
-How much does an extra invocation of a shared block pair buy during small-scale language model training? We study a decoder with 97,536,768 distinct trainable parameters under a 168-hour active compute ceiling on an 18 GiB laptop. We intervene on inference depth while holding weights and validation tokens fixed. At the day-one checkpoint (267,436,032 applied targets), a second pass reduced pooled loss by 0.01259 bits per original byte on 72 documents. A third pass increased it by 0.00137. On the same checkpoint, all three depths failed three informal task probes. We also find a substantial association between training-source composition and gradient clipping. We report prediction, behavior and cost separately. The dataset is small, checkpoints are dependent, and there is no independently trained untied control.
+How much does an extra invocation of a shared block pair buy during small-scale language model training? We study a decoder with 97,536,768 distinct trainable parameters under a 168-hour active compute ceiling on an 18 GiB laptop. We intervene on inference depth while holding weights and validation tokens fixed. At the day-one checkpoint (267,436,032 applied targets), a second pass reduced pooled loss by 0.01259 bits per original byte on 72 documents. A third pass increased it by 0.00137. After another 104 million targets, the second pass still improved 70 of 72 documents, while the third improved eight. The pooled Standard gain across checkpoints was .38%, with a paired interval spanning zero. Better prose coincided with worse Python on 60 of 64 independent repositories. Neither checkpoint solved three informal task probes. We also find a substantial association between training-source composition and gradient clipping. We report prediction, behavior and cost separately. The dataset is small, checkpoints are dependent, and there is no independently trained untied control.
 
 ## Questions and design
 
@@ -162,6 +162,41 @@ The original Python panel fell from 1.34469 to 1.25485 bits per byte relative to
 The frozen explanation, extraction, and reasoning probes again scored 0/3 at every depth. All nine hit the 64-token cap. Mean repetition by word trigram fell from 83.5%, 77.4%, and 77.4% to 69.4%, 61.1%, and 69.5% at Fast, Standard, and Deep, respectively. All six prose and Python prefix completions also hit the cap. Standard reference NLL improved from 4.971 to 4.561 nats per target on prose and from 1.969 to 1.696 on Python. The final reserved panel stayed sealed.
 
 The day-one restart closed the parity gap. The outgoing and fresh restored measurements at update 65,292 used the same evaluator revision, window token hashes, document IDs, context and scored targets. Maximum window, document, and pooled NLL differences were 0, 0, and 0 nats per target. The staged corpus passed a complete audit and training resumed with the original recipe. [Staging and restart evidence](progress.md#day-one-corpus-extension-and-verified-resume)
+
+## Interim review at update 90,668
+
+We chose the first optimizer boundary after the first post-transport periodic evaluation before observing its loss. This operational checkpoint contains 371,376,128 targets (3.808 per parameter), 103,940,096 more than day one. [Protocol and decision rule](evaluation.md#interim-decision-after-the-post-transport-restore) · [Checkpoint and ledger](progress.md#interim-review-at-update-90668)
+
+### Prediction and disagreement between domains
+
+| Standard metric | Six hours | Day one | Interim | Interim minus day one, paired 95% interval |
+|---|---:|---:|---:|---:|
+| Pooled BPB | 1.48500 | 1.43160 | 1.42620 | −.00540 [−.02249, +.01397] |
+| Educational BPB | 1.37341 | 1.34177 | 1.30444 | −.03733 [−.04658, −.02905] |
+| Wikipedia BPB | 1.56828 | 1.52740 | 1.48746 | −.03994 [−.04831, −.03257] |
+| Original Python BPB | 1.34469 | 1.25485 | 1.33880 | +.08395 [+.04761, +.11204] |
+| Independent Python BPB | 1.36106 | 1.25362 | 1.36166 | +.10804 [+.09292, +.12377] |
+| Mixture NLL, nats per target | 4.06247 | 3.95125 | 3.87306 | −.07819, point change |
+
+![Two successive paired comparisons with intervals across documents and repositories](figures/checkpoint-effects.png)
+
+**The interim screen failed.** The relative pooled gain was .377%, below .5%, with an interval crossing zero. Of 72 documents, 46 improved, including 21 educational, 23 Wikipedia and two Python. Equal weighting of domain BPB changed the sign (+.00223 BPB, interval −.01027 to +.01255). Mixture NLL improved 1.98%. This estimator places 70% weight on educational targets, versus 11% of pooled bytes contributed by those documents. The metrics answer different questions.
+
+On a distinct 64-repository panel the repeated six-hour to day-one Standard comparison reproduced the 63 earlier wins and −.10745 BPB. At the interim pin **60 repositories worsened** relative to day one. Equal repository weighting gave +.11672 BPB [+.09401, +.14113]. This is evidence of a checkpoint-specific deficit across repositories. It cannot establish persistent forgetting. [Complete paired estimates](figures/checkpoint-comparison.json)
+
+**Selection sensitivity.** Python accounted for 50.33% of the 20 updates immediately before day one and 3.43% before the interim checkpoint. Over 100 updates those fractions were 17.84% and 9.27%. The [source counts](figures/checkpoint-mix.csv) and the [periodic series](figures/standard-validation.csv) suggest caution about attributing all the difference to later training. In a descriptive comparison of the last ten periodic observations before each pin (51,864–64,420 and 76,470–90,667), median pooled BPB moved from 1.41824 to 1.41854, mixture NLL from 3.89435 to 3.87831, Wikipedia BPB from 1.49270 to 1.49070 and Python BPB from 1.29124 to 1.30615. The large paired Wikipedia improvement thus coexists with a nearly flat recent median. These retrospective windows differ from the prospective [ten-event check](training-plan.md#prospective-marginal-return-check-after-update-89333).
+
+### What do more passes buy?
+
+| Depth | 12-document BPB | 72-document BPB | 72-document perplexity | BPB versus preceding depth [95%] | Documents improved |
+|---|---:|---:|---:|---:|---:|
+| Fast | 1.43436 | 1.43540 | 48.67 | — | — |
+| Standard | 1.42529 | 1.42620 | 47.47 | −.00921 [−.01009, −.00840] | 70/72 |
+| Deep | 1.42756 | 1.42910 | 47.84 | +.00291 [+.00246, +.00335] | 8/72 |
+
+[Full results](figures/paired-language-full.csv) · [Historical subset](figures/paired-language-subset.csv). The third pass raised average BPB in each domain and failed to improve any of the 24 Wikipedia documents. The third-pass cost in loss grew from .00137 at day one to .00291 at this pin. Independent Standard loss checks and the precision diagnostic are recorded in the [operations log](progress.md#interim-review-at-update-90668).
+
+Both [frozen continuations](figures/generation-90668.csv) worsened at Standard. Mean reference loss rose from 4.561 to 4.794 nats per target on prose and 1.696 to 1.924 on Python. All 15 new greedy generations exhausted the 64-token budget. Standard repeated 81% of prose trigrams and 65% of Python trigrams. Informal extraction, explanation and reasoning responses still degenerated into repetitions across depths. Two continuations and three chat prompts have no claim to population representativeness.
 
 ## How training mix relates to clipping and validation
 

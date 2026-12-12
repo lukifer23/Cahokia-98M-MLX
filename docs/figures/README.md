@@ -6,7 +6,7 @@ These figures report completed measurements from the broad run. The charts are v
 
 [Validation measurements CSV](standard-validation.csv)
 
-The series contains 70 evaluation events through update 87,625. The Standard-depth validation points all use the same 72 holdout documents and 1,024-token context. At update 65,292 the outgoing and restored source events retain separate CSV rows. Their identical scores overlap in the graph. The source lines use each source's observed bytes and loss. The overall line divides summed loss by summed original bytes. The lines connect observed points for readability. They do not identify an effect of recurrent depth.
+The series contains 73 evaluation events through update 90,667. The Standard-depth validation points all use the same 72 holdout documents and 1,024-token context. At update 65,292 the outgoing and restored source events retain separate CSV rows. Their identical scores overlap in the graph. The source lines use each source's observed bytes and loss. The overall line divides summed loss by summed original bytes. The lines connect observed points for readability. They do not identify an effect of recurrent depth.
 
 ![Training throughput and update latency by recurrent depth](broad-depth-cost.png)
 
@@ -30,7 +30,7 @@ From the repository root, run the following with a separate, pinned plotting env
 uv run --no-project --python 3.12 --with matplotlib==3.10.8 python scripts/plot-research.py docs/figures docs/figures
 ```
 
-Checkpoint-level tables and raw log availability are described in the [paired evaluation protocol](../evaluation.md). The paired curves below use three completed subset receipts.
+Checkpoint-level tables and raw log availability are described in the [paired evaluation protocol](../evaluation.md). The paired curves below use six completed subset receipts.
 
 After at least two checkpoints have completed the same paired panel and context, pass the exported milestone table to also render the depth curves and paired prediction differences with 95% document-bootstrap intervals.
 
@@ -42,13 +42,13 @@ Use `--panel full` for the full 72-document curve. The plotter requires complete
 
 ## Throughput and loss over active training
 
-![Broad-worker throughput and Standard-depth validation loss across 32.50 charged hours](active-history.png)
+![Broad-worker throughput and Standard-depth validation loss across 33.28 charged hours](active-history.png)
 
 [Active-history measurements CSV](active-history.csv)
 
-The timeline joins all nine completed broad-worker segments through the travel checkpoint at update 88,601 to their compute ledger rows. It covers 32.50 charged hours. Segment throughput includes validation and checkpoint work. Dashed lines mark resumes. Horizontal bars around the validation points bound their timing using logged update and data times and total segment time. Time between worker sessions contributes no charged training hours.
+The timeline joins eleven completed broad-worker segments through the interim checkpoint at update 90,668 to their compute ledger rows. It covers 33.28 charged hours. Segment throughput includes validation and checkpoint work. Dashed lines mark resumes. Horizontal bars around the validation points bound their timing using logged update and data times and total segment time. Time between worker sessions contributes no charged training hours.
 
-Rebuild from the checked-in CSV with the command below. The current CSV was exported with `uv run python scripts/export-active-history.py broad-first OUTPUT.csv --through-update 88601`. That command requires local logs and ledger records.
+Rebuild from the checked-in CSV with the command below. The current CSV was exported with `uv run --frozen python scripts/export-active-history.py broad-first OUTPUT.csv --through-update 90668`. That command requires local logs and ledger records.
 
 ```sh
 uv run --no-project --python 3.12 --with matplotlib==3.10.8 python scripts/plot-research.py docs/figures docs/figures --active-history docs/figures/active-history.csv
@@ -64,7 +64,7 @@ uv run --no-project --python 3.12 --with matplotlib==3.10.8 python scripts/plot-
 
 Join the paired CSV to the metadata by `metadata_id`. The metadata gives the training and evaluation revisions separately, plus the panel fingerprint, corpus-prefix and tokenizer hashes, checkpoint configuration, and software versions. The earliest checkpoint has no recorded prefix hash. The update 2,622 checkpoint records a dirty training checkout.
 
-The same 12 passages, four per source, were evaluated at pinned broad updates 261, 2,622, 4,767, 15,939, and 65,292. Curves connect measured points. Bands describe stratified document variation within this run. At update 4,767 Standard improved on Fast in all 12 passages. Deep slightly increased overall loss relative to Standard.
+The same 12 passages, four per source, were evaluated at pinned broad updates 261, 2,622, 4,767, 15,939, 65,292 and 90,668. Curves connect measured points. Bands describe stratified document variation within this run. At update 4,767 Standard improved on Fast in all 12 passages. Deep slightly increased overall loss relative to Standard.
 
 ```sh
 uv run --no-project --python 3.12 --with matplotlib==3.10.8 python scripts/plot-research.py docs/figures docs/figures --milestones docs/figures/paired-language-subset.csv --panel subset --context 1024
@@ -78,19 +78,33 @@ uv run --no-project --python 3.12 --with matplotlib==3.10.8 python scripts/plot-
 
 [Full language measurements CSV](paired-language-full.csv) · [Python checkpoint comparison CSV](python-checkpoint-comparison.csv)
 
-The full language figures cover pinned updates 4,767, 10,629, 15,939, and 65,292 on the same 72 documents. The Python comparison reports cross-checkpoint changes on two panels at Standard depth. Its intervals resample repositories. Both source and evaluation revisions belong to the original checkpoint records described in the [research report](../research-report.md#python-decision-at-update-10629).
+The full language figures cover pinned updates 4,767, 10,629, 15,939, 65,292 and 90,668 on the same 72 documents. The historical Python comparison through day one reports cross-checkpoint changes on two panels at Standard depth. Its intervals resample repositories. Both source and evaluation revisions belong to the original checkpoint records described in the [research report](../research-report.md#python-decision-at-update-10629).
 
 ```sh
 uv run --no-project --python 3.12 --with matplotlib==3.10.8 python scripts/plot-research.py docs/figures docs/figures --milestones docs/figures/paired-language-full.csv --panel full --context 1024
 ```
 
+## What changed between checkpoints?
+
+![Changes from six hours to day one and from day one to the interim checkpoint](checkpoint-effects.png)
+
+The [three-depth comparisons](checkpoint-comparison.json) include all 72 original documents and one document from each of 64 independent Python repositories. The figure shows Standard. Each interval uses 4,000 paired draws with the original grouping for its panel. The pooled measure weights original UTF-8 bytes, while the equal-domain measure averages the three pooled source scores. In the paired CSV, each metadata key uses the shared fields in the [provenance file](paired-language-provenance.json) followed by the overrides for that key. [Evaluation protocol](../evaluation.md#interim-decision-after-the-post-transport-restore)
+
+The [greedy sample table](generation-90668.csv) includes the five diagnostic prompts at both checkpoints. Prefill, first token and total are seconds. Decode rate excludes the first emitted token. Reference NLL is in nats per target. Empty fields reflect measurements unavailable on the older chat receipts or prompts without a reference. The plain document receipts bind the prompt and reference hashes. Chat prompt identity relies on the local file history.
+
 ## Clipping and source recency
 
 ![Gradient multipliers and recent Python exposure](training-dynamics.png)
 
-The [cycle table](dynamics.csv) uses depth 0 for all depths combined. Percentiles use nearest rank including the minimum at p0. The clipped-only median averages the middle two scales for even counts. Source attribution intersects each shifted target interval with verified training indexes, including the document control tokens. The [recency table](recency.csv) includes all periodic observations from updates 40,000 through 89,333. Windows must be contiguous in one segment. Rebuild into new files using local logs and indexes, then use the existing plotting command above.
+The [cycle table](dynamics.csv) uses depth 0 for all depths combined. Percentiles use nearest rank including the minimum at p0. The clipped-only median averages the middle two scales for even counts. Source attribution intersects each shifted target interval with verified training indexes, including the document control tokens. The [recency table](recency.csv) includes all periodic observations from updates 40,000 through 90,668. Windows must be contiguous in one segment. Rebuild into new files using local logs and indexes, then use the existing plotting command above.
 
 ```sh
 uv run --frozen python scripts/audit-dynamics.py OUTPUT/dynamics.csv 14740 86250 86890 89330
-uv run --frozen python scripts/audit-dynamics.py OUTPUT/recency.csv --recency 89333
+uv run --frozen python scripts/audit-dynamics.py OUTPUT/recency.csv --recency 90668
+```
+
+The [checkpoint source counts](checkpoint-mix.csv) use 1, 5, 20 and 100 trailing updates, including the checkpoint update. Python columns give target fractions. The exponentially weighted estimate uses lag weights of 0.95 to the power of the lag over the last 100 updates. Clipping counts and minimum scales use that same window.
+
+```sh
+uv run --frozen python scripts/audit-dynamics.py OUTPUT/checkpoint-mix.csv --endpoints 15939 65292 85513 86267 90218 90668
 ```

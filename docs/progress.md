@@ -225,3 +225,19 @@ Update **89,334** consumed cursor **365,907,968** at Deep depth with learning-ra
 The first post-resume save at **90,218** covered **369,532,928** targets including 885 fresh updates. The receipt records 830,730,067 bytes and 1.973 seconds. An independent rehash of the three members agreed with the complete manifest (SHA-256 `46853eacd609a4dbbc3fcd322e670e2ed25857dc625c46ddddd0394501f85e11`). Its cursor, schedule, ledger identity and 24-part prefix matched the running worker. The previous rolling generation was 89,333. Observed replay was zero.
 
 [Thirty complete cycles](figures/resumed-cycles.csv) after the first 37 updates ran at 3,112.5 synchronized targets/s. Fast, Standard and Deep achieved 3,454, 3,112 and 2,836. Median and p95 latency were 1.315 and 1.449 s, with 244 clipped updates of 600. The correlation between code target count and clip multiplier was −.682. Rebuild with `uv run --frozen python scripts/audit-dynamics.py OUTPUT.csv 89970`. In the first 87 system samples, device-wide GPU utilization was 97–98%, swap remained at 805.75 MiB, and no thermal warnings appeared. The session includes restored validation and startup time in its charged rate.
+
+## Interim review at update 90,668
+
+A managed operator pause after periodic validation at **90,667** (1.42596 BPB, event `20261212T015754656598Z-79488-hybrid:1338`) published the next completed update at **90,668**. After the worker released its lock, we verified and pinned `interim-33h` using hard links. Generation `u000000090668-794fe5fbca644688b981359cc311b82d` took 1.978 s to publish. The complete manifest hash is `19651e22467935cb9e99c05a574c84fa798a6ff4eaa015d89ea505ae5a383367`. Its member hashes are below.
+
+| Member | SHA-256 |
+|---|---|
+| Model | `d765e55f04052b5442206220290a882f2e5c82dc6c80707cc68fd82f3865689c` |
+| Optimizer | `05798a8fe5156fe5269fa49a611b932ba8d7e917961976db7c9b0e8662ada7d7` |
+| State | `3a5e185c87886fd9a2feb51a6f34594d7fb39bc558bd5d76ccb9355b033aefab` |
+
+Attempted, applied and durable exposure agreed at 371,376,128 targets. Replay was zero. The next cursor is 371,376,128, with 628,629,504 usable targets remaining. [Ledger segment 153](figures/active-history.csv) charged 1,825.53 seconds for 1,335 updates, including startup, evaluation and two checkpoint writes. This gives 2,995.39 useful targets/s for the segment and 3,099.49 across 33.283 broad hours. The ledger had charged 124,448.09 campaign seconds immediately before the review. The storage check after rotation measured 16,332,996,608 allocated project bytes and admitted a further 2 GiB.
+
+Full-panel Standard matched routine scoring exactly. The largest document discrepancy versus FP32 log-sum-exp minus target logit was 3.05 × 10⁻⁷ nats per target. On one minimum-hash document per source, Deep minus Standard BPB was +.00281 with BF16 and +.00262 with FP32 forward arithmetic using the same rounded weights. The full and subset evaluations used revisions `21dca82` and `0dd69f9`. Their difference affects only the separate bare decision diagnostic and its test. [Paired metadata](figures/paired-language-provenance.json)
+
+After the two panels, a local preflight stopped before the next job. System swap had risen from 797.75 to 2,540.81 MiB. Memory pressure recovered and swap fell to 1,887.25 MiB with no thermal warning. The evaluation loader now uses the training worker's 2 GiB [MLX allocator cache limit](https://ml-explore.github.io/mlx/build/html/python/_autosummary/mlx.core.set_cache_limit.html). This bounds reusable buffers separately from live tensors. We monitored pressure and swap trends with a further 512 MiB growth limit at job boundaries. The sample cannot attribute the system-wide movement to one process.

@@ -268,6 +268,34 @@ def training_dynamics(source, output):
     finish(fig, output, "training-dynamics")
 
 
+def checkpoint_effects(source, output):
+    data = json.loads(source.read_text())
+    checkpoints = sorted(map(int, data["checkpoints"]))
+    labels = ["Pooled", "Equal domain", "Educational", "Wikipedia", "Python", "Python · 64 repos"]
+    fig, axes = plt.subplots(1, len(checkpoints) - 1, figsize=(9, 4.6), sharey=True, sharex=True, squeeze=False)
+    fig.subplots_adjust(left=.24, right=.97, top=.70, bottom=.22, wspace=.12)
+    for ax, a, b in zip(axes[0], checkpoints[:-1], checkpoints[1:], strict=True):
+        results = data["comparisons"][f"{b}_minus_{a}"]["2"]
+        repo = results["confirmation"]
+        values = [(v["bits_per_byte_delta"], *v["paired_bootstrap_95"])
+                  for v in (results["full"][k] for k in
+                            ("pooled", "equal_domain", "educational", "encyclopedic", "code"))]
+        values.append((repo["pooled"], *repo["pooled_95"]))
+        ax.axvline(0, color=MUTED, lw=.85)
+        ax.axhline(3.5, color=GRID, lw=.8)
+        for y, (point, lo, hi) in enumerate(reversed(values)):
+            color = DEPTH["Fast"] if hi < 0 else DEPTH["Standard"] if lo > 0 else MUTED
+            ax.hlines(y, lo, hi, color=color, lw=2)
+            ax.plot(point, y, "o", color=color, ms=6)
+        ax.set(yticks=range(len(labels)), yticklabels=labels[::-1], ylim=(-.6, 5.6))
+        ax.set_title(f"Update {a:,} to {b:,}", fontsize=10.5, pad=11)
+        ax.grid(axis="x")
+    fig.text(.605, .098, "Change in bits per original byte", ha="center", fontsize=10)
+    heading(fig, "Checkpoint gains differ by source", "Standard depth  ·  72 documents and a separate Python panel",
+            "Lower is better. Lines show paired 95% bootstrap intervals. Checkpoints share a training history.")
+    finish(fig, output, "checkpoint-effects")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="folder holding the two sanitized CSV snapshots")
@@ -280,6 +308,8 @@ def main():
     points = paired_checkpoints(args.milestones, args.panel, args.context) if args.milestones else None
     args.output.mkdir(parents=True, exist_ok=True)
     setup()
+    if (args.source / "checkpoint-comparison.json").exists():
+        checkpoint_effects(args.source / "checkpoint-comparison.json", args.output)
     validation(args.source / "standard-validation.csv", args.output)
     cost(args.source / "broad-depth-cost.csv", args.output)
     if (args.source / "dynamics.csv").exists():
