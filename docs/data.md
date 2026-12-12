@@ -98,8 +98,14 @@ Shard numbers are zero-based. Shard zero contributes only rows after the last co
 
 The campaign cap is 20 GiB. After the 200M-ID append and Metal capture, the project used 13.58 GiB, including the local trace. A 2 GiB checkpoint write allowance still fit. At that snapshot, the unchanged conservative staging formula admitted about 118M IDs in one extension. Retaining another independent full checkpoint would lower that estimate to about 98M. Check again before preparing a tranche because checkpoints and corpus shards accumulate.
 
-The 200M-ID build raised project allocation by about 0.56 GiB at its observed high-water point. The staging guard still uses its larger planning allowance. The dry run also reports the largest request that fits that allowance at the current storage snapshot. Keep the captured trace local and use the live dry run when sizing the next append.
+The 200M-ID build raised project allocation by about 0.56 GiB at its observed high-water point. The staging guard still uses its larger planning allowance. The dry run also reports the largest request that fits that allowance at the current storage snapshot. Use the live dry run when sizing the next append. The operator approved retirement of this capture on December 11 after inspection found no embedded timing profile. The 4,767 replay pin, local file inventory and profiling code remain available.
 
 ### Day-one extension
 
 The day-one pause added 250,004,956 training IDs across 11 sequential parts. The full audit counted 546,027,823 stored training IDs. All original prefix digests, the tokenizer, and the frozen validation split were preserved. See the [staging and resume record](progress.md#day-one-corpus-extension-and-verified-resume) for accepted counts by source, duplicate rejections, and physical storage.
+
+### Prefix costs during extension
+
+When part 14 added 6,003,429 IDs, a live sample saw 494 MiB of temporary SQLite files before any new token data. The previous request-dependent term reserved only 240 MB. The builder was exclusive and stayed within the cap, but temporarily drew on the checkpoint allowance. New dry runs add 2 KiB per prior indexed training and validation document to the 40 bytes per requested ID and 2 GiB write allowance. This is a conservative estimate for rebuilding exact and shingle indexes, including journaling. Admission now checks actual allocation during fingerprint reload and staging with the full write allowance. Sampled peaks can miss transient allocations.
+
+Starting with part 15, per-source rows scanned reconcile to metadata rejects, size rejects, held-out rows, exact duplicates, near duplicates and accepted documents. Exact means case-folded and whitespace-normalized. Near duplicates use the existing bottom-shingle threshold and can miss overlap. Held-out rows skipped during appends never join the original evaluation set. Earlier duplicate counters combine rejection types. The source revisions, split, tokenizer, acceptance rules and interleaving are unchanged.

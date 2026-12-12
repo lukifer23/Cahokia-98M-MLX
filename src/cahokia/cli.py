@@ -687,33 +687,41 @@ def main():
         if not 1_000_000 <= args.train_ids <= 250_000_000:
             parser.error("extension size must be 1–250 million train IDs")
         checkout = Path(__file__).resolve().parents[2]
-        peak = 2 * GIB + 40 * args.train_ids
+        from cahokia.data.extend import extend_mixture, prefix_staging_bytes
+        from cahokia.runtime.resources import ResourceGuard
+
+        base = home / "data" / "broad-v1"
+        prefix_bytes = prefix_staging_bytes(base)
+        peak = 2 * GIB + prefix_bytes + 40 * args.train_ids
         if args.dry_run:
             plan = storage_plan(home, checkout, 20 * GIB, 15 * GIB, peak)
             space = min(plan["project_cap_bytes"] - plan["project_allocated_bytes"],
                         plan["available_bytes"] - plan["free_space_floor_bytes"])
-            maximum = min(250_000_000, (space - 2 * GIB) // 40)
-            plan.update(requested_train_ids=args.train_ids,
+            maximum = min(250_000_000, (space - 2 * GIB - prefix_bytes) // 40)
+            plan.update(requested_train_ids=args.train_ids, prefix_staging_bytes=prefix_bytes,
                         max_train_ids_at_current_headroom=maximum if maximum >= 1_000_000 else 0)
             print(json.dumps(plan, indent=2))
             return
-        from cahokia.data.extend import extend_mixture
-
         import time
 
         with compute_session("data-mixture"):
             began = time.monotonic()
             peak_allocated = 0
 
-            def admit(additional=GIB // 2):
+            guard = ResourceGuard(home)
+
+            def admit(additional=2 * GIB):
                 nonlocal peak_allocated
+                _, reason = guard.sample()
+                if reason:
+                    raise RuntimeError(f"extension staging paused for {reason}")
                 plan = storage_plan(home, checkout, 20 * GIB, 15 * GIB, additional)
                 peak_allocated = max(peak_allocated, plan["project_allocated_bytes"])
                 if not plan["fits"]:
                     raise RuntimeError("extension staging exceeded the available disk budget")
 
-            admit(peak)
-            result = extend_mixture(home / "data" / "broad-v1", args.train_ids, admit=admit)
+            admit(2 * GIB + prefix_staging_bytes(base) + 40 * args.train_ids)
+            result = extend_mixture(base, args.train_ids, admit=admit)
             print(json.dumps({**result, "preparation_seconds": time.monotonic() - began,
                               "peak_observed_project_allocated_bytes": peak_allocated}, indent=2))
         return

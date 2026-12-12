@@ -23,6 +23,20 @@ from cahokia.data.tokenizer import encode_text, load_tokenizer
 FINGERPRINT = struct.Struct("<32sB")
 
 
+def prefix_staging_bytes(base):
+    # The temporary B-trees (including the rollback journal) scale with prior
+    # documents even when requesting a very small append.
+    indexes = [base / "validation.index", base / "train.index",
+               *base.parent.glob(f"{base.name}-[0-9][0-9][0-9][0-9][0-9][0-9]/train.index")]
+    documents = 0
+    for path in indexes:
+        count, tail = divmod(path.stat().st_size, INDEX.size)
+        if tail:
+            raise ValueError("unaligned corpus index")
+        documents += count
+    return documents * 2048
+
+
 def write_fingerprint(handle, fingerprint):
     digest, anchors = fingerprint
     handle.write(FINGERPRINT.pack(digest, len(anchors)))
@@ -40,7 +54,7 @@ def read_fingerprints(handle):
         yield digest, [packed[i:i + 8] for i in range(0, len(packed), 8)]
 
 
-def load_previous_fingerprints(parts, tokenizer, seen):
+def load_previous_fingerprints(parts, tokenizer, seen, admit):
     base = parts[0].path
     for split in ("train", "validation"):
         with (base / f"{split}.uint16").open("rb") as handle, mmap.mmap(
@@ -54,8 +68,15 @@ def load_previous_fingerprints(parts, tokenizer, seen):
     seen.database.commit()
     for part in parts[1:]:
         with (part.path / "fingerprints.bin").open("rb") as handle:
-            for digest, anchors in read_fingerprints(handle):
+            count = 0
+            for count, (digest, anchors) in enumerate(read_fingerprints(handle), 1):
                 seen.insert(digest, anchors)
+                if admit and count % 16384 == 0:
+                    admit()
+            if count != part.manifest["splits"]["train"]["documents"]:
+                raise ValueError("fingerprint count differs from training document count")
+        if admit:
+            admit()
         seen.database.commit()
 
 
@@ -77,7 +98,7 @@ def extend_mixture(base, targets, *, admit=None):
         staged.mkdir()
         with closing(sqlite3.connect(scratch / "dedup.sqlite3")) as db:
             seen = UniqueDocuments(db)
-            load_previous_fingerprints(parts, tokenizer, seen)
+            load_previous_fingerprints(parts, tokenizer, seen, admit)
             manifest = stage_part(fs, staged, tokenizer, seen, last, targets, admit=admit)
         manifest.update(extension_format=1, number=len(parts), parent_sha256=last.digest,
                         tokenizer_sha256=parts[0].manifest["sha256"]["tokenizer.json"], order_seed=SEED)
@@ -109,7 +130,9 @@ def directory_fd(path):
 def stage_part(fs, output, tokenizer, seen, last, targets, *, admit):
     totals = {"documents": 0, "tokens": 0, "utf8_bytes": 0}
     domains = [dict(totals) for _ in SOURCES]
-    metrics = [{"source_cursor": item["source_cursor"], "duplicates": 0}
+    metrics = [{"source_cursor": item["source_cursor"], "duplicates": 0,
+                "exact_duplicates": 0, "near_duplicates": 0, "held_out": 0, "size_rejected": 0,
+                "rows_scanned": 0, "metadata_rejected": 0}
                for item in last.manifest["sources"]]
     streams = [eligible(fs, source, metric, metric["source_cursor"])
                for source, metric in zip(SOURCES, metrics, strict=True)]
@@ -126,9 +149,12 @@ def stage_part(fs, output, tokenizer, seen, last, targets, *, admit):
             except StopIteration as exc:
                 raise ValueError(f"pinned source exhausted: {SOURCES[chosen].domain}") from exc
             if split_document(uid) != "train":
+                metrics[chosen]["held_out"] += 1
                 continue
             fingerprint = signature(text)
             if not seen.consider(fingerprint):
+                exact = seen.database.execute("SELECT 1 FROM seen WHERE digest = ?", (fingerprint[0],)).fetchone()
+                metrics[chosen]["exact_duplicates" if exact else "near_duplicates"] += 1
                 metrics[chosen]["duplicates"] += 1
                 continue
             ids = array("H", [0, *encode_text(tokenizer, text), 1])
