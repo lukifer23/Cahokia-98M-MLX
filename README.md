@@ -11,9 +11,9 @@ Cahokia is a from-scratch language model experiment for an 18 GiB Apple M3 Pro. 
 
 ## Current status
 
-Broad pretraining paused for transport at update **88,601**, with **362,909,696 targets** durable after **32.50 charged broad hours**. The post-update run restored from 86,267 with zero replay and sustained 3,176 targets per synchronized second over 30 complete depth cycles. The latest routine Standard validation scored 1.40757 bits per byte at update 87,625. The registered corpus covers another 16.40 charged hours at the campaign rate, with 15.50 hours to the 48-hour review.
+**December 11, 2026.** Broad training resumed from update **89,333** with **365,907,968 durable targets** after 32.78 charged broad hours. The worker registered 24 verified parts containing **1,000,005,632 usable targets**. That supplies 10.25 targets per parameter if fully consumed. At the measured 3,101 targets per charged second, the 86-hour broad allocation projects about 960 million. The next scheduled review is at 48 charged broad hours.
 
-At the day-one pin, Standard beat Fast on 71 of 72 held-out passages, and Python improved on 63 of 64 independent repositories compared with the six-hour pin. The early BF16 export supports cached decoding at all three depths, and a full 8,192-token continuation update has been qualified. Useful long-context behavior and paired answer quality remain open. [Campaign progress](docs/progress.md#pause-before-transport) · [Updated research figures](docs/figures/README.md)
+The restored checkpoint scored **1.41610 bits per byte** at Standard depth on the same 72 documents. At the earlier day-one pin the second pass improved 71 of 72 documents and the third improved 17 of 72. Python improved on 63 of 64 independent repositories against the six-hour pin. All three depths still failed the informal task probes at day one. [Living manuscript](docs/research-report.md) · [Checkpoint evidence](docs/progress.md#post-transport-continuation) · [Research figures](docs/figures/README.md)
 
 ## Stack and quick start
 

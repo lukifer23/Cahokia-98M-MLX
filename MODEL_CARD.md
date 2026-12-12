@@ -1,6 +1,6 @@
 # Cahokia-98M model card
 
-Cahokia-98M is a 97,536,768-parameter research language model trained from scratch on an Apple M3 Pro with 18 GiB of unified memory. The experiment measures whether extra passes through the same two learned blocks improve predictions and answers enough to justify their compute cost. Broad pretraining is in progress. The latest matched full-panel depth review is at the day-one pin, update 65,292. The verified post-transport pause at 89,333 superseded the earlier pause at 88,601. [Current checkpoint evidence](docs/progress.md#post-transport-continuation) The latest periodic Standard measurement at 87,625 scored 1.40757 bits per byte (45.13 perplexity). The lowest observed Standard loss was 1.40479 bits per byte on the restored update 86,267. The locally exported base weights come from update 1,157.
+Cahokia-98M is a 97,536,768-parameter research language model trained from scratch on an Apple M3 Pro with 18 GiB of unified memory. The experiment measures whether extra passes through the same two learned blocks improve predictions and answers enough to justify their compute cost. Broad pretraining is in progress. The latest matched full-panel depth review is at the day-one pin, update 65,292. The [verified post-transport restore](docs/progress.md#post-transport-continuation) at 89,333 scored 1.41610 bits per byte (46.19 perplexity) on Standard. The previous periodic point at 87,625 scored 1.40757. Neither event is a paired depth evaluation. The locally exported base weights come from update 1,157.
 
 ## Model and training
 
@@ -14,7 +14,7 @@ Cahokia-98M is a 97,536,768-parameter research language model trained from scrat
 | Broad recipe | Native MLX 0.32.5, BF16 compute, FP32 parameters and optimizer state, hybrid Muon and AdamW |
 | Broad inputs | 1,024-token sequences and 4,096 useful targets per update, with 250 warmup updates and a repeating 3 Fast / 3 Deep / 14 Standard schedule |
 
-Pinned sources are educational web text, English Wikipedia, and license-filtered Python code. The first 14 parts contained 546,027,823 training IDs in approximately 70/20/10 proportions. Further extensions preserve this source plan and the tokenizer. Source-document and repository assignments separate the language holdout before tokenizer fitting. [Architecture](docs/architecture.md) · [Training plan](docs/training-plan.md) · [Data provenance and source licensing](docs/data.md)
+Pinned sources are educational web text, English Wikipedia, and license-filtered Python code. The 24 verified parts contain 1,000,007,423 training IDs in approximately 70/20/10 proportions. At restore, 365,907,968 of the 1,000,005,632 usable targets had been applied. The independent audit found no shared repositories across training and the two Python evaluation panels. Source-document and repository assignments separate the language holdout before tokenizer fitting. [Architecture](docs/architecture.md) · [Training plan](docs/training-plan.md) · [Data provenance and source licensing](docs/data.md)
 
 ## Measured results
 

@@ -109,3 +109,25 @@ The day-one pause added 250,004,956 training IDs across 11 sequential parts. The
 When part 14 added 6,003,429 IDs, a live sample saw 494 MiB of temporary SQLite files before any new token data. The previous request-dependent term reserved only 240 MB. The builder was exclusive and stayed within the cap, but temporarily drew on the checkpoint allowance. New dry runs add 2 KiB per prior indexed training and validation document to the 40 bytes per requested ID and 2 GiB write allowance. This is a conservative estimate for rebuilding exact and shingle indexes, including journaling. Admission now checks actual allocation during fingerprint reload and staging with the full write allowance. Sampled peaks can miss transient allocations.
 
 Starting with part 15, per-source rows scanned reconcile to metadata rejects, size rejects, held-out rows, exact duplicates, near duplicates and accepted documents. Exact means case-folded and whitespace-normalized. Near duplicates use the existing bottom-shingle threshold and can miss overlap. Held-out rows skipped during appends never join the original evaluation set. Earlier duplicate counters combine rejection types. The source revisions, split, tokenizer, acceptance rules and interleaving are unchanged.
+
+### Billion-ID expansion on December 11
+
+Ten training-only appends added 453,979,600 stored IDs. The builder spent 1,420.84 seconds inside the ten preparation calls. The final 24-part chain contains 1,000,007,423 IDs. One ID is needed for the initial input and the final partial update is unavailable. The worker can apply 244,142 complete updates or 1,000,005,632 targets. At update 89,333 it had already applied 365,907,968 of these. [Per-part allocation and yield](figures/corpus-extension.csv) · [Verified prefix and exposure](figures/exposure-89333.json)
+
+| Source | Training documents | Stored IDs | Shifted targets through 89,333 | Median / p95 document IDs | Documents longer than 8,192 IDs |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Educational | 607,783 | 699,924,411 | 256,118,614 | 666 / 3,518 | 8,174 |
+| Wikipedia | 175,973 | 200,007,715 | 73,193,266 | 654 / 3,616 | 1,741 |
+| Python | 37,437 | 100,075,297 | 36,596,088 | 1,274 / 9,468 | 2,336 |
+
+The following counts cover **parts 15–23 only**. Part 14 has 26 combined duplicate rejections. Rows reaching the duplicate test have already passed the size and split gates.
+
+| Source | Scanned | Metadata rejected | Size rejected | Held out | Exact rejected | Near rejected |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Educational | 278,156 | 0 | 72 | 2,697 | 0 | 125 |
+| Wikipedia | 82,945 | 0 | 438 | 802 | 1 | 141 |
+| Python | 32,855 | 13,448 | 21 | 165 | 68 | 2,203 |
+
+The local `uv run --frozen python scripts/audit-exposure.py 365907968` pass rechecked eligibility from pinned Parquet metadata. The 21,641 training repositories had zero overlap with the 23 original or 64 confirmation repositories. The largest supplied 0.31% of Python IDs. We checked training signatures against both panels and found no matches under the exact or bottom-shingle rules. For extensions this scan uses the checksummed stored fingerprints, with independent decoding of a reproducible sample. This does not exclude shared snippets, forks, unmarked licensing exceptions or paraphrases.
+
+The sample takes documents for which the first byte of SHA-256 over the little-endian 64-bit source cursor is below two. We verified byte counts and fingerprints. Of 4,786 educational documents, three contained a replacement character and seven matched a small HTML tag list. Neither marker appeared in 1,376 Wikipedia documents. Of 301 Python files, 38 failed Python 3.12 AST parsing and 94 had at least ten nonempty lines with more than 20% repeated stripped lines. Repetition can reflect syntax, and parser failures can reflect version differences. Keep the reference mixture and test any filter separately. This screen measures specific artifacts and cannot certify language, subject coverage or instructional quality. [Long-window inventory](long-context.md#inventory-after-part-23)
