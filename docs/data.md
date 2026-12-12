@@ -1,5 +1,13 @@
 # Data and tokenizer
 
+## Cahokia II
+
+The base corpus and BPE below are reused in place. All 24 parts passed startup verification. The [event generator](../src/cahokia/data/events.py) derives per-example randomness from the generator version, split and index. It produces arithmetic, register, expiry, variable binding, lookup, clock, conditional and chained programs locally. Some families share underlying skills across splits. Distinct templates and seed spaces support development checks, not proof of generalization to unseen algorithms. No sealed examples enter training.
+
+One of each 20 broad-phase updates is procedural. Each has 16 independent padded 128-token rows. Only assistant tokens and active instruction fields are supervised. Event terms use separate denominators. Natural updates retain four 1,024-token sequences. Report counts by stream because the procedural fraction of updates differs greatly from its fraction of target tokens. Training time is synthetic and reproducible. Correct values are checked against WASM plus host arithmetic before learning.
+
+## Cahokia I and shared infrastructure
+
 ## Engineering qualification corpus
 
 ```sh

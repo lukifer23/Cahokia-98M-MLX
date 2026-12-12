@@ -1,5 +1,11 @@
 # Preliminary qualification
 
+## Cahokia II
+
+The actual full model ran all three depth paths and a fixed set of causal and boundary checks, then learned the opening training events with the production optimizer. It retained every step. Its update-17 recovery generation restored exactly on a new PID. First text and fresh event checkpoints followed. [Numeric receipts](figures/ii-opening.json) · [Methods and limitations](research-report.md#cahokia-ii-opening-evidence).
+
+## Cahokia I and shared infrastructure
+
 The commands below run the full-size recurrent model on real local FineWeb-Edu tokens. They run at Standard depth with BF16 model computation, FP32 master weights, and FP32 gradient accumulation. Each optimizer pilot starts from the same seeded initialization and corpus cursor.
 
 ```sh

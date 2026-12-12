@@ -1,6 +1,26 @@
-# Cahokia-98M model card
+# Cahokia model card
 
-**Lineage I · frozen December 11, 2026.** The final retained training boundary is update 90,668. The [Cahokia II design](docs/cahokia-ii.md) is prospective. Its proposed clock, program writer, memory and packing policy are absent from these weights.
+## Cahokia II · in training
+
+**Intended use.** Research on small recurrent language models, local execution and program supervision. An experimental base model. Do not rely on it for factual answers, trustworthy timekeeping, decisions or general code execution. No successor weights have been published.
+
+| Property | Implemented behavior |
+| --- | --- |
+| Training identity | `cahokia-ii`, schema `cahokia-ii-v1`, seed 20261211, [configuration](configs/cahokia-ii.toml), new initialization |
+| Parameters | 97,536,768 trainable, 16,384 tied vocabulary, width 768, shared pair with 2,304-channel SwiGLU, 2,432 elsewhere |
+| Sequence operators | Four gated short convolutions, three 256-token sliding attention blocks, four global blocks, one grouped delta memory. The middle delta and global blocks repeat together. |
+| Time | Twelve external event features plus three computed pass features. Missing values have explicit availability flags. Time is constant within an event. |
+| Program interface | Generated marker, eight instruction slots, at most 32 signed inputs, eight registers. No arbitrary bytecode, filesystem, network or imports. Execution errors and operand selection remain separate concerns. |
+| Data | Same verified educational, Wikipedia and filtered Python stream as Cahokia I plus a deterministic eight-family [procedural stream](docs/data.md). Training content may contain errors, repetition and bias. |
+| Optimization | BF16 compute, FP32 master parameters and delta state, Muon on internal matrices, AdamW on tied embedding and auxiliary tensors. One initialization and one optimizer history. |
+| Context | 1,024 natural-text positions during broad training, 128-position padded procedural rows. 8,192 is a configured maximum. Long-distance performance is unestablished. |
+| Evaluation | [Opening measurements](docs/research-report.md#cahokia-ii-opening-evidence) establish a trainable path and exact state recovery. The opening memorization score is in-sample. No general capability claim follows. |
+
+The [method attribution table](docs/research-report.md#cahokia-ii-methods-and-attribution) credits the component research. The local work is combining and measuring it. The proposed low-bit format has no quality or throughput result for this model. The first model's export, losses, limitations and task counts below apply only to that earlier lineage.
+
+## Cahokia I · historical model card
+
+**Lineage I · frozen December 11, 2026.** The final retained training boundary is update 90,668. These weights predate the Cahokia II event clock, program writer and delta memory.
 
 Cahokia-98M is a 97,536,768-parameter research language model trained from scratch on an Apple M3 Pro with 18 GiB of unified memory. The experiment measures whether extra passes through the same two learned blocks improve predictions and answers enough to justify their compute cost. The latest [matched review](docs/research-report.md#interim-review-at-update-90668) covers update 90,668 after 33.28 charged broad hours. This is a base model with no demonstrated instruction-following or factual-edit competence. The locally exported base weights come from update 1,157.
 

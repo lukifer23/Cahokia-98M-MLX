@@ -1,5 +1,11 @@
 # Experiment requirements
 
+## Cahokia II
+
+Build one model under the original device, ledger and storage limits. Use actual checkpoints for evaluation and keep the first lineage frozen. The [implementation and remaining goals](cahokia-ii.md) supersede earlier proposals for separate controls. Claims concern system behavior and cost, with explicit [attribution to the source methods](research-report.md#cahokia-ii-methods-and-attribution).
+
+## Cahokia I and shared infrastructure
+
 The primary comparison holds weights fixed and varies the number of recurrent passes. Score the same held-out problems at each depth and publish counts for four outcomes. Those are baseline failures repaired by more compute, baseline successes harmed by more compute, successes at every depth, and failures at every depth. Report per-family uncertainty, timing, memory, and examples. Keep training-recipe comparisons and tool assistance as separate experiments.
 
 ## Operating limits

@@ -1,6 +1,10 @@
 # Recurrent decoder
 
-> Cahokia I record. The first lineage is frozen. See the [single-model successor plan](cahokia-ii.md) for the new direction.
+## Cahokia II
+
+The [Cahokia II decoder](../src/cahokia/model/ii.py) uses the ordered operators `CSCGS (DG) SCGCG`. The parenthesized pair repeats with a new cache slot per invocation. C is a four-tap gated convolution, S is 256-position sliding attention, D is a gated delta memory and G is global attention. See the [equations, clock, typed return and parameter ledger](cahokia-ii.md#implemented-model) and [source attribution](research-report.md#cahokia-ii-methods-and-attribution). The historical dimensions below cannot load the successor.
+
+## Cahokia I and shared infrastructure
 
 Twelve distinct blocks are executed in the order 1–5, then the pair 6–7 one, two, or three times, then blocks 8–12. The execution lengths are 12, 14, and 16. The recurrent pair shares parameter objects and uses separate attention state at each invocation. A fourth pass is available for out-of-distribution experiments. Depth support in this document refers to the implementation.
 

@@ -1,6 +1,21 @@
 # Long-context continuation
 
-> Cahokia I record. The first lineage is frozen. See the [single-model successor plan](cahokia-ii.md) for the new direction.
+## Cahokia II
+
+The current run trains on 1,024-token natural sequences. The decoder accepts up to 8,192 positions. No useful long-context claim follows from this limit. Counting each candidate length independently over the same 24 parts yields the capacities below. Rows overlap in documents and must never be added. These include document controls, not a semantic coherence judgment. The assigned buckets in the later historical inventory are smaller because each document is allocated once.
+
+| Length | Eligible documents | Complete windows |
+| ---: | ---: | ---: |
+| 1,024 | 263,647 | 600,291 |
+| 2,048 | 102,666 | 201,992 |
+| 4,096 | 37,611 | 62,287 |
+| 8,192 | 12,251 | 16,599 |
+| 12,288 | 5,487 | 6,777 |
+| 16,384 | 2,747 | 3,200 |
+
+[Reproducible counts](figures/ii-opening.json). Each document supplies floor((IDs − 1) / length) nonoverlapping windows. The last two rows measure corpus capacity only. They exceed the II model limit.
+
+## Cahokia I and shared infrastructure
 
 The first broad run used 1,024-token examples. The context stage starts from a pinned broad checkpoint, including its hybrid Muon moments and step counters, and preserves the fixed tokenizer, RoPE, and recurrence architecture.
 

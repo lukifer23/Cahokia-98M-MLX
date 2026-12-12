@@ -1,6 +1,10 @@
 # Full-run training plan
 
-> Cahokia I record. The first lineage is frozen. See the [single-model successor plan](cahokia-ii.md) for the new direction.
+## Cahokia II
+
+The [current plan](../configs/cahokia-ii.toml) starts one random initialization. After the opening lesson the worker interleaves one procedural update per 20 and schedules depths independently within each stream at 1:2:1. The 250-update warmup includes the opening updates. Checkpoint cadence is 20 minutes and periodic evaluation cadence is 30 minutes, measured at optimizer boundaries. See the [training protocol](cahokia-ii.md#training-protocol-and-later-stages) and [runtime evidence](progress.md#cahokia-ii-opening).
+
+## Cahokia I and shared infrastructure
 
 ## Research target and budget
 

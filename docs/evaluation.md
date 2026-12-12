@@ -1,5 +1,11 @@
 # Reserved evaluation
 
+## Cahokia II
+
+At 30-minute intervals the [trainer](../src/cahokia/training/ii.py) scores the 72 original documents at Standard and runs [greedy generation](../src/cahokia/eval/ii.py) on 32 fixed development cases with 32 generation steps per case. Only the generated marker triggers the executor. Count terminated exact answers over all cases, program matches over required calls and false calls over other cases. Report executable and correct-value counts separately. A valid computation can implement the wrong task. These are repeated development observations. The future final family panel remains sealed.
+
+## Cahokia I and shared infrastructure
+
 The training corpus has a fixed source-language split of 72 documents, 24 from each stratum. Its next-token loss and bits per byte track broad training. Broad extensions leave those documents and their digests alone. The optimizer pilots used a separate qualification split.
 
 The independent capability panel pairs a short version of each auction or inventory case with versions sized for 1K, 2K, 4K, and 8K including the answer allowance. Distractors are entries in the same synthetic log with other lot or SKU identifiers. The development and final panels use different generator families, wording, and numeric ranges. Cases cover current facts, corrections, negation, missing fields, simple limits, and totals from separated entries. The final set is procedurally reserved for the frozen checkpoint and prompt configuration. Training and tuning artifacts must use other generator families and seeds. Reserve the final output files outside Git and keep answers separate from prompts.

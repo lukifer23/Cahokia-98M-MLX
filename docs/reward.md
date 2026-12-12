@@ -1,6 +1,10 @@
 # Verifiable-reward gate and matched control
 
-> Cahokia I record. The first lineage is frozen. See the [single-model successor plan](cahokia-ii.md) for the new direction.
+## Cahokia II
+
+The [single trajectory](cahokia-ii.md#training-protocol-and-later-stages) has not reached reward learning. Require a verified outcome, observed reward variation within problems and a measured compute allowance before considering this stage. No separate SFT control or comparison claim is planned.
+
+## Cahokia I and shared infrastructure
 
 The branch point is a pinned common instruction-tuned checkpoint. The reward probe uses training generator families and the fixed tokenizer. It keeps the development and final capability panels outside the training distribution.
 

@@ -259,3 +259,18 @@ December 11, 2026, after the extended review. The operator chose a new initializ
 | Physical campaign allocation / device available | 15.22 GiB / 182.18 GiB |
 
 The [new design](cahokia-ii.md) preserves the first lineage and its remaining ledger. This is a research and documentation decision. No successor training, scheduled restart or deletion accompanied it.
+
+## Cahokia II opening
+
+The operator released a new initialization on December 11, 2026. The worker rechecked the 24-part corpus, segment isolation and marker causality. It trained one full-size model with the hybrid optimizer. The [source and state receipts](figures/ii-opening.json) and [sanitized updates](figures/ii-opening.csv) record the following boundaries.
+
+| Update | Observation |
+| ---: | --- |
+| 1 | Opening loss 13.469, norm 149.78 before clipping. This loss includes program supervision. |
+| 17 | Zero incorrect teacher-forced answer or active program fields after the optimizer step. Saved 833,091,797 bytes. |
+| 18 | Fresh process matched every parameter and optimizer leaf by digest. Standard consumed text targets 0–4,095 and saved a complete checkpoint. |
+| 26 | First new procedural batch, 51 assistant targets and 54 supervised fields, covered by a new save. |
+| 53 | First writer-selected execution batch under a supplied marker. |
+| 64 | 181,157 total next-token targets, including repeated opening positions. The 44 natural updates averaged 2,875 targets per synchronized second. |
+
+The [paper](research-report.md#cahokia-ii-opening-evidence) separates this opening from accuracy on unseen tasks. The original model and evidence remain intact.

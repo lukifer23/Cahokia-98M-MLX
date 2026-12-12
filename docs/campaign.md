@@ -1,6 +1,10 @@
 # Campaign plan
 
-> Cahokia I record. The first lineage is frozen. See the [single-model successor plan](cahokia-ii.md) for the new direction.
+## Cahokia II
+
+Both lineages share the same 168-hour ledger, one compute slot, the original 86-hour broad allocation and the existing disk reserves. The active phase is `managed-ii-broad`. Its first time review uses its own charged hour. The old 48-hour review did not occur. The [current operating record](progress.md#cahokia-ii-opening) separates the two trajectories. The table below is the original budget proposal. No second training branch is planned for II.
+
+## Cahokia I and shared infrastructure
 
 ## Baseline
 

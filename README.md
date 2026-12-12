@@ -1,19 +1,32 @@
-# Cahokia-98M
+# Cahokia II · Recurrent language modeling on Apple Silicon
 
-Cahokia is a from-scratch language model experiment for an 18 GiB Apple M3 Pro. It asks whether a 97,536,768-parameter model can solve more problems by spending extra inference compute through the same shared blocks. The local demo compares Fast, Standard, and Deep answers from one checkpoint.
+Cahokia II is a **97,536,768-parameter** decoder training from scratch on an 18 GiB Apple M3 Pro. Can a small model select a program, use its verified result between passes and answer a time-dependent question correctly? We study this in one model with one training history. Our contribution is the integration and measurement. [Prior work and attribution](docs/research-report.md#cahokia-ii-methods-and-attribution) · [Source review](docs/research-sources.md)
 
-## What the experiment measures
+## Cahokia II
 
-- **Variable depth.** Two middle blocks repeat one, two, or three times for 12, 14, or 16 total block executions. Standard uses two passes. Paired evaluation reports answer changes, evidence, latency, generated tokens, and memory.
-- **Long documents.** The primary target is useful context at 8,192 tokens. The held-out tasks include corrections, distant evidence, distractors, aggregation, and justified abstention.
-- **Exact computation.** A switchable local WASM runtime implements bounded integer operations. The model must select each operation and its operands. The CLI can show this trace beside unaided answers. Learned tool accuracy is measured after instruction tuning.
-- **Training recipe.** Hybrid Muon updates the internal projection matrices, with AdamW on embeddings, gates, and learned norms. A matched AdamW control uses the same recurrent architecture.
+```text
+input → convolution / local / global stem → [delta memory → global attention] × depth → suffix → tied scores
+                                                ↑
+                               event clock, learned message, checked WASM return
+```
 
-## Current status
+The same pair runs one, two or three times. A generated call marker can activate a learned writer with eight instruction slots. A fixed local WebAssembly module executes bounded integer operations, with independent checking of every result. The next pass receives an ordered binary representation. UTC and elapsed time come from an explicit event record. See the [architecture and parameter inventory](docs/cahokia-ii.md), [actual configuration](configs/cahokia-ii.toml) and [model card](MODEL_CARD.md).
 
-**December 11, 2026.** The interim review at update **90,668** covers **371,376,128 durable targets** and **33.28 charged broad hours**. The worker averaged 3,099 useful targets per charged second with zero observed replay. The registered 24-part corpus supplies **1,000,005,632 usable targets** (10.25 per parameter if fully consumed). This first lineage is frozen. All project workers stopped before the 48-hour review.
+**December 11, 2026.** The integrated worker completed its opening curriculum, restored all model and optimizer values in a fresh process, and began broad training at 1,024 tokens per sequence. The first 64 updates include 180,224 natural-text targets. [Early evidence and limitations](docs/research-report.md#cahokia-ii-opening-evidence) · [Training record](docs/progress.md#cahokia-ii-opening). We have no demonstrated 8K ability, reliable instruction following or packed deployment results for this model.
 
-**[Cahokia II design](docs/cahokia-ii.md) · [Primary sources](docs/research-sources.md).** The planned successor is one newly initialized model with a recurrent delta-memory and global-attention pair, gated short convolutions, local attention, event and elapsed time inputs, and a bounded WASM program between passes. The following results and runnable commands describe Cahokia I. No successor has been trained.
+Read the current local state without starting a job.
+
+```sh
+uv run --frozen cahokia status cahokia-ii
+uv run --frozen cahokia run-report cahokia-ii
+uv run --frozen cahokia campaign-report
+```
+
+The training corpus, checkpoints, prompts, answers and raw logs remain local. A fresh checkout contains the code and sanitized measurements. See [operations](AGENTS.md) before launching anything.
+
+## Cahokia I · frozen historical results
+
+The first model stopped at update **90,668** with **371,376,128 durable targets** and **33.28 charged broad hours**. Its checkpoint, optimizer and measurements are separate from Cahokia II. Both use the verified 24-part corpus and tokenizer. The second initialization starts its own exposure count.
 
 **Prediction improved unevenly.** On 72 fixed documents, Standard scored **1.42620 bits per byte**, a 0.38% gain over day one that missed the interim threshold. Educational text and Wikipedia improved. Python worsened on 60 of 64 independent repositories. Recent training exposure differed sharply between the two checkpoints.
 
@@ -23,25 +36,25 @@ The second pass improved 70 of 72 documents. The third improved eight. Standard 
 
 [Living manuscript](docs/research-report.md#interim-review-at-update-90668) · [Checkpoint evidence](docs/progress.md#interim-review-at-update-90668) · [Research figures](docs/figures/README.md)
 
-## Stack and quick start
+## Environment and local tools
 
 Cahokia uses Python 3.12.12, native MLX 0.32.5 on Metal, and `uv` for its locked environment. Hugging Face Hub and PyArrow provide bounded Parquet reads. Hugging Face Tokenizers trains the byte-level BPE locally. Recovery writes SafeTensors and JSON, with SQLite for campaign compute accounting.
 
 ```sh
 uv sync --locked --python 3.12.12
-uv run cahokia inspect
-uv run cahokia storage --peak-gib 8
-uv run python -m unittest discover -s tests
+uv run --frozen cahokia storage --peak-gib 2
 ```
 
 The default artifact directory is `~/.local/share/cahokia`. Set `CAHOKIA_HOME` to another dedicated local path outside the checkout if needed. The storage dry run uses a 20 GiB project cap and a 15 GiB free-space reserve by default. Large artifacts, corpus text, credentials, private evaluation records, and weights stay local.
 
-To compare a local export, run `uv run cahokia demo PATH_TO_BUNDLE` and open the printed loopback address. Select one or more depths, type a prompt or load a local text document, and optionally enable exact computation. The page shows each answer, tool transcript, token counts, latency, and peak MLX allocation. A comparison needs the campaign compute slot, so the page can open during training and inference becomes available when the slot is free. The examples include expected answers for inspection. The bundled terminal runner is also available. [Export guide](docs/export.md)
+The following demo is for **Cahokia I** bundles. To compare a local export, run `uv run cahokia demo PATH_TO_BUNDLE` and open the printed loopback address. Select one or more depths, type a prompt or load a local text document, and optionally enable exact computation. The page shows each answer, tool transcript, token counts, latency, and peak MLX allocation. A comparison needs the campaign compute slot, so the page can open during training and inference becomes available when the slot is free. The examples include expected answers for inspection. The bundled terminal runner is also available. [Export guide](docs/export.md)
 
 ## Documentation
 
 | Document | Contents |
 | --- | --- |
+| [Cahokia II](docs/cahokia-ii.md) | Current implementation, data, deployment plans and open questions |
+| [Source map](docs/research-sources.md) | Prior art, research scope and transfer limits |
 | [Experiment requirements](docs/requirements.md) | Research question, scope, constraints, and acceptance criteria |
 | [Full-run training plan](docs/training-plan.md) | Target count, source split, tokenizer, workers, optimizer, and schedule |
 | [Campaign plan](docs/campaign.md) | Phase budgets, stop conditions, and primary-source decisions |

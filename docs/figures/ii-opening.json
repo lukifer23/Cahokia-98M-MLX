@@ -1,0 +1,62 @@
+{
+  "commit": "5419312f084e81d75150d147f527f1f1320740fa",
+  "through": 64,
+  "segments": [
+    {
+      "from_update": 0,
+      "ledger_row": 183
+    },
+    {
+      "from_update": 17,
+      "ledger_row": 185,
+      "verified": "3c1a43459a014a34068773c492dcd61e6e143191cbb563e74df10b87954448f4"
+    }
+  ],
+  "saves": [
+    {
+      "update": 17,
+      "digest": "3c1a43459a014a34068773c492dcd61e6e143191cbb563e74df10b87954448f4",
+      "bytes": 833091797,
+      "seconds": 1.4578580420020444
+    },
+    {
+      "update": 18,
+      "digest": "fa2f81cbec7b98f22f3fb7f9684de9b58c789d47eeefc9b892449d1798eab277",
+      "bytes": 833091665,
+      "seconds": 1.7705773749985383
+    },
+    {
+      "update": 26,
+      "digest": "da2b7efbb3d7bf1e9305ba626cc6ee39d7b20aa3350428d70c0fcbdd3563743f",
+      "bytes": 833091668,
+      "seconds": 2.1201697089964
+    }
+  ],
+  "evaluations": [],
+  "independent_length_capacity": {
+    "1024": {
+      "documents": 263647,
+      "windows": 600291
+    },
+    "2048": {
+      "documents": 102666,
+      "windows": 201992
+    },
+    "4096": {
+      "documents": 37611,
+      "windows": 62287
+    },
+    "8192": {
+      "documents": 12251,
+      "windows": 16599
+    },
+    "12288": {
+      "documents": 5487,
+      "windows": 6777
+    },
+    "16384": {
+      "documents": 2747,
+      "windows": 3200
+    }
+  }
+}

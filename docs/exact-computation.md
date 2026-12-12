@@ -1,6 +1,10 @@
 # Exact computation and instruction transcripts
 
-> Cahokia I record. The first lineage is frozen. See the [single-model successor plan](cahokia-ii.md) for the new direction.
+## Cahokia II
+
+Cahokia II uses a [typed program writer and result reader](cahokia-ii.md#a-program-inside-the-loop). The host accepts at most one generated marker and eight instructions. It uses a pinned [module](../src/cahokia/compute/program.wat) and [independent integer verifier](../src/cahokia/compute/program.py). It does not execute generated WebAssembly bytes. Marker supervision differs from free generation. See the [Meridian and tape-module attribution](research-report.md#cahokia-ii-methods-and-attribution).
+
+## Cahokia I and shared infrastructure
 
 ## A. External WebAssembly arithmetic
 

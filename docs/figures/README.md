@@ -124,3 +124,7 @@ The [answer decomposition](answer-components-90668.json) reports losses in nats 
 The [single-token test](completions-90668.json) records individual binary preferences, both-correct and reversed fractions, ties, greedy top-1 and signed logit sums. Multiply the both-correct fraction by the number of pairs to recover each count. A strict two-token comparison can be correct while neither token is the global maximum. The confidence intervals resample pairs within each template and exclude uncertainty in template choice. [Frozen protocol and commands](../evaluation.md#single-token-counterfactual-stress-test)
 
 The [averaged-model test](averaged-completions-90668.json) reports strict pair results at all three depths and structured v2 generation at Standard only. The later and four-pin mean changes use raw 90,668 as reference. The earlier mean has no matched raw endpoint on this new test. Each comparison is conditional on the chosen templates.
+
+## Cahokia II opening
+
+[Update measurements](ii-opening.csv) and [checkpoint receipts and document capacity](ii-opening.json) refer to the new run only. Rebuild locally with `uv run --frozen python scripts/ii-evidence.py --through 64`. The script reads numeric fields from the two original managed attempts, refuses discontinuous history and reads only document indices for the length counts. It never opens private answer files. For the paper's depth table filter for text, remove the first row in each depth, and divide that group's total useful targets by its summed update seconds. The plots above describe Cahokia I.

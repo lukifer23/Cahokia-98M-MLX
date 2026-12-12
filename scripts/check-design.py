@@ -38,7 +38,7 @@ def main():
         print(f"{layout}: {cache / mib:.4f} MiB")
 
     print(f"Delta state per pass: {state['D'] * 8192 / mib:.0f} MiB for every step, "
-          f"{state['D'] * (8192 // 128) / mib:.0f} MiB for chunk boundaries")
+          f"{state['D'] * (8192 // 32) / mib:.0f} MiB for chunk boundaries")
 
     # One edge format. A BF16 scale and offset per group, even if one
     # of the four possible 2-bit codes is unused.
