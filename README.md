@@ -44,7 +44,7 @@ To compare a local export, run `uv run cahokia demo PATH_TO_BUNDLE` and open the
 | [Exact computation](docs/exact-computation.md) | WebAssembly arithmetic, transcript masking, and experiment boundaries |
 | [Long-context continuation](docs/long-context.md) | Coherent windows, progressive context schedule, and cooldown |
 | [Campaign progress](docs/progress.md) | Verified training, checkpoint, machine and forecast evidence |
-| [Interim research report](docs/research-report.md) | Same-weight depth results, measured costs, and remaining questions |
+| [Living research manuscript](docs/research-report.md) | Same-weight depth results, measured costs, and remaining questions |
 | [Research figures](docs/figures/README.md) | Validation and depth-cost charts, plotted data, and rebuild command |
 | [Local export](docs/export.md) | Reference BF16 format and independent loader |
 | [Reward probe and supervised control](docs/reward.md) | Signal gate, matched branch, and recovery |
