@@ -12,6 +12,14 @@ The clipping multiplier is min(1, 1 / gradient norm). Throughput divides summed 
 
 Run `python3 -m unittest tests.test_ii_evidence` to recompute exposures, pooled losses, mixture weighting and development totals from these files. Rebuild all three charts with the [plotting command](#rebuild-from-the-csv-files) below. To regenerate the underlying export from the original campaign use `uv run --frozen python scripts/ii-evidence.py --through 533 --reviews 187 188 189 191`. The last numbers are local ledger rows, in order covering language and events, an integer derivative failure, the memory stop, and the completed length measurement. The exporter matches those rows by time and checks the state digest against the corresponding save. It rejects discontinuous histories and validates stream, cursor, depth and restore receipts. Different Git revisions can span the same training snapshot only when the bound source files and configuration agree.
 
+## Cahokia II continuation
+
+![Standard validation, decisions and message development](ii-monitor.png)
+
+The [periodic history](ii-periodic.json) records counts, synchronized costs and source-stratified metrics through the stated cutoff. Each evaluation identifies a training ledger row and line in its private receipt. The opening observation uses the 532 pin. Later observations may fall between saves. Per-depth rates exclude the first natural step at each depth. Overall rates include all steps of the named stream. Charged times for ongoing sessions are deliberately omitted. Recreate the public aggregates with `uv run --frozen python scripts/ii-evidence.py --periodic --through 2285`. The released review exporter also accepts `--reviews` with exact local ledger rows and excludes private per-document and per-prompt observations.
+
+The [first](ii-weights-1410.json) and [second](ii-weights-2285.json) rolling snapshots came from `uv run --frozen python scripts/ii-state.py` before the generations aged out. Their common state digests link to the training receipts. The plot omits the single-step save at 533. An old rolling file may no longer exist locally. The table retains the reductions used in the figure. See the [generator audit](../data.md#procedural-audit-and-candidate-curriculum) for the [separate shortcut measurements](ii-procedures.json).
+
 ## Cahokia I archive
 
 These figures report completed measurements from the broad run. The charts are versioned snapshots. CSV and JSON files contain the plotted measurements and the checkpoint or segment identities.

@@ -442,6 +442,33 @@ On one indexed training document we measured increasingly long prefixes at Stand
 
 At 8K the revised peak was **4.15 GiB**, a 68.5% reduction on this input. The same path completed 16K at **5.68 GiB**. On the four overlapping lengths, logged losses agreed exactly and absolute gradient norm differences were below 0.000001. This checks scalar summaries only. It does not establish equality of every gradient. The two sessions ran under different power conditions. We draw no comparative speed conclusion. The [measurement table](long-context.md#measured-backward-cost) counts shape compilation, forward and backward work and the global norm. There was no optimizer step or distant-retrieval score. A post-review digest matched the pinned model and optimizer state.
 
+## Early Cahokia II continuation
+
+### A call can succeed at the wrong task
+
+The first [periodic observation](figures/ii-periodic.json) after the early pin was at update 1,855 in ledger row 193. The worker scored the same 72 documents at Standard. At 7,151,616 natural targets and 1,472 fresh event examples, pooled loss fell from 2.45572 to **2.10197 BPB** (perplexity 295.62, mixture NLL 5.44628). Educational text, Wikipedia and Python reached 1.78885, 2.04238 and 2.35895 BPB respectively. The observation came between saves. The trained weights cannot be recovered from the aggregate score.
+
+| Update | Required calls / 16 | False calls / 16 | Executable / calls | Correct values / 16 | Terminated / 32 | Exact / 32 |
+|---:|---:|---:|---:|---:|---:|---:|
+| 532 | 0 | 0 | undefined | 0 | 32 | 1 |
+| 1,855 | 16 | 10 | 26/26 | 0 | 32 | 1 |
+
+The one exact response at 532 belonged to the register family. At 1,855 it belonged to arithmetic even though the program returned the wrong value. None of the 16 required programs matched the canonical tape. This pattern rules out failure to emit a marker as the sole explanation at this observation. A writer may select a legal operation on unrelated inputs. Independent arithmetic verification detects a bad execution of the selected program but cannot establish that the program expresses the requested operation. The same prompts recur throughout training. Treat the counts as dependent development observations.
+
+![Repeated Standard observations and checkpoint summaries](figures/ii-monitor.png)
+
+### What moved during learning
+
+At [save 2,285](figures/ii-weights-2285.json) the mean absolute message coefficient across 768 channels had grown from 0.01966 at the pin to 0.05706 at [1,410](figures/ii-weights-1410.json) and 0.10638. Channels below 0.01 fell from 255 to 81 to 19. None exceeded 0.95. These are absolute values after tanh. Motion in the mixing coefficients cannot establish useful information transfer. The next [paired review](evaluation.md#released-checkpoint-diagnostics) compares actual message RMS against the anchor and scores marginal loss and answer transitions across depths.
+
+The final 100 natural updates at the pin clipped 24 times, compared with 329/489 over the entire opening text history. Through 2,285 the latest 100 clipped 12 times. All 114 fresh procedural updates clipped. The median multiplier in their most recent 100 was 0.20949, versus 0.06197 in the initial 26. Each procedural step sums two means, one over assistant targets and one over active tape fields. Comparing these losses directly with text NLL would conflate denominators. Clipping rescales the incoming gradient before momentum and orthogonalization or adaptive normalization. It does not measure actual parameter displacement. The 2,154 natural updates averaged 2,988 targets per synchronized second, including cold steps. Excluding the first step at each depth gives 3,402 Fast, 2,993 Standard and 2,663 Deep. These rates exclude validation, saves and event work.
+
+### Auditing the development instrument
+
+An elapsed-blind rule answering yes if elapsed time exists and unknown otherwise gets all four original clock cases right. Three are positive and one is missing. Across 8,192 deterministic development events, a 300-second threshold rule with access to missingness classified 818/1,024 clock questions and selected 776/1,024 expiration operands without reading the elapsed value. The last integer solved all 1,024 binding questions. The family label predicted all 4,096 call requirements in the second half. [Aggregate audit](figures/ii-procedures.json)
+
+We therefore froze [matched temporal scenarios](evaluation.md#matched-temporal-development) before scoring the model on them. Even a rule given exact arithmetic and entity lookup reaches just 50% on the six timed variants and zero complete across-threshold pairs if it always selects from the prompt alone. Its irrelevant-feature invariance can still be perfect. A proposed [training-only curriculum](data.md#procedural-audit-and-candidate-curriculum) reduces simple call shortcuts on its own sample. This result concerns the generator. Neither a model improvement nor transfer to a new domain has been measured.
+
 ## Threats to validity and reproducibility
 
 The one seed, shared training history, repeated evaluation and small panels preclude population-level claims about training algorithms. The original language panel includes two documents from one Python repository. Its historical document bootstrap can understate uncertainty from repository clustering. Preserve that estimator for comparability and use the independent repository panel for corroboration. Shingle matching is an incomplete defense against paraphrase, forks and common boilerplate. Hyperparameter selection on this evidence would require a new control. A formal final panel remains sealed.

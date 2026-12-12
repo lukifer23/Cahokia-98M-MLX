@@ -14,7 +14,9 @@ The same pair runs one, two or three times. A generated call marker can activate
 
 **First review · December 11, 2026.** At update 532 the model had seen **2,002,944 natural-text targets**. Standard scored **2.45572 bits per byte** on 72 documents. All three depths answered **1/32** development cases exactly and made **zero tool calls**. The worker restored the same model and optimizer, saved update 533 and resumed toward its first 24 charged hours. [Review and limits](docs/research-report.md#cahokia-ii-at-two-million-text-targets) · [Progress](docs/progress.md#cahokia-ii-first-review) · [Checkpoint evidence and figures](docs/figures/README.md#cahokia-ii-opening)
 
-![Cahokia II training dynamics through the first review](docs/figures/ii-training.png)
+**First periodic observation after resume.** At update 1,855 Standard improved to **2.10197 BPB**. It called the tool on 16/16 required prompts and 10/16 others. All 26 calls executed. None produced a correct required value. Exact answers stayed at 1/32. [Measurements and interpretation](docs/research-report.md#early-cahokia-ii-continuation) · [Matched time tests](docs/evaluation.md#matched-temporal-development)
+
+![Language, autonomous calls, objectives and message gates](docs/figures/ii-monitor.png)
 
 Broad training uses 1,024-token sequences. A [read-only forward and backward measurement](docs/long-context.md#measured-backward-cost) on the full checkpoint reached 16,384 positions at 5.68 GiB peak MLX allocation. Long-context training, reliable instruction following and packed deployment remain open.
 
@@ -24,6 +26,7 @@ Read the current local state without starting a job.
 uv run --frozen cahokia status cahokia-ii
 uv run --frozen cahokia run-report cahokia-ii
 uv run --frozen cahokia campaign-report
+uv run --frozen cahokia storage --peak-gib 2
 ```
 
 The training corpus, checkpoints, prompts, answers and raw logs remain local. A fresh checkout contains the code and sanitized measurements. See [operations](AGENTS.md) before launching anything.

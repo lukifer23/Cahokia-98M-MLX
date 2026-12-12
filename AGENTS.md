@@ -17,6 +17,8 @@
 
 The early II review is complete at the retained `first-2m` pin (update 532). The next managed time boundary is 24 cumulative II broad hours. Let the 20-minute saves and 30-minute evaluations run within the same worker.
 
+Read `ii_health`, `ii_exposure`, `ii_runway` and `recent_by_stream` in the run report. A moving heartbeat alone cannot establish optimizer progress. Inspect a stale progress flag against validation and checkpoint activity. Verify a published save with the CPU-only [state inspector](docs/checkpoints.md#compatibility-and-stage-boundaries). At release follow the [paired review procedure](docs/evaluation.md#released-checkpoint-diagnostics), including outgoing parity. Keep the proposed curriculum and strict parser isolated until a versioned transition is qualified. Publish only allowlisted aggregates. Never publish a raw review file.
+
 Use [the context procedure](docs/long-context.md) to transition only at a released, verified broad endpoint. The transition pins the broad endpoint, changes the stage of this run and preserves the rolling history. Do not enter the context stage for ordinary evaluation.
 
 For a managed training run, use `uv run --frozen cahokia status RUN` to check the attempt and `uv run --frozen cahokia run-report RUN` to see the published update. `uv run --frozen cahokia pause RUN` requests a pause at an optimizer boundary. Wait for `worker_lock_held` to become false. If a resource guard paused a run, check that the condition cleared before using `uv run --frozen cahokia resume RUN`. The worker verifies the model, optimizer, and recorded corpus prefix at startup. See [checkpoint recovery](docs/checkpoints.md) for retention and milestone pins.

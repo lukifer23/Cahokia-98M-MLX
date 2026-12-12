@@ -8,6 +8,21 @@ One of each 20 broad-phase updates is procedural. Each has 16 independent padded
 
 At [update 532](progress.md#cahokia-ii-first-review) the 24-part stream held 1,000,007,423 stored IDs and 1,000,005,632 usable targets in complete 4,096-target updates. Subtracting 2,002,944 natural targets leaves 998,002,688. The event stream does not advance this cursor. An unchanged opening charged rate would consume about 229M text targets in the first 24 hours. Recheck the actual slope after periodic evaluations. The [16K allocation](long-context.md#disjoint-ii-windows) uses this same data and changes its length and source distribution.
 
+### Procedural audit and candidate curriculum
+
+Run `nice -n 18 uv run --frozen python scripts/ii-procedures.py --output docs/figures/ii-procedures.json` to reproduce the [aggregate table](figures/ii-procedures.json). This uses the actual tokenizer and verified WASM on 8,192 examples each from the original train, development and candidate training generators. The first half of each split fits four simple majority-vote rules. The second half scores the same rules. Counts are deterministic descriptions of templates. Never use these results as a final evaluation.
+
+| Feature available to a call predictor | Original development hits / 4,096 | Candidate training hits / 4,096 |
+|---|---:|---:|
+| Majority only | 2,048 | 2,110 |
+| Family | 4,096 | 2,110 |
+| Prompt token count | 3,252 | 2,110 |
+| Number of literals | 3,501 | 2,110 |
+
+The [candidate](../src/cahokia/data/procedural.py) is inactive. Versioned training-only seeds create paired requests across inventory, services, shipping and water allocation. Bindings introduce revisions, links, similar names and distractors. Registers progress from short tapes to eight instructions, including reverse operands and earlier registers. In these families the requested quantity switches between initial and final while the records stay fixed. Temporal and dispatch pairs change the external reading only. Dispatch chooses a revised time-valid record, applies a change and converts a comparison to a binary decision. The generator independently checks addressed values or executes the tape against a calculated answer. Rows include signed values and zero. Reject the entire pair on overflow or length failure.
+
+The sample contained 6,144 distinct prompts and 2,048 intentional time pairs, no repeated full events, no prompt overlap with the two original samples and 22 rejected pair draws. The maximum accepted input length was 128. Distinct templates can still share semantic structure. The dispatch tape has a fixed operator sequence and missing time itself predicts abstention. The audit does not establish generalization or guarantee future uniqueness. Keep the original training generator and cursors until a reviewed boundary and evidence justify an explicit transition. The [temporal development protocol](evaluation.md#matched-temporal-development) has separate templates, seed space and scenario identities. Neither generator reads the sealed panel.
+
 ## Cahokia I and shared infrastructure
 
 ## Engineering qualification corpus
