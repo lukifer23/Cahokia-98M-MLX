@@ -4,7 +4,7 @@
 
 ## Abstract
 
-How much does an extra invocation of a shared block pair buy during small-scale language model training? We study a decoder with 97,536,768 distinct trainable parameters under a 168-hour active compute ceiling on an 18 GiB laptop. We intervene on inference depth while holding weights and validation tokens fixed. At the day-one checkpoint (267,436,032 applied targets), a second pass reduced pooled loss by 0.01259 bits per original byte on 72 documents. A third pass increased it by 0.00137. After another 104 million targets, the second pass still improved 70 of 72 documents, while the third improved eight. The pooled Standard gain across checkpoints was .38%, with a paired interval spanning zero. Better prose coincided with worse Python on 60 of 64 independent repositories. Neither checkpoint solved three informal task probes. We also find a substantial association between training-source composition and gradient clipping. We report prediction, behavior and cost separately. The dataset is small, checkpoints are dependent, and there is no independently trained untied control.
+How much does an extra invocation of a shared block pair buy during small-scale language model training? We study a decoder with 97,536,768 distinct trainable parameters under a 168-hour active compute ceiling on an 18 GiB laptop. We intervene on inference depth while holding weights and validation tokens fixed. At the day-one checkpoint (267,436,032 applied targets), a second pass reduced pooled loss by 0.01259 bits per original byte on 72 documents. A third pass increased it by 0.00137. After another 104 million targets, the second pass still improved 70 of 72 documents, while the third improved eight. The pooled Standard gain across checkpoints was .38%, with a paired interval spanning zero. Better prose coincided with worse Python on 60 of 64 independent repositories. Neither checkpoint solved three informal task probes. Isolating the third pass’s directional change worsened prediction at both checkpoints. Removing earlier history raised loss, but none of the greedy outputs on the structured edit test parsed. We also find a substantial association between training-source composition and gradient clipping. We report prediction, behavior and cost separately. The dataset is small, checkpoints are dependent, and there is no independently trained untied control.
 
 ## Questions and design
 
@@ -197,6 +197,54 @@ On a distinct 64-repository panel the repeated six-hour to day-one Standard comp
 [Full results](figures/paired-language-full.csv) · [Historical subset](figures/paired-language-subset.csv). The third pass raised average BPB in each domain and failed to improve any of the 24 Wikipedia documents. The third-pass cost in loss grew from .00137 at day one to .00291 at this pin. Independent Standard loss checks and the precision diagnostic are recorded in the [operations log](progress.md#interim-review-at-update-90668).
 
 Both [frozen continuations](figures/generation-90668.csv) worsened at Standard. Mean reference loss rose from 4.561 to 4.794 nats per target on prose and 1.696 to 1.924 on Python. All 15 new greedy generations exhausted the 64-token budget. Standard repeated 81% of prose trigrams and 65% of Python trigrams. Informal extraction, explanation and reasoning responses still degenerated into repetitions across depths. Two continuations and three chat prompts have no claim to population representativeness.
+
+### Decomposing the third pass
+
+We tested whether a useful directional change was masked by an increase in residual magnitude. At every token we formed counterfactual inputs to the same final five blocks. Direction-only took the third-pass direction and second-pass root mean square (RMS). Radius-only did the reverse. The halfway arm used the arithmetic mean of the two states. All arms shared the same causal prefix and targets. Both untouched endpoints reproduced every original document loss exactly at both checkpoints. [Protocol](evaluation.md#separating-recurrent-direction-from-residual-magnitude) · [Day one](figures/factorial-65292.json) · [Interim](figures/factorial-90668.json)
+
+| Change from Standard in BPB | Day one [paired 95%] | Interim [paired 95%] |
+|---|---:|---:|
+| Ordinary third pass | +.00137 [.00084, .00190] | +.00291 [.00246, .00335] |
+| Direction only | +.00162 [.00126, .00201] | +.00327 [.00285, .00376] |
+| Radius only | +.00082 [.00040, .00121] | +.00081 [.00047, .00111] |
+| Halfway | −.00009 [−.00037, .00017] | +.00072 [.00051, .00092] |
+
+**Reject the masking hypothesis for these checkpoints.** The primary arm missed the required −.001 BPB by a wide margin at both pins. Holding magnitude fixed made the interim third pass slightly worse than ordinary Deep (+.00036 BPB [.00007, .00068]). Damping helped against Deep on 69/72 interim documents, but beat Standard on only 16/72. None justifies an additional serving pass.
+
+Successive displacements were broadly aligned (target-mean cosine .933 and .907). The two successive step sizes, measured by mean RMS, fell from 5.52 to 3.82 at day one and from 5.44 to 3.48 at interim. Third-pass states averaged 1.107 and 1.101 times the previous RMS. Smaller movements in a similar direction are consistent with overshooting a useful intermediate representation. Three steps and target averages cannot diagnose convergence, rule out local oscillation, or identify which training distribution caused the deficit.
+
+### Use of earlier context
+
+On 60 documents with at least 512 IDs, we scored 32 identical targets per document after each of three prefixes. The short prefix kept the last 64 IDs. The donor condition kept these and replaced the preceding 416 with same-domain text from a different document. Each target had the same recent history in every arm, including teacher-forced preceding targets. [Protocol](evaluation.md#does-the-model-use-information-beyond-the-last-64-tokens) · [Results by depth and domain](figures/history-90668.json)
+
+| Standard, nats per target | Day one | Interim | Change [paired 95%] |
+|---|---:|---:|---:|
+| Correct 480-ID prefix | 3.6030 | 3.5988 | −.0042 [−.1087, .0976] |
+| Last 64 only | 3.8410 | 3.8673 | +.0263 [−.0821, .1334] |
+| Same-length donor | 3.9408 | 3.9990 | +.0582 [−.0538, .1638] |
+| Short minus correct | .2380 | .2685 | +.0305 [−.0121, .0755] |
+| Donor minus correct | .3379 | .4002 | +.0624 [.0157, .1111] |
+
+At interim, correct history reduced loss versus the short prefix on 49/60 documents (mean gain .269 [.181, .371]) and versus the donor on 54/60 (.400 [.306, .510]). Both contrasts were also positive at day one. This supports use of history beyond 64 tokens. The increased donor penalty may reflect greater susceptibility to misleading context. The correct-prefix change alone is uncertain. Repeated identifiers and topic continuity can help without deliberate retrieval. Donor reuse induces dependence across pairs. These 1,920 targets do not test 8K context or show a specific benefit of Deep.
+
+### Factual edits and behavior
+
+The unit of analysis is one scenario with four prompts. We bootstrapped 12 scenarios from each of two domains together with all their variants, reusing 4,000 sets of draws. The development v2 challenge is separate from the sealed final panel. Full candidates score complete canonical answers including the stop token on the original, relevant and irrelevant prompts. Bare candidates score only the decision and stop token on all four prompts. They require two and three tokens respectively. The difference between relevant and irrelevant log odds removes constant label and length biases. These partial responses do not follow the requested format.
+
+| Pin | Passes | Full contrast | Bare contrast [paired 95%] | Correct full flips | Correct bare flips |
+|---|---:|---:|---:|---:|---:|
+| Day one | 1 | −.028 | −.004 [−.050, .041] | 1 | 0 |
+| Day one | 2 | +.010 | −.039 [−.081, .002] | 1 | 0 |
+| Day one | 3 | −.026 | −.044 [−.092, .001] | 1 | 0 |
+| Interim | 1 | +.044 | +.151 [.001, .359] | 0 | 0 |
+| Interim | 2 | +.061 | +.091 [−.046, .296] | 0 | 0 |
+| Interim | 3 | −.029 | +.122 [−.010, .336] | 0 | 0 |
+
+A positive contrast favors the edited answer more after a relevant edit than after the same change to a distractor. Each flip count is out of 24. Only day-one Fast had a reversed full flip (one). All six full intervals crossed zero. The interim Fast bare interval barely excludes zero, but none of the six settings produced a single correct or reverse bare flip. Each preferred the correct label in 12 original and 12 relevant prompts. Swapping the selected entity produced zero correct bare flips and all six entity-shift intervals crossed zero. We do not infer decision competence from shifts that never changed preference. [All effects and paired changes](figures/edits-90668.csv)
+
+Standard mean gold sequence loss on original prompts rose from 278.38 to 310.96 nats. Per-target NLL rose by .687 [.635, .741] on original prompts, .658 [.616, .697] on relevant edits and .689 [.638, .744] on irrelevant edits. The prompts and candidate tokens match across checkpoints. Similar changes on all variants are consistent with a broad change in response likelihood. They do not localize errors to numerical copying. The lack of bare flips weighs against successful decision selection without copying.
+
+No greedy v2 answer parsed, terminated, or earned decision, evidence or exact credit at either pin. Time to a correct answer is consequently undefined. On the interim pin, Fast, Standard and Deep generated 330, 298 and 257 cached tokens per second after the first token. Median time to first token was 29.2, 33.7 and 39.3 ms. Prompt throughput was approximately 17,558, 15,263 and 13,162 tokens/s. Mean repeated trigram fractions were .857, .873 and .880. These are descriptive measurements from the challenge order, including cold calls. We did not counterbalance this timing sample. A missing chat style is one plausible explanation for failure, and the preference results give no evidence that adding a schema alone would solve the task.
 
 ## How training mix relates to clipping and validation
 

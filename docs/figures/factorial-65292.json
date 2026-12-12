@@ -1,0 +1,285 @@
+{
+  "protocol": "third-pass-factorial-v1",
+  "checkpoint_sha256": "eb1004b9de19638fe33a9700f0cfcd6f17e308d3c1e91bbc913d4b73da4682cc",
+  "panel": "88cc2a3684c8fc8f0b4570656c24319ca84bd4bdcf90c72b9ecd2febd4568914",
+  "update": 65292,
+  "control_sha256": "fa04e66ac7e12aa9f13b4e25977059a795825887ec41ee2f961955e3d51ce046",
+  "mlx": "0.32.5",
+  "probe_sha256": "4edec3047a922010d7120a38c1f92598d258727d53705655b7c3ebaf48780e45",
+  "max_endpoint_delta": 0.0,
+  "commit": "7a037d3d023ec8ebc1c768403b7a8aa472722102",
+  "scores": {
+    "standard": {
+      "documents": 72,
+      "targets": 260659,
+      "utf8_bytes": 1017801,
+      "loss_nats": 1009971.7529306412,
+      "loss_nats_per_target": 3.8746859035392647,
+      "perplexity": 48.167566652618355,
+      "bits_per_original_byte": 1.431597374527014,
+      "by_domain": {
+        "educational": {
+          "documents": 24,
+          "targets": 26119,
+          "utf8_bytes": 112135,
+          "loss_nats": 104290.27490329742,
+          "loss_nats_per_target": 3.9928892723035885,
+          "perplexity": 54.211294497744646,
+          "bits_per_original_byte": 1.341767177205457
+        },
+        "encyclopedic": {
+          "documents": 24,
+          "targets": 158150,
+          "utf8_bytes": 624278,
+          "loss_nats": 660931.0715332031,
+          "loss_nats_per_target": 4.17914050922038,
+          "perplexity": 65.30969600263023,
+          "bits_per_original_byte": 1.5273996188723309
+        },
+        "code": {
+          "documents": 24,
+          "targets": 76390,
+          "utf8_bytes": 281388,
+          "loss_nats": 244750.40649414062,
+          "loss_nats_per_target": 3.2039587183419376,
+          "perplexity": 24.629840058459077,
+          "bits_per_original_byte": 1.254851655737468
+        }
+      }
+    },
+    "deep": {
+      "documents": 72,
+      "targets": 260659,
+      "utf8_bytes": 1017801,
+      "loss_nats": 1010936.5407009125,
+      "loss_nats_per_target": 3.8783872442574876,
+      "perplexity": 48.34618158180503,
+      "bits_per_original_byte": 1.4329649252876056,
+      "by_domain": {
+        "educational": {
+          "documents": 24,
+          "targets": 26119,
+          "utf8_bytes": 112135,
+          "loss_nats": 104380.57058906555,
+          "loss_nats_per_target": 3.9963463604680713,
+          "perplexity": 54.39903204798749,
+          "bits_per_original_byte": 1.3429288942257571
+        },
+        "encyclopedic": {
+          "documents": 24,
+          "targets": 158150,
+          "utf8_bytes": 624278,
+          "loss_nats": 661355.5569648743,
+          "loss_nats_per_target": 4.1818245777102385,
+          "perplexity": 65.4852271632012,
+          "bits_per_original_byte": 1.528380596941719
+        },
+        "code": {
+          "documents": 24,
+          "targets": 76390,
+          "utf8_bytes": 281388,
+          "loss_nats": 245200.41314697266,
+          "loss_nats_per_target": 3.2098496288384952,
+          "perplexity": 24.77536044474302,
+          "bits_per_original_byte": 1.2571588698560794
+        }
+      }
+    },
+    "direction": {
+      "documents": 72,
+      "targets": 260659,
+      "utf8_bytes": 1017801,
+      "loss_nats": 1011115.6465835571,
+      "loss_nats_per_target": 3.879074371433778,
+      "perplexity": 48.3794129728282,
+      "bits_per_original_byte": 1.433218801210979,
+      "by_domain": {
+        "educational": {
+          "documents": 24,
+          "targets": 26119,
+          "utf8_bytes": 112135,
+          "loss_nats": 104395.76947784424,
+          "loss_nats_per_target": 3.9969282697593416,
+          "perplexity": 54.43069656221632,
+          "bits_per_original_byte": 1.343124438538131
+        },
+        "encyclopedic": {
+          "documents": 24,
+          "targets": 158150,
+          "utf8_bytes": 624278,
+          "loss_nats": 661513.5556945801,
+          "loss_nats_per_target": 4.182823621211382,
+          "perplexity": 65.55068244471212,
+          "bits_per_original_byte": 1.5287457291165087
+        },
+        "code": {
+          "documents": 24,
+          "targets": 76390,
+          "utf8_bytes": 281388,
+          "loss_nats": 245206.3214111328,
+          "loss_nats_per_target": 3.209926972262506,
+          "perplexity": 24.77727673005599,
+          "bits_per_original_byte": 1.257189161920432
+        }
+      }
+    },
+    "radius": {
+      "documents": 72,
+      "targets": 260659,
+      "utf8_bytes": 1017801,
+      "loss_nats": 1010551.3362636566,
+      "loss_nats_per_target": 3.8769094344091575,
+      "perplexity": 48.27478788468183,
+      "bits_per_original_byte": 1.4324189123328555,
+      "by_domain": {
+        "educational": {
+          "documents": 24,
+          "targets": 26119,
+          "utf8_bytes": 112135,
+          "loss_nats": 104374.8456363678,
+          "loss_nats_per_target": 3.996127173183039,
+          "perplexity": 54.38710977849718,
+          "bits_per_original_byte": 1.342855238713505
+        },
+        "encyclopedic": {
+          "documents": 24,
+          "targets": 158150,
+          "utf8_bytes": 624278,
+          "loss_nats": 661182.234462738,
+          "loss_nats_per_target": 4.18072864029553,
+          "perplexity": 65.41349876473943,
+          "bits_per_original_byte": 1.5279800518090916
+        },
+        "code": {
+          "documents": 24,
+          "targets": 76390,
+          "utf8_bytes": 281388,
+          "loss_nats": 244994.25616455078,
+          "loss_nats_per_target": 3.2071508857775988,
+          "perplexity": 24.708588253681548,
+          "bits_per_original_byte": 1.2561018892592357
+        }
+      }
+    },
+    "midpoint": {
+      "documents": 72,
+      "targets": 260659,
+      "utf8_bytes": 1017801,
+      "loss_nats": 1009905.4467687607,
+      "loss_nats_per_target": 3.874431524592516,
+      "perplexity": 48.15531539604275,
+      "bits_per_original_byte": 1.4315033880100767,
+      "by_domain": {
+        "educational": {
+          "documents": 24,
+          "targets": 26119,
+          "utf8_bytes": 112135,
+          "loss_nats": 104286.54129695892,
+          "loss_nats_per_target": 3.992746326312605,
+          "perplexity": 54.20354576436854,
+          "bits_per_original_byte": 1.3417191417539993
+        },
+        "encyclopedic": {
+          "documents": 24,
+          "targets": 158150,
+          "utf8_bytes": 624278,
+          "loss_nats": 660833.3064117432,
+          "loss_nats_per_target": 4.1785223295083345,
+          "perplexity": 65.2693353499152,
+          "bits_per_original_byte": 1.5271736854646147
+        },
+        "code": {
+          "documents": 24,
+          "targets": 76390,
+          "utf8_bytes": 281388,
+          "loss_nats": 244785.5990600586,
+          "loss_nats_per_target": 3.2044194143220133,
+          "perplexity": 24.64118954089365,
+          "bits_per_original_byte": 1.255032090369812
+        }
+      }
+    }
+  },
+  "effects": {
+    "deep_minus_standard": {
+      "bits_per_byte_delta": 0.0013675507605914387,
+      "documents": 72,
+      "documents_improved": 17,
+      "documents_tied": 0,
+      "documents_worse": 55,
+      "fraction_improved": 0.2361111111111111,
+      "paired_bootstrap_95": [
+        0.0008350353157906325,
+        0.0019015273250074214
+      ]
+    },
+    "direction_minus_standard": {
+      "bits_per_byte_delta": 0.001621426683964949,
+      "documents": 72,
+      "documents_improved": 10,
+      "documents_tied": 0,
+      "documents_worse": 62,
+      "fraction_improved": 0.1388888888888889,
+      "paired_bootstrap_95": [
+        0.001257228535971868,
+        0.002014652595826801
+      ]
+    },
+    "radius_minus_standard": {
+      "bits_per_byte_delta": 0.0008215378058414903,
+      "documents": 72,
+      "documents_improved": 23,
+      "documents_tied": 0,
+      "documents_worse": 49,
+      "fraction_improved": 0.3194444444444444,
+      "paired_bootstrap_95": [
+        0.0004034973299731856,
+        0.001206914790824862
+      ]
+    },
+    "midpoint_minus_standard": {
+      "bits_per_byte_delta": -9.398651693736626e-05,
+      "documents": 72,
+      "documents_improved": 34,
+      "documents_tied": 0,
+      "documents_worse": 38,
+      "fraction_improved": 0.4722222222222222,
+      "paired_bootstrap_95": [
+        -0.00036686806673216673,
+        0.0001693973550762405
+      ]
+    },
+    "midpoint_minus_deep": {
+      "bits_per_byte_delta": -0.001461537277528805,
+      "documents": 72,
+      "documents_improved": 64,
+      "documents_tied": 0,
+      "documents_worse": 8,
+      "fraction_improved": 0.8888888888888888,
+      "paired_bootstrap_95": [
+        -0.001743118293371267,
+        -0.0011835662086897
+      ]
+    },
+    "direction_minus_deep": {
+      "bits_per_byte_delta": 0.00025387592337351017,
+      "documents": 72,
+      "documents_improved": 34,
+      "documents_tied": 0,
+      "documents_worse": 38,
+      "fraction_improved": 0.4722222222222222,
+      "paired_bootstrap_95": [
+        -0.00011719743678816963,
+        0.0006649731511021019
+      ]
+    }
+  },
+  "geometry": {
+    "step_cosine": 0.9327514133933976,
+    "step2_rms": 5.520567325792406,
+    "step3_rms": 3.8165309927255615,
+    "rms_ratio": 1.1072937393178963
+  },
+  "elapsed_seconds": 48.52214508299949,
+  "peak_bytes": 537636620
+}

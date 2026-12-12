@@ -108,3 +108,9 @@ The [checkpoint source counts](checkpoint-mix.csv) use 1, 5, 20 and 100 trailing
 ```sh
 uv run --frozen python scripts/audit-dynamics.py OUTPUT/checkpoint-mix.csv --endpoints 15939 65292 85513 86267 90218 90668
 ```
+
+## Interim controls and behavioral evidence
+
+The [day-one](factorial-65292.json) and [interim](factorial-90668.json) third-pass interventions contain one set of aggregate scores per arm. Differences label the arm first and the reference second. The reported geometry averages over scored target positions. Both checkpoints used the same probe digest. The [history comparison](history-90668.json) gives paired means and intervals in nats per target. A positive local-minus-full or donor-minus-full value favors the correct long prefix.
+
+The [v2 development results](edits-90668.csv) compare updates 65,292 and 90,668. The 702 estimates cover the same 24 scenarios. They include correlated summaries, component scores, and exploratory depth contrasts. No correction for simultaneous comparisons was applied. The predeclared contrasts, controls, and export commands are in the [evaluation protocol](../evaluation.md#reproducing-the-development-aggregates).
