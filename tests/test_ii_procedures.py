@@ -39,9 +39,14 @@ class Procedures(unittest.TestCase):
 
     def test_counterfactuals(self):
         addresses = Counter()
+        named_positions = Counter()
         for s in scenarios():
             cases = s.variants
             self.assertEqual(len({r.text for r in cases.values()}), 1)
+            if cases["equal"].family == "records":
+                prompt = cases["equal"].text
+                target = prompt.split("Take ")[1].split()[0]
+                named_positions[target, prompt.split(". ")[1].startswith(target)] += 1
             for k, offset in OFFSETS.items():
                 case = cases[k]
                 self.assertEqual(case.clock.elapsed, s.threshold + offset)
@@ -59,6 +64,7 @@ class Procedures(unittest.TestCase):
             correct["before"], correct["equal"] = correct["equal"], correct["before"]
             self.assertTrue(grade(s, correct)["incorrect_transition"])
         self.assertEqual(addresses, {1: 72, 2: 72, 3: 72, 4: 72})
+        self.assertEqual(sorted(named_positions.values()), [12]*4)
 
     def test_proposed_pairs(self):
         lengths = set()

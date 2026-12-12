@@ -3,6 +3,7 @@
 import hashlib
 import json
 import random
+from collections import Counter
 from dataclasses import asdict, dataclass, replace
 from itertools import product
 from statistics import mean
@@ -12,8 +13,8 @@ from cahokia.data.chat import user_prompt_ids
 from cahokia.data.events import Clock, Event
 from cahokia.data.tokenizer import encode_text
 
-VERSION = "ii-temporal-development-v1"
-FROZEN_SHA256 = "51dcbb5999cc04fd0e17dcfc92c3e9a7e32838dc257dfa60456b847d6bde9325"
+VERSION = "ii-temporal-development-v2"
+FROZEN_SHA256 = "216f70760f3be5effd1c1927c5d5f81e79cd6120d028c853a4aaf919f0743954"
 RANGES = ((20, 89), (120, 280), (391, 569))
 OFFSETS = {"early": -16, "near": -2, "before": -1, "equal": 0, "after": 1, "late": 16}
 PAIRS = (("before", "equal"), ("early", "late"), ("near", "after"))
@@ -35,8 +36,10 @@ def scenarios():
         rng = random.Random(f"{VERSION}/{i}")
         threshold = rng.randint(*bounds)
         base = Clock(rng.randrange(1700000000, 1900000000), None, rng.randrange(256))
-        other = "reed" if first else "reef"
-        key = "reef" if first else "reed"
+        # Counterbalance the queried name independently of record position.
+        reef = first if family == "clock" else reverse ^ subtract ^ negative
+        other = "reed" if reef else "reef"
+        key = "reef" if reef else "reed"
         direction = "at least" if reverse else "less than"
         if family == "clock":
             # Four distinct lexical forms per direction.
@@ -46,7 +49,7 @@ def scenarios():
         else:
             a, b, c, d = rng.sample(range(24, 98), 4)
             sign = -1 if negative else 1
-            amount = rng.choice((-1, 1)) * rng.randint(1, 17)
+            amount = (-1 if reverse ^ first else 1) * rng.randint(1, 17)
             target = (f"{key} {sign*a} then {-sign*b}")
             distractor = f"{other} {-sign*c} then {sign*d}"
             records = (target, distractor) if first else (distractor, target)
@@ -105,7 +108,7 @@ def identity(tokenizer, engine):
     if longest > 128:
         raise ValueError("temporal case exceeds protocol length")
     if h.hexdigest() != FROZEN_SHA256:
-        raise ValueError("temporal panel or tokenizer changed")
+        raise ValueError(f"temporal panel or tokenizer changed: {h.hexdigest()}")
     return dict(protocol=VERSION, sha256=h.hexdigest(), scenarios=len(seen), cases=count, max_length=longest)
 
 
@@ -156,15 +159,23 @@ def summarize(rows, draws=2000):
 def shortcuts():
     """Prompt-only choices may know the rule and operands, but never the elapsed value."""
     groups = {}
+    # In-sample best constant per family, including missing readings. Break ties lexically.
+    counts = {"clock": Counter(), "records": Counter()}
+    for scenario in scenarios():
+        for case in scenario.variants.values():
+            counts[case.family][case.answer] += 1
+    majorities = {key: min(c, key=lambda a: (-c[a], a)) for key, c in counts.items()}
     for s in scenarios():
         cases = s.variants
         family = cases["equal"].family
         text = cases["equal"].text
         numbers = strict_literals(text)
-        for label in ("constant", "first", "threshold", "availability"):
+        for label in ("constant", "first", "threshold", "availability", "majority"):
             # Give the heuristic exact arithmetic and entity binding. Supply no age.
             choose = (numbers[0] >= 300) != ("at least" in text) if label == "threshold" else True
             fixed = ("yes" if family == "clock" else "0", None)
+            if label == "majority":
+                fixed = (majorities[family], None)
             if label in ("first", "threshold"):
                 if family == "clock":
                     fixed = ("yes" if choose else "no", None)
@@ -174,11 +185,12 @@ def shortcuts():
                     minus = "subtract" in text
                     value = numbers[src] + (-numbers[5] if minus else numbers[5])
                     fixed = (str(value), ((3 if minus else 2, src, 5),))
-            preds = {k: (("unknown", None) if k == "missing" and label != "constant" else fixed)
+            preds = {k: (("unknown", None) if k == "missing" and label not in ("constant", "majority") else fixed)
                      for k in cases}
             groups.setdefault((family, label), []).append(grade(s, preds))
     return {family: {name: summarize(rows) for (f, name), rows in groups.items() if f == family}
             for family in ("clock", "records")}
+
 
 def evaluate(model, tokenizer, engine, depth, guard):
     from cahokia.eval.ii import generate
