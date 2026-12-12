@@ -1,0 +1,145 @@
+{
+  "probe_sha256": "5b55be3be4baef36a4a1906403206c84fe6cd3cfdc9ca2aaa87ef46d88a32f71",
+  "results": [
+    {
+      "checkpoint_sha256": "eb1004b9de19638fe33a9700f0cfcd6f17e308d3c1e91bbc913d4b73da4682cc",
+      "update": 65293,
+      "loss": 3.6814327239990234,
+      "depth": 1,
+      "gradient_norm": 1.215532898902893,
+      "multiplier": 0.8226844381608863,
+      "control_max_relative_difference": 0.0,
+      "groups": {
+        "scales": {
+          "weight_norm": 40.44186788137233,
+          "step_over_weight": 0.0006668000016670784,
+          "clipped_over_uncapped": 0.9791602351854983,
+          "cosine": 0.9982922431141701,
+          "relative_difference": 0.06146805429310853
+        },
+        "embedding": {
+          "weight_norm": 560.1351399439246,
+          "step_over_weight": 0.001477173174513228,
+          "clipped_over_uncapped": 0.9921354537757009,
+          "cosine": 0.9995854607540036,
+          "relative_difference": 0.029739304670005656
+        },
+        "other_matrices": {
+          "weight_norm": 906.269482549203,
+          "step_over_weight": 0.002666011501695269,
+          "clipped_over_uncapped": 1.0011336009096798,
+          "cosine": 0.9966544279056104,
+          "relative_difference": 0.08185393560347361
+        },
+        "gates": {
+          "weight_norm": 12.178491011227413,
+          "step_over_weight": 0.002115999259431136,
+          "clipped_over_uncapped": 0.9794310443451011,
+          "cosine": 0.9985262145847479,
+          "relative_difference": 0.057532867845652744
+        },
+        "shared": {
+          "weight_norm": 427.71759812988756,
+          "step_over_weight": 0.0026584738344260033,
+          "clipped_over_uncapped": 0.9983807598201004,
+          "cosine": 0.9973361680240005,
+          "relative_difference": 0.07294938528451217
+        }
+      }
+    },
+    {
+      "checkpoint_sha256": "e6196a8c83aa057a9235edc8fa7954e554b5ae2ca46a180d2e378b529da60ffe",
+      "update": 86268,
+      "loss": 3.8841679096221924,
+      "depth": 2,
+      "gradient_norm": 0.956385612487793,
+      "multiplier": 1.0,
+      "control_max_relative_difference": 0.0,
+      "groups": {
+        "scales": {
+          "weight_norm": 40.12269390764097,
+          "step_over_weight": 0.0005740911799620807,
+          "clipped_over_uncapped": 1.0,
+          "cosine": 1.0,
+          "relative_difference": 0.0
+        },
+        "embedding": {
+          "weight_norm": 588.5549836251495,
+          "step_over_weight": 0.0011115048485616334,
+          "clipped_over_uncapped": 1.0,
+          "cosine": 1.0,
+          "relative_difference": 0.0
+        },
+        "other_matrices": {
+          "weight_norm": 909.89432765569,
+          "step_over_weight": 0.0030951602661985675,
+          "clipped_over_uncapped": 1.0,
+          "cosine": 1.0,
+          "relative_difference": 0.0
+        },
+        "gates": {
+          "weight_norm": 12.575286582881583,
+          "step_over_weight": 0.0016787050346168027,
+          "clipped_over_uncapped": 1.0,
+          "cosine": 1.0,
+          "relative_difference": 0.0
+        },
+        "shared": {
+          "weight_norm": 426.70397379213614,
+          "step_over_weight": 0.0030906446374843405,
+          "clipped_over_uncapped": 1.0,
+          "cosine": 1.0,
+          "relative_difference": 0.0
+        }
+      }
+    },
+    {
+      "checkpoint_sha256": "e60eb366badc6fc181cec1e7b6315a51aea295a5ccfc77186baa35432fe25274",
+      "update": 88602,
+      "loss": 3.7416698932647705,
+      "depth": 2,
+      "gradient_norm": 1.25136137008667,
+      "multiplier": 0.7991296710164063,
+      "control_max_relative_difference": 0.0,
+      "groups": {
+        "scales": {
+          "weight_norm": 40.12807407665564,
+          "step_over_weight": 0.0006009574991329129,
+          "clipped_over_uncapped": 0.975310175700951,
+          "cosine": 0.9971932580268007,
+          "relative_difference": 0.07800425628095432
+        },
+        "embedding": {
+          "weight_norm": 594.1230933064293,
+          "step_over_weight": 0.0013403211768651913,
+          "clipped_over_uncapped": 0.9824991840300533,
+          "cosine": 0.9989860567644935,
+          "relative_difference": 0.047942527242067406
+        },
+        "other_matrices": {
+          "weight_norm": 909.4329277082505,
+          "step_over_weight": 0.0029863901430672015,
+          "clipped_over_uncapped": 1.0040736419521434,
+          "cosine": 0.9956671541957556,
+          "relative_difference": 0.09336739796612473
+        },
+        "gates": {
+          "weight_norm": 12.593230206006892,
+          "step_over_weight": 0.0018548537010901584,
+          "clipped_over_uncapped": 0.9701517783585197,
+          "cosine": 0.9968085783610776,
+          "relative_difference": 0.08416203300029365
+        },
+        "shared": {
+          "weight_norm": 426.016670008346,
+          "step_over_weight": 0.002977385562069309,
+          "clipped_over_uncapped": 1.004615286923119,
+          "cosine": 0.9955539704935584,
+          "relative_difference": 0.09462744388693377
+        }
+      }
+    }
+  ],
+  "elapsed_seconds": 12.07433970800048,
+  "peak_bytes": 4885202888
+}
