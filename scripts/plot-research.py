@@ -237,6 +237,37 @@ def paired_figures(points, output, panel, context):
     finish(fig, output, f"paired-effects-{panel}-{context}")
 
 
+def training_dynamics(source, output):
+    import statistics
+
+    windows = [r for r in table(source / "dynamics.csv") if r["depth"] == "0"]
+    validation_rows = table(source / "recency.csv")
+    fig, (left, right) = plt.subplots(1, 2, figsize=(10.2, 5.1))
+    fig.subplots_adjust(left=.1, right=.965, top=.74, bottom=.22, wspace=.30)
+    y = list(range(len(windows)))
+    for i, row in enumerate(windows):
+        low, p5, median = (float(row["clip_scale_" + k]) for k in ("p0", "p5", "p50"))
+        left.plot([low, p5], [i, i], color=MUTED, lw=1)
+        left.plot([p5, median], [i, i], color=DEPTH["Fast"], lw=5, solid_capstyle="round")
+        left.scatter(low, i, s=20, color=MUTED)
+        left.text(.02, i, f'{int(row["clipped"]) / int(row["count"]):.0%}', va="center", fontsize=9)
+    left.set_yticks(y, [f'{int(r["end"]):,}' for r in windows])
+    left.set(xlim=(0, 1.06), ylim=(len(y) - .55, -.55), xlabel="Gradient multiplier", ylabel="Window end update")
+    left.set_title("Clipped share and scale", fontsize=11)
+    left.grid(axis="x")
+    x = [100 * float(r["python_ewma"]) for r in validation_rows]
+    loss = [float(r["code"]) for r in validation_rows]
+    r = statistics.correlation(x, loss)
+    right.scatter(x, loss, s=29, color=DEPTH["Deep"], alpha=.85, edgecolor="white", linewidth=.5)
+    right.set_title(f"Python validation   ·   r = {r:.2f}", fontsize=11)
+    right.set(xlabel="Recent Python targets (%)", ylabel="Python bits per byte")
+    right.grid(axis="y")
+    heading(fig, "Gradient clipping and recent training mix",
+            f"Left, 600 updates per window. Right, {len(x)} periodic scores on the same 24 Python documents.",
+            "Dots at left mark minima. Thick bars span p5 to median. Recent shares weight 100 updates by 0.95 to the power of lag.")
+    finish(fig, output, "training-dynamics")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="folder holding the two sanitized CSV snapshots")
@@ -251,6 +282,8 @@ def main():
     setup()
     validation(args.source / "standard-validation.csv", args.output)
     cost(args.source / "broad-depth-cost.csv", args.output)
+    if (args.source / "dynamics.csv").exists():
+        training_dynamics(args.source, args.output)
     recovery = args.source / "reboot-recovery.json"
     if recovery.exists():
         recovery_throughput(recovery, args.output)

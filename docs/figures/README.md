@@ -83,3 +83,14 @@ The full language figures cover pinned updates 4,767, 10,629, 15,939, and 65,292
 ```sh
 uv run --no-project --python 3.12 --with matplotlib==3.10.8 python scripts/plot-research.py docs/figures docs/figures --milestones docs/figures/paired-language-full.csv --panel full --context 1024
 ```
+
+## Clipping and source recency
+
+![Gradient multipliers and recent Python exposure](training-dynamics.png)
+
+The [cycle table](dynamics.csv) uses depth 0 for all depths combined. Percentiles use nearest rank including the minimum at p0. The clipped-only median averages the middle two scales for even counts. Source attribution intersects each shifted target interval with verified training indexes, including the document control tokens. The [recency table](recency.csv) includes all periodic observations from updates 40,000 through 89,333. Windows must be contiguous in one segment. Rebuild into new files using local logs and indexes, then use the existing plotting command above.
+
+```sh
+uv run --frozen python scripts/audit-dynamics.py OUTPUT/dynamics.csv 14740 86250 86890 89330
+uv run --frozen python scripts/audit-dynamics.py OUTPUT/recency.csv --recency 89333
+```

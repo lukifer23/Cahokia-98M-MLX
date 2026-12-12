@@ -138,3 +138,24 @@ The original Python panel fell from 1.34469 to 1.25485 bits per byte relative to
 The frozen explanation, extraction, and reasoning probes again scored 0/3 at every depth. All nine hit the 64-token cap. Mean repetition by word trigram fell from 83.5%, 77.4%, and 77.4% to 69.4%, 61.1%, and 69.5% at Fast, Standard, and Deep, respectively. All six prose and Python prefix completions also hit the cap. Standard reference NLL improved from 4.971 to 4.561 nats per target on prose and from 1.969 to 1.696 on Python. The final reserved panel stayed sealed.
 
 The day-one restart closed the parity gap. The outgoing and fresh restored measurements at update 65,292 used the same evaluator revision, window token hashes, document IDs, context and scored targets. Maximum window, document, and pooled NLL differences were 0, 0, and 0 nats per target. The staged corpus passed a complete audit and training resumed with the original recipe. [Staging and restart evidence](progress.md#day-one-corpus-extension-and-verified-resume)
+
+## How training mix relates to clipping and validation
+
+[Cycle measurements and recency plot](figures/README.md#clipping-and-source-recency)
+
+We reconstructed source exposure from each update's shifted target interval. Each window contains 30 cycles of 3 Fast, 3 Deep and 14 Standard updates. A multiplier of 1 leaves the gradient intact. Correlations are Pearson coefficients across updates within one window.
+
+| Last update | Clipped / 600 | Median when clipped | Minimum | 5th percentile | Norm p99 | Scale vs Python share | Scale vs depth |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 14,740 | 151 | .879 | .380 | .716 | 2.005 | −.710 | −.040 |
+| 86,250 | 298 | .894 | .184 | .639 | 2.030 | −.622 | .003 |
+| 86,890 | 272 | .899 | .277 | .668 | 1.944 | −.612 | .060 |
+| 89,330 | 264 | .891 | .174 | .593 | 2.145 | −.733 | −.015 |
+
+The multiplier's median, p95 and p99 over all updates were 1 in each window. The last window's most severe clipping followed a norm of 5.763. The correlation with loss was positive (.351), so severe clipping could occur even at low loss. The association with Python share persisted within Fast, Standard and Deep (−.782, −.747 and −.669). Long files can occupy successive updates. Source, formatting, length and predictability are confounded. Gate gradient norm medians rose from .061 to .118 across the first and last windows, compared with .103 to .122 for the recurrent pair. These groups intersect at the two shared gates.
+
+The fixed norm cap changes the contribution of the newest gradient to accumulated moments. MLX Muon uses momentum .95, Nesterov mixing, Frobenius normalization and three polynomial iterations here. A uniform rescaling of the mixed matrix largely cancels in normalization, while changing the incoming gradient relative to prior momentum can rotate that matrix. AdamW's first and second moments also carry history. A .174 multiplier alone says little about the change in parameter step. We retain the cap and optimizer. A matched single-step comparison should measure angular change and relative step norm by tensor group from identical incoming states.
+
+**Exploratory source recency test.** We counted Python targets in the last 100 updates before each periodic validation from update 40,000 onward, with normalized weights proportional to 0.95 raised to the lag (zero for the most recent update). Across 34 observations through 87,625, recent Python fraction correlated −.657 with Python BPB, +.249 with educational BPB and +.131 with Wikipedia BPB. The Python association was weaker after the day-one review (−.386 across 16 events). This suggests measuring recent exposure alongside checkpoint scores. The sources compete for a fixed budget. Repeated measurements on the same documents are dependent, and we selected the analysis after seeing volatility. Freeze the same statistic for subsequent periodic observations through the 48-hour boundary. Consider the association replicated descriptively only if the Python correlation is negative with magnitude at least .3 across at least 15 new events. Preserve the primary panel and checkpoint schedule regardless.
+
+**Cost.** Updates 88,731–89,330 sustained 3,138 targets per synchronized second. Fast, Standard and Deep sustained 3,484, 3,137 and 2,855. Overall median and p95 update times were 1.267 and 1.615 seconds. Of 783.25 synchronized seconds, 588.62 included forward, backward and accumulation, 12.17 included norm reduction and finite checks, and 182.46 included clipping and optimizer application. Data preparation added .18 seconds. Peak recorded MLX allocation was 3.16 GiB. Existing timers cannot separate compilation, forward, backward and device waits within those categories.
