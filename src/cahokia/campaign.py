@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from threading import Event, Thread
 
+STORAGE_CAP_GIB = 25
 BUDGET_SECONDS = 168 * 3600
 BROAD_BUDGET_SECONDS = 86 * 3600
 

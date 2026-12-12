@@ -13,7 +13,17 @@ The current run trains on 1,024-token natural sequences. The decoder accepts up 
 | 12,288 | 5,487 | 6,777 |
 | 16,384 | 2,747 | 3,200 |
 
-[Reproducible counts](figures/ii-opening.json). Each document supplies floor((IDs − 1) / length) nonoverlapping windows. The last two rows measure corpus capacity only. They exceed the II model limit.
+[Reproducible counts](figures/ii-opening.json). Each document supplies floor((IDs − 1) / length) nonoverlapping windows. The last two rows exceed the original broad decoder limit. The continuation configuration accepts both lengths.
+
+### Cahokia II continuation procedure
+
+Inspect the verified, disjoint allocation with `uv run --frozen cahokia context-inventory --ii --max-context 16384 --updates 256`. This is an illustrative demand calculation. Pass the latest natural-text cursor with `--broad-targets` to estimate repeated exposure. Independent capacities above overlap. The actual scheduler assigns each document to exactly one length with a deterministic source-cursor hash and rejects a shortage before the stage changes.
+
+At the end of broad training, after a verified managed pause, `uv run --frozen cahokia continue-ii --max-context 16384 --updates N` commits the stage change for the selected number of updates. The CLI requires a released optimizer boundary. It validates the corpus chain, reserves space for a retained broad endpoint and temporary save, pins `broad-end`, archives the broad config and continues the same parameter and optimizer leaves. Choose the update count and maximum using the measured time allowance and inventory at that boundary. Subsequent recovery uses `resume cahokia-ii`. No stage transition is needed for a read-only length measurement.
+
+The [schedule](../src/cahokia/data/context.py) rehearses shorter lengths and introduces 2K, 4K, 8K, 12K and 16K in that order. With maximum 16K the first 12K and 16K updates are 50 and 66 within the stage. Each length independently cycles through depths 2, 1, 2, 3. Updates up to 8K contain 8,192 targets. A 12K or 16K update contains exactly one full window and 12,288 or 16,384 targets. Recovery checks the sum by length against the actual prefix of the schedule, and the optimizer update number continues across phases.
+
+The [document path](../src/cahokia/training/long_document.py) uses activation recomputation per block and 512-position output tiles. It omits the global segment mask only on verified single-document rows. The original packed training path retains segment boundaries. A new depth checks its 1K prefix against the original forward path. Keep the 11 GiB process limit. Record memory, gradient, repeated targets and short-context scores at each stage. Successful arithmetic at a sequence length does not establish retrieval at that distance.
 
 ## Cahokia I and shared infrastructure
 

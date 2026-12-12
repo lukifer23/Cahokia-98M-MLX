@@ -10,7 +10,7 @@ import statistics
 import time
 from pathlib import Path
 
-from cahokia.campaign import artifact_home, compute_session
+from cahokia.campaign import STORAGE_CAP_GIB, artifact_home, compute_session
 
 
 def packed_swiglu_inputs(x, positive, up):
@@ -36,7 +36,7 @@ def replay(args, trace):
 
     home = artifact_home()
     if trace is not None:
-        plan = storage_plan(home, Path(__file__).resolve().parents[1], 20 * GIB, 15 * GIB, 3 * GIB)
+        plan = storage_plan(home, Path(__file__).resolve().parents[1], STORAGE_CAP_GIB * GIB, 15 * GIB, 3 * GIB)
         if not plan["fits"]:
             raise RuntimeError("Metal capture needs additional project disk headroom")
     if not mx.metal.is_available():

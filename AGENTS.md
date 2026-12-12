@@ -11,9 +11,11 @@
 - Use Apple Silicon Metal for the campaign. One substantive compute process at a time.
 - Start from scratch with tied embeddings and a shared recurrent pair. Cahokia I requires exactly 97,536,768 distinct trainable parameters. The successor design selects the same count, with sizing flexibility for the target hardware.
 - Keep corpus, checkpoints, private holdout, and logs under CAHOKIA_HOME outside Git. Review staged paths, actual blobs, and sizes before publishing.
-- Preserve the Mac's normal settings and other projects. Use measured memory, swap trend, thermals, and disk to qualify work.
+- The operator raised the project cap to 25 GiB. Keep the 15 GiB system reserve and 2 GiB temporary checkpoint allowance. Preserve the Mac's normal settings and other projects. Use measured memory, swap trend, thermals, and disk to qualify work.
 - The full-size opening curriculum and hybrid optimizer ran on the same trajectory. Exact state recovery was verified at update 17. Resume only from a validated update boundary and charge lost work to the original campaign ledger.
 - Publish code and sanitized evidence. Keep credentials, corpus text, answers, and weights local.
+
+Use [the context procedure](docs/long-context.md) to transition only at a released, verified broad endpoint. The transition pins the broad endpoint, changes the stage of this run and preserves the rolling history. Do not enter the context stage for ordinary evaluation.
 
 For a managed training run, use `uv run --frozen cahokia status RUN` to check the attempt and `uv run --frozen cahokia run-report RUN` to see the published update. `uv run --frozen cahokia pause RUN` requests a pause at an optimizer boundary. Wait for `worker_lock_held` to become false. If a resource guard paused a run, check that the condition cleared before using `uv run --frozen cahokia resume RUN`. The worker verifies the model, optimizer, and recorded corpus prefix at startup. See [checkpoint recovery](docs/checkpoints.md) for retention and milestone pins.
 

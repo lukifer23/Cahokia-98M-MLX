@@ -35,7 +35,7 @@ def cumulative_targets(state):
     local = state.get("targets_seen")
     if local is None:
         return None
-    if state["phase"] in ("broad-pretraining", "ii-broad"):
+    if state["phase"] in ("broad-pretraining", "ii-broad", "ii-context"):
         return local
     base = state.get("base_cumulative_targets_seen")
     if base is None and state["phase"] == "context-continuation":

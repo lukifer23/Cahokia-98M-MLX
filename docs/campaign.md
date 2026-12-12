@@ -2,7 +2,7 @@
 
 ## Cahokia II
 
-Both lineages share the same 168-hour ledger, one compute slot, the original 86-hour broad allocation and the existing disk reserves. The active phase is `managed-ii-broad`. Its first time review uses its own charged hour. The old 48-hour review did not occur. The [current operating record](progress.md#cahokia-ii-opening) separates the two trajectories. The table below is the original budget proposal. No second training branch is planned for II.
+On December 11 the operator raised the physical allocation allowance by 25%, from 20 to 25 GiB. The 15 GiB device reserve and 2 GiB temporary-save allowance are unchanged. Earlier storage numbers below describe the old limit. Both lineages share the same 168-hour ledger, one compute slot, the original 86-hour broad allocation and the existing disk reserves. The active phase is `managed-ii-broad`. Its first time review uses its own charged hour. The old 48-hour review did not occur. The [current operating record](progress.md#cahokia-ii-opening) separates the two trajectories. The table below is the original budget proposal. No second training branch is planned for II.
 
 ## Cahokia I and shared infrastructure
 

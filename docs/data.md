@@ -104,7 +104,7 @@ Shard numbers are zero-based. Shard zero contributes only rows after the last co
 
 ### Staging headroom after the performance review
 
-The campaign cap is 20 GiB. After the 200M-ID append and Metal capture, the project used 13.58 GiB, including the local trace. A 2 GiB checkpoint write allowance still fit. At that snapshot, the unchanged conservative staging formula admitted about 118M IDs in one extension. Retaining another independent full checkpoint would lower that estimate to about 98M. Check again before preparing a tranche because checkpoints and corpus shards accumulate.
+The campaign cap was then 20 GiB and is now 25 GiB. After the 200M-ID append and Metal capture, the project used 13.58 GiB, including the local trace. A 2 GiB checkpoint write allowance still fit. At that snapshot, the unchanged conservative staging formula admitted about 118M IDs in one extension. Retaining another independent full checkpoint would lower that estimate to about 98M. Check again before preparing a tranche because checkpoints and corpus shards accumulate.
 
 The 200M-ID build raised project allocation by about 0.56 GiB at its observed high-water point. The staging guard still uses its larger planning allowance. The dry run also reports the largest request that fits that allowance at the current storage snapshot. Use the live dry run when sizing the next append. The operator approved retirement of this capture on December 11 after inspection found no embedded timing profile. The 4,767 replay pin, local file inventory and profiling code remain available.
 

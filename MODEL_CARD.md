@@ -13,7 +13,7 @@
 | Program interface | Generated marker, eight instruction slots, at most 32 signed inputs, eight registers. No arbitrary bytecode, filesystem, network or imports. Execution errors and operand selection remain separate concerns. |
 | Data | Same verified educational, Wikipedia and filtered Python stream as Cahokia I plus a deterministic eight-family [procedural stream](docs/data.md). Training content may contain errors, repetition and bias. |
 | Optimization | BF16 compute, FP32 master parameters and delta state, Muon on internal matrices, AdamW on tied embedding and auxiliary tensors. One initialization and one optimizer history. |
-| Context | 1,024 natural-text positions during broad training, 128-position padded procedural rows. 8,192 is a configured maximum. Long-distance performance is unestablished. |
+| Context | 1,024 natural-text positions during broad training, 128-position padded procedural rows. 8,192 is the broad decoder limit. Single-document continuation can set a limit of 12,288 or 16,384. Long-distance performance is unestablished. |
 | Evaluation | [Opening measurements](docs/research-report.md#cahokia-ii-opening-evidence) establish a trainable path and exact state recovery. The opening memorization score is in-sample. No general capability claim follows. |
 
 The [method attribution table](docs/research-report.md#cahokia-ii-methods-and-attribution) credits the component research. The local work is combining and measuring it. The proposed low-bit format has no quality or throughput result for this model. The first model's export, losses, limitations and task counts below apply only to that earlier lineage.

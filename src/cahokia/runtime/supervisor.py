@@ -10,7 +10,7 @@ import uuid
 from pathlib import Path
 from threading import Event, Thread
 
-from cahokia.campaign import BROAD_BUDGET_SECONDS, artifact_home, compute_session, previous_phase_seconds, utc_now
+from cahokia.campaign import STORAGE_CAP_GIB, BROAD_BUDGET_SECONDS, artifact_home, compute_session, previous_phase_seconds, utc_now
 
 
 def run_path(name):
@@ -86,7 +86,58 @@ def admit_os_stop(name, attempt, evidence):
     return receipt
 
 
-def launch(name, config=None, *, batch_size=None):
+def transition_context(path, config, transition):
+    """Called with the managed run lock held. Preserve an immutable broad boundary."""
+    from cahokia.training.checkpoint import verify_generation
+    from cahokia.training.ii import RUN, validate_cursor
+    from cahokia.training.milestones import pin_checkpoint
+
+    if path.name != RUN or config["phase"] != "ii-broad":
+        raise ValueError("only the current Cahokia II broad run can advance")
+    previous = read_json(path / "status.json")
+    if previous["state"] not in ("paused", "awaiting-corpus"):
+        raise ValueError("context transition requires a released, paused broad worker")
+    home = artifact_home()
+    root = home / "checkpoints" / ("managed-" + RUN)
+    generation = (root / "latest").read_text().strip()
+    if not re.fullmatch(r"u[0-9]{12}-[0-9a-f]{32}", generation):
+        raise ValueError("invalid latest generation")
+    state = verify_generation(root / generation)
+    validate_cursor(state)
+    if (state["phase"] != config["phase"] or state["update"] != previous.get("update")
+            or state["next_source_cursor"] <= 0 or not state["mastered"]):
+        raise ValueError("last applied broad update is not a durable transition boundary")
+    # Fail before publishing a stage change on shortage or incompatible data.
+    from cahokia.data.context import context_plan, ii_windows
+    from cahokia.data.stream import read_parts
+    from cahokia.cli import GIB, storage_plan
+
+    maximum = transition["maximum"]
+    parts = read_parts(home / "data" / config["dataset_name"])
+    if [part.digest for part in parts] != state["dataset_prefix_sha256"]:
+        raise ValueError("transition corpus differs from last broad save")
+    windows = ii_windows(parts, maximum)
+    plan, used = context_plan(windows, transition["updates"], maximum, successor=True)
+    if not plan or not used[maximum]:
+        raise ValueError("schedule misses requested context")
+    if not storage_plan(home, Path(__file__).resolve().parents[3], STORAGE_CAP_GIB * GIB,
+                        15 * GIB, 2 * GIB + sum(p.stat().st_size for p in (root / generation).iterdir()))["fits"]:
+        raise RuntimeError("insufficient headroom for retained broad pin and context rotation")
+    archive = home / "milestones" / RUN
+    base = archive / "broad-end"
+    if not base.exists():
+        pin_checkpoint(root, archive, "broad-end")
+    if verify_generation(base) != state:
+        raise ValueError("existing broad-end pin differs")
+    atomic_json(path / "broad-config.json", config)
+    updated = {**transition, "phase": "ii-context", "dataset_name": "broad-v1",
+               "base_generation": str(base), "base_update": state["update"],
+               "checkpoint_interval": config["checkpoint_interval"]}
+    atomic_json(path / "config.json", updated)
+    return updated
+
+
+def launch(name, config=None, *, batch_size=None, transition=None):
     path = run_path(name)
     if config is not None:
         path.mkdir(parents=True, exist_ok=False)
@@ -137,6 +188,9 @@ def launch(name, config=None, *, batch_size=None):
                 raise RuntimeError("managed run reached three consecutive failed attempts; inspect its logs")
         else:
             failure_streak = 0
+        if transition is not None:
+            with compute_session("ii-context-admission"):
+                config = transition_context(path, config, transition)
         if batch_size is not None:
             atomic_json(path / "config.json", config)
         attempt = uuid.uuid4().hex
@@ -207,7 +261,7 @@ def worker(name, attempt, inherited_lock):
         return None
 
     def admit_checkpoint():
-        plan = storage_plan(home, Path(__file__).resolve().parents[3], 20 * GIB, 15 * GIB, 2 * GIB)
+        plan = storage_plan(home, Path(__file__).resolve().parents[3], STORAGE_CAP_GIB * GIB, 15 * GIB, 2 * GIB)
         if not plan["fits"]:
             raise RuntimeError("checkpoint generation would exceed disk cap or reserve")
 
@@ -221,7 +275,7 @@ def worker(name, attempt, inherited_lock):
         from cahokia.runtime.resources import GIB, ResourceGuard
         from cahokia.training import qualify
 
-        if phase not in {"ii-broad", "qualification", "broad-pretraining", "common-sft", "context-continuation", "supervised-control", "verifiable-reward"}:
+        if phase not in {"ii-broad", "ii-context", "qualification", "broad-pretraining", "common-sft", "context-continuation", "supervised-control", "verifiable-reward"}:
             raise ValueError("invalid supervised phase")
         session = {"run": name, "attempt": attempt}
         with compute_session(f"managed-{phase}", receipt=session) as remaining:
@@ -240,7 +294,7 @@ def worker(name, attempt, inherited_lock):
                     raise RuntimeError("broad pretraining has reached its active budget allocation")
             controls = {
                 "checkpoint_root": checkpoints, "resume": checkpoints.exists(), "control": control,
-                "guard": ResourceGuard(home, power_telemetry_only=phase == "ii-broad"), "checkpoint_interval": checkpoint_interval,
+                "guard": ResourceGuard(home, power_telemetry_only=phase in ("ii-broad", "ii-context")), "checkpoint_interval": checkpoint_interval,
                 "admit_checkpoint": admit_checkpoint, "session": session,
             }
             if phase == "ii-broad":
@@ -249,17 +303,22 @@ def worker(name, attempt, inherited_lock):
                 validate_plan({**config, "dataset_name": dataset_name, "checkpoint_interval": checkpoint_interval})
                 report, outcome = fit(home / "data" / dataset_name, root, config=config,
                                       time_budget=min(max_seconds, remaining), **controls)
-            elif phase == "context-continuation":
+            elif phase in ("context-continuation", "ii-context"):
                 from cahokia.training.context import continue_context
 
                 elapsed = previous_phase_seconds("managed-context-continuation")
-                allowance = 16 * 3600 - elapsed
+                allowance = 16 * 3600 - elapsed - previous_phase_seconds("managed-ii-context")
+                if phase == "ii-context":
+                    from cahokia.training.checkpoint import generations
+                    controls["resume"] = any(int(p.name[1:13]) > config["base_update"]
+                                             for p in generations(checkpoints))
                 if allowance < 60:
                     raise RuntimeError("context continuation has reached its active budget allocation")
                 report, outcome = continue_context(
                     home / "data" / dataset_name, Path(config["base_generation"]), root, run=name,
                     epochs_updates=config["updates"], maximum=config["maximum"],
-                    cooldown_updates=config["cooldown_updates"], time_budget=min(allowance, remaining), **controls,
+                    cooldown_updates=config["cooldown_updates"], time_budget=min(allowance, remaining),
+                    successor=phase == "ii-context", **controls,
                 )
             elif phase == "verifiable-reward":
                 from cahokia.training.policy import fit

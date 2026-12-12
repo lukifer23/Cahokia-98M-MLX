@@ -6,7 +6,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from cahokia.campaign import artifact_home, compute_session
+from cahokia.campaign import STORAGE_CAP_GIB, artifact_home, compute_session
 
 GIB = 1024**3
 
@@ -81,7 +81,7 @@ def main():
     commands.add_parser("campaign-report", help="read active-time use and the remaining campaign budget")
     storage = commands.add_parser("storage", help="dry-run disk admission")
     storage.add_argument("--peak-gib", type=float, required=True, help="additional peak allocation")
-    storage.add_argument("--cap-gib", type=float, default=20)
+    storage.add_argument("--cap-gib", type=float, default=STORAGE_CAP_GIB)
     storage.add_argument("--floor-gib", type=float, default=15)
     prepare = commands.add_parser("prepare-fineweb", help="prepare the pinned FineWeb-Edu qualification sample")
     prepare.add_argument("--documents", type=int, default=4096)
@@ -118,7 +118,12 @@ def main():
     context_plan = commands.add_parser("context-inventory", help="count nonoverlapping full-document training windows")
     context_plan.add_argument("--updates", type=int)
     context_plan.add_argument("--broad-targets", type=int, help="completed broad cursor for repeated-exposure accounting")
-    context_plan.add_argument("--max-context", type=int, choices=(1024, 2048, 4096, 8192), default=8192)
+    context_plan.add_argument("--ii", action="store_true", help="use the Cahokia II bucket policy")
+    context_plan.add_argument("--max-context", type=int, choices=(1024, 2048, 4096, 8192, 12288, 16384), default=8192)
+    advance = commands.add_parser("continue-ii", help="pin the released II broad boundary and continue context")
+    advance.add_argument("--updates", type=int, required=True)
+    advance.add_argument("--max-context", type=int, choices=(2048, 4096, 8192, 12288, 16384), required=True)
+    advance.add_argument("--cooldown-updates", type=int, default=0)
     context_run = commands.add_parser("launch-context", help="continue a pinned broad checkpoint on coherent long documents")
     context_run.add_argument("name")
     context_run.add_argument("base_generation", type=Path)
@@ -303,7 +308,7 @@ def main():
         from cahokia.data.instructions import build_instructions
 
         with compute_session("sft-data"):
-            plan = storage_plan(home, Path(__file__).resolve().parents[2], 20 * GIB, 15 * GIB, GIB)
+            plan = storage_plan(home, Path(__file__).resolve().parents[2], STORAGE_CAP_GIB * GIB, 15 * GIB, GIB)
             if not plan["fits"]:
                 parser.error("instruction data exceeds the storage budget")
             data = home / "data"
@@ -313,14 +318,32 @@ def main():
     if args.command == "context-inventory":
         from cahokia.training.context import inventory
 
+        if args.max_context > 8192 and not args.ii:
+            parser.error("12K and 16K use the Cahokia II policy, pass --ii")
         if args.updates is not None and not 1 <= args.updates <= 30000:
             parser.error("context inventory supports 1–30000 planned updates")
         if args.broad_targets is not None and args.updates is None:
             parser.error("--broad-targets requires --updates")
         try:
             result = inventory(home / "data" / "broad-v1", updates=args.updates, maximum=args.max_context,
-                               broad_targets=args.broad_targets)
+                               broad_targets=args.broad_targets, successor=args.ii)
         except (OSError, ValueError) as exc:
+            parser.error(str(exc))
+        print(json.dumps(result, indent=2))
+        return
+    if args.command == "continue-ii":
+        from cahokia.data.context import ii_length
+        from cahokia.runtime.supervisor import launch
+        from cahokia.training.ii import RUN
+
+        if not 1 <= args.updates <= 30000 or not 0 <= args.cooldown_updates <= args.updates:
+            parser.error("invalid context schedule")
+        if not any(ii_length(i, args.max_context) == args.max_context for i in range(args.updates)):
+            parser.error("the schedule would never reach the requested width")
+        try:
+            result = launch(RUN, transition={"updates": args.updates, "maximum": args.max_context,
+                                              "cooldown_updates": args.cooldown_updates})
+        except (OSError, RuntimeError, ValueError) as exc:
             parser.error(str(exc))
         print(json.dumps(result, indent=2))
         return
@@ -437,7 +460,7 @@ def main():
         dataset = home / "data" / ("broad-v1" if args.mixture else "fineweb-qualification-v1")
         with compute_session("optimizer-qualification") as remaining:
             if checkpoint_root is not None:
-                plan = storage_plan(home, Path(__file__).resolve().parents[2], 20 * GIB, 15 * GIB, 2 * GIB)
+                plan = storage_plan(home, Path(__file__).resolve().parents[2], STORAGE_CAP_GIB * GIB, 15 * GIB, 2 * GIB)
                 if not plan["fits"]:
                     parser.error("checkpoint write exceeds the storage budget")
             report = qualify(
@@ -551,7 +574,7 @@ def main():
             from cahokia.model.export import export_bundle, quantize_bundle
 
             with compute_session("export"):
-                plan = storage_plan(home, Path(__file__).resolve().parents[2], 20 * GIB, 15 * GIB, GIB)
+                plan = storage_plan(home, Path(__file__).resolve().parents[2], STORAGE_CAP_GIB * GIB, 15 * GIB, GIB)
                 if not plan["fits"]:
                     parser.error("export exceeds available storage budget")
                 if args.command == "export":
@@ -652,7 +675,7 @@ def main():
 
         data = home / "data"
         with compute_session("reward-control-data"):
-            plan = storage_plan(home, Path(__file__).resolve().parents[2], 20 * GIB, 15 * GIB, GIB)
+            plan = storage_plan(home, Path(__file__).resolve().parents[2], STORAGE_CAP_GIB * GIB, 15 * GIB, GIB)
             if not plan["fits"]:
                 parser.error("reward control data exceeds the storage budget")
             result = build_control(
@@ -706,7 +729,7 @@ def main():
         prefix_bytes = prefix_staging_bytes(base)
         peak = 2 * GIB + prefix_bytes + 40 * args.train_ids
         if args.dry_run:
-            plan = storage_plan(home, checkout, 20 * GIB, 15 * GIB, peak)
+            plan = storage_plan(home, checkout, STORAGE_CAP_GIB * GIB, 15 * GIB, peak)
             space = min(plan["project_cap_bytes"] - plan["project_allocated_bytes"],
                         plan["available_bytes"] - plan["free_space_floor_bytes"])
             maximum = min(250_000_000, (space - 2 * GIB - prefix_bytes) // 40)
@@ -727,7 +750,7 @@ def main():
                 _, reason = guard.sample()
                 if reason:
                     raise RuntimeError(f"extension staging paused for {reason}")
-                plan = storage_plan(home, checkout, 20 * GIB, 15 * GIB, additional)
+                plan = storage_plan(home, checkout, STORAGE_CAP_GIB * GIB, 15 * GIB, additional)
                 peak_allocated = max(peak_allocated, plan["project_allocated_bytes"])
                 if not plan["fits"]:
                     raise RuntimeError("extension staging exceeded the available disk budget")
@@ -746,12 +769,12 @@ def main():
             if args.command == "prepare-mixture":
                 from cahokia.data.mixture import build_mixture
 
-                plan = storage_plan(home, Path(__file__).resolve().parents[2], 20 * GIB, 15 * GIB, 2 * GIB + 40 * args.train_ids)
+                plan = storage_plan(home, Path(__file__).resolve().parents[2], STORAGE_CAP_GIB * GIB, 15 * GIB, 2 * GIB + 40 * args.train_ids)
                 if not plan["fits"]:
                     parser.error("mixture exceeds the available staging budget")
                 build_mixture(dataset, args.train_ids)
             if args.command == "prepare-fineweb":
-                plan = storage_plan(home, Path(__file__).resolve().parents[2], 20 * GIB, 15 * GIB, GIB)
+                plan = storage_plan(home, Path(__file__).resolve().parents[2], STORAGE_CAP_GIB * GIB, 15 * GIB, GIB)
                 if not plan["fits"]:
                     parser.error("qualification corpus exceeds the storage budget")
                 prepare_fineweb(dataset, args.documents)

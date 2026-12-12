@@ -12,7 +12,7 @@ input → convolution / local / global stem → [delta memory → global attenti
 
 The same pair runs one, two or three times. A generated call marker can activate a learned writer with eight instruction slots. A fixed local WebAssembly module executes bounded integer operations, with independent checking of every result. The next pass receives an ordered binary representation. UTC and elapsed time come from an explicit event record. See the [architecture and parameter inventory](docs/cahokia-ii.md), [actual configuration](configs/cahokia-ii.toml) and [model card](MODEL_CARD.md).
 
-**December 11, 2026.** The integrated worker completed its opening curriculum, restored all model and optimizer values in a fresh process, and began broad training at 1,024 tokens per sequence. The first 64 updates include 180,224 natural-text targets. [Early evidence and limitations](docs/research-report.md#cahokia-ii-opening-evidence) · [Training record](docs/progress.md#cahokia-ii-opening). We have no demonstrated 8K ability, reliable instruction following or packed deployment results for this model.
+**December 11, 2026.** The integrated worker completed its opening curriculum, restored all model and optimizer values in a fresh process, and began broad training at 1,024 tokens per sequence. The first 64 updates include 180,224 natural-text targets. [Early evidence and limitations](docs/research-report.md#cahokia-ii-opening-evidence) · [Training record](docs/progress.md#cahokia-ii-opening). The [single-document continuation path](docs/long-context.md) supports scheduling through 16,384 tokens. Useful long context, instruction following and packed deployment are unestablished.
 
 Read the current local state without starting a job.
 
@@ -45,7 +45,7 @@ uv sync --locked --python 3.12.12
 uv run --frozen cahokia storage --peak-gib 2
 ```
 
-The default artifact directory is `~/.local/share/cahokia`. Set `CAHOKIA_HOME` to another dedicated local path outside the checkout if needed. The storage dry run uses a 20 GiB project cap and a 15 GiB free-space reserve by default. Large artifacts, corpus text, credentials, private evaluation records, and weights stay local.
+The default artifact directory is `~/.local/share/cahokia`. Set `CAHOKIA_HOME` to another dedicated local path outside the checkout if needed. The storage dry run uses a 25 GiB project cap and a 15 GiB free-space reserve by default. Large artifacts, corpus text, credentials, private evaluation records, and weights stay local.
 
 The following demo is for **Cahokia I** bundles. To compare a local export, run `uv run cahokia demo PATH_TO_BUNDLE` and open the printed loopback address. Select one or more depths, type a prompt or load a local text document, and optionally enable exact computation. The page shows each answer, tool transcript, token counts, latency, and peak MLX allocation. A comparison needs the campaign compute slot, so the page can open during training and inference becomes available when the slot is free. The examples include expected answers for inspection. The bundled terminal runner is also available. [Export guide](docs/export.md)
 
