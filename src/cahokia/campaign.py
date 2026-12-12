@@ -94,6 +94,8 @@ def compute_session(phase, *, receipt=None):
             """, (start_utc,))
             used, = ledger.execute("SELECT coalesce(sum(seconds), 0) FROM compute").fetchone()
             if used >= BUDGET_SECONDS:
+                # A refused admission must not roll back recovery of an open row.
+                ledger.commit()
                 raise RuntimeError("Cahokia active compute budget has been exhausted")
             row_id = ledger.execute(
                 "INSERT INTO compute (phase, pid, start_utc) VALUES (?, ?, ?)",
@@ -129,3 +131,6 @@ def compute_session(phase, *, receipt=None):
                     "UPDATE compute SET finish_utc = ?, seconds = ?, outcome = ? WHERE id = ?",
                     (utc_now(), time.monotonic() - started, outcome, row_id),
                 )
+                # The connection context rolls back on a propagated exception.
+                # Persist a handled failure before releasing the compute lock.
+                ledger.commit()
