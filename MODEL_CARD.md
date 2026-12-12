@@ -1,6 +1,6 @@
 # Cahokia-98M model card
 
-Cahokia-98M is a 97,536,768-parameter research language model trained from scratch on an Apple M3 Pro with 18 GiB of unified memory. The experiment measures whether extra passes through the same two learned blocks improve predictions and answers enough to justify their compute cost. Broad pretraining is in progress. The latest matched full-panel depth review is at the day-one pin, update 65,292. Broad weights and optimizer state are durable through the transport pause at update 88,601. The latest periodic Standard measurement at 87,625 scored 1.40757 bits per byte (45.13 perplexity). The lowest observed Standard loss was 1.40479 bits per byte on the restored update 86,267. The locally exported base weights come from update 1,157.
+Cahokia-98M is a 97,536,768-parameter research language model trained from scratch on an Apple M3 Pro with 18 GiB of unified memory. The experiment measures whether extra passes through the same two learned blocks improve predictions and answers enough to justify their compute cost. Broad pretraining is in progress. The latest matched full-panel depth review is at the day-one pin, update 65,292. The verified post-transport pause at 89,333 superseded the earlier pause at 88,601. [Current checkpoint evidence](docs/progress.md#post-transport-continuation) The latest periodic Standard measurement at 87,625 scored 1.40757 bits per byte (45.13 perplexity). The lowest observed Standard loss was 1.40479 bits per byte on the restored update 86,267. The locally exported base weights come from update 1,157.
 
 ## Model and training
 
@@ -14,7 +14,7 @@ Cahokia-98M is a 97,536,768-parameter research language model trained from scrat
 | Broad recipe | Native MLX 0.32.5, BF16 compute, FP32 parameters and optimizer state, hybrid Muon and AdamW |
 | Broad inputs | 1,024-token sequences and 4,096 useful targets per update, with 250 warmup updates and a repeating 3 Fast / 3 Deep / 14 Standard schedule |
 
-Pinned sources are educational web text, English Wikipedia, and license-filtered Python code. The audited corpus contains 546.03M training IDs in approximately 70/20/10 proportions after the day-one extension. Source-document and repository assignments separate the language holdout before tokenizer fitting. [Architecture](docs/architecture.md) · [Training plan](docs/training-plan.md) · [Data provenance and source licensing](docs/data.md)
+Pinned sources are educational web text, English Wikipedia, and license-filtered Python code. The first 14 parts contained 546,027,823 training IDs in approximately 70/20/10 proportions. Further extensions preserve this source plan and the tokenizer. Source-document and repository assignments separate the language holdout before tokenizer fitting. [Architecture](docs/architecture.md) · [Training plan](docs/training-plan.md) · [Data provenance and source licensing](docs/data.md)
 
 ## Measured results
 
@@ -22,10 +22,10 @@ Pinned sources are educational web text, English Wikipedia, and license-filtered
 | --- | --- |
 | Fixed language holdout | 72 documents, 24 per source, with 260,659 scored next-token targets. Routine points use Standard depth and 1,024-token context. |
 | Standard loss | Fell from 3.759 bits/byte at initialization to 1.629 at update 4,767 and 1.569 at update 6,085. Update 64,420 measured 1.407 bits/byte pooled, 45.05 perplexity, and 1.243 bits/byte on Python. The day-one pin scored 1.432 bits/byte pooled and 1.255 on the original Python holdout. On the independent Python panel, loss fell from 1.361 to 1.254 bits/byte between the six-hour and day-one pins. |
-| Paired depth at update 10,629 | Fast 1.51851, Standard 1.50622, and Deep 1.50864 bits/byte on the same 72 documents. Standard improved loss in 71 of 72 relative to Fast. Deep improved 8 of 72 relative to Standard and raised aggregate loss by 0.00243 bits/byte. |
-| Independent Python confirmation | At Standard depth, update 10,629 improved 61 of 64 independent repositories relative to 4,767. Byte-weighted loss fell from 1.51766 to 1.37537 bits/byte. |
-| Early instruction following | At update 2,622, none of three informal prompts received a correct answer at any depth. Each of the nine generations reached the 64-token limit and was repetitive. |
-| Training cost | In the same ten complete depth cycles, Fast, Standard, and Deep measured 3,444, 3,124, and 2,846 useful targets/s. Median synchronized step time was 1.190, 1.314, and 1.439 s, respectively. |
+| [Paired depth at update 65,292](docs/research-report.md#day-one-review-at-update-65292) | Fast 1.44419, Standard 1.43160 and Deep 1.43296 bits/byte. The second pass helped 71 of 72 documents. The third helped 17 of 72. |
+| Independent Python confirmation | At Standard depth, update 65,292 improved 63 of 64 repositories relative to 15,939. [Byte-weighted loss](docs/figures/python-checkpoint-comparison.csv) fell from 1.36106 to 1.25362 bits/byte. |
+| Early instruction following | At update 65,292, none of three informal prompts received a correct answer at any depth. Each of the nine generations reached the 64-token limit and was repetitive. |
+| Training cost | Across [updates 88,731–89,330](docs/figures/dynamics.csv), Fast, Standard and Deep sustained 3,484, 3,137 and 2,855 targets per synchronized second. This excludes validation and checkpoint writes. |
 | Long context | A separate 40-update qualification completed four full 8,192-token hybrid updates, with 7.09 GiB peak MLX allocation across the run. Useful 8K task performance remains unmeasured. |
 | Local export | Update 1,157 reloaded in a fresh process at all three depths. The 4-bit derivative used 52.4 MiB of weight storage versus 186.0 MiB for BF16. Packed-vs-BF16 quality remains unmeasured on a capable checkpoint. |
 
