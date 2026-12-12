@@ -101,6 +101,32 @@ def inspect(path, reference):
     return receipt, tracked
 
 
+def rolling_snapshot(root, tensors):
+    """A pointer can advance before pruning finishes. Retry only on observed rotation."""
+    def listing():
+        latest = (root / "latest").read_text().strip()
+        if not GENERATION.fullmatch(latest):
+            raise ValueError("invalid generation pointer")
+        return latest, sorted(p for p in root.iterdir() if GENERATION.fullmatch(p.name))
+
+    for attempt in range(2):
+        latest, directories = listing()
+        rolling = []
+        try:
+            for directory in directories:
+                data, _ = inspect(directory, tensors)
+                if data["update"] != int(directory.name[1:13]):
+                    raise ValueError("generation name mismatch")
+                rolling.append(data)
+        except FileNotFoundError:
+            if not attempt and not directory.exists() and directory.name != listing()[0]:
+                continue
+            raise
+        if listing() == (latest, directories) and directories and directories[-1].name == latest:
+            return rolling
+    raise ValueError("generation list changed during verification, inspect and retry")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pin", default="first-2m")
@@ -108,19 +134,8 @@ def main():
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", args.pin):
         parser.error("invalid milestone name")
     root = artifact_home() / "checkpoints/managed-cahokia-ii"
-    latest = (root / "latest").read_text().strip()
-    if not GENERATION.fullmatch(latest):
-        raise ValueError("invalid generation pointer")
     first, tensors = inspect(artifact_home() / "milestones/cahokia-ii" / args.pin, None)
-    rolling = []
-    for directory in sorted(root.iterdir()):
-        if GENERATION.fullmatch(directory.name):
-            data, _ = inspect(directory, tensors)
-            if data["update"] != int(directory.name[1:13]):
-                raise ValueError("generation name mismatch")
-            rolling.append(data)
-    if not rolling or (root / "latest").read_text().strip() != latest or rolling[-1]["update"] != int(latest[1:13]):
-        raise ValueError("pointer changed or latest generation not published, inspect and retry")
+    rolling = rolling_snapshot(root, tensors)
     print(json.dumps(dict(reference=first, rolling=rolling), indent=2, allow_nan=False))
 
 
