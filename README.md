@@ -14,7 +14,9 @@ The same pair runs one, two or three times. A generated call marker can activate
 
 **First review · December 11, 2026.** At update 532 the model had seen **2,002,944 natural-text targets**. Standard scored **2.45572 bits per byte** on 72 documents. All three depths answered **1/32** development cases exactly and made **zero tool calls**. The worker restored the same model and optimizer, saved update 533 and resumed toward its first 24 charged hours. [Review and limits](docs/research-report.md#cahokia-ii-at-two-million-text-targets) · [Progress](docs/progress.md#cahokia-ii-first-review) · [Checkpoint evidence and figures](docs/figures/README.md#cahokia-ii-opening)
 
-**Latest published evaluation · update 4,496.** Standard reached **1.86547 BPB** on 72 documents after 17.43M natural targets. On 32 development prompts it made no unnecessary calls, but missed nine required calls. Only one program returned the correct value. Two final answers were exact. [Measurements and interpretation](docs/research-report.md#early-cahokia-ii-continuation) · [Matched time tests](docs/evaluation.md#matched-temporal-development)
+**December 12 · Standard evaluation at update 38,545.** After 149.92M natural targets, Cahokia II scored **1.49207 bits per byte** on 72 documents. Cahokia I scored **1.48209** at nearly the same text exposure. Lower is better. Across 100M–150M targets, II averaged slightly lower loss on Python and higher loss on both prose sources. [Comparison and limitations](docs/research-report.md#language-near-150-million-text-targets)
+
+**Autonomous computation remains unreliable.** The model made all 16 required calls and eight unnecessary calls. All 24 programs executed, but **0/16** returned the requested value. Six of 32 final answers were exact. The [family breakdown](docs/research-report.md#where-computation-breaks-down) covers all 28 scheduled observations. The [verified save at 39,099](docs/figures/ii-weights-39099.json) came after this evaluation.
 
 ![Language, autonomous calls, objectives and message gates](docs/figures/ii-monitor.png)
 

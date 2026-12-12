@@ -1,12 +1,12 @@
 # Cahokia I and II · Recurrent language modeling and verified computation on Apple Silicon
 
-**Living research manuscript · December 11, 2026 · Two successive training lineages**
+**Living research manuscript · December 12, 2026 · Two successive training lineages**
 
 ## Abstract
 
 **Cahokia I.** How much does an extra invocation of a shared block pair buy during small-scale language model training? We study a decoder with 97,536,768 distinct trainable parameters under a 168-hour active compute ceiling on an 18 GiB laptop. We intervene on inference depth while holding weights and validation tokens fixed. At the day-one checkpoint (267,436,032 applied targets), a second pass reduced pooled loss by 0.01259 bits per original byte on 72 documents. A third pass increased it by 0.00137. After another 104 million targets, the second pass still improved 70 of 72 documents, while the third improved eight. The pooled Standard gain across checkpoints was .38%, with a paired interval spanning zero. Better prose coincided with worse Python on 60 of 64 independent repositories. Neither checkpoint solved three informal task probes. Isolating the third pass’s directional change worsened prediction at both checkpoints. Removing earlier history raised loss, but none of the greedy outputs on the structured edit test parsed. We also find a substantial association between training-source composition and gradient clipping. In an exploratory test, averaging four retained checkpoints reduced pooled loss from 1.42620 to 1.30833 bits per byte against the latest raw pin. The average improved agreement and one lookup task while worsening Python variable binding. No averaged model produced a valid structured answer. The dataset is small, checkpoints are dependent, and there is no independently trained untied control.
 
-**Cahokia II.** We started a separate 97,536,768-parameter model from random initialization on the same host. We integrate recurrent depth, four sequence operators, event time and a typed program return. A single trajectory receives text and procedural supervision. At 2,002,944 natural targets Standard scored 2.45572 bits per byte. Each depth answered one of 32 development prompts exactly and emitted no tool calls. At 17,428,480 natural targets Standard reached 1.86547 BPB. [Autonomous tool behavior](#early-cahokia-ii-continuation) varied across repeated observations. The model returned one correct program value on 16 required computations and answered two of 32 prompts exactly at the latest observation. A tiled delta implementation completed a read-only 16K backward pass at 5.68 GiB peak MLX allocation. [First checkpoint review](#cahokia-ii-at-two-million-text-targets) · [Methods and attribution](#cahokia-ii-methods-and-attribution) · [Opening evidence](#cahokia-ii-opening-evidence)
+**Cahokia II.** We started a separate 97,536,768-parameter model from random initialization on the same host. We integrate recurrent depth, four sequence operators, event time and a typed program return. A single trajectory receives text and procedural supervision. Standard improved from 2.45572 bits per byte at 2.00M natural targets to 1.49207 at 149.92M. Cahokia I reached 1.48209 at [similar exposure](#language-near-150-million-text-targets). The new model learned to initiate calls. Across 28 scheduled evaluations, 63 of 64 correct return values came from [four recurring arithmetic prompts](#where-computation-breaks-down). We find little evidence of successful multi-step computation. A tiled delta implementation completed a read-only 16K backward pass at 5.68 GiB peak MLX allocation. [First checkpoint review](#cahokia-ii-at-two-million-text-targets) · [Methods and attribution](#cahokia-ii-methods-and-attribution) · [Opening evidence](#cahokia-ii-opening-evidence)
 
 ## Questions and design
 
@@ -455,7 +455,7 @@ The first [periodic observation](figures/ii-periodic.json) after the early pin w
 | 3,177 | 16 | 8 | 24 | 24/24 | 4 | 1 |
 | 4,496 | 7 | 0 | 23 | 7/7 | 1 | 2 |
 
-All 32 responses terminated at every observation. We count a decision as correct when the model calls on a required prompt or abstains on a no-call prompt. This gives equal weight to false calls and missed calls on the balanced panel.
+All 32 responses terminated at each of these first four observations. We count a decision as correct when the model calls on a required prompt or abstains on a no-call prompt. This gives equal weight to false calls and missed calls on the balanced panel.
 
 The one exact response at 532 belonged to the register family. At 1,855 it belonged to arithmetic even though the program returned the wrong value. At 1,855 none of the 16 required programs matched the canonical tape. This pattern rules out failure to emit a marker as the sole explanation at this observation. A writer may select a legal operation on unrelated inputs. Independent arithmetic verification detects a bad execution of the selected program but cannot establish that the program expresses the requested operation. The same prompts recur throughout training. Treat the counts as dependent development observations.
 
@@ -467,11 +467,51 @@ Eliminating eight false calls coincided with nine newly missed calls. The model 
 
 ![Repeated Standard observations and checkpoint summaries](figures/ii-monitor.png)
 
+### Language near 150 million text targets
+
+We compared two Standard evaluations separated by just 12,288 natural targets, equivalent to three text updates. Both runs used 1,024 positions, the same tokenizer and the same 72 documents (260,659 scored targets and 1,017,801 original UTF-8 bytes). The three registered corpus manifests in the earlier run match the beginning of the later run's 24-part list. Cahokia II also saw 30,832 fresh procedural examples. The comparison aligns text exposure only. Architecture, initialization, objectives and compute differ.
+
+| Run | Update | Natural targets | Pooled BPB | Educational | Wikipedia | Python | Mixture NLL |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [I](figures/standard-validation.csv) | 36,598 | 149,905,408 | 1.48209 | 1.33385 | 1.51106 | 1.47691 | 3.98251 |
+| [II](figures/ii-periodic.json) | 38,545 | 149,917,696 | 1.49207 | 1.34661 | 1.53144 | 1.46268 | 4.01661 |
+
+The pooled gap was **+0.00997 BPB** for II, smaller than the variation between successive observations. For example, II moved from 1.52973 to 1.46603 to 1.49207 in the last three observations. The lowest periodic score so far was 1.45712 at 31,675. These measurements can fall between saves. We cannot select the best-scoring weights from an evaluation log.
+
+![Periodic language scores and mean differences by source](figures/ii-comparison.png)
+
+As a descriptive check, we took the arithmetic mean of **every periodic observation** from 100M through 150M natural targets. The interval was chosen after observation. Pooled BPB averaged 1.46831 for I (nine scores) and 1.48340 for II (ten). The difference was +0.02224 on educational text, +0.02340 on Wikipedia and −0.00622 on Python. The 70/20/10 mixture NLL also favored I, 3.97679 versus 4.03434 nats per target. Pooled BPB weights by bytes, while mixture NLL weights per-source token losses. Repeated measurements share documents and nearby weights. Unevenly spaced evaluations on one run each cannot establish a component effect. The two generations used different behavioral tests, so we compare language only.
+
+### Where computation breaks down
+
+At 38,545 Standard made all 16 required calls and eight unnecessary ones, covering every binding and lookup prompt. All 24 selected programs executed. **None of the 16 required values was correct.** All responses terminated. The six exact answers comprised one arithmetic, three clock and two conditional responses. This gives another case of a correct final answer despite an incorrect program result. An elapsed-blind shortcut can solve all four original clock questions.
+
+The [28 scheduled evaluations](figures/ii-periodic.json) from 1,855 to 38,545 used the same four prompts per family each time. Each row below therefore represents 112 presentations of four distinct prompts. The opening review is excluded. A program counts as executable when the executor returns a verified result. A value match requires equality with the requested answer. An exact answer requires the generated response to match and terminate.
+
+| Required family | Calls | Executable | Canonical programs | Correct values | Exact answers |
+|---|---:|---:|---:|---:|---:|
+| Arithmetic | 106 | 106 | 63 | 63 | 56 |
+| Registers | 101 | 101 | 0 | 0 | 0 |
+| Expiry | 109 | 109 | 0 | 0 | 1 |
+| Chain | 112 | 112 | 0 | 1 | 4 |
+
+The single correct chain value at 12,569 came from a noncanonical program. Aggregate counts cannot distinguish an equivalent solution from a coincidental match. At 28,904 only 11/32 responses terminated. All 32 terminated at the observations immediately before and after it. We retain the failure in all denominators.
+
+**How often did a correct computation lead to an exact answer?** The periodic records preserve separate counts for correct values and exact answers. We can bound their overlap without assuming that they occurred on the same prompts. In each required family at each observation, let V be correct values, A exact answers and N cases. The overlap lies between max(0, V + A − N) and min(V, A). Summing these bounds across the 112 family-by-observation groups yields **27 to 46** joint successes in 448 presentations. Thus at least **18 of 64** correct values failed to produce an exact answer, and at least **15 of 61** exact answers on required prompts occurred without a correct return. These are [counting bounds](../tests/test_ii_evidence.py). They cannot identify whether the decoder read a return, guessed, or failed to serialize a number.
+
+Across the ten observations in the 100M–150M interval the model made 159/160 required calls and 96/160 false calls. Of 255 executable programs, 23 returned a requested value, all in arithmetic. The 120 register, expiry and chain presentations produced **120 executions, zero correct values and zero exact answers**. Overall, 54/320 answers were exact. The repeated prompts preclude treating 320 as the number of independent tasks.
+
+This localizes one failure before the result reader. On these tasks the writer supplies the wrong value even when the model invokes the tool. Increasing marker frequency alone cannot fix this. The [released-checkpoint review](evaluation.md#released-checkpoint-diagnostics) will separate opcode, address and register errors, then test whether supplying correct results improves answer likelihood and serialization. We leave the trajectory unchanged through the scheduled boundary.
+
 ### What moved during learning
 
 The mean absolute message coefficient after tanh rose from 0.01966 at the pin to 0.05706 at [1,410](figures/ii-weights-1410.json), 0.10638 at [2,285](figures/ii-weights-2285.json), 0.16027 at [3,168](figures/ii-weights-3168.json), and [0.20539 at 4,038 and 0.24086 at 4,898](figures/ii-weights-4898.json). Of 768 channels, the count below 0.01 fell from 255 at the pin to one at 4,898. None exceeded 0.95. This shows movement in the mixing coefficients. The [paired review](evaluation.md#released-checkpoint-diagnostics) will measure actual message RMS against the anchor and compare losses and answer transitions across depths.
 
 The final 100 natural updates at the pin clipped 24 times, compared with 329/489 over the entire opening text history. The last 100 through 4,898 also clipped 24 times. All 244 fresh procedural updates clipped. The median multiplier in their most recent 100 was 0.26948, versus 0.06197 in the initial 26. Each procedural step sums two means, one over assistant targets and one over active tape fields. Comparing these losses directly with text NLL would conflate denominators. Clipping rescales the incoming gradient before momentum and orthogonalization or adaptive normalization. It does not measure actual parameter displacement. The 4,637 natural updates averaged 2,987 targets per synchronized second, including cold steps. Excluding the first step at each depth gives 3,404 Fast, 2,991 Standard and 2,659 Deep. These rates exclude validation, saves and event work.
+
+The [earlier export](https://github.com/lukifer23/Cahokia-98M-MLX/blob/c04ae73cdac8deb9a6df3dd5bd7cbc023b2c1cb5/docs/figures/ii-periodic.json) preserves the 4,898 cutoff. At the [verified save at 39,099](figures/ii-weights-39099.json), mean absolute message coefficient was **0.75738**. The 5th, 50th and 95th percentiles were 0.342, 0.802 and 0.985. No channels were below 0.01 and 120 exceeded 0.95. The large gap between sampled saves prevents dating this change precisely. Gate magnitude alone cannot establish useful information transfer.
+
+Through 39,099, 25,369/37,128 text steps and 1,954/1,954 fresh procedural steps clipped. The last 100 steps of each stream clipped 96 and 100 times with median multipliers 0.850 and 0.192 respectively. Text throughput was 3,069 targets per synchronized text second, or 3,501 Fast, 3,075 Standard and 2,722 Deep after excluding each depth's first text step. Including opening and procedural steps gives 2,985 next-token targets per synchronized update second across all streams. These [timings](figures/ii-periodic.json) exclude the cost of periodic checks and checkpoint writes.
 
 ### Does a procedural update disrupt the next text step?
 
