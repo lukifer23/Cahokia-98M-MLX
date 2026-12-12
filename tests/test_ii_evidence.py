@@ -3,6 +3,8 @@
 import csv
 import json
 import math
+import random
+import statistics
 import unittest
 from pathlib import Path
 
@@ -44,6 +46,7 @@ class PublishedReviewTest(unittest.TestCase):
             self.assertEqual(streams["events"]["total"][k],
                              sum(streams[g]["total"][k] for g in ("writer", "canonical")))
         for entry in data["evaluations"]:
+            self.assertEqual(entry["families"]["arithmetic"]["required"], sum(data["arithmetic_support"].values()))
             self.assertEqual(entry["text_targets"] // 4096 + entry["fresh_examples"] // 16 + 17, entry["update"])
             self.assertEqual(entry["language"]["documents"], 72)
             for field, n in entry["development"].items():
@@ -65,6 +68,22 @@ class PublishedReviewTest(unittest.TestCase):
                 if weight["update"] == data["through"]:
                     self.assertEqual(weight["next_source_cursor"], text["targets"])
                     self.assertEqual(weight["next_event_cursor"], events["updates"]*16)
+
+    def test_forward_event_contrast(self):
+        source = Path(__file__).resolve().parents[1] / "docs/figures/ii-periodic.json"
+        results = json.loads(source.read_text())["dynamics"]["after_events"]
+        for key, blocks in (("discovery_through_2285", 97), ("forward_2498_to_3097", 30)):
+            r = results[key]["nll"]
+            rows = r["placement_contrasts"]
+            self.assertEqual(len(rows), blocks)
+            for row in rows:
+                self.assertGreater(len(row), 1)
+                self.assertAlmostEqual(sum(row), 0, places=7)
+            self.assertAlmostEqual(statistics.mean(row[0] for row in rows), r["mean_difference"], places=8)
+            rng = random.Random(193)
+            draws = sorted(sum(rng.choice(row) for row in rows)/blocks for _ in range(2000))
+            for i, bound in zip((50, 1950), r["shuffled_95"], strict=True):
+                self.assertAlmostEqual(draws[i], bound, places=8)
 
     def test_pooled_metrics_and_event_denominators(self):
         observed = set()

@@ -14,7 +14,8 @@ from contextlib import closing
 from pathlib import Path
 
 from cahokia.campaign import artifact_home
-from cahokia.data.events import BATCH, FAMILIES, stream_at
+from cahokia.compute.program import OPS
+from cahokia.data.events import BATCH, FAMILIES, event as development_event, stream_at
 from cahokia.runtime.ii_health import describe
 from cahokia.runtime.report import json_lines
 from cahokia.runtime.supervisor import run_path
@@ -203,6 +204,9 @@ def after_events(rows):
         observed = statistics.mean(v[0] for v in contrasts)
         draws = sorted(sum(rng.choice(v) for v in contrasts)/len(contrasts) for _ in range(2000))
         result[name] = dict(mean_difference=observed, shuffled_95=[draws[50], draws[1950]])
+        if name == "nll":
+            # The measured placement comes first in each block, then other placements in text order.
+            result[name]["placement_contrasts"] = [[round(v, 9) for v in values] for values in contrasts]
     return result
 
 
@@ -409,6 +413,9 @@ if __name__ == "__main__":
     destination = Path(__file__).resolve().parents[1] / "docs/figures/ii-opening"
     if args.periodic:
         info["dynamics"] = dynamics(rows)
+        prompts = [development_event("development", i) for i in range(32)]
+        info["arithmetic_support"] = {op: sum(c.family == "arithmetic" and OPS[c.program[0][0]] == op
+                                             for c in prompts) for op in OPS[2:]}
         destination.with_name("ii-periodic.json").write_text(json.dumps(info, indent=2, allow_nan=False)+"\n")
         raise SystemExit(0)
     info["independent_length_capacity"] = capacities(info["parts"], info["sha256"]["last_part"])
