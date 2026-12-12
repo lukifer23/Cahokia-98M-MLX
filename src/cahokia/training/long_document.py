@@ -22,6 +22,17 @@ class ContinuationConfig(IIConfig):
 def _single_document(block, x):
     """The verified index guarantees no interior reset. Avoid a quadratic global mask."""
     batch, length, width = x.shape
+    if block._kind == "D" and length > 1024:
+        # Bound the backward graph for the indexed 32-token chunk scan. The FP32
+        # matrix remains a differentiable input to the following tile.
+        state = None
+        outputs = []
+        for start in range(0, length, 1024):
+            tile = x[:, start:start + 1024]
+            segments = mx.zeros(tile.shape[:2], mx.int32)
+            y, state = block(tile, segments, segments.astype(mx.bool_), state, start, False)
+            outputs.append(y)
+        return mx.concatenate(outputs, axis=1)
     if block._kind != "G":
         segments = mx.zeros((batch, length), mx.int32)
         return block(x, segments, segments.astype(mx.bool_), None, 0, False)[0]
