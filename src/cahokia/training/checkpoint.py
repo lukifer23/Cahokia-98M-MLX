@@ -117,10 +117,21 @@ def prune(root, retain, *, published):
 def restore_checkpoint(root, model, optimizer, expected, *, validate=None):
     failures = []
     for path in generations(root):
+        append = None
+        verified = False
         try:
             metadata = verify_generation(path)
-            if any(metadata.get(key) != value for key, value in expected.items()):
-                raise ValueError("checkpoint configuration or provenance differs")
+            verified = True
+            differences = {k for k, v in expected.items() if k not in metadata or metadata[k] != v}
+            if differences:
+                if (differences != {"dataset_prefix_sha256"} or expected.get("phase") != "ii-broad"
+                        or validate is None):
+                    raise ValueError("checkpoint configuration or provenance differs")
+                from cahokia.campaign import artifact_home
+                from cahokia.data.stream import read_parts, verify_ii_append
+                # Only on extension. Re-authenticate every file and the chain independently.
+                parts = read_parts(artifact_home() / "data/broad-v1")
+                append = verify_ii_append(metadata, expected, parts)
             if validate is not None:
                 validate(metadata)
             weights = mx.load(str(path / FILES[0]))
@@ -134,7 +145,13 @@ def restore_checkpoint(root, model, optimizer, expected, *, validate=None):
             model.load_weights(list(weights.items()))
             optimizer.state = tree_unflatten(list(state.items()))
             mx.eval(model.state, optimizer.state)
+            if append:
+                print(json.dumps({"generation": path.name, "verified_ii_append": append}), flush=True)
             return path, metadata
         except (OSError, ValueError, KeyError, TypeError, RuntimeError) as exc:
+            if verified and expected.get("phase") == "ii-broad":
+                # A valid newer generation with incompatible provenance must not
+                # silently roll back to an older, shorter registration.
+                raise ValueError(f"{path.name}: verified II generation incompatible: {exc}") from exc
             failures.append(f"{path.name}: {exc}")
     raise ValueError("no compatible verified generation; " + ", ".join(failures))

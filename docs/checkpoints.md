@@ -6,6 +6,21 @@ Run `cahokia-ii` has its own recovery root. Its receipts include the complete or
 
 The [first review](progress.md#cahokia-ii-first-review) used the hard-linked `first-2m` milestone at update 532. Keep it for comparison with the 24-hour review. The current broad supervisor skips the original lineage's 1- and 6-hour pauses. Verify the latest generation, lock release and outgoing score at the next pause before pinning it. `resume cahokia-ii` continues the current phase. Only `continue-ii` commits the [change to long documents](long-context.md#cahokia-ii-continuation-procedure). That stage records cumulative optimizer steps and exposure, per-length targets and a hash of the pinned broad manifest.
 
+### Compatibility and stage boundaries
+
+At a save, `nice -n 18 uv run --frozen python scripts/ii-state.py` checks the first review and both rolling generations without importing MLX. It verifies file checksums, the tokenizer, corpus **manifests**, bound sources, step counters, cursors and the concatenated tensor digest. Recheck if the pointer changes during inspection. This complements the worker's full shard validation and fresh-process tensor restore. Never treat aggregate gate motion as evidence that another pass helped.
+
+| Change | Recovery rule |
+|---|---|
+| Documentation, stand-alone CPU summaries or new external review modules | Keep the original receipt and source hashes. Record the evaluator revision separately. |
+| Appended broad parts | Re-read and authenticate all parts. Require the original ordered digest prefix, original tokenizer, cursor inside the old registration, identical remaining identity and the normal dual-stream schedule. Record old and new tips in the worker output. Verify the first restored update and covering generation. |
+| Modified bound file, even a log statement or evaluator change | Refuse ordinary restore. Use an independent observer where possible. A migration needs a reviewed old/new hash mapping, a diff limited to the declared change and exact before/after state and cursor evidence at a released boundary. No hash exceptions are enabled. |
+| Changed parser, objective, event schema or architecture | Preserve the original pin, version the protocol, document changed behavior and qualify the transition separately before promotion. No such transition is active. |
+
+The old II equality check blocked even a valid append. Only the II broad restore permits this one difference. A verified, incompatible II generation now stops recovery before an older registration can be selected. Corrupt or incomplete generations are still skipped during verification. Context has a fixed window inventory and retains exact registration matching. No new data is needed for the current window.
+
+The II worker scores Standard at a timed exit. Unlike the original lineage it does **not** automatically perform the same score on entry. At the review verify the outgoing result against a fresh review of the exact pin before resuming. Compare the 72 documents, 1,024 positions, Standard and pooled loss with the same tokenizer and evaluation files. Do not infer validation parity from a matching tensor digest alone.
+
 ## Cahokia I and shared infrastructure
 
 The managed worker writes a full recovery generation every 20 active minutes at a completed optimizer-update boundary. It also saves when a graceful pause or stop follows new updates, at a scheduled review boundary, and when the tranche or stage ends. The interval is elapsed time because updates at different depths and context lengths take different amounts of time.
@@ -30,9 +45,9 @@ The initial broad recovery point at update 261 is already pinned as `first-broad
 ## Resume after an interruption
 
 ```sh
-uv run cahokia status broad-first
-uv run cahokia run-report broad-first
-uv run cahokia resume broad-first
+uv run --frozen cahokia status cahokia-ii
+uv run --frozen cahokia run-report cahokia-ii
+uv run --frozen cahokia resume cahokia-ii
 ```
 
 Resume when the run lock has been released. The worker checksums the candidate model and optimizer, checks the parameter schema and the saved corpus prefix, and rebuilds the next data batch from the committed optimizer boundary. It considers earlier verified generations if the newest one fails validation. An appended corpus can extend the run. A removed or changed corpus prefix is rejected.

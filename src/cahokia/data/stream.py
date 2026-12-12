@@ -101,3 +101,31 @@ def validate_checkpoint_prefix(state, parts, targets_per_update):
     expected_offset = state["update"] * targets_per_update
     if expected_offset >= committed_ids or state["next_source_cursor"] != expected_offset:
         raise ValueError("checkpoint cursor is not an update boundary in its recorded corpus")
+
+
+def ii_registration(state, parts):
+    """Check a II broad checkpoint against read_parts(). Only natural updates advance this cursor."""
+    if (state["phase"], state["run"]) != ("ii-broad", "cahokia-ii"):
+        raise ValueError("unexpected corpus owner")
+    old = state["dataset_prefix_sha256"]
+    if (not isinstance(old, list) or not 1 <= len(old) <= len(parts)
+            or old != [p.digest for p in parts[:len(old)]]
+            or old[0] != state["dataset_sha256"]
+            or parts[0].manifest["sha256"]["tokenizer.json"] != state["tokenizer_sha256"]):
+        raise ValueError("removed or changed Cahokia II corpus prefix")
+    committed = sum(p.manifest["splits"]["train"]["tokens"] for p in parts[:len(old)])
+    cursor = state["next_source_cursor"]
+    if type(cursor) is not int or cursor % 4096 or not 0 <= cursor < committed:
+        raise ValueError("text cursor outside original registration")
+    return {"previous_parts": len(old), "previous_tip": old[-1], "previous_ids": committed,
+            "parts": len(parts), "tip": parts[-1].digest, "cursor": cursor}
+
+
+def verify_ii_append(state, expected, parts):
+    """The sole admissible identity difference is a strictly longer authenticated chain."""
+    differences = {k for k, v in expected.items() if k not in state or state[k] != v}
+    receipt = ii_registration(state, parts)
+    if (differences != {"dataset_prefix_sha256"} or receipt["previous_parts"] >= receipt["parts"]
+            or expected["dataset_prefix_sha256"] != [p.digest for p in parts]):
+        raise ValueError("expected a pure II corpus append")
+    return receipt
