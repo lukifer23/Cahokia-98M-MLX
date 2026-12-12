@@ -1,9 +1,28 @@
 """Record and compare outgoing and restored Standard validation at one boundary."""
 
 import math
+import sys
+from pathlib import Path
 
-from cahokia.eval.depth_review import STANDARD_TOLERANCE, fingerprint
+from cahokia.eval.depth_review import STANDARD_TOLERANCE, file_digest, fingerprint
 from cahokia.eval.language import language_documents, score_documents, summarize_language
+
+
+def evaluator_identity(commit, dirty, mlx_version):
+    """Capture the evaluator at worker startup, before a long training segment."""
+    root = Path(__file__).resolve().parents[1]
+    sources = ("config.py", "model/__init__.py", "eval/language.py", "eval/depth_review.py",
+               "eval/restart.py", "training/__init__.py")
+    return {"commit": commit, "dirty": dirty, "mlx": mlx_version, "python": sys.version.split()[0],
+            "sources_sha256": {name: file_digest(root / name) for name in sources}}
+
+
+def compatible_evaluators(left, right):
+    # Legacy receipts have only repository provenance. Never infer source equivalence for them.
+    if "sources_sha256" not in left or "sources_sha256" not in right:
+        return left == right
+    return (bool(left["sources_sha256"]) and
+            all(left[key] == right[key] for key in ("sources_sha256", "mlx", "python")))
 
 
 def score_restart(model, dataset, *, context, documents, checkpoint, evaluator):
@@ -20,7 +39,9 @@ def score_restart(model, dataset, *, context, documents, checkpoint, evaluator):
 
 def compare_restart(outgoing, restored):
     keys = ("update", "restart_checkpoint_sha256", "restart_protocol",
-            "restart_context", "restart_precision", "restart_evaluator")
+            "restart_context", "restart_precision", "documents", "targets", "utf8_bytes")
+    if not compatible_evaluators(outgoing["restart_evaluator"], restored["restart_evaluator"]):
+        raise ValueError("restart validation differs in restart_evaluator")
     for key in keys:
         if outgoing[key] != restored[key]:
             raise ValueError(f"restart validation differs in {key}")

@@ -65,6 +65,8 @@ def score_documents(model, dataset, *, context, depth, documents, check_loss=Fal
                     mx.eval(fused, reference)
                     reference_loss += reference.item()
                 nll = fused.item()
+                if not math.isfinite(nll):
+                    raise ArithmeticError("nonfinite language validation loss")
                 loss += nll
                 if record_windows:
                     start = 2 * (document.start + cursor)

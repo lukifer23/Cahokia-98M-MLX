@@ -186,6 +186,11 @@ def qualify(
         }
         print(json.dumps(context_record), file=report)
 
+        if phase == "broad-pretraining" and eval_documents:
+            from cahokia.eval.restart import compare_restart, evaluator_identity, score_restart
+
+            evaluator = evaluator_identity(context_record["source_commit"], context_record["source_dirty"], mx.__version__)
+
         def validate(label, *, outgoing=False):
             if not eval_documents:
                 return
@@ -194,7 +199,6 @@ def qualify(
             checkpoint_digest = None
             if latest_generation is not None and phase == "broad-pretraining" and (outgoing or label == "before"):
                 from cahokia.eval.depth_review import file_digest
-                from cahokia.eval.restart import compare_restart, score_restart
 
                 checkpoint_digest = file_digest(latest_generation / "complete.json")
                 if label == "before":
@@ -215,7 +219,7 @@ def qualify(
                             break
                 record.update(score_restart(
                     model, dataset, context=context, documents=eval_documents, checkpoint=checkpoint_digest,
-                    evaluator={"commit": context_record["source_commit"], "dirty": context_record["source_dirty"]},
+                    evaluator=evaluator,
                 ))
                 record["restart_event_id"] = f"{path.stem}:{label}"
                 if label == "before" and previous is None:
