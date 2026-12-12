@@ -16,6 +16,10 @@ Run `python3 -m unittest tests.test_ii_evidence` to recompute exposures, pooled 
 
 ![Standard validation, decisions and message development](ii-monitor.png)
 
+![Deterministic call and temporal shortcut baselines](ii-shortcuts.png)
+
+The second plot compares feature-based predictors trained separately within each synthetic split. The clock comparison uses only the original development questions and the matched panel. No trained model scores enter that plot. Once a complete, digest-verified three-depth diagnostic and temporal review is exported, the plotter also renders marker probabilities and ranks, supplied-marker operand accuracy, signed loss differences after return interventions, temporal pairs and first-pass delta gates for that ledger row.
+
 The [periodic history](ii-periodic.json) records counts, synchronized costs and source-stratified metrics through the stated cutoff. Each evaluation identifies a training ledger row and line in its private receipt. The opening observation uses the 532 pin. Later observations may fall between saves. Per-depth rates exclude the first natural step at each depth. Overall rates include all steps of the named stream. Charged times for ongoing sessions are deliberately omitted. Recreate the public aggregates with `uv run --frozen python scripts/ii-evidence.py --periodic --through 3177`. The released review exporter also accepts `--reviews` with exact local ledger rows and excludes private per-document and per-prompt observations.
 
 The [first](ii-weights-1410.json), [second](ii-weights-2285.json) and [third](ii-weights-3168.json) rolling snapshots came from `uv run --frozen python scripts/ii-state.py` before the generations aged out. Their common state digests link to the training receipts. The plot omits the single-step save at 533. An old rolling file may no longer exist locally. The table retains the reductions used in the figure. See the [generator audit](../data.md#procedural-audit-and-candidate-curriculum) for the [separate shortcut measurements](ii-procedures.json).

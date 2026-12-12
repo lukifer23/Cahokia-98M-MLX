@@ -489,6 +489,93 @@ def ii_monitor(source, output):
     finish(fig, output, "ii-monitor")
 
 
+def ii_procedures(source, output):
+    audit = json.loads((source / "ii-procedures.json").read_text())
+    fig, (left, right) = plt.subplots(1, 2, figsize=(11.5, 5.2))
+    fig.subplots_adjust(left=.095, right=.965, top=.74, bottom=.22, wspace=.26)
+    heading(fig, "Cahokia II   /   How far can shortcuts get?",
+            "Deterministic generator audit   ·   No model inference   ·   The candidate curriculum is inactive",
+            "A   Fit on the first 4,096 events per split and score the next 4,096.     "
+            "B   Original clock questions versus 48 matched classification scenarios.")
+    for i, (name, label, color) in enumerate((("train", "Original train", DEPTH["Fast"]),
+                                             ("development", "Original dev", DEPTH["Standard"]),
+                                             ("candidate", "Candidate train", DEPTH["Deep"]))):
+        group = audit[name]
+        hits = [group[k+"_call_hits"] for k in ("majority", "family", "length", "literals")]
+        left.bar([j+(i-1)*.23 for j in range(4)], [100*v/group["call_shortcut_test_n"] for v in hits],
+                 width=.21, color=color, label=label)
+    left.set_xticks(range(4), ["Majority", "Family", "Token\ncount", "Literal\ncount"])
+    left.legend(ncol=3, fontsize=7.8, loc="upper center", bbox_to_anchor=(.5, -.16))
+    left.set(title="A    Predicting the call requirement", ylabel="Correct decisions (%)")
+    original = audit["development"]
+    paired = audit["baselines"]["clock"]["threshold"]
+    rates = [original["clock_availability_hits"]/4,
+             original["clock_threshold_hits"]/original["families"]["clock"]["examples"],
+             paired["core"][0], paired["matched"][0]]
+    bars = right.bar(range(4), [100*y for y in rates], color=[MUTED, MUTED, DEPTH["Fast"], DEPTH["Fast"]], width=.64)
+    right.bar_label(bars, fmt="%.1f%%", fontsize=9, padding=2)
+    right.set_xticks(range(4), ["Available?\n4 cases", "Threshold\n1,024 cases",
+                               "Threshold\nTimed rows", "Threshold\nBoth correct"])
+    right.set(title="B    Ignoring the elapsed value", ylabel="Accuracy (%)")
+    right.axvline(1.5, color=GRID)
+    for x, name in ((.25, "Original"), (.75, "Matched")):
+        right.text(x, -.22, name, transform=right.transAxes, ha="center", color=MUTED, fontsize=8)
+    for ax in (left, right):
+        ax.set_ylim(0, 114)
+        ax.grid(axis="y")
+        ax.title.set_fontweight("bold")
+    finish(fig, output, "ii-shortcuts")
+
+
+def ii_checkpoint_diagnostics(data, output):
+    """Render only complete three-depth sets with verified, unchanged checkpoint identity."""
+    for review in data.get("reviews", []):
+        if not review["unchanged_verified"]:
+            continue
+        observations = review["measurements"]
+        def depths(key):
+            return {r[key]["depth"]: r[key] for r in observations if key in r}
+        decisions, recurrent = depths("decisions"), depths("recurrence")
+        temporal = {r["depth"]: r["temporal"] for r in observations if "temporal" in r}
+        if any(set(v) != {1, 2, 3} for v in (decisions, recurrent, temporal)):
+            continue
+        fig, axes = plt.subplots(2, 3, figsize=(13, 8))
+        fig.subplots_adjust(left=.09, right=.97, top=.79, bottom=.13, wspace=.34, hspace=.52)
+        heading(fig, f"Cahokia II   /   Checkpoint {review['update']:,}",
+                "Matched development prompts   ·   Greedy call selection, instruction fields and conditional decoding",
+                "Operand accuracy uses active canonical fields after a supplied marker. "
+                "Positive loss differences favor the correct return. Gate summaries average per-prompt medians.")
+        marker, rank, operands, sensitivity, timing, memory = axes.flat
+        for ax, title in zip(axes.flat, ("Marker probability", "Median marker rank", "Supplied marker operands",
+                                        "Extra nats per answer", "Time pairs correct", "Delta gates, first pass"),
+                             strict=True):
+            ax.set_title(title, fontsize=10, fontweight="bold")
+            ax.set_xticks([1, 2, 3], list(DEPTH))
+            ax.grid(axis="y")
+        for i, key in enumerate(("required", "unnecessary")):
+            color = (DEPTH["Fast"], DEPTH["Standard"])[i]
+            def draw(ax, label, getter):
+                ax.plot([1, 2, 3], [getter(d) for d in (1, 2, 3)], "o-", color=color, label=label)
+            draw(marker, key, lambda d: decisions[d][key]["marker_p"])
+            draw(rank, key, lambda d: decisions[d][key]["median_rank"])
+            def accuracy(d):
+                tape = decisions[d]["supplied_marker"]
+                return tape["matches"][i+1]/tape["fields"][i+1]
+            draw(operands, ("Left", "Right")[i], accuracy)
+            condition = ("unavailable", "flipped_0")[i]
+            draw(sensitivity, ("Unavailable", "Bit 0 flipped")[i],
+                 lambda d: decisions[d]["required_results"][condition]["mean_delta_nats"])
+            family = ("clock", "records")[i]
+            draw(timing, family, lambda d: temporal[d][family]["matched"][0])
+            gate = ("retention", "write")[i]
+            draw(memory, gate, lambda d: recurrent[d]["mean_profile"][f"pass_1_{gate}_p50"])
+        rank.set_yscale("log")
+        rank.invert_yaxis()
+        for ax in axes.flat:
+            ax.legend(fontsize=8)
+        finish(fig, output, f"ii-review-{review['ledger_row']}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="folder holding sanitized CSV and JSON snapshots")
@@ -505,6 +592,9 @@ def main():
         ii_figures(args.source, args.output)
     if (args.source / "ii-periodic.json").exists():
         ii_monitor(args.source, args.output)
+        ii_checkpoint_diagnostics(json.loads((args.source / "ii-periodic.json").read_text()), args.output)
+    if (args.source / "ii-procedures.json").exists():
+        ii_procedures(args.source, args.output)
     if (args.source / "checkpoint-comparison.json").exists():
         checkpoint_effects(args.source / "checkpoint-comparison.json", args.output)
     validation(args.source / "standard-validation.csv", args.output)

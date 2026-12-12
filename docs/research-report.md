@@ -476,6 +476,8 @@ Through update 2,285 there were 97 eligible blocks. The observed contrast was âˆ
 
 ### Auditing the development instrument
 
+![Call heuristics and temporal shortcuts on the original and proposed generators](figures/ii-shortcuts.png)
+
 An elapsed-blind rule answering yes if elapsed time exists and unknown otherwise gets all four original clock cases right. Three are positive and one is missing. Across 8,192 deterministic development events, a 300-second threshold rule with access to missingness classified 818/1,024 clock questions and selected 776/1,024 expiration operands without reading the elapsed value. The last integer solved all 1,024 binding questions. The family label predicted all 4,096 call requirements in the second half. [Aggregate audit](figures/ii-procedures.json)
 
 We therefore froze [matched temporal scenarios](evaluation.md#matched-temporal-development) before scoring the model on them. Even a rule given exact arithmetic and entity lookup reaches just 50% on the six timed variants and zero complete across-threshold pairs if it always selects from the prompt alone. Its irrelevant-feature invariance can still be perfect. A proposed [training-only curriculum](data.md#procedural-audit-and-candidate-curriculum) reduces simple call shortcuts on its own sample. This result concerns the generator. Neither a model improvement nor transfer to a new domain has been measured.
