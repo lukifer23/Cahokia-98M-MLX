@@ -30,6 +30,42 @@ class PublishedReviewTest(unittest.TestCase):
             self.assertEqual(review["targets"], sum(int(r["useful_targets"]) for r in self.rows[:review["update"]]))
             self.assertEqual(review["unchanged_verified"], review["outcome"] == "completed")
 
+    def test_periodic_accounting(self):
+        root = Path(__file__).resolve().parents[1] / "docs" / "figures"
+        data = json.loads((root / "ii-periodic.json").read_text())
+        streams = data["dynamics"]["streams"]
+        for stream in streams.values():
+            blocks = stream["windows"]
+            self.assertEqual(sum(b["n"] for b in blocks), stream["total"]["updates"])
+            self.assertEqual(sum(b["clipped"] for b in blocks), stream["total"]["clipped"])
+            self.assertAlmostEqual(sum(b["n"]*b["loss"] for b in blocks) / stream["total"]["updates"],
+                                   stream["total"]["mean_step_loss"])
+        for k in ("updates", "targets", "program_fields"):
+            self.assertEqual(streams["events"]["total"][k],
+                             sum(streams[g]["total"][k] for g in ("writer", "canonical")))
+        for entry in data["evaluations"]:
+            self.assertEqual(entry["text_targets"] // 4096 + entry["fresh_examples"] // 16 + 17, entry["update"])
+            self.assertEqual(entry["language"]["documents"], 72)
+            for field, n in entry["development"].items():
+                self.assertEqual(n, sum(r[field] for r in entry["families"].values()))
+            support = entry["language"]
+            self.assertAlmostEqual(entry["bits_per_original_byte"],
+                                   support["loss_nats"]/math.log(2)/support["utf8_bytes"])
+        text, events = streams["text"]["total"], streams["events"]["total"]
+        self.assertEqual(text["targets"], 4096*text["updates"])
+        self.assertEqual(data["through"], text["updates"]+events["updates"]+17)
+        self.assertLessEqual(data["evaluations"][-1]["text_targets"], text["targets"])
+        self.assertLessEqual(data["evaluations"][-1]["fresh_examples"], events["updates"]*16)
+        saves = {s["update"]: s["digest"] for s in data["saves"]}
+        for path in root.glob("ii-weights-*.json"):
+            record = json.loads(path.read_text())
+            for weight in (record["reference"], *record["rolling"]):
+                if weight["update"] <= data["through"]:
+                    self.assertEqual(saves[weight["update"]], weight["state_digest"])
+                if weight["update"] == data["through"]:
+                    self.assertEqual(weight["next_source_cursor"], text["targets"])
+                    self.assertEqual(weight["next_event_cursor"], events["updates"]*16)
+
     def test_pooled_metrics_and_event_denominators(self):
         observed = set()
         for review in self.receipts["reviews"]:

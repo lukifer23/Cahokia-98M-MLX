@@ -67,6 +67,9 @@ def health(report, latest, recorded, broad_seconds, rows):
     tick = elapsed(latest.get("heartbeat"))
     progress = elapsed(recorded.get("heartbeat"))
     running = latest["state"] == "running"
+    segments = report["segments"]
+    segment = segments[-1] if segments else None
+    since_validation = None
     if latest["state"] in ("failed", "interrupted") or latest.get("failure_streak", 0):
         flags.append("inspect worker failure history")
     if running:
@@ -80,6 +83,14 @@ def health(report, latest, recorded, broad_seconds, rows):
         unsaved = sum(r["update_seconds"] for r in rows if r["update"] > last)
         if unsaved > report["checkpoint_interval_seconds"] + 120:
             flags.append("checkpoint overdue")
+        if segment and segment["phase"] == "ii-broad":
+            boundary = max((r["update"] for r in report["evaluations"]
+                            if r["evaluation_segment"] == segment["segment"]), default=segment["start_update"])
+            since_validation = sum(r["update_seconds"] for r in rows if r["update"] > boundary)
+            if since_validation > report["validation_interval_seconds"] + 120:
+                flags.append("validation overdue")
+            if segment["active_seconds"] is None or segment["active_seconds"] + 30 < segment["update_seconds"]:
+                flags.append("ledger behind synchronized update time")
     if any(not math.isfinite(r["loss"]) or not 0 < r["gradient_norm"] < math.inf for r in rows):
         flags.append("invalid training signal")
     samples = [r["system"] for r in rows[-500:] if r.get("system")]
@@ -87,6 +98,7 @@ def health(report, latest, recorded, broad_seconds, rows):
     if samples and (samples[-1]["memory_free_percent"] < 15 or swap[-1] - min(swap) > 1024):
         flags.append("check memory trend")
     return {"flags": flags, "heartbeat_age_s": tick, "progress_age_s": progress,
+            "sync_seconds_since_segment_start_or_validation": since_validation,
             "last_reason": latest.get("reason") or latest.get("error"),
             "recent_samples": len(samples), "recent_swap_delta_mib": swap[-1]-swap[0] if swap else None,
             "peak_mlx_bytes": max((r.get("peak_bytes", 0) for r in rows), default=0),
@@ -105,6 +117,8 @@ def enrich(report, latest, recorded, attempts, rows, ledger, plan):
         return
     text = report["fresh_broad_targets"]
     seconds = sum(s["seconds"] for s in ledger if s["phase"] == "managed-ii-broad")
+    report["ii_health"]["ii_broad_seconds"] = seconds
+    report["ii_health"]["seconds_until_first_day"] = max(0, 86400-seconds)
     width = plan["context"] * plan["accumulation"]
     available = (plan["registered_ids"] - 1) // width * width
     rate = text/seconds if seconds and report["active_accounting_complete"] else None

@@ -430,6 +430,65 @@ def ii_figures(source, output):
     finish(fig, output, "ii-context")
 
 
+def ii_monitor(source, output):
+    opening = json.loads((source / "ii-opening.json").read_text())
+    data = json.loads((source / "ii-periodic.json").read_text())
+    weights = {}
+    for path in sorted(source.glob("ii-weights-*.json")):
+        receipt = json.loads(path.read_text())
+        for row in (receipt["reference"], *receipt["rolling"]):
+            if row["update"] in weights and weights[row["update"]] != row:
+                raise ValueError("conflicting state summaries")
+            weights[row["update"]] = row
+    pin = next(r for r in opening["reviews"] if r["unchanged_verified"] and
+               any("language" in x for x in r["measurements"]))
+    standard = [r for r in pin["measurements"] if r["depth"] == 2]
+    first = dict(language=next(r["language"] for r in standard if "language" in r),
+                 development=next(r["events"]["all"] for r in standard if "events" in r),
+                 text_targets=weights[pin["update"]]["next_source_cursor"], update=pin["update"])
+    points = [first, *data["evaluations"]]
+    fig, ((loss, calls), (training, gates)) = plt.subplots(2, 2, figsize=(11.5, 8.4))
+    fig.subplots_adjust(left=.105, right=.96, top=.80, bottom=.13, wspace=.29, hspace=.54)
+    heading(fig, "Cahokia II   /   Language, calls and recurrent messages",
+            "One trajectory   ·   Standard on 72 documents and 32 development prompts   ·   Training through update "
+            f"{data['through']:,}", "Loss bins contain up to 100 text or 5 same-source event steps. "
+            "Gate bands show the 5th to 95th percentiles across 768 channels. No causal effect is implied.")
+    x = [p["text_targets"]/1e6 for p in points]
+    for domain, label in zip(SOURCES, ("Pooled", "Education", "Wikipedia", "Python"), strict=True):
+        support = [p["language"] if domain == "all" else p["language"]["by_domain"][domain] for p in points]
+        loss.plot(x, [s["bits_per_original_byte"] for s in support], "o-", label=label,
+                  color=SOURCES[domain], ms=4, lw=2 if domain == "all" else 1.3)
+    loss.set(title="A    Held-out language", xlabel="Natural targets (millions)", ylabel="Bits per original byte")
+    loss.legend(ncol=2, fontsize=8, loc="upper right")
+    dev = [p["development"] for p in points]
+    for i, (label, field, color) in enumerate((
+        ("Required calls", lambda r: r["calls"]-r["false_calls"], DEPTH["Fast"]),
+        ("False calls", lambda r: r["false_calls"], DEPTH["Standard"]),
+        ("Correct values", lambda r: r["correct_value"], DEPTH["Deep"]),
+        ("Exact answers", lambda r: r["exact"], INK))):
+        bars = calls.bar([j + (i-1.5)*.19 for j in range(len(dev))], [field(r) for r in dev],
+                         width=.175, label=label, color=color)
+        calls.bar_label(bars, fontsize=8, padding=1)
+    calls.set_xticks(range(len(points)), [f"{int(p['update']):,}" for p in points])
+    calls.set(title="B    Autonomous decisions", xlabel="Update", ylabel="Count", ylim=(0, 25))
+    calls.legend(ncol=2, fontsize=8, loc="upper left")
+    for k, color, label in (("text", INK, "Text NLL"), ("canonical", DEPTH["Fast"], "Canonical return"),
+                            ("writer", DEPTH["Standard"], "Writer return")):
+        rows = data["dynamics"]["streams"][k]["windows"]
+        training.plot([r["last"] for r in rows], [r["loss"] for r in rows], ".-", color=color, label=label)
+    training.set(title="C    Separate training objectives", ylabel="Mean step loss", xlabel="Update")
+    training.legend(fontsize=8, loc="upper right")
+    saved = sorted(k for k in weights if k <= data["through"] and k != 533)
+    gates.fill_between(saved, [weights[k]["gate_percentiles"][0] for k in saved],
+                       [weights[k]["gate_percentiles"][2] for k in saved], color=DEPTH["Fast"], alpha=.16)
+    gates.plot(saved, [weights[k]["mean_absolute_gate"] for k in saved], "o-", color=DEPTH["Fast"])
+    gates.set(title="D    Learned message gate", ylabel="Mean |tanh(parameter)|", xlabel="Saved update", ylim=(0, None))
+    for ax in (calls, loss, training, gates):
+        ax.grid(axis="y")
+        ax.title.set_fontweight("bold")
+    finish(fig, output, "ii-monitor")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="folder holding sanitized CSV and JSON snapshots")
@@ -444,6 +503,8 @@ def main():
     setup()
     if (args.source / "ii-opening.json").exists():
         ii_figures(args.source, args.output)
+    if (args.source / "ii-periodic.json").exists():
+        ii_monitor(args.source, args.output)
     if (args.source / "checkpoint-comparison.json").exists():
         checkpoint_effects(args.source / "checkpoint-comparison.json", args.output)
     validation(args.source / "standard-validation.csv", args.output)

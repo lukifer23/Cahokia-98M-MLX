@@ -7,12 +7,14 @@ import json
 import math
 import re
 import sqlite3
+import statistics
 import struct
 from contextlib import closing
 from pathlib import Path
 
 from cahokia.campaign import artifact_home
 from cahokia.data.events import BATCH, FAMILIES, stream_at
+from cahokia.runtime.ii_health import describe
 from cahokia.runtime.report import json_lines
 from cahokia.runtime.supervisor import run_path
 
@@ -21,7 +23,7 @@ COLUMNS = ("update", "stream", "depth", "context", "useful_targets", "program_fi
            "gradient_norm_seconds", "optimizer_seconds", "data_seconds", "peak_bytes")
 
 
-def collect(last, ledger):
+def collect(last, ledger, periodic=False):
     rows, checkpoints, starts, evaluations = [], [], [], []
     identity = None
     text = events = mastery = 0
@@ -41,7 +43,14 @@ def collect(last, ledger):
         if identity is None:
             identity = current
         elif identity != current:
-            raise ValueError("bound training sources, setup or corpus changed")
+            chain = identity["dataset_prefix_sha256"]
+            if (current["dataset_prefix_sha256"][:len(chain)] != chain
+                    or len(current["dataset_prefix_sha256"]) <= len(chain)
+                    or current["registered_ids"] <= identity["registered_ids"]
+                    or any(identity[k] != v for k, v in current.items()
+                           if k not in ("dataset_prefix_sha256", "registered_ids"))):
+                raise ValueError("bound training sources, setup or corpus prefix changed")
+            identity = current
         if starts:
             previous = starts[-1]
             charge = ledger.execute(
@@ -53,7 +62,7 @@ def collect(last, ledger):
         starts.append({"from_update": header["start_update"], "ledger_row": int(header["ledger_row_id"]),
                        "commit": header["source_commit"], "registered_ids": int(header["registered_ids"])})
         restored = not header["start_update"]
-        for row in records:
+        for line, row in enumerate(records, start=2):
             if "useful_targets" in row:
                 if row["update"] > last:
                     break
@@ -77,7 +86,10 @@ def collect(last, ledger):
                 for key in COLUMNS:
                     if key != "stream" and (not isinstance(row[key], (float, int)) or not math.isfinite(row[key])):
                         raise ValueError("expected numeric fields")
-                rows.append({key: row[key] for key in COLUMNS})
+                public = {key: row[key] for key in COLUMNS}
+                if periodic:
+                    public.update(numeric(row, "recurrent_grad_norm gate_grad_norm active_bytes"))
+                rows.append(public)
             if "checkpoint" in row:
                 digest = row["state_digest"]
                 if not re.fullmatch("[0-9a-f]{64}", digest):
@@ -97,6 +109,14 @@ def collect(last, ledger):
                                     for k in ("educational", "code", "encyclopedic")}
                 event["development"] = {k: int(row["events"]["all"][k]) for k in
                                         ("cases", "exact", "terminated", "calls", "canonical", "correct_value")}
+                if periodic:
+                    if row["update"] != len(rows) or row["evaluation"] not in ("periodic", "after"):
+                        raise ValueError("unknown or misaligned worker evaluation")
+                    fields = "cases exact terminated calls required false_calls canonical execution_ok correct_value"
+                    event.update(language=language(row), text_targets=text, fresh_examples=events,
+                                 ledger_row=starts[-1]["ledger_row"], line=line, kind=row["evaluation"],
+                                 development=numeric(row["events"]["all"], fields),
+                                 families={k: numeric(row["events"][k], fields) for k in FAMILIES})
                 evaluations.append(event)
     if last < 1 or last != len(rows):
         raise ValueError("requested boundary not available")
@@ -146,6 +166,130 @@ def language(source):
     return {**numeric(source, fields), "by_domain": domains}
 
 
+def dynamics(rows):
+    """Fixed size aggregate summaries. No training examples or raw event records."""
+    def rates(group):
+        s = sum(r["update_seconds"] for r in group)
+        return dict(updates=len(group), synchronized_seconds=s, targets=sum(r["useful_targets"] for r in group),
+                    **{k: sum(r[k] for r in group) for k in
+                       ("forward_backward_seconds", "optimizer_seconds", "gradient_norm_seconds", "data_seconds")})
+
+    text = [r for r in rows if r["stream"] == "text"]
+    events = [r for r in rows if r["stream"] == "events"]
+    output = {"peak_bytes": max(r["peak_bytes"] for r in rows), "timing": {"text": rates(text),
+              "events": rates(events), "all": rates(rows)}, "streams": {}}
+    for depth in (1, 2, 3):
+        output["timing"][f"text_depth_{depth}"] = rates([r for r in text if r["depth"] == depth][1:])
+    for name, group, width in (("text", text, 100), ("events", events, 10),
+                               ("canonical", [r for r in events if not r["predicted_programs"]], 5),
+                               ("writer", [r for r in events if r["predicted_programs"]], 5)):
+        windows = []
+        for start in range(0, len(group), width):
+            block = group[start:start+width]
+            windows.append(dict(first=block[0]["update"], last=block[-1]["update"], n=len(block),
+                                loss=statistics.mean(r["loss"] for r in block),
+                                clipped=sum(r["clip_scale"] < 1 for r in block),
+                                median_scale=statistics.median(r["clip_scale"] for r in block)))
+        output["streams"][name] = dict(total=describe(group), recent=describe(group[-100:]), windows=windows)
+    return output
+
+
+def vector(values, length):
+    if len(values) != length or any(type(v) not in (float, int) or not math.isfinite(v) for v in values):
+        raise ValueError("invalid numeric vector")
+    return values
+
+
+def decisions(data):
+    selection = data["selection"]
+    fields = ("n calls call_rate median_rank immediate_end marker_p marker_logit marker_rank marker_margin "
+              "marker_nll end_p entropy terminated empty invalid length exact")
+    result = {k: numeric(selection[k], fields) for k in ("required", "unnecessary")}
+    result.update(numeric(selection, "probability_gap auc"), **numeric(data, "depth"))
+    calls = [c for c in data["cases"] if c["required"]]
+    if len(calls) != result["required"]["n"]:
+        raise ValueError("inconsistent required-call support")
+    for key in ("supplied_marker", "autonomous_writer"):
+        programs = [c[key] for c in calls if key in c]
+        summary = {"n": len(programs)}
+        for k in ("empty", "correct_value", "wrong_value", "exact_program", "alternative_value_match",
+                  "consistent_alternative", "correct_length", "registers", "correct_registers"):
+            summary[k] = sum(numeric(p, k)[k] for p in programs)
+        for k in ("matches", "fields"):
+            summary[k] = [sum(vector(p[k], 3)[i] for p in programs) for i in range(3)]
+        for k in ("ok", "overflow", "invalid", "unavailable"):
+            summary[k] = sum(p["status"] == k for p in programs)
+        result[key] = summary
+    for k in ("correct_despite_wrong", "wrong_despite_correct"):
+        result[k] = sum(numeric(c, k)[k] for c in calls)
+    for group, cases in (("required_results", calls), ("signed_readout", data["readout"])):
+        result[group] = {}
+        for key in ("canonical", "unavailable", "writer", "flipped_0", "flipped_15", "flipped_31",
+                    "irrelevant_event", "alternative_result", "relevant_time"):
+            pairs = [(c["forced"][key], c["forced"]["canonical"]) for c in cases if key in c["forced"]]
+            if not pairs:
+                continue
+            sums = {k: sum(numeric(a, k)[k] for a, _ in pairs)
+                    for k in ("targets", "nll", "exact", "changed", "returned_value_echo")}
+            sums.update(n=len(pairs))
+            if key != "relevant_time":
+                sums["mean_delta_nats"] = statistics.mean(a["nll"]-b["nll"] for a, b in pairs)
+            result[group][key] = sums
+    return result
+
+
+def review_metric(row):
+    if "diagnostics" in row:
+        return {"decisions": decisions(row["diagnostics"])}
+    if "outgoing_parity" in row:
+        return {"outgoing_parity": numeric(row["outgoing_parity"], "ledger_row update max_nats_per_target")}
+    if "depth_transition" in row:
+        return {**numeric(row, "from_depth to_depth"),
+                "depth_transition": numeric(row["depth_transition"], "first_agree fixed harmed exact_delta")}
+    if "paired_depth" in row:
+        def effect(d):
+            return {**numeric(d, "bits_per_byte_delta documents documents_improved documents_tied documents_worse"),
+                    "paired_bootstrap_95": vector(d["paired_bootstrap_95"], 2)}
+        return {"paired_depth": {pair: {k: effect(row["paired_depth"][pair][k]) for k in ("corpus", "equal_domain")}
+                                 for pair in ("2-1", "3-2", "3-1")}}
+    if "temporal" in row:
+        from cahokia.eval.temporal import FROZEN_SHA256
+        r = row["temporal"]
+        if r["sha256"] != FROZEN_SHA256:
+            raise ValueError("unknown temporal panel")
+        fields = ("individual core matched correct_transition incorrect_transition unchanged_or_invalid "
+                  "irrelevant_invariance irrelevant_both_correct boundary equal missing").split()
+        scores = {}
+        for key in ("clock", "records"):
+            family = r["families"][key]
+            metrics = fields + (["operand_selection"] if key == "records" else [])
+            scores[key] = dict(numeric(family, "scenarios"), **{k: vector(family[k], 3) for k in metrics})
+        return {"temporal": scores, "sha256": FROZEN_SHA256, **numeric(r, "depth cases scenarios")}
+    if "numerics" in row:
+        return {"numerics": numeric(row["numerics"], "depth length peak_bytes hidden_relative packed_nll tiled_nll "
+                "gradient_relative gradient_cosine leaves tail_relative writer_relative marker_relative "
+                "prefill_positions prefill_seconds incremental_positions incremental_seconds logical_slot_bytes")}
+    if "recurrence" in row:
+        r = row["recurrence"]
+        metrics = numeric(r, "depth cases")
+        metrics["bindings"] = [numeric(b, "distractors pairs mean_token_gap both_preferred mean_new_over_old")
+                               for b in r["bindings"]]
+        terms = " ".join(f"{k}_{s}" for k in ("assistant", "marker", "nonmarker", "opcode", "lhs", "rhs")
+                         for s in ("targets", "sum", "nll"))
+        for mode in ("canonical", "predicted"):
+            metrics[mode] = numeric(r[mode], terms + " fields_nll")
+            metrics[mode]["gradient_l2"] = numeric(r[mode]["gradient_l2"],
+                                                   "embedding blocks final_norm shared writer clock reader message")
+        allowed = (r"anchor_rms|result_rms|result_to_marker_anchor|external_clock_rms|pass_[123]_"
+                   r"(clock_rms|message_rms|message_to_anchor|result_to_residual|delta_norm|cache_state_error|"
+                   r"retention_floor_count|hidden_rms|anchor_displacement|displacement|cosine|norm_ratio|"
+                   r"(retention|write|half_life)_p(5|50|95))")
+        metrics["mean_profile"] = {k: statistics.mean(numeric(p, k)[k] for p in r["passes"])
+                                   for k in r["passes"][0] if re.fullmatch(allowed, k)}
+        return {"recurrence": metrics}
+    raise ValueError("unknown review record")
+
+
 def collect_reviews(ledger, requested, saves):
     """Select exact local ledger IDs, including incomplete attempts. No prompts or decoded outputs."""
     reviews = []
@@ -191,7 +335,7 @@ def collect_reviews(ledger, requested, saves):
             elif row.get("unchanged") is True:
                 continue
             else:
-                raise ValueError("unknown review record")
+                values = review_metric(row)
             entry["measurements"].append(values)
         reviews.append(entry)
     if sorted(r["ledger_row"] for r in reviews) != sorted(set(requested)):
@@ -203,13 +347,18 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--through", type=int, required=True)
     parser.add_argument("--reviews", nargs="+", type=int)
+    parser.add_argument("--periodic", action="store_true", help="export aggregates without replacing opening evidence")
     args = parser.parse_args()
     with closing(sqlite3.connect(f"{(artifact_home() / 'campaign.sqlite3').as_uri()}?mode=ro", uri=True)) as ledger:
-        rows, info = collect(args.through, ledger)
+        rows, info = collect(args.through, ledger, args.periodic)
         if args.reviews:
             info["reviews"] = collect_reviews(ledger, args.reviews, {(s["update"], s["digest"]) for s in info["saves"]})
-    info["independent_length_capacity"] = capacities(info["parts"], info["sha256"]["last_part"])
     destination = Path(__file__).resolve().parents[1] / "docs/figures/ii-opening"
+    if args.periodic:
+        info["dynamics"] = dynamics(rows)
+        destination.with_name("ii-periodic.json").write_text(json.dumps(info, indent=2, allow_nan=False)+"\n")
+        raise SystemExit(0)
+    info["independent_length_capacity"] = capacities(info["parts"], info["sha256"]["last_part"])
     with destination.with_suffix(".csv").open("w", newline="") as out:
         writer = csv.DictWriter(out, fieldnames=COLUMNS, lineterminator="\n")
         writer.writeheader()
