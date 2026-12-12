@@ -111,6 +111,34 @@ def snapshots(ends):
                 yield dict(segment=path.stem, commit=header["source_commit"], **summarize(rows, depth))
 
 
+def recent_python(rows):
+    weights = [.95 ** lag for lag in range(100)]
+    if len(rows) != len(weights) or rows[-1]["update"] - rows[0]["update"] != 99:
+        raise ValueError("expected 100 contiguous updates")
+    fraction = sum(w * row["source_counts"]["code"] for w, row in zip(weights, reversed(rows), strict=True))
+    return fraction / (4096 * sum(weights))
+
+
+def endpoints(ends):
+    for path in sorted(run_path("broad-first").glob("*.jsonl")):
+        events = json_lines(path)
+        header = next(events)
+        pending = [end for end in ends if end - 100 >= header["start_update"]]
+        if not pending:
+            continue
+        rows = {r["update"]: r for r in events if "useful_targets" in r and
+                any(end - 100 < r["update"] <= end for end in pending)}
+        for end in pending:
+            if end not in rows:
+                continue
+            window = [rows[i] for i in range(end - 99, end + 1)]
+            source_counts(header, window)
+            yield dict(update=end, segment=path.stem, clipped=sum(r["clip_scale"] < 1 for r in window),
+                       min_scale=min(r["clip_scale"] for r in window), **{
+                           f"python_{k}": sum(r["source_counts"]["code"] for r in window[-k:]) / (4096 * k)
+                           for k in (1, 5, 20, 100)}, python_ewma=recent_python(window))
+
+
 def recency(end):
     """Link each periodic validation to its preceding 100 consecutive applied updates."""
     last = 0
@@ -138,9 +166,7 @@ def recency(end):
             if i < 99 or rows[i - 99]["update"] != update - 99 or update <= last:
                 raise ValueError("incomplete or overlapping validation history")
             last = update
-            weights = [.95 ** lag for lag in range(100)]
-            fraction = sum(w * rows[i - lag]["source_counts"]["code"] for lag, w in enumerate(weights))
-            yield dict(segment=path.stem, update=update, python_ewma=fraction / (4096 * sum(weights)),
+            yield dict(segment=path.stem, update=update, python_ewma=recent_python(rows[i - 99:i + 1]),
                        **{key: metric["bits_per_original_byte"] for key, metric in scores[update].items()})
 
 
@@ -148,13 +174,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("ends", type=int, nargs="+")
-    parser.add_argument("--recency", action="store_true", help="export validation through a single end update")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--recency", action="store_true", help="export validation through a single end update")
+    mode.add_argument("--endpoints", action="store_true", help="export 100-update source mix at specified updates")
     args = parser.parse_args()
     if args.recency and len(args.ends) != 1:
         parser.error("--recency takes one end update")
-    data = list(recency(args.ends[0]) if args.recency else snapshots(args.ends))
-    if not args.recency and Counter(r["end"] for r in data) != {end: 4 for end in args.ends}:
-        raise ValueError("every window must have a unique, complete single-segment receipt")
+    if args.recency:
+        data = list(recency(args.ends[0]))
+    else:
+        data = list(endpoints(args.ends) if args.endpoints else snapshots(args.ends))
+        field, count = ("update", 1) if args.endpoints else ("end", 4)
+        if Counter(r[field] for r in data) != {end: count for end in args.ends}:
+            raise ValueError("every window must have a unique, complete single-segment receipt")
     with args.output.open("x", newline="") as output:
         writer = csv.DictWriter(output, fieldnames=data[0].keys(), lineterminator="\n")
         writer.writeheader()
