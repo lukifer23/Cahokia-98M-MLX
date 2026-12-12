@@ -69,6 +69,59 @@ class PublishedReviewTest(unittest.TestCase):
                     self.assertEqual(weight["next_source_cursor"], text["targets"])
                     self.assertEqual(weight["next_event_cursor"], events["updates"]*16)
 
+    def test_shared_standard_panel(self):
+        """Check scoring denominators and reconstruct both runs' mixture NLLs."""
+        root = Path(__file__).resolve().parents[1] / "docs/figures"
+        weights = {"educational": .7, "encyclopedic": .2, "code": .1}
+        observations = json.loads((root / "ii-periodic.json").read_text())["evaluations"]
+        support = {}
+        for r in observations:
+            domains = r["language"]["by_domain"]
+            self.assertEqual(set(domains), set(weights))
+            for k, d in {**domains, "all": r["language"]}.items():
+                denom = d["targets"], d["utf8_bytes"]
+                self.assertEqual(support.setdefault(k, denom), denom)
+                score = r["bits_per_original_byte"] if k == "all" else r["domains"][k]
+                self.assertAlmostEqual(score, d["loss_nats"] / math.log(2) / d["utf8_bytes"])
+            self.assertAlmostEqual(r["mixture_nll"], sum(
+                w * domains[k]["loss_nats"] / domains[k]["targets"] for k, w in weights.items()))
+        with (root / "standard-validation.csv").open(newline="") as stream:
+            history = {}
+            for r in csv.DictReader(stream):
+                x = int(r["applied_targets"])
+                if r["evaluation_kind"] != "periodic" or not 100_000_000 <= x <= 150_000_000:
+                    continue
+                self.assertEqual((r["depth"], r["context"]), ("Standard", "1024"))
+                self.assertEqual((int(r["targets"]), int(r["utf8_bytes"])), support[r["domain"]])
+                group = history.setdefault(x, {})
+                self.assertNotIn(r["domain"], group)
+                group[r["domain"]] = r
+        self.assertEqual(len(history), 9)
+        for group in history.values():
+            self.assertEqual(set(group), set(support))
+            # The archived per-domain BPB columns are rounded to nine decimals.
+            nll = sum(w * float(group[k]["bits_per_byte"]) * math.log(2) * support[k][1] / support[k][0]
+                      for k, w in weights.items())
+            self.assertAlmostEqual(nll, float(group["all"]["mixture_nll_nats_per_target"]), delta=2e-9)
+
+    def test_value_and_answer_overlap_through_38545(self):
+        source = Path(__file__).resolve().parents[1] / "docs/figures/ii-periodic.json"
+        groups = [family for point in json.loads(source.read_text())["evaluations"]
+                  if point["kind"] == "periodic" and point["update"] <= 38545
+                  for family in point["families"].values() if family["required"]]
+        self.assertEqual(len(groups), 28 * 4)
+        lower = upper = 0
+        for group in groups:
+            n, value, exact = group["cases"], group["correct_value"], group["exact"]
+            self.assertEqual(group["required"], n)
+            self.assertLessEqual(value, group["calls"])
+            self.assertLessEqual(exact, group["terminated"])
+            lower += max(0, value + exact - n)
+            upper += min(value, exact)
+        self.assertEqual((lower, upper), (27, 46))
+        self.assertEqual(sum(g["correct_value"] for g in groups) - upper, 18)
+        self.assertEqual(sum(g["exact"] for g in groups) - upper, 15)
+
     def test_forward_event_contrast(self):
         source = Path(__file__).resolve().parents[1] / "docs/figures/ii-periodic.json"
         results = json.loads(source.read_text())["dynamics"]["after_events"]

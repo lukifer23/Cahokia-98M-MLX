@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Render publication figures from Cahokia's sanitized CSV exports."""
+"""Render publication figures from Cahokia's sanitized CSV and JSON exports."""
 import argparse
 import csv
 import json
 import math
+import statistics
 from collections import defaultdict
 from pathlib import Path
 
@@ -451,8 +452,8 @@ def ii_monitor(source, output):
     fig.subplots_adjust(left=.105, right=.96, top=.80, bottom=.13, wspace=.29, hspace=.54)
     heading(fig, "Cahokia II   /   Language, calls and recurrent messages",
             "One trajectory   ·   Standard on 72 documents and 32 development prompts   ·   Training through update "
-            f"{data['through']:,}", "Loss bins contain up to 100 text or 5 same-source event steps. "
-            "Gate bands show the 5th to 95th percentiles across 768 channels. No causal effect is implied.")
+            f"{data['through']:,}", "C   Up to 100 text or 5 same-source event steps per bin.     "
+            "D   Dots mark means and lines span the 5th to 95th percentiles across 768 channels.")
     x = [p["text_targets"]/1e6 for p in points]
     for domain, label in zip(SOURCES, ("Pooled", "Education", "Wikipedia", "Python"), strict=True):
         support = [p["language"] if domain == "all" else p["language"]["by_domain"][domain] for p in points]
@@ -461,38 +462,77 @@ def ii_monitor(source, output):
     loss.set(title="A    Held-out language", xlabel="Natural targets (millions)", ylabel="Bits per original byte")
     loss.legend(ncol=2, fontsize=8, loc="upper right")
     dev = [p["development"] for p in points]
-    for i, (label, field, color) in enumerate((
-        ("Required calls made", lambda r: r["calls"]-r["false_calls"], DEPTH["Fast"]),
-        ("False calls", lambda r: r["false_calls"], DEPTH["Standard"]),
-        ("Correct values", lambda r: r["correct_value"], DEPTH["Deep"]),
-        ("Exact answers", lambda r: r["exact"], INK))):
-        bars = calls.bar([j + (i-1.5)*.19 for j in range(len(dev))], [field(r) for r in dev],
-                         width=.175, label=label, color=color)
-        calls.bar_label(bars, fontsize=8, padding=1)
-    labels = []
-    for p in points:
-        r = p["development"]
-        called_when_needed = r["calls"] - r["false_calls"]
-        withheld_when_unneeded = r["cases"] - r["required"] - r["false_calls"]
-        labels.append(f"{int(p['update']):,}\n{called_when_needed+withheld_when_unneeded}/{r['cases']}")
-    calls.set_xticks(range(len(points)), labels)
-    calls.set(title="B    Autonomous decisions", xlabel="Update and correct call decisions", ylabel="Count", ylim=(0, 25))
+    if any((r["required"], r["cases"]) != (16, 32) for r in dev):
+        raise ValueError("incompatible development panel")
+    for label, field, color, marker in (
+        ("Required calls / 16", lambda r: r["calls"]-r["false_calls"], DEPTH["Fast"], "o"),
+        ("False calls / 16", lambda r: r["false_calls"], DEPTH["Standard"], "s"),
+        ("Correct values / 16", lambda r: r["correct_value"], DEPTH["Deep"], "^"),
+        ("Exact answers / 32", lambda r: r["exact"], INK, ".")):
+        calls.plot(x, [field(r) for r in dev], marker=marker, ms=4, lw=1.2, color=color, label=label)
+    calls.set(title="B    Autonomous behavior", xlabel="Natural targets (millions)", ylabel="Count",
+              ylim=(-.6, 21.5), yticks=range(0, 17, 4))
     calls.legend(ncol=2, fontsize=8, loc="upper left")
     for k, color, label in (("text", INK, "Text NLL"), ("canonical", DEPTH["Fast"], "Canonical return"),
                             ("writer", DEPTH["Standard"], "Writer return")):
         rows = data["dynamics"]["streams"][k]["windows"]
-        training.plot([r["last"] for r in rows], [r["loss"] for r in rows], ".-", color=color, label=label)
+        training.plot([r["last"] for r in rows], [r["loss"] for r in rows], lw=1, color=color, label=label)
     training.set(title="C    Separate training objectives", ylabel="Mean step loss", xlabel="Update")
     training.legend(fontsize=8, loc="upper right")
     saved = sorted(k for k in weights if k <= data["through"] and k != 533)
-    gates.fill_between(saved, [weights[k]["gate_percentiles"][0] for k in saved],
-                       [weights[k]["gate_percentiles"][2] for k in saved], color=DEPTH["Fast"], alpha=.16)
-    gates.plot(saved, [weights[k]["mean_absolute_gate"] for k in saved], "o-", color=DEPTH["Fast"])
-    gates.set(title="D    Learned message gate", ylabel="Mean |tanh(parameter)|", xlabel="Saved update", ylim=(0, None))
+    gates.vlines(saved, [weights[k]["gate_percentiles"][0] for k in saved],
+                 [weights[k]["gate_percentiles"][2] for k in saved], color=DEPTH["Fast"], alpha=.6)
+    gates.plot(saved, [weights[k]["mean_absolute_gate"] for k in saved], "o", ms=4, color=DEPTH["Fast"])
+    gates.set(title="D    Learned message gate", ylabel="|tanh(parameter)|", xlabel="Saved update", ylim=(0, 1.02))
     for ax in (calls, loss, training, gates):
         ax.grid(axis="y")
         ax.title.set_fontweight("bold")
     finish(fig, output, "ii-monitor")
+
+
+def compare_language(source, output):
+    """Compare periodic Standard observations in one fixed natural exposure interval."""
+    data = json.loads((source / "ii-periodic.json").read_text())
+    low, high = 100_000_000, 150_000_000
+    if data["dynamics"]["streams"]["text"]["total"]["targets"] < high:
+        return
+    first, second = defaultdict(dict), {}
+    for r in table(source / "standard-validation.csv"):
+        x = int(r["applied_targets"])
+        if r["evaluation_kind"] != "periodic" or not low <= x <= high:
+            continue
+        if (r["depth"], r["context"]) != ("Standard", "1024") or r["domain"] in first[x]:
+            raise ValueError("incompatible or duplicate Cahokia I observation")
+        first[x][r["domain"]] = float(r["bits_per_byte"])
+    for r in data["evaluations"]:
+        x = r["text_targets"]
+        if r["kind"] == "periodic" and low <= x <= high:
+            if x in second:
+                raise ValueError("duplicate Cahokia II observation")
+            second[x] = dict(all=r["bits_per_original_byte"], **r["domains"])
+    fig, (curve, gaps) = plt.subplots(1, 2, figsize=(11.5, 5.3), gridspec_kw={"width_ratios": [1.6, 1]})
+    fig.subplots_adjust(left=.105, right=.96, top=.735, bottom=.22, wspace=.32)
+    heading(fig, "Cahokia I and II   /   Language at similar text exposure",
+            "Standard depth   ·   Same 72 documents   ·   1,024-token context   ·   Every periodic score from 100M to 150M natural targets",
+            "One run per model. Observations share documents and training history within each run. Cahokia II also trains on events. Compute differs.")
+    for rows, name, color in ((first, "Cahokia I", DEPTH["Fast"]), (second, "Cahokia II", DEPTH["Standard"])):
+        xs = sorted(rows)
+        curve.plot([x/1e6 for x in xs], [rows[x]["all"] for x in xs], "o-", ms=5, color=color,
+                   label=f"{name}  ·  {len(rows)} scores")
+    curve.set(title="Pooled loss   ·   Lower is better", xlabel="Natural targets (millions)", ylabel="Bits per original byte")
+    curve.grid(axis="y")
+    curve.legend(fontsize=8, loc="upper left")
+    for i, domain in enumerate(SOURCES):
+        delta = statistics.mean(r[domain] for r in second.values()) - statistics.mean(r[domain] for r in first.values())
+        gaps.barh(i, delta, height=.42, color=SOURCES[domain])
+        gaps.text(delta + (.001 if delta >= 0 else -.001), i, f"{delta:+.4f}",
+                  ha="left" if delta >= 0 else "right", va="center", fontsize=9)
+    gaps.set(title="Mean BPB difference   ·   II minus I", xlabel="Difference in bits per byte",
+             yticks=range(4), yticklabels=["Pooled", "Education", "Wikipedia", "Python"], xlim=(-.018, .036))
+    gaps.invert_yaxis()
+    gaps.axvline(0, color=MUTED, lw=1)
+    gaps.grid(axis="x")
+    finish(fig, output, "ii-comparison")
 
 
 def ii_procedures(source, output):
@@ -598,6 +638,7 @@ def main():
         ii_figures(args.source, args.output)
     if (args.source / "ii-periodic.json").exists():
         ii_monitor(args.source, args.output)
+        compare_language(args.source, args.output)
         ii_checkpoint_diagnostics(json.loads((args.source / "ii-periodic.json").read_text()), args.output)
     if (args.source / "ii-procedures.json").exists():
         ii_procedures(args.source, args.output)
