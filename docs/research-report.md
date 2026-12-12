@@ -4,7 +4,7 @@
 
 ## Abstract
 
-How much does an extra invocation of a shared block pair buy during small-scale language model training? We study a decoder with 97,536,768 distinct trainable parameters under a 168-hour active compute ceiling on an 18 GiB laptop. We intervene on inference depth while holding weights and validation tokens fixed. At the day-one checkpoint (267,436,032 applied targets), a second pass reduced pooled loss by 0.01259 bits per original byte on 72 documents. A third pass increased it by 0.00136. On the same checkpoint, all three depths failed three informal task probes. We also find a substantial association between training-source composition and gradient clipping. We report prediction, behavior and cost separately. The dataset is small, checkpoints are dependent, and there is no independently trained untied control.
+How much does an extra invocation of a shared block pair buy during small-scale language model training? We study a decoder with 97,536,768 distinct trainable parameters under a 168-hour active compute ceiling on an 18 GiB laptop. We intervene on inference depth while holding weights and validation tokens fixed. At the day-one checkpoint (267,436,032 applied targets), a second pass reduced pooled loss by 0.01259 bits per original byte on 72 documents. A third pass increased it by 0.00137. On the same checkpoint, all three depths failed three informal task probes. We also find a substantial association between training-source composition and gradient clipping. We report prediction, behavior and cost separately. The dataset is small, checkpoints are dependent, and there is no independently trained untied control.
 
 ## Questions and design
 
