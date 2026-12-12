@@ -296,9 +296,143 @@ def checkpoint_effects(source, output):
     finish(fig, output, "checkpoint-effects")
 
 
+def ii_figures(source, output):
+    """Use the first complete language observation as the training cutoff."""
+    info = json.loads((source / "ii-opening.json").read_text())
+    reviews = info.get("reviews", [])
+    panel = next((r for r in reviews if r["unchanged_verified"] and
+                  any("language" in x for x in r["measurements"])), None)
+    if not panel:
+        return
+    step = panel["update"]
+    rows = [r for r in table(source / "ii-opening.csv") if int(r["update"]) <= step]
+    text = [r for r in rows if r["stream"] == "text"]
+    events = [r for r in rows if r["stream"] == "events"]
+    if len(rows) != step or sum(int(r["useful_targets"]) for r in rows) != panel["targets"]:
+        raise ValueError("II training series does not cover the reviewed checkpoint")
+    labels = list(DEPTH)
+    colors = list(DEPTH.values())
+    fig, axes = plt.subplots(2, 2, figsize=(10.8, 7))
+    fig.subplots_adjust(left=.09, right=.965, top=.765, bottom=.15, hspace=.56, wspace=.25)
+    x, losses, multipliers = [], [], []
+    targets = 0
+    for row in text:
+        targets += int(row["useful_targets"])
+        x.append(targets / 1e6)
+        losses.append(float(row["loss"]))
+        multipliers.append(float(row["clip_scale"]))
+    ax, cost, clip, speed = axes.flat
+    ax.scatter(x, losses, s=6, color=colors[0], alpha=.25)
+    ax.plot(x[15:], [sum(losses[i-15:i+1]) / 16 for i in range(15, len(x))], lw=2, color=INK)
+    ax.set(title="Text loss  ·  nats per target", xlabel="Natural targets (millions)")
+    clip.scatter(x, multipliers, s=6, color=colors[0], alpha=.4, label="Text")
+    cumulative = 0
+    offsets = []
+    for row in rows:
+        if row["stream"] == "text":
+            cumulative += int(row["useful_targets"])
+        elif row["stream"] == "events":
+            offsets.append(cumulative / 1e6)
+    clip.scatter(offsets, [float(r["clip_scale"]) for r in events], color=colors[1], s=20, label="New events")
+    clip.set(title="Gradient multiplier after clipping", xlabel="Natural targets (millions)", ylim=(-.03, 1.06))
+    clip.legend(ncol=2, loc="upper left", fontsize=8, bbox_to_anchor=(.0, 1.0))
+    groups = [[r for r in text if int(r["depth"]) == depth][1:] for depth in (1, 2, 3)]
+    left = [0., 0., 0.]
+    for field, label, color in zip(("forward_backward_seconds", "gradient_norm_seconds", "optimizer_seconds"),
+                                   ("Forward + backward", "Norm", "Optimizer"), (colors[0], "#cca052", colors[2]),
+                                   strict=True):
+        widths = [sum(float(r[field]) for r in g) / len(g) for g in groups]
+        cost.barh(labels, widths, left=left, color=color, height=.54, label=label)
+        left = [a+b for a, b in zip(left, widths, strict=True)]
+    cost.invert_yaxis()
+    cost.set(title="Mean seconds per text update", xlabel="Synchronized seconds")
+    cost.legend(loc="upper center", bbox_to_anchor=(.5, 1.02), ncol=3, fontsize=8)
+    cost.margins(y=.25)
+    rates = [sum(int(r["useful_targets"]) for r in g) / sum(float(r["update_seconds"]) for r in g)
+             for g in groups]
+    bars = speed.barh(labels, rates, color=colors, height=.54)
+    speed.bar_label(bars, labels=[f"{r:,.0f}" for r in rates], padding=5, fontsize=10)
+    speed.set(title="Text targets per synchronized second", xlim=(0, 1.2*max(rates)), xlabel="Targets / s")
+    speed.invert_yaxis()
+    for a in (ax, clip):
+        a.grid(axis="y")
+        a.set_xlim(0, x[-1])
+    for a in (cost, speed):
+        a.grid(axis="x")
+    heading(fig, "Cahokia II   /   Opening training dynamics",
+            f"Update {step:,}   ·   {targets:,} natural targets   ·   Line shows a trailing mean of 16 text updates",
+            "Right panels omit the first text update at each depth. Opening repetitions are excluded. Held-out results are separate.")
+    finish(fig, output, "ii-training")
+
+    records = panel["measurements"]
+    scored = sorted((x for x in records if "language" in x), key=lambda x: x["depth"])
+    trials = sorted((x for x in records if "events" in x), key=lambda x: x["depth"])
+    if any([x["depth"] for x in group] != [1, 2, 3] for group in (scored, trials)):
+        raise ValueError("all three depths are required for the review figure")
+    fig, (impact, timing) = plt.subplots(1, 2, figsize=(10.8, 5.3))
+    fig.subplots_adjust(left=.14, right=.96, top=.735, bottom=.28, wspace=.43)
+    domains = ["all", "educational", "encyclopedic", "code"]
+    names = ["Pooled", "Educational", "Wikipedia", "Python"]
+    for i, key in enumerate(domains):
+        values = [x["language"] if key == "all" else x["language"]["by_domain"][key] for x in scored]
+        bpb = [v["bits_per_original_byte"] for v in values]
+        for j, delta in enumerate((bpb[1]-bpb[0], bpb[2]-bpb[1])):
+            impact.barh(i + (j-.5)*.35, 1e3*delta, height=.29, color=colors[j+1],
+                        label=("Second pass", "Third pass")[j] if i == 0 else None)
+    impact.set_yticks(range(4), labels=names)
+    impact.invert_yaxis()
+    impact.axvline(0, color=INK, lw=.9)
+    impact.set(title="Change in language loss", xlabel="Thousandths of a bit per byte  ·  lower is better")
+    impact.legend(loc="upper center", ncol=2, bbox_to_anchor=(.5, -.24), fontsize=8)
+    totals = [x["events"]["all"] for x in trials]
+    first = [1000*r["time_to_first"]/r["cases"] for r in totals]
+    total = [1000*r["seconds"]/r["cases"] for r in totals]
+    timing.barh(labels, first, height=.51, color=colors[0], label="To first token")
+    timing.barh(labels, [a-b for a, b in zip(total, first, strict=True)], height=.51, left=first,
+                color="#9bbdc9", label="Remaining generation")
+    timing.set(title="Greedy event generation", xlabel="Mean milliseconds per request")
+    timing.invert_yaxis()
+    timing.legend(loc="upper center", ncol=2, bbox_to_anchor=(.5, -.24), fontsize=8)
+    for a in (impact, timing):
+        a.grid(axis="x")
+    heading(fig, "Cahokia II   /   The first depth review",
+            f"Update {step:,}   ·   {scored[0]['language']['documents']} fixed documents   ·   "
+            f"{totals[0]['cases']} development requests per depth   ·   Single checkpoint",
+            "Differences are descriptive. Timing includes prompt preparation and any generated call. Equal answer counts can hide different errors.")
+    finish(fig, output, "ii-depth")
+
+    fig, (memory, timing) = plt.subplots(1, 2, figsize=(10.8, 4.9))
+    fig.subplots_adjust(left=.09, right=.96, top=.738, bottom=.20, wspace=.24)
+    for review in reviews:
+        lengths = [r for r in review["measurements"] if "length" in r]
+        if not lengths or review["update"] != step:
+            continue
+        ok = review["unchanged_verified"]
+        label = f"Session {review['ledger_row']}" + ("  ·  stopped" if not ok else "  ·  completed")
+        widths = [r["length"]/1024 for r in lengths]
+        memory.plot(widths, [r["peak_bytes"]/2**30 for r in lengths], marker="o", lw=2,
+                    color=colors[0] if ok else colors[1], label=label)
+        if ok:
+            timing.plot(widths, [r["forward_backward_seconds"] for r in lengths], marker="o", lw=2, color=colors[0])
+    memory.axhline(11, ls="--", color=MUTED, lw=1)
+    memory.text(15.8, 11.3, "11 GiB limit", ha="right", color=MUTED, fontsize=9)
+    memory.set_title("Peak MLX allocation  ·  GiB")
+    memory.legend(loc="center right", fontsize=8, bbox_to_anchor=(1., .63))
+    timing.set_title("Completed session  ·  seconds")
+    for a in (memory, timing):
+        a.set_xticks([1, 2, 4, 8, 12, 16])
+        a.set_xlabel("Sequence length (× 1,024 tokens)")
+        a.grid(axis="y")
+        a.set_ylim(bottom=0)
+    heading(fig, "Cahokia II   /   Long-document memory and time",
+            f"Update {step:,}   ·   Standard depth   ·   One shared document prefix   ·   Forward, backward and gradient norm",
+            "One observation per shape, including compilation. No optimizer step. The completed path carries the delta state between 1,024-token tiles.")
+    finish(fig, output, "ii-context")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", type=Path, help="folder holding the two sanitized CSV snapshots")
+    parser.add_argument("source", type=Path, help="folder holding sanitized CSV and JSON snapshots")
     parser.add_argument("output", type=Path, help="destination for rendered PNG figures")
     parser.add_argument("--active-history", type=Path, help="completed broad-worker active-history export")
     parser.add_argument("--milestones", type=Path, help="completed milestone CSV for paired figures")
@@ -308,6 +442,8 @@ def main():
     points = paired_checkpoints(args.milestones, args.panel, args.context) if args.milestones else None
     args.output.mkdir(parents=True, exist_ok=True)
     setup()
+    if (args.source / "ii-opening.json").exists():
+        ii_figures(args.source, args.output)
     if (args.source / "checkpoint-comparison.json").exists():
         checkpoint_effects(args.source / "checkpoint-comparison.json", args.output)
     validation(args.source / "standard-validation.csv", args.output)

@@ -1,5 +1,19 @@
 # Cahokia research figures
 
+## Cahokia II opening
+
+The first pinned review covers update **532**. The [update table](ii-opening.csv) includes one more row to verify restart. The [receipts](ii-opening.json) include target counts, timing, program calls, source identities, completed evaluations and failed attempts. We only report full-session charges up to the pin. The next worker was still active at export.
+
+![Natural language loss, clipping and step timing at update 532](ii-training.png)
+![Held-out depth differences and greedy event latency](ii-depth.png)
+![Memory and synchronized backward cost of one document at increasing lengths](ii-context.png)
+
+The clipping multiplier is min(1, 1 / gradient norm). Throughput divides summed useful targets by summed synchronized seconds. The training plot excludes the first text update per depth only in the two cost panels. In the depth plot each bar subtracts the preceding depth on identical documents. The memory plot retains the 8K guard failure. The second attempt with measurements used the revised delta tiling. [Interpretation and denominators](../research-report.md#cahokia-ii-at-two-million-text-targets).
+
+Run `python3 -m unittest tests.test_ii_evidence` to recompute exposures, pooled losses, mixture weighting and development totals from these files. Rebuild all three charts with the [plotting command](#rebuild-from-the-csv-files) below. To regenerate the underlying export from the original campaign use `uv run --frozen python scripts/ii-evidence.py --through 533 --reviews 187 188 189 191`. The last numbers are local ledger rows, in order covering language and events, an integer derivative failure, the memory stop, and the completed length measurement. The exporter matches those rows by time and checks the state digest against the corresponding save. It rejects discontinuous histories and validates stream, cursor, depth and restore receipts. Different Git revisions can span the same training snapshot only when the bound source files and configuration agree.
+
+## Cahokia I archive
+
 These figures report completed measurements from the broad run. The charts are versioned snapshots. CSV and JSON files contain the plotted measurements and the checkpoint or segment identities.
 
 ![Standard validation loss by source and applied targets](standard-validation.png)
@@ -124,7 +138,3 @@ The [answer decomposition](answer-components-90668.json) reports losses in nats 
 The [single-token test](completions-90668.json) records individual binary preferences, both-correct and reversed fractions, ties, greedy top-1 and signed logit sums. Multiply the both-correct fraction by the number of pairs to recover each count. A strict two-token comparison can be correct while neither token is the global maximum. The confidence intervals resample pairs within each template and exclude uncertainty in template choice. [Frozen protocol and commands](../evaluation.md#single-token-counterfactual-stress-test)
 
 The [averaged-model test](averaged-completions-90668.json) reports strict pair results at all three depths and structured v2 generation at Standard only. The later and four-pin mean changes use raw 90,668 as reference. The earlier mean has no matched raw endpoint on this new test. Each comparison is conditional on the chosen templates.
-
-## Cahokia II opening
-
-[Update measurements](ii-opening.csv) and [checkpoint receipts and document capacity](ii-opening.json) refer to the new run only. Rebuild locally with `uv run --frozen python scripts/ii-evidence.py --through 64`. The script reads numeric fields from the two original managed attempts, refuses discontinuous history and reads only document indices for the length counts. It never opens private answer files. For the paper's depth table filter for text, remove the first row in each depth, and divide that group's total useful targets by its summed update seconds. The plots above describe Cahokia I.
