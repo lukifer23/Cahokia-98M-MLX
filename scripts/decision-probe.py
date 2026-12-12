@@ -19,6 +19,15 @@ from cahokia.model.inference import load_checkpoint, score_document_reference
 from cahokia.runtime.resources import GIB, ResourceGuard
 
 
+def edited_labels(rows):
+    return {item["pair"]: item["gold"]["decision"] for item in rows if item["variant"] == "relevant_edit"}
+
+
+def edited_log_odds(losses, edited):
+    other, = losses.keys() - {edited}
+    return losses[other] - losses[edited]
+
+
 def run(generation, allowance):
     began = time.monotonic()
     home = artifact_home()
@@ -41,6 +50,7 @@ def run(generation, allowance):
                   checkpoint_sha256=sha256_file(generation / "complete.json"), checkpoint_update=state["update"],
                   evaluator_sha256=sha256_file(Path(__file__)), label_lengths=[len(v) for v in labels.values()])
     margins = defaultdict(lambda: defaultdict(dict))
+    edited = edited_labels(rows)
     for depth in DEPTHS:
         for item in rows:
             _, reason = guard.sample(mx.get_active_memory())
@@ -50,10 +60,7 @@ def run(generation, allowance):
             losses = {label: score_document_reference(model, prefix, ids, depth=depth)["loss_nats"]
                       for label, ids in labels.items()}
             # Positive always favors the relevant edit, even on the original prompt.
-            flipped = item["variant"] in ("relevant_edit", "entity_swap")
-            edited_accepts = (item["gold"]["decision"] == "accept") != flipped
-            margin = losses["reject"] - losses["accept"]
-            margins[depth][item["pair"]][item["variant"]] = margin if edited_accepts else -margin
+            margins[depth][item["pair"]][item["variant"]] = edited_log_odds(losses, edited[item["pair"]])
     if any(len(group) != 24 or any(set(v) != set(V2_VARIANTS) or not all(map(math.isfinite, v.values()))
                                    for v in group.values()) for group in margins.values()):
         raise ValueError("incomplete decision results")
