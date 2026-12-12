@@ -206,8 +206,11 @@ def launch(name, config=None, *, batch_size=None, transition=None):
     return {"run": name, "pid": process.pid, "attempt": attempt}
 
 
-def review_window(elapsed):
-    milestones = (3600, 21600, 86400, 172800, 259200, BROAD_BUDGET_SECONDS)
+def review_window(elapsed, *, successor=False):
+    # Cahokia II completed its early review at the first 2M text boundary.
+    milestones = (21600, 86400, 172800, 259200, BROAD_BUDGET_SECONDS)
+    if not successor:
+        milestones = (3600, *milestones)
     # Charge startup and checkpoint latency in the ledger. Avoid sub-minute restart windows.
     for milestone in milestones[:-1]:
         if milestone - elapsed >= 60:
@@ -289,7 +292,8 @@ def worker(name, attempt, inherited_lock):
                 first = previous_phase_seconds("managed-broad-pretraining")
                 second = previous_phase_seconds("managed-ii-broad")
                 elapsed = second if phase == "ii-broad" else first
-                max_seconds = min(review_window(elapsed), BROAD_BUDGET_SECONDS - first - second)
+                max_seconds = min(review_window(elapsed, successor=phase == "ii-broad"),
+                                  BROAD_BUDGET_SECONDS - first - second)
                 if max_seconds < 60:
                     raise RuntimeError("broad pretraining has reached its active budget allocation")
             controls = {
