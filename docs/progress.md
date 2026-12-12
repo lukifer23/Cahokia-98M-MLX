@@ -245,3 +245,17 @@ After the two panels, a local preflight stopped before the next job. System swap
 The [extended checkpoint review](research-report.md#interim-review-at-update-90668) used [1,443.26 charged seconds](figures/interim-cost.json) across 13 evaluation categories. Broad time stayed at 119,818.64 seconds. Training remains operator-paused. We also pinned 90,218 as `interim-control` to preserve both endpoints for replication. Allocated storage rose from 16,338,194,432 to 16,338,198,528 bytes at pinning. Once the two rolling files rotate out, the pins retain about 1.55 GiB more than an unpinned run. Both complete manifests and member hashes verified again after all model evaluations. No averaged weights or optimizer states were saved.
 
 **Accounting correction.** A verification wrapper acquired the compute lock before invoking tests that acquire it themselves. The inner attempt failed as designed. The outer exception rolled back its SQLite finalization, leaving a stale session. The next normal test invocation conservatively charged the existing 15-second interruption allowance. That row remains unchanged. We reproduced the bug in isolated ledgers and now commit the failed outcome before propagating an exception. Recovery also commits if the interruption allowance exhausts the budget. Both regression tests failed before the fix and all 42 tests passed afterward. The closed ledger recorded 125,907.96 active seconds including verification, with 133.03 hours remaining across the campaign. No further broad training or post-training was launched.
+
+## First lineage frozen
+
+December 11, 2026, after the extended review. The operator chose a new initialization and requested shutdown. The managed status of `broad-first` is operator-paused at 90,668 with **371,376,128 durable targets** and zero observed replay. The previous worker PID was absent. The two other managed runs had completed. No run lock or compute lock was held, no active project restart job was found and the ledger had no open session. The 48-hour review did not occur. Keep both rolling generations and their pins in place.
+
+| Accounting at shutdown | Value |
+| --- | ---: |
+| Broad training | 119,818.64 s (33.283 h) |
+| All charged work | 125,907.96 s (34.974 h) |
+| Campaign remaining | 478,892.04 s (133.026 h) |
+| Stored IDs / usable targets | 1,000,007,423 / 1,000,005,632 |
+| Physical campaign allocation / device available | 15.22 GiB / 182.18 GiB |
+
+The [new design](cahokia-ii.md) preserves the first lineage and its remaining ledger. This is a research and documentation decision. No successor training, scheduled restart or deletion accompanied it.
