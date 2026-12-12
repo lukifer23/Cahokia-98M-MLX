@@ -9,29 +9,24 @@ import subprocess
 import time
 from pathlib import Path
 
-import mlx.core as mx
-import mlx.nn as nn
-from mlx.utils import tree_flatten, tree_unflatten
-
 from cahokia.campaign import artifact_home, compute_session, utc_now
 from cahokia.compute.program import DIGEST, ProgramEngine
 from cahokia.data.context import II_SIZES, ii_windows
 from cahokia.data.stream import ii_registration, open_tokens, read_parts
 from cahokia.data.tokenizer import load_tokenizer
 from cahokia.eval.depth_review import PROTOCOL, compare_depths, file_digest, freeze_panel
-from cahokia.eval.ii import evaluate_events
 from cahokia.eval.language import mixture_nll, score_documents, summarize_language
-from cahokia.model.ii import CahokiaII
-from cahokia.optim import optimizer_for
 from cahokia.runtime.resources import GIB, ResourceGuard
 from cahokia.runtime.supervisor import status
-from cahokia.training import read_batch
-from cahokia.training.checkpoint import GENERATION, verify_generation
-from cahokia.training.ii import RUN, state_digest, validate_cursor
-from cahokia.training.long_document import ContinuationConfig, document_objective, validate_document_path
 
 
 def context_profile(model, parts, maximum, depth, guard, emit, check):
+    import mlx.core as mx
+    import mlx.nn as nn
+    from mlx.utils import tree_flatten
+    from cahokia.training import read_batch
+    from cahokia.training.long_document import document_objective, validate_document_path
+
     windows = ii_windows(parts, maximum)
     # A training-only single document. Keep the same starting position across lengths.
     start = windows[maximum].at(0)
@@ -68,6 +63,16 @@ def context_profile(model, parts, maximum, depth, guard, emit, check):
 
 
 def review(args, emit, deadline):
+    # Import MLX only under the campaign lock. Even --help must work during training.
+    import mlx.core as mx
+    from mlx.utils import tree_unflatten
+    from cahokia.eval.ii import evaluate_events
+    from cahokia.model.ii import CahokiaII
+    from cahokia.optim import optimizer_for
+    from cahokia.training.checkpoint import GENERATION, verify_generation
+    from cahokia.training.ii import RUN, state_digest, validate_cursor
+    from cahokia.training.long_document import ContinuationConfig
+
     home = artifact_home()
     if status(RUN)["worker_lock_held"] or not mx.metal.is_available():
         raise RuntimeError("review needs exclusive access to the local Metal device")
