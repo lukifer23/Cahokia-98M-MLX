@@ -1,0 +1,135 @@
+"""CPU-only aggregate audit. No checkpoint reads, MLX imports or reserved examples."""
+
+import argparse
+import hashlib
+import json
+import statistics
+from collections import Counter, defaultdict
+from dataclasses import asdict
+from pathlib import Path
+
+from cahokia.campaign import artifact_home
+from cahokia.compute.integers import VERSION, strict_literals
+from cahokia.compute.program import ProgramEngine, literals
+from cahokia.data.chat import user_prompt_ids
+from cahokia.data.events import SCHEMA, event
+from cahokia.data.procedural import VERSION as CANDIDATE, example
+from cahokia.data.tokenizer import encode_text, load_tokenizer
+from cahokia.eval.temporal import identity, shortcuts
+
+
+def support(values):
+    return max(Counter(values).values(), default=0)
+
+
+def group_summary(rows):
+    tapes = [case.program for case, _ in rows if case.program]
+    values = [int(c.answer) for c, _ in rows if c.answer.lstrip("-").isdigit()]
+    return {
+        "examples": len(rows), "calls": len(tapes), "distinct_programs": len(set(tapes)),
+        "modal_tape_matches": support(tapes),
+        "modal_op_sequence": support([tuple(op for op, _, _ in tape) for tape in tapes]),
+        "modal_first_source": support([tape[0][1] for tape in tapes]),
+        "modal_answer": support([case.answer for case, _ in rows]),
+        "answer_in_prompt": sum(c.answer in map(str, strict_literals(c.text)) for c, _ in rows),
+        "negative": sum(x < 0 for x in values), "zero": values.count(0),
+        "max_length": max(n for _, n in rows),
+        "median_length": statistics.median(n for _, n in rows),
+        "program_length": dict(sorted(Counter(map(len, tapes)).items())),
+    }
+
+
+def audit(split, count, tokenizer, engine):
+    groups = defaultdict(list)
+    rows = []
+    prompts, unique = set(), set()
+    fingerprint = hashlib.sha256()
+    matched = rejected = 0
+    for i in range(count):
+        if split == "candidate":
+            generated = example(i, tokenizer, engine)
+            case, length = generated.case, generated.length
+            if i % 2:
+                prior = rows[-1][0]
+                rejected += generated.rejected
+                if case.family in ("validity", "dispatch"):
+                    if (case.text != prior.text or case.clock.elapsed == prior.clock.elapsed
+                            or case.clock.utc != prior.clock.utc or case.clock.event != prior.clock.event):
+                        raise ArithmeticError("unmatched candidate temporal pair")
+                    matched += 1
+        else:
+            case = event(split, i)
+            length = len(user_prompt_ids(tokenizer, case.text)) + int(bool(case.program)) + len(
+                encode_text(tokenizer, case.answer))
+        inputs = strict_literals(case.text)
+        if inputs != literals(case.text) or length > 128:
+            raise ValueError(f"operand or row mismatch at {split}/{i}")
+        if case.program:
+            result = engine.run(case.program, inputs)
+            if result.status != "ok" or str(result.value) != case.answer:
+                raise ArithmeticError(f"invalid execution at {split}/{i}")
+        prompts.add(case.text)
+        unique.add(case)
+        fingerprint.update(json.dumps(asdict(case), sort_keys=True, separators=(",", ":")).encode())
+        rows.append((case, length))
+        groups[case.family].append(rows[-1])
+
+    train, test = rows[:count//2], rows[count//2:]
+    report = {
+        "sha256": fingerprint.hexdigest(), "count": count, "distinct_prompts": len(prompts),
+        "duplicate_events": count - len(unique), "rejected_pairs": rejected, "temporal_pairs": matched,
+        "families": {k: group_summary(v) for k, v in sorted(groups.items())},
+        "call_shortcut_test_n": len(test),
+    }
+    # Fit majority call flags only on the first half. Never condition a classifier
+    # on answer length, tape length, availability of a target, or the evaluation label.
+    for kind in ("majority", "family", "length", "literals"):
+        def feature(case):
+            if kind == "family":
+                return case.family
+            if kind == "length":
+                return len(user_prompt_ids(tokenizer, case.text))
+            if kind == "literals":
+                return len(strict_literals(case.text))
+            return None
+        votes = Counter()
+        for c, _ in train:
+            votes[feature(c)] += 1 if c.program else -1
+        report[f"{kind}_call_hits"] = sum((votes[feature(c)] > 0) == bool(c.program) for c, _ in test)
+    if split != "candidate":
+        clocks, expiry = (groups[k] for k in ("clock", "expired"))
+        report["clock_availability_hits"] = sum(
+            c.answer == ("unknown" if c.clock.elapsed is None else "yes") for c, _ in clocks[:4])
+        report["clock_threshold_hits"] = sum(c.answer == (
+            "unknown" if c.clock.elapsed is None else "yes" if strict_literals(c.text)[0] >= 300 else "no"
+        ) for c, _ in clocks)
+        report["expiry_threshold_hits"] = sum(c.program[0][1] == (
+            1 if strict_literals(c.text)[0] >= 300 else 2) for c, _ in expiry)
+        report["binding_last_literal_hits"] = sum(
+            str(strict_literals(c.text)[-1]) == c.answer for c, _ in groups["binding"])
+    return report, prompts
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    path = artifact_home() / "data/broad-v1/tokenizer.json"
+    tokenizer, engine = load_tokenizer(path), ProgramEngine()
+    results = {"tokenizer": hashlib.sha256(path.read_bytes()).hexdigest(), "parser": VERSION,
+               "original": SCHEMA, "proposal": CANDIDATE, "temporal": identity(tokenizer, engine),
+               "baselines": shortcuts()}
+    seen = set()
+    for split in ("train", "development", "candidate"):
+        results[split], prompts = audit(split, 8192, tokenizer, engine)
+        results[split]["prompt_overlap_with_prior_splits"] = len(prompts & seen)
+        seen.update(prompts)
+    output = json.dumps(results, allow_nan=False, indent=2) + "\n"
+    if args.output:
+        args.output.write_text(output)
+    else:
+        print(output, end="")
+
+
+if __name__ == "__main__":
+    main()

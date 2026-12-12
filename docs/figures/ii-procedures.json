@@ -1,0 +1,902 @@
+{
+  "tokenizer": "51664427093e04fc68966cb4a9ab7a5889d82c3633403d4c46e5fe89e0929e41",
+  "parser": "signed-ascii-integers-v2",
+  "original": "cahokia-ii-events-v1",
+  "proposal": "ii-procedural-candidate-v2",
+  "temporal": {
+    "protocol": "ii-temporal-development-v1",
+    "sha256": "51dcbb5999cc04fd0e17dcfc92c3e9a7e32838dc257dfa60456b847d6bde9325",
+    "scenarios": 96,
+    "cases": 1056,
+    "max_length": 62
+  },
+  "baselines": {
+    "clock": {
+      "constant": {
+        "scenarios": 48,
+        "individual": [
+          0.45454545454545453,
+          0.45454545454545453,
+          0.45454545454545453
+        ],
+        "core": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "matched": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "correct_transition": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "incorrect_transition": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unchanged_or_invalid": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "irrelevant_invariance": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "irrelevant_both_correct": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "boundary": [
+          0.5,
+          0.45138888888888884,
+          0.5416666666666666
+        ],
+        "equal": [
+          0.5,
+          0.3541666666666667,
+          0.625
+        ],
+        "missing": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "first": {
+        "scenarios": 48,
+        "individual": [
+          0.5454545454545454,
+          0.5454545454545454,
+          0.5454545454545454
+        ],
+        "core": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "matched": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "correct_transition": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "incorrect_transition": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unchanged_or_invalid": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "irrelevant_invariance": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "irrelevant_both_correct": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "boundary": [
+          0.5,
+          0.45138888888888884,
+          0.5416666666666666
+        ],
+        "equal": [
+          0.5,
+          0.3541666666666667,
+          0.625
+        ],
+        "missing": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "threshold": {
+        "scenarios": 48,
+        "individual": [
+          0.5454545454545454,
+          0.5454545454545454,
+          0.5454545454545454
+        ],
+        "core": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "matched": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "correct_transition": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "incorrect_transition": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unchanged_or_invalid": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "irrelevant_invariance": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "irrelevant_both_correct": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "boundary": [
+          0.5555555555555556,
+          0.5138888888888888,
+          0.5972222222222222
+        ],
+        "equal": [
+          0.6666666666666666,
+          0.5416666666666666,
+          0.7916666666666666
+        ],
+        "missing": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "availability": {
+        "scenarios": 48,
+        "individual": [
+          0.5454545454545454,
+          0.5454545454545454,
+          0.5454545454545454
+        ],
+        "core": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "matched": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "correct_transition": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "incorrect_transition": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unchanged_or_invalid": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "irrelevant_invariance": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "irrelevant_both_correct": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "boundary": [
+          0.5,
+          0.45138888888888884,
+          0.5416666666666666
+        ],
+        "equal": [
+          0.5,
+          0.3541666666666667,
+          0.625
+        ],
+        "missing": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "records": {
+      "constant": {
+        "scenarios": 48,
+        "individual": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "core": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "matched": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "correct_transition": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "incorrect_transition": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unchanged_or_invalid": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "irrelevant_invariance": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "irrelevant_both_correct": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "boundary": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "equal": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "missing": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "operand_selection": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "first": {
+        "scenarios": 48,
+        "individual": [
+          0.5454545454545454,
+          0.5454545454545454,
+          0.5454545454545454
+        ],
+        "core": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "matched": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "correct_transition": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "incorrect_transition": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unchanged_or_invalid": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "irrelevant_invariance": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "irrelevant_both_correct": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "boundary": [
+          0.5,
+          0.45138888888888884,
+          0.5416666666666666
+        ],
+        "equal": [
+          0.5,
+          0.3541666666666667,
+          0.625
+        ],
+        "missing": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "operand_selection": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "threshold": {
+        "scenarios": 48,
+        "individual": [
+          0.5454545454545454,
+          0.5454545454545454,
+          0.5454545454545454
+        ],
+        "core": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "matched": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "correct_transition": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "incorrect_transition": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unchanged_or_invalid": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "irrelevant_invariance": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "irrelevant_both_correct": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "boundary": [
+          0.5555555555555556,
+          0.5138888888888888,
+          0.5972222222222222
+        ],
+        "equal": [
+          0.6666666666666666,
+          0.5416666666666666,
+          0.7916666666666666
+        ],
+        "missing": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "operand_selection": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "availability": {
+        "scenarios": 48,
+        "individual": [
+          0.09090909090909091,
+          0.0909090909090909,
+          0.0909090909090909
+        ],
+        "core": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "matched": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "correct_transition": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "incorrect_transition": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unchanged_or_invalid": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "irrelevant_invariance": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "irrelevant_both_correct": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "boundary": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "equal": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "missing": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "operand_selection": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "train": {
+    "sha256": "81113a13921a98d77e38a247d30b241064abda5386d7ef30589945a9fc58fffc",
+    "count": 8192,
+    "distinct_prompts": 7654,
+    "duplicate_events": 0,
+    "rejected_pairs": 0,
+    "temporal_pairs": 0,
+    "families": {
+      "arithmetic": {
+        "examples": 1024,
+        "calls": 1024,
+        "distinct_programs": 6,
+        "modal_tape_matches": 190,
+        "modal_op_sequence": 190,
+        "modal_first_source": 1024,
+        "modal_answer": 87,
+        "answer_in_prompt": 349,
+        "negative": 481,
+        "zero": 4,
+        "max_length": 19,
+        "median_length": 15.0,
+        "program_length": {
+          "1": 1024
+        }
+      },
+      "binding": {
+        "examples": 1024,
+        "calls": 0,
+        "distinct_programs": 0,
+        "modal_tape_matches": 0,
+        "modal_op_sequence": 0,
+        "modal_first_source": 0,
+        "modal_answer": 13,
+        "answer_in_prompt": 1024,
+        "negative": 504,
+        "zero": 5,
+        "max_length": 28,
+        "median_length": 24.0,
+        "program_length": {}
+      },
+      "chain": {
+        "examples": 1024,
+        "calls": 1024,
+        "distinct_programs": 7,
+        "modal_tape_matches": 162,
+        "modal_op_sequence": 162,
+        "modal_first_source": 1024,
+        "modal_answer": 14,
+        "answer_in_prompt": 37,
+        "negative": 521,
+        "zero": 7,
+        "max_length": 34,
+        "median_length": 22.0,
+        "program_length": {
+          "2": 144,
+          "3": 148,
+          "4": 135,
+          "5": 162,
+          "6": 152,
+          "7": 149,
+          "8": 134
+        }
+      },
+      "clock": {
+        "examples": 1024,
+        "calls": 0,
+        "distinct_programs": 0,
+        "modal_tape_matches": 0,
+        "modal_op_sequence": 0,
+        "modal_first_source": 0,
+        "modal_answer": 443,
+        "answer_in_prompt": 0,
+        "negative": 0,
+        "zero": 0,
+        "max_length": 21,
+        "median_length": 21.0,
+        "program_length": {}
+      },
+      "conditional": {
+        "examples": 1024,
+        "calls": 0,
+        "distinct_programs": 0,
+        "modal_tape_matches": 0,
+        "modal_op_sequence": 0,
+        "modal_first_source": 0,
+        "modal_answer": 11,
+        "answer_in_prompt": 1024,
+        "negative": 501,
+        "zero": 7,
+        "max_length": 17,
+        "median_length": 16.0,
+        "program_length": {}
+      },
+      "expired": {
+        "examples": 1024,
+        "calls": 1024,
+        "distinct_programs": 2,
+        "modal_tape_matches": 520,
+        "modal_op_sequence": 1024,
+        "modal_first_source": 520,
+        "modal_answer": 14,
+        "answer_in_prompt": 12,
+        "negative": 499,
+        "zero": 7,
+        "max_length": 26,
+        "median_length": 23.0,
+        "program_length": {
+          "1": 1024
+        }
+      },
+      "lookup": {
+        "examples": 1024,
+        "calls": 0,
+        "distinct_programs": 0,
+        "modal_tape_matches": 0,
+        "modal_op_sequence": 0,
+        "modal_first_source": 0,
+        "modal_answer": 12,
+        "answer_in_prompt": 1024,
+        "negative": 507,
+        "zero": 3,
+        "max_length": 23,
+        "median_length": 20.0,
+        "program_length": {}
+      },
+      "registers": {
+        "examples": 1024,
+        "calls": 1024,
+        "distinct_programs": 1,
+        "modal_tape_matches": 1024,
+        "modal_op_sequence": 1024,
+        "modal_first_source": 1024,
+        "modal_answer": 14,
+        "answer_in_prompt": 15,
+        "negative": 527,
+        "zero": 14,
+        "max_length": 24,
+        "median_length": 22.0,
+        "program_length": {
+          "2": 1024
+        }
+      }
+    },
+    "call_shortcut_test_n": 4096,
+    "majority_call_hits": 2048,
+    "family_call_hits": 4096,
+    "length_call_hits": 2962,
+    "literals_call_hits": 2560,
+    "clock_availability_hits": 2,
+    "clock_threshold_hits": 836,
+    "expiry_threshold_hits": 756,
+    "binding_last_literal_hits": 1024,
+    "prompt_overlap_with_prior_splits": 0
+  },
+  "development": {
+    "sha256": "f3b80c3b99599a67441306a140a1f8b5d65d14c0710b7191ebca74c22cd9f656",
+    "count": 8192,
+    "distinct_prompts": 7657,
+    "duplicate_events": 0,
+    "rejected_pairs": 0,
+    "temporal_pairs": 0,
+    "families": {
+      "arithmetic": {
+        "examples": 1024,
+        "calls": 1024,
+        "distinct_programs": 6,
+        "modal_tape_matches": 193,
+        "modal_op_sequence": 193,
+        "modal_first_source": 1024,
+        "modal_answer": 102,
+        "answer_in_prompt": 353,
+        "negative": 495,
+        "zero": 2,
+        "max_length": 21,
+        "median_length": 17.0,
+        "program_length": {
+          "1": 1024
+        }
+      },
+      "binding": {
+        "examples": 1024,
+        "calls": 0,
+        "distinct_programs": 0,
+        "modal_tape_matches": 0,
+        "modal_op_sequence": 0,
+        "modal_first_source": 0,
+        "modal_answer": 13,
+        "answer_in_prompt": 1024,
+        "negative": 499,
+        "zero": 7,
+        "max_length": 30,
+        "median_length": 28.0,
+        "program_length": {}
+      },
+      "chain": {
+        "examples": 1024,
+        "calls": 1024,
+        "distinct_programs": 7,
+        "modal_tape_matches": 156,
+        "modal_op_sequence": 156,
+        "modal_first_source": 1024,
+        "modal_answer": 50,
+        "answer_in_prompt": 1024,
+        "negative": 958,
+        "zero": 5,
+        "max_length": 33,
+        "median_length": 22.0,
+        "program_length": {
+          "2": 144,
+          "3": 147,
+          "4": 156,
+          "5": 145,
+          "6": 150,
+          "7": 130,
+          "8": 152
+        }
+      },
+      "clock": {
+        "examples": 1024,
+        "calls": 0,
+        "distinct_programs": 0,
+        "modal_tape_matches": 0,
+        "modal_op_sequence": 0,
+        "modal_first_source": 0,
+        "modal_answer": 421,
+        "answer_in_prompt": 0,
+        "negative": 0,
+        "zero": 0,
+        "max_length": 22,
+        "median_length": 22.0,
+        "program_length": {}
+      },
+      "conditional": {
+        "examples": 1024,
+        "calls": 0,
+        "distinct_programs": 0,
+        "modal_tape_matches": 0,
+        "modal_op_sequence": 0,
+        "modal_first_source": 0,
+        "modal_answer": 12,
+        "answer_in_prompt": 1024,
+        "negative": 510,
+        "zero": 10,
+        "max_length": 19,
+        "median_length": 17.0,
+        "program_length": {}
+      },
+      "expired": {
+        "examples": 1024,
+        "calls": 1024,
+        "distinct_programs": 2,
+        "modal_tape_matches": 516,
+        "modal_op_sequence": 1024,
+        "modal_first_source": 516,
+        "modal_answer": 9,
+        "answer_in_prompt": 12,
+        "negative": 514,
+        "zero": 0,
+        "max_length": 25,
+        "median_length": 22.0,
+        "program_length": {
+          "1": 1024
+        }
+      },
+      "lookup": {
+        "examples": 1024,
+        "calls": 0,
+        "distinct_programs": 0,
+        "modal_tape_matches": 0,
+        "modal_op_sequence": 0,
+        "modal_first_source": 0,
+        "modal_answer": 13,
+        "answer_in_prompt": 1024,
+        "negative": 497,
+        "zero": 4,
+        "max_length": 24,
+        "median_length": 23.0,
+        "program_length": {}
+      },
+      "registers": {
+        "examples": 1024,
+        "calls": 1024,
+        "distinct_programs": 1,
+        "modal_tape_matches": 1024,
+        "modal_op_sequence": 1024,
+        "modal_first_source": 1024,
+        "modal_answer": 12,
+        "answer_in_prompt": 4,
+        "negative": 506,
+        "zero": 0,
+        "max_length": 20,
+        "median_length": 18.0,
+        "program_length": {
+          "2": 1024
+        }
+      }
+    },
+    "call_shortcut_test_n": 4096,
+    "majority_call_hits": 2048,
+    "family_call_hits": 4096,
+    "length_call_hits": 3252,
+    "literals_call_hits": 3501,
+    "clock_availability_hits": 4,
+    "clock_threshold_hits": 818,
+    "expiry_threshold_hits": 776,
+    "binding_last_literal_hits": 1024,
+    "prompt_overlap_with_prior_splits": 0
+  },
+  "candidate": {
+    "sha256": "ee9ee3c9595f18a5b72d9486856394b28fe8cbea5712845026fd75c5e1a835c5",
+    "count": 8192,
+    "distinct_prompts": 6144,
+    "duplicate_events": 0,
+    "rejected_pairs": 22,
+    "temporal_pairs": 2048,
+    "families": {
+      "bindings": {
+        "examples": 2048,
+        "calls": 1024,
+        "distinct_programs": 60,
+        "modal_tape_matches": 37,
+        "modal_op_sequence": 187,
+        "modal_first_source": 529,
+        "modal_answer": 171,
+        "answer_in_prompt": 1504,
+        "negative": 947,
+        "zero": 107,
+        "max_length": 128,
+        "median_length": 115.0,
+        "program_length": {
+          "1": 1024
+        }
+      },
+      "dispatch": {
+        "examples": 2048,
+        "calls": 929,
+        "distinct_programs": 5,
+        "modal_tape_matches": 299,
+        "modal_op_sequence": 929,
+        "modal_first_source": 299,
+        "modal_answer": 549,
+        "answer_in_prompt": 1640,
+        "negative": 474,
+        "zero": 514,
+        "max_length": 111,
+        "median_length": 102.0,
+        "program_length": {
+          "3": 929
+        }
+      },
+      "registers": {
+        "examples": 2048,
+        "calls": 1024,
+        "distinct_programs": 983,
+        "modal_tape_matches": 3,
+        "modal_op_sequence": 34,
+        "modal_first_source": 196,
+        "modal_answer": 180,
+        "answer_in_prompt": 1416,
+        "negative": 951,
+        "zero": 144,
+        "max_length": 116,
+        "median_length": 84.0,
+        "program_length": {
+          "1": 152,
+          "2": 168,
+          "3": 128,
+          "4": 124,
+          "5": 113,
+          "6": 106,
+          "7": 133,
+          "8": 100
+        }
+      },
+      "validity": {
+        "examples": 2048,
+        "calls": 953,
+        "distinct_programs": 60,
+        "modal_tape_matches": 34,
+        "modal_op_sequence": 181,
+        "modal_first_source": 498,
+        "modal_answer": 167,
+        "answer_in_prompt": 1457,
+        "negative": 922,
+        "zero": 98,
+        "max_length": 111,
+        "median_length": 93.0,
+        "program_length": {
+          "1": 953
+        }
+      }
+    },
+    "call_shortcut_test_n": 4096,
+    "majority_call_hits": 2110,
+    "family_call_hits": 2110,
+    "length_call_hits": 2110,
+    "literals_call_hits": 2110,
+    "prompt_overlap_with_prior_splits": 0
+  }
+}
