@@ -246,6 +246,8 @@ Standard mean gold sequence loss on original prompts rose from 278.38 to 310.96 
 
 No greedy v2 answer parsed, terminated, or earned decision, evidence or exact credit at either pin. Time to a correct answer is consequently undefined. On the interim pin, Fast, Standard and Deep generated 330, 298 and 257 cached tokens per second after the first token. Median time to first token was 29.2, 33.7 and 39.3 ms. Prompt throughput was approximately 17,558, 15,263 and 13,162 tokens/s. Mean repeated trigram fractions were .857, .873 and .880. These are descriptive measurements from the challenge order, including cold calls. We did not counterbalance this timing sample. A missing chat style is one plausible explanation for failure, and the preference results give no evidence that adding a schema alone would solve the task.
 
+A second unaided panel used all 96 short development cases with a 157-token answer budget at each depth. Again there were zero parseable answers, exact successes or emitted stop markers. Interim repetition ranged from .887 to .898. Across both panels, two pins and three depths this gives 1,152 failed generations. The count includes correlated variants and repeated inputs. It is not a sample of 1,152 independent tasks. [Performance and component scores](figures/development-90668.csv)
+
 ## How training mix relates to clipping and validation
 
 [Cycle measurements and recency plot](figures/README.md#clipping-and-source-recency)
