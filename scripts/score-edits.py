@@ -1,9 +1,11 @@
 """Paired scenario-level estimates from complete v2 development receipts only."""
 import argparse
+import csv
 import json
 import math
 import random
 import statistics
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -69,7 +71,17 @@ def observations(primary, probe):
                 metrics["repeat_fraction"] = statistics.mean(repeated)
             groups[pair] = metrics
         result[depth] = groups
-    return header, result
+    return dict(header, probe_sha256=extra["header"]["evaluator_sha256"],
+                label_lengths=extra["header"]["label_lengths"]), result
+
+
+def write_table(results):
+    writer = csv.writer(sys.stdout, lineterminator="\n")
+    writer.writerow(("contrast", "depth", "metric", "mean", "low", "high"))
+    for label in ("day_one", "followup", "change"):
+        for depth, metrics in results[label].items():
+            for name, estimate in metrics.items():
+                writer.writerow((label, depth, name, estimate["mean"], *estimate["interval"]))
 
 
 def estimate(values, draws):
@@ -94,11 +106,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("day_one", type=Path, nargs=2, metavar=("PRIMARY", "PROBE"))
     parser.add_argument("later", type=Path, nargs=2, metavar=("PRIMARY", "PROBE"))
+    parser.add_argument("--csv", action="store_true", help="emit aggregate estimates as a tidy table")
     args = parser.parse_args()
     earlier, a = observations(*args.day_one)
     later, b = observations(*args.later)
     if earlier["checkpoint_update"] != 65292 or later["checkpoint_update"] <= 65292:
         raise ValueError("expected day one and a later checkpoint")
+    if any(earlier[key] != later[key] for key in ("probe_sha256", "label_lengths")):
+        raise ValueError("decision scoring protocol differs between checkpoints")
     rng = random.Random(819271)
     draws = [rng.choices(range(12), k=12) + rng.choices(range(12, 24), k=12) for _ in range(4000)]
     out = {"earlier": earlier, "later": later, "units": 24}
@@ -107,7 +122,10 @@ def main():
         for d in (2, 3):
             out[label][f"{d}_minus_{d-1}"] = contrast(groups[d], groups[d-1], draws)
     out["change"] = {d: contrast(b[d], a[d], draws) for d in DEPTHS}
-    print(json.dumps(out, indent=2, allow_nan=False))
+    if args.csv:
+        write_table(out)
+    else:
+        print(json.dumps(out, indent=2, allow_nan=False))
 
 
 if __name__ == "__main__":
