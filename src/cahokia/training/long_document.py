@@ -70,7 +70,8 @@ def document_objective(model, depth):
     @mx.checkpoint
     def tile(hidden, embedding, targets):
         logits = hidden @ embedding.astype(hidden.dtype).T
-        return mx.sum(mx.fast.cross_entropy(logits, targets))
+        # Rematerialization asks for a VJP of every argument, including integer labels.
+        return mx.sum(mx.fast.cross_entropy(logits, mx.stop_gradient(targets)))
 
     def loss(tokens, targets):
         hidden = document_hidden(model, tokens, depth)
