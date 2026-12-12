@@ -51,6 +51,7 @@ def profile_passes(model, tokenizer, engine, case, depth):
     # The affine clock has no bias. Report the external and deterministic pass terms separately.
     external = model.clock(mx.concatenate((mx.zeros((1, 3)), clock), axis=1))
     metrics["external_clock_rms"] = magnitude(external)
+    outputs, encodings = [], []
     prior = None
     for j in range(depth):
         def put(name, value):
@@ -58,6 +59,7 @@ def profile_passes(model, tokenizer, engine, case, depth):
 
         step = mx.array([[math.log1p(j), math.sin(j), math.cos(j)]])
         encoding = model.clock(mx.concatenate((step, clock), axis=1)).astype(anchor.dtype)[:, None]
+        encodings.append(encoding)
         x = anchor + encoding
         put("clock_rms", magnitude(encoding))
         if prior is not None:
@@ -91,14 +93,43 @@ def profile_passes(model, tokenizer, engine, case, depth):
             put("cosine", mx.mean(a*b)/(magnitude(a)*magnitude(b)))
             put("norm_ratio", magnitude(b)/magnitude(a))
         prior = h
+        outputs.append(h)
+
+    def suffix(h):
+        if depth == 1:
+            h = h + result
+        for block in model.blocks[7:]:
+            h = block(h, tags, reset, None, 0, False)[0]
+        return mx.fast.rms_norm(h, model.final_norm.astype(h.dtype), EPSILON)
+
     if depth == 1:
         metrics["pass_1_result_to_residual"] = magnitude(contribution)/magnitude(h[:, -1])
-        h = h + result
-    for block in model.blocks[7:]:
-        h = block(h, tags, reset, None, 0, False)[0]
-    final = mx.fast.rms_norm(h, model.final_norm.astype(h.dtype), EPSILON)
+    final = suffix(h)
     if not mx.array_equal(final, states).item():
         raise ArithmeticError("instrumented pass differs from production")
+    if any(metrics[f"pass_{i+1}_cache_state_error"].item() != 0 for i in range(depth)):
+        raise ArithmeticError("delta state differs from production")
+
+    # Differentiate the next answer-token loss through each message. The
+    # supplied execution is fixed. This measures activation sensitivity, not
+    # independent parameter gradients for a tied block.
+    label = mx.array([encode_text(tokenizer, case.answer)[0]])
+
+    def answer_loss(last):
+        return mx.sum(mx.fast.cross_entropy(model.logits(suffix(last)[:, -1]), label))
+
+    sensitivity = mx.grad(answer_loss)(outputs[-1])
+    for j in reversed(range(depth)):
+        metrics[f"pass_{j+1}_answer_gradient_rms"] = magnitude(sensitivity)
+        if j:
+            def projected_loss(previous, incoming=sensitivity, step=encodings[j]):
+                message = mx.tanh(model.message).astype(anchor.dtype) * rms(previous-anchor)
+                x = anchor + step + message + result
+                for layer in model.blocks[5:7]:
+                    x = layer(x, tags, reset, None, 0, False)[0]
+                return mx.sum(x.astype(mx.float32) * incoming.astype(mx.float32))
+
+            sensitivity = mx.grad(projected_loss)(outputs[j-1])
     return scalar_values(metrics)
 
 

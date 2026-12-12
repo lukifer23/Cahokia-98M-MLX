@@ -335,7 +335,7 @@ def review_metric(row):
                                                    "embedding blocks final_norm shared writer clock reader message")
         allowed = (r"anchor_rms|result_rms|result_to_marker_anchor|external_clock_rms|pass_[123]_"
                    r"(clock_rms|message_rms|message_to_anchor|result_to_residual|delta_norm|cache_state_error|"
-                   r"retention_floor_count|hidden_rms|anchor_displacement|displacement|cosine|norm_ratio|"
+                   r"retention_floor_count|hidden_rms|answer_gradient_rms|anchor_displacement|displacement|cosine|norm_ratio|"
                    r"(retention|write|half_life)_p(5|50|95))")
         metrics["mean_profile"] = {k: statistics.mean(numeric(p, k)[k] for p in r["passes"])
                                    for k in r["passes"][0] if re.fullmatch(allowed, k)}

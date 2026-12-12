@@ -63,7 +63,7 @@ Use epsilon 1e−5 and a shared vector g initialized to zero. Apply r once per p
 
 Each mixer has two 768-square matrices and two 768 × 192 projections. Four taps × 192 channels replace a 64 × 12 gate in C. The shared FFN reduction releases exactly 589,824 scalars. All new maps are bias-free. Count parameters once by object and track gradient coverage for each trainable tensor on real training examples. No padding parameters.
 
-Run `python3 scripts/check-design.py` for the arithmetic. At batch one and 8,192 tokens the **estimated** persistent sequence state is 24.75 / 30.94 / 37.13 MiB at Fast / Standard / Deep. Standard holds five global caches, three local rings, two delta states and four convolution tails. The [current all-global decoder](architecture.md) needs 84 MiB at Standard. These are capacities excluding working memory, activations, allocation granularity, clock records and tool state. Even the projected 53 MiB saving is small on an 18 GiB Mac. The case for hybrid mixing rests on speed and accuracy.
+Run `python3 scripts/check-design.py` for the arithmetic. At batch one and 8,192 tokens the **estimated** persistent sequence state is 24.75 / 30.94 / 37.13 MiB at Fast / Standard / Deep. Standard holds five global caches, three truncated local caches, two delta states and four convolution tails. The [frozen all-global decoder](architecture.md) needs 84 MiB at Standard. These are capacities excluding working memory, activations, allocation granularity, clock records and tool state. Even the projected 53 MiB saving is small on an 18 GiB Mac. The case for hybrid mixing rests on speed and accuracy.
 
 ### Memory inside the shared pair
 
