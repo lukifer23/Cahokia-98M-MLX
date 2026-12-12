@@ -15,7 +15,7 @@
 - The full-size opening curriculum and hybrid optimizer ran on the same trajectory. Exact state recovery was verified at update 17. Resume only from a validated update boundary and charge lost work to the original campaign ledger.
 - Publish code and sanitized evidence. Keep credentials, corpus text, answers, and weights local.
 
-The early II review is complete at the retained `first-2m` pin (update 532). The next managed time boundary is six cumulative II broad hours. Let the 20-minute saves and 30-minute evaluations run within the same worker.
+The early II review is complete at the retained `first-2m` pin (update 532). The next managed time boundary is 24 cumulative II broad hours. Let the 20-minute saves and 30-minute evaluations run within the same worker.
 
 Use [the context procedure](docs/long-context.md) to transition only at a released, verified broad endpoint. The transition pins the broad endpoint, changes the stage of this run and preserves the rolling history. Do not enter the context stage for ordinary evaluation.
 

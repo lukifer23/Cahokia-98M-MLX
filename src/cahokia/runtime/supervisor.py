@@ -208,9 +208,9 @@ def launch(name, config=None, *, batch_size=None, transition=None):
 
 def review_window(elapsed, *, successor=False):
     # Cahokia II completed its early review at the first 2M text boundary.
-    milestones = (21600, 86400, 172800, 259200, BROAD_BUDGET_SECONDS)
+    milestones = (86400, 172800, 259200, BROAD_BUDGET_SECONDS)
     if not successor:
-        milestones = (3600, *milestones)
+        milestones = (3600, 21600, *milestones)
     # Charge startup and checkpoint latency in the ledger. Avoid sub-minute restart windows.
     for milestone in milestones[:-1]:
         if milestone - elapsed >= 60:
