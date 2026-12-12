@@ -125,6 +125,8 @@ def main():
     context_run.add_argument("--updates", type=int, required=True)
     context_run.add_argument("--max-context", type=int, choices=(1024, 2048, 4096, 8192), default=8192)
     context_run.add_argument("--cooldown-updates", type=int, default=0)
+    successor = commands.add_parser("launch-ii", help="initialize the single Cahokia II trajectory")
+    successor.add_argument("--plan", type=Path, default=Path("configs/cahokia-ii.toml"))
     pretrain = commands.add_parser("launch-pretraining", help="launch a verified broad pretraining tranche")
     pretrain.add_argument("name")
     pretrain.add_argument("--plan", type=Path, required=True)
@@ -321,6 +323,16 @@ def main():
         except (OSError, ValueError) as exc:
             parser.error(str(exc))
         print(json.dumps(result, indent=2))
+        return
+    if args.command == "launch-ii":
+        import tomllib
+        from cahokia.runtime.supervisor import launch
+        from cahokia.training.ii import RUN, validate_plan
+
+        with args.plan.open("rb") as handle:
+            config = tomllib.load(handle)
+        validate_plan(config)
+        print(json.dumps(launch(RUN, config), indent=2))
         return
     if args.command in {"launch-context", "launch-sft", "launch-reward-control", "launch-policy", "launch-pretraining", "launch-qualification", "status", "pause", "resume", "stop", "admit-os-stop"}:
         from cahokia.runtime import supervisor

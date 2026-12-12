@@ -19,14 +19,14 @@ from cahokia.optim import optimizer_for
 from cahokia.training.checkpoint import restore_checkpoint, save_checkpoint
 
 
-def build_update(model, optimizer, depth, rates, *, supervised=False):
+def build_update(model, optimizer, depth, rates, *, supervised=False, objective=None):
     def loss(tokens, targets, assistant=None):
         losses = mx.fast.cross_entropy(model(tokens, depth), targets)
         if supervised:
             return mx.sum(mx.where(assistant, losses, 0.0)) / mx.maximum(mx.sum(assistant), 1)
         return mx.mean(losses)
 
-    value_and_grad = nn.value_and_grad(model, loss)
+    value_and_grad = nn.value_and_grad(model, objective if objective is not None else loss)
     gradient = mx.compile(value_and_grad, inputs=model.state, outputs=model.state)
     states = [model.state, optimizer.state]
 

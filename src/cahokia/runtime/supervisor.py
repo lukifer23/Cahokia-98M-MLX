@@ -99,6 +99,8 @@ def launch(name, config=None, *, batch_size=None):
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as exc:
             raise RuntimeError(f"worker is already running: {name}") from exc
+        if (path / "frozen.json").exists():
+            raise RuntimeError("operator-frozen run, see frozen.json")
         config = read_json(path / "config.json")
         if batch_size is not None:
             if config.get("phase") != "broad-pretraining" or not batch_size in (1, 2, 4):
@@ -219,27 +221,35 @@ def worker(name, attempt, inherited_lock):
         from cahokia.runtime.resources import GIB, ResourceGuard
         from cahokia.training import qualify
 
-        if phase not in {"qualification", "broad-pretraining", "common-sft", "context-continuation", "supervised-control", "verifiable-reward"}:
+        if phase not in {"ii-broad", "qualification", "broad-pretraining", "common-sft", "context-continuation", "supervised-control", "verifiable-reward"}:
             raise ValueError("invalid supervised phase")
         session = {"run": name, "attempt": attempt}
         with compute_session(f"managed-{phase}", receipt=session) as remaining:
             admit_checkpoint()
-            if phase == "broad-pretraining" and not checkpoints.exists():
+            if phase in ("broad-pretraining", "ii-broad") and not checkpoints.exists():
                 from cahokia.data.audit import audit_dataset
 
                 print(json.dumps({"corpus_audit": audit_dataset(home / "data" / dataset_name)}), flush=True)
             max_seconds = 900
-            if phase == "broad-pretraining":
-                elapsed = previous_phase_seconds("managed-broad-pretraining")
-                max_seconds = review_window(elapsed)
+            if phase in ("broad-pretraining", "ii-broad"):
+                first = previous_phase_seconds("managed-broad-pretraining")
+                second = previous_phase_seconds("managed-ii-broad")
+                elapsed = second if phase == "ii-broad" else first
+                max_seconds = min(review_window(elapsed), BROAD_BUDGET_SECONDS - first - second)
                 if max_seconds < 60:
                     raise RuntimeError("broad pretraining has reached its active budget allocation")
             controls = {
                 "checkpoint_root": checkpoints, "resume": checkpoints.exists(), "control": control,
-                "guard": ResourceGuard(home), "checkpoint_interval": checkpoint_interval,
+                "guard": ResourceGuard(home, power_telemetry_only=phase == "ii-broad"), "checkpoint_interval": checkpoint_interval,
                 "admit_checkpoint": admit_checkpoint, "session": session,
             }
-            if phase == "context-continuation":
+            if phase == "ii-broad":
+                from cahokia.training.ii import fit, validate_plan
+
+                validate_plan({**config, "dataset_name": dataset_name, "checkpoint_interval": checkpoint_interval})
+                report, outcome = fit(home / "data" / dataset_name, root, config=config,
+                                      time_budget=min(max_seconds, remaining), **controls)
+            elif phase == "context-continuation":
                 from cahokia.training.context import continue_context
 
                 elapsed = previous_phase_seconds("managed-context-continuation")

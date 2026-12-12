@@ -1,0 +1,21 @@
+# One continuous Cahokia II lineage. Never load a Cahokia I optimizer.
+phase = "ii-broad"
+dataset_name = "broad-v1"
+context = 1024
+accumulation = 4
+recipe = "hybrid"
+ns_steps = 3
+warmup_updates = 250
+checkpoint_interval = 1200
+validation_interval = 1800
+eval_documents = 72
+event_examples = 32
+
+[model]
+architecture = "cahokia-ii-v1"
+layout = "CSCGSDGSCGCG"
+seed = 20261211
+context_limit = 8192
+rope_base = 100000.0
+window = 256
+kv_heads = 3

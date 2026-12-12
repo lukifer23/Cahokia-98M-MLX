@@ -73,7 +73,8 @@ class Resources:
 
 
 class ResourceGuard:
-    def __init__(self, path, *, interval=10):
+    def __init__(self, path, *, interval=10, power_telemetry_only=False):
+        self.power_telemetry_only = power_telemetry_only
         self.path = path
         self.interval = interval
         self.baseline = None
@@ -91,14 +92,14 @@ class ResourceGuard:
         self.last = current
         self.last_at = now
         immediate = (
-            "low battery" if not current.on_ac and current.battery_percent <= 25 else
+            "low battery" if not self.power_telemetry_only and not current.on_ac and current.battery_percent <= 25 else
             "disk reserve" if current.free_disk_gib < 17 else
             "MLX active allocation over 11 GiB" if memory_bytes > 11 * GIB else None
         )
         sustained = (
             current.memory_free_percent < 15 or
             current.swap_used_mib - self.baseline.swap_used_mib > 1024 or
-            current.cpu_speed_limit < 65 or current.thermal_warning
+            (not self.power_telemetry_only and (current.cpu_speed_limit < 65 or current.thermal_warning))
         )
         self.strikes = self.strikes + 1 if sustained else 0
         reason = immediate or ("sustained memory, swap, or thermal distress" if self.strikes >= 3 else None)

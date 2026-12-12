@@ -169,6 +169,14 @@ def summarize(name):
         "by_depth": by_depth, "by_context": by_context, "recent_step_profile": step_profile, "segments": segmented, "evaluations": evaluations,
         "evaluation_events": evaluation_events, "checkpoint_writes": receipts,
     }
+    if config.get("phase") == "ii-broad":
+        report["lineage"] = "Cahokia II"
+        report["stream_targets"] = {stream: sum(r["useful_targets"] for r in rows if r["stream"] == stream)
+                                    for stream in ("mastery", "events", "text")}
+        report["fresh_broad_targets"] = report["stream_targets"]["text"]
+        report["program_fields"] = sum(r["program_fields"] for r in rows)
+        if rows:
+            report["last_stream"] = rows[-1]["stream"]
     if plan is not None:
         report.update(observed_replayed_targets=replayed_targets if spans_complete else None,
                       observed_replay_update_seconds=replay_seconds if spans_complete else None)
