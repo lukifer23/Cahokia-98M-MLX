@@ -38,7 +38,7 @@ class ModelTest(unittest.TestCase):
 
     def test_reference_and_cache_at_every_supported_depth(self):
         tokens = mx.array([[1, 19, 19, 50, 1099, 2, 4, 10, 70, 650, 11, 5]])
-        for depth in DEPTHS:
+        for depth in (*DEPTHS, 4):
             with self.subTest(depth=depth):
                 full = self.model(tokens, depth, offset=9_731, dtype=mx.float32)
                 ref = self.model(tokens, depth, offset=9_731, dtype=mx.float32, reference=True)
@@ -56,6 +56,37 @@ class ModelTest(unittest.TestCase):
                         self.assertGreater(mx.max(mx.abs(cache.slots[5][0] - cache.slots[7][0])).item(), 0.01)
                     with self.assertRaises(ValueError):
                         self.model(tokens, depth % 3 + 1, cache=cache)
+
+    def test_cache_growth_preserves_prefix_across_all_invocations(self):
+        tokens = mx.arange(262, dtype=mx.int32)[None, :]
+        for depth in (*DEPTHS, 4):
+            with self.subTest(depth=depth):
+                cache = self.model.new_cache(depth, capacity=262, position_offset=13)
+                self.model(tokens[:, :255], depth, cache=cache, dtype=mx.float32, last_only=True)
+                mx.eval(cache.slots)
+                prefix = cache.slots
+                self.model(tokens[:, 255:261], depth, cache=cache, dtype=mx.float32, last_only=True)
+                result = self.model(tokens[:, -1:], depth, cache=cache, dtype=mx.float32)
+                direct = self.model(tokens, depth, offset=13, dtype=mx.float32, last_only=True)
+                self.assert_close(result, direct, 5e-5, 5e-5)
+                for old, new in zip(prefix, cache.slots, strict=True):
+                    for a, b in zip(old, new, strict=True):
+                        self.assertEqual(a.shape[2], 256)
+                        self.assertEqual(b.shape[2], 262)
+                        self.assertTrue(mx.array_equal(a[:, :, :255], b[:, :, :255]).item())
+
+    def test_teacher_forcing_excludes_prompt_and_includes_last_target(self):
+        from cahokia.model.inference import score_document_reference
+
+        prefix, answer = list(range(10, 21)), [36, 732, 5]
+        for depth in DEPTHS:
+            receipt = score_document_reference(self.model, prefix, answer, depth=depth)
+            logits = self.model(mx.array([[*prefix, *answer[:-1]]]), depth).astype(mx.float32)
+            expected = -sum(nn_logit[token].item() for nn_logit, token in zip(
+                logits[0, len(prefix)-1:] - mx.logsumexp(logits[0, len(prefix)-1:], axis=-1, keepdims=True),
+                answer, strict=True))
+            self.assertEqual(receipt["targets"], len(answer))
+            self.assertAlmostEqual(receipt["loss_nats"], expected, places=4)
 
     def test_shared_gate_gradient_sums_unrolled_occurrences(self):
         block = self.model.blocks[5]

@@ -3,6 +3,7 @@
 import json
 import random
 import tempfile
+import time
 from collections import Counter, defaultdict
 from dataclasses import asdict
 from pathlib import Path
@@ -138,9 +139,15 @@ def paired_scores(original, alternative, *, expect_change):
             "decision_relation_correct": int(valid and ((decisions[0] != decisions[1]) == expect_change))}
 
 
-def evaluate(destination, tokenizer_path, generation, output, *, protocol=PROTOCOL):
+def evaluate(destination, tokenizer_path, generation, output, *, protocol=PROTOCOL, allowance=None):
+    import mlx.core as mx
+
+    from cahokia.campaign import artifact_home
+    from cahokia.runtime.resources import GIB, ResourceGuard
     from cahokia.model.inference import generate, load_checkpoint, score_document_reference
 
+    guard = ResourceGuard(artifact_home())
+    began = time.monotonic()
     manifest = json.loads((destination / "manifest.json").read_text())
     stream = destination / "cases.jsonl"
     if protocol not in (PROTOCOL, V2_PROTOCOL):
@@ -162,6 +169,9 @@ def evaluate(destination, tokenizer_path, generation, output, *, protocol=PROTOC
             or any(set(group) != set(variants) for group in by_pair.values())):
         raise ValueError("incomplete development challenge")
     model, tokenizer, state = load_checkpoint(generation, tokenizer_path)
+    expected = cases_v2(tokenizer) if protocol == V2_PROTOCOL else cases(tokenizer)
+    if items != list(expected) or manifest["context"] != CONTEXT or manifest["max_new_tokens"] != ANSWER_BUDGET:
+        raise ValueError("development challenge differs from the frozen generator or budget")
     metrics = defaultdict(Counter)
     likelihood = defaultdict(Counter)
     output.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -172,6 +182,11 @@ def evaluate(destination, tokenizer_path, generation, output, *, protocol=PROTOC
                           "candidate_protocol": "canonical-complete-answer-logprob-v1"}), file=receipt)
         for depth in DEPTHS:
             for pair, group in by_pair.items():
+                _, reason = guard.sample(mx.get_active_memory())
+                if reason or mx.get_peak_memory() > 11 * GIB or (
+                    allowance is not None and time.monotonic() - began > allowance - 30
+                ):
+                    raise RuntimeError(reason or "challenge resource or time limit")
                 responses = {}
                 candidates = {}
                 for label in ("original", "relevant_edit"):

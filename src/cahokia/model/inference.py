@@ -59,6 +59,8 @@ def score_document_reference(model, prefix_ids, reference_ids, *, depth):
     states = model.hidden(mx.array([tokens[:-1]], dtype=mx.int32), depth)
     targets = mx.array([reference_ids], dtype=mx.int32)
     loss = mx.sum(reference_target_nll(model.logits(states[:, -len(reference_ids):]), targets)).item()
+    if not math.isfinite(loss):
+        raise ArithmeticError("nonfinite reference likelihood")
     return {"targets": len(reference_ids), "loss_nats": loss, "nats_per_target": loss / len(reference_ids)}
 
 
@@ -203,12 +205,11 @@ def generate(
         "decode_tokens_per_second": (emitted - 1) / (end - first) if emitted > 1 and end > first else None,
         "mlx_peak_bytes": mx.get_peak_memory(), "mlx_active_bytes": mx.get_active_memory(), "depth": depth,
     }
+    trigrams = list(zip(answer, answer[1:], answer[2:]))
+    result.update(terminated=terminal is not None, content_tokens=len(answer),
+                  repeated_token_trigram_fraction=1 - len(set(trigrams)) / len(trigrams) if trigrams else None)
     if document_prefix:
-        trigrams = list(zip(answer, answer[1:], answer[2:]))
-        result.update(mode="document-prefix-v1", terminated=terminal is not None,
-                      termination="end_document" if terminal is not None else "token_limit",
-                      content_tokens=len(answer), repeated_token_trigram_fraction=(
-                          1 - len(set(trigrams)) / len(trigrams) if trigrams else None))
+        result.update(mode="document-prefix-v1", termination="end_document" if terminal is not None else "token_limit")
     if rng is not None:
         result.update(prompt_ids=ids, sampled_ids=sampled_ids, behavior_logprobs=behavior_logprobs,
                       temperature=temperature, sample_seed=seed, terminated=sampled_ids[-1] in stop)

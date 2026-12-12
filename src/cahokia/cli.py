@@ -669,8 +669,8 @@ def main():
             result = freeze(destination, tokenizer, protocol=protocol)
         else:
             output = home / "private" / "eval-runs" / f"{protocol}-{uuid.uuid4().hex}.jsonl"
-            with compute_session("development-challenge-evaluation"):
-                result = evaluate(destination, tokenizer, args.generation, output, protocol=protocol)
+            with compute_session("development-challenge-evaluation") as remaining:
+                result = evaluate(destination, tokenizer, args.generation, output, protocol=protocol, allowance=remaining)
         print(json.dumps(result, indent=2))
         return
     if args.command in {"freeze-eval", "verify-eval"}:
