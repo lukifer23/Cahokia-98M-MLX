@@ -462,15 +462,21 @@ def ii_monitor(source, output):
     loss.legend(ncol=2, fontsize=8, loc="upper right")
     dev = [p["development"] for p in points]
     for i, (label, field, color) in enumerate((
-        ("Required calls", lambda r: r["calls"]-r["false_calls"], DEPTH["Fast"]),
+        ("Required calls made", lambda r: r["calls"]-r["false_calls"], DEPTH["Fast"]),
         ("False calls", lambda r: r["false_calls"], DEPTH["Standard"]),
         ("Correct values", lambda r: r["correct_value"], DEPTH["Deep"]),
         ("Exact answers", lambda r: r["exact"], INK))):
         bars = calls.bar([j + (i-1.5)*.19 for j in range(len(dev))], [field(r) for r in dev],
                          width=.175, label=label, color=color)
         calls.bar_label(bars, fontsize=8, padding=1)
-    calls.set_xticks(range(len(points)), [f"{int(p['update']):,}" for p in points])
-    calls.set(title="B    Autonomous decisions", xlabel="Update", ylabel="Count", ylim=(0, 25))
+    labels = []
+    for p in points:
+        r = p["development"]
+        called_when_needed = r["calls"] - r["false_calls"]
+        withheld_when_unneeded = r["cases"] - r["required"] - r["false_calls"]
+        labels.append(f"{int(p['update']):,}\n{called_when_needed+withheld_when_unneeded}/{r['cases']}")
+    calls.set_xticks(range(len(points)), labels)
+    calls.set(title="B    Autonomous decisions", xlabel="Update and correct call decisions", ylabel="Count", ylim=(0, 25))
     calls.legend(ncol=2, fontsize=8, loc="upper left")
     for k, color, label in (("text", INK, "Text NLL"), ("canonical", DEPTH["Fast"], "Canonical return"),
                             ("writer", DEPTH["Standard"], "Writer return")):

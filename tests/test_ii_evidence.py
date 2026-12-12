@@ -85,6 +85,24 @@ class PublishedReviewTest(unittest.TestCase):
             for i, bound in zip((50, 1950), r["shuffled_95"], strict=True):
                 self.assertAlmostEqual(draws[i], bound, places=8)
 
+    def test_call_decisions_include_correct_abstentions(self):
+        source = Path(__file__).resolve().parents[1] / "docs/figures/ii-periodic.json"
+        for observation in json.loads(source.read_text())["evaluations"]:
+            group_total = 0
+            for family in observation["families"].values():
+                self.assertIn(family["required"], (0, family["cases"]))
+                if family["required"]:
+                    self.assertEqual(family["false_calls"], 0)
+                    group_total += family["calls"]
+                else:
+                    self.assertEqual(family["false_calls"], family["calls"])
+                    group_total += family["cases"] - family["calls"]
+                self.assertLessEqual(family["correct_value"], family["execution_ok"])
+                self.assertLessEqual(family["execution_ok"], family["calls"])
+            events = observation["development"]
+            missed = events["required"] - (events["calls"] - events["false_calls"])
+            self.assertEqual(group_total, events["cases"] - missed - events["false_calls"])
+
     def test_pooled_metrics_and_event_denominators(self):
         observed = set()
         for review in self.receipts["reviews"]:
