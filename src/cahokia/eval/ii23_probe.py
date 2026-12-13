@@ -202,8 +202,9 @@ def prefix(model,tok,engine,trials,history,check):
                     actual,writer = model.forward(xs,2,**args)
                     if not mx.array_equal(actual,h).item() or not mx.array_equal(w,writer).item():
                         raise ArithmeticError("instrumentation changed native state")
+                # Match the production teacher-forced GEMM shape before slicing.
+                z = model.logits(h)[0,len(ids):].astype(mx.float32)
                 h = h[:,len(ids):]
-                z = model.logits(h)[0].astype(mx.float32)
                 if persistent and (not mx.array_equal(z[0],scores[label][0]).item()
                                    or (label=="zero" and not mx.array_equal(z,scores[label]).item())):
                     raise ArithmeticError("persistence changed marker or zero input")
@@ -241,6 +242,8 @@ def prefix(model,tok,engine,trials,history,check):
                         original = old["native" if label=="native" else "swapped"]
                         if max(abs(a-b) for a,b in zip(original["prob"],record["gold"],strict=True))>1e-6:
                             raise ArithmeticError("historical likelihood disagreement")
+                        short = mx.softmax(model.logits(h)[0].astype(mx.float32),axis=-1)
+                        record["short_error"] = mx.max(mx.abs(short[mx.arange(len(gold)),mx.array(gold)]-targets)).item()
                         forced = {}
                         for j in sorted({0,negative,negative+1,diff}):
                             reply,stop = rollout(model,tok,ids,clock,vector,gold[:j])
