@@ -51,3 +51,42 @@ class Readout(unittest.TestCase):
             self.assertNotEqual(a.value, b.value)
             if t.group != "zero":
                 self.assertEqual(gain(a, 0), gain(b, 0))
+
+    def test_candidate_exclusion_and_replay(self):
+        from cahokia.eval.ii_serialization import examples
+
+        for batch in (0, 17, 79, 159, 255):
+            rows = examples(batch, set())
+            self.assertEqual(rows, examples(batch, set()))
+            self.assertEqual(len(rows), 16)
+            for start in (0, 4):
+                group = rows[start:start+4]
+                self.assertEqual(len({(r.neutral,r.case.clock,r.case.program) for r in group}), 1)
+                self.assertEqual(len({r.case.answer for r in group}), 4)
+                self.assertTrue(all(not any(c.isdigit() for c in r.neutral) for r in group))
+            self.assertTrue(all(not r.neutral for r in rows[8:]))
+            self.assertEqual(len({c.case.text for c in rows[12:]}), 1)
+            self.assertIsNone(rows[-1].case.clock.elapsed)
+            self.assertEqual(rows[-1].case.answer, "unknown")
+            held = int(rows[0].case.answer)
+            self.assertNotIn(str(held), [r.case.answer for r in examples(batch, {held})])
+        for index in (-1, 256, 1.5, True):
+            with self.assertRaises(ValueError):
+                examples(index, set())
+
+    def test_corrupt_neutral_result(self):
+        from dataclasses import replace
+        from cahokia.eval.ii_serialization import examples
+
+        c = examples(12, set())[1].case
+        engine = DecimalEngine()
+        verified(engine,c)
+        with self.assertRaises(ValueError):
+            verified(engine,replace(c,answer=str(int(c.answer)+1)))
+
+    def test_incomplete_and_reordered_evidence(self):
+        aggregate = runpy.run_path(str(Path(__file__).resolve().parents[1]/"scripts/ii-readout.py"))
+        with self.assertRaises(ValueError):
+            aggregate["collect"]([])
+        with self.assertRaises(ValueError):
+            aggregate["collect"]([dict(root=0, group="novel", depth=2)])
