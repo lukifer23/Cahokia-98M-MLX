@@ -13,7 +13,7 @@ from cahokia.eval.ii_diagnostics import forced_answer
 from cahokia.eval.ii_message import MessageView
 from cahokia.eval.ii_probes import digits
 from cahokia.eval.ii_readout_panel import FROZEN, NEUTRAL, gain, panel, verified, visible
-from cahokia.training.ii import check_causality
+from cahokia.eval.ii_readout_cache import compare
 
 
 def scalars(values):
@@ -190,8 +190,21 @@ def measure(model, optimizer, tokenizer, engine, check, emit, mode):
         emit(dict(protocol=identity, cache_diagnostic=localize(model, example, check),
                   delta=isolate_delta(model, example)))
         return
-    errors = check_causality(model, example)
-    emit(dict(protocol=identity, causal=errors))
+    # Diagnostic evidence only. A failing all-position check still blocks qualification.
+    # Preserve all three full-row outcomes and separately test every active answer prefix.
+    errors = [compare(model, example, 0, depth, precision="bf16", sequential=False)
+              for depth in (1, 2, 3)]
+    emit(dict(protocol=identity, causal=errors, full_cache_pass=all(r["passed"] for r in errors)))
+    if any(max(r["writer"], r["prefix"], r["answer"], r["marker"]) >= .05 for r in errors):
+        raise ArithmeticError("active path disagreement")
+    ordinary = example[0][:1, :example[4][0].item()]
+    for depth in (1, 2, 3):
+        expected = model.hidden(ordinary, depth)
+        for factor in (0, 1, 4):
+            features = gain(verified(engine, cases[0]), factor)
+            observed = model.hidden(ordinary, depth, positions=mx.array([0]), returns=mx.array([features]))
+            if not mx.array_equal(expected, observed).item():
+                raise ArithmeticError("gain leaked into unmarked positions")
     if mode == "gain":
         for t in trials:
             for depth in ((2, 1, 3) if t.group=="novel" else (2,)):
