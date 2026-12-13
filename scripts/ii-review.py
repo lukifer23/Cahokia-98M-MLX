@@ -257,6 +257,17 @@ def review(args, emit, deadline):
         from cahokia.eval.ii_signal import execution_profile
         for depth in args.depth:
             emit({"execution_profile": execution_profile(model, tokenizer, engine, depth, check)})
+    if args.supplement:
+        from cahokia.eval import ii_supplement, ii_support
+        target = home / "milestones" / RUN / "ii-2h"
+        endpoint = verify_generation(target)
+        validate_cursor(endpoint)
+        check_sources(target, endpoint, root_source)
+        if (endpoint["refinement_window"] != "c" or endpoint["tokenizer_sha256"] != state["tokenizer_sha256"]
+                or endpoint["dataset_prefix_sha256"] != state["dataset_prefix_sha256"]):
+            raise ValueError("unexpected two-hour support identity")
+        support = ii_support.reconstruct(tokenizer, endpoint["next_event_cursor"], check)
+        emit({"supplement": ii_supplement.measure(model, tokenizer, engine, state, check, support)})
     if args.numerics:
         from cahokia.eval.ii_numerics import numerics
         for depth in args.depth:
@@ -292,11 +303,15 @@ def parse_args(argv=None):
     parser.add_argument("--resolution", action="store_true", help="one-second differences through the native forward")
     parser.add_argument("--curriculum", action="store_true", help="differentiate two mixed batches on broad-24h")
     parser.add_argument("--execution", action="store_true", help="profile supplied marker and counterfactual returns")
+    parser.add_argument("--supplement", action="store_true", help="Standard action and numerical audit at II.1 review")
     parser.add_argument("--numerics", action="store_true", help="compare gradients, resets and cached tool positions")
     args = parser.parse_args(argv)
     full = any(getattr(args, key) for key in EVENT_REVIEWS)
     if args.depth is None:
         args.depth = [1, 2, 3] if full else [2]
+    if args.supplement and (args.depth != [2] or args.pin not in ("ii-pre-refinement", "ii-2h")
+                            or not args.execution or not args.language or args.events != 32):
+        parser.error("--supplement requires the parent or ii-2h, --depth 2 --language --events 32 --execution")
     if args.curriculum and args.pin != "broad-24h":
         parser.error("--curriculum requires --pin broad-24h")
     if args.pin is not None and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", args.pin):
@@ -320,7 +335,7 @@ def main():
                 line = json.dumps(row, allow_nan=False)
                 print(line, file=log)
                 # Keep raw generated answers and decoded programs in the local receipt only.
-                private = next((key for key in ("diagnostics", "transfer", "places") if key in row), None)
+                private = next((key for key in ("diagnostics", "transfer", "places", "supplement") if key in row), None)
                 if private:
                     print(json.dumps({"recorded": private, "depth": row[private]["depth"]}), flush=True)
                 else:

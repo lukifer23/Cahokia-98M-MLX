@@ -8,7 +8,7 @@ from dataclasses import asdict
 from cahokia.compute.decimal import DecimalEngine
 from cahokia.compute.integers import strict_literals
 from cahokia.data.chat import user_prompt_ids
-from cahokia.data.events import BATCH, LENGTH
+from cahokia.data.events import BATCH, LENGTH, event
 from cahokia.data.ii_places import START, VERSION, verified_batch
 from cahokia.data.tokenizer import encode_text
 from cahokia.eval.ii_candidate import candidate
@@ -16,6 +16,24 @@ from cahokia.eval.ii_encoding import VERSION as CODE, decode
 from cahokia.eval.ii_exposure import cues, diversity, support
 from cahokia.eval.ii_supervision import Stream, availability
 from cahokia.eval.ii_transfer import labels
+
+
+def development_prompts(tokenizer, *, include_places):
+    from cahokia.eval import ii_crossed, ii_probes, ii_transfer, temporal
+    from cahokia.eval.ii_diagnostics import result_probes
+    panels = [event("development", i) for i in range(8192)]
+    panels.extend(c for group in temporal.scenarios() for c in group.variants.values())
+    panels.extend(c for group in ii_transfer.scenarios() for c in group.values())
+    panels.extend(result_probes())
+    for factory in (ii_probes.bindings, ii_crossed.rotations):
+        panels.extend(c for _, c in factory())
+    panels.extend(c for _, _, group in ii_probes.numbers() for c in group)
+    for factory in (ii_crossed.crossed, ii_crossed.contrasts, ii_crossed.development_batches):
+        panels.extend(c for _, group in factory() for c in group)
+    if include_places:
+        from cahokia.eval.ii_places import transfer
+        panels.extend(c for _, pair in transfer() for c in pair)
+    return {tuple(user_prompt_ids(tokenizer, c.text)) for c in panels}
 
 
 def verify_direct(c):

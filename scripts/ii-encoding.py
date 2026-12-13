@@ -109,6 +109,37 @@ def projection(x, rows, weight):
                 **distribution(z, np.asarray([v for v, _ in rows])))
 
 
+def moments(pin):
+    """Read selected FP32 leaves only after inspecting the complete generation."""
+    totals = {}
+    with (pin/"optimizer.safetensors").open("rb") as f:
+        size = int.from_bytes(f.read(8), "little")
+        header = json.loads(f.read(size))
+        for key, meta in header.items():
+            if key.startswith(("states.0.blocks.5.", "states.0.blocks.6.")):
+                group = "shared_muon_v"
+            elif key.startswith(("states.2.reader.", "states.2.writer.", "states.2.clock.", "states.2.message.")):
+                group = key.split(".")[2]+"_"+key[-1]
+            else:
+                continue
+            start, end = meta["data_offsets"]
+            f.seek(8+size+start)
+            x = np.frombuffer(f.read(end-start), dtype="<f4").reshape(meta["shape"])
+            if meta["dtype"] != "F32" or not np.isfinite(x).all():
+                raise ValueError("bad optimizer leaf")
+            if group != "shared_muon_v" and key.endswith(".v") and (x < 0).any():
+                raise ValueError("negative second moment")
+            pieces = [(group, x)]
+            if group.startswith("reader"):
+                pieces = [(group+"_0_30", x[:, :31]), (group+"_31_47", x[:, 31:])]
+            for name, values in pieces:
+                n, power = totals.get(name, (0, 0.))
+                totals[name] = (n+values.size, power+float(np.sum(values.astype(np.float64)**2)))
+    if len(totals) != 11:
+        raise ValueError("missing optimizer groups")
+    return {k: dict(n=n, rms=(power/n)**.5) for k, (n, power) in totals.items()}
+
+
 def analyze(pin):
     import mlx.core as mx
     from cahokia.model import Linear
@@ -135,6 +166,7 @@ def analyze(pin):
         previous, old = inspect(base/"ii-pre-refinement", None)
         prior = np.frombuffer(old["reader.weight"], dtype=np.float32).reshape(768, 48)
         receipt["previous"] = previous["state_digest"]
+        receipt["optimizer_rms"] = [moments(base/"ii-pre-refinement"), moments(base/pin)]
         receipt["change_from_parent"] = np.linalg.norm(weight-prior, axis=0).tolist()
     return receipt
 

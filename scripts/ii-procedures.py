@@ -167,21 +167,9 @@ def main():
     path = artifact_home() / "data/broad-v1/tokenizer.json"
     tokenizer, engine = load_tokenizer(path), ProgramEngine()
     if args.availability or args.refinement is not None:
-        from cahokia.eval import ii_candidate, ii_crossed, ii_probes, ii_transfer, temporal
-        from cahokia.eval.ii_diagnostics import result_probes
-        panels = [event("development", i) for i in range(8192)]
-        panels.extend(c for group in temporal.scenarios() for c in group.variants.values())
-        panels.extend(c for group in ii_transfer.scenarios() for c in group.values())
-        panels.extend(result_probes())
-        for factory in (ii_probes.bindings, ii_crossed.rotations):
-            panels.extend(c for _, c in factory())
-        panels.extend(c for _, _, group in ii_probes.numbers() for c in group)
-        for factory in (ii_crossed.crossed, ii_crossed.contrasts, ii_crossed.development_batches):
-            panels.extend(c for _, group in factory() for c in group)
-        if args.refinement is not None:
-            from cahokia.eval.ii_places import transfer
-            panels.extend(c for _, pair in transfer() for c in pair)
-        forbidden = {tuple(user_prompt_ids(tokenizer, c.text)) for c in panels}
+        from cahokia.eval import ii_candidate
+        from cahokia.eval.ii_places_audit import development_prompts
+        forbidden = development_prompts(tokenizer, include_places=args.refinement is not None)
         if args.refinement is not None:
             from cahokia.eval.ii_places_audit import audit as refined_audit
             results = refined_audit(tokenizer, forbidden, args.refinement)
