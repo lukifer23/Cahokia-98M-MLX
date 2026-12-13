@@ -6,7 +6,7 @@
 
 **Cahokia I.** How much does an extra invocation of a shared block pair buy during small-scale language model training? We study a decoder with 97,536,768 distinct trainable parameters under a 168-hour active compute ceiling on an 18 GiB laptop. We intervene on inference depth while holding weights and validation tokens fixed. At the day-one checkpoint (267,436,032 applied targets), a second pass reduced pooled loss by 0.01259 bits per original byte on 72 documents. A third pass increased it by 0.00137. After another 104 million targets, the second pass still improved 70 of 72 documents, while the third improved eight. The pooled Standard gain across checkpoints was .38%, with a paired interval spanning zero. Better prose coincided with worse Python on 60 of 64 independent repositories. Neither checkpoint solved three informal task probes. Isolating the third pass’s directional change worsened prediction at both checkpoints. Removing earlier history raised loss, but none of the greedy outputs on the structured edit test parsed. We also find a substantial association between training-source composition and gradient clipping. In an exploratory test, averaging four retained checkpoints reduced pooled loss from 1.42620 to 1.30833 bits per byte against the latest raw pin. The average improved agreement and one lookup task while worsening Python variable binding. No averaged model produced a valid structured answer. The dataset is small, checkpoints are dependent, and there is no independently trained untied control.
 
-**Cahokia II.** We started a separate 97,536,768-parameter model from random initialization on the same host. We integrate recurrent depth, four sequence operators, event time and a typed program return. A single trajectory receives text and procedural supervision. Standard improved from 2.45572 bits per byte at 2.00M natural targets to 1.49207 at 149.92M. Cahokia I reached 1.48209 at [similar exposure](#language-near-150-million-text-targets). The new model learned to initiate calls. Across 28 scheduled evaluations, 63 of 64 correct return values came from [four recurring arithmetic prompts](#where-computation-breaks-down). We find little evidence of successful multi-step computation. A tiled delta implementation completed a read-only 16K backward pass at 5.68 GiB peak MLX allocation. [First checkpoint review](#cahokia-ii-at-two-million-text-targets) · [Methods and attribution](#cahokia-ii-methods-and-attribution) · [Opening evidence](#cahokia-ii-opening-evidence)
+**Cahokia II.** We started a separate 97,536,768-parameter model from random initialization on the same host. We integrate recurrent depth, four sequence operators, event time and a typed program return. A single trajectory receives text and procedural supervision. Standard improved from 2.45572 bits per byte at 2.00M natural targets to 1.45262 at 229.78M. Cahokia I averaged lower loss at [similar text exposure](#language-through-230-million-text-targets). Across 43 periodic evaluations, four recurring arithmetic prompts accounted for 105 of 106 correct return values. Only these prompts used [reference programs seen in training](#which-programs-did-the-model-see). We find little evidence of successful multi-step computation. A tiled delta implementation completed a read-only 16K backward pass at 5.68 GiB peak MLX allocation. [First checkpoint review](#cahokia-ii-at-two-million-text-targets) · [Methods and attribution](#cahokia-ii-methods-and-attribution) · [Opening evidence](#cahokia-ii-opening-evidence)
 
 ## Questions and design
 
@@ -476,11 +476,25 @@ We compared two Standard evaluations separated by just 12,288 natural targets, e
 | [I](figures/standard-validation.csv) | 36,598 | 149,905,408 | 1.48209 | 1.33385 | 1.51106 | 1.47691 | 3.98251 |
 | [II](figures/ii-periodic.json) | 38,545 | 149,917,696 | 1.49207 | 1.34661 | 1.53144 | 1.46268 | 4.01661 |
 
-The pooled gap was **+0.00997 BPB** for II, smaller than the variation between successive observations. For example, II moved from 1.52973 to 1.46603 to 1.49207 in the last three observations. The lowest periodic score so far was 1.45712 at 31,675. These measurements can fall between saves. We cannot select the best-scoring weights from an evaluation log.
+The pooled gap was **+0.00997 BPB** for II, smaller than the variation between successive observations. For example, II moved from 1.52973 to 1.46603 to 1.49207 in the three observations ending at 38,545. The lowest periodic score through that point was 1.45712 at 31,675. These measurements can fall between saves. We cannot select the best-scoring weights from an evaluation log.
 
 ![Periodic language scores and mean differences by source](figures/ii-comparison.png)
 
 As a descriptive check, we took the arithmetic mean of **every periodic observation** from 100M through 150M natural targets. The interval was chosen after observation. Pooled BPB averaged 1.46831 for I (nine scores) and 1.48340 for II (ten). The difference was +0.02224 on educational text, +0.02340 on Wikipedia and −0.00622 on Python. The 70/20/10 mixture NLL also favored I, 3.97679 versus 4.03434 nats per target. Pooled BPB weights by bytes, while mixture NLL weights per-source token losses. Repeated measurements share documents and nearby weights. Unevenly spaced evaluations on one run each cannot establish a component effect. The two generations used different behavioral tests, so we compare language only.
+
+### Language through 230 million text targets
+
+We kept the original 150M cutoff and examined the **next 15 periodic scores** from II through update 59,068. We included all 14 observations from I in the same exposure interval, above 150,000,000 and at most 229,781,504 natural targets. This is an exploratory follow-up. The [figure above](figures/ii-comparison.png) shows each observation at its actual exposure.
+
+| Mean over observations | [Cahokia I](figures/standard-validation.csv) | [Cahokia II](figures/ii-periodic.json) | II minus I |
+|---|---:|---:|---:|
+| Pooled BPB | 1.43756 | 1.45028 | +0.01272 |
+| Educational BPB | 1.32395 | 1.33578 | +0.01183 |
+| Wikipedia BPB | 1.50419 | 1.51923 | +0.01504 |
+| Python BPB | 1.33501 | 1.34294 | +0.00793 |
+| Mixture NLL | 3.92190 | 3.95680 | +0.03490 |
+
+II improved on all three sources relative to its own earlier interval. Its small Python advantage over I reversed. At the nearest observations, I scored 1.41753 BPB at 229,646,336 natural targets (update 56,066) and II scored 1.45262 at 229,781,504 (59,068, perplexity 50.99). The 0.03509 difference is larger than the average gap. II reached its lowest periodic BPB of 1.43155 at 48,224, then varied between 1.43260 and 1.48012. We see no sustained language advantage for the new system.
 
 ### Where computation breaks down
 
@@ -503,6 +517,16 @@ Across the ten observations in the 100M–150M interval the model made 159/160 r
 
 This localizes one failure before the result reader. On these tasks the writer supplies the wrong value even when the model invokes the tool. Increasing marker frequency alone cannot fix this. The [released-checkpoint review](evaluation.md#released-checkpoint-diagnostics) will separate opcode, address and register errors, then test whether supplying correct results improves answer likelihood and serialization. We leave the trajectory unchanged through the scheduled boundary.
 
+### Which programs did the model see?
+
+At update 59,068 the model called on 16/16 required and 12/16 unnecessary prompts. All 28 programs executed. Two returned the requested value, both in arithmetic. Eight answers were exact and all 32 terminated. Over the 15 evaluations after the earlier report there were 228/240 required calls and 132/240 false calls. Of 360 executions, 42 returned a requested value. All 42 came from arithmetic. The model answered 82/480 presentations exactly. The repeated 32 prompts remain the units of observation.
+
+![Demonstrated writer programs and autonomous performance by task family](figures/ii-programs.png)
+
+We [reconstructed the training supervision](data.md#program-coverage) through 59,068. Among 47,248 distinct example indices, 23,624 had a program. All **16 distinct sequences of operations and operand addresses** had appeared by update 248. In the development panel, the four arithmetic prompts used demonstrated sequences. The other 12 required prompts demanded new combinations. For expiry each individual field had received positive supervision at the same instruction position. Register and chain prompts required at least one field label never targeted in that position. An equivalent alternative may exist, so an unfamiliar reference sequence alone does not imply an impossible task.
+
+Over 43 evaluations, the model returned correct values on 105/172 arithmetic presentations, 0/172 register presentations, 0/172 expiry presentations and 1/172 chains. The family and exposure differences coincide with task difficulty and format. These data cannot distinguish failure to learn the demonstrated programs from failure to transfer them. The [matched program panel](evaluation.md#matched-program-transfer) isolates operation changes on identical numbers. It was frozen before model scoring. No model results on that panel are reported here.
+
 ### What moved during learning
 
 The mean absolute message coefficient after tanh rose from 0.01966 at the pin to 0.05706 at [1,410](figures/ii-weights-1410.json), 0.10638 at [2,285](figures/ii-weights-2285.json), 0.16027 at [3,168](figures/ii-weights-3168.json), and [0.20539 at 4,038 and 0.24086 at 4,898](figures/ii-weights-4898.json). Of 768 channels, the count below 0.01 fell from 255 at the pin to one at 4,898. None exceeded 0.95. This shows movement in the mixing coefficients. The [paired review](evaluation.md#released-checkpoint-diagnostics) will measure actual message RMS against the anchor and compare losses and answer transitions across depths.
@@ -511,7 +535,11 @@ The final 100 natural updates at the pin clipped 24 times, compared with 329/489
 
 The [earlier export](https://github.com/lukifer23/Cahokia-98M-MLX/blob/c04ae73cdac8deb9a6df3dd5bd7cbc023b2c1cb5/docs/figures/ii-periodic.json) preserves the 4,898 cutoff. At the [verified save at 39,099](figures/ii-weights-39099.json), mean absolute message coefficient was **0.75738**. The 5th, 50th and 95th percentiles were 0.342, 0.802 and 0.985. No channels were below 0.01 and 120 exceeded 0.95. The large gap between sampled saves prevents dating this change precisely. Gate magnitude alone cannot establish useful information transfer.
 
-Through 39,099, 25,369/37,128 text steps and 1,954/1,954 fresh procedural steps clipped. The last 100 steps of each stream clipped 96 and 100 times with median multipliers 0.850 and 0.192 respectively. Text throughput was 3,069 targets per synchronized text second, or 3,501 Fast, 3,075 Standard and 2,722 Deep after excluding each depth's first text step. Including opening and procedural steps gives 2,985 next-token targets per synchronized update second across all streams. These [timings](figures/ii-periodic.json) exclude the cost of periodic checks and checkpoint writes.
+Through [39,099](https://github.com/lukifer23/Cahokia-98M-MLX/blob/3f0e63e69e1ebbea871bd7f4ddd0529636de1e26/docs/figures/ii-periodic.json), 25,369/37,128 text steps and 1,954/1,954 fresh procedural steps clipped. The last 100 steps of each stream clipped 96 and 100 times with median multipliers 0.850 and 0.192 respectively. Text throughput was 3,069 targets per synchronized text second, or 3,501 Fast, 3,075 Standard and 2,722 Deep after excluding each depth's first text step. Including opening and procedural steps gives 2,985 next-token targets per synchronized update second across all streams.
+
+At the [58,983 save](figures/ii-weights-58983.json), the mean absolute message coefficient reached 0.85367, with median 0.93062 and 324/768 channels above 0.95. To distinguish useful transmission from saturation we need the actual message relative to the anchor, the earlier-pass gradients and paired depth effects. The gate alone gives none of these.
+
+Through [59,068](figures/ii-periodic.json), 43,484/56,099 text steps and all 2,952 fresh procedural steps clipped. The latest 100 of each clipped 93 and 100 times with median multipliers 0.854 and 0.169. Synchronized throughput was 3,076 natural targets/s on text steps and 2,992 total targets/s across all updates. Excluding the first text step at each depth gives 3,510 Fast, 3,083 Standard and 2,728 Deep. Synchronized rates exclude periodic checks and checkpoint writes. The [live charged rate](progress.md#cahokia-ii-at-22-hours) includes those costs.
 
 ### Does a procedural update disrupt the next text step?
 

@@ -23,6 +23,21 @@ The [candidate](../src/cahokia/data/procedural.py) is inactive. Versioned traini
 
 The sample contained 6,144 distinct prompts and 2,048 intentional time pairs, no repeated full events, no prompt overlap with the two original samples and 22 rejected pair draws. The maximum accepted input length was 128. Distinct templates can still share semantic structure. The dispatch tape has a fixed operator sequence and missing time itself predicts abstention. The audit does not establish generalization or guarantee future uniqueness. Keep the original training generator and cursors until a reviewed boundary and evidence justify an explicit transition. The [temporal development protocol](evaluation.md#matched-temporal-development) has separate templates, seed space and scenario identities. Neither generator reads the sealed panel.
 
+### Program coverage
+
+The [periodic exporter](../scripts/ii-evidence.py) checks the training generator digest and tokenizer, regenerates the original training indices and reconciles each batch's assistant and field counts. Through update 59,068 it accounted for **47,248 indices** (the opening 16 plus 47,232 fresh examples), 149,136 assistant targets and 176,783 supervised program fields. The repeated opening contributes to target counts once per update. The [audit](../src/cahokia/eval/ii_transfer.py) independently runs the canonical program for each of the 23,624 program-bearing indices through Wasmtime and the host verifier. This checks the labels. The writer can select different programs during training.
+
+For coverage, a program is an ordered list of opcodes and operand addresses. The same addresses can refer to different numbers on different examples. Six arithmetic programs, one register program, two expiry programs and seven sum lengths exhaust the **16** sequences observed by update 248. We also check instruction order without addresses and whether each individual target has previously occurred at its slot and head, including HALT when space remains and omitting LOAD's unused operand.
+
+| Original development task | Demonstrated pattern | New demand |
+|---|---|---|
+| Arithmetic | Six operations with the same two addresses | The four prompts use familiar minimum and comparison programs |
+| Registers | Add, then multiply by a third literal | Subtract, then double via an initialized register |
+| Expiry | Select by time, then add | Select by time, then subtract |
+| Chain | Load, then repeatedly add | Load, then repeatedly take a minimum |
+
+See the [coverage figure](figures/ii-programs.png) and [matched program protocol](evaluation.md#matched-program-transfer). The new panel stays separate from both training generators. Its reference programs were all executed and verified before scoring. The longest case needs 31 shifted input positions.
+
 ## Cahokia I and shared infrastructure
 
 ## Engineering qualification corpus

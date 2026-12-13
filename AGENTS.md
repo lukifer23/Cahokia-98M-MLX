@@ -1,6 +1,6 @@
 # Cahokia operating contract
 
-**Active lineage, December 11, 2026.** [Cahokia II](docs/cahokia-ii.md) uses run `cahokia-ii`. The original `broad-first` is frozen at 90,668. Keep its local freeze marker, rolling checkpoints, pins, corpus and ledger. Never resume it as routine recovery or substitute its weights or optimizer.
+**Active lineage, December 12, 2026.** [Cahokia II](docs/cahokia-ii.md) uses run `cahokia-ii`. The original `broad-first` is frozen at 90,668. Keep its local freeze marker, rolling checkpoints, pins, corpus and ledger. Never resume it as routine recovery or substitute its weights or optimizer.
 
 - Read `uv run --frozen cahokia status cahokia-ii`, `run-report cahokia-ii`, `campaign-report` and `storage --peak-gib 2` before any compute. Do not launch a second worker or run MLX checks alongside an active job.
 - One integrated model and training history. No pilot networks, shadow models or extra branches. Use the real trajectory and actual checkpoints. Separate opening repetitions, natural targets, assistant targets and supervised program fields.
@@ -16,6 +16,8 @@
 - Publish code and sanitized evidence. Keep credentials, corpus text, answers, and weights local.
 
 The early II review is complete at the retained `first-2m` pin (update 532). The next managed time boundary is 24 cumulative II broad hours. Let the 20-minute saves and 30-minute evaluations run within the same worker.
+
+At the 24-hour exit, verify the actual final save and outgoing Standard record before pinning `broad-24h`. Check both language and per-family event counts with `--verify-outgoing --language --events 32`. Include the frozen [program transfer panel](docs/evaluation.md#matched-program-transfer) on both pins. Keep the same clean evaluator revision across the comparison. The training generator, objective and holdout remain unchanged.
 
 Read `ii_health`, `ii_exposure`, `ii_runway` and `recent_by_stream` in the run report. A moving heartbeat alone cannot establish optimizer progress. Inspect a stale progress flag against validation and checkpoint activity. Verify a published save with the CPU-only [state inspector](docs/checkpoints.md#compatibility-and-stage-boundaries). At release follow the [paired review procedure](docs/evaluation.md#released-checkpoint-diagnostics), including outgoing parity. Keep the proposed curriculum and strict parser isolated until a versioned transition is qualified. Publish only allowlisted aggregates. Never publish a raw review file.
 

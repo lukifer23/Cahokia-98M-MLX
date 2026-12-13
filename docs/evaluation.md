@@ -27,12 +27,12 @@ These are read-only protocols awaiting a free compute slot. First confirm that t
 
 ```sh
 uv run --frozen python scripts/ii-review.py --pin broad-24h --verify-outgoing --language --events 32 --depth 1 2 3
-uv run --frozen python scripts/ii-review.py --pin first-2m --language --diagnostics --temporal
-uv run --frozen python scripts/ii-review.py --pin broad-24h --diagnostics --temporal
+uv run --frozen python scripts/ii-review.py --pin first-2m --language --events 32 --diagnostics --temporal --transfer
+uv run --frozen python scripts/ii-review.py --pin broad-24h --diagnostics --temporal --transfer
 uv run --frozen python scripts/ii-review.py --pin broad-24h --numerics
 ```
 
-The [review script](../scripts/ii-review.py) charges the campaign ledger, verifies the generation, bound files, corpus registration, tokenizer, MLX revision and restored state, then rechecks the model and optimizer digest on exit. The outgoing check matches the producing ledger row, commit, update, save digest and timed evaluation. Standard must match pooled and per-domain counts and differ by at most 0.000001 nats per target. Paired language intervals resample documents within source. Retain private case records under the campaign home. Repeat all three depths on both pins with the same clean evaluator commit.
+The [review script](../scripts/ii-review.py) charges the campaign ledger, verifies the generation, bound files, corpus registration, tokenizer, MLX revision and restored state, then rechecks the model and optimizer digest on exit. The outgoing check matches the producing ledger row, commit, update, save digest and timed evaluation. Standard must match pooled and per-domain counts and differ by at most 0.000001 nats per target. With `--events 32` it also checks every recorded greedy count for the full panel and each family, excluding latencies. The worker stores aggregates, so agreement cannot rule out offsetting changes within one family. Paired language intervals resample documents within source. Retain private case records under the campaign home. Repeat all three depths on both pins with the same clean evaluator commit.
 
 The [decision protocol](../src/cahokia/eval/ii_diagnostics.py) observes the first real greedy prediction. Partition the 32 cases by whether a program is required. Record marker probability, rank (lowest ID wins ties), logit margin over the strongest rival, end-turn probability, entropy and greedy outcome. AUC compares all 16 × 16 required/unnecessary scores with half credit for ties. A late generated marker still counts as an autonomous call. Greedy generation length includes control steps. Keep four conditions separate.
 
@@ -46,6 +46,24 @@ The [decision protocol](../src/cahokia/eval/ii_diagnostics.py) observes the firs
 A program returning the reference number may match by coincidence. Report exact tape matches separately from other matches, including those preserving the reference **program function** on finite single-operand perturbations. That last check cannot prove semantic equivalence. Compare label likelihood including end-turn, exact generation and changed responses under unavailable, bit-flipped, alternative verified and irrelevant event inputs. Bit flips alter only value features and are never labeled successful computation. An expiry edit also changes the target, so analyze it separately. A separate 22-row addition probe includes two decompositions of each signed result including zero. It never enters autonomous accuracy.
 
 The [recurrence protocol](../src/cahokia/eval/ii_recurrence.py) checks traced final states against the real forward pass. It measures clock, residual, message and result RMS, displacement and cosine between invocations, delta state norm and retention/write quantiles. We also differentiate the first reference answer token loss backwards through the shared messages with the supplied result fixed. Report RMS sensitivity to each invocation’s output separately from tied weight gradients. Half-life assumes a constant gate and no subsequent write interference. The first 16 development events yield separate assistant, marker, opcode, left and right argument sums and denominators, verified against the original objective, with raw group gradient norms for both return sources. These are checkpoint probes. They cannot reconstruct historical training components. Matched binding reversals compare two single-token candidates after 0, 8, 32 or 96 distractor assignments. Count both directions correct to guard against a fixed digit preference. This tests the whole model.
+
+### Matched program transfer
+
+We froze [ii-program-transfer-v1](../src/cahokia/eval/ii_transfer.py) after the 43rd periodic observation and before any model scoring. The fingerprint covers ordered prompts, token IDs, clock features, target encodings and reference programs. All 224 cases across 84 scenarios require a program. The original 32-prompt panel remains the measure of false calls. The new cases diagnose transfer on three families where the original development programs had no exact match in training.
+
+| Family | Demonstrated program structure | Operation edit | Other variation |
+|---|---|---|---|
+| Registers | Add, multiply by the literal two | Subtract, then multiply | Repeat both with implicit doubling, preserving the answer |
+| Expiry | Select a time-dependent balance and add | Subtract instead | Seven cases each at −9, −1, 0 and +9 seconds relative to the threshold |
+| Chain | Sum the list using successive registers | Take the minimum instead | Four cases at each length from two through eight |
+
+Each operation pair uses the same numbers in the same order and the same clock. The requested value always changes. A fixed program executed on both inputs therefore scores zero pairs correct. Wording and token lengths can change. The register notation comparison deliberately removes a literal and changes its reference address. The [coverage audit](data.md#program-coverage) confirms the reference structure of every base case occurs in training. No edited or implicit reference structure occurs there.
+
+**Primary endpoint.** At the 24-hour pin report, per family, the fraction of 28 scenarios where both autonomous programs returned the requested value on the base and operation edit. Use Standard depth and explicit doubling for the primary result. Report the paired edit-minus-base difference alongside it. Resample the 28 whole scenarios within each family 2,000 times for descriptive 95% percentile intervals. Report individual rates even if both endpoints are zero. The intervals describe variation over these cases and omit training-seed uncertainty.
+
+**Secondary diagnostics.** Repeat at the opening pin and other depths. Record calls, termination, canonical programs, exact answers, joint value and answer success, and supplied-marker writer accuracy. Missed calls remain failures for autonomous value accuracy. Average the register implicit-minus-explicit contrasts over the two operations within each scenario. A match on one input cannot prove program equivalence.
+
+If the base programs already fail under a supplied marker, inspect writer fields and familiarity with the new wording. If base programs work but edits fail, prioritize improving program diversity. If verified values are correct but responses fail, test the result reader and serialization with the separate forced conditions. Evaluate these alternatives before changing the active recipe.
 
 ### Matched temporal development
 
