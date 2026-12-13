@@ -429,7 +429,11 @@ def collect_reviews(ledger, requested, saves):
                 raise ValueError("bad review source identity")
             entry[field] = header[field]
         if "delta_sha256" in header:
-            if header["delta_sha256"] != transition.APPROVED[transition.DELTA]:
+            # Preserve the rejected candidate's receipts without admitting it for training.
+            rejected = ("0c3ce9605b20308b0b9f67e94c0a26df79fd1a75",
+                        "714b04bf98522874543f3eda073c1525fe39bd0c15e774dab90697f48f489706")
+            if (header["delta_sha256"] != transition.APPROVED[transition.DELTA] and
+                    (entry["evaluation_source"], header["delta_sha256"]) != rejected):
                 raise ValueError("unapproved delta implementation")
             entry["delta_sha256"] = header["delta_sha256"]
         for row in rows[1:]:

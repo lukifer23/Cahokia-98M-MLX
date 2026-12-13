@@ -2,10 +2,25 @@ import unittest
 
 import mlx.core as mx
 
-from cahokia.model.delta import chunked, sequential
+from cahokia.model.delta import chunked, delta_memory, sequential
 
 
 class DeltaTests(unittest.TestCase):
+    def test_leading_marker_with_and_without_incoming_memory(self):
+        q = mx.ones((1, 1, 37, 2))
+        v = mx.arange(74, dtype=mx.float32).reshape(q.shape)
+        gates = (mx.full(q.shape[:-1], .7), mx.full(q.shape[:-1], .5))
+        marker = (mx.arange(37) == 0)[None]
+        def read(reset, state=None):
+            return delta_memory(q, q, v, gates, reset, state)
+        carry = mx.ones((1, 1, 2, 2))
+        plain = mx.zeros_like(marker)
+        for a, b in zip(read(marker), read(plain), strict=True):
+            self.assertTrue(mx.array_equal(a, b).item())
+        for a, b in zip(read(marker, carry), read(marker, -carry), strict=True):
+            self.assertTrue(mx.array_equal(a, b).item())
+        self.assertFalse(mx.array_equal(read(plain, carry)[0], read(plain, -carry)[0]).item())
+
     def test_prefix_and_reset_gate_cannot_change_later_decay(self):
         # A large prefix defeats cancellation of whole-chunk log sums in FP32.
         # Hold the suffix fixed, including a repeated key and nonzero writes.

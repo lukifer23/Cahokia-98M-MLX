@@ -75,6 +75,10 @@ def delta_memory(q, k, v, gates, reset, state=None, *, reference=False):
     shape = (q.shape[0], q.shape[1], q.shape[-1], v.shape[-1])
     if state is None:
         state = mx.zeros(shape, mx.float32)
+        # With no incoming state the leading document marker is redundant.
+        # Preserve the original single-document reduction order. Never discard
+        # a leading reset on an incremental call with a real carry.
+        reset = reset & (mx.arange(q.shape[2]) != 0)
     if state.shape != shape:
         raise ValueError("inconsistent delta cache shape")
 

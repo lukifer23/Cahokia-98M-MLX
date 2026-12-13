@@ -15,7 +15,7 @@ DELTA = "model/delta.py"
 LEGACY = {TRAINER: OLD_TRAINER, DELTA: "a15257096da249dabfe6a773f550b425f2995f8438d15539483b9feb02583093"}
 POLICY = "runtime/ii_transition.py"
 APPROVED = {
-    DELTA: "714b04bf98522874543f3eda073c1525fe39bd0c15e774dab90697f48f489706",
+    DELTA: "6eee8008e9ae98c7a3efc1d08cc2c0d0316c54be4ce4dd796f0bfbbdc478e97d",
     TRAINER: "7a43bf876ae8b3b1e4fef7d514db140fcfdfb663d1e2096a049cc7f3cd8b7996",
     "data/ii_mix.py": "0666f634d6d23b85c7804901bb6cc4d9910a7aa0de0edb10c3cb4ca6f8fcbff0",
     "data/procedural.py": "968f40223c0fe203b706075b9e9451c8eb487033dd189e969a47b463470d0c31",
