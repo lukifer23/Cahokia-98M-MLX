@@ -185,6 +185,10 @@ def measure(model, optimizer, tokenizer, engine, check, emit, mode):
         raise ValueError("diagnostic panel changed")
     cases = [t.case for t in trials if t.group == "novel"]
     example = batch(tokenizer, engine, cases[:16])
+    if mode == "cache":
+        from cahokia.eval.ii_readout_cache import localize
+        emit(dict(protocol=identity, cache_diagnostic=localize(model, example, check)))
+        return
     errors = check_causality(model, example)
     emit(dict(protocol=identity, causal=errors))
     if mode == "gain":
