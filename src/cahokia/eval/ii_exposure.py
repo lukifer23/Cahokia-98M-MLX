@@ -143,7 +143,7 @@ def prospective(tokenizer, engine, batches=4096):
                 cues=cues(cases), support=support(cases))
 
 
-def replay(rows, saved, tokenizer, engine):
+def replay(rows, saved, tokenizer, engine, *, observe=None):
     """Cumulative weighted exposure, including repeated mastery. Separate fresh-only shortcut estimates."""
     all_cases, canonical, mixed, fresh = [], [], [], []
     return_schedules = {"canonical": Counter(), "predicted": Counter()}
@@ -172,6 +172,8 @@ def replay(rows, saved, tokenizer, engine):
             nt = sum(len(encode_text(tokenizer, c.answer))+1+bool(c.program) for c in cases)
             if (nf, nt) != (r["program_fields"], r["useful_targets"]):
                 raise ValueError("target exposure mismatch")
+            if observe is not None:
+                observe(r, cases)
             targets += nt
             fields += nf
             all_cases.extend(cases)

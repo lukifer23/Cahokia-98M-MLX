@@ -56,7 +56,7 @@ class MessageView:
                         cosine=v["dot"]/math.sqrt(v["current"]*v["prior"])) for k, v in self.stats.items()}
 
     def forward(self, tokens, depth, *, clock=None, cache=None, positions=None, execute=None, returns=None,
-                regions=None):
+                regions=None, trace=None):
         import mlx.core as mx
         from cahokia.model import EPSILON
         from cahokia.model.ii import rms
@@ -95,7 +95,12 @@ class MessageView:
         program = result = None
         for j in range(depth):
             step = mx.broadcast_to(mx.array([math.log1p(j), math.sin(j), math.cos(j)]), (1, 3))
-            x = anchor+model.clock(mx.concatenate((step, clock), axis=1)).astype(dtype)[:, None, :]
+            projected = model.clock(mx.concatenate((step, clock), axis=1))
+            x = anchor+projected.astype(dtype)[:, None, :]
+            if trace is not None:
+                trace[f"pass_{j+1}_fp32"] = projected
+                trace[f"pass_{j+1}_bf16"] = projected.astype(dtype)
+                trace[f"pass_{j+1}_anchor_plus_clock"] = x
             if j:
                 previous = h
                 message = mx.tanh(model.message).astype(dtype)*rms(previous-anchor)
@@ -107,6 +112,9 @@ class MessageView:
                 if result is not None:
                     x = x+result
             h = blocks(x, 5+2*j, 7+2*j)
+            if trace is not None:
+                trace[f"pass_{j+1}_input"] = x
+                trace[f"pass_{j+1}_hidden"] = h
             if j and regions:
                 self.observe(j, regions, anchor, message, previous, h)
             if not j and positions is not None:

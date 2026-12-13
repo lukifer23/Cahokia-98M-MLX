@@ -1,0 +1,97 @@
+{
+  "version": "ii-availability-candidate-v3",
+  "batches": 384,
+  "cases": 6144,
+  "calls": 2304,
+  "families": {
+    "comparison": 1536,
+    "serialization": 1536,
+    "reduction": 1536,
+    "transition": 1536
+  },
+  "clocks": {
+    "invariant/elapsed": {
+      "n": 1152,
+      "calls": 576,
+      "unknown": 0
+    },
+    "invariant/utc": {
+      "n": 1152,
+      "calls": 576,
+      "unknown": 0
+    },
+    "invariant/both": {
+      "n": 1152,
+      "calls": 576,
+      "unknown": 0
+    },
+    "invariant/neither": {
+      "n": 1152,
+      "calls": 576,
+      "unknown": 0
+    },
+    "time/elapsed": {
+      "n": 576,
+      "calls": 0,
+      "unknown": 0
+    },
+    "time/neither": {
+      "n": 192,
+      "calls": 0,
+      "unknown": 192
+    },
+    "time/both": {
+      "n": 576,
+      "calls": 0,
+      "unknown": 0
+    },
+    "time/utc": {
+      "n": 192,
+      "calls": 0,
+      "unknown": 192
+    }
+  },
+  "longest": 58,
+  "positions": {
+    "1": {
+      "calls": 1152,
+      "direct": 1152
+    },
+    "0": {
+      "direct": 1152,
+      "calls": 1152
+    }
+  },
+  "cmp_by_parity": {
+    "0": {
+      "1": 128,
+      "0": 128,
+      "-1": 128
+    },
+    "1": {
+      "1": 128,
+      "0": 128,
+      "-1": 128
+    }
+  },
+  "directions": {
+    "below": 768,
+    "at_least": 768
+  },
+  "lengths": {
+    "1": 1632,
+    "2": 96,
+    "3": 96,
+    "4": 96,
+    "5": 96,
+    "6": 96,
+    "7": 96,
+    "8": 96
+  },
+  "duplicate_inputs": 0,
+  "joint_cells": 48,
+  "checked_development_prompts": 8866,
+  "overlap": 0,
+  "sha256": "3acea5dfb06c6e77ee8fe4b0d119d72ca1bfb65dc9febdb53b448115f78b44dc",
+  "tokenizer": "51664427093e04fc68966cb4a9ab7a5889d82c3633403d4c46e5fe89e0929e41"
+}

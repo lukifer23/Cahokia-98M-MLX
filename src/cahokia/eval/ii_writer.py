@@ -72,6 +72,8 @@ def bit_profile(rows):
 
 def writer_report(cases, engine):
     """Keep the historical field convention, and count HALT and absent predictions separately."""
+    from cahokia.eval.ii_supervision import minimum_proof
+
     counts = Counter()
     lengths = defaultdict(Counter)
     confusion = defaultdict(Counter)
@@ -96,6 +98,13 @@ def writer_report(cases, engine):
         counts[out.status] += 1
         counts["premature_halt"] += len(actual) < len(case.program)
         counts["overrun"] += len(actual) > len(case.program)
+        if case.family == "chain" and minimum_proof(case.program, len(inputs)):
+            proven = minimum_proof(actual, len(inputs))
+            counts["minimum_cases"] += 1
+            counts["proven_alternative"] += proven and actual != case.program
+            counts["finite_only"] += not proven and details["consistent_alternative"]
+            counts["counterexample_found"] += (details["alternative_value_match"]
+                                                and not details["consistent_alternative"])
         for key in ("correct_value", "exact_program", "empty", "correct_length", "wrong_value",
                     "alternative_value_match", "consistent_alternative"):
             counts[key] += details[key]

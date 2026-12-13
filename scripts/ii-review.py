@@ -238,6 +238,15 @@ def review(args, emit, deadline):
         from cahokia.eval.ii_message import evaluate as messages
         for depth in args.depth:
             emit({"messages": messages(model, dataset, panel, documents, tokenizer, engine, depth, check)})
+    if args.crossed or args.signal or args.resolution:
+        from cahokia.eval import ii_crossed, ii_signal
+        for key, measure in (("crossed", ii_crossed.evaluate), ("signal", ii_signal.objective_signal),
+                             ("resolution", ii_signal.resolution)):
+            if getattr(args, key):
+                for depth in args.depth:
+                    check()
+                    emit({key: measure(model, tokenizer, engine, depth, check)})
+                    check()
     if args.numerics:
         from cahokia.eval.ii_numerics import numerics
         for depth in args.depth:
@@ -250,7 +259,8 @@ def review(args, emit, deadline):
     emit({"unchanged": True, "utc": utc_now()})
 
 
-EVENT_REVIEWS = ("curriculum", "diagnostics", "temporal", "transfer", "numerics", "probes", "messages")
+EVENT_REVIEWS = ("curriculum", "diagnostics", "temporal", "transfer", "numerics", "probes", "messages",
+                 "crossed", "signal", "resolution")
 
 
 def parse_args(argv=None):
@@ -266,6 +276,9 @@ def parse_args(argv=None):
     parser.add_argument("--transfer", action="store_true", help="score matched program edits and implicit constants")
     parser.add_argument("--probes", action="store_true", help="frozen binding and in-range numerical controls")
     parser.add_argument("--messages", action="store_true", help="compare native, zero and channel-permuted messages")
+    parser.add_argument("--crossed", action="store_true", help="clock availability, operand range and return controls")
+    parser.add_argument("--signal", action="store_true", help="matched development gradients without an update")
+    parser.add_argument("--resolution", action="store_true", help="one-second differences through the native forward")
     parser.add_argument("--curriculum", action="store_true", help="differentiate two mixed batches on broad-24h")
     parser.add_argument("--numerics", action="store_true", help="compare gradients, resets and cached tool positions")
     args = parser.parse_args(argv)

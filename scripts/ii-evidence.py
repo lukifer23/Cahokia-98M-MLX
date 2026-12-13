@@ -329,7 +329,97 @@ def decisions(data):
     return result
 
 
+def mechanism_metric(row):
+    """Only named aggregate cells. Never export per-example records, program outputs or token arrays."""
+    from cahokia.eval import ii_crossed, temporal
+
+    key, = row.keys()
+    raw = row[key]
+    digest = temporal.FROZEN_SHA256 if key == "resolution" else ii_crossed.FROZEN
+    depth = raw["depth"]
+    if raw["sha256"] != digest or depth not in (1, 2, 3):
+        raise ValueError("unexpected diagnostic identity")
+    result = dict(depth=depth, sha256=digest)
+    if key == "resolution":
+        groups = {}
+        for family in ("clock", "records"):
+            for timing in ("before", "after"):
+                group = family+"/"+timing
+                stages = ["features", "answer_logits"]
+                if family == "records":
+                    stages.extend(("writer", "call_logits"))
+                for i in range(1, depth+1):
+                    stages.extend(f"pass_{i}_{layer}" for layer in ("fp32", "bf16", "anchor_plus_clock", "input", "hidden"))
+                groups[group] = {}
+                for stage in stages:
+                    fields = "n identical l2_sum max_sum changed_sum"
+                    if stage.endswith("logits"):
+                        fields += " greedy_flip_sum"
+                    if stage == "writer":
+                        fields += " tape_changed"
+                    groups[group][stage] = numeric(raw["groups"][group][stage], fields)
+        result["groups"] = groups
+    elif key == "crossed":
+        base = "n called terminated exact correct_program_value"
+        result["rotation"] = {f"{i}/{j}": numeric(raw["rotation"][f"{i}/{j}"], base)
+                              for i in range(4) for j in range(2)}
+        cells, effects = {}, {}
+        for family in ("add", "lookup"):
+            fields = base+" changed improved regressed"
+            fields += (" supplied_changed supplied_exact supplied_nll supplied_delta supplied_targets"
+                       if family == "add" else " direct_nll direct_delta direct_targets")
+            for span in ("0/0", "0/1", "1/0", "1/1"):
+                for clock in ("both", "neither", "utc", "elapsed"):
+                    label = f"{family}/{span}/{clock}"
+                    cells[label] = numeric(raw["cells"][label], fields)
+        for name in sorted({k[0] for k, _ in ii_crossed.contrasts()}):
+            for kind in ("pair", "natural", "value", "metadata", "status"):
+                label = name+"/"+kind
+                if label not in raw["contrasts"]:
+                    continue
+                fields = ("n exact terminated echoed magnitude_error_sum digits_value_match nll tokens "
+                          "foil_nll foil_tokens margin prefer_target ties integer sign_errors matched_digits digits")
+                if kind == "pair":
+                    fields = "n changed both_exact"
+                elif kind != "natural":
+                    fields += " changed shift"
+                effects[label] = numeric(raw["contrasts"][label], fields)
+        result.update(cells=cells, contrasts=effects)
+    else:
+        def comparison(value):
+            fields = "objective error fields_nll "+" ".join(f"{k}_{suffix}" for k in
+                ("assistant", "marker", "nonmarker", "opcode", "lhs", "rhs") for suffix in ("sum", "nll", "targets"))
+            summary = dict(canonical=numeric(value["canonical"], fields),
+                           alternative=numeric(value["alternative"], fields))
+            for name in ("gradients", "answer_gradients"):
+                if name == "answer_gradients" and name not in value:
+                    continue
+                gradients = {}
+                for k in ("writer", "reader", "message", "embedding", "clock", "shared"):
+                    data = value[name][k]
+                    gradients[k] = numeric(data, "base_l2 other_l2 difference_l2")
+                    gradients[k]["cosine"] = None if data["cosine"] is None else numeric(data, "cosine")["cosine"]
+                summary[name] = gradients
+            return summary
+
+        result["batches"] = []
+        for (index, _), item in zip(ii_crossed.development_batches(), raw["batches"], strict=True):
+            if item["start"] != index:
+                raise ValueError("gradient batch mismatch")
+            group = dict(start=index, full=comparison(item["full"]), unavailable=comparison(item["unavailable"]))
+            for k in ("correct", "incorrect", "invalid"):
+                group[k] = numeric(item[k], "n")
+                if group[k]["n"]:
+                    group[k]["comparison"] = comparison(item[k]["comparison"])
+            if "mask_sensitivity" in item:
+                group["mask_sensitivity"] = comparison(item["mask_sensitivity"])
+            result["batches"].append(group)
+    return {key: result}
+
+
 def review_metric(row):
+    if row.keys() & {"crossed", "resolution", "signal"}:
+        return mechanism_metric(row)
     if "probes" in row:
         from cahokia.eval.ii_probes import SHA256
         r = row["probes"]
@@ -524,12 +614,18 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--through", type=int, required=True)
     parser.add_argument("--reviews", nargs="+", type=int)
+    parser.add_argument("--reviews-only", action="store_true", help="print separate sanitized review aggregates")
     parser.add_argument("--periodic", action="store_true", help="export aggregates without replacing opening evidence")
     args = parser.parse_args()
+    if args.reviews_only and (not args.reviews or not args.periodic):
+        parser.error("--reviews-only requires --periodic and --reviews")
     with closing(sqlite3.connect(f"{(artifact_home() / 'campaign.sqlite3').as_uri()}?mode=ro", uri=True)) as ledger:
         rows, info = collect(args.through, ledger, args.periodic)
         if args.reviews:
             info["reviews"] = collect_reviews(ledger, args.reviews, {(s["update"], s["digest"]) for s in info["saves"]})
+    if args.reviews_only:
+        print(json.dumps(info["reviews"], allow_nan=False, separators=(",", ":")))
+        raise SystemExit(0)
     destination = Path(__file__).resolve().parents[1] / "docs/figures/ii-opening"
     if args.periodic:
         info["dynamics"] = dynamics(rows)

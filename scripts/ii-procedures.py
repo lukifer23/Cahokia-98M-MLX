@@ -159,11 +159,28 @@ def mixture_audit(count, tokenizer, engine):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--mixed-batches", type=int, help="audit continuation batches from the day-one boundary")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--mixed-batches", type=int, help="audit continuation batches from the day-one boundary")
+    selection.add_argument("--availability", action="store_true", help="offline unregistered candidate only")
     args = parser.parse_args()
     path = artifact_home() / "data/broad-v1/tokenizer.json"
     tokenizer, engine = load_tokenizer(path), ProgramEngine()
-    if args.mixed_batches is not None:
+    if args.availability:
+        from cahokia.eval import ii_candidate, ii_crossed, ii_probes, ii_transfer, temporal
+        from cahokia.eval.ii_diagnostics import result_probes
+        panels = [event("development", i) for i in range(8192)]
+        panels.extend(c for group in temporal.scenarios() for c in group.variants.values())
+        panels.extend(c for group in ii_transfer.scenarios() for c in group.values())
+        panels.extend(result_probes())
+        for factory in (ii_probes.bindings, ii_crossed.rotations):
+            panels.extend(c for _, c in factory())
+        panels.extend(c for _, _, group in ii_probes.numbers() for c in group)
+        for factory in (ii_crossed.crossed, ii_crossed.contrasts, ii_crossed.development_batches):
+            panels.extend(c for _, group in factory() for c in group)
+        forbidden = {tuple(user_prompt_ids(tokenizer, c.text)) for c in panels}
+        results = ii_candidate.audit(tokenizer, engine, forbidden)
+        results["tokenizer"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    elif args.mixed_batches is not None:
         results = mixture_audit(args.mixed_batches, tokenizer, engine)
         results["tokenizer"] = hashlib.sha256(path.read_bytes()).hexdigest()
     else:
