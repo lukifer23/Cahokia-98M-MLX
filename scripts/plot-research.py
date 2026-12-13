@@ -738,6 +738,48 @@ def ii_checkpoint_diagnostics(data, output):
         finish(fig, output, f"ii-review-{review['ledger_row']}")
 
 
+def ii_exposure(source, output):
+    observed = json.loads((source / "ii-exposure-65551.json").read_text())["actual"]
+    prospect = json.loads((source / "ii-prospective.json").read_text())["prospective"]
+    day = next(s for s in observed if s["checkpoint"]["update"] == 64622)["all"]
+    mixed = observed[-1]["mixed"]
+    fig, (left, right) = plt.subplots(1, 2, figsize=(10, 4.9))
+    fig.subplots_adjust(left=.135, right=.96, wspace=.38, top=.72, bottom=.21)
+    heading(fig, "How much program variety reaches the writer?",
+            "Cahokia II   /   Reference programs weighted by training frequency. The generator audit looks ahead.",
+            "Effective count = exp(Shannon entropy). The right panel excludes HALT. Late slots have few examples.")
+    groups = [day, mixed, prospect["groups"]["retained"], prospect["groups"]["focused"], prospect["groups"]["paired"]]
+    labels = ["Day one", "47 mixed steps", "Retained", "Focused", "Paired"]
+    left.set_title("A    Concentration by source", loc="left", fontsize=11, pad=15)
+    for i, group in enumerate(groups):
+        y = 4-i
+        a, b = group["effective_shannon"], group["programs"]
+        left.plot([a, b], [y, y], color=GRID, lw=3)
+        left.scatter(a, y, color=DEPTH["Fast"], zorder=3, label="Effective" if not i else None)
+        left.scatter(b, y, color=DEPTH["Standard"], marker="D", s=23, zorder=3, label="Distinct" if not i else None)
+    left.axhline(2.5, color=MUTED, lw=.7, ls="--")
+    left.text(2900, 2.15, "Prospective", ha="right", color=MUTED, fontsize=8)
+    left.set_xscale("log")
+    left.set_xlim(8, 3400)
+    left.set_ylim(-.5, 4.5)
+    left.set_yticks(range(5), labels[::-1], fontsize=8)
+    left.set_xticks([10, 30, 100, 300, 1000, 3000], ["10", "30", "100", "300", "1k", "3k"])
+    left.grid(axis="x")
+    left.legend(loc="lower left", bbox_to_anchor=(0, -.31), ncol=2, fontsize=9)
+    right.set_title("B    Share of instructions other than ADD", loc="left", fontsize=11, pad=15)
+    for j, (group, name, color) in enumerate(((day, "Day one", DEPTH["Fast"]), (mixed, "47 mixed steps", DEPTH["Standard"]))):
+        slots = [group["by_slot"][str(i)] for i in range(8)]
+        counts = [sum(v.values())-v.get("halt", 0) for v in slots]
+        pct = [100*(1-v.get("add", 0)/n) for v, n in zip(slots, counts, strict=True)]
+        right.bar([i+.36*j-.18 for i in range(1, 9)], pct, width=.36, color=color, label=name)
+    right.set_xticks(range(1, 9))
+    right.set_yticks(range(0, 101, 25), [f"{k}%" for k in range(0, 101, 25)])
+    right.set_xlabel("Instruction position")
+    right.grid(axis="y")
+    right.legend(fontsize=8, loc="upper right")
+    finish(fig, output, "ii-exposure-65551")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="folder holding sanitized CSV and JSON snapshots")
@@ -750,6 +792,8 @@ def main():
     points = paired_checkpoints(args.milestones, args.panel, args.context) if args.milestones else None
     args.output.mkdir(parents=True, exist_ok=True)
     setup()
+    if (args.source / "ii-exposure-65551.json").exists():
+        ii_exposure(args.source, args.output)
     if (args.source / "ii-opening.json").exists():
         ii_figures(args.source, args.output)
     if (args.source / "ii-periodic.json").exists():

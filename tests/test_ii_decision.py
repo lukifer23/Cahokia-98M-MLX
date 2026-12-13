@@ -7,11 +7,14 @@ import runpy
 import unittest
 from pathlib import Path
 
+from cahokia.campaign import artifact_home
 from cahokia.compute.integers import strict_literals
 from cahokia.compute.program import ProgramEngine
 from cahokia.config import WIDTH
 from cahokia.data.events import event
+from cahokia.data.tokenizer import load_tokenizer
 from cahokia.eval import ii_probes, ii_transfer
+from cahokia.eval.ii_exposure import diversity, support
 from cahokia.eval.ii_message import permutation
 from cahokia.eval.ii_pair import ordered, paired, verify_order
 from cahokia.eval.ii_writer import bit_profile, tape, writer_report
@@ -100,6 +103,31 @@ class Decision(unittest.TestCase):
         with self.assertRaises(ValueError):
             tape([(9, 0, 0)])
 
+    def test_exposure(self):
+        old = evidence("curriculum")
+        prospective = evidence("prospective")["prospective"]
+        self.assertEqual((prospective["all"]["programs"], prospective["all"]["calls"], prospective["rejected"]),
+                         (old["programs"], old["verified_calls"], old["rejected_candidate_pairs"]))
+        actual = evidence("exposure-65551")["actual"]
+        for row in actual:
+            all_rows = row["all"]
+            self.assertEqual(all_rows["rows"], row["checkpoint"]["next_event_cursor"]+17*16)
+            self.assertEqual(sum(all_rows["lengths"].values()), all_rows["calls"])
+            self.assertEqual(sum(row["required_by_schedule"]["canonical"].values()), row["canonical_returns"]["n"])
+            self.assertAlmostEqual(sum(all_rows["by_slot"]["0"].values()), all_rows["calls"])
+        initial = [event("train", i) for i in range(16)]*17 + [event("train", i) for i in range(16, 432)]
+        self.assertEqual(diversity(initial)["programs"], actual[0]["all"]["programs"])
+        self.assertEqual(support(initial), actual[0]["support"])
+        day = actual[1]
+        self.assertEqual(day["probe_values"]["seen"], 80)
+        self.assertEqual(day["references"]["sign_mismatches"][15:], [0]*17)
+        self.assertEqual(day["support"]["chain/edit"]["unsupported"], 28)
+        self.assertEqual(actual[-1]["mixed"]["programs"], 98)
+        movement = evidence("movement-64634")
+        self.assertEqual(movement[0]["start_digest"], day["checkpoint"]["state_digest"])
+        self.assertEqual(movement[1]["end_digest"], actual[2]["checkpoint"]["state_digest"])
+        self.assertTrue(all(group["displacement_l2"] > 0 for r in movement for group in r["groups"].values()))
+
     def test_interventions(self):
         indices = permutation(WIDTH)
         self.assertEqual(sorted(indices), list(range(WIDTH)))
@@ -121,3 +149,16 @@ class Decision(unittest.TestCase):
         self.assertEqual(bit_profile(sample)["sign_mismatches"][15:], [0]*17)
         self.assertEqual(ii_probes.digits("30", "-30")["sign_errors"], 1)
         self.assertEqual(ii_probes.digits("30.", "30")["integer"], 0)
+
+    def test_local_frozen_panels(self):
+        path = artifact_home() / "data/broad-v1/tokenizer.json"
+        if not path.is_file():
+            self.skipTest("requires local campaign tokenizer")
+        engine = ProgramEngine()
+        tokenizer = load_tokenizer(path)
+        data = evidence("prospective")
+        self.assertEqual(ii_transfer.identity(tokenizer, engine), data["transfer"])
+        audit = ii_probes.frozen(tokenizer, engine)
+        self.assertEqual(audit, data["exploratory"])
+        self.assertEqual(2*audit["bag_best_call"], audit["binding_cases"])
+        self.assertEqual(2*audit["bag_best_opcode"], audit["binding_calls"])

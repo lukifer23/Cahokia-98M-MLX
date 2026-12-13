@@ -6,6 +6,7 @@ import json
 import math
 import re
 import statistics
+import sys
 from array import array
 from pathlib import Path
 
@@ -56,7 +57,7 @@ def validate(path):
     return state
 
 
-def inspect(path, reference):
+def inspect(path, reference, *, components=False):
     state = validate(path)
     h = hashlib.sha256()
     tracked, steps, counts = {}, [], []
@@ -79,13 +80,15 @@ def inspect(path, reference):
                 for offset in range(start, stop, 2**20):
                     chunk = handle.read(min(stop-offset, 2**20))
                     h.update(chunk)
-                    if name == FILES[0] and key in TRACK:
+                    if name == FILES[0] and (key in TRACK or (components and key.startswith(("blocks.5.", "blocks.6.")))):
                         tracked.setdefault(key, array("f")).frombytes(chunk)
                     if name == FILES[1] and key.endswith(".step"):
                         steps.append(int.from_bytes(chunk, "little"))
     if (h.hexdigest() != state["state_digest"] or steps != [state["update"]]*3
-            or counts != [114, 150] or set(tracked) != set(TRACK)):
+            or counts != [114, 150] or not set(TRACK).issubset(tracked)):
         raise ValueError("invalid II leaf counts, digest or optimizer steps")
+    if components and any(sum(k.startswith(f"blocks.{i}.") for k in tracked) != 9 for i in (5, 6)):
+        raise ValueError("incomplete shared blocks")
     gates = [abs(math.tanh(x)) for x in tracked["message"]]
     quantiles = statistics.quantiles(gates, n=100, method="inclusive")
     receipt = {k: state[k] for k in ("update", "targets_seen", "next_source_cursor", "next_event_cursor",
@@ -99,6 +102,35 @@ def inspect(path, reference):
         receipt["difference_l2"] = {
             k: math.sqrt(sum((x-y)**2 for x, y in zip(v, reference[k], strict=True))) for k, v in tracked.items()}
     return receipt, tracked
+
+
+def movement(paths):
+    """Actual FP32 model displacement between verified endpoints. No optimizer reconstruction."""
+    if sys.byteorder != "little":
+        raise ValueError("expected little-endian tensor storage")
+    previous = None
+    result = []
+    for path in paths:
+        receipt, current = inspect(path, None, components=True)
+        if previous is not None:
+            if previous.keys() != current.keys() or prior["update"] >= receipt["update"]:
+                raise ValueError("expected ordered checkpoints with matching tensors")
+            groups = {}
+            for key in current:
+                group = "shared" if key.startswith("blocks.") else key.split(".")[0]
+                totals = groups.setdefault(group, [0, 0., 0.])
+                totals[0] += len(current[key])
+                totals[1] += math.fsum(v*v for v in previous[key])
+                totals[2] += math.fsum((x-y)**2 for x, y in zip(current[key], previous[key], strict=True))
+            result.append(dict(start=prior["update"], end=receipt["update"],
+                               start_digest=prior["state_digest"], end_digest=receipt["state_digest"],
+                               text_steps=(receipt["next_source_cursor"]-prior["next_source_cursor"])//4096,
+                               event_steps=(receipt["next_event_cursor"]-prior["next_event_cursor"])//BATCH,
+                               groups={k: dict(elements=n, initial_l2=math.sqrt(a), displacement_l2=math.sqrt(b),
+                                               relative=math.sqrt(b/a) if a else None)
+                                       for k, (n, a, b) in groups.items()}))
+        prior, previous = receipt, current
+    return result
 
 
 def rolling_snapshot(root, tensors):
@@ -130,10 +162,21 @@ def rolling_snapshot(root, tensors):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pin", default="first-2m")
+    parser.add_argument("--movement", action="store_true", help="compare pin and both rolling generations")
     args = parser.parse_args()
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", args.pin):
         parser.error("invalid milestone name")
     root = artifact_home() / "checkpoints/managed-cahokia-ii"
+    if args.movement:
+        latest = (root / "latest").read_text().strip()
+        paths = sorted(p for p in root.iterdir() if GENERATION.fullmatch(p.name))
+        if len(paths) != 2 or paths[-1].name != latest:
+            raise ValueError("wait for checkpoint rotation to finish")
+        result = movement([artifact_home() / "milestones/cahokia-ii" / args.pin, *paths])
+        if latest != (root / "latest").read_text().strip():
+            raise ValueError("checkpoint rotated, retry")
+        print(json.dumps(result, indent=2, allow_nan=False))
+        return
     first, tensors = inspect(artifact_home() / "milestones/cahokia-ii" / args.pin, None)
     rolling = rolling_snapshot(root, tensors)
     print(json.dumps(dict(reference=first, rolling=rolling), indent=2, allow_nan=False))

@@ -1,0 +1,82 @@
+[
+  {
+    "start": 64622,
+    "end": 64623,
+    "start_digest": "f88af33fb8811229a5ef5681df9288f71e947f2e328256ae87b94aa74aa87658",
+    "end_digest": "239814bcb9c1f794f9d0924d78e0a32dffcf3683e69f7e2964ae93edf5a9f8e1",
+    "text_steps": 1,
+    "event_steps": 0,
+    "groups": {
+      "shared": {
+        "elements": 13569024,
+        "initial_l2": 428.00980170575895,
+        "displacement_l2": 1.2701662275117795,
+        "relative": 0.002967610139884068
+      },
+      "clock": {
+        "elements": 11520,
+        "initial_l2": 34.795007208180145,
+        "displacement_l2": 0.01554688474884103,
+        "relative": 0.00044681366656495553
+      },
+      "message": {
+        "elements": 768,
+        "initial_l2": 63.14458998848434,
+        "displacement_l2": 0.006449630019012882,
+        "relative": 0.00010214065876726888
+      },
+      "reader": {
+        "elements": 36864,
+        "initial_l2": 336.3901410241938,
+        "displacement_l2": 0.01437968872260459,
+        "relative": 4.2747057564836235e-05
+      },
+      "writer": {
+        "elements": 540672,
+        "initial_l2": 38.51776643622594,
+        "displacement_l2": 0.007285846282284639,
+        "relative": 0.00018915547178333537
+      }
+    }
+  },
+  {
+    "start": 64623,
+    "end": 64634,
+    "start_digest": "239814bcb9c1f794f9d0924d78e0a32dffcf3683e69f7e2964ae93edf5a9f8e1",
+    "end_digest": "727bb3135aac3c39563cea6a2cd6660a8bf4b26e2275eef871fa0b80d30e9982",
+    "text_steps": 10,
+    "event_steps": 1,
+    "groups": {
+      "shared": {
+        "elements": 13569024,
+        "initial_l2": 428.00830376060276,
+        "displacement_l2": 12.085918304060288,
+        "relative": 0.028237579032626168
+      },
+      "clock": {
+        "elements": 11520,
+        "initial_l2": 34.79480056291195,
+        "displacement_l2": 0.12807399904371092,
+        "relative": 0.003680837279470599
+      },
+      "message": {
+        "elements": 768,
+        "initial_l2": 63.14532191971035,
+        "displacement_l2": 0.06056122524265892,
+        "relative": 0.000959076989419151
+      },
+      "reader": {
+        "elements": 36864,
+        "initial_l2": 336.390265236139,
+        "displacement_l2": 0.10035706853540056,
+        "relative": 0.0002983352341214511
+      },
+      "writer": {
+        "elements": 540672,
+        "initial_l2": 38.51783202088904,
+        "displacement_l2": 0.07771424901613291,
+        "relative": 0.0020176174238982826
+      }
+    }
+  }
+]
