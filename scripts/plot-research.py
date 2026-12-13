@@ -431,9 +431,8 @@ def ii_figures(source, output):
     finish(fig, output, "ii-context")
 
 
-def ii_monitor(source, output):
+def ii_monitor(source, output, data):
     opening = json.loads((source / "ii-opening.json").read_text())
-    data = json.loads((source / "ii-periodic.json").read_text())
     weights = {}
     for path in sorted(source.glob("ii-weights-*.json")):
         receipt = json.loads(path.read_text())
@@ -490,12 +489,13 @@ def ii_monitor(source, output):
     finish(fig, output, "ii-monitor")
 
 
-def compare_language(source, output):
-    """Compare periodic Standard observations in one fixed natural exposure interval."""
-    data = json.loads((source / "ii-periodic.json").read_text())
-    low, high = 100_000_000, 150_000_000
-    if data["dynamics"]["streams"]["text"]["total"]["targets"] < high:
+def compare_language(source, output, data):
+    """Compare periodic Standard observations before and after the earlier publication."""
+    # Freeze the right edge at II's 43rd periodic observation (update 59,068).
+    low, split, high = 100_000_000, 150_000_000, 229_781_504
+    if data["dynamics"]["streams"]["text"]["total"]["targets"] < split:
         return
+    high = min(high, data["dynamics"]["streams"]["text"]["total"]["targets"])
     first, second = defaultdict(dict), {}
     for r in table(source / "standard-validation.csv"):
         x = int(r["applied_targets"])
@@ -513,7 +513,7 @@ def compare_language(source, output):
     fig, (curve, gaps) = plt.subplots(1, 2, figsize=(11.5, 5.3), gridspec_kw={"width_ratios": [1.6, 1]})
     fig.subplots_adjust(left=.105, right=.96, top=.735, bottom=.22, wspace=.32)
     heading(fig, "Cahokia I and II   /   Language at similar text exposure",
-            "Standard depth   ·   Same 72 documents   ·   1,024-token context   ·   Every periodic score from 100M to 150M natural targets",
+            f"Standard depth   ·   Same 72 documents   ·   1,024-token context   ·   Periodic scores from 100M to {high/1e6:.1f}M natural targets",
             "One run per model. Observations share documents and training history within each run. Cahokia II also trains on events. Compute differs.")
     for rows, name, color in ((first, "Cahokia I", DEPTH["Fast"]), (second, "Cahokia II", DEPTH["Standard"])):
         xs = sorted(rows)
@@ -521,18 +521,60 @@ def compare_language(source, output):
                    label=f"{name}  ·  {len(rows)} scores")
     curve.set(title="Pooled loss   ·   Lower is better", xlabel="Natural targets (millions)", ylabel="Bits per original byte")
     curve.grid(axis="y")
-    curve.legend(fontsize=8, loc="upper left")
-    for i, domain in enumerate(SOURCES):
-        delta = statistics.mean(r[domain] for r in second.values()) - statistics.mean(r[domain] for r in first.values())
-        gaps.barh(i, delta, height=.42, color=SOURCES[domain])
-        gaps.text(delta + (.001 if delta >= 0 else -.001), i, f"{delta:+.4f}",
-                  ha="left" if delta >= 0 else "right", va="center", fontsize=9)
+    curve.axvline(split/1e6, color=MUTED, lw=1, ls=":")
+    curve.legend(fontsize=8, loc="upper right")
+    for later, color in ((False, MUTED), (True, DEPTH["Standard"])):
+        a, b = ([r for x, r in rows.items() if (x > split) == later] for rows in (first, second))
+        if not a or not b:
+            continue
+        label = f"150–{high/1e6:.1f}M" if later else "100–150M"
+        for i, domain in enumerate(SOURCES):
+            delta = statistics.mean(r[domain] for r in b) - statistics.mean(r[domain] for r in a)
+            y = i + (.17 if later else -.17)
+            gaps.barh(y, delta, height=.29, color=color, label=label if i == 0 else None)
+            gaps.text(delta + (.001 if delta >= 0 else -.001), y, f"{delta:+.4f}",
+                      ha="left" if delta >= 0 else "right", va="center", fontsize=8)
     gaps.set(title="Mean BPB difference   ·   II minus I", xlabel="Difference in bits per byte",
              yticks=range(4), yticklabels=["Pooled", "Education", "Wikipedia", "Python"], xlim=(-.018, .036))
     gaps.invert_yaxis()
     gaps.axvline(0, color=MUTED, lw=1)
     gaps.grid(axis="x")
+    gaps.legend(fontsize=8, loc="lower right", borderaxespad=.1)
     finish(fig, output, "ii-comparison")
+
+
+def program_support(data, output):
+    """Separate canonical supervision from autonomous outcomes on repeated prompts."""
+    audit = data["program_support"]
+    points = [r for r in data["evaluations"] if r["kind"] == "periodic"]
+    families = ("arithmetic", "registers", "expired", "chain")
+    fig, (seen, outcomes) = plt.subplots(1, 2, figsize=(11.5, 4.8), gridspec_kw={"width_ratios": [3, 4]})
+    fig.subplots_adjust(left=.14, right=.97, top=.64, bottom=.16, wspace=.09)
+    heading(fig, "Cahokia II   /   Which programs has the writer seen?",
+            f"{audit['distinct_indices']:,} training examples by index   ·   {audit['distinct_programs']} distinct reference programs"
+            f"   ·   Standard depth   ·   {len(points)} periodic evaluations",
+            "Left   Positive labels use the same slot and field.     Right   Each row repeats four prompts. A correct value and an exact answer can occur separately.")
+    for ax, title, fields, ticks, shade in (
+            (seen, "Reference program coverage", ("all_fields", "op_sequence", "any_family"),
+             ("All labels", "Op order", "Full program"), DEPTH["Fast"]),
+            (outcomes, "Autonomous outcomes", ("calls", "execution_ok", "correct_value", "exact"),
+             ("Call", "Executed", "Right value", "Exact answer"), DEPTH["Standard"])):
+        for i, name in enumerate(families):
+            rows = [audit["original"][name]] if ax is seen else [p["families"][name] for p in points]
+            n = sum(r["cases"] for r in rows)
+            for j, field in enumerate(fields):
+                count = sum(r[field] for r in rows)
+                rate = count / n
+                ax.barh(i, .98, left=j-.49, height=.95, color=shade, alpha=.06+.94*rate)
+                ax.text(j, i, f"{count}/{n}", ha="center", va="center", weight="bold",
+                        color="white" if rate >= .62 else INK)
+        ax.set(xticks=range(len(fields)), xticklabels=ticks, ylim=(3.5, -.5), xlim=(-.5, len(fields)-.5))
+        ax.set_title(title, pad=32, fontweight="bold")
+        ax.xaxis.tick_top()
+        ax.tick_params(length=0, pad=6, labelsize=9)
+        ax.set_yticks([])
+    seen.set_yticks(range(4), ("Arithmetic", "Registers", "Expiry", "Chain"))
+    finish(fig, output, "ii-programs")
 
 
 def ii_procedures(source, output):
@@ -637,9 +679,12 @@ def main():
     if (args.source / "ii-opening.json").exists():
         ii_figures(args.source, args.output)
     if (args.source / "ii-periodic.json").exists():
-        ii_monitor(args.source, args.output)
-        compare_language(args.source, args.output)
-        ii_checkpoint_diagnostics(json.loads((args.source / "ii-periodic.json").read_text()), args.output)
+        data = json.loads((args.source / "ii-periodic.json").read_text())
+        ii_monitor(args.source, args.output, data)
+        compare_language(args.source, args.output, data)
+        if "program_support" in data:
+            program_support(data, args.output)
+        ii_checkpoint_diagnostics(data, args.output)
     if (args.source / "ii-procedures.json").exists():
         ii_procedures(args.source, args.output)
     if (args.source / "checkpoint-comparison.json").exists():

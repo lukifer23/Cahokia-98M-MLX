@@ -69,6 +69,29 @@ class PublishedReviewTest(unittest.TestCase):
                     self.assertEqual(weight["next_source_cursor"], text["targets"])
                     self.assertEqual(weight["next_event_cursor"], events["updates"]*16)
 
+    def test_program_support_and_exposure(self):
+        path = Path(__file__).resolve().parents[1] / "docs/figures/ii-periodic.json"
+        history = json.loads(path.read_text())
+        audit = history["program_support"]
+        events = history["dynamics"]["streams"]["events"]["total"]
+        opening = [r for r in self.rows if r["stream"] == "mastery"]
+        self.assertEqual(audit["distinct_indices"], (events["updates"] + 1) * 16)
+        self.assertEqual(audit["verified_program_indices"] * 2, audit["distinct_indices"])
+        self.assertEqual(audit["last_new_program_update"], 248)
+        self.assertEqual(audit["supervised_fields"], events["program_fields"] +
+                         sum(int(r["program_fields"]) for r in opening))
+        self.assertEqual(audit["assistant_targets"], events["targets"] +
+                         sum(int(r["useful_targets"]) for r in opening))
+        self.assertEqual(audit["distinct_programs"], 16)
+        for k, counts in audit["original"].items():
+            self.assertEqual(counts["any_family"], 4 if k == "arithmetic" else 0)
+        for variants in audit["transfer"].values():
+            for label, counts in variants.items():
+                self.assertEqual(counts["cases"], 28)
+                self.assertEqual(counts["any_family"], 28 if label == "base" else 0)
+                self.assertLessEqual(counts["same_family"], counts["any_family"])
+                self.assertLessEqual(counts["any_family"], min(counts["all_fields"], counts["op_sequence"]))
+
     def test_shared_standard_panel(self):
         """Check scoring denominators and reconstruct both runs' mixture NLLs."""
         root = Path(__file__).resolve().parents[1] / "docs/figures"
@@ -89,14 +112,20 @@ class PublishedReviewTest(unittest.TestCase):
             history = {}
             for r in csv.DictReader(stream):
                 x = int(r["applied_targets"])
-                if r["evaluation_kind"] != "periodic" or not 100_000_000 <= x <= 150_000_000:
+                if r["evaluation_kind"] != "periodic" or not 100_000_000 <= x <= 229_781_504:
                     continue
                 self.assertEqual((r["depth"], r["context"]), ("Standard", "1024"))
                 self.assertEqual((int(r["targets"]), int(r["utf8_bytes"])), support[r["domain"]])
                 group = history.setdefault(x, {})
                 self.assertNotIn(r["domain"], group)
                 group[r["domain"]] = r
-        self.assertEqual(len(history), 9)
+        self.assertEqual(sum(x <= 150_000_000 for x in history), 9)
+        self.assertEqual(sum(x > 150_000_000 for x in history), 14)
+        later = [r for r in observations if r["kind"] == "periodic" and 150_000_000 < r["text_targets"] <= 229_781_504]
+        self.assertEqual(len(later), 15)
+        self.assertAlmostEqual(statistics.mean(r["bits_per_original_byte"] for r in later), 1.450282, places=6)
+        self.assertAlmostEqual(statistics.mean(float(r["all"]["bits_per_byte"]) for x, r in history.items()
+                                               if x > 150_000_000), 1.437558, places=6)
         for group in history.values():
             self.assertEqual(set(group), set(support))
             # The archived per-domain BPB columns are rounded to nine decimals.
