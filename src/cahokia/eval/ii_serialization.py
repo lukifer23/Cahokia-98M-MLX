@@ -18,7 +18,8 @@ from cahokia.eval.ii_readout_panel import CURSOR, FROZEN, NEUTRAL, panel, verifi
 from cahokia.eval.ii_supervision import availability
 from cahokia.eval.ii_transfer import labels
 
-VERSION = "ii22-serialization-v1"
+SEED = "ii22-serialization-v1"
+VERSION = "ii22-serialization-v2"
 PROMPTS = ("Report the returned integer.", "Give the signed result.", "State the result using digits.")
 
 
@@ -69,8 +70,9 @@ def decomposition(n, op, rng, clock):
 
 
 def cluster(j, forbidden):
-    rng = random.Random(f"{VERSION}/train/group/{j}")
-    clock = readings(rng)[(j//2 + 2*(j%2))%4]
+    rng = random.Random(f"{SEED}/train/group/{j}")
+    # Rotate each eight-group block. Otherwise every zero falls on a populated clock.
+    clock = readings(rng)[(j//2 + 2*(j%2) + j//8)%4]
     prompt, op = rng.choice(PROMPTS), rng.choice((2, 3))
     # Start with 1–3 places. Cycle all five thereafter, including carry transitions.
     length = 1 + (j%3 if j < 48 else (j-48)%5)
@@ -115,7 +117,7 @@ def examples(i, forbidden):
     if type(i) is not int or not 0 <= i < 256:
         raise ValueError("outside bounded candidate")
     rows = cluster(2*i, forbidden)+cluster(2*i+1, forbidden)
-    rng = random.Random(f"{VERSION}/train/integrated/{i}")
+    rng = random.Random(f"{SEED}/train/integrated/{i}")
     for _ in range(128):
         cases = list(integrated(i,rng))
         if all(c.answer == "unknown" or int(c.answer) not in forbidden for c in cases):
@@ -180,6 +182,8 @@ def inspect(tokenizer, engine, exclusions, check):
             inputs.add(key)
             group = "neutral" if row.neutral else "program" if returned else "direct"
             clocks[group][availability(c.clock)] += 1
+            if row.neutral and c.answer == "0":
+                clocks["neutral_zero"][availability(c.clock)] += 1
             targets = encode_text(tokenizer,c.answer)
             n = len(ids)+int(bool(c.program))+len(targets)
             if n > LENGTH or tokenizer.decode(targets) != c.answer:
@@ -204,6 +208,9 @@ def inspect(tokenizer, engine, exclusions, check):
             identity.update(json.dumps((asdict(row), ids, targets,
                             None if not returned else returned.features()),sort_keys=True).encode())
         if i+1 in (32, 80, 160, 256):
+            for group in ("neutral", "neutral_zero"):
+                if len(clocks[group]) != 4 or len(set(clocks[group].values())) != 1:
+                    raise ValueError("clock availability shortcut")
             snapshots[i+1] = dict(sha256=identity.hexdigest(), rows=len(inputs), distinct=len(values),
                                   decompositions=sum(len(s)>1 for s in pairs.values()), counts=dict(totals),
                                   lengths={k:dict(v) for k,v in lengths.items()},
@@ -257,4 +264,4 @@ def qualify(model, tokenizer, engine, check):
                            reader=named["reader"]["norm"], writer=named["writer"]["norm"]))
         del gradient
         check()
-    return dict(batch=79, depths=scores, targets=mx.sum(mask).item(), fields=mx.sum(fields>=0).item())
+    return dict(version=VERSION, batch=79, depths=scores, targets=mx.sum(mask).item(), fields=mx.sum(fields>=0).item())

@@ -230,6 +230,8 @@ def full_report(ids):
         tokenizer=load_tokenizer(artifact_home()/"data/broad-v1/tokenizer.json")
         held=ii_serialization.exclusions(tokenizer,check)
         report["prospective"]=ii_serialization.inspect(tokenizer,DecimalEngine(),held,check)
+        if report["candidate"]["version"] != report["prospective"]["version"]:
+            raise ValueError("candidate qualification and generated prefix disagree")
         check()
         return report
 

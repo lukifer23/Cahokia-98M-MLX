@@ -115,3 +115,12 @@ class Readout(unittest.TestCase):
         places = report["groups"]["primary/2"]["A1/true"]["places"]
         self.assertEqual(sum(v["n"] for v in places), 290)
         self.assertEqual(report["polarity"]["counts"]["both"], 0)
+
+    def test_zero_clock_availability(self):
+        from cahokia.eval.ii_serialization import cluster
+        from cahokia.eval.ii_supervision import availability
+
+        for n in (64,160,320,512):
+            clocks = Counter(availability(r.case.clock) for j in range(n)
+                             for r in cluster(j,set()) if r.case.answer=="0")
+            self.assertEqual(clocks, dict.fromkeys(("both","utc","elapsed","neither"),n//32))
