@@ -71,7 +71,7 @@ def chunked(q, k, v, log_alpha, beta, reset, state, size=32):
     return y.reshape(batch, heads, count * size, v.shape[-1])[:, :, :length], state
 
 
-def delta_memory(q, k, v, gates, reset, state=None, *, reference=False):
+def delta_memory(q, k, v, gates, reset, state=None, *, reference=False, size=32):
     shape = (q.shape[0], q.shape[1], q.shape[-1], v.shape[-1])
     if state is None:
         state = mx.zeros(shape, mx.float32)
@@ -91,8 +91,7 @@ def delta_memory(q, k, v, gates, reset, state=None, *, reference=False):
     # log(sigmoid(x)) stays finite even when the gate saturates.
     log_alpha = -mx.logaddexp(0.0, -alpha.astype(mx.float32))
     beta = mx.sigmoid(write.astype(mx.float32))
-    run = sequential if reference or q.shape[2] == 1 else chunked
-    y, state = run(unit(q), mx.repeat(unit(k), groups, axis=1),
-                   mx.repeat(v.astype(mx.float32), groups, axis=1),
-                   log_alpha, beta, reset, state)
+    args = (unit(q), mx.repeat(unit(k), groups, axis=1), mx.repeat(v.astype(mx.float32), groups, axis=1),
+            log_alpha, beta, reset, state)
+    y, state = sequential(*args) if reference or q.shape[2] == 1 else chunked(*args, size=size)
     return y.astype(q.dtype), state

@@ -46,6 +46,7 @@ class Mixer(Block):
         nn.Module.__init__(self)
         self._config = config
         self._kind = config.layout[index]
+        self._delta_size = 32
         self._gate_start = index * HEAD_DIM
         keys = iter(mx.random.split(key, 7))
         self.q = Linear(WIDTH, WIDTH, next(keys))
@@ -126,7 +127,8 @@ class Mixer(Block):
                 bias = -mx.log(mx.exp(math.log(2) / half) - 1)
                 gates = ((z[..., :32] @ self.gate[0] + bias).swapaxes(1, 2),
                          (z[..., 32:] @ self.gate[1]).swapaxes(1, 2))
-                y, saved = delta_memory(q, k, v, gates, reset, previous, reference=explicit)
+                y, saved = delta_memory(q, k, v, gates, reset, previous, reference=explicit,
+                                        size=self._delta_size)
             else:
                 y, saved = self.attention(q, k, v, segment, previous, offset, explicit)
                 y = y * self.attention_gate(z).swapaxes(1, 2)[..., None]
@@ -149,6 +151,12 @@ class CahokiaII(Cahokia):
         self.reader = Linear(48, WIDTH, keys[15], residual=True)
         self.message = mx.zeros((WIDTH,))
         self.parameter_inventory()
+
+    def set_delta_size(self, size):
+        """Numerical execution policy, outside the parameter tree. Set before tracing."""
+        if size not in (16, 32) or self.blocks[5]._kind != "D":
+            raise ValueError("unsupported delta execution policy")
+        self.blocks[5]._delta_size = size
 
     def new_cache(self, depth=2, *, capacity, position_offset=0):
         if depth not in (1, 2, 3):
