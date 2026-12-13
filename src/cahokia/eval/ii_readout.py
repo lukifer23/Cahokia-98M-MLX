@@ -186,8 +186,9 @@ def measure(model, optimizer, tokenizer, engine, check, emit, mode):
     cases = [t.case for t in trials if t.group == "novel"]
     example = batch(tokenizer, engine, cases[:16])
     if mode == "cache":
-        from cahokia.eval.ii_readout_cache import localize
-        emit(dict(protocol=identity, cache_diagnostic=localize(model, example, check)))
+        from cahokia.eval.ii_readout_cache import isolate_delta, localize
+        emit(dict(protocol=identity, cache_diagnostic=localize(model, example, check),
+                  delta=isolate_delta(model, example)))
         return
     errors = check_causality(model, example)
     emit(dict(protocol=identity, causal=errors))

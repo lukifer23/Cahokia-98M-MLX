@@ -45,3 +45,48 @@ def localize(model, example, check):
             rows.append(result)
             check()
     return rows
+
+
+def isolate_delta(model, example):
+    """Replay block 5's actual inputs with one changed factor, the size of the triangular solve."""
+    import math
+    from cahokia.model import delta
+    from cahokia.model.ii import rms
+
+    tokens, _, mask, clock, marker, payload, _, _ = [a[:1] for a in example]
+    length = tokens.shape[1]
+    reset = tokens == 0
+    segment = mx.cumsum(reset.astype(mx.int32), axis=1)
+    x = model.input_embeddings(tokens).astype(mx.bfloat16)
+    for block in model.blocks[:5]:
+        x = block(x, segment, reset, None, 0, False)[0]
+    step = mx.array([[0., 0., 1.]])
+    x = x + model.clock(mx.concatenate((step, clock), axis=1)).astype(x.dtype)[:, None]
+    block = model.blocks[5]
+    z = rms(x)
+    q, k, v = [f(z).reshape(1, length, -1, 64).transpose(0, 2, 1, 3) for f in (block.q, block.k, block.v)]
+    u = z[..., block._gate_start:block._gate_start+64].astype(mx.float32)
+    bias = -mx.log(mx.exp(math.log(2) / mx.array([16., 64., 256.] * 4))-1)
+    a = (u[..., :32] @ block.gate[0]+bias).swapaxes(1, 2)
+    b = (u[..., 32:] @ block.gate[1]).swapaxes(1, 2)
+    _, state = block(x, segment, reset, None, 0, False)
+    native, carry = delta.delta_memory(q, k, v, (a,b), reset)
+    if not mx.array_equal(state, carry).item():
+        raise ArithmeticError("delta inputs do not reproduce real block")
+    seq, gold = delta.delta_memory(q, k, v, (a,b), reset, reference=True)
+    end = marker.item()+mx.sum(mask).item()-1
+
+    def unit(t):
+        f = t.astype(mx.float32)
+        return f*mx.rsqrt(mx.maximum(mx.sum(f*f, axis=-1, keepdims=True), 1e-12))
+
+    args = (unit(q), mx.repeat(unit(k), 4, axis=1), mx.repeat(v.astype(mx.float32), 4, axis=1),
+            -mx.logaddexp(0., -a), mx.sigmoid(b), reset, mx.zeros_like(state))
+    sizes = {}
+    for size in (32, 16, 8):
+        out, last = delta.chunked(*args, size=size)
+        if size == 32 and not mx.array_equal(carry, last).item():
+            raise ArithmeticError("production chunk replay mismatch")
+        sizes[str(size)] = dict(full=relative(seq, out), active=relative(seq[:, :, :end], out[:, :, :end]),
+                                padding=relative(seq[:, :, end:], out[:, :, end:]), state=relative(gold, last))
+    return sizes
