@@ -12,7 +12,7 @@ from pathlib import Path
 
 from cahokia.campaign import artifact_home
 from cahokia.data.events import BATCH, stream_at
-from cahokia.runtime.ii_transition import check_sources
+from cahokia.runtime import ii22
 from cahokia.runtime.report import GENERATION
 
 FILES = ("model.safetensors", "optimizer.safetensors", "state.json")
@@ -37,7 +37,7 @@ def validate(path):
     if state["phase"] != "ii-broad" or state["run"] != "cahokia-ii" or not state["mastered"]:
         raise ValueError("expected a mastered broad checkpoint")
     root = Path(__file__).resolve().parents[1] / "src/cahokia"
-    check_sources(path, state, root)
+    ii22.check_sources(path, state, root)
     if checksum(root / "compute/program.wat") != state["module_sha256"]:
         raise ValueError("module mismatch")
     base = artifact_home() / "data/broad-v1"
@@ -47,6 +47,8 @@ def validate(path):
         part = base.with_name(f"broad-v1-{i:06d}") if i else base
         if checksum(part / "manifest.json") != digest:
             raise ValueError("corpus manifest mismatch")
+    if state["events"] == ii22.VERSION:
+        return state  # ii22.check_sources also authenticated both stream positions.
     n = state["update"] - state["mastery_updates"]
     blocks, tail = divmod(n, 20)
     calls = blocks + sum(stream_at(20*blocks + i)[0] for i in range(tail))
@@ -93,8 +95,11 @@ def inspect(path, reference, *, components=False):
     quantiles = statistics.quantiles(gates, n=100, method="inclusive")
     receipt = {k: state[k] for k in ("update", "targets_seen", "next_source_cursor", "next_event_cursor",
                                      "event_fields_seen", "state_digest", "source_commit")}
-    receipt.update(manifest=checksum(path / "complete.json"), next_stream=stream_at(
-        state["update"]-state["mastery_updates"]), tensor_counts=counts,
+    if state["events"] == ii22.VERSION:
+        following = ii22.stream(state["update"]) if state["update"] < ii22.BASE+800 else None
+    else:
+        following = stream_at(state["update"]-state["mastery_updates"])
+    receipt.update(manifest=checksum(path / "complete.json"), next_stream=following, tensor_counts=counts,
         mean_absolute_gate=statistics.mean(gates), gate_percentiles=[quantiles[i] for i in (4, 49, 94)],
         abs_gate_below_0_01=sum(x < .01 for x in gates), abs_gate_above_0_95=sum(x > .95 for x in gates))
     receipt["l2"] = {k: math.sqrt(sum(x*x for x in v)) for k, v in tracked.items()}

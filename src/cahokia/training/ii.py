@@ -23,6 +23,7 @@ from cahokia.eval.ii import evaluate_events
 from cahokia.eval.language import evaluate_language, mixture_nll
 from cahokia.model.ii import CahokiaII, IIConfig
 from cahokia.optim import optimizer_for
+from cahokia.runtime import ii22
 from cahokia.runtime.ii_refinement import admission, check_qualification
 from cahokia.runtime.resources import GIB
 from cahokia.training import build_update, read_batch
@@ -135,6 +136,8 @@ def cursor_at(index):
 
 
 def validate_cursor(state):
+    if state.get("events")==ii22.VERSION:
+        return ii22.validate(state)
     warm = state["mastery_updates"]
     index = state["update"] - warm
     if min(index, warm) < 0 or (index and not state["mastered"]):
@@ -174,9 +177,16 @@ def fit(dataset, output, *, config, time_budget, checkpoint_root, resume, contro
                  next_event_cursor=0, targets_seen=0, event_targets_seen=0, event_fields_seen=0)
     restored = None
     migration = None
+    screen = session.get("refinement_window")==ii22.WINDOW
     if resume:
         newest = generations(checkpoint_root)[0]
-        identity, expected, first = admission(identity, newest, source)
+        if screen:
+            from cahokia.eval import ii_serialization as serial
+            identity, expected = ii22.continuation(identity,newest,session)
+            first = False
+            model.set_delta_size(ii22.DELTA)
+        else:
+            identity, expected, first = admission(identity, newest, source)
         restored, previous = restore_checkpoint(checkpoint_root, model, optimizer, expected,
                                                 validate=validate_cursor)
         state = {key: previous[key] for key in state}
@@ -189,6 +199,21 @@ def fit(dataset, output, *, config, time_budget, checkpoint_root, resume, contro
             migration = migrate(model, optimizer, previous, file_digest(restored/"complete.json"))
             check_qualification(identity, migration)
         engine = DecimalEngine()
+        if screen:
+            def check():
+                _, reason = guard.sample(mx.get_active_memory())
+                if reason or time.monotonic()-started >= time_budget:
+                    raise RuntimeError(reason or "insufficient II.2 preparation time")
+            held = serial.exclusions(tokenizer,check)
+            audited = serial.inspect(tokenizer,engine,held,check)["windows"][160]
+            if audited["sha256"]!=ii22.PREFIX:
+                raise ValueError("II.2 labels changed")
+            speed = ii22.SpeedGuard()
+            if state["update"] == ii22.BASE+5:
+                initial = serial.materialize(tokenizer,engine,serial.examples(0,held[0]))
+                if (state["event_targets_seen"]!=193649+mx.sum(initial[2]).item()
+                        or state["event_fields_seen"]!=226901+mx.sum(initial[6]>=0).item()):
+                    raise ValueError("first restored batch accounting mismatch")
     else:
         raise ValueError("Cahokia II.1 requires its existing managed checkpoint")
     mx.eval(model.state, optimizer.state)
@@ -216,7 +241,9 @@ def fit(dataset, output, *, config, time_budget, checkpoint_root, resume, contro
             if saved == state["update"]:
                 return
             admit_checkpoint()
-            validate_cursor(state)
+            if screen:
+                state["serialization_cycle"],state["serialization_slot"] = divmod(state["update"]-ii22.BASE,5)
+            validate_cursor({**identity, **state})
             before = time.monotonic()
             digest = state_digest(model, optimizer)
             generation = save_checkpoint(checkpoint_root, model, optimizer,
@@ -236,26 +263,41 @@ def fit(dataset, output, *, config, time_budget, checkpoint_root, resume, contro
         emit({**identity, **origin, **session, "start_update": start, "registered_ids": available})
         if restored:
             emit({"restored": restored.name, "verified": previous["state_digest"],
-                  "next": stream_at(start - state["mastery_updates"]), **state})
+                  "next": ii22.stream(start) if screen else stream_at(start - state["mastery_updates"]), **state})
         if migration:
             emit({"migration": migration})
+        end = None
+        if screen:
+            end = ii22.BASE+(5 if start==ii22.BASE else 800)
+        planned = False
         while time.monotonic() - started < time_budget:
+            if screen and (state["update"]>=end or
+                           (state["update"]-ii22.BASE)%5==0 and time_budget-(time.monotonic()-started)<15):
+                planned = True
+                break
             action = control(None)
             if action:
                 outcome = "stopped" if action == "stop" else "paused"
                 break
             index = state["update"] - state["mastery_updates"]
-            procedure, cursor, depth = stream_at(index)
+            procedure, cursor, depth = ii22.stream(state["update"]) if screen else stream_at(index)
             load_at = time.monotonic()
             audit = {}
             if procedure:
                 if cursor * BATCH != state["next_event_cursor"]:
                     raise ValueError("procedural cursor mismatch")
-                group = verified_batch(cursor * BATCH, tokenizer, engine)
-                cases = group.cases
-                audit = dict(rejected_pairs=group.rejected_pairs, longest=group.longest,
-                             required_calls=sum(bool(c.program) for c in cases))
-                example = batch(tokenizer, engine, cases)
+                if screen:
+                    group = serial.examples(cursor-ii22.EVENT//BATCH,held[0])
+                    example = serial.materialize(tokenizer,engine,group)
+                    audit = dict(rejected_pairs=0, neutral_supplied=sum(bool(r.neutral) for r in group),
+                                 required_calls=sum(bool(r.case.program) and not r.neutral for r in group),
+                                 longest=int(mx.max(mx.sum(example[0]!=1,axis=1)).item()))
+                else:
+                    group = verified_batch(cursor * BATCH, tokenizer, engine)
+                    cases = group.cases
+                    audit = dict(rejected_pairs=group.rejected_pairs, longest=group.longest,
+                                 required_calls=sum(bool(c.program) for c in cases))
+                    example = batch(tokenizer, engine, cases)
                 batches = [example]
                 useful = int(mx.sum(example[2]).item())
                 field_count = int(mx.sum(example[6] >= 0).item())
@@ -293,6 +335,8 @@ def fit(dataset, output, *, config, time_budget, checkpoint_root, resume, contro
             sample, reason = guard.sample(row["active_bytes"])
             if sample:
                 row["system"] = sample
+            if screen and speed.observe(row):
+                reason = reason or "two consecutive matched latency regressions over 10 percent"
             emit(row)
             action = control(row)
             if row["peak_bytes"] > 11 * GIB:
@@ -309,6 +353,9 @@ def fit(dataset, output, *, config, time_budget, checkpoint_root, resume, contro
                 measure("periodic")
                 last_validation = time.monotonic()
         save()
-        if outcome == "paused" and time.monotonic() - started >= time_budget:
+        if screen and planned:
+            emit({"controlled_end":state["update"],"cap":end})
+        if (outcome == "paused" and (not screen or start>ii22.BASE)
+                and (planned or time.monotonic()-started>=time_budget)):
             measure("after")
     return report, outcome

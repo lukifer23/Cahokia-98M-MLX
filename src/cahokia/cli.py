@@ -154,7 +154,8 @@ def main():
             managed.add_argument("--evidence", required=True, help="independent evidence of OS shutdown")
         if action == "resume":
             from cahokia.runtime.ii_window import LIMITS
-            managed.add_argument("--refinement", choices=tuple(LIMITS), help="cumulative II.1 window")
+            managed.add_argument("--refinement", choices=(*LIMITS,"ii22"), help="managed refinement window")
+            managed.add_argument("--approval-sha256",help="operator approval digest for the II.2 screen")
             managed.add_argument("--batch-size", type=int, choices=(1, 2, 4), help="regroup unchanged broad sequences")
     gpu = commands.add_parser("gpu-samples", help="sample the read-only Apple GPU device counter")
     gpu.add_argument("--count", type=int, default=16)
@@ -434,7 +435,7 @@ def main():
             elif args.command == "admit-os-stop":
                 result = supervisor.admit_os_stop(args.name, args.attempt, args.evidence)
             elif args.command == "resume":
-                result = supervisor.launch(args.name, batch_size=args.batch_size, refinement=args.refinement)
+                result = supervisor.launch(args.name, batch_size=args.batch_size, refinement=args.refinement, approval=args.approval_sha256)
             else:
                 result = supervisor.request(args.name, args.command)
         except (OSError, RuntimeError, ValueError) as exc:

@@ -123,7 +123,8 @@ class Intervention(unittest.TestCase):
         from cahokia.runtime import ii_migration, ii_refinement, ii_transition
 
         root = Path(__file__).resolve().parents[1]
-        src = root/"src/cahokia"
+        from cahokia.runtime.ii22 import historical_sources
+        src = self.enterContext(historical_sources())
         pin = artifact_home()/"milestones/cahokia-ii"/ii_migration.PARENT
         if not pin.exists():
             self.skipTest("requires retained parent")

@@ -12,7 +12,6 @@ from cahokia.runtime.ii_transition import (APPROVED, DIGEST, LEGACY, MANIFEST, T
                                           UPDATE, continuation, sha, successor)
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "src/cahokia"
 
 
 class Curriculum(unittest.TestCase):
@@ -45,21 +44,23 @@ class Curriculum(unittest.TestCase):
                 mixed_batch(value, None, None)
 
     def test_bound_transition(self):
+        from cahokia.runtime.ii22 import historical_sources
+        source = self.enterContext(historical_sources())
         tip = json.loads((ROOT/"docs/figures/ii-weights-64622.json").read_text())["rolling"][-1]
         self.assertEqual((tip["manifest"], tip["state_digest"], tip["next_event_cursor"]),
                          (MANIFEST, DIGEST, START))
-        original = dict(events=SCHEMA, sources={**LEGACY, "data/events.py": sha(SOURCE/"data/events.py")})
-        new = successor(original, SOURCE)
+        original = dict(events=SCHEMA, sources={**LEGACY, "data/events.py": sha(source/"data/events.py")})
+        new = successor(original, source)
         self.assertEqual((new["events"], new["curriculum_parent"]), (VERSION, MANIFEST))
         self.assertEqual(new["sources"]["data/events.py"], original["sources"]["data/events.py"])
         with self.assertRaises(ValueError):
-            successor(new, SOURCE)
+            successor(new, source)
         with self.assertRaises(ValueError):
-            successor(dict(original, sources={TRAINER: APPROVED[TRAINER]}), SOURCE)
-        current = dict(original, sources={**original["sources"], **{k: sha(SOURCE/k) for k in LEGACY}})
-        self.assertEqual(continuation(current, Path("u000000064623-newer"), SOURCE), (new, new))
+            successor(dict(original, sources={TRAINER: APPROVED[TRAINER]}), source)
+        current = dict(original, sources={**original["sources"], **{k: sha(source/k) for k in LEGACY}})
+        self.assertEqual(continuation(current, Path("u000000064623-newer"), source), (new, new))
         with self.assertRaises(ValueError):
-            continuation(original, Path("u000000064622-legacy"), SOURCE)
+            continuation(original, Path("u000000064622-legacy"), source)
 
     def test_promoted_boundary_and_qualification(self):
         figures = ROOT / "docs/figures"

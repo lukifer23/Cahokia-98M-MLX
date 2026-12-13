@@ -92,7 +92,7 @@ def review(args, emit, deadline):
     from cahokia.eval.ii import evaluate_events
     from cahokia.model.ii import CahokiaII
     from cahokia.optim import optimizer_for
-    from cahokia.runtime.ii_transition import check_sources
+    from cahokia.runtime.ii22 import check_sources
     from cahokia.training.checkpoint import GENERATION, verify_generation
     from cahokia.training.ii import RUN, state_digest, validate_cursor
     from cahokia.training.long_document import ContinuationConfig
@@ -141,6 +141,8 @@ def review(args, emit, deadline):
     config = ContinuationConfig(**{**state["model"], "context_limit": max(state["model"]["context_limit"],
                                                                           args.maximum or 0)})
     model = CahokiaII(config)
+    if state.get("delta_size")==16:
+        model.set_delta_size(16)
     optimizer = optimizer_for(model, "hybrid", state["ns_steps"])
     model.load_weights(str(base / "model.safetensors"))
     moments = mx.load(str(base / "optimizer.safetensors"))
