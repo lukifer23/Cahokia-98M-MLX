@@ -18,6 +18,33 @@ from cahokia.eval.ii_pair import compare
 from cahokia.runtime.ii_transition import APPROVED, DELTA
 
 
+EARLY = "ii-pre-refinement"
+PAUSE_SHA256 = "5eb440a71cd55ca3d16e3ceabc0830751bfd018bdf773fb142a90a610c819f92"
+MANIFEST = "d2ee82114380465f543c61a876e4b9665c206aae036fc7fa34212b01a89ba79a"
+
+
+def verify_pause(home, ledger, state, manifest):
+    """The operator receipt is a save at a boundary. It contains no outgoing parity claim."""
+    entry = ledger.execute("SELECT pid, start_utc, finish_utc FROM compute WHERE id=? "
+                           "AND phase='managed-ii-broad' AND outcome='completed'", (state["ledger_row_id"],)).fetchone()
+    if (manifest != MANIFEST or not entry or not entry[2] or entry[1] != state["ledger_start_utc"]
+            or state["update"] != 71502 or state["source_dirty"]):
+        raise ValueError("unknown early intervention")
+    source, = (home/"runs/managed/cahokia-ii").glob(f"*-{entry[0]}-hybrid.jsonl")
+    raw = source.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != PAUSE_SHA256:
+        raise ValueError("pause receipt changed")
+    header, *records = map(json.loads, raw.splitlines())
+    last, boundary, write = records[-3:]
+    if (any(header[k] != state[k] for k in ("attempt", "ledger_row_id", "dataset_prefix_sha256",
+                                            "tokenizer_sha256", "source_commit", "sources", "model"))
+            or last["update"] != state["update"] or boundary != {"boundary": state["update"], "reason": "pause"}
+            or write["state_digest"] != state["state_digest"] or "checkpoint" not in write
+            or any(r.get("evaluation") == "after" for r in records)):
+        raise ValueError("invalid operator boundary")
+    return dict(kind="operator-pause", ledger=state["ledger_row_id"], sha256=PAUSE_SHA256, outgoing=False)
+
+
 def receipt(home, ledger, number, pin, historical):
     entry = ledger.execute("SELECT pid, start_utc, finish_utc, seconds FROM compute WHERE id=? "
                            "AND phase='ii-checkpoint-review' AND outcome='completed' AND finish_utc IS NOT NULL",
@@ -54,6 +81,7 @@ def receipt(home, ledger, number, pin, historical):
 
     if digest("scripts/ii-review.py") != header["review_sha256"]:
         raise ValueError("unverified review source")
+    boundary = {}
     if not historical:
         saved = json.loads((home / "milestones/cahokia-ii" / pin / "state.json").read_bytes())
         if (header["pin"] != pin or header["delta_sha256"] != digest("src/cahokia/model/delta.py")
@@ -68,12 +96,16 @@ def receipt(home, ledger, number, pin, historical):
             if "language" in row and (row["panel"] != panel["fingerprint"]
                                       or [d["document_id"] for d in row["documents"]] != panel["full"]):
                 raise ValueError("wrong document identities or order")
-        if pin == "broad-48h":
+        if pin == EARLY:
+            if any("outgoing_parity" in r for r in rows):
+                raise ValueError("a pause cannot assert timed parity")
+            boundary["intervention"] = verify_pause(home, ledger, saved, state["manifest"])
+        if pin in ("broad-48h", "ii-2h", "ii-6h"):
             parity, = [r["outgoing_parity"] for r in rows if "outgoing_parity" in r]
             if (parity["update"] != saved["update"] or parity["event_cases"] != saved["event_examples"]
                     or parity["ledger_row"] != saved["ledger_row_id"] or not 0 <= parity["max_nats_per_target"] <= 1e-6):
                 raise ValueError("missing outgoing checkpoint parity")
-    return rows, dict(**expected, ledger_row=number, charged_seconds=seconds, evaluator=commit,
+    return rows, dict(**expected, **boundary, ledger_row=number, charged_seconds=seconds, evaluator=commit,
                       review_sha256=header["review_sha256"], receipt_sha256=hashlib.sha256(data).hexdigest())
 
 
@@ -81,13 +113,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--before", type=int, required=True)
     parser.add_argument("--after", type=int, required=True)
-    parser.add_argument("--opening-rehearsal", action="store_true", help="only archived rows 199 and 198")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--early", action="store_true", help="24-hour pin to verified operator pause")
+    mode.add_argument("--refined", choices=("ii-2h", "ii-6h"), help="operator pause to timed refined review")
+    mode.add_argument("--opening-rehearsal", action="store_true", help="only archived rows 199 and 198")
     args = parser.parse_args()
     home = artifact_home()
     old = args.opening_rehearsal
+    first = "first-2m" if old else EARLY if args.refined else "broad-24h"
+    last = "broad-24h" if old else EARLY if args.early else args.refined or "broad-48h"
     with closing(sqlite3.connect(f"{(home / 'campaign.sqlite3').as_uri()}?mode=ro", uri=True)) as ledger:
-        a, prior = receipt(home, ledger, args.before, "first-2m" if old else "broad-24h", old)
-        b, later = receipt(home, ledger, args.after, "broad-24h" if old else "broad-48h", old)
+        a, prior = receipt(home, ledger, args.before, first, old)
+        b, later = receipt(home, ledger, args.after, last, old)
     tokenizer = load_tokenizer(home / "data/broad-v1/tokenizer.json")
     result = compare(a, b, tokenizer, ProgramEngine(), historical=old)
     print(json.dumps(dict(before=prior, after=later, **result), allow_nan=False, separators=(",", ":")))

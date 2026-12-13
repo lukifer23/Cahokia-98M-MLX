@@ -247,6 +247,10 @@ def review(args, emit, deadline):
                     check()
                     emit({key: measure(model, tokenizer, engine, depth, check)})
                     check()
+    if args.places:
+        from cahokia.eval.ii_places import score
+        for depth in args.depth:
+            emit({"places": score(model, tokenizer, engine, depth, check)})
     if args.numerics:
         from cahokia.eval.ii_numerics import numerics
         for depth in args.depth:
@@ -260,7 +264,7 @@ def review(args, emit, deadline):
 
 
 EVENT_REVIEWS = ("curriculum", "diagnostics", "temporal", "transfer", "numerics", "probes", "messages",
-                 "crossed", "signal", "resolution")
+                 "crossed", "signal", "resolution", "places")
 
 
 def parse_args(argv=None):
@@ -277,6 +281,7 @@ def parse_args(argv=None):
     parser.add_argument("--probes", action="store_true", help="frozen binding and in-range numerical controls")
     parser.add_argument("--messages", action="store_true", help="compare native, zero and channel-permuted messages")
     parser.add_argument("--crossed", action="store_true", help="clock availability, operand range and return controls")
+    parser.add_argument("--places", action="store_true", help="new decompositions and return transport")
     parser.add_argument("--signal", action="store_true", help="matched development gradients without an update")
     parser.add_argument("--resolution", action="store_true", help="one-second differences through the native forward")
     parser.add_argument("--curriculum", action="store_true", help="differentiate two mixed batches on broad-24h")
@@ -308,7 +313,7 @@ def main():
                 line = json.dumps(row, allow_nan=False)
                 print(line, file=log)
                 # Keep raw generated answers and decoded programs in the local receipt only.
-                private = next((key for key in ("diagnostics", "transfer") if key in row), None)
+                private = next((key for key in ("diagnostics", "transfer", "places") if key in row), None)
                 if private:
                     print(json.dumps({"recorded": private, "depth": row[private]["depth"]}), flush=True)
                 else:

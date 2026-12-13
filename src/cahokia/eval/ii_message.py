@@ -125,6 +125,8 @@ class MessageView:
                 result = mx.where(marker[..., None], model.reader(returns).astype(dtype)[:, None], 0)
         if depth == 1 and result is not None:
             h = h+result
+        if trace is not None:
+            trace["suffix_input"] = h
         x = blocks(h, len(order)-5, len(order))
         if cache is not None:
             cache.segment = segment[:, -1:]

@@ -418,6 +418,30 @@ def mechanism_metric(row):
 
 
 def review_metric(row):
+    if "places" in row:
+        from cahokia.eval.ii_places import FROZEN
+        from cahokia.eval.ii_crossed import contrasts
+        r = row["places"]
+        depth = r["depth"]
+        if depth not in (1, 2, 3) or r["sha256"] != FROZEN:
+            raise ValueError("unknown transfer measurement")
+        counts = {}
+        for key in ("small", "reserved"):
+            for label in ("natural", "intervention"):
+                cell = key+"/"+label
+                fields = ("n exact terminated echoed magnitude_error_sum digits_value_match nll tokens "
+                          "foil_nll foil_tokens margin prefer_target ties integer sign_errors matched_digits digits")
+                counts[cell] = numeric(r["outcomes"][cell], fields)
+                if counts[cell]["n"] != 64:
+                    raise ValueError("wrong transfer support")
+        stages = ["bf16", "fp32", "suffix_input", "normalized", "logits"]
+        stages.extend(f"pass_{i}_{stage}" for i in range(2, depth+1) for stage in ("input", "hidden"))
+        fields = "n logits/flip "+" ".join(f"{s}/{k}" for s in stages for k in ("l2", "same"))
+        keys = sorted({k for (k, _), _ in contrasts() if k != "equivalent"} | {"status"})
+        transport = {k: numeric(r["transport"][k], fields) for k in keys}
+        if any(c["n"] != 8 for c in transport.values()):
+            raise ValueError("wrong contrast support")
+        return {"places": dict(depth=depth, sha256=FROZEN, outcomes=counts, transport=transport)}
     if row.keys() & {"crossed", "resolution", "signal"}:
         return mechanism_metric(row)
     if "probes" in row:
