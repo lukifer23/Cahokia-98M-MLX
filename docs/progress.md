@@ -1,6 +1,6 @@
 # Campaign progress
 
-**Paused at 76,804** · [II.2 investigation](#ii2-readout-handoff) · [Two-hour handoff](#two-hour-handoff) · [II.1 controlled intervention](#cahokia-ii1-early-intervention) · [Living paper](research-report.md#cahokia-ii1) · [Evidence](figures/README.md#ii1-refinement). Entries before the freeze describe Cahokia I.
+**Paused at 77,604** · [II.2 screen handoff](#ii2-screen-handoff) · [II.2 investigation](#ii2-readout-handoff) · [Two-hour handoff](#two-hour-handoff) · [II.1 controlled intervention](#cahokia-ii1-early-intervention) · [Living paper](research-report.md#cahokia-ii1) · [Evidence](figures/README.md#ii1-refinement). Entries before the freeze describe Cahokia I.
 
 ## Initial qualification and first broad tranche
 
@@ -390,3 +390,18 @@ After ledger 235 the 168-hour campaign had 103.625 hours left. The 86-hour share
 December 13, 2026. The [new evidence](figures/ii-readout-76804.json) and [manuscript](research-report.md#ii2-investigation-at-the-frozen-two-hour-pin) describe read-only tests on the two-hour pin. The two-hour decision stands. Native magnitude, zero and fourfold gain all scored 0/96 exact with 25/290 correct places. Only the visible copy condition recovered any exact novel answers (13/32). The independent [sign intervention](evaluation.md#ii2-causal-readout-protocol) changed no replies. The [repair test](qualification.md#ii2-read-only-checks) eliminated the nine full-row failures on its twelve input-depth combinations. The campaign source is unchanged.
 
 **Ledger through 266.** Rows 236–266 charged 481.991 seconds of the 1,800-second diagnostic ceiling including failed and withdrawn measurements. The overall balance was 103.491 hours and the shared broad balance 24.178 hours. Zero training updates. The worker was paused with no open compute session or health flags. Both rolling generations at 76,379 and 76,804 and the four II milestones remain. The source set is still bound to `c9da113`. Physical project usage was 19.186/25 GiB with 176.42 GiB system free, 312.88 MiB swap and no thermal warning. Do not launch window D. The [bounded candidate](training-plan.md#ii2-qualification-proposal) first requires a separate technical qualification and operator decision.
+
+## II.2 screen handoff
+
+**December 13, 2026. Paused at 77,604.** The single authorized II.2 window reached its step cap and failed [promotion](research-report.md#ii2-serialization-screen). The [pin and restore evidence](checkpoints.md#ii2-screen-boundary) and [aggregate](figures/ii-serialization.json) are complete. No further training window is open.
+
+| Ledger rows | Work |
+|---|---|
+| 267–271 | Retain failed mixed-kernel comparison, qualify delta in isolation, rescore the actual parent and check admission |
+| 272–274 | Apply four text steps and one event, authenticate both saves, restore once and finish the remaining 795 updates |
+| 275–278 | Rescore the endpoint, verify both rolling generations and repeat the controlled wording and payload checks |
+| 279 onward | Validate exposure, intervals, plots and tests using completed receipts |
+
+The endpoint has 301,416,448 durable text targets, 63,984 fresh event examples, 201,722 assistant targets and 229,723 program fields including the opening. No unintended replay. Charged training cost was 1,070.66 s. Through row 284 the diagnostic pool used 704.31 of 1,800 seconds including prior investigations. The post-review pool used 283.01 of 600 seconds including CPU audits. Approximately 103.05 campaign hours and 23.88 shared broad hours remained. The 25 GiB allocation held about 19.97 GiB including the hard-linked pin, leaving room for the 2 GiB temporary write. Physical free space exceeded 175 GiB. The balance is shared across stages. Additional work requires a fresh decision.
+
+The parent and screen used the same 16-key evaluator. False calls rose from 3 to 9 of 16, all 96 supplied primary replies were negative and the one joint hit failed a perturbation check. Register pairs improved to 27/28. Pooled BPB rose 1.97%, Python rose 2.19% and 43 of 64 independent repositories worsened. Preserve the result in place. The next research question concerns the first answer decision and later digits under matched prefixes.

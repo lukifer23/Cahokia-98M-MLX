@@ -2,9 +2,9 @@
 
 ## Cahokia II
 
-The [current plan](../configs/cahokia-ii.toml) starts one random initialization. After the opening lesson the worker interleaves one procedural update per 20 and schedules depths independently within each stream at 1:2:1. The 250-update warmup includes the opening updates. Checkpoint cadence is 20 minutes and periodic evaluation cadence is 30 minutes, measured at optimizer boundaries. See the [training protocol](cahokia-ii.md#training-protocol-and-later-stages) and [runtime evidence](progress.md#cahokia-ii-opening).
+The [original plan](../configs/cahokia-ii.toml) starts one random initialization. After the opening lesson the worker interleaves one procedural update per 20 and schedules depths independently within each stream at 1:2:1. The 250-update warmup includes the opening updates. Checkpoint cadence is 20 minutes and periodic evaluation cadence is 30 minutes, measured at optimizer boundaries. See the [training protocol](cahokia-ii.md#training-protocol-and-later-stages) and [runtime evidence](progress.md#cahokia-ii-opening).
 
-The first 24 hours and mixed continuation are complete. At 71,502 the [II.1 trajectory](checkpoints.md#ii1-boundary) continued the original 1K text cursor with verified canonical returns and the [revised event mix](data.md#ii1-verified-returns). The [two-hour decision](research-report.md#two-hour-decision) closed window D. Preserve the current trajectory at 76,804. The remaining shared broad and campaign allowances do not authorize another stage.
+The first 24 hours and mixed continuation are complete. At 71,502 the [II.1 trajectory](checkpoints.md#ii1-boundary) continued the original 1K text cursor with verified canonical returns and the [revised event mix](data.md#ii1-verified-returns). The [two-hour decision](research-report.md#two-hour-decision) closed window D. The subsequent [II.2 screen](research-report.md#ii2-serialization-screen) ended at 77,604. Preserve both checkpoints. The remaining shared broad and campaign allowances do not authorize another stage.
 
 ### Cahokia II.1 decision record before migration
 
@@ -95,7 +95,7 @@ Recompute with `uv run --frozen python scripts/check-returns.py`. This reads the
 
 ## II.2 qualification proposal
 
-**No launch authorized.** Retain the actual `ii-2h` lineage, 97,536,768 parameters, native gain, tied decoder, tokenizer, language data, clock, writer and optimizer state. Resolve [delta stability](qualification.md#ii2-read-only-checks) as a separate numerical qualification first. If changing the solve, measure the old and new implementations on identical parent inputs and repeat parent behavior on the qualified implementation before judging learning. Do not combine a hidden numerics change with a training claim.
+**Prospective design, now closed.** The operator subsequently authorized exactly one run. See [results](research-report.md#ii2-serialization-screen). The original criteria below remain unchanged. Retain the actual `ii-2h` lineage, 97,536,768 parameters, native gain, tied decoder, tokenizer, language data, clock, writer and optimizer state. Resolve [delta stability](qualification.md#ii2-read-only-checks) as a separate numerical qualification first. If changing the solve, measure the old and new implementations on identical parent inputs and repeat parent behavior on the qualified implementation before judging learning. Do not combine a hidden numerics change with a training claim.
 
 ### Intervention choice
 

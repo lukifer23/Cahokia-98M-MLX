@@ -2,7 +2,17 @@
 
 Cahokia II is a **97,536,768-parameter** decoder training from scratch on an 18 GiB Apple M3 Pro. Can a small model select a program, use its verified result between passes and answer a time-dependent question correctly? We study this in one model with one training history. Our contribution is the integration and measurement. [Prior work and attribution](docs/research-report.md#cahokia-ii-methods-and-attribution) · [Source review](docs/research-sources.md)
 
-## Cahokia II.1 · Paused after the two-hour review
+## Cahokia II.2 · Paused at 77,604
+
+**No further training is authorized.** The [serialization screen](docs/research-report.md#ii2-serialization-screen) used 17 min 51 s of charged training and stopped at its update cap. The retained `ii22-screen` generation has 301,416,448 natural targets and 63,984 fresh events. We kept the II.1 backbone, decimal reader and optimizer, qualified a smaller delta solve and tested more frequent verified serialization.
+
+At Standard depth, 27/28 register pairs produced two correct values, yet **0/84 transfer scenarios** had both values and both exact answers. Supplying a verified result gave 1/96 exact answers and zero replies changed on the same-sign swaps. The only joint success among the 16 original required calls failed a program perturbation check. False calls rose from 3 to 9 of 16. Relative Python BPB deteriorated 2.19%.
+
+![Verified numerical return and autonomous performance](docs/figures/ii-serialization.png)
+
+[State and restart proof](docs/checkpoints.md#ii2-screen-boundary) · [Paired evaluation](docs/evaluation.md#ii2-screen-evaluation) · [Reproduce the figure](docs/figures/README.md#ii2-serialization) · [Handoff](docs/progress.md#ii2-screen-handoff)
+
+## Cahokia II.1 · Earlier two-hour review
 
 The [controlled refinement](docs/research-report.md#cahokia-ii1) continues the same model. The operator superseded the 48-hour plan at **71,502** after 26.55 II broad hours. The early pin had reached 1.42924 BPB yet solved **0/128** crossed additions given verified returns. II.1 changes the numerical input, the examples and the supervision together. All 97,536,768 parameters remain accounted for. The trained language backbone and global optimizer steps carried over.
 
@@ -10,9 +20,9 @@ The [controlled refinement](docs/research-report.md#cahokia-ii1) continues the s
 
 ![Paired computation and end-to-end outcomes at Standard depth](docs/figures/ii-results-76804.png)
 
-**II.2 investigation, read-only.** Increasing the numerical contribution fourfold changed no correct target places (25/290) and recovered no exact replies (0/96). On the same 32 novel numbers the model copied 13 visible values and read zero verified hidden returns correctly. The [diagnostic study](docs/research-report.md#ii2-investigation-at-the-frozen-two-hour-pin) identifies a sign bias and a [separate cache failure](docs/qualification.md#ii2-read-only-checks). The [serialization candidate](docs/data.md#ii2-serialization-candidate) is offline. The [20-minute proposal](docs/training-plan.md#ii2-qualification-proposal) requires a qualified repair and new permission.
+**Pre-screen II.2 investigation.** Increasing the numerical contribution fourfold changed no correct target places (25/290) and recovered no exact replies (0/96). On the same 32 novel numbers the model copied 13 visible values and read zero verified hidden returns correctly. The [diagnostic study](docs/research-report.md#ii2-investigation-at-the-frozen-two-hour-pin) identifies a sign bias and a [separate cache failure](docs/qualification.md#ii2-read-only-checks). The [serialization candidate](docs/data.md#ii2-serialization-candidate) was subsequently admitted for the [single bounded test](docs/training-plan.md#ii2-qualification-proposal).
 
-**For reviewers** · [Training source at c9da113](https://github.com/lukifer23/Cahokia-98M-MLX/tree/c9da113f767a3dc5f8ce2172e7f360181c190ca5) · [Migration](docs/checkpoints.md#ii1-boundary) · [Curriculum](docs/data.md#ii1-verified-returns) · [Results and risks](docs/research-report.md#two-hour-decision) · [Reproducible evidence](docs/figures/README.md#ii1-refinement) · [Live status procedure](AGENTS.md)
+**II.1 references** · [Training source at c9da113](https://github.com/lukifer23/Cahokia-98M-MLX/tree/c9da113f767a3dc5f8ce2172e7f360181c190ca5) · [Migration](docs/checkpoints.md#ii1-boundary) · [Curriculum](docs/data.md#ii1-verified-returns) · [Results and risks](docs/research-report.md#two-hour-decision) · [Reproducible evidence](docs/figures/README.md#ii1-refinement) · [Live status procedure](AGENTS.md)
 
 ## Cahokia II
 

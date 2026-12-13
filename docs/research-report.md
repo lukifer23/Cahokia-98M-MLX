@@ -10,7 +10,9 @@
 
 **[Cahokia II.1](#cahokia-ii1).** After 26.55 II broad hours we jointly changed the numerical encoding, procedural distribution and return supervision. At the [two-hour review](#two-hour-decision) the number of register scenarios with two correct computations rose from 0 to 24 of 28 at Standard. Supplied addition remained at 0/128. No required computation on the original panel produced both the right value and an exact terminated answer. Neither numerical promotion rule passed. We stopped while preserving this trajectory.
 
-**[II.2 investigation](#ii2-investigation-at-the-frozen-two-hour-pin).** With the same II.1 weights, amplifying the magnitude signal fourfold left exact replies at 0/96. A visible copy control recovered 13/32 novel integers. Changing only the hidden sign feature changed no reply. We also observed instability of the parallel delta solve on repeated padding. We retained an offline serialization candidate after correcting a conditional clock shortcut. No new training occurred.
+**[II.2 investigation](#ii2-investigation-at-the-frozen-two-hour-pin).** With the same II.1 weights, amplifying the magnitude signal fourfold left exact replies at 0/96. A visible copy control recovered 13/32 novel integers. Changing only the hidden sign feature changed no reply. We also observed instability of the parallel delta solve on repeated padding. We retained an offline serialization candidate after correcting a conditional clock shortcut. No new training occurred during that investigation.
+
+**[II.2 screen](#ii2-serialization-screen).** A subsequent 800-update test improved register pairs to 27/28. All 96 primary numerical replies were negative. No greedy answer followed a same-sign change in value. False calls increased and Python retention failed. We stopped at 77,604.
 
 ## Questions and design
 
@@ -878,7 +880,7 @@ If stronger input still fails, the next candidate is a single supervised change.
 
 ## II.2 investigation at the frozen two-hour pin
 
-**Decision.** Keep II.1 at 76,804. Reject a global gain change. Prioritize verified, result-dependent answer supervision over another reader reset or more recurrent depth. II.2 denotes a diagnostic and prospective recipe here. No successor weights exist.
+**Decision at the end of the read-only study.** Keep II.1 at 76,804. Reject a global gain change. Prioritize verified, result-dependent answer supervision over another reader reset or more recurrent depth. II.2 denotes a diagnostic and prospective recipe here. No successor weights exist.
 
 ### Reproduction and design
 
@@ -937,6 +939,65 @@ The objective norms were 24.78 and 25.49. Tied embedding gradient RMS was .00663
 - [Recurrent-depth scaling](https://arxiv.org/abs/2502.05171) operates at billions of parameters. Here extra depth has an observed latency cost without a novel-value success. [FiLM](https://arxiv.org/abs/1709.07871) modulates features on visual reasoning tasks. Its conditioning mechanism is relevant if neutral serialization fails despite usable first-token evidence. It has no demonstrated advantage at this scale. See the [candidate comparison](training-plan.md#ii2-qualification-proposal) and [numerical stability checks](qualification.md#ii2-read-only-checks).
 
 The strongest current evidence concerns failure to **use** available result information. Program selection, composition and clock dependence remain independent limitations. Our one trajectory, selected follow-ups, repeated development cases and cache discrepancy preclude a unique causal attribution. The sealed final evaluation was never accessed.
+
+## II.2 serialization screen
+
+**Decision on December 13, 2026.** Stop at 77,604. After the read-only study, the operator authorized a single bounded test of verified serialization. The model improved its likelihood on some numerical targets and retained its ability to compute paired register values. It lost direct retrieval accuracy and continued to give the same answer under different returns. The experiment fails the [prospective gates](training-plan.md#proposed-single-window-and-frozen-gates). The [paired table](figures/ii-serialization.json) records all conditions, transfer checks, costs and denominators.
+
+![Paired outcomes with the same numerical solver and thresholds](figures/ii-serialization.png)
+
+### Design and execution
+
+We used the existing 97,536,768 parameters, tokenizer, Wasmtime engine, decimal code, tied output, learning rates and all optimizer state at 76,804. We reduced the local delta solve from 32 to 16 keys after a [numerical qualification](qualification.md#ii2-solver-and-restart). We scored both checkpoints with the same 16-key solver and evaluator at `4b27881`. Historical measurements keep their original solver. For example, the historical length count was 34/96 and the rescored parent had 35/96. The solver addresses a measured failure on repeated inputs. We have no evidence that padding caused poor arithmetic.
+
+Four text updates preceded each event update. Half of each event batch hid the operands and supplied a verified result at a marker, with no marker or program label on those rows. Predicting the answer still required the tied language decoder. The remaining rows included integrated and direct tasks. Compared with one event per twenty steps, this intervention changes frequency and content together. It also changes the delta arithmetic used in training. Rescoring holds the inference implementation fixed but cannot isolate these training effects.
+
+Ledger rows 272 and 274 together charged 1,070.66 s. The proof stop, verification and fresh process are described in [recovery](checkpoints.md#ii2-screen-boundary). Synchronized update time was 1,015.31 s. The 640 text updates and 160 event updates delivered 2,448 natural targets per charged second and 2,582 per synchronized second. Fast, Standard and Deep mean text latencies were 1,216, 1,406 and 1,594 ms. Event latencies were 665, 723 and 783 ms. Eight warmup-excluded blocks were 4.61–4.77% slower than the II.1 stream- and depth-matched reference. That comparison does not control environmental drift or estimate an isolated kernel effect.
+
+Median gradient norms were 1.177 on text and 13.443 on events. Clipping affected 619/640 and 160/160, with median multipliers .850 and .074. Event loss by successive groups of 40 updates was 3.322, 3.106, 2.902 and 2.858. Reader L2 moved from 178.75 to 181.01, with an actual displacement norm of 9.45. Writer and message displacements were 4.65 and .88. We cannot recover the optimizer displacement attributable to a single stream from these endpoints. Optimizer transformations took 248.39 s of synchronized time. Peak MLX allocation during updates was 3.16 GiB. Across 96 telemetry samples swap held at 312.88 MiB with no thermal warnings.
+
+### Return use and numerical fidelity
+
+Standard results below cover 32 roots with three primary examples each. A positive discrimination change means the model increasingly preferred the correct sequence over a foil when given the correct payload instead of the swapped payload. Both sequence losses include end-turn.
+
+| Measure | Rescored parent | II.2 | Required at II.2 |
+|---|---:|---:|---:|
+| Exact terminated | 0/96 | 1/96 | ≥4 on ≥3 roots |
+| Novel value / recomposition exact | 0 / 0 | 0 / 0 | ≥1 each |
+| Roots correct under both payloads | 0/32 | 0/32 | ≥2 |
+| Discrimination, nats | −.00459 | +.00905 | gain ≥.10 with lower bound >0 |
+| Correct fixed places | 25/290 | 22/290 | ≥55 |
+| Sign, negative / positive | 47/48, 0/48 | 48/48, 0/48 | ≥60 total, ≥24 each |
+| Correct length | 35/96 | 11/96 | ≥44 |
+| End-turn | 94/96 | 96/96 | ≥91 |
+
+The discrimination gain was **+.01364 nats** (root bootstrap 95% interval +.00221 to +.02624). This small shift cleared the direction check but missed the magnitude criterion. Mean reference NLL fell from 10.68 to 9.89 nats. Mean correct-minus-foil margin under the verified return fell from .838 to .543. These are different estimands. All 96 endpoint primary replies were negative, 75 were short and 61 repeated the same reply. The only exact answer used familiar operands. None of the 96 replies changed on a same-sign swap. Units improved from 10 to 12 of 96, tens fell from 10 to 7 of 96, hundreds held at 3/68 and higher places fell from 2 to 0 of 30. Neither pin solved a reserved example. The endpoint solved 2/32 decimal boundaries and 0/8 zero controls.
+
+On the same 32 novel values, neither the held-out neutral instruction nor an unavailable payload produced any exact answer. The additional [wording control](evaluation.md#ii2-screen-evaluation) reused the three neutral phrasings seen in training. Across those 96 presentations of 32 roots, the endpoint generated two distinct replies, zero exact and zero changed by swapping. With magnitude removed, the fixed-place count remained 27. The held-out neutral prompt produced one distinct reply. The visible-number control fell from 13/32 to 0/32 with **32 invalid controls** in the restricted answer decoder. This suggests a broader action or output regression. The receipt does not identify which disallowed token was selected. A weak hidden reader alone cannot explain the failure on a visible number with no return.
+
+Fast, Standard and Deep each scored 0/32 novel, with no net corrections. Median greedy times at the endpoint were 30.1, 35.1 and 39.5 ms. Generated lengths vary, and cost per extra success is undefined. No useful-depth claim follows.
+
+### Integrated performance and retention
+
+| Standard measure | Rescored parent | II.2 | Gate |
+|---|---:|---:|---:|
+| Required / false calls | 11, 3 | 15, 9 | ≥11, ≤3 of 16 each |
+| Correct computed values | 3/16 | 1/16 | component |
+| Joint value and terminated exact reply | 0/16 | 1/16 | ≥2 |
+| All original exact replies | 8/32 | 5/32 | component |
+| Direct numerical / crossed lookup | 2/12, 60/128 | 1/12, 34/128 | ≥2, ≥60 |
+| Familiar register bases | 28/28 | 28/28 | ≥26 |
+| Autonomous / supplied register pairs | 24/28, 28/28 | 27/28, 28/28 | ≥22, ≥26 |
+| Both computations and answers correct | 0/84 | 0/84 | ≥2 |
+| Retrieval and computation action pairs | 1/128 | 0/128 | ≥4 |
+| Original clock cases | 2/4 | 0/4 | retain both |
+| Correct temporal transitions | 0/96 | 0/96 | ≥2 new, no added false calls |
+
+The only joint hit came from a chain program that returned the expected value on that input but failed an independent operand perturbation. It remains in the frozen count. The result is compatible with accidental agreement. Chain base computations fell from 20 to 0 of 28 while edited computations rose from 0 to 11. No chain or expiry pair had both values correct. Crossed supplied addition remained 0/128. Missing-time accuracy improved to 44/48 on clock questions, alongside zero correct transitions. Predicting unavailability and comparing elapsed time are separate skills.
+
+Pooled BPB rose from 1.422705 to 1.450771 (+1.97%, just inside the 2% tolerance). Sixty of 72 documents worsened. The paired difference was +.02807 BPB (95% interval +.02264 to +.03325). Education rose from 1.32080 to 1.34706 and encyclopedia from 1.50140 to 1.52973. Python rose from 1.28872 to 1.31693 (+2.19%, outside tolerance). The independent 64-repository panel rose from 1.29334 to 1.31960 with 43 regressions. Its byte-pooled paired interval was +.01275 to +.03880 BPB, while the equal-repository interval included zero (−.00108 to +.03255). Code accounted for 260,895/2,621,440 new shifted targets and 43,497/409,600 in the last 100 steps. Only one final text step lacked code after the last code exposure. A long terminal gap is implausible. One endpoint cannot establish persistence or assign causality to the event ratio.
+
+**Next question.** Does the first answer decision suppress the numerical pathway before magnitude decoding? On retained weights, separate the probability of a second call, minus, digits and turn-end at the first answer position. Compare later digit likelihoods after an identical forced sign or initial digit under swapped returns. This would locate a routing or sign bottleneck versus failure to use the payload even after a matched prefix. Score forced prefixes separately. No training extension, rollback, new head, gain or recurrence change is supported by this screen.
 
 ## Threats to validity and reproducibility
 

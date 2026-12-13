@@ -2,6 +2,8 @@
 
 ## Cahokia II
 
+**Current decision.** Preserve [ii22-screen](#ii2-screen-boundary) at update 77,604. The trajectory has no open continuation.
+
 Run `cahokia-ii` has its own recovery root. Its receipts include the complete ordered corpus digest list, trainer source hashes, module digest, schema, schedule, optimizer rates, mastery count and two data cursors. The numeric event cursor counts new examples beyond the 16 opening records. Reconstruct the next stream using `stream_at(update - mastery_updates)`. Restore checks all tensor names, shapes, dtypes and a SHA-256 of materialized parameter and optimizer leaves. Save after mastery, first restored update, first new event update, periodic boundaries and orderly pauses. The archived run has a local `frozen.json` marker. Preserve its pins and rolling files.
 
 ### II.1 boundary
@@ -81,13 +83,29 @@ New Standard restart receipts retain the checkout commit and dirty flag for attr
 
 ## II.2 admission design
 
-**Closed.** The historical [window allowance](../src/cahokia/runtime/ii_window.py) enforces chronology, prior completion and charged seconds. It has no scientific promotion predicate. The current `c` endpoint satisfies the time prerequisite for `d`. This confers no authority to use it. No II.2 launch option or approval has been installed.
+**Original design before the [completed admission](#ii2-screen-boundary).** The historical [window allowance](../src/cahokia/runtime/ii_window.py) enforces chronology, prior completion and charged seconds. It has no scientific promotion predicate. The historical `c` endpoint satisfies the time prerequisite for `d`. This confers no authority to use it. The supervisor now blocks window D.
 
 Keep the immutable parent at update 76,804. Manifest SHA-256 is `378c86c1e254b71ed9c41b82e2eed5a44f2d1b3102d6cb2d3264e1b349d94e08`, tensor digest `ef51087259ba34267821676fc604427b18d64bcf3c77611445d9e5c170b8e038`. The [individual checksums](qualification.md#two-hour-restore-and-scoring) and token, corpus and source bindings remain authoritative. The proposed candidate requires **no tensor migration**. Preserve all 114 model and 150 optimizer leaves, three steps at 76,804, and all four exposure counts. A new schedule would require its own authenticated schema and cursor validator. Historical validation must stay available. Do not call the decimal migration again.
 
-A future managed launcher must require two local, create-once records under the compute lock.
+The proposed launcher required two local, create-once records. The admitted worker verified both under the compute lock.
 
 1. Canonical JSON decision with run, parent manifest, model and optimizer file hashes, state digest, ledger origin, all cursors, ordered corpus and tokenizer digests, bound source and evaluator revisions, protocol and receipt hashes, [aggregate](figures/ii-readout-76804.json) SHA-256 `ba23bd9f02baccca61cdcb417aa6d6d4f5981ddfe690f6aceda40d51d2b3cf93`, failed II.1 and gain outcomes, cache repair qualification, allowed purpose, proposed source set, [schedule and stopping rules](training-plan.md#ii2-qualification-proposal), candidate prefix hash, maximum charged durations and expiry. Qualification of a new recipe is a distinct purpose from scientific promotion of the old one.
-2. Explicit operator approval bound to that exact decision digest, duration, run and purpose. Require its independently supplied digest or an authenticated operator signature. A boolean inside the proposed config is insufficient. No approval record exists for this proposal.
+2. Explicit operator approval bound to that exact decision digest, duration, run and purpose. Require its independently supplied digest or an authenticated operator signature. A boolean inside the proposed config is insufficient. The later authorization covered only the serialization screen.
 
 Before launch and every resume, verify canonical bytes, all identities and current physical admission. Reject missing, inconsistent, stale, replayed or unsigned approval, changed inputs, failed technical gates, or a request to continue an ineligible recipe. Persist the decision digest in the attempt and every successor. Bind first use to the exact pin and all later uses to the verified latest descendant. Debit all attempts including failures and enforce the smaller remaining time and count inside the worker. The receipt can never grant a fresh allowance on restart. Preserve existing atomic rotation and locks. If a successor has applied a step, pause, authenticate and diagnose it in place. Never overwrite or rewind a parent.
+
+## II.2 screen boundary
+
+**Paused, authorization spent.** Preserve `ii22-screen` at 77,604, `ii-2h` at 76,804, the three earlier II pins, both II rolling generations (76,810 and 77,604) and the frozen original lineage. Never replay the verified proof cycle or run II.1 window D. The screen has no later eligible state.
+
+| Endpoint identity | SHA-256 |
+|---|---|
+| Complete manifest | `904df7cf64c23e5ae3486af6da3ba882054fb28b2b824b3490b1a680bb57e8e3` |
+| Model file | `b6ff54cf96f22778919f1271ff9eb1416f89e4bc0def91fac6b6330466b07c1a` |
+| Optimizer file | `2edc57b2705668ef8df735fbf973d43af91d1cb0409bb62a2024da0151b6893c` |
+| State metadata | `f5792aaca3788d19734578147c859a74de78ac84f9cc0068c4d9fa62d3dbfb33` |
+| Combined tensor digest | `0dcd52b26edbebf781ccf2c480c85cf08f02e8933fb95c434aa561d1759b5932` |
+
+The [launcher](../src/cahokia/runtime/ii22.py) bound commit `4b27881`, the exact parent and file digests, the original decision rules, repair and baseline receipts, the generator prefix, the charged origin and the two caps. The private operator record attests to the conversation authorization and binds the decision digest and expiry. The CLI required its independently passed SHA-256 at each launch. This mechanism checks consistency and replay under the local operator trust model. It provides no independent proof of the operator's identity. The supervisor rechecked admission under exclusive accounting. Keep the original records under `CAHOKIA_HOME/runs/ii-reviews/serialization` and the intermediate inspection receipts under `runs/ii-reviews/ii22`. Historical source authentication requires Git object `1e87709` as well as the bound II.2 files.
+
+Ledger 272 saved 76,805 and 76,809. After full CPU inspection and lock release, ledger 274 restored digest `34fdf5e7b47dddd63b4af835f438f570735f970bad0e4eb2bc3f25117b630234`, with natural cursor 298,811,392 and fresh event cursor 61,440. It continued with Deep text, saved 76,810 and ended at cycle 160, slot 0. The [aggregate](figures/ii-serialization.json) records all four saves and both restores. The independent endpoint loader checked 114 model and 150 optimizer leaves, all three optimizer counters and the tensor digest. There was no reader reinitialization or optimizer reset. The next natural cursor is 301,416,448 and the next fresh event cursor is 63,984. No further schedule is defined.
