@@ -330,6 +330,50 @@ def decisions(data):
 
 
 def review_metric(row):
+    if "probes" in row:
+        from cahokia.eval.ii_probes import SHA256
+        r = row["probes"]
+        if r["panel"]["sha256"] != SHA256:
+            raise ValueError("unexpected exploratory protocol")
+        binding = {k: numeric(r["binding"][k], "n called exact verified_required pairs invariant both_exact")
+                   for k in ("direct", "call")}
+        reads = {}
+        for family in ("adjacent", "low_bit", "sign", "zero", "equivalent"):
+            group = r["readout"][family]
+            fields = "n exact echo terminated target_nll targets integer sign_errors matched_digits digits"
+            reads[family] = {"matched": numeric(group["matched"], "n changed both_exact")}
+            if family != "equivalent":
+                fields += " foil_nll foil_targets prefer_reference tie log_odds_sum"
+                reads[family]["intervention"] = numeric(group["intervention"], fields+" changed margin_shift_sum")
+            reads[family]["natural"] = numeric(group["natural"], fields)
+        return dict(probes=SHA256, binding=binding, readout=reads, **numeric(r, "depth"))
+    if "messages" in row:
+        from cahokia.eval.ii_message import MODES, VERSION
+        r = row["messages"]
+        if r["version"] != VERSION or not re.fullmatch("[0-9a-f]{64}", r["panel"]):
+            raise ValueError("unknown message diagnostic")
+        effects = {}
+        for mode in MODES[1:]:
+            source = r["contrasts"][mode]
+            language = source["language"]["corpus"]
+            effects[mode] = {"language": {**numeric(language, "bits_per_byte_delta documents documents_improved"),
+                                          "paired_bootstrap_95": vector(language["paired_bootstrap_95"], 2)}}
+            for key in ("autonomous", "canonical"):
+                group = source[key]
+                effects[mode][key] = numeric(group, "scenarios")
+                for field in (("exact", "correct_selection") if key == "autonomous" else ("exact",)):
+                    effect = group[field]
+                    fields = "before after improved regressed unchanged_pass unchanged_fail delta constant_difference"
+                    effects[mode][key][field] = dict(**numeric(effect, fields), paired_ci95=vector(effect["paired_ci95"], 2))
+        fields = "positions anchor_rms message_rms message_to_anchor relative_change cosine"
+        regions = [f"{name}/pass_{j}" for name in ("language", "prompt", "marker", "answer")
+                   for j in range(2, r["depth"]+1)]
+        return dict(messages=VERSION, contrasts=effects, panel=r["panel"],
+                    **numeric(r, "depth language_targets unchanged_writer_cases"),
+                    language_nats=numeric(r["language_nats"], " ".join(MODES)),
+                    canonical_loss={m: numeric(r["canonical_loss"][m], "nll targets") for m in MODES},
+                    changed={m: numeric(r["changed"][m], "response canonical_response") for m in MODES},
+                    activations={m: {k: numeric(r["activations"][m][k], fields) for k in regions} for m in MODES})
     if "diagnostics" in row:
         return {"decisions": decisions(row["diagnostics"])}
     if "outgoing_parity" in row:

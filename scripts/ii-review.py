@@ -118,6 +118,8 @@ def review(args, emit, deadline):
             raise ValueError("invalid generation path")
         base = root / latest
     state = verify_generation(base)
+    if args.verify_outgoing and args.events and args.events != state.get("event_examples"):
+        raise ValueError("outgoing protocol requires the checkpoint event count")
     if state["phase"] not in ("ii-broad", "ii-context") or state["module_sha256"] != DIGEST:
         raise ValueError("incompatible checkpoint")
     if state["phase"] == "ii-broad":
@@ -146,6 +148,7 @@ def review(args, emit, deadline):
     if state_digest(model, optimizer) != state["state_digest"]:
         raise ArithmeticError("restored tensor digest differs")
     emit({"update": state["update"], "targets": state["targets_seen"], "checkpoint": file_digest(base / "complete.json"),
+          "pin": args.pin, "mlx": mx.__version__, "tokenizer": state["tokenizer_sha256"],
           "delta_sha256": file_digest(root_source / "model/delta.py"),
           "source": state["source_commit"], "state": state["state_digest"],
           "dirty": bool(subprocess.check_output(["git", "status", "--porcelain"])),
@@ -167,9 +170,10 @@ def review(args, emit, deadline):
 
     check()
     standard_events = None
+    if args.language or args.messages:
+        panel, documents = freeze_panel(dataset, home / "private" / "language-depth" / f"{PROTOCOL}.json")
     if args.language:
         paired = {}
-        panel, documents = freeze_panel(dataset, home / "private" / "language-depth" / f"{PROTOCOL}.json")
         rows = list(documents[key] for key in panel["full"])
         for depth in args.depth:
             scored = []
@@ -189,7 +193,7 @@ def review(args, emit, deadline):
             check()
         if len(paired) == 3:
             emit({"paired_depth": compare_depths(paired)})
-    if args.curriculum or args.events or args.diagnostics or args.temporal or args.transfer or args.numerics:
+    if args.events or any(getattr(args, key) for key in EVENT_REVIEWS):
         engine = ProgramEngine()
         tokenizer = load_tokenizer(dataset / "tokenizer.json")
     if args.curriculum:
@@ -226,6 +230,14 @@ def review(args, emit, deadline):
         from cahokia.eval.ii_transfer import evaluate as transfer
         for depth in args.depth:
             emit({"transfer": transfer(model, tokenizer, engine, depth, check)})
+    if args.probes:
+        from cahokia.eval.ii_probes import evaluate as probes
+        for depth in args.depth:
+            emit({"probes": probes(model, tokenizer, engine, depth, check)})
+    if args.messages:
+        from cahokia.eval.ii_message import evaluate as messages
+        for depth in args.depth:
+            emit({"messages": messages(model, dataset, panel, documents, tokenizer, engine, depth, check)})
     if args.numerics:
         from cahokia.eval.ii_numerics import numerics
         for depth in args.depth:
@@ -238,7 +250,10 @@ def review(args, emit, deadline):
     emit({"unchanged": True, "utc": utc_now()})
 
 
-def main():
+EVENT_REVIEWS = ("curriculum", "diagnostics", "temporal", "transfer", "numerics", "probes", "messages")
+
+
+def parse_args(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--pin", help="review a retained milestone instead of the latest generation")
     parser.add_argument("--depth", type=int, choices=(1, 2, 3), nargs="+")
@@ -249,16 +264,28 @@ def main():
     parser.add_argument("--diagnostics", action="store_true", help="separate autonomous and supplied-return conditions")
     parser.add_argument("--temporal", action="store_true", help="score matched development scenarios")
     parser.add_argument("--transfer", action="store_true", help="score matched program edits and implicit constants")
+    parser.add_argument("--probes", action="store_true", help="frozen binding and in-range numerical controls")
+    parser.add_argument("--messages", action="store_true", help="compare native, zero and channel-permuted messages")
     parser.add_argument("--curriculum", action="store_true", help="differentiate two mixed batches on broad-24h")
     parser.add_argument("--numerics", action="store_true", help="compare gradients, resets and cached tool positions")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+    full = any(getattr(args, key) for key in EVENT_REVIEWS)
     if args.depth is None:
-        args.depth = [1, 2, 3] if args.curriculum or args.diagnostics or args.temporal or args.transfer or args.numerics else [2]
+        args.depth = [1, 2, 3] if full else [2]
+    if args.curriculum and args.pin != "broad-24h":
+        parser.error("--curriculum requires --pin broad-24h")
+    if args.pin is not None and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", args.pin):
+        parser.error("invalid milestone name")
     if args.verify_outgoing and (not args.language or 2 not in args.depth):
         parser.error("--verify-outgoing requires --language including Standard")
-    if (not (args.maximum or args.language or args.events > 0 or args.diagnostics or args.temporal or args.transfer or args.numerics)
+    if (not (args.maximum or args.language or args.events > 0 or full)
             or args.events < 0 or args.depth != sorted(set(args.depth))):
         parser.error("select a review")
+    return args
+
+
+def main():
+    args = parse_args()
     with compute_session("ii-checkpoint-review") as remaining:
         deadline = time.monotonic() + remaining - 60
         directory = artifact_home() / "runs" / "ii-reviews"
@@ -267,7 +294,12 @@ def main():
             def emit(row):
                 line = json.dumps(row, allow_nan=False)
                 print(line, file=log)
-                print(line, flush=True)
+                # Keep raw generated answers and decoded programs in the local receipt only.
+                private = next((key for key in ("diagnostics", "transfer") if key in row), None)
+                if private:
+                    print(json.dumps({"recorded": private, "depth": row[private]["depth"]}), flush=True)
+                else:
+                    print(line, flush=True)
             review(args, emit, deadline)
 
 

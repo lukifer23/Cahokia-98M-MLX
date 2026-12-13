@@ -135,8 +135,8 @@ def alternatives(case, engine, values, canonical):
                                        program=program, answer=str(changed.value)), changed
 
 
-def forced_answer(model, tokenizer, case, depth, result):
-    """Greedy generation and teacher-forced likelihood after a supplied marker and return."""
+def sequence_nll(model, tokenizer, case, depth, result):
+    """Sum over the entire answer, including end-turn."""
     import mlx.core as mx
 
     ids = user_prompt_ids(tokenizer, case.text)
@@ -146,6 +146,17 @@ def forced_answer(model, tokenizer, case, depth, result):
     tokens = mx.array([ids + [6] + labels[:-1]])
     scores = model(tokens, depth, positions=mx.array([len(ids)]), returns=features, clock=clock)
     loss = mx.sum(mx.fast.cross_entropy(scores[:, len(ids):], mx.array([labels])))
+    return loss.item(), len(labels)
+
+
+def forced_answer(model, tokenizer, case, depth, result):
+    """Greedy generation and teacher-forced likelihood after a supplied marker and return."""
+    import mlx.core as mx
+
+    loss, targets = sequence_nll(model, tokenizer, case, depth, result)
+    ids = user_prompt_ids(tokenizer, case.text)
+    clock = mx.array([case.clock.features()])
+    features = mx.array([result.features()])
     cache = model.new_cache(depth, capacity=len(ids) + 32)
     mx.eval(model(mx.array([ids]), depth, cache=cache, clock=clock, last_only=True))
     logits = model(mx.array([[6]]), depth, cache=cache, clock=clock, positions=mx.array([0]),
@@ -160,12 +171,12 @@ def forced_answer(model, tokenizer, case, depth, result):
         if i < 30:
             logits = model(mx.array([[token]]), depth, cache=cache, clock=clock, last_only=True)
     text = tokenizer.decode(answer)
-    return dict(nll=loss.item(), targets=len(labels), exact=stop == "turn" and text == case.answer,
+    return dict(nll=loss, targets=targets, exact=stop == "turn" and text == case.answer,
                 returned_value_echo=stop == "turn" and result.status == "ok" and text == str(result.value),
                 stop=stop, length=len(answer)), (text, stop)
 
 
-def selected_program(model, tokenizer, engine, case, depth, values):
+def selected_program(model, tokenizer, engine, case, depth, values, *, losses=None):
     import mlx.core as mx
 
     ids = user_prompt_ids(tokenizer, case.text)
@@ -174,7 +185,11 @@ def selected_program(model, tokenizer, engine, case, depth, values):
     mx.eval(model(mx.array([ids]), depth, cache=cache, clock=clock, last_only=True))
     _, scores = model.forward(mx.array([[6]]), depth, cache=cache, clock=clock, positions=mx.array([0]),
                               returns=mx.zeros((1, 48)))
-    program = decode(scores[0].tolist(), len(values))
+    rows = scores[0].tolist()
+    program = decode(rows, len(values))
+    if losses is not None:
+        from cahokia.eval.ii_writer import field_losses
+        losses.extend(field_losses(case.program, rows, len(values)))
     return program, engine.run(program, values)
 
 
@@ -213,7 +228,9 @@ def diagnose(model, tokenizer, engine, depth, guard):
             canonical = engine.run(case.program, values)
             if canonical.status != "ok" or str(canonical.value) != case.answer:
                 raise ArithmeticError("canonical verification failed")
-            program, selected = selected_program(model, tokenizer, engine, case, depth, values)
+            row["field_nll"] = []
+            program, selected = selected_program(model, tokenizer, engine, case, depth, values, losses=row["field_nll"])
+            row["tapes"] = dict(autonomous=result["program"], supplied=program)
             row["supplied_marker"] = compare_program(case, program, selected, canonical, engine)
             row["operand_count"] = len(values)
             row["operation"] = canonical.opcode

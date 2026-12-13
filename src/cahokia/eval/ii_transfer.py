@@ -201,20 +201,33 @@ def contrast(results):
     return row
 
 
+def scenario_id(index, variants):
+    payload = [FROZEN_SHA256, index, [(label, asdict(case)) for label, case in variants.items()]]
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, allow_nan=False).encode()).hexdigest()
+
+
 def evaluate(model, tokenizer, engine, depth, guard):
     from cahokia.eval.ii import generate
-    from cahokia.eval.ii_diagnostics import selected_program
+    from cahokia.eval.ii_diagnostics import forced_answer, selected_program
     from cahokia.eval.temporal import summarize
 
     header = identity(tokenizer, engine)
     groups = {k: [] for k in FAMILIES}
-    for variants in scenarios():
+    records = []
+    for index, variants in enumerate(scenarios()):
         results = {}
+        cases = {}
         for label, case in variants.items():
             result = generate(model, tokenizer, engine, case.text, case.clock, depth)
-            supplied, execution = selected_program(model, tokenizer, engine, case, depth, strict_literals(case.text))
+            losses = []
+            supplied, execution = selected_program(model, tokenizer, engine, case, depth,
+                                                    strict_literals(case.text), losses=losses)
             results[label] = score(case, result, supplied, execution)
+            _, (answer, stop) = forced_answer(model, tokenizer, case, depth, execution)
+            cases[label] = dict(program=result["program"], answer=result["answer"], stop=result["stop"], field_nll=losses,
+                                supplied=supplied, supplied_answer=answer, supplied_stop=stop)
             guard()
+        records.append(dict(identity=scenario_id(index, variants), cases=cases))
         groups[variants["base"].family].append(contrast(results))
-    return dict(**header, depth=depth, scenario_metrics=groups,
+    return dict(**header, depth=depth, scenario_metrics=groups, records=records,
                 families={k: summarize(rows, seed=VERSION) for k, rows in groups.items()})
