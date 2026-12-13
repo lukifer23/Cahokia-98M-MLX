@@ -117,7 +117,9 @@ def coverage(rows, tokenizer, engine):
         nf = nt = 0
         if "required_calls" in row:
             from cahokia.data.ii_mix import mixed_batch
-            group = mixed_batch(start - BATCH, tokenizer, engine)
+            from cahokia.data.ii_places import START as origin, verified_batch
+            factory = verified_batch if start - BATCH >= origin else mixed_batch
+            group = factory(start - BATCH, tokenizer, engine)
             cases = group.cases
             if ((group.longest, group.rejected_pairs, sum(bool(c.program) for c in cases)) !=
                     (row["longest"], row["rejected_pairs"], row["required_calls"])

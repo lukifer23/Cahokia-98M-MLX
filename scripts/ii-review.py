@@ -148,6 +148,7 @@ def review(args, emit, deadline):
     if state_digest(model, optimizer) != state["state_digest"]:
         raise ArithmeticError("restored tensor digest differs")
     emit({"update": state["update"], "targets": state["targets_seen"], "checkpoint": file_digest(base / "complete.json"),
+          "representation": state.get("representation", "twos"),
           "pin": args.pin, "mlx": mx.__version__, "tokenizer": state["tokenizer_sha256"],
           "delta_sha256": file_digest(root_source / "model/delta.py"),
           "source": state["source_commit"], "state": state["state_digest"],
@@ -194,7 +195,8 @@ def review(args, emit, deadline):
         if len(paired) == 3:
             emit({"paired_depth": compare_depths(paired)})
     if args.events or any(getattr(args, key) for key in EVENT_REVIEWS):
-        engine = ProgramEngine()
+        from cahokia.compute.decimal import DecimalEngine, VERSION as decimal
+        engine = DecimalEngine() if state.get("representation") == decimal else ProgramEngine()
         tokenizer = load_tokenizer(dataset / "tokenizer.json")
     if args.curriculum:
         check_curriculum(model, state, base, tokenizer, engine, args.depth, emit, check)

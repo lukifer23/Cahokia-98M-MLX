@@ -126,8 +126,15 @@ def enrich(report, latest, recorded, attempts, rows, ledger, plan):
     if session and session["finish_utc"] is None:
         before = seconds - session["seconds"]
         stop = min(before + review_window(before, successor=True), BROAD_BUDGET_SECONDS - (broad-seconds))
+        if "refinement_window" in plan:
+            stop = min(stop, plan["scheduled_broad_seconds"])
+            report["ii_health"]["refinement_window"] = plan["refinement_window"]
         report["ii_health"].update(scheduled_broad_seconds=stop, seconds_until_stop=max(0, stop-seconds))
     mixed = [r for r in groups["events"] if "required_calls" in r]
+    if "event_origin" in plan:
+        mixed = [r for r in mixed if r["cursor"]*BATCH >= plan["event_origin"]]
+        report["ii_refinement"] = {k: plan[k] for k in ("event_origin", "representation", "objective_id",
+                                                       "refinement_window", "scheduled_broad_seconds")}
     if mixed:
         first = mixed[0]["update"]
         covering = next((x["update"] for x in report["checkpoint_writes"] if x["update"] >= first), None)

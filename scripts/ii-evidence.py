@@ -20,6 +20,7 @@ from cahokia.data.events import BATCH, FAMILIES, event as development_event, str
 from cahokia.data.tokenizer import load_tokenizer
 from cahokia.eval.depth_review import compare_documents
 from cahokia.eval.ii_transfer import coverage
+from cahokia.runtime import ii_migration as migration, ii_refinement as refined
 from cahokia.runtime import ii_transition as transition
 from cahokia.runtime.ii_health import describe
 from cahokia.runtime.report import json_lines
@@ -45,7 +46,7 @@ def collect(last, ledger, periodic=False):
             raise ValueError("invalid training source")
         if len(rows) != header["start_update"]:
             raise ValueError("discontinuous or replayed history needs separate accounting")
-        if periodic and (header["events"] not in (event_source.SCHEMA, transition.VERSION)
+        if periodic and (header["events"] not in (event_source.SCHEMA, transition.VERSION, refined.VERSION)
                          or header["sources"]["data/events.py"] != generator_hash):
             raise ValueError("cannot reconstruct events from a different generator")
         current = {k: header[k] for k in ("sources", "model", "rates", "dataset_prefix_sha256", "mlx",
@@ -53,15 +54,22 @@ def collect(last, ledger, periodic=False):
                                          "recipe", "context", "accumulation", "warmup_updates", "registered_ids")}
         if "curriculum_parent" in header:
             current["curriculum_parent"] = header["curriculum_parent"]
+        if header["events"] == refined.VERSION:
+            current.update({k: header[k] for k in refined.IDENTITY})
         if identity is None and header["events"] != event_source.SCHEMA:
             raise ValueError("missing original event stream")
         if identity is None:
             identity = current
         elif identity["events"] != current["events"]:
             root = Path(event_source.__file__).resolve().parents[1]
-            if (len(rows) != transition.UPDATE or events != transition.START
-                    or checkpoints[-1]["digest"] != transition.DIGEST
-                    or transition.successor(identity, root) != current):
+            if current["events"] == refined.VERSION:
+                if (len(rows) != migration.UPDATE or events != refined.START
+                        or checkpoints[-1]["digest"] != migration.DIGEST
+                        or refined.refine(identity, root) != current):
+                    raise ValueError("invalid II.1 intervention")
+            elif (len(rows) != transition.UPDATE or events != transition.START
+                  or checkpoints[-1]["digest"] != transition.DIGEST
+                  or transition.successor(identity, root) != current):
                 raise ValueError("invalid curriculum intervention")
             identity = current
         elif identity != current:
@@ -85,6 +93,9 @@ def collect(last, ledger, periodic=False):
                        "commit": header["source_commit"], "registered_ids": int(header["registered_ids"])})
         if current["events"] == transition.VERSION:
             starts[-1].update(curriculum=transition.VERSION, parent=current["curriculum_parent"])
+        if current["events"] == refined.VERSION:
+            starts[-1].update(curriculum=refined.VERSION, parent=migration.MANIFEST,
+                              representation=current["representation"], objective=current["objective_id"])
         restored = not header["start_update"]
         for line, row in enumerate(records, start=2):
             if "useful_targets" in row:
@@ -113,7 +124,9 @@ def collect(last, ledger, periodic=False):
                 public = {key: row[key] for key in COLUMNS}
                 if periodic:
                     public.update(numeric(row, "cursor recurrent_grad_norm gate_grad_norm active_bytes"))
-                if row["stream"] == "events" and current["events"] == transition.VERSION:
+                if row["stream"] == "events" and current["events"] in (transition.VERSION, refined.VERSION):
+                    if current["events"] == refined.VERSION and row["predicted_programs"]:
+                        raise ValueError("incorrect II.1 supervision schedule")
                     public.update(numeric(row, "cursor rejected_pairs longest required_calls"))
                 rows.append(public)
             if "checkpoint" in row:
@@ -588,6 +601,10 @@ def collect_reviews(ledger, requested, saves):
             if not re.fullmatch(f"[0-9a-f]{{{length}}}", header[field]):
                 raise ValueError("bad review source identity")
             entry[field] = header[field]
+        if "representation" in header:
+            if header["representation"] not in ("twos", refined.REPRESENTATION):
+                raise ValueError("unknown return protocol")
+            entry["representation"] = header["representation"]
         if "delta_sha256" in header:
             # Preserve the rejected candidate's receipts without admitting it for training.
             rejected = ("0c3ce9605b20308b0b9f67e94c0a26df79fd1a75",

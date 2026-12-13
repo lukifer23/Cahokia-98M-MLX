@@ -12,9 +12,10 @@ from pathlib import Path
 import mlx.core as mx
 from mlx.utils import tree_flatten
 
-from cahokia.compute.program import DIGEST, ProgramEngine, decode, literals
-from cahokia.data.events import BATCH, LENGTH, SCHEMA, batch, event, stream_at
-from cahokia.data.ii_mix import START, VERSION, mixed_batch
+from cahokia.compute.decimal import DecimalEngine
+from cahokia.compute.program import DIGEST, decode, literals
+from cahokia.data.events import BATCH, LENGTH, SCHEMA, batch, stream_at
+from cahokia.data.ii_places import START, verified_batch
 from cahokia.data.stream import open_tokens, read_parts
 from cahokia.data.tokenizer import load_tokenizer
 from cahokia.eval.depth_review import file_digest
@@ -22,7 +23,7 @@ from cahokia.eval.ii import evaluate_events
 from cahokia.eval.language import evaluate_language, mixture_nll
 from cahokia.model.ii import CahokiaII, IIConfig
 from cahokia.optim import optimizer_for
-from cahokia.runtime.ii_transition import continuation
+from cahokia.runtime.ii_refinement import admission, check_qualification
 from cahokia.runtime.resources import GIB
 from cahokia.training import build_update, read_batch
 from cahokia.training.checkpoint import generations, restore_checkpoint, save_checkpoint
@@ -87,16 +88,6 @@ def state_digest(model, optimizer):
             h.update(repr((name, leaf.shape, str(leaf.dtype))).encode())
             h.update(memoryview(mx.contiguous(leaf)).cast("B"))
     return h.hexdigest()
-
-
-def check_mastery(model, example):
-    tokens, targets, mask, clock, marker, returns, labels, counts = example
-    states, scores = model.forward(tokens, 2, clock=clock, positions=marker, returns=returns)
-    wrong = mx.sum(mask & (mx.argmax(model.logits(states), axis=-1) != targets))
-    for i, logits in enumerate(fields(scores, counts)):
-        label = labels[..., i]
-        wrong = wrong + mx.sum((label >= 0) & (mx.argmax(logits, axis=-1) != label))
-    return wrong.item()
 
 
 def check_causality(model, example):
@@ -167,7 +158,6 @@ def fit(dataset, output, *, config, time_budget, checkpoint_root, resume, contro
     parts = read_parts(dataset)
     available = sum(p.manifest["splits"]["train"]["tokens"] for p in parts)
     tokenizer = load_tokenizer(dataset / "tokenizer.json")
-    engine = ProgramEngine()
     model = CahokiaII(IIConfig(**config["model"]))
     optimizer = optimizer_for(model, config["recipe"], config["ns_steps"])
     rates = [g.learning_rate.item() for g in optimizer.optimizers]
@@ -183,15 +173,24 @@ def fit(dataset, output, *, config, time_budget, checkpoint_root, resume, contro
     state = dict(update=0, mastery_updates=0, mastered=False, next_source_cursor=0,
                  next_event_cursor=0, targets_seen=0, event_targets_seen=0, event_fields_seen=0)
     restored = None
+    migration = None
     if resume:
-        # Only the checksummed day-one boundary can change curriculum. Subsequent
-        # resumes again require the entire new source set and the same ancestry.
-        identity, expected = continuation(identity, generations(checkpoint_root)[0], source)
+        newest = generations(checkpoint_root)[0]
+        identity, expected, first = admission(identity, newest, source)
         restored, previous = restore_checkpoint(checkpoint_root, model, optimizer, expected,
                                                 validate=validate_cursor)
         state = {key: previous[key] for key in state}
         if state_digest(model, optimizer) != previous["state_digest"]:
             raise ArithmeticError("optimizer or model values differ after reload")
+        if restored != newest:
+            raise ArithmeticError("unexpected rollback during II.1 restore")
+        if first:
+            from cahokia.runtime.ii_migration import migrate
+            migration = migrate(model, optimizer, previous, file_digest(restored/"complete.json"))
+            check_qualification(identity, migration)
+        engine = DecimalEngine()
+    else:
+        raise ValueError("Cahokia II.1 requires its existing managed checkpoint")
     mx.eval(model.state, optimizer.state)
     mx.reset_peak_memory()
     start = saved = state["update"]
@@ -199,9 +198,11 @@ def fit(dataset, output, *, config, time_budget, checkpoint_root, resume, contro
     report = output / f"{stamp}-{os.getpid()}-hybrid.jsonl"
     origin = {"source_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
               "source_dirty": bool(subprocess.check_output(["git", "status", "--porcelain"]))}
-    mastery = batch(tokenizer, engine, [event("train", i) for i in range(BATCH)])
+    if origin["source_dirty"]:
+        raise ValueError("II.1 requires a clean source revision")
     updates = {}
-    learning = not state["mastered"]
+    if not state["mastered"]:
+        raise ValueError("II.1 requires completed opening supervision")
     last_validation = last_checkpoint = time.monotonic()
     outcome = "paused"
     with report.open("x", buffering=1) as log, open_tokens(parts) as tokens:
@@ -236,41 +237,29 @@ def fit(dataset, output, *, config, time_budget, checkpoint_root, resume, contro
         if restored:
             emit({"restored": restored.name, "verified": previous["state_digest"],
                   "next": stream_at(start - state["mastery_updates"]), **state})
-        else:
-            emit({"causal_checks": check_causality(model, mastery)})
+        if migration:
+            emit({"migration": migration})
         while time.monotonic() - started < time_budget:
             action = control(None)
             if action:
                 outcome = "stopped" if action == "stop" else "paused"
                 break
             index = state["update"] - state["mastery_updates"]
-            learning = not state["mastered"]
-            procedure, cursor, depth = (True, 0, 2) if learning else stream_at(index)
+            procedure, cursor, depth = stream_at(index)
             load_at = time.monotonic()
-            predicted = False
             audit = {}
             if procedure:
-                if learning:
-                    example = mastery
-                else:
-                    if cursor * BATCH != state["next_event_cursor"]:
-                        raise ValueError("procedural cursor mismatch")
-                    if identity["events"] == VERSION:
-                        group = mixed_batch(cursor * BATCH, tokenizer, engine)
-                        cases = group.cases
-                        audit = dict(rejected_pairs=group.rejected_pairs, longest=group.longest,
-                                     required_calls=sum(bool(c.program) for c in cases))
-                    else:
-                        offset = BATCH * (cursor + 1)  # reserve the opening examples
-                        cases = [event("train", offset + i) for i in range(BATCH)]
-                    example = batch(tokenizer, engine, cases)
-                    if cursor % 2:
-                        example = predicted_returns(model, depth, example, cases, engine)
-                        predicted = True
+                if cursor * BATCH != state["next_event_cursor"]:
+                    raise ValueError("procedural cursor mismatch")
+                group = verified_batch(cursor * BATCH, tokenizer, engine)
+                cases = group.cases
+                audit = dict(rejected_pairs=group.rejected_pairs, longest=group.longest,
+                             required_calls=sum(bool(c.program) for c in cases))
+                example = batch(tokenizer, engine, cases)
                 batches = [example]
                 useful = int(mx.sum(example[2]).item())
                 field_count = int(mx.sum(example[6] >= 0).item())
-                stream = "mastery" if learning else "events"
+                stream = "events"
             else:
                 useful = config["context"] * config["accumulation"]
                 if state["next_source_cursor"] + useful >= available:
@@ -293,19 +282,12 @@ def fit(dataset, output, *, config, time_budget, checkpoint_root, resume, contro
             if procedure:
                 state["event_targets_seen"] += useful
                 state["event_fields_seen"] += field_count
-                if learning:
-                    state["mastery_updates"] += 1
-                    if loss < .35:
-                        errors = check_mastery(model, example)
-                        profile["mastery_errors"] = errors
-                        state["mastered"] = errors == 0
-                else:
-                    state["next_event_cursor"] += BATCH
+                state["next_event_cursor"] += BATCH
             else:
                 state["next_source_cursor"] += useful
             row = {"update": state["update"], "stream": stream, "cursor": cursor, "depth": depth,
                    "context": LENGTH if procedure else config["context"], "useful_targets": useful,
-                   "program_fields": field_count, "predicted_programs": predicted, "loss": loss, "gradient_norm": norm,
+                   "program_fields": field_count, "predicted_programs": False, "loss": loss, "gradient_norm": norm,
                    "lr_fraction": fraction, "update_seconds": seconds, "data_seconds": data_seconds,
                    **audit, **profile, "active_bytes": mx.get_active_memory(), "peak_bytes": mx.get_peak_memory()}
             sample, reason = guard.sample(row["active_bytes"])
@@ -315,22 +297,18 @@ def fit(dataset, output, *, config, time_budget, checkpoint_root, resume, contro
             action = control(row)
             if row["peak_bytes"] > 11 * GIB:
                 reason = "MLX peak over 11 GiB"
-            if learning and state["mastered"]:
-                reason = "mastery reached, fresh-process recovery required"
             if reason or action:
                 outcome = "stopped" if action == "stop" else "paused"
                 emit({"boundary": state["update"], "reason": reason or action})
                 break
             if (time.monotonic() - last_checkpoint >= checkpoint_interval
                     or (restored and state["update"] == start + 1)
-                    or (stream == "events" and state["next_event_cursor"] in (BATCH, START + BATCH))):
+                    or (stream == "events" and state["next_event_cursor"] == START + BATCH)):
                 save()
             if time.monotonic() - last_validation >= config["validation_interval"]:
                 measure("periodic")
                 last_validation = time.monotonic()
         save()
-        if not state["mastered"] or learning:
-            emit({"opening_curriculum": state})
-        elif outcome == "paused" and time.monotonic() - started >= time_budget:
+        if outcome == "paused" and time.monotonic() - started >= time_budget:
             measure("after")
     return report, outcome

@@ -63,3 +63,101 @@ class ValueFeatures(unittest.TestCase):
             self.assertEqual(abs(a-b), 1)
             self.assertGreater(a*b, 0)
             self.assertEqual(k == "reserved", 70000 <= abs(a) < 80000)
+
+class Intervention(unittest.TestCase):
+    def test_windows_are_cumulative(self):
+        from cahokia.runtime.ii_window import allowance, LIMITS, RESERVE
+        from cahokia.runtime.ii_migration import UPDATE
+
+        state = dict(update=UPDATE)
+        self.assertEqual(allowance("verify", state, 0), 180-RESERVE)
+        for key in (None, "a", "c", "d", "unbounded"):
+            with self.assertRaises(ValueError):
+                allowance(key, state, 0)
+        state.update(update=UPDATE+1, refinement_window="b")
+        self.assertEqual(allowance("c", state, 1800), 5400-RESERVE)
+        for key, spent in (("c", 1200), ("d", 1800), ("c", 7200), ("b", -1), ("b", float("nan"))):
+            with self.assertRaises(ValueError):
+                allowance(key, state, spent)
+        state["refinement_window"] = "c"
+        self.assertEqual(allowance("d", state, 7200), LIMITS["d"]-7200-RESERVE)
+        with self.assertRaises(ValueError):
+            allowance("d", state, 21600)
+
+    def test_branch_free_restart(self):
+        from cahokia.data.ii_places import cases_at, START
+        from cahokia.data.events import BATCH
+        from cahokia.compute.integers import strict_literals
+        from cahokia.eval.ii_places_audit import verify_direct
+        from cahokia.eval.ii_supervision import availability
+
+        engine = DecimalEngine()
+        for index in (7, 343, 0, 1, 96, 712, 760, 1023):
+            cursor = START+index*BATCH
+            cases = cases_at(cursor)
+            self.assertEqual(cases, cases_at(cursor))
+            self.assertEqual(len(cases), BATCH)
+            self.assertIn(sum(bool(c.program) for c in cases), (7, 10))
+            for c in cases:
+                if c.program:
+                    result = engine.run(c.program, strict_literals(c.text))
+                    self.assertEqual((result.status, str(result.value)), ("ok", c.answer))
+                if not c.program or c.family == "threshold":
+                    self.assertEqual(verify_direct(c), c.answer)
+            for first in (8, 10):
+                a, b = cases[first:first+2]
+                self.assertEqual((a.text, a.answer, a.program), (b.text, b.answer, b.program))
+                self.assertNotEqual(availability(a.clock), availability(b.clock))
+            self.assertEqual(len({c.text for c in cases[-4:]}), 1)
+            self.assertEqual(cases[-1].answer, "unknown")
+            self.assertNotEqual(cases[-4].answer, cases[-3].answer)
+            self.assertEqual(cases[-3].answer, cases[-2].answer)
+        for cursor in (START-16, START+1, float(START)):
+            with self.assertRaises(ValueError):
+                cases_at(cursor)
+
+    def test_authentication_on_retained_parent(self):
+        import runpy
+        import tempfile
+        from pathlib import Path
+        from cahokia.runtime import ii_migration, ii_refinement, ii_transition
+
+        root = Path(__file__).resolve().parents[1]
+        src = root/"src/cahokia"
+        pin = artifact_home()/"milestones/cahokia-ii"/ii_migration.PARENT
+        if not pin.exists():
+            self.skipTest("requires retained parent")
+        verify = runpy.run_path(str(root/"scripts/ii-state.py"))["validate"]
+        state = verify(pin)
+        manifest = ii_transition.sha(pin/"complete.json")
+        ii_migration.authenticate(state, manifest)
+        for attr in ("update", "next_event_cursor", "next_source_cursor", "state_digest", "mastery_updates"):
+            with self.assertRaises(ValueError):
+                ii_migration.authenticate(dict(state, **{attr: None}), manifest)
+        with self.assertRaises(ValueError):
+            ii_migration.authenticate(state, "0"*64)
+        # Use real source hashes and ordered registration, without altering the pin.
+        identity = {k: state[k] for k in ("dataset_sha256", "dataset_prefix_sha256", "tokenizer_sha256", "model")}
+        files = set(state["sources"])-(set(ii_transition.APPROVED)-set(ii_transition.LEGACY))-{ii_transition.POLICY}
+        identity.update(events=ii_transition.SCHEMA, sources={k: ii_transition.sha(src/k) for k in files})
+        with tempfile.TemporaryDirectory() as tmp:
+            parent = Path(tmp)/f'u{state["update"]:012d}-retained'
+            parent.mkdir()
+            for name in ("state.json", "complete.json"):
+                (parent/name).write_bytes((pin/name).read_bytes())
+            new, expected, first = ii_refinement.admission(identity, parent, src)
+            self.assertTrue(first)
+            self.assertTrue(all(state[k] == v for k, v in expected.items()))
+            self.assertEqual(new["representation"], ii_encoding.VERSION)
+            later = Path(tmp)/f'u{state["update"]+1:012d}-later'
+            self.assertEqual(ii_refinement.admission(identity, later, src), (new, new, False))
+            for changes in (dict(tokenizer_sha256="0"*64), dict(dataset_prefix_sha256=state["dataset_prefix_sha256"][::-1]),
+                            dict(sources={**identity["sources"], "model/ii.py": "0"*64})):
+                with self.assertRaises(ValueError):
+                    ii_refinement.admission({**identity, **changes}, parent, src)
+            # Missing and altered members are rejected by the real generation inspector.
+            with self.assertRaises(OSError):
+                verify(parent)
+            (parent/"model.safetensors").write_bytes((parent/"state.json").read_bytes())
+            with self.assertRaises(ValueError):
+                verify(parent)

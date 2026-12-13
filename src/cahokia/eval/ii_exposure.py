@@ -145,6 +145,7 @@ def prospective(tokenizer, engine, batches=4096):
 
 def replay(rows, saved, tokenizer, engine, *, observe=None):
     """Cumulative weighted exposure, including repeated mastery. Separate fresh-only shortcut estimates."""
+    from cahokia.data.ii_places import START as origin, verified_batch
     all_cases, canonical, mixed, fresh = [], [], [], []
     return_schedules = {"canonical": Counter(), "predicted": Counter()}
     results = []
@@ -155,10 +156,11 @@ def replay(rows, saved, tokenizer, engine, *, observe=None):
         else:
             mastery = r["stream"] == "mastery"
             if ((not mastery and BATCH*r["cursor"] != len(fresh))
-                    or r["predicted_programs"] != bool(not mastery and r["cursor"] % 2)):
+                    or r["predicted_programs"] != bool(not mastery and len(fresh) < origin and r["cursor"] % 2)):
                 raise ValueError("event index or return schedule mismatch")
             if not mastery and len(fresh) >= START:
-                group = mixed_batch(len(fresh), tokenizer, engine)
+                factory = verified_batch if len(fresh) >= origin else mixed_batch
+                group = factory(len(fresh), tokenizer, engine)
                 cases = group.cases
                 if ((group.longest, group.rejected_pairs, sum(bool(c.program) for c in cases)) !=
                         (r["longest"], r["rejected_pairs"], r["required_calls"])):

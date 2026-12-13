@@ -5,7 +5,7 @@ from collections import Counter, defaultdict
 from statistics import median
 
 from cahokia.compute.integers import strict_literals
-from cahokia.compute.program import INITIAL, OPS, validate
+from cahokia.compute.program import INITIAL, OPS, Execution, validate
 from cahokia.data.events import BATCH, event
 from cahokia.data.ii_mix import START
 from cahokia.eval import ii_probes, ii_transfer
@@ -40,7 +40,8 @@ def vector(result):
     bits = tuple(int(b) for b in f"{result.value & 0xffffffff:032b}"[::-1])
     expected = bits + tuple(int(i == result.opcode) for i in range(8)) + (1, 0, 0, 0)
     expected += tuple(int(b) for b in f"{len(result.trace):04b}"[::-1])
-    if tuple(result.features()) != expected:
+    # Frozen pre-intervention identities use the historical transport, independently of the active reader.
+    if tuple(Execution.features(result)) != expected:
         raise ArithmeticError("unexpected return features")
     return expected
 

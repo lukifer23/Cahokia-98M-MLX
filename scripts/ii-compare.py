@@ -84,6 +84,8 @@ def receipt(home, ledger, number, pin, historical):
     boundary = {}
     if not historical:
         saved = json.loads((home / "milestones/cahokia-ii" / pin / "state.json").read_bytes())
+        if header.get("representation", "twos") != saved.get("representation", "twos"):
+            raise ValueError("review representation differs from its pin")
         if (header["pin"] != pin or header["delta_sha256"] != digest("src/cahokia/model/delta.py")
                 or header["delta_sha256"] != APPROVED[DELTA]
                 or header["mlx"] != saved["mlx"] or header["tokenizer"] != saved["tokenizer_sha256"]):
@@ -100,12 +102,14 @@ def receipt(home, ledger, number, pin, historical):
             if any("outgoing_parity" in r for r in rows):
                 raise ValueError("a pause cannot assert timed parity")
             boundary["intervention"] = verify_pause(home, ledger, saved, state["manifest"])
+        if pin in ("ii-2h", "ii-6h") and saved.get("refinement_window") != {"ii-2h":"c", "ii-6h":"d"}[pin]:
+            raise ValueError("wrong II.1 review window")
         if pin in ("broad-48h", "ii-2h", "ii-6h"):
             parity, = [r["outgoing_parity"] for r in rows if "outgoing_parity" in r]
             if (parity["update"] != saved["update"] or parity["event_cases"] != saved["event_examples"]
                     or parity["ledger_row"] != saved["ledger_row_id"] or not 0 <= parity["max_nats_per_target"] <= 1e-6):
                 raise ValueError("missing outgoing checkpoint parity")
-    return rows, dict(**expected, **boundary, ledger_row=number, charged_seconds=seconds, evaluator=commit,
+    return rows, dict(representation=header.get("representation", "twos"), **expected, **boundary, ledger_row=number, charged_seconds=seconds, evaluator=commit,
                       review_sha256=header["review_sha256"], receipt_sha256=hashlib.sha256(data).hexdigest())
 
 

@@ -13,6 +13,13 @@ OLD_TRAINER = "d59e96434955745a4dd2e7fe65aec77130c47b7ba1a71d5d114c34765c6ab4f9"
 TRAINER = "training/ii.py"
 DELTA = "model/delta.py"
 LEGACY = {TRAINER: OLD_TRAINER, DELTA: "a15257096da249dabfe6a773f550b425f2995f8438d15539483b9feb02583093"}
+# Historical identity remains constant even after the operator-authorized second boundary.
+REFINED_TRAINER = "0fa8807f0b45f8108b40233076cc53c7fe711b0d2b70ed2825a9325bb27e5b21"
+ORIGINAL_POLICY = "9a04b581496b501af416697356ebbfb758f172df76394e46e7745557460926e0"
+MIXED_PINS = {
+    71_005: "cf2cf020392a19a1a7cb7de2d936a929b63f337104996fa01b641e928b98eaf2",
+    71_502: "d2ee82114380465f543c61a876e4b9665c206aae036fc7fa34212b01a89ba79a",
+}
 POLICY = "runtime/ii_transition.py"
 APPROVED = {
     DELTA: "6eee8008e9ae98c7a3efc1d08cc2c0d0316c54be4ce4dd796f0bfbbdc478e97d",
@@ -36,10 +43,10 @@ def successor(identity, root):
     sources = identity["sources"]
     if (identity["events"] != SCHEMA or any(sources.get(k) != v for k, v in LEGACY.items())
             or (set(APPROVED) | {POLICY}) & sources.keys() != LEGACY.keys()
-            or any(sha(root / k) != v for k, v in APPROVED.items())):
+            or any(sha(root / k) != (REFINED_TRAINER if k == TRAINER else v) for k, v in APPROVED.items())):
         raise ValueError("unapproved procedural transition")
     return dict(identity, events=VERSION, curriculum_parent=MANIFEST,
-                sources={**sources, **APPROVED, POLICY: sha(root / POLICY)})
+                sources={**sources, **APPROVED, POLICY: ORIGINAL_POLICY})
 
 
 def continuation(identity, newest, root):
@@ -47,7 +54,8 @@ def continuation(identity, newest, root):
     update = int(newest.name[1:13])
     if update < UPDATE:
         return identity, identity  # No compatibility exception for earlier saves.
-    if any(identity["sources"].get(k) != APPROVED[k] for k in LEGACY):
+    if any(identity["sources"].get(k) != (REFINED_TRAINER if k == TRAINER else APPROVED[k])
+           for k in LEGACY):
         raise ValueError("unrecognized trainer")
     old = dict(identity, sources={**identity["sources"], **LEGACY})
     new = successor(old, root)
@@ -70,7 +78,17 @@ def check_sources(path, state, root):
     actual = {k: sha(root / k) for k in bound}
     if (state["update"] in HISTORICAL and state["events"] == SCHEMA
             and sha(path / "complete.json") == HISTORICAL[state["update"]]
-            and all(actual.get(k) == APPROVED[k] for k in LEGACY)):
+            and actual.get(DELTA) == APPROVED[DELTA] and actual.get(TRAINER) == REFINED_TRAINER):
         actual.update(LEGACY)
+    if state["events"] == VERSION:
+        if (sha(path / "complete.json") != MIXED_PINS.get(state["update"])
+                or actual.get(TRAINER) != REFINED_TRAINER or actual.get(DELTA) != APPROVED[DELTA]):
+            raise ValueError("unrecognized retained mixed checkpoint")
+        actual.update({TRAINER: APPROVED[TRAINER], POLICY: ORIGINAL_POLICY})
+    elif state["events"] != SCHEMA:
+        from cahokia.runtime.ii_refinement import EXTRA, IDENTITY
+        if (any(state.get(k) != v for k, v in IDENTITY.items())
+                or not set(EXTRA).issubset(bound) or actual.get(TRAINER) != REFINED_TRAINER):
+            raise ValueError("unknown II.1 checkpoint semantics")
     if not bound or actual != bound:
         raise ValueError("checkpoint-bound source changed")

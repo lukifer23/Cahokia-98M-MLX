@@ -137,7 +137,15 @@ def transition_context(path, config, transition):
     return updated
 
 
-def launch(name, config=None, *, batch_size=None, transition=None):
+def refinement_limit(checkpoints, key):
+    from cahokia.runtime.ii_window import allowance, spent_seconds
+    latest = (checkpoints/"latest").read_text().strip()
+    if not re.fullmatch(r"u[0-9]{12}-[0-9a-f]{32}", latest):
+        raise ValueError("invalid II.1 checkpoint pointer")
+    return allowance(key, read_json(checkpoints/latest/"state.json"), spent_seconds())
+
+
+def launch(name, config=None, *, batch_size=None, transition=None, refinement=None):
     path = run_path(name)
     if config is not None:
         path.mkdir(parents=True, exist_ok=False)
@@ -153,6 +161,10 @@ def launch(name, config=None, *, batch_size=None, transition=None):
         if (path / "frozen.json").exists():
             raise RuntimeError("operator-frozen run, see frozen.json")
         config = read_json(path / "config.json")
+        if config.get("phase") == "ii-broad" and transition is None:
+            refinement_limit(artifact_home()/"checkpoints"/("managed-"+name), refinement)
+        elif refinement is not None:
+            raise ValueError("refinement applies only to II broad training")
         if batch_size is not None:
             if config.get("phase") != "broad-pretraining" or not batch_size in (1, 2, 4):
                 raise ValueError("batch regrouping is supported only for broad pretraining")
@@ -194,6 +206,8 @@ def launch(name, config=None, *, batch_size=None, transition=None):
         if batch_size is not None:
             atomic_json(path / "config.json", config)
         attempt = uuid.uuid4().hex
+        if refinement is not None:
+            atomic_json(path / "refinement.json", dict(attempt=attempt, window=refinement))
         atomic_json(path / "status.json", {"attempt": attempt, "state": "launching", "heartbeat": utc_now(),
                                            "failure_streak": failure_streak})
         with (path / f"{attempt}.log").open("xb") as output:
@@ -294,6 +308,15 @@ def worker(name, attempt, inherited_lock):
                 elapsed = second if phase == "ii-broad" else first
                 max_seconds = min(review_window(elapsed, successor=phase == "ii-broad"),
                                   BROAD_BUDGET_SECONDS - first - second)
+                if phase == "ii-broad":
+                    from cahokia.runtime.ii_window import LIMITS, BASE
+                    window = read_json(root / "refinement.json")
+                    if window["attempt"] != attempt:
+                        raise ValueError("unmatched refinement request")
+                    key = window["window"]
+                    max_seconds = min(max_seconds, refinement_limit(checkpoints, key))
+                    session.update(refinement_window=key, scheduled_broad_seconds=BASE+LIMITS[key])
+                    update(**{k: session[k] for k in ("refinement_window", "scheduled_broad_seconds")})
                 if max_seconds < 60:
                     raise RuntimeError("broad pretraining has reached its active budget allocation")
             controls = {
