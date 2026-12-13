@@ -3178,6 +3178,157 @@
   "panel": "8c6c4d261e2742018b1bfecaa420a8963f2da7dfdec2a01c3042cb9991c61573",
   "parent": "378c86c1e254b71ed9c41b82e2eed5a44f2d1b3102d6cb2d3264e1b349d94e08",
   "recipe": "ii22-serialization-v2",
+  "repair": {
+    "candidate": {
+      "batch": 79,
+      "depths": [
+        {
+          "depth": 1,
+          "nll_plus_fields": 2.8256096839904785,
+          "norm": 19.861626826398858,
+          "reader": 0.0008391921483002466,
+          "writer": 6.2645548907912305
+        },
+        {
+          "depth": 2,
+          "nll_plus_fields": 2.8167266845703125,
+          "norm": 19.684995423765507,
+          "reader": 0.0008533825945029308,
+          "writer": 6.2645548907912305
+        },
+        {
+          "depth": 3,
+          "nll_plus_fields": 2.8234763145446777,
+          "norm": 19.742082288248202,
+          "reader": 0.0008650997691309687,
+          "writer": 6.2645548907912305
+        }
+      ],
+      "fields": 14,
+      "targets": 42,
+      "version": "ii22-serialization-v2"
+    },
+    "causal": {
+      "1": {
+        "hidden_relative_rms": 0.007496987469494343,
+        "writer_relative_rms": 0.000318535981932655
+      },
+      "2": {
+        "hidden_relative_rms": 0.007236036937683821,
+        "writer_relative_rms": 0.000318535981932655
+      },
+      "3": {
+        "hidden_relative_rms": 0.0072611537761986256,
+        "writer_relative_rms": 0.000318535981932655
+      }
+    },
+    "commit": "5f7dc0d1e31bdd99756c0e2e9f0f88d822eb7380",
+    "depths": {
+      "1": {
+        "cache": {
+          "incremental_positions": 162,
+          "incremental_seconds": 1.021093541989103,
+          "logical_slot_bytes": 2081856,
+          "marker_relative": 0.0007988925790414214,
+          "prefill_positions": 255,
+          "prefill_seconds": 0.019698332995176315,
+          "tail_relative": 0.005650319159030914,
+          "writer_relative": 0.0013794894330203533
+        },
+        "gradient": {
+          "cosine": 0.9999925494194031,
+          "explicit": 2.958813190460205,
+          "explicit_attention": 2.9641690254211426,
+          "relative": 0.003792586736381054,
+          "repaired": 2.953057289123535
+        },
+        "stress": [
+          0.006523409858345985,
+          0.005266206804662943
+        ]
+      },
+      "2": {
+        "cache": {
+          "incremental_positions": 162,
+          "incremental_seconds": 1.182158084004186,
+          "logical_slot_bytes": 2600388,
+          "marker_relative": 0.0009073243127204478,
+          "prefill_positions": 255,
+          "prefill_seconds": 0.024071249994449317,
+          "tail_relative": 0.005986540578305721,
+          "writer_relative": 0.0013794894330203533
+        },
+        "gradient": {
+          "cosine": 0.9999793171882629,
+          "explicit": 2.96439266204834,
+          "explicit_attention": 2.9710144996643066,
+          "relative": 0.006439437158405781,
+          "repaired": 2.966543674468994
+        },
+        "stress": [
+          0.006330112926661968,
+          0.005434405989944935
+        ]
+      },
+      "3": {
+        "cache": {
+          "incremental_positions": 162,
+          "incremental_seconds": 1.343203625001479,
+          "logical_slot_bytes": 3118920,
+          "marker_relative": 0.0005855589988641441,
+          "prefill_positions": 255,
+          "prefill_seconds": 0.02807274999213405,
+          "tail_relative": 0.006018968764692545,
+          "writer_relative": 0.0013794894330203533
+        },
+        "gradient": {
+          "cosine": 0.9999902248382568,
+          "explicit": 2.96232008934021,
+          "explicit_attention": 2.976888418197632,
+          "relative": 0.0043891416862607,
+          "repaired": 2.958670139312744
+        },
+        "stress": [
+          0.006326375063508749,
+          0.006147478707134724
+        ]
+      }
+    },
+    "failures": {
+      "16": 0,
+      "32": 9
+    },
+    "ratios": {
+      "events": 1.0127004221651028,
+      "text": 1.0699346472287787
+    },
+    "vjp": {
+      "including_tail/16": [
+        2.2891842945682583e-06,
+        3.024582611033111e-06
+      ],
+      "including_tail/32": [
+        0.06550963222980499,
+        0.1818191409111023
+      ],
+      "including_tail/8": [
+        8.203821266761224e-07,
+        9.172582622340997e-07
+      ],
+      "supervised_prefix/16": [
+        2.394675959749293e-07,
+        3.740418037523341e-07
+      ],
+      "supervised_prefix/32": [
+        3.1603312322658894e-07,
+        5.792921342617774e-07
+      ],
+      "supervised_prefix/8": [
+        2.0011840717870655e-07,
+        2.0591957650140102e-07
+      ]
+    }
+  },
   "rules": "7a13404de625dfb2733708903d99b0d1b14fdda2aa14bab39af9efe3cd412428",
   "training": {
     "event_fields_seen": 229723,

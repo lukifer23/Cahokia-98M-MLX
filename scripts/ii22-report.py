@@ -434,7 +434,13 @@ def report(post,first,last,check):
         (first,parent,"control-parent"),(last,after,"control-post"))]
     if any(controls[0][key]!=controls[1][key] for key in ("commit","wording")):
         raise ValueError("mismatched controls")
-    return dict(intervals=intervals, controls=controls, commit=record["commit"],parent=plan.PARENT,outputs=costs,inputs=record["inputs"],
+    result = repair["result"]
+    checks = {k:result[k] for k in ("depths","causal","candidate")}
+    checks.update(commit=repair["commit"], vjp=result["kernel"]["vjp"],
+                  ratios={k:v["ratio"] for k,v in result["timing"].items()},
+                  failures={str(n):sum(not r["passed"] for r in result["rows"] if r["size"]==n)
+                            for n in (32,16)})
+    return dict(repair=checks,intervals=intervals, controls=controls, commit=record["commit"],parent=plan.PARENT,outputs=costs,inputs=record["inputs"],
                 rules=record["rules"],panel=FROZEN,recipe=plan.VERSION,candidate=plan.PREFIX,
                 before=old,after=new,paired=paired,documents=docs,transitions=diff,
                 gates=gates(old,new,paired,diff),training=evidence)
