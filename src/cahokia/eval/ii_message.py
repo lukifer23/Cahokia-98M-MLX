@@ -56,7 +56,7 @@ class MessageView:
                         cosine=v["dot"]/math.sqrt(v["current"]*v["prior"])) for k, v in self.stats.items()}
 
     def forward(self, tokens, depth, *, clock=None, cache=None, positions=None, execute=None, returns=None,
-                regions=None, trace=None):
+                regions=None, trace=None, split_delta=False):
         import mlx.core as mx
         from cahokia.model import EPSILON
         from cahokia.model.ii import rms
@@ -84,7 +84,18 @@ class MessageView:
         def blocks(x, start, stop):
             for slot in range(start, stop):
                 prior = cache.slots[slot] if cache is not None else None
-                x, saved = model.blocks[order[slot]](x, segment, reset, prior, offset, False)
+                block = model.blocks[order[slot]]
+                if split_delta and order[slot] == 5 and length > 16:
+                    # Offline repair test. Bound real keys per solve without changing the mixer.
+                    saved = prior
+                    parts = []
+                    for i in range(0, length, 16):
+                        part, saved = block(x[:, i:i+16], segment[:, i:i+16], reset[:, i:i+16],
+                                            saved, offset+i, False)
+                        parts.append(part)
+                    x = mx.concatenate(parts, axis=1)
+                else:
+                    x, saved = block(x, segment, reset, prior, offset, False)
                 if cache is not None:
                     pending.append(saved)
             return x

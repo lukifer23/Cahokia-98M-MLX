@@ -214,8 +214,21 @@ def measure(model, optimizer, tokenizer, engine, check, emit, mode):
             for depth in ((2, 1, 3) if t.group=="novel" else (2,)):
                 check()
                 emit(dict(readout=contrasts(model, tokenizer, engine, t, depth, check)))
-    else:
+    elif mode == "stability":
+        from cahokia.eval.ii_readout_cache import isolate_delta, replay
+        emit(dict(readout=dict(kernel=isolate_delta(model,example,backward=True),
+                               rows=replay(model,example,check))))
+    elif mode == "candidate":
+        from cahokia.eval.ii_serialization import qualify
+        emit(dict(readout=qualify(model, tokenizer, engine, check)))
+    elif mode == "timing":
+        from cahokia.eval.ii_signal import resolution
+        for depth in (1,2,3):
+            emit(dict(readout=resolution(model, tokenizer, engine, depth, check)))
+    elif mode == "gradients":
         from cahokia.eval.ii_readout_gradient import gradients
         emit(dict(readout=gradients(model, optimizer, cases, tokenizer, engine, check)))
+    else:
+        raise ValueError("unregistered readout")
     check()
     emit(dict(peak_bytes=mx.get_peak_memory()))

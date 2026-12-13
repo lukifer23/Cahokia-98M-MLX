@@ -47,7 +47,7 @@ def localize(model, example, check):
     return rows
 
 
-def isolate_delta(model, example):
+def isolate_delta(model, example, *, backward=False):
     """Replay block 5's actual inputs with one changed factor, the size of the triangular solve."""
     import math
     from cahokia.model import delta
@@ -89,4 +89,77 @@ def isolate_delta(model, example):
             raise ArithmeticError("production chunk replay mismatch")
         sizes[str(size)] = dict(full=relative(seq, out), active=relative(seq[:, :, :end], out[:, :, :end]),
                                 padding=relative(seq[:, :, end:], out[:, :, end:]), state=relative(gold, last))
+    if backward:
+        return dict(sizes=sizes, vjp=sensitivities(args,end))
     return sizes
+
+
+def sensitivities(args, end):
+    """VJP of both supervised positions alone and a loss observing the final carry.
+
+    Use the same fixed linear functional for every solver to isolate derivative error.
+    """
+    from cahokia.model import delta
+
+    q,k,v,a,b,reset,state = args
+
+    def vjp(width, active):
+        def loss(key, value):
+            inputs = (q,key,value,a,b,reset,state)
+            if width:
+                out, carry = delta.chunked(*inputs,size=width)
+            else:
+                out, carry = delta.sequential(*inputs)
+            if active:
+                return mx.sum(out[:, :, :end])
+            return mx.sum(out)+mx.sum(carry)
+        pair = mx.grad(loss, argnums=[0,1])(k,v)
+        mx.eval(pair)
+        return pair
+
+    result = {}
+    for name, active in (("supervised_prefix",True),("including_tail",False)):
+        gold = vjp(None,active)
+        for width in (32,16,8):
+            current = vjp(width,active)
+            if active and any(mx.any(g[:,:,end:]!=0).item() for g in current):
+                raise ArithmeticError("gradient flowed from a future token")
+            result[f"{name}/{width}"] = [relative(x,y) for x,y in zip(gold,current,strict=True)]
+    return result
+
+
+def replay(model, example, check):
+    """Retain every block and weight. Bound only the number of real keys per delta solve."""
+    from cahokia.eval.ii_message import MessageView
+
+    view = MessageView(model,"native")
+    table = []
+    for index in (0,1,7,15):
+        x, _, mask, clock, marker, payload, _, _ = [a[index:index+1] for a in example]
+        p = marker.item()
+        end = p+mx.sum(mask).item()-1
+        for depth in (1,2,3):
+            def run(span, pieces):
+                cache = model.new_cache(depth,capacity=128) if pieces else None
+                outputs = []
+                for start,stop in (((0,p),(p,p+1),(p+1,128)) if pieces else ((0,128),)):
+                    arguments = dict(positions=marker-start,returns=payload) if start<=p<stop else {}
+                    y,w = view.forward(x[:,start:stop],depth,clock=clock,cache=cache,
+                                       split_delta=span,**arguments)
+                    if w is not None:
+                        writer=w
+                    outputs.append(y)
+                return mx.concatenate(outputs,axis=1),writer
+            baseline = run(False,False)
+            reference = model.forward(x,depth,clock=clock,positions=marker,returns=payload,reference=True)
+            if not mx.array_equal(baseline[0],model.hidden(x,depth,clock=clock,positions=marker,returns=payload)).item():
+                raise ArithmeticError("instrumented full row disagrees")
+            for split in (False,True):
+                full,w = run(split,False) if split else baseline
+                cached, wc = run(split,True)
+                table.append(dict(index=index, depth=depth, span=16 if split else 32, full=relative(full,cached),
+                                  active=relative(full[:,:end],cached[:,:end]), writer=relative(w,wc),
+                                  against_reference=relative(reference[0],full),
+                                  change_active=relative(baseline[0][:,:end],full[:,:end])))
+                check()
+    return table

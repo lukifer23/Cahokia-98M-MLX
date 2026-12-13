@@ -312,7 +312,7 @@ def parse_args(argv=None):
     parser.add_argument("--execution", action="store_true", help="profile supplied marker and counterfactual returns")
     parser.add_argument("--supplement", action="store_true", help="Standard action and numerical audit at II.1 review")
     parser.add_argument("--numerics", action="store_true", help="compare gradients, resets and cached tool positions")
-    parser.add_argument("--readout", choices=("gain", "gradients", "cache"), help="isolated, time-limited II.2 diagnostic")
+    parser.add_argument("--readout", choices=("gain", "gradients", "cache", "stability", "candidate", "timing"), help="isolated, time-limited II.2 diagnostic")
     args = parser.parse_args(argv)
     if args.readout and (args.pin != "ii-2h" or args.depth or args.maximum or args.events or args.language
                          or any(getattr(args, k) for k in EVENT_REVIEWS)):
