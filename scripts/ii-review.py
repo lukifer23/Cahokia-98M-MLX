@@ -253,6 +253,10 @@ def review(args, emit, deadline):
         from cahokia.eval.ii_places import score
         for depth in args.depth:
             emit({"places": score(model, tokenizer, engine, depth, check)})
+    if args.execution:
+        from cahokia.eval.ii_signal import execution_profile
+        for depth in args.depth:
+            emit({"execution_profile": execution_profile(model, tokenizer, engine, depth, check)})
     if args.numerics:
         from cahokia.eval.ii_numerics import numerics
         for depth in args.depth:
@@ -266,7 +270,7 @@ def review(args, emit, deadline):
 
 
 EVENT_REVIEWS = ("curriculum", "diagnostics", "temporal", "transfer", "numerics", "probes", "messages",
-                 "crossed", "signal", "resolution", "places")
+                 "crossed", "signal", "resolution", "places", "execution")
 
 
 def parse_args(argv=None):
@@ -287,6 +291,7 @@ def parse_args(argv=None):
     parser.add_argument("--signal", action="store_true", help="matched development gradients without an update")
     parser.add_argument("--resolution", action="store_true", help="one-second differences through the native forward")
     parser.add_argument("--curriculum", action="store_true", help="differentiate two mixed batches on broad-24h")
+    parser.add_argument("--execution", action="store_true", help="profile supplied marker and counterfactual returns")
     parser.add_argument("--numerics", action="store_true", help="compare gradients, resets and cached tool positions")
     args = parser.parse_args(argv)
     full = any(getattr(args, key) for key in EVENT_REVIEWS)

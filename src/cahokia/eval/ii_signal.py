@@ -125,14 +125,13 @@ def compare_gradients(a, b):
     return out
 
 
-def objective_signal(model, tokenizer, engine, depth, check):
-    """Compare canonical and predicted inputs on the same rows. Zero-size strata stay empty."""
+def gradient_pair(model, depth, check):
+    """Differentiate paired inputs with the same marker and field targets."""
     import mlx.core as mx
     import mlx.nn as nn
     from cahokia.eval.ii_recurrence import _event_terms, scalar_values
     from cahokia.training.ii import objective
 
-    panel = ii_crossed.identity(tokenizer, engine)
     production = nn.value_and_grad(model, objective(model, depth))
 
     def decomposed(*args):
@@ -180,6 +179,15 @@ def objective_signal(model, tokenizer, engine, depth, check):
             check()
         return record
 
+    return paired
+
+
+def objective_signal(model, tokenizer, engine, depth, check):
+    """Compare canonical and predicted inputs on the same rows. Zero-size strata stay empty."""
+    import mlx.core as mx
+
+    panel = ii_crossed.identity(tokenizer, engine)
+    paired = gradient_pair(model, depth, check)
     observations = []
     for start, cases in ii_crossed.development_batches():
         inputs = batch(tokenizer, engine, cases)
@@ -203,3 +211,59 @@ def objective_signal(model, tokenizer, engine, depth, check):
         observations.append(result)
         check()
     return dict(depth=depth, sha256=panel["sha256"], batches=observations)
+
+
+def execution_profile(model, tokenizer, engine, depth, check):
+    """Fixed supplied-marker computation costs and verified counterfactual returns on unchanged inputs."""
+    import statistics
+    import time
+    import mlx.core as mx
+    from cahokia.eval import ii_transfer
+    from cahokia.eval.ii_supervision import shorter
+
+    panel = ii_transfer.identity(tokenizer, engine)
+    cases = [v["edit"] for v in ii_transfer.scenarios() if v["edit"].family == "chain"]
+    operands = [strict_literals(c.text) for c in cases]
+    inputs = batch(tokenizer, engine, cases)
+    tokens, _, _, clock, marker, returns, _, _ = inputs
+    prefix = mx.where(mx.arange(tokens.shape[1]) <= marker[:, None], tokens, 1)
+    blank = mx.zeros_like(returns)
+    mx.eval(prefix, blank, inputs)
+    costs = defaultdict(list)
+    for trial in range(12):
+        start = time.perf_counter()
+        _, scores = model.forward(prefix, depth, clock=clock, positions=marker, returns=blank)
+        mx.eval(scores)
+        device = time.perf_counter()
+        rows = scores.tolist()
+        host = time.perf_counter()
+        programs = [decode(r, len(xs)) for r, xs in zip(rows, operands, strict=True)]
+        decoded = time.perf_counter()
+        selected = [engine.run(p, xs) for p, xs in zip(programs, operands, strict=True)]
+        executed = time.perf_counter()
+        payload = mx.array([r.features() for r in selected])
+        mx.eval(payload)
+        ready = time.perf_counter()
+        mx.eval(model.reader(payload))
+        end = time.perf_counter()
+        if trial >= 2:
+            for name, seconds in dict(proposal=device-start, host=host-device, decode=decoded-host,
+                                      checked_wasm=executed-decoded, features=ready-executed,
+                                      projection=end-ready).items():
+                costs[name].append(seconds)
+        check()
+    paired = gradient_pair(model, depth, check)
+    equivalent = [engine.run(shorter(len(xs)), xs) for xs in operands]
+    invalid = [engine.run((), xs) for xs in operands]
+    for c, xs, result, bad in zip(cases, operands, equivalent, invalid, strict=True):
+        if (result.status != "ok" or result.value != min(xs) or str(result.value) != c.answer
+                or len(result.trace) != len(c.program)-1 or bad.status != "invalid"):
+            raise ArithmeticError("incorrect execution intervention")
+
+    def contrast(alts):
+        matrix = mx.array([r.features() for r in alts])
+        return paired(inputs, (*inputs[:5], matrix, *inputs[6:]), isolate_answers=True)
+
+    return dict(depth=depth, sha256=panel["sha256"], n=len(cases), trials=10,
+                seconds={k: statistics.median(v) for k, v in costs.items()},
+                shorter=contrast(equivalent), invalid=contrast(invalid))

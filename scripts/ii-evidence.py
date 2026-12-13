@@ -448,7 +448,10 @@ def mechanism_metric(row):
 
     key, = row.keys()
     raw = row[key]
-    digest = temporal.FROZEN_SHA256 if key == "resolution" else ii_crossed.FROZEN
+    from cahokia.eval import ii_transfer
+
+    digest = {"execution_profile": ii_transfer.FROZEN_SHA256,
+              "resolution": temporal.FROZEN_SHA256}.get(key, ii_crossed.FROZEN)
     depth = raw["depth"]
     if raw["sha256"] != digest or depth not in (1, 2, 3):
         raise ValueError("unexpected diagnostic identity")
@@ -515,6 +518,12 @@ def mechanism_metric(row):
                 summary[name] = gradients
             return summary
 
+        if key == "execution_profile":
+            if raw["n"] != 28 or raw["trials"] != 10:
+                raise ValueError("unexpected timing support")
+            result.update(n=28, trials=10, shorter=comparison(raw["shorter"]), invalid=comparison(raw["invalid"]),
+                          seconds=numeric(raw["seconds"], "proposal host decode checked_wasm features projection"))
+            return {key: result}
         result["batches"] = []
         for (index, _), item in zip(ii_crossed.development_batches(), raw["batches"], strict=True):
             if item["start"] != index:
@@ -555,7 +564,7 @@ def review_metric(row):
         if any(c["n"] != 8 for c in transport.values()):
             raise ValueError("wrong contrast support")
         return {"places": dict(depth=depth, sha256=FROZEN, outcomes=counts, transport=transport)}
-    if row.keys() & {"crossed", "resolution", "signal"}:
+    if row.keys() & {"crossed", "resolution", "signal", "execution_profile"}:
         return mechanism_metric(row)
     if "probes" in row:
         from cahokia.eval.ii_probes import SHA256
