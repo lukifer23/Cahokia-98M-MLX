@@ -10,6 +10,8 @@ The [controlled refinement](docs/research-report.md#cahokia-ii1) continues the s
 
 ![Paired computation and end-to-end outcomes at Standard depth](docs/figures/ii-results-76804.png)
 
+**II.2 investigation, read-only.** Increasing the numerical contribution fourfold changed no correct target places (25/290) and recovered no exact replies (0/96). On the same 32 novel numbers the model copied 13 visible values and read zero verified hidden returns correctly. The [diagnostic study](docs/research-report.md#ii2-investigation-at-the-frozen-two-hour-pin) identifies a sign bias and a [separate cache failure](docs/qualification.md#ii2-read-only-checks). The [serialization candidate](docs/data.md#ii2-serialization-candidate) is offline. The [20-minute proposal](docs/training-plan.md#ii2-qualification-proposal) requires a qualified repair and new permission.
+
 **For reviewers** · [Training source at c9da113](https://github.com/lukifer23/Cahokia-98M-MLX/tree/c9da113f767a3dc5f8ce2172e7f360181c190ca5) · [Migration](docs/checkpoints.md#ii1-boundary) · [Curriculum](docs/data.md#ii1-verified-returns) · [Results and risks](docs/research-report.md#two-hour-decision) · [Reproducible evidence](docs/figures/README.md#ii1-refinement) · [Live status procedure](AGENTS.md)
 
 ## Cahokia II

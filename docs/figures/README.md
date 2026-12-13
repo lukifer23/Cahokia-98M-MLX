@@ -230,3 +230,17 @@ The [answer decomposition](answer-components-90668.json) reports losses in nats 
 The [single-token test](completions-90668.json) records individual binary preferences, both-correct and reversed fractions, ties, greedy top-1 and signed logit sums. Multiply the both-correct fraction by the number of pairs to recover each count. A strict two-token comparison can be correct while neither token is the global maximum. The confidence intervals resample pairs within each template and exclude uncertainty in template choice. [Frozen protocol and commands](../evaluation.md#single-token-counterfactual-stress-test)
 
 The [averaged-model test](averaged-completions-90668.json) reports strict pair results at all three depths and structured v2 generation at Standard only. The later and four-pin mean changes use raw 90,668 as reference. The earlier mean has no matched raw endpoint on this new test. Each comparison is conditional on the chosen templates.
+
+## II.2 read-only investigation
+
+[Aggregate](ii-readout-76804.json) · [Figure](ii-readout-76804.png) · [Analysis](../research-report.md#ii2-investigation-at-the-frozen-two-hour-pin) · [Protocol](../evaluation.md#ii2-causal-readout-protocol)
+
+The plotter above reads the aggregate directly. The independent unit for A4−A1 is one root containing three related primary examples. Fixed positions count from the units digit and retain missing positions as errors. Intervals in `ci95` and `paired` are estimate, lower and upper percentiles. Log-probability differences favor the true return when positive. `cache` metrics cover every target prefix on novel roots, including end-turn. Per-leaf statistics are norms and counts. No generated text or tensor values are included.
+
+For local reproduction, the existing completed receipts are sufficient. The following **charges a CPU audit** and revalidates the milestone and generated support. In an exclusive released slot after preflight, use the original ledger IDs.
+
+```sh
+uv run --frozen python scripts/ii-readout.py --cache 243 --gain 248 --gradients 245 --stability 252 --candidate 253 --timing 254 --polarity 255
+```
+
+Each original mode used `scripts/ii-review.py --pin ii-2h --readout MODE`. Do not repeat it as routine inspection. The table records exact evaluator revisions and raw receipt hashes for each mode. Session 244 is withdrawn, 248 is the corrected full rerun. The aggregate validator checks that token probabilities reconstruct the reported sequence NLL and that each family, depth and arm occurs in frozen order. No scoring uses the candidate training generator. The prospective part audits it separately under the original exclusion sets. The reviewed files live in [evaluation](../../src/cahokia/eval), isolated from worker admission.

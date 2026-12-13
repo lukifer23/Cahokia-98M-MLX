@@ -1,6 +1,6 @@
 # Campaign progress
 
-**Paused at 76,804** · [Two-hour handoff](#two-hour-handoff) · [II.1 controlled intervention](#cahokia-ii1-early-intervention) · [Living paper](research-report.md#cahokia-ii1) · [Evidence](figures/README.md#ii1-refinement). Entries before the freeze describe Cahokia I.
+**Paused at 76,804** · [II.2 investigation](#ii2-readout-handoff) · [Two-hour handoff](#two-hour-handoff) · [II.1 controlled intervention](#cahokia-ii1-early-intervention) · [Living paper](research-report.md#cahokia-ii1) · [Evidence](figures/README.md#ii1-refinement). Entries before the freeze describe Cahokia I.
 
 ## Initial qualification and first broad tranche
 
@@ -384,3 +384,9 @@ The [two-hour results](research-report.md#two-hour-decision) failed both numeric
 The last segment delivered 2,906 charged and 2,982 synchronized natural targets/s. Cumulative II.1 delivered 2,880 and 2,982 respectively. After excluding first calls, Standard text took 1.336 s per step including 1.005 s forward/backward and .309 s optimizer work. Standard procedural steps took .714 s including .393 s forward/backward and .304 s optimizer work. Segment C included six saves totaling 13.36 s, 3.20 GiB peak reported MLX allocation, flat sampled swap at 312.88 MiB and no thermal warning.
 
 After ledger 235 the 168-hour campaign had 103.625 hours left. The 86-hour shared broad ceiling had 24.178 hours left after 33.283 I and 28.539 II hours. Overall charges include the [failed review](qualification.md#two-hour-restore-and-scoring) outside broad time. Natural runway was 701,210,624 registered targets. Physical allocation was 19.18 GiB of 25 GiB, leaving 3.82 GiB beyond the 2 GiB checkpoint allowance. System free space exceeded 176 GiB. The worker and compute locks were released. Recheck live status before any new work.
+
+## II.2 readout handoff
+
+December 13, 2026. The [new evidence](figures/ii-readout-76804.json) and [manuscript](research-report.md#ii2-investigation-at-the-frozen-two-hour-pin) describe read-only tests on the two-hour pin. The two-hour decision stands. Native magnitude, zero and fourfold gain all scored 0/96 exact with 25/290 correct places. Only the visible copy condition recovered any exact novel answers (13/32). The independent [sign intervention](evaluation.md#ii2-causal-readout-protocol) changed no replies. The [repair test](qualification.md#ii2-read-only-checks) eliminated the nine full-row failures on its twelve input-depth combinations. The campaign source is unchanged.
+
+**Ledger through 261.** Rows 236–261 charged 441.619 seconds of the 1,800-second diagnostic ceiling including failed and withdrawn measurements. The overall balance was 103.502 hours and the shared broad balance 24.178 hours. Zero training updates. The worker was paused with no open compute session or health flags. Both rolling generations at 76,379 and 76,804 and the four II milestones remain. The source set is still bound to `c9da113`. Physical project usage was 19.186/25 GiB with 176.42 GiB system free, 312.88 MiB swap and no thermal warning. Do not launch window D. The [bounded candidate](training-plan.md#ii2-qualification-proposal) first requires a separate technical qualification and operator decision.

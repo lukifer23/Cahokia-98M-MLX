@@ -868,11 +868,73 @@ On 28 edited minimum reductions an equivalent shorter computation changed endpoi
 
 On the 12-document message control (42,379 targets), zeroing the endpoint message raised loss by .00024 BPB [−.00005, +.00054]. Permuting channels raised it by .00070 [+.00040, +.00103]. Zeroing changed two of 32 autonomous responses, permutation none, with no corrections or regressions. Mean absolute gate rose from .885 to .895. Marker message RMS was 1.09% then .99% of anchor RMS. Relative pass displacement there fell from .546 to .031 and cosine rose from .838 to .9996. Message influence on text does not demonstrate useful recurrent computation on these tasks. On the temporal tests all 192 one-second contrasts still changed logits without changing their top choice. Both families remained at zero matched successes and zero correct transitions. This provides no reason to attribute threshold failure solely to BF16 rounding.
 
-#### Next decision
+#### Decision before the readout study
 
 Keep the trained backbone, writer, optimizer and current recovery point. Do not spend window D on this recipe. The smallest informative follow-up would be a **separately approved read-only test of return strength**. At Standard, hold a supplied-marker prefix, execution status, tape and metadata fixed. Compare native numerical contribution to one fixed larger gain and a zero contribution on disjoint same-sign roots. Preserve the original sign and metadata scale. Require better correct-minus-swapped sequence margins and correct magnitudes on new decompositions without excess sign errors or shorter replies. A larger activation alone would fail. This would distinguish a scale problem from a decoder that has yet to learn digit serialization. It would add no weights and end with an unchanged digest.
 
-If stronger input still fails, the next candidate is a single supervised change. Use matched, verified programs with a neutral answer prefix where correct serialization requires reading the result, balance decimal lengths and hold back novel decompositions. Preserve marker and program-field labels. Freeze a separate evaluation before training and test against the retained pin. We have neither implemented nor authorized this follow-up. Changing the writer and recurrence simultaneously would obscure this question.
+If stronger input still fails, the next candidate is a single supervised change. Use matched, verified programs with a neutral answer prefix where correct serialization requires reading the result, balance decimal lengths and hold back novel decompositions. Preserve marker and program-field labels. Freeze a separate evaluation before training and test against the retained pin. At the time of that decision this follow-up had no implementation or training authorization. Changing the writer and recurrence simultaneously would obscure this question.
+
+## II.2 investigation at the frozen two-hour pin
+
+**Decision.** Keep II.1 at 76,804. Reject a global gain change. Prioritize verified, result-dependent answer supervision over another reader reset or more recurrent depth. II.2 denotes a diagnostic and prospective recipe here. No successor weights exist.
+
+### Reproduction and design
+
+We regenerated the two-hour primary, paired, control, numerical, supplementary and worker-window tables from the private receipts and compared the decoded tables with the [released versions](figures/README.md#ii1-refinement). All six agreed. In particular, more correct autonomous values (63 → 108 on 1,232 required supplementary presentations) produced no additional joint successes (0 → 0). The same observations can be repeated across conditions. These are presentation counts. The primary endpoint remains 0/16. Across the five magnitude families, right-aligned target-place matches were 9/80 units, 11/57 tens and 4/4 hundreds at the parent, versus 7/80, 16/57 and 0/4 at the endpoint. This supplementary total **fell from 24/141 to 23/141**. The registered digit score uses a different alignment and denominator and remains unchanged.
+
+The [prespecified exploratory comparison](evaluation.md#ii2-causal-readout-protocol) asks whether the decimal payload is too weak to influence ordinary decoding. [New evidence](figures/ii-readout-76804.json) comes from the same retained model, exact executor and tokenizer. First-pass program scores were identical across interventions. Native generation and sequence NLL matched the existing supplied-return implementation on every trial. Scaling had no effect on the unmarked prefix. We held sign and execution metadata fixed for the primary swap. Teaching labels entered only the shifted scoring sequence. We never showed the correct answer to the greedy decoder except in the explicit copy condition.
+
+![Magnitude gain, matched positions and visible copy control](figures/ii-readout-76804.png)
+
+### Amplification moved representations without recovering magnitude
+
+| Standard, 96 primary presentations | Magnitude removed | Native | Fourfold |
+| --- | ---: | ---: | ---: |
+| Mean total projection / anchor RMS | 3.15% | 4.61% | 12.56% |
+| Mean answer NLL, nats including turn | 10.670 | 10.683 | 10.725 |
+| Mean target-over-foil margin, nats | .842 | .841 | .853 |
+| True minus swapped margin, nats | 0 | −.00516 | +.00887 |
+| Swaps changing text or stop | 0 | 0 | 1 |
+| Exact terminated / magnitude alone | 0 / 0 | 0 / 0 | 0 / 0 |
+| Correct sign / length / termination | 47 / 34 / 94 | 47 / 34 / 94 | 47 / 34 / 94 |
+| Correct fixed places | 25/290 | 25/290 | 25/290 |
+
+A positive raw margin survives **removing** magnitude. It can arise from the prior over answers and token lengths. Subtracting the swapped margin better isolates use of the return. Amplification improved this difference by .01402 nats, paired 95% root bootstrap [.00147, .02810]. But correct-sequence NLL worsened by .04188 [.02190, .06395]. Natural margin increased by .01139 [.00237, .02065], below the .10 criterion. Recomposition discrimination changed by +.01495 [−.00830, .04116], with no place or exact gain. Performance and replication failed. Unchanged outcomes are constant on these roots. The bootstrap has no information about unseen successes. Outside the primary panel, the single exact boundary reply occurred even at zero gain. Reserved and zero controls yielded none.
+
+For native same-sign swaps the mean RMS separation was 1.2630 in projection, 1.2631 after BF16 conversion, 1.2754 entering the second invocation and 1.3533 leaving it. Relative separation fell from 1.25% there to .61% after the suffix and .25% after final normalization. Tied-logit RMS change was .08745, rising only to .09524 at fourfold gain. Native mean true-minus-swapped log probability was −.0021 for the first target and −.0026 for the remaining sequence including turn. Both intervals covered zero. We find transmission but little useful decoding. The 4.61% ratio here and 4.29% in the original study cover different samples.
+
+### Where generation fails
+
+The native correct first token ranked first on 48/96. That apparent success is misleading. All 48 negative targets start with the same standalone minus token, whose mean probability was .9112 there. The correct positive first token averaged .00225. Only 47 negative and **zero positive** targets had a valid correct sign. Even after supplying a correct minus where needed, the first magnitude token averaged .0225 probability. The next two numeric tokens averaged .0284 (63 opportunities) and .0173 (11). Mean turn probability at the final correct prefix was .7543. It was already .6190 before the third required magnitude token. Greedy length was short on 33, correct on 34 and long on 29, counting invalid integers as empty. Two exhausted the cap. Stopping alone cannot explain these errors.
+
+On the 32 novel roots the ordinary arithmetic prompt, neutral prefix, neutral swap, magnitude ablation and unavailable payload all produced 0 exact. Swapping on the neutral prefix changed no greedy response and shifted discrimination by .0149 nats [−.0041, .0343]. A **visible-number copy** prompt without a tool succeeded 13/32 times, all on negative targets, while first magnitude-token probability rose from .0119 (neutral native) to .4183. This easier condition changes both wording and available evidence. It establishes some capacity to copy, with a serious remaining sign bias.
+
+In a follow-up chosen after observing that bias, changing only the sign coordinate on a neutral prefix changed minus probability from .8712 for positive to .8908 for negative, paired difference .01953 [.01836, .02067]. The sequence preference for negative over positive shifted .1893 nats [.1690, .2108]. Nevertheless, all 64 generations began with minus and none of the 32 pairs changed reply. A shared minus competes with many distinct positive numeral tokens. Probability fragmentation is plausible. These results alone cannot separate token competition from a learnt prior or the choice of prefix.
+
+### Depth, time and optimization
+
+| Same 32 novel roots | Fast | Standard | Deep |
+| --- | ---: | ---: | ---: |
+| Correct-sequence NLL | 13.819 | 13.836 | 13.828 |
+| Mean correct first token probability | .4539 | .4534 | .4541 |
+| Exact on 32 • correct places on 126 | 0 • 10 | 0 • 11 | 0 • 10 |
+| True vs swap logit RMS change | .0646 | .0804 | .0782 |
+| Median greedy time, ms | 37.2 | 42.9 | 48.5 |
+
+These are ordered single-process supplied-answer timings including prefix work. With no additional success, cost per extra success is undefined. Deep's relative marker change fell from 4.52% on the second invocation to .51% on the third (cosines .99914 and .99999). Message RMS was .884 against anchor 79.03. Normalizing before a bounded gate limits message RMS to about one even if the anchor grows. The direct result is separately reinjected. Near-collinearity at one position cannot establish a fixed point. On 192 one-second time contrasts per depth, all answer-logit vectors changed, zero greedy choices changed and none of 96 record tapes changed. The clock reaches the logits. The first-pass writer cannot exploit later invocations at a fixed supplied prefix.
+
+The two differentiated Standard batches each had 16 verified novel calls, 16 marker, 61 other assistant and 64 field targets. The recomposed loss matched the actual objective. Marker gradients had L2 norms 86.18 and 88.73 before averaging with the other assistant labels. Magnitude NLL was 5.72 and 5.92, sign .084 and .115, and field NLL .0010 and .0018 on these simple tapes. Marker and field gradients to the reader were exactly zero. Nonmarker answer loss gave zero writer gradient, as required by the discrete boundary. Reader gradient cosine of answer versus magnitude was .997 and .995, versus sign −.740 and −.714. These directions share some terms and describe only these batches.
+
+The objective norms were 24.78 and 25.49. Tied embedding gradient RMS was .00663 and .00677 against reader RMS 7.68 and 9.38 × 10⁻⁶. The reader's corresponding relative gradients were 8.25 and 10.08 × 10⁻⁶. Saved decimal-column first-moment RMS was 7.87 × 10⁻⁹. At the retained Adam state the analytic one-step decimal RMS estimates were .000178 and .000204 after global clipping, versus .000303 and .000308 without, and .000035 from existing moments alone. No step was taken. The [stored displacement](figures/ii-movement-76804.json) is a different quantity. The optimizer uses no bias correction. Mature counters did not impose a bias-correction adjustment after the old reset. There is no measured justification for changing clipping or the hybrid optimizer.
+
+### Implications of related work
+
+- [Teaching Arithmetic to Small Transformers](https://arxiv.org/abs/2307.03381) tests formatting and data choices in small models. [Abacus](https://arxiv.org/abs/2405.17399) and its [implementation](https://github.com/mcleish7/arithmetic) align digits by place and study extrapolation from 20 to 100 digits. Our tied BPE output sometimes requires a single two-digit token. Input place awareness does not supply its inverse mapping to this vocabulary. We therefore test serialization directly.
+- [xVal](https://arxiv.org/abs/2310.02989) studies continuous numerical tokens on scientific data. [BitTokens](https://arxiv.org/abs/2510.06824) and its [implementation](https://github.com/KreitnerL/BitTokens) learn a single numerical token using floating-point bits. [Value-aware prefixes](https://arxiv.org/abs/2601.09706) condition the input embedding while retaining the tokenizer. These distinct interfaces motivate inspecting projection geometry but offer no direct guarantee of exact signed string recovery in an already trained decoder. [Number Token Loss](https://arxiv.org/abs/2411.02083) and [code](https://github.com/tum-ai/number-token-loss) add a distance-sensitive token objective. A token-local distance can misrepresent a sign change, a carry or a different segmentation here.
+- [Toolformer](https://arxiv.org/abs/2302.04761) selects API demonstrations by future loss and [Calc-X](https://arxiv.org/abs/2305.15017) supplies over 300,000 calculator examples. Their visible text interactions differ from our hidden return and 2,251 II.1 calls. [Sun et al.](https://aclanthology.org/2024.emnlp-main.790/) study faulty tools. Keep generated wrong-result trials separate from verified teaching. [Gradient surgery](https://arxiv.org/abs/2001.06782) motivates measuring conflict, but these two overlapping gradient slices do not justify editing the update rule.
+- [Recurrent-depth scaling](https://arxiv.org/abs/2502.05171) operates at billions of parameters. Here extra depth has an observed latency cost without a novel-value success. [FiLM](https://arxiv.org/abs/1709.07871) modulates features on visual reasoning tasks. Its conditioning mechanism is relevant if neutral serialization fails despite usable first-token evidence. It has no demonstrated advantage at this scale. See the [candidate comparison](training-plan.md#ii2-qualification-proposal) and [numerical stability checks](qualification.md#ii2-read-only-checks).
+
+The strongest current evidence concerns failure to **use** available result information. Program selection, composition and clock dependence remain independent limitations. Our one trajectory, selected follow-ups, repeated development cases and cache discrepancy preclude a unique causal attribution. The sealed final evaluation was never accessed.
 
 ## Threats to validity and reproducibility
 
