@@ -23,6 +23,8 @@ Read `ii_health`, `ii_exposure`, `ii_runway` and `recent_by_stream` in the run r
 
 For the [48-hour decision](docs/evaluation.md#paired-48-hour-review), collect fresh, complete receipts on both pins under the same clean evaluator after release. Only the two historical ledger rows qualify for the implicit-order rehearsal. Keep the private generated strings, tapes and per-case losses outside Git. The CPU exposure audit is safe alongside training. The inference controls require exclusive compute and native parity checks.
 
+After both primary comparisons, budget the original message controls and [exploratory clock, reader and gradient diagnostics](docs/evaluation.md#clock-and-return-identification) under the exclusive review ledger. Gradient probes never step the optimizer. The [offline candidate](docs/data.md#offline-availability-candidate) has no active cursor or training authorization.
+
 Use [the context procedure](docs/long-context.md) to transition only at a released, verified broad endpoint. The transition pins the broad endpoint, changes the stage of this run and preserves the rolling history. Do not enter the context stage for ordinary evaluation.
 
 For a managed training run, use `uv run --frozen cahokia status RUN` to check the attempt and `uv run --frozen cahokia run-report RUN` to see the published update. `uv run --frozen cahokia pause RUN` requests a pause at an optimizer boundary. Wait for `worker_lock_held` to become false. If a resource guard paused a run, check that the condition cleared before using `uv run --frozen cahokia resume RUN`. The worker verifies the model, optimizer, and recorded corpus prefix at startup. See [checkpoint recovery](docs/checkpoints.md) for retention and milestone pins.

@@ -346,3 +346,17 @@ At 65,988, ledger 211 recorded [the first periodic validation](research-report.m
 At 08:59 CST on December 13 the same worker was active with no health flags. The campaign had about 108.24 charged hours available, of which 28.18 remained under the shared broad ceiling. About 23.46 more active hours would reach the scheduled II review, leaving roughly 4.72 shared broad hours if uninterrupted. Other stages share the overall cap. Preserve the existing trajectory through that review. No model, optimizer, schedule or sampling changes accompanied this audit.
 
 The [release procedure](evaluation.md#paired-48-hour-review) requires the same clean evaluator on both pins. CPU checks reproduced the historical paired counts from private observations. The new inference controls and richer receipts still require real checkpoint execution under the exclusive lock. The 24-hour numerical reset correction and distribution change share a boundary.
+
+## Cahokia II mechanism audit at 69,205
+
+On December 13 the [verified CPU snapshot](figures/ii-mechanisms-69205.json) covered 269,225,984 natural targets, 55,344 fresh events and 229 mixed batches. All 16 bound source hashes matched the worker at `45b294d`. No change was made to the worker, state, optimizer, objective, curriculum or review cutoff.
+
+| Ledger 211 line | Update | Mixed examples | Standard BPB | Required calls / 16 | False calls / 16 | Correct values | Exact / 32 |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1,372 | 65,988 | 1,104 | 1.43164 | 16 | 12 | 0 | 5 |
+| 2,759 | 67,373 | 2,208 | 1.41964 | 14 | 8 | 0 | 7 |
+| 4,147 | 68,758 | 3,312 | 1.45709 | 16 | 10 | 1 | 7 |
+
+All calls executed. These three observations reuse the same questions. None establishes transfer to an edited program. The [reader and clock investigation](research-report.md#what-the-numerical-channel-can-distinguish) identifies an availability shortcut, sign-dominated projections and a correction to the interpretation of chain coverage. Commit `afaa47f` freezes the exploratory tools before model scoring. The [new bank](data.md#offline-availability-candidate) remains offline.
+
+At 10:30 CST the worker was advancing in the same session with no health flags and no reported replay. About 22.11 active hours remained to the scheduled review, 26.83 under the shared broad ceiling and 106.89 overall. The review takes priority over further training. Preserve the two historical pins and [complete primary comparisons first](evaluation.md#paired-48-hour-review).

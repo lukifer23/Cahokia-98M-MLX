@@ -50,6 +50,16 @@ For the [frequency-weighted audit](research-report.md#which-instructions-receive
 
 See the [coverage figure](figures/ii-programs.png) and [matched program protocol](evaluation.md#matched-program-transfer). The new panel stays separate from both training generators. Its reference programs were all executed and verified before scoring. The longest case needs 31 shifted input positions.
 
+### Offline availability candidate
+
+The [delivery audit](research-report.md#what-the-numerical-channel-can-distinguish) exposed a clock shortcut. [Candidate v3](../src/cahokia/eval/ii_candidate.py) is a reproducible development proposal with a separate training seed namespace, no live cursor mapping and no worker registration. Regenerate the [audited prefix](figures/ii-availability.json) with `uv run --frozen python scripts/ii-procedures.py --availability`. Keep the held-out panels and training indices separate.
+
+Each 16-row batch contains six pairs of time-independent questions and one four-way temporal record. Paired lookup and computation use the same rule table. Vary irrelevant time availability independently of the queried rule position and preserve the answer across alternate readings. Balance equality and both inequalities for signed comparisons. Target carries around zero, decimal and binary boundaries with additions and subtractions. Cover reductions from one through eight instructions. Time-dependent prompts include a distractor and test before, equal, after and missing elapsed time, with both directions. Only missing required evidence warrants unknown.
+
+The 384-batch audit verified 6,144 cases, 2,304 required programs, a 58-position maximum, no duplicate input-plus-clock pairs and no exact tokenized prompt matches against 8,866 known development prompts. Each of four clock states had 576 calls and 576 direct invariant questions. All 48 cells crossing task, rule position, availability and alternating schedule parity balanced those labels. Each parity had 128 CMP examples per outcome. Both temporal directions occurred 768 times. Independent references and actual bounded execution check the labels. This does not certify absence of semantic overlap.
+
+**Keep this bank offline.** Temporal rows here are direct only. A wholesale substitution would reduce the overall call fraction to 37.5% and introduce new template cues. If the paired review identifies a deficit, qualify just the relevant matched stratum at a verified boundary, preserving active call and field exposure where possible. Require predefined transfer and retention checks, a versioned cursor and a recovery plan before any promotion.
+
 ## Cahokia I and shared infrastructure
 
 ## Engineering qualification corpus

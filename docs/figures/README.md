@@ -57,6 +57,19 @@ nice -n 19 uv run --frozen python scripts/ii-compare.py --opening-rehearsal --be
 
 All four commands run on CPU. The first and third sample the current retained saves. Preserve the dated tables once rolling generations rotate away. The other two reproduce the same fixed inputs with the campaign tokenizer and, for the paired table, local private receipts. New review exports should use separate files to stay below the publication size limit. Follow the [paired review procedure](../evaluation.md#paired-48-hour-review).
 
+### Reader and clock audit
+
+![Column norms and BF16 projection distances](ii-reader-69205.png)
+
+The [mechanism snapshot](ii-mechanisms-69205.json) covers first-2m, broad-24h and the rolling save at 69,205. The weight comparison holds the day-one canonical inputs fixed. The [offline candidate](ii-availability.json) is a separate unconsumed bank. Regenerate with the private checkpoints, training and review receipts and tokenizer. The matrix analysis uses optional CPU NumPy in an isolated tool environment. No MLX import is needed.
+
+```sh
+VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 nice -n 19 uv run --frozen --offline --with numpy==2.5.5 python scripts/ii-mechanisms.py
+nice -n 19 uv run --frozen python scripts/ii-procedures.py --availability
+```
+
+The first command reads the current rolling pointer. Keep dated snapshots once that save rotates away. The figure rebuild uses the committed aggregates alone with the plotting command below. See [definitions and caveats](../research-report.md#what-the-numerical-channel-can-distinguish) and the [release-only controls](../evaluation.md#clock-and-return-identification).
+
 ## Cahokia I archive
 
 These figures report completed measurements from the broad run. The charts are versioned snapshots. CSV and JSON files contain the plotted measurements and the checkpoint or segment identities.

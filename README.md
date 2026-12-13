@@ -22,6 +22,8 @@ The same pair runs one, two or three times. A generated call marker can activate
 
 **First periodic check after the switch.** At update 65,988 Standard scored 1.43164 BPB. All 28 calls executed, zero produced the requested value and 5/32 responses were exact. The [breakdown](docs/research-report.md#first-periodic-observation-after-the-switch) explains why exact responses alone can mislead.
 
+**Can it read the number?** The [reader audit](docs/research-report.md#what-the-numerical-channel-can-distinguish) found all 80 exploratory return vectors in day-one supervision. But the probes omitted clock readings, and the reader strongly separates negative from nonnegative values. Nine of ten historical result substitutions also changed sign. The [next tests](docs/evaluation.md#clock-and-return-identification) isolate exact numerical value, clock availability and program choice.
+
 ![Language, autonomous calls, objectives and message gates](docs/figures/ii-monitor.png)
 
 Broad training uses 1,024-token sequences. A [read-only forward and backward measurement](docs/long-context.md#measured-backward-cost) on the full checkpoint reached 16,384 positions at 5.68 GiB peak MLX allocation. Long-context training, reliable instruction following and packed deployment remain open.

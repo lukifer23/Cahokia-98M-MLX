@@ -780,6 +780,39 @@ def ii_exposure(source, output):
     finish(fig, output, "ii-exposure-65551")
 
 
+def ii_reader(source, output):
+    data = json.loads((source / "ii-mechanisms-69205.json").read_bytes())["geometry"]["snapshots"]
+    fig, (features, pairs) = plt.subplots(1, 2, figsize=(11.2, 5.2), gridspec_kw={"width_ratios": [1.35, 1]})
+    fig.subplots_adjust(left=.105, right=.96, top=.69, bottom=.22, wspace=.34)
+    heading(fig, "The return projection emphasizes sign",
+            "Cahokia II   /   Checkpoint weights applied to the same day-one inputs. Distances are measured before residual addition.",
+            "Left   The shaded bits equal the sign on all day-one canonical returns.     Right   179 observed ADD pairs per comparison.")
+    features.set_title("A    Column norm by feature index", loc="left", weight="bold", fontsize=11, pad=16)
+    features.axvspan(14.5, 31.5, color="#f6e9df")
+    for start in (32, 40, 44):
+        features.axvline(start-.5, ls=":", color=MUTED)
+    keys = ("adjacent_positive", "adjacent_negative", "opposite")
+    for i, (update, color) in enumerate(zip(("532", "64622", "69205"), DEPTH.values(), strict=True)):
+        w = data[update]["reader"]
+        features.plot(range(48), w["column_l2"], marker=".", ms=4, lw=1.4, color=color,
+                      label=f"Update {int(update):,}")
+        distances = [w["observed_add"][k]["median_l2"] for k in keys]
+        pairs.scatter([j+.11*(i-1) for j in range(3)], distances, color=color, s=44)
+    features.set_yscale("log")
+    features.set_xticks([0, 7, 15, 23, 31, 36, 40, 44, 47])
+    features.set_xlabel("Value bits 0–31    /    Opcode 32–39    /    Status 40–43    /    Length 44–47", fontsize=8)
+    features.grid(axis="y")
+    features.legend(ncol=3, bbox_to_anchor=(0, -.23), loc="upper left", fontsize=8, borderaxespad=0)
+    pairs.set_title("B    Median BF16 projection distance", loc="left", weight="bold", fontsize=11, pad=16)
+    pairs.set_yscale("log")
+    pairs.set_ylim(.55, 3200)
+    pairs.set_xlim(-.4, 2.45)
+    pairs.set_xticks(range(3), ["Adjacent\nnonnegative", "Adjacent\nnegative", "Opposite sign\nequal magnitude"])
+    pairs.tick_params(axis="x", labelsize=9)
+    pairs.grid(axis="y")
+    finish(fig, output, "ii-reader-69205")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="folder holding sanitized CSV and JSON snapshots")
@@ -792,6 +825,8 @@ def main():
     points = paired_checkpoints(args.milestones, args.panel, args.context) if args.milestones else None
     args.output.mkdir(parents=True, exist_ok=True)
     setup()
+    if (args.source / "ii-mechanisms-69205.json").exists():
+        ii_reader(args.source, args.output)
     if (args.source / "ii-exposure-65551.json").exists():
         ii_exposure(args.source, args.output)
     if (args.source / "ii-opening.json").exists():
