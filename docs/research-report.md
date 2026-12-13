@@ -16,6 +16,8 @@
 
 **[II.3 read-only study](#ii3-causal-audit).** The copy failures were immediate tool requests. Numerical substitutions barely changed decisions even with shared prefixes. We checked a late conditioning path without updating the model.
 
+**[II.3 trained readout](#ii3-readout-screen).** With a frozen II.1 decoder, a small learned residual made the generated sign reliable on one supplied-result panel. It also changed the response to same-sign substitutions. No primary reply reproduced an exact magnitude. The integrated system remains below its promotion thresholds.
+
 ## Questions and design
 
 1. How do the marginal second and third pass effects evolve with applied targets, and how do the signs vary across domains and documents?
@@ -1003,7 +1005,7 @@ Pooled BPB rose from 1.422705 to 1.450771 (+1.97%, just inside the 2% tolerance)
 
 ## II.3 causal audit
 
-**Decision, December 13.** The failure starts at different points on different tasks. Keep the II.2 no-go. A small reversible test of a *later* result interface on a frozen backbone has higher decision value than renewed joint training. We qualified differentiation only. There is no II.3 checkpoint. See the [protocol](evaluation.md#ii3-causal-protocol), [aggregate and source fingerprints](figures/ii23-audit.json), [future decision](training-plan.md#ii3-proposal) and [clean-start comparison](training-plan.md#cahokia-iii-feasibility).
+**Decision, December 13.** The failure starts at different points on different tasks. Keep the II.2 no-go. A small reversible test of a *later* result interface on a frozen backbone has higher decision value than renewed joint training. At the end of the audit we had qualified differentiation only. The [subsequent screen](#ii3-readout-screen) required separate authorization. See the [protocol](evaluation.md#ii3-causal-protocol), [aggregate and source fingerprints](figures/ii23-audit.json), [future decision](training-plan.md#ii3-proposal) and [clean-start comparison](training-plan.md#cahokia-iii-feasibility).
 
 All parent / endpoint comparisons below use 76,804 and 77,604 with the same 16-key solver, Standard depth unless specified. Each arm uses real retained weights. We replayed 32 visible copies and the 96 primary arithmetic presentations, keeping the 32 underlying roots intact. We used the endpoint results to design these exploratory probes. They cannot revise II.2 thresholds.
 
@@ -1086,6 +1088,60 @@ Actual FP32 displacement divided by parent L2 was 40.23% for outer blocks, 40.06
 For each of 94 negative correct-minus-best-rival gaps at the first differing decision we divided the absolute gap by the Frobenius norm of its gradient with respect to the 32 numerical reader columns. This is the shortest displacement to a tie in a **local linear approximation for one decision**. The median was 713.12 at the parent and 2,973.26 at the endpoint. Compare the full reader's measured displacement of 9.45. These distant extrapolations are unreliable as training predictions. They indicate poor local leverage. The derivative of an unconstrained linear map of the same inputs immediately after normalization instead gave median distances .847 and .650. That calculation is analytical, separate from the nonlinear candidate below.
 
 A frozen-backbone, zero-residual adapter gives an explicit late route without moving ordinary language weights. Standard first-batch-of-depth output gradient norms were measurable and the initial outputs were unchanged. No trained adapter exists. The [proposal](training-plan.md#ii3-proposal) specifies the exact intervention. A typed deterministic executor already exists. The unresolved task is learning to serialize the value **and** invoke the right computation. A post-return intervention structurally cannot repair the initial request on an unchanged prefix.
+
+## II.3 readout screen
+
+**December 13, 2026. Decision to stop.** Can a small learned route from a verified integer into the tied vocabulary recover exact numerical answers while preserving language? The route learned the sign, some length information and a measurable preference for the appropriate value. It failed the exact serialization test. This distinction matters because a model that emits the wrong number after a correct call remains unreliable as a calculator.
+
+### Design and identification
+
+We preserved the complete II.2 endpoint at 77,604, including its cost and cursor history. The operator authorized a different source for the weights. We used the retained II.1 state at 76,804 for its better language and routing performance, accepting the loss of the II.2 gain in paired register computations. Both sides of this comparison use the same source with the calibrated 16-key solve. Comparisons against II.2 would confound the intervention with the choice of backbone.
+
+After the final normalization, a [two-map residual](cahokia-ii.md) conditions the vocabulary logits on verified decimal features and answer-token offset. Only the 102,912 added weights learned. Training used 512 counterbalanced batches, 8,192 numerical presentations and 26,830 answer and turn labels. Each pair also supplied a two-way contrast at its first differing token. This combined change does not identify individual effects of conditioning location, data, contrastive supervision or freezing. The 97,536,768 original weights and all original optimizer leaves matched before and after. The [prospective gates](training-plan.md#frozen-proposed-gates), [protocol](evaluation.md#ii3-screen-review), [recovery](checkpoints.md#ii3-preservation) and [public table](figures/ii23-screen.json) identify the comparison.
+
+![Before and after the II.3 readout screen](figures/ii23-screen.svg)
+
+### What did the readout recover?
+
+The primary Standard panel uses 32 roots, each with a familiar computation, a new decomposition and an unfamiliar value. We supplied a verified result and allowed unconstrained numerical token choice under the same restricted answer protocol. An invalid control fails. Only exact strings followed by turn count. The second condition substitutes another executed same-sign value on the original prefix while retaining metadata.
+
+| Primary measure | Parent | Step 512 | Prospective requirement |
+|---|---:|---:|---|
+| Exact and terminated | 0/96 | 0/96 | ≥4 across ≥3 roots, including a recomposition and a novel value |
+| Both genuine and substituted exact within one contrast | 0/32 roots | 0/32 roots | ≥2 |
+| Mean discrimination, nats | −0.0046 | 1.9950 | Gain ≥0.10 and positive lower bound |
+| Correct digit places | 25/290 | 41/290 | ≥55 |
+| Sign on positive / negative targets | 0/48 · 47/48 | 48/48 · 48/48 | ≥60 total, ≥24 each |
+| Correct length | 35/96 | 65/96 | ≥44 |
+| Terminated | 94/96 | 96/96 | ≥91 |
+
+The discrimination gain was **1.9996 nats** (paired 95% root bootstrap 1.5951 to 2.4673). Mean target sequence NLL including turn fell from 10.684 to 7.711. Swapping the returned value changed 60/96 replies compared with 1/96 before. The count of distinct native replies rose from 51 to 78. None had the correct absolute magnitude. The paired change in correct places was +0.167 per presentation (95% interval 0 to +0.333). Gains concentrated at hundreds (3 to 16 of 68), while thousands fell from 2 to 0 of 20. These reused roots cannot establish a general improvement in digit accuracy.
+
+An independent manipulation of the sign feature on a neutral prefix with constant magnitude changed all 32 responses. Negative results generated a minus on 32/32 and positive results on 0/32. Mean minus probability was .9904 and .0023 respectively. This is direct evidence of sign use. The decimal-boundary control improved from 1 to 7 exact answers out of 32 with three roots following both values. Reserved values remained at 0/32 and zero at 0/8. We keep those strata separate from the primary comparison.
+
+### Where does decoding fail?
+
+In a supplementary analysis we held the correct response prefix fixed up to the first token where target and alternative diverged. The decoder preferred the appropriate token over the specified alternative in **both** directions on 30/96 contrasts, up from zero. With the full vocabulary competing, both correct choices won on only **2/96**. The greedy winner at that position changed on 41/96 contrasts. Mean change in the target-minus-alternative logit margin between payloads was 1.089 (root interval .813 to 1.357). A binary contrast is easier than open vocabulary generation.
+
+When given the minus where applicable, the model selected the correct first magnitude token on 8/96 cases (parent 5/96, final median rank 15). On the 63 cases requiring further numerical tokens, supplying the first magnitude token yielded 7 exact terminated suffixes, up from zero. Under full teacher forcing 12/74 remaining numerical decisions and 87/96 turn decisions were correct. No supplied token contributes to these suffix scores. Failures occur both at the first choice and in continuation.
+
+All 32 novel results failed under each of the original arithmetic prompt, an independent neutral prompt and three training instructions. Changing wording alone did not rescue the answers. Four fixed batches from the consumed stream gave 7/8 single-digit and 0/56 longer exact responses at Standard. The latter were sampled training examples, not a generalization test. At the final 32 updates, 49.4% of active residual coordinates had absolute value at least .24 against the .25 bound. This saturation and competition among merged number tokens merit investigation. The screen cannot distinguish insufficient fitting, representation limits, vocabulary competition and residual saturation by itself.
+
+### Integration and retention
+
+On the original panel 11/16 required and 3/16 unnecessary calls persisted (thresholds ≥11 and ≤3). Three of 16 required computations were correct. The joint count rose from zero to **1/16**, with a canonical program. Eight of 32 answers were exact at both observations. The nominal direct numerical score rose from 2 to 3 of 12 because one unnecessary call led to a correct reply. Exact replies made without a call remained 2/12. Crossed lookup stayed at 60/128, meeting its floor. Crossed addition increased from zero to 5/128 with the verified result supplied but stayed at zero autonomously.
+
+On matched actions, joint successes increased from zero to 9/128. All nine came from one of eight underlying sets of operands. All nine also triggered an unnecessary request on the corresponding retrieval question. The router distinguished only 1/128 pairs (required ≥4). Register base values, autonomous value pairs and supplied-marker value pairs met their respective floors of 26, 22 and 26 at 28/28, 24/28 and 28/28. Two register bases and one edit had a joint success, on different scenarios. No complete base/edit success occurred across all 84 scenarios (required ≥2). The clock retained 2/4 original answers and gained zero of 96 true temporal transitions (required ≥2).
+
+Autonomous generation on the 96 primary arithmetic prompts obtained 10, 10 and 11 correct executions at Fast, Standard and Deep, respectively. Each depth had zero joint successes. The corresponding summed generation times were 4.05, 4.88 and 5.24 seconds within the 60.81-second supplementary review. Cost per success is undefined. There were no joint corrections or regressions. The degenerate zero bootstrap interval says nothing about differences on unseen roots. Supplied novel exact scores were likewise zero at every depth.
+
+All 72 language documents and 64 independent code repositories had identical losses. Pooled BPB remained 1.422705 (perplexity 47.02), including educational 1.320801, encyclopedic 1.501404 and Python 1.288716. Independent Python BPB was 1.293340. Both 2% retention limits passed. This equality was expected from the frozen path. It demonstrates preservation relative to the selected weight source only. See [qualification](qualification.md#ii3-screen-verification) for control, cache and resource checks.
+
+### Next decision
+
+Keep the adapter pin for study. Decline longer training on this recipe. The next experiment worth requesting is a **single change to numerical training targets**. Spell each target magnitude using existing single-digit vocabulary IDs with the existing minus and turn. Keep ordinary text tokenization, the tied output, the verified feature path and unconstrained generation unchanged. Check exact byte round trips and prefix alignment before admission. Recompute first divergence on the new labels, record both per-example and per-token losses, and budget by verified examples as well as by labels. This tests whether consistent decimal positions and reuse of ten output tokens support transfer. More generation steps and an output bias toward merged tokens could still defeat it.
+
+Require a new disjoint training prefix, the same frozen reader gates and explicit operator approval. Use the retained screen as a paired reference and keep an independent unused transfer sample for any serious promotion decision. Additional exposure would confound a sequential improvement. Do not claim a tokenizer effect without a matched control. Even successful readout would leave the frozen router below its action threshold. A broad extension or a fresh architecture needs its own decision.
 
 ## Threats to validity and reproducibility
 

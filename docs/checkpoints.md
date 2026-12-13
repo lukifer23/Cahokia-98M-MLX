@@ -2,13 +2,17 @@
 
 ## Cahokia II
 
-**Current decision.** Preserve [ii22-screen](#ii2-screen-boundary) at update 77,604. The trajectory has no open continuation.
+**Closed.** Preserve the broad [ii22-screen](#ii2-screen-boundary) endpoint and the separate [II.3 readout](#ii3-preservation). Neither has an open continuation.
 
 Run `cahokia-ii` has its own recovery root. Its receipts include the complete ordered corpus digest list, trainer source hashes, module digest, schema, schedule, optimizer rates, mastery count and two data cursors. The numeric event cursor counts new examples beyond the 16 opening records. Reconstruct the next stream using `stream_at(update - mastery_updates)`. Restore checks all tensor names, shapes, dtypes and a SHA-256 of materialized parameter and optimizer leaves. Save after mastery, first restored update, first new event update, periodic boundaries and orderly pauses. The archived run has a local `frozen.json` marker. Preserve its pins and rolling files.
 
 ### II.3 preservation
 
-[Ledger 309](qualification.md#ii3-read-only-qualification) authenticated all retained II generations after the read-only investigation. There was no restore for training. The [selective migration proposal](training-plan.md#prospective-qualification-boundaries) would require an explicit new provenance boundary with distinct source and accounting identities. No current command admits it. Do not modify the latest pointer, revive a spent approval, relabel solver results or advance either cursor.
+The [read-only audit](qualification.md#ii3-read-only-qualification) ended at ledger 309. A separate decision then bound two identities. `ii-2h` at 76,804 supplies the frozen network and historical optimizer. `ii22-screen` at 77,604 remains the chronological predecessor and the broad latest pointer. All charges and high-water marks survive. No intervening text or events were replayed.
+
+The [screen driver](../scripts/ii23-screen.py) at `2bc8266` authenticated the two complete pins, optimizer counters, tokenizer, corpus parts and model-specific cursors. The adapter uses two new FP32 matrices and its own Adam moments. Under `CAHOKIA_HOME/runs/ii23-screen`, preserve both rolls (480, 512), `pins/ii23-readout`, operator and qualification records, step logs and every review receipt. The final hard link has manifest `d41a56cb8b3db0d9c6ea21d1709c695731113868b427776c596a9f7b2dc88b76` and adapter plus optimizer digest `6298c09d2d5868f8514a3d29a8a92e8b30c63134cb0c7c3d3482870d223fc960`. It depends on the [exact base identity](figures/ii23-screen.json) in its policy. It cannot serve as a standalone model or a broad resume point.
+
+Fresh-process restoration matched step 1 exactly. Step 2 covered the next batch and fresh review processes verified the step 512 endpoint. Both training admissions now reject reuse. Never change a pointer, resubmit a consumed approval, merge the two Adam clocks or infer a global next cursor from the adapter count. Preserve failure evidence and require a new explicit decision for any extension.
 
 ### II.1 boundary
 

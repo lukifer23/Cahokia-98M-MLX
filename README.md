@@ -2,9 +2,13 @@
 
 Cahokia II is a **97,536,768-parameter** decoder training from scratch on an 18 GiB Apple M3 Pro. Can a small model select a program, use its verified result between passes and answer a time-dependent question correctly? We study this in one model with one training history. Our contribution is the integration and measurement. [Prior work and attribution](docs/research-report.md#cahokia-ii-methods-and-attribution) · [Source review](docs/research-sources.md)
 
-## II.3 · Read-only investigation
+## II.3 · A learned sign and an unresolved magnitude
 
-**No training window is open.** The [causal audit](docs/research-report.md#ii3-causal-audit) found immediate tool requests on all 32 failed visible-copy cases. Different numerical returns also left all 96 first-divergence greedy choices unchanged at the endpoint. The [public evidence](docs/figures/ii23-audit.json) separates these failures. An offline adapter passed initialization and gradient checks. It has never been trained. See the [bounded proposal](docs/training-plan.md#ii3-proposal) and [clean-start assessment](docs/training-plan.md#cahokia-iii-feasibility).
+**Paused after a failed qualification.** We trained a 102,912-parameter readout for 512 updates on the frozen II.1 backbone, retaining II.2 and all its compute charges. With verified results supplied, signs improved from 47 to **96/96**, and changing the value changed 60 replies. **Zero of 96** were exact. On the original 16 required tasks the ordinary decoder produced one correct program, result and terminated answer together. All 72 language documents and 64 independent Python repositories retained identical loss. No training window is open.
+
+[Results and limitations](docs/research-report.md#ii3-readout-screen) · [Aggregate](docs/figures/ii23-screen.json) · [Handoff](docs/progress.md#ii3-handoff) · [Earlier causal audit](docs/research-report.md#ii3-causal-audit) · [Clean-start assessment](docs/training-plan.md#cahokia-iii-feasibility)
+
+![Cahokia II.3 paired numerical and autonomous outcomes](docs/figures/ii23-screen.svg)
 
 ## Cahokia II.2 · Paused at 77,604
 

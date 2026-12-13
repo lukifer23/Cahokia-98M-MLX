@@ -1,8 +1,10 @@
 # Cahokia model card
 
-## II.3 diagnostic status
+## II.3 · Experimental readout at step 512
 
-There are no II.3 weights. The retained 97,536,768-parameter II.2 endpoint remains a research checkpoint. In the [causal study](docs/research-report.md#ii3-causal-audit) it requested execution on every visible-copy prompt. Its ordinary decoder produced one exact reply in 32 attempts. On a separate 96-case arithmetic panel the autonomous path computed 53 correct values but produced no exact final replies. Seven of 11 apparently successful edited reductions failed literal perturbations. Do not rely on learned routing, arithmetic readout or time decisions. The proposed late adapter and III sizing study do not describe deployed capabilities.
+A frozen 97,536,768-parameter II.1 backbone at 76,804 plus 102,912 learned numerical parameters makes **97,639,680** total. Only the latter received updates. A successful execution can influence the ordinary tied decoder at the marker and during its answer. The additional weights and their optimizer remain private and depend on that exact base. The last broad worker checkpoint at 77,604 is a separate, preserved historical endpoint.
+
+**Failed qualification.** The [screen](docs/research-report.md#ii3-readout-screen) achieved 96/96 signs but 0/96 exact supplied replies, 1/16 joint successes on the original tasks and 0/84 fully correct base/edit pairs. It can give a plausible, correctly signed wrong answer even after correct execution. Do not rely on it for arithmetic, routing or deadlines. The [earlier copy study](docs/research-report.md#ii3-causal-audit) describes the two older checkpoints. No release or further training is authorized.
 
 ## Cahokia II.2 · Development checkpoint
 

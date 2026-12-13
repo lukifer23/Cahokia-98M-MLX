@@ -223,3 +223,23 @@ A separate 600-second cap covered all charged rows under `ii23-diagnostic`, incl
 - 307 passed 95 selected tests. 308 reproduced the full public aggregate and independently recovered every source BPB and regression count from private rows. These checks do not authorize updates, migration, window D or a new model.
 
 Ledger 309 authenticated all five pins and both rolling generations again, including three optimizer counters and all 114 model and 150 optimizer leaves in each. The latest rolling model and optimizer share inodes with the endpoint. All 74 registered files in 24 parts matched their hashes. The ordered manifest-list fingerprint is `695ac84c002423ceef235998118d2ec44c7e9e40741be8b499a17fd4e5c94614` (canonical JSON). The closed diagnostic cost through 309 was 281.561 s, including 14.419 s of failed ledger attempts.
+
+### II.3 screen verification
+
+Operator approval covered one adapter-only screen and a separate 600-second assessment including qualification, checks and failures. [Source 2bc8266](https://github.com/lukifer23/Cahokia-98M-MLX/commit/2bc826673753ba6b99874c0c3d2dd5724cefd851) used native MLX on the existing M3 Pro. No original optimizer was stepped. [Evidence](figures/ii23-screen.json) records both input states, the plan digest, execution timestamps via the ledger identities, checkpoint manifests and the calibrated evaluator fingerprint.
+
+| Ledger | Work | Charged seconds |
+|---|---|---:|
+| 310–311 | Initial tests, generator, overlap, differentiation, causal and cache checks | 19.837 |
+| 312–313 | Step 1 and fresh-process steps 2–512, including high-water checks and saves | 100.053 |
+| 314 | Restored, pinned primary review | 176.223 |
+| 315 | Autonomous depth, wording, ablation and fit checks | 60.813 |
+| 316–321 | First export, prefix study, aggregate revisions, tests and final private integrity checks | 20.634 |
+
+The training ceiling was 600 seconds or 512 updates. The step cap closed it. Evaluation totaled 277.507 seconds independently. All rows closed successfully. Both clocks include initialization within the ledger session. Remaining time confers no access.
+
+Initial zero residual preserved the original loss at every depth. Only the outgoing map received a gradient initially. Unavailable returns left every tested state unchanged. Before and after training, the causal checks preserved writer tensors and all inactive positions exactly under like shapes. Twelve BF16 cache comparisons per check covered three depths and four marker positions. At step 512 the maximum full-sequence relative RMS was .00715 or less against the .05 bound. In the separate primary answer check, maximum relative error was .01424 over 314 positions with zero argmax disagreements, compared with two at the parent. This does not guarantee exact equality under arbitrary kernel shapes.
+
+The measured mean step time was 156.23 ms including periodic saves. The slowest matched 32-step block after warmup was 0.54% above the reference. Across 18 saves, writes took .093 s. The screen delivered 81.88 presentations and 268.16 answer labels per charged second. The first and last 32-batch mean CE values were 3.193 and 2.258, with mean contrast loss 1.062 and .372. Global norm exceeded one on 138/512 steps. Median norm was .790. Only the two new maps participated in clipping. Training peak was 1.63 GiB, minimum sampled free-memory percentage 67, swap 312.88 MiB and no thermal warning. These costs are specific to frozen-forward, adapter-only differentiation.
+
+The final 102-test selection passed. The [paired exporter](../scripts/ii23-report.py) reproduced the public bytes. Reusing either training admission and presenting an incorrect approval were rejected. Full-generation checks verified all five broad II pins, broad rolls 76,810 and 77,604, adapter rolls 480 and 512 and final hard links. The [scientific decision](research-report.md#ii3-readout-screen) remains a no-go despite these operational checks.
