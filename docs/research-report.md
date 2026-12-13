@@ -8,7 +8,7 @@
 
 **Cahokia II.** We started a separate 97,536,768-parameter model from random initialization on the same host. We integrate recurrent depth, four sequence operators, event time and a typed program return. A single trajectory receives text and procedural supervision. Standard improved from 2.45572 bits per byte at 2.00M natural targets to 1.43644 at 251.39M. At the [24-hour pin](#cahokia-ii-at-24-broad-hours) the writer returned 28/28 familiar register values but none after a matched change in operation. Cahokia I averaged lower loss at [similar text exposure](#language-through-230-million-text-targets). Across 43 periodic evaluations, four recurring arithmetic prompts accounted for 105 of 106 correct return values. Only these prompts used [reference programs seen in training](#which-programs-did-the-model-see). We find little evidence of successful multi-step computation. A tiled delta implementation completed a read-only 16K backward pass at 5.68 GiB peak MLX allocation. [First checkpoint review](#cahokia-ii-at-two-million-text-targets) · [Methods and attribution](#cahokia-ii-methods-and-attribution) · [Opening evidence](#cahokia-ii-opening-evidence)
 
-**[Cahokia II.1](#cahokia-ii1).** At an early intervention after 26.55 II broad hours, the model still failed to produce exact answers on 128 arithmetic variants with correct results supplied. We replaced redundant sign bits with decimal-place features and changed procedural coverage and supervision in one controlled continuation. Initial observations include a regression on code. We report this separately from earlier results and reserve judgment on transfer.
+**[Cahokia II.1](#cahokia-ii1).** After 26.55 II broad hours we jointly changed the numerical encoding, procedural distribution and return supervision. At the [two-hour review](#two-hour-decision) the number of register scenarios with two correct computations rose from 0 to 24 of 28 at Standard. Supplied addition remained at 0/128. No required computation on the original panel produced both the right value and an exact terminated answer. Neither numerical promotion rule passed. We stopped while preserving this trajectory.
 
 ## Questions and design
 
@@ -745,6 +745,134 @@ The [early pin](figures/ii-primary-71502.json) and [three closed training segmen
 **Domain warning.** Pooled BPB at 72,772 was 3.15% above the parent. Python worsened by 11.69%, while each other domain moved less than 0.4%. Against the first II.1 save reviewed at 71,588, [all 24 code documents worsened](figures/ii-parity-72772.json), with a pooled Python change of +0.16506 BPB (paired 95% interval +0.13845 to +0.19421). This triggered a source-recency investigation.
 
 We used indexed shifted text targets to count consecutive code-free natural updates ending at each observation, capped at 100. The pause had code in the last update. The 30-minute exit followed **46** updates without code, despite a Python share of 10.85% in the last 100. Among the 28 earlier worker observations at or above update 35,000, the two with gaps of 20 or more scored 1.46268 and 1.47595 Python BPB. The other 26 had a median of 1.32051. This is a post hoc association with very few long gaps. It warrants checking subsequent observations without changing the data order. The single elevated pooled result did not meet the sustained stop rule. The high false-call count remains a separate concern.
+
+### Two-hour decision
+
+**No-go for six hours.** The timed endpoint `ii-2h` at **76,804** completed 7,164.20 charged seconds of II.1, including startup and exit. The [worker limits](checkpoints.md#ii1-boundary) reserve shutdown time. No policy changed at the review. We compared the operator pause at 71,502 with this endpoint, keeping Standard primary and using each pin's own numerical code. The endpoint matched the worker's outgoing language and event validation in a fresh process. The operator pause has no outgoing observation.
+
+The [frozen rules](evaluation.md#ii1-decision-rules-frozen-before-its-first-update) preceded the first update. The [primary reviews](figures/ii-primary-76804.json), [paired estimates](figures/ii-pair-71502-76804.json) and [numerical contrasts](figures/ii-places-76804.json) determine eligibility. Additional probes below are exploratory.
+
+| Criterion | Measured at the review | Decision |
+| --- | --- | --- |
+| Recovery, budget and resource limits | Full restoration, no replay, 26 bound files identical, no resource stop | Pass |
+| Pooled language and domains | One observation over 1.45783, none over 1.50071. Python crossed the domain warning once and recovered | Investigated, no sustained breach |
+| Synchronized rate | Mixed II 3,009, final II.1 segment 2,982 natural targets/s. Each matched stream and depth within 1.2% after warmup | Below 5% investigation and 10% stop rules |
+| Retain at least 24 familiar register base values | 28/28 at both pins | Pass |
+| At most four false calls out of 16 | 1 → 3, with much higher interim counts | Pass at endpoint |
+| Route A. Four new supplied addition successes on at least two roots, with corroboration | 0/128 both times, zero successful roots. New decompositions 0/64 both times. Same-sign margin fell | Fail |
+| Route B. Gain ≥0.05 nats, ≥5 percentage points of digit fidelity and positive swap improvement | −0.05172 nats, +4.976 points, +0.00144 nats on new decompositions | Fail |
+
+Both numerical routes failed. Neither the one successful decimal-boundary answer nor improved selection on one transfer family can substitute for a registered criterion. We retained all evidence and left training paused.
+
+![Language and call counts from the mixed parent through the two-hour review](figures/ii-windows-76804.png)
+
+#### Language retention and Python recency
+
+| Standard | Parent BPB | II.1 BPB | Parent perplexity | II.1 perplexity |
+| --- | ---: | ---: | ---: | ---: |
+| Pooled | 1.42924 | 1.42270 | 47.86 | 47.02 |
+| Educational | 1.32751 | 1.32078 | 51.96 | 50.93 |
+| Wikipedia | 1.51017 | 1.50139 | 62.30 | 60.82 |
+| Python | 1.29025 | 1.28873 | 26.96 | 26.86 |
+
+Standard improved on 46/72 documents. The paired 95% bootstrap interval for the pooled change of −0.00654 BPB was [−0.01596, +0.00283]. Mixture-weighted NLL moved from 3.92116 to 3.90194. Fast moved from 1.42990 to 1.42328 BPB and Deep from 1.42922 to 1.42279. The endpoint shows little separation by depth.
+
+The [recency audit](figures/ii-assessment-76804.json) uses shifted targets across all 24 parts and excludes event updates from text gaps. It records 10, 25, 50, 100 and 250-update shares alongside each available evaluation. After the 46-update gap, Python recovered to 1.27564 at 74,132 with 35.93% code over the last ten updates. At 75,494 it scored 1.33428 despite 38.87% code. At 76,804 it scored 1.28873 with 18.38% code. The corresponding distances from the last event were 32, 19 and 20 updates, versus ten at the spike. Learning rate fraction stayed at one. The last-100 median text gradient norm was 1.14 at the spike and 1.21 at the endpoint. Recent exposure is a plausible partial explanation. A single sequence of updates cannot identify a sampling effect.
+
+On the original Python subset 15/24 documents improved, change −0.00152 BPB [−0.02434, +0.02963]. The separate 64-repository panel moved in the other direction, 1.28477 → 1.29329, with 28 better and 36 worse, paired change +0.00852 [−0.01249, +0.03546]. Both intervals include zero. Only the two pinned endpoints have these independent scores. We cannot reconstruct the temporary spike on this panel.
+
+![Python exposure gaps and digit frequencies on the consumed II.1 stream](figures/ii-recency-76804.png)
+
+#### Call selection, execution and answers
+
+| Standard original panel | Required /16 | False /16 | Precision | Specificity | Balanced accuracy | Exact /32 | Correct value /16 | Joint /16 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 71,502 | 6 | 1 | 85.7% | 93.75% | 65.625% | 6 | 2 | 0 |
+| 72,111 | 16 | 12 | 57.1% | 25% | 62.5% | 1 | 0 | 0 |
+| 72,772 | 16 | 12 | 57.1% | 25% | 62.5% | 4 | 2 | 0 |
+| 76,804 | 11 | 3 | 78.6% | 81.25% | 75% | 8 | 3 | 0 |
+
+Class sizes are equal so overall and balanced decision accuracy coincide. At both early stops the [family receipts](figures/ii-windows-76804.json) confirm calls on all 28 numerical questions, including all 12 direct ones, and none on four clocks. At 72,772 both correct values were in arithmetic with zero exact answers. The four exact answers came from clock and chain cases with no correct executions. These disjoint sets establish zero joint successes. The worker did not retain individual marker scores at these stops.
+
+At 76,804 the four cases per family produced one arithmetic call, two register calls and four each for expiry and chain. Unnecessary calls comprised one binding and two conditional questions, none for lookup or clock. Recall rose from 37.5% at the parent to 68.75%. The false-call rate also rose from 6.25% to 18.75%. Mean marker probability rose from .393 to .655 on required calls and .067 to .210 on direct answers. AUC moved from .809 to .883. Direct numerical accuracy fell from 4/12 to 2/12. All 14 calls executed. Three exact chain replies followed wrong values, one arithmetic success omitted the call and four direct answers were correct. None of the three correct computations led to an exact answer.
+
+![Matched values against autonomous answers](figures/ii-results-76804.png)
+
+Across 84 matched scenarios the result was the same at each depth. Autonomous register pairs with both values correct rose from 0 to 24/28, 24 improvements and no losses, paired change +.857 [.714, .964]. With the marker supplied the count rose from 12 to 28. Expiry fell from 1 to 0 autonomously and 8 to 0 supplied. Reductions stayed at zero. At Standard none of the 56 variants involving implicit register constants returned the correct value. No scenario had both computations and both answers right.
+
+On all 224 transfer presentations at Standard, autonomous correct values rose from 61 to 72 as calls rose from 119 to 182. The seven exact replies at the endpoint all followed wrong computations. With a supplied marker, correct values **fell from 82 to 77**. Premature halts declined from 68 to 15 while overruns rose from 10 to 56. Every correct supplied value here came from the reference tape. On the original 16 required prompts the supplied writer moved from 12 to 13 correct opcodes out of 33, 25 to 28 correct first operands out of 33 and 25 to 21 correct second operands out of 29. Correct values rose from three to four, including one noncanonical match that failed perturbation checks. Only three matched the program. The first-pass writer cannot revise a fixed-prefix proposal at later depths.
+
+**Wording and clock controls.** Frozen crossed addition versus lookup yielded 31 versus one call per 128 prompts at the endpoint. Lookup exact fell from 65 to 60. Wording predicted execution outcomes in this panel. On one addition template **17/17** calls gave the correct value. On the paraphrase **0/14** did. Both templates covered the same operands and clocks. Conditioning on calls can select different examples. Of 64 matched pairs, only six elicited both calls. All six went from correct to wrong under paraphrase, **all from a single operand root**. This is a narrow failure, not an estimate of a general wording effect. Correct values split 9/64 versus 8/64 by familiar versus extended range. Across complete, UTC-only, elapsed-only and fully missing time, addition calls were 9, 7, 9 and 6 per 32. Changing irrelevant clock availability changed 22/96 supplied replies, up from 4/96. All additions still failed. The observed failure persists with the clock held fixed.
+
+**Exploratory action test.** The rotated binding test had zero calls for either action and 48/128 correct reads at both pins. In the [additional paired panel](evaluation.md#supplementary-two-hour-audit), only the requested key differed within each pair. The parent made no calls and read 44/128 correctly. II.1 called 22/128 times on each action and read 32/128 correctly. It selected both actions correctly once, reversed them once, called twice on 21 pairs and abstained from calling twice on 105. Marker probabilities averaged .1654 on reads and .1661 on computations. They favored computation in 66/128 pairs. Balanced accuracy was 50%. The eight operand roots recur across layouts and clocks. The result supports sensitivity to presentation and weak use of the requested action. It does not identify a unique shortcut.
+
+The [supplement](figures/ii-assessment-76804.json) recomputed each intersection on individual examples. Across the original, transfer, temporal, crossed, binding, rotated and new action panels, **none of 1,232 required presentations** at either pin had a generated call, verified correct value and exact terminated answer together. Many prompts share roots, so this total is descriptive. At the endpoint 108 returned correct values across these panels. The sealed final set was never used.
+
+#### Information through the return channel
+
+We held the 13,056 day-one canonical presentations fixed and applied each projection to its native code. [Parent geometry](figures/ii-encoding-71502.json) and [endpoint geometry](figures/ii-encoding-76804.json) separate matrix structure from output variation. The initial array in both files reconstructs the original binary projection. Only the [authenticated migration](figures/ii-qualification-71502.json) defines II.1 initialization.
+
+| Quantity | II at 71,502 | II.1 at 76,804 |
+| --- | ---: | ---: |
+| Reader Frobenius norm | 350.28 | 178.75 |
+| Leading squared singular energy | 96.77% | 22.01% |
+| Effective energy rank | 1.23 | 26.34 |
+| Between-sign share of raw input variance | 60.86% | 8.01% |
+| Between-sign share of projected variance | 99.08% | 52.14% |
+| RMS positive / negative / zero | 4.83 / 62.01 / 1.49 | 2.72 / 4.51 / 2.12 |
+| Within-sign covariance rank, positive / negative | 1.75 / 1.60 | 8.39 / 8.33 |
+| Median adjacent addition distance, positive / negative | 15.61 / 16.24 | 27.36 / 27.36 |
+| Distance correlation within sign, positive / negative | .655 / .658 | .602 / .603 |
+| Mean verified result / marker anchor RMS, eight calls in the first 16 cases | 63.57% | 4.29% |
+
+Both projections remained collision-free on the measured support. Increased local separation coexisted with weaker global ordering by magnitude. The new sign coordinate and metadata kept their old weights at migration. The decrease in relative injection could matter, but projection statistics alone cannot tell us which features the decoder uses.
+
+On the [controlled transport tests](figures/ii-controls-76804.json), exchanging adjacent values changed all eight projections, BF16 inputs, second-pass hidden states, normalized outputs and logit vectors at both pins. Mean logit L2 difference rose from 7.85 to 14.89. On decimal carries it rose from 9.58 to 26.15, while on binary boundaries it fell from 15.41 to 7.85. None of those interventions changed the first greedy token. Opposite-sign swaps changed that token in 8/8 before and 0/8 afterward. The writer scores were identical under each return change. On the 16 required original prompts, canonical and writer-selected returns each yielded 3/16 exact replies at both pins. At the endpoint replacing canonical returns with writer-selected ones changed no greedy answers. The mean sequence NLL penalty fell from .857 to .003 nats. There is no evidence here of complete precision loss. The weak behavioral response is concerning.
+
+| Supplied verified number, Standard | Parent | II.1 |
+| --- | ---: | ---: |
+| Exact signed readout | 0/22 | 0/22 |
+| Exact pooled magnitude contrasts | 0/80 | 1/80 |
+| Correct sign in these contrasts | 80/80 | 40/80 |
+| Terminated integers | 80/80 | 80/80 |
+| Registered digit fidelity | 23/224 | 25/164 |
+| Target over paired foil margin, nats | +.01808 | −.03364 |
+| Natural minus swapped margin, nats | +.00401 | +.00095 |
+| Small transfer, exact magnitude ignoring sign | 0/64 | 0/64 |
+| Reserved transfer, exact magnitude ignoring sign | 0/64 | 0/64 |
+
+The one exact answer occurred in the decimal contrast. The registered left-aligned digit score uses the longer of reply and target. Its denominator fell sharply. On new small decompositions, terminated replies with fewer digits than required rose from 8 to 60/64. At the endpoint all 64 reserved replies ended short. By right-aligned place the model matched 6/64 units, 0/60 tens and 0/18 hundreds on the small set. It matched 11/64 units and no higher digits on the reserved set. All 128 terminated. A valid stop token does not guarantee a complete number.
+
+For new small decompositions the change in natural versus swapped margin was +.00144 nats [−.01507, +.01852]. For reserved values it was +.00246 [−.00815, +.01422]. We resampled 32 roots per stratum, keeping both directions together. Each exact count stayed at zero. A constant observed difference gives no estimate of how often an untested root would succeed.
+
+The [consumed prefix](data.md#ii1-verified-returns) contains no ten-thousands digits above six. That makes the reserved test a joint extrapolation in value and digit at that place. In the supplementary test, each of five strata had **0/16 exact and 0/16 correct magnitudes** at both checkpoints. These include observed programs with familiar operands, the same results with novel operands, novel in-range three-digit and five-digit values, and a separate reserved set. Swapping the values also produced no exact answers. The new prompts differ from training even for familiar decompositions. Coverage is a limitation, but reserved-value novelty alone cannot explain failure.
+
+#### Optimization and recurrence
+
+The [stream statistics](figures/ii-assessment-76804.json) cover all 5,302 II.1 steps. The global norm threshold remained one. In each of four closed segments mean event loss declined, 4.667 → 3.308 → 2.940 → 2.639. The mix of examples changed. Falling training loss cannot locate improvement within the event task.
+
+| II.1 stream | Clipped | Gradient norm p5 / median / p95 | Clip factor p5 / median / p95 | Median shared / gate norm |
+| --- | ---: | ---: | ---: | ---: |
+| Natural | 4,849/5,037 | 1.01 / 1.17 / 1.93 | .519 / .853 / .992 | .082 / .076 |
+| Events | 265/265 | 8.80 / 12.82 / 19.75 | .051 / .078 / .114 | 1.737 / .650 |
+
+Even the smallest event norm was 7.33. The event loss averages over relatively few assistant and active field targets, unlike 4,096 natural predictions per update. Coherent gradients on template families and separate normalization may contribute. We cannot reconstruct every historical group gradient. The first 64 event updates were all above threshold and the next 201 were too. Muon momentum and orthogonalization and Adam moment normalization prevent inferring displacement from these scales.
+
+The [last rolling interval](figures/ii-movement-76804.json) covered 404 text and 21 event updates from 76,379 to 76,804. Relative Frobenius displacement was 30.95% in the shared blocks, 4.15% clock, 3.65% writer, 1.18% reader and .80% message. These are net differences across mixed steps. Across all II.1 updates the 31 new columns moved 9.64 from their verified initial norm of 153.06. All 15 digit, presence and parity columns for positions above ten-thousands had exactly zero movement. Those inputs never activated. The corresponding lower five positions all moved. The two saved moment inventories describe optimizer state, not gradients or per-update effects.
+
+On the first 16 original cases the endpoint canonical objective gave reader, writer, message and shared gradient norms of .000379, 3.156, .000774 and 6.301. These groups have different sizes and activation scales. Evaluating their absolute norms as learning rates would be misleading. This batch supervised eight markers and 43 other assistant tokens. Field NLL there includes 27 opcode targets including HALT. The 33 opcode decisions above span all required cases and exclude the 16 additional HALT labels. The endpoint matched 12 of 16 halts. It missed all 15 MIN slots, choosing ADD eleven times, SUB twice and HALT twice.
+
+On two fixed development batches, marker NLLs improved from 1.605 and 2.139 to .456 and .477. Active field losses moved from 2.479 and 2.573 to 1.716 and 2.787. Other assistant-token NLLs worsened from 1.671 and 2.197 to 2.497 and 2.548. Wrong supplied-marker executions numbered 10/16 then 12/16, with no invalid selections. For these differing subsets, shared answer-gradient cosine between canonical and incorrect returns moved from −.851 and −.492 to .9997 and .9999. Reader cosine moved from −.039 and .280 to .931 and .685. Direct answer-only writer gradients were zero. The endpoint nonmarker losses changed by under .002 nats in either batch when given the incorrect returns. These are development sensitivities. II.1 actually consumed verified canonical returns throughout.
+
+On 28 edited minimum reductions an equivalent shorter computation changed endpoint nonmarker NLL from 1.2607 to 1.2615. Even an invalid empty tape yielded 1.2627, compared with 1.5409 versus 2.0450 on the parent. This makes insensitivity to result content more plausible than robust recovery from execution errors. Ten synchronized supplied-prefix trials at the endpoint gave median batch times of 102.6 ms for proposal, 1.00 ms for host transfer, .56 ms decoding, 5.32 ms checked execution, .29 ms feature construction and .55 ms projection. These timings exclude final generation.
+
+On the 12-document message control (42,379 targets), zeroing the endpoint message raised loss by .00024 BPB [−.00005, +.00054]. Permuting channels raised it by .00070 [+.00040, +.00103]. Zeroing changed two of 32 autonomous responses, permutation none, with no corrections or regressions. Mean absolute gate rose from .885 to .895. Marker message RMS was 1.09% then .99% of anchor RMS. Relative pass displacement there fell from .546 to .031 and cosine rose from .838 to .9996. Message influence on text does not demonstrate useful recurrent computation on these tasks. On the temporal tests all 192 one-second contrasts still changed logits without changing their top choice. Both families remained at zero matched successes and zero correct transitions. This provides no reason to attribute threshold failure solely to BF16 rounding.
+
+#### Next decision
+
+Keep the trained backbone, writer, optimizer and current recovery point. Do not spend window D on this recipe. The smallest informative follow-up would be a **separately approved read-only test of return strength**. At Standard, hold a supplied-marker prefix, execution status, tape and metadata fixed. Compare native numerical contribution to one fixed larger gain and a zero contribution on disjoint same-sign roots. Preserve the original sign and metadata scale. Require better correct-minus-swapped sequence margins and correct magnitudes on new decompositions without excess sign errors or shorter replies. A larger activation alone would fail. This would distinguish a scale problem from a decoder that has yet to learn digit serialization. It would add no weights and end with an unchanged digest.
+
+If stronger input still fails, the next candidate is a single supervised change. Use matched, verified programs with a neutral answer prefix where correct serialization requires reading the result, balance decimal lengths and hold back novel decompositions. Preserve marker and program-field labels. Freeze a separate evaluation before training and test against the retained pin. We have neither implemented nor authorized this follow-up. Changing the writer and recurrence simultaneously would obscure this question.
 
 ## Threats to validity and reproducibility
 

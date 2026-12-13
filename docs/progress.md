@@ -1,6 +1,6 @@
 # Campaign progress
 
-**Current lineage** · [II.1 controlled intervention](#cahokia-ii1-early-intervention) · [Living paper](research-report.md#cahokia-ii1) · [Evidence](figures/README.md#ii1-refinement). Entries before the freeze describe Cahokia I.
+**Paused at 76,804** · [Two-hour handoff](#two-hour-handoff) · [II.1 controlled intervention](#cahokia-ii1-early-intervention) · [Living paper](research-report.md#cahokia-ii1) · [Evidence](figures/README.md#ii1-refinement). Entries before the freeze describe Cahokia I.
 
 ## Initial qualification and first broad tranche
 
@@ -374,3 +374,13 @@ December 13, 2026. The 48-hour plan was superseded at **71,502**, after 95,575.7
 [Source table](figures/ii-windows-72772.json) · [Per-domain findings](research-report.md#initial-ii1-observations). Through these windows the worker reported zero replay. The new exposure contained 3,293 assistant targets and 3,068 program fields. The original data cursors and global step were preserved. The three windows used 1,764.29 s of shared broad time. After rechecking the pre-intervention pin at the qualified evaluator revision (ledger 226), 105.42 campaign hours and 25.68 combined broad hours remained. They are ceilings.
 
 Ledger 227 began the two-hour window at 12:02 CST from update 72,772. The verified tensor digest was `7f99a920a38d93aeeb770b8baf7fbb72907489e7ac4254b86f8b711ab636542d`. Standard update 72,773 used cursor 283,103,232 with a covering save. The next fresh example was 58,208. At 12:11 CST update 73,157 was applied. The worker had no health flags or recorded replay. This observation is historical. Use managed status for current progress.
+
+### Two-hour handoff
+
+**Paused, no-go.** Window C ended at 76,804 with a verified `ii-2h` pin. The [time and restore chain](figures/ii-windows-76804.json) closed at 7,164.20 cumulative II.1 seconds, including 5,399.91 s for ledger 227. The complete II.1 interval added 20,631,552 natural targets and 4,240 fresh rows. The run reached 298,795,008 natural targets and 61,424 unique fresh examples, with 193,649 assistant targets and 226,901 fields including opening repetitions. No text or event replay was recorded. The next scheduled step is Fast text. Do not start it.
+
+The [two-hour results](research-report.md#two-hour-decision) failed both numerical rules. Standard scored 1.42270 BPB, 11/16 required calls, 3/16 false calls and 8/32 exact answers. None of the 16 required cases produced both a correct computation and an exact reply. The [supplementary audit](figures/ii-assessment-76804.json) found 1/128 correctly routed action pairs. No later window or other stage began.
+
+The last segment delivered 2,906 charged and 2,982 synchronized natural targets/s. Cumulative II.1 delivered 2,880 and 2,982 respectively. After excluding first calls, Standard text took 1.336 s per step including 1.005 s forward/backward and .309 s optimizer work. Standard procedural steps took .714 s including .393 s forward/backward and .304 s optimizer work. Segment C included six saves totaling 13.36 s, 3.20 GiB peak reported MLX allocation, flat sampled swap at 312.88 MiB and no thermal warning.
+
+After ledger 235 the 168-hour campaign had 103.625 hours left. The 86-hour shared broad ceiling had 24.178 hours left after 33.283 I and 28.539 II hours. Overall charges include the [failed review](qualification.md#two-hour-restore-and-scoring) outside broad time. Natural runway was 701,210,624 registered targets. Physical allocation was 19.18 GiB of 25 GiB, leaving 3.82 GiB beyond the 2 GiB checkpoint allowance. System free space exceeded 176 GiB. The worker and compute locks were released. Recheck live status before any new work.

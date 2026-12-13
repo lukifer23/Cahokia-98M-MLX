@@ -2,6 +2,8 @@
 
 ## Cahokia II
 
+**Decision recorded.** The [two-hour comparison](research-report.md#two-hour-decision) failed both numerical routes. Window D is closed. The original criteria and commands below are retained for replication. The [additional analysis](#supplementary-two-hour-audit) did not set the thresholds.
+
 **Current protocol.** The [II.1 rules](#ii1-decision-rules-frozen-before-its-first-update) supersede the 48-hour schedule. Keep the historical procedures below for reproducibility. Review the appropriate pin with the checkpoint's own codec. A high-bit flip in the old integer intervention changes an integer before encoding. In II.1 that change can affect multiple decimal channels. Use the controlled same-sign contrasts for numerical identification.
 
 At 30-minute intervals the [trainer](../src/cahokia/training/ii.py) scores the 72 original documents at Standard and runs [greedy generation](../src/cahokia/eval/ii.py) on 32 fixed development cases with 32 generation steps per case. Only the generated marker triggers the executor. Count terminated exact answers over all cases, program matches over required calls and false calls over other cases. Report executable and correct-value counts separately. A valid computation can implement the wrong task. These are repeated development observations. The future final family panel remains sealed.

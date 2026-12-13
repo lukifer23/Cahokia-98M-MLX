@@ -2,13 +2,15 @@
 
 Cahokia II is a **97,536,768-parameter** decoder training from scratch on an 18 GiB Apple M3 Pro. Can a small model select a program, use its verified result between passes and answer a time-dependent question correctly? We study this in one model with one training history. Our contribution is the integration and measurement. [Prior work and attribution](docs/research-report.md#cahokia-ii-methods-and-attribution) · [Source review](docs/research-sources.md)
 
-## Cahokia II.1 · Review in progress
+## Cahokia II.1 · Paused after the two-hour review
 
 The [controlled refinement](docs/research-report.md#cahokia-ii1) continues the same model. The operator superseded the 48-hour plan at **71,502** after 26.55 II broad hours. The early pin had reached 1.42924 BPB yet solved **0/128** crossed additions given verified returns. II.1 changes the numerical input, the examples and the supervision together. All 97,536,768 parameters remain accounted for. The trained language backbone and global optimizer steps carried over.
 
-**Review snapshot, December 13.** Through the 30-minute stop at **72,772**, the worker applied 4,939,776 additional natural targets and 1,024 fresh procedural rows without replay. Exact responses were 4/32, false calls 12/16 and Standard BPB 1.47427. All 24 Python documents worsened against the first II.1 exit. The two-hour window began from a verified restore. Further training depends on the [frozen decision rules](docs/evaluation.md#ii1-decision-rules-frozen-before-its-first-update).
+**Decision, December 13.** Keep the [two-hour checkpoint](docs/checkpoints.md#ii1-boundary) at **76,804**. Standard improved from 0 to **24/28** register scenarios with both computations correct. On the original panel, **0/16** required computations produced both a correct value and a correct final answer. Even supplied verified returns yielded **0/128** exact additions. Language held at 1.42270 BPB. The [frozen numerical criteria](docs/evaluation.md#ii1-decision-rules-frozen-before-its-first-update) failed. No six-hour run.
 
-**For reviewers** · [Training source at c9da113](https://github.com/lukifer23/Cahokia-98M-MLX/tree/c9da113f767a3dc5f8ce2172e7f360181c190ca5) · [Migration](docs/checkpoints.md#ii1-boundary) · [Curriculum](docs/data.md#ii1-verified-returns) · [Results and risks](docs/research-report.md#initial-ii1-observations) · [Reproducible evidence](docs/figures/README.md#ii1-refinement) · [Live status procedure](AGENTS.md)
+![Paired computation and end-to-end outcomes at Standard depth](docs/figures/ii-results-76804.png)
+
+**For reviewers** · [Training source at c9da113](https://github.com/lukifer23/Cahokia-98M-MLX/tree/c9da113f767a3dc5f8ce2172e7f360181c190ca5) · [Migration](docs/checkpoints.md#ii1-boundary) · [Curriculum](docs/data.md#ii1-verified-returns) · [Results and risks](docs/research-report.md#two-hour-decision) · [Reproducible evidence](docs/figures/README.md#ii1-refinement) · [Live status procedure](AGENTS.md)
 
 ## Cahokia II
 

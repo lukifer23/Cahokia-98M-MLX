@@ -2,7 +2,7 @@
 
 ## Cahokia II · II.1 refinement
 
-**Current evidence.** The [parent](docs/research-report.md#why-we-intervened-early) is `ii-pre-refinement` (71,502). Standard measured 1.42924 BPB with 6/32 autonomous exact answers and zero correct supplied additions across 128 clock and wording variants. II.1 at 72,772 had 283,103,232 natural targets, 58,208 fresh events, 1.47427 BPB, 4/32 exact answers and 12/16 unnecessary calls. The [Python warning](docs/research-report.md#initial-ii1-observations) and numerical transfer are under review. Never use this system as a reliable calculator.
+**Current evidence.** Training stopped at `ii-2h` (76,804) with 298,795,008 natural targets and 61,424 fresh events. Against [the parent at 71,502](docs/research-report.md#why-we-intervened-early), Standard moved from 1.42924 to 1.42270 BPB and from 6 to 8 exact answers out of 32. Of 16 required calls, 11 were made and three produced the correct value. None combined that value with an exact terminated answer. Supplied addition stayed at 0/128. The [two-hour decision](docs/research-report.md#two-hour-decision) closed further training. This development model is unreliable for calculations, timing decisions and tool selection.
 
 **Interface compatibility.** The 48 features are versioned. II.1 uses [decimal places](docs/cahokia-ii.md#ii1-numerical-interface) with explicit sign and zero, and the [verified-return curriculum](docs/data.md#ii1-verified-returns). The teacher supplies checked results during training. In autonomous evaluation only a generated marker activates computation. No replacement weights or optimizer states for the backbone were introduced. [Full migration record](docs/qualification.md#ii1-qualification)
 
