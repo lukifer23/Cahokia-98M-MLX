@@ -376,6 +376,9 @@ def sensitivity(model,tok,engine,trials,history,check):
         v = mx.array([panel.verified(engine,c).features()])
         args = dict(clock=mx.array([c.clock.features()]),positions=mx.array([len(ids)]),returns=v)
         observed = model.logits(model.hidden(data,2,**args))[0].astype(mx.float32)
+        direct,_ = ReaderView(model,columns).forward(data,2,**args)
+        if not mx.array_equal(observed,model.logits(direct)[0].astype(mx.float32)).item():
+            raise ArithmeticError("reader view changed inference")
         for j in sorted({0,diff}):
             i = len(ids)+j
             target = gold[j]
@@ -385,8 +388,15 @@ def sensitivity(model,tok,engine,trials,history,check):
                 z = model.logits(hidden)[0,i].astype(mx.float32)
                 return z[target]-z[rival]
             gap,g = mx.value_and_grad(margin)(columns)
-            if gap.item()!=(observed[i,target]-observed[i,rival]).item():
-                raise ArithmeticError("gap mismatch")
+            # Autodiff can select a different SDPA path. Independently require
+            # exact agreement with the real model differentiated through v.
+            def native(features):
+                z = model.logits(model.hidden(data,2,**dict(args,returns=features)))[0,i].astype(mx.float32)
+                return z[target]-z[rival]
+            reference,_ = mx.value_and_grad(native)(v)
+            inference = (observed[i,target]-observed[i,rival]).item()
+            if gap.item()!=reference.item():
+                raise ArithmeticError(f"traced gap mismatch {gap.item()} vs {reference.item()}")
             n = mx.linalg.norm(g).item()
             # Gradient of adding W @ phi immediately after final norm at W=0.
             # BF16 casts are differentiated like MLX, not modeled as a smooth device.
@@ -395,7 +405,7 @@ def sensitivity(model,tok,engine,trials,history,check):
             if not (0<n<math.inf and 0<late<math.inf):
                 raise ArithmeticError("singular local sensitivity")
             out.append(dict(root=t.root,group=t.group,negative=c.answer.startswith("-"),
-                            first=j==0,difference=j==diff,margin=gap.item(),gradient=n,
+                            first=j==0,difference=j==diff,inference=inference,margin=gap.item(),gradient=n,
                             local_tie=max(-gap.item(),0.)/n,late_norm=late,late_tie=max(-gap.item(),0.)/late))
             check()
     return out
