@@ -18,6 +18,10 @@ The same pair runs one, two or three times. A generated call marker can activate
 
 **The writer struggles when the operation changes.** Standard called on 13/16 required and 12/16 unnecessary prompts. Four calls returned the right value and 2/32 answers were exact. On a separate matched panel it got 28/28 familiar register values and 0/28 after an operation edit. No family had a single pair with both values correct. The [active curriculum](docs/data.md#mixed-procedural-continuation) keeps half the familiar examples and varies operations, retrieval, timed updates and program structure on the same trajectory. [Recovery record](docs/progress.md#cahokia-ii-at-24-hours) · [Reset correction](docs/qualification.md#day-one-qualification) · [48-hour decision](docs/evaluation.md#continuation-decision)
 
+**What reached the writer?** The first 47 mixed updates through 65,551 included 373 reference programs with 98 distinct instruction and address sequences. Day one contained just 16 distinct programs. The [exposure audit](docs/research-report.md#which-instructions-received-supervision) shows where the old data allowed shortcuts. The [paired review](docs/evaluation.md#paired-48-hour-review) will test whether the model can use those additional examples.
+
+**First periodic check after the switch.** At update 65,988 Standard scored 1.43164 BPB. All 28 calls executed, zero produced the requested value and 5/32 responses were exact. The [breakdown](docs/research-report.md#first-periodic-observation-after-the-switch) explains why exact responses alone can mislead.
+
 ![Language, autonomous calls, objectives and message gates](docs/figures/ii-monitor.png)
 
 Broad training uses 1,024-token sequences. A [read-only forward and backward measurement](docs/long-context.md#measured-backward-cost) on the full checkpoint reached 16,384 positions at 5.68 GiB peak MLX allocation. Long-context training, reliable instruction following and packed deployment remain open.

@@ -46,6 +46,8 @@ For coverage, a program is an ordered list of opcodes and operand addresses. The
 | Expiry | Select by time, then add | Select by time, then subtract |
 | Chain | Load, then repeatedly add | Load, then repeatedly take a minimum |
 
+For the [frequency-weighted audit](research-report.md#which-instructions-received-supervision), classify each reference program as familiar when the exact opcode and address tape has occurred, recombined when every slot/head/label has occurred individually, and unsupported otherwise. A reference program can be unseen even when its opcode sequence and its address pattern have each appeared. In the [snapshot](figures/ii-exposure-65551.json), occurrence totals sum training frequencies over evaluated cases, so a tape shared by 28 prompts contributes 28 times its frequency. The frequency counters omit zeros. Return-schedule counts identify the source supplied to training. The worker retained no writer-selected values. Use the frozen checkpoint diagnostics for new observations of that distribution.
+
 See the [coverage figure](figures/ii-programs.png) and [matched program protocol](evaluation.md#matched-program-transfer). The new panel stays separate from both training generators. Its reference programs were all executed and verified before scoring. The longest case needs 31 shifted input positions.
 
 ## Cahokia I and shared infrastructure

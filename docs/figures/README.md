@@ -26,7 +26,7 @@ The second plot compares feature-based predictors trained separately within each
 
 [Opening diagnostics](ii-review-199.png) · [24-hour diagnostics](ii-review-198.png) · [Saved tensor summaries](ii-weights-64622.json) · [Forward curriculum audit](ii-curriculum.json)
 
-The [periodic history](ii-periodic.json) records counts, synchronized costs and source-stratified metrics through the stated cutoff. Each evaluation identifies a training ledger row and line in its private receipt. The opening observation uses the 532 pin. Later observations may fall between saves. Per-depth rates exclude the first natural step at each depth. Overall rates include all steps of the named stream. Charged times for ongoing sessions are deliberately omitted. Recreate the public aggregates with `uv run --frozen python scripts/ii-evidence.py --periodic --through 64634 --reviews 194 195 198 199 200 201 206 207 209 210`. Preserve the listed review IDs when adding future reviews. The exporter excludes private per-document and per-prompt observations. `program_support` retains the original recipe through 64,622. `continuation_support` measures the full history up to the export cutoff.
+The [periodic history](ii-periodic.json) records counts, synchronized costs and source-stratified metrics through the stated cutoff. Each evaluation identifies a training ledger row and line in its private receipt. The opening observation uses the 532 pin. Later observations may fall between saves. Per-depth rates exclude the first natural step at each depth. Overall rates include all steps of the named stream. Charged times for ongoing sessions are deliberately omitted. Recreate the public aggregates with `uv run --frozen python scripts/ii-evidence.py --periodic --through 65988 --reviews 194 195 198 199 200 201 206 207 209 210`. Preserve the listed review IDs when adding future reviews. The exporter excludes private per-document and per-prompt observations. `program_support` retains the original recipe through 64,622. `continuation_support` measures the full history up to the export cutoff.
 
 The [day-one save](ii-weights-64622.json) and [first two continuation saves](ii-weights-64634.json) extend the record. The rolling snapshots through [1,410](ii-weights-1410.json), [2,285](ii-weights-2285.json), [3,168](ii-weights-3168.json), [4,898](ii-weights-4898.json), [39,099](ii-weights-39099.json) and [58,983](ii-weights-58983.json) came from `uv run --frozen python scripts/ii-state.py` while the generations were present. Their common state digests link to the training receipts. The plot omits the single-step save at 533. An old rolling file may no longer exist locally. The table retains the reductions used in the figure. See the [generator audit](../data.md#procedural-audit-and-candidate-curriculum) for the [separate shortcut measurements](ii-procedures.json).
 
@@ -39,6 +39,23 @@ The comparison uses every periodic observation from 100,000,000 through 229,781,
 Both panels stop before changing the curriculum. The left panel counts how many of four original prompts have all their individual labels, their opcode sequence or their full program represented in the consumed training stream. The right panel adds counts across all 47 periodic observations through the 24-hour review. Its denominators are presentations of the same prompts. Rebuilding the [coverage audit](../data.md#program-coverage) requires the local tokenizer and worker receipts. Redrawing the figure needs only the public JSON. The [matched transfer panel](../evaluation.md#matched-program-transfer) has a frozen digest in that file. The coverage counts are independent of model scoring.
 
 The placement contrast arrays give the observed difference first and other same-depth placements in text order, rounded to nine decimals. The [public checks](../../tests/test_ii_evidence.py) reconstruct the two means and 2,000-draw shuffled ranges directly. These ranges are conditional reference distributions, not confidence intervals for a training effect.
+
+### Writer exposure and transfer
+
+![Slot-level instruction coverage and effective program diversity](ii-exposure-65551.png)
+
+The [training snapshot](ii-exposure-65551.json) verifies both retained pins and both rolling saves at inspection. The right panel contrasts the 25,976 required day-one calls with the first 373 required calls after the switch. It excludes HALT. Only nine mixed calls reached slot eight. The last three rows on the left show separate components of the [prospective replay](ii-prospective.json). Counts can overlap across components. The future distribution cannot substitute for exposure at a pin. The plotting command below regenerates this figure from the two JSON files.
+
+The [movement intervals](ii-movement-64634.json) use FP32 tensor differences at the [first continuation saves](ii-weights-64634.json). The [historical paired table](ii-pair-532-64622.json) uses actual private observations under a common historical evaluator with implicit row order. It lacks supplied-marker answer results for the transfer panel. This legacy mode cannot admit the next comparison.
+
+```sh
+nice -n 19 uv run --frozen python scripts/ii-exposure.py
+nice -n 19 uv run --frozen python scripts/ii-exposure.py --prospective
+nice -n 19 uv run --frozen python scripts/ii-state.py --pin broad-24h --movement
+nice -n 19 uv run --frozen python scripts/ii-compare.py --opening-rehearsal --before 199 --after 198
+```
+
+All four commands run on CPU. The first and third sample the current retained saves. Preserve the dated tables once rolling generations rotate away. The other two reproduce the same fixed inputs with the campaign tokenizer and, for the paired table, local private receipts. New review exports should use separate files to stay below the publication size limit. Follow the [paired review procedure](../evaluation.md#paired-48-hour-review).
 
 ## Cahokia I archive
 
