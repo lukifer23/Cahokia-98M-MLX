@@ -1,6 +1,6 @@
 # Campaign progress
 
-**Current lineage** · [Cahokia II day-one review and restart](#cahokia-ii-at-24-hours) · [Living paper](research-report.md#cahokia-ii-at-24-broad-hours) · [Figures](figures/README.md#cahokia-ii-opening). Entries before the freeze describe Cahokia I.
+**Current lineage** · [II.1 controlled intervention](#cahokia-ii1-early-intervention) · [Living paper](research-report.md#cahokia-ii1) · [Evidence](figures/README.md#ii1-refinement). Entries before the freeze describe Cahokia I.
 
 ## Initial qualification and first broad tranche
 
@@ -360,3 +360,17 @@ On December 13 the [verified CPU snapshot](figures/ii-mechanisms-69205.json) cov
 All calls executed. These three observations reuse the same questions. None establishes transfer to an edited program. The [reader and clock investigation](research-report.md#what-the-numerical-channel-can-distinguish) identifies an availability shortcut, sign-dominated projections and a correction to the interpretation of chain coverage. Commit `afaa47f` freezes the exploratory tools before model scoring. The [new bank](data.md#offline-availability-candidate) remains offline.
 
 At 10:30 CST the worker was advancing in the same session with no health flags and no reported replay. About 22.11 active hours remained to the scheduled review, 26.83 under the shared broad ceiling and 106.89 overall. The review takes priority over further training. Preserve the two historical pins and [complete primary comparisons first](evaluation.md#paired-48-hour-review).
+
+## Cahokia II.1 early intervention
+
+December 13, 2026. The 48-hour plan was superseded at **71,502**, after 95,575.7922 charged II broad seconds. The operator pause saved the 278,163,456 text and 57,184 fresh event cursors without a timed validation. The historical worker used `45b294d`. We preserved `ii-pre-refinement` alongside the original milestones and verified both tensor files, counters, corpus and sources. [Early baseline](research-report.md#why-we-intervened-early) · [Controlled migration](checkpoints.md#ii1-boundary) · [Full-size qualification](qualification.md#ii1-qualification)
+
+| Ledger | Closed update | Window charge | Cumulative II.1 text added | Fresh examples added | Outcome |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 221 | 71,588 | 146.98 s | 335,872 | 64 | Timed stop and independent restore |
+| 223 | 72,111 | 717.85 s | 2,371,584 | 480 | Termination recovered, 12 false calls |
+| 224 | 72,772 | 899.46 s | 4,939,776 | 1,024 | Python warning and independent restore |
+
+[Source table](figures/ii-windows-72772.json) · [Per-domain findings](research-report.md#initial-ii1-observations). Through these windows the worker reported zero replay. The new exposure contained 3,293 assistant targets and 3,068 program fields. The original data cursors and global step were preserved. The three windows used 1,764.29 s of shared broad time. After rechecking the pre-intervention pin at the qualified evaluator revision (ledger 226), 105.42 campaign hours and 25.68 combined broad hours remained. They are ceilings.
+
+Ledger 227 began the two-hour window at 12:02 CST from update 72,772. The verified tensor digest was `7f99a920a38d93aeeb770b8baf7fbb72907489e7ac4254b86f8b711ab636542d`. Standard update 72,773 used cursor 283,103,232 with a covering save. The next fresh example was 58,208. At 12:11 CST update 73,157 was applied. The worker had no health flags or recorded replay. This observation is historical. Use managed status for current progress.

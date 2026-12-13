@@ -1,5 +1,23 @@
 # Cahokia research figures
 
+## II.1 refinement
+
+[Living analysis](../research-report.md#cahokia-ii1) · [Intervention](../checkpoints.md#ii1-boundary) · [Decision criteria](../evaluation.md#ii1-decision-rules-frozen-before-its-first-update)
+
+The [window figure](ii-windows-72772.png) uses [complete worker segments](ii-windows-72772.json) plus the [operator-pause score](ii-primary-71502.json). Each line ends at its own recipe boundary. The [matched comparison](ii-pair-64622-71502.json) used ledger 213 then 212, and the [pre-intervention controls](ii-controls-71502.json) used 215 and 216. The [encoding comparison](ii-encoding-71502.json) holds the day-one canonical support fixed. The [procedural audit](ii-verified-places.json) is prospective. [Qualification](ii-qualification-71502.json) identifies the unchanged and changed slices and the exact source. The [movement file](ii-movement-72111.json) retains only within-II.1 differences captured from rolling saves. These snapshots cannot be reconstructed after rotation. [Restore comparisons](ii-parity-72772.json) use 222 and 225.
+
+Run these read-only reports against local receipts. The training export checks update order, ledger charges, digest continuity, first stream, curriculum origin and the single transformation. Timing by stream and depth separates the first observation in each process. All charged figures include startup, checkpoints and validation. Recent code exposure includes document controls and counts only natural updates. No prompts, individual replies or per-case likelihoods are released.
+
+```sh
+uv run --frozen python scripts/ii-compare.py --early --before 213 --after 212
+uv run --frozen python scripts/ii-evidence.py --through 72772 --windows
+uv run --frozen python scripts/ii-evidence.py --through 72772 --periodic --reviews-only --reviews 222 225
+uv run --frozen python -m unittest tests.test_ii_evidence
+uv run --offline --no-project --python 3.12 --with matplotlib==3.10.8 python scripts/plot-research.py docs/figures /tmp/cahokia-figures
+```
+
+The plotter needs only the public tables. For the original geometry protocol, run `scripts/ii-encoding.py --pin ii-pre-refinement` with the frozen environment plus NumPy 2.5.5 under exclusive ownership. The audit uses `scripts/ii-procedures.py --refinement 1024` in a charged audit session. Do not run substantive checks alongside a worker.
+
 ## Cahokia II opening
 
 The first pinned review covers update **532**. The [update table](ii-opening.csv) includes one more row to verify restart. The [receipts](ii-opening.json) include target counts, timing, program calls, source identities, completed evaluations and failed attempts. We only report full-session charges up to the pin. The next worker was still active at export.

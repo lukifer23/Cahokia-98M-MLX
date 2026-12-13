@@ -8,6 +8,8 @@
 
 **Cahokia II.** We started a separate 97,536,768-parameter model from random initialization on the same host. We integrate recurrent depth, four sequence operators, event time and a typed program return. A single trajectory receives text and procedural supervision. Standard improved from 2.45572 bits per byte at 2.00M natural targets to 1.43644 at 251.39M. At the [24-hour pin](#cahokia-ii-at-24-broad-hours) the writer returned 28/28 familiar register values but none after a matched change in operation. Cahokia I averaged lower loss at [similar text exposure](#language-through-230-million-text-targets). Across 43 periodic evaluations, four recurring arithmetic prompts accounted for 105 of 106 correct return values. Only these prompts used [reference programs seen in training](#which-programs-did-the-model-see). We find little evidence of successful multi-step computation. A tiled delta implementation completed a read-only 16K backward pass at 5.68 GiB peak MLX allocation. [First checkpoint review](#cahokia-ii-at-two-million-text-targets) · [Methods and attribution](#cahokia-ii-methods-and-attribution) · [Opening evidence](#cahokia-ii-opening-evidence)
 
+**[Cahokia II.1](#cahokia-ii1).** At an early intervention after 26.55 II broad hours, the model still failed to produce exact answers on 128 arithmetic variants with correct results supplied. We replaced redundant sign bits with decimal-place features and changed procedural coverage and supervision in one controlled continuation. Initial observations include a regression on code. We report this separately from earlier results and reserve judgment on transfer.
+
 ## Questions and design
 
 1. How do the marginal second and third pass effects evolve with applied targets, and how do the signs vary across domains and documents?
@@ -683,6 +685,66 @@ The following are conditional engineering proposals. Each retains 97,536,768 par
 4. **Shared writer refinement if supported operations still fail.** [Mask-Predict](https://aclanthology.org/D19-1633/) iteratively revises parallel predictions in translation. [Synthesize, Execute and Debug](https://arxiv.org/abs/2007.08095) uses execution feedback in Karel, where specifications include test outputs. Cahokia cannot assume such feedback at inference. Its single projection produces all eight slots from the same first-pass state. Shared context permits correlated choices, but later slots cannot condition on earlier decoded instructions. A possible second application uses the existing writer matrix W and a bounded residual from Wᵀ times masked field probabilities before projecting again. Initialize the feedback coefficient at zero. One refinement adds about 1.08 million multiply-accumulates and 5.75 KiB of FP32 score and state storage per call before temporaries. No new optimizer state, but shared gradients change. Check cache parity, operand dependencies, HALT, equivalent solutions, corrections versus regressions and latency. Reject self-reinforcing mistakes or a gain confined to supplied markers. Move this option ahead of recoding if verified returns are already read accurately.
 5. **Multiscale timing only if downstream precision is lost.** [Time2Vec](https://arxiv.org/pdf/1907.05321) combines periodic and nonperiodic features. Preserve the existing scalar elapsed features and try an additional fixed elapsed sinusoid residual using four periods, gated off for missing time. Start at zero amplitude, reuse all moments and broadcast a single 768-wide vector per sequence, approximately 1.5 KiB in BF16 plus one vector addition per position and pass. The graph and cache semantics would require requalification. Reject periodic aliases, worse missing-time handling, or a failure on held-out thresholds and reversed comparisons.
 6. **Change recurrence last.** [Geiping et al.](https://arxiv.org/abs/2502.05171) studied a 3.5B recurrent-depth model trained on 800B tokens. Cahokia uses a much smaller regime. A fixed blend of the current gated normalized message with a bounded fraction of the previous residual displacement could restore scale. Initialize the carry coefficient at zero and retain optimizer state. Extra work is linear in width per later position, up to one extra 1.5 MiB BF16 block of activations per 1,024-token sequence before autodiff. Verify cache and restart agreement, activation growth, held-out language and exact answers per unit time. Require the native, zero-message and channel-permutation controls first. Changing later recurrence cannot repair a wrong writer on a fixed prefix directly.
+
+## Cahokia II.1
+
+### Why we intervened early
+
+On December 13 the operator authorized an early intervention. [Ledger 211](training-plan.md#cahokia-ii1-decision-record-before-migration) closed at update **71,502** after **26.5488 II broad hours**. The retained `ii-pre-refinement` checkpoint had consumed 278,163,456 natural targets and 57,184 fresh procedural rows. The last 5,504 came from the mixed curriculum. This is an operator boundary without outgoing evaluation. We rescored the preserved state and the 24-hour pin at a common clean evaluator revision. Neither the original planned 48-hour endpoint nor a counterfactual continuation was observed.
+
+[Paired Standard results](figures/ii-pair-64622-71502.json) gave a modest language improvement from 1.43644 to 1.42924 BPB. The document bootstrap interval for the change was [−0.01728, +0.00318], with 42 improvements and 30 regressions. Required calls fell from 13/16 to 6/16 and false calls from 12/16 to 1/16. Correct returned values fell from four to two while exact answers rose from two to six. Pooling these successes would hide the change in behavior.
+
+| Transfer at 71,502, Standard | Autonomous base / edit / both | Supplied marker base / edit / both |
+| --- | ---: | ---: |
+| Registers | 28 / 0 / 0 | 28 / 12 / 12 |
+| Expiry | 12 / 1 / 1 | 12 / 10 / 8 |
+| Reduction | 20 / 0 / 0 | 20 / 0 / 0 |
+
+Each entry counts correct **computations** over 28 scenarios in its family. No pair jointly passed both computations and both answers. Supplying the marker raised the interpretability of the writer test. Correct values on the 224 supplied cases rose from 46 to 82, all by exact imitation, while premature stops rose from 11 to 68. No shorter equivalent solution was observed on the minimum edits. The [exposure analysis](figures/ii-mechanisms-71502.json) distinguishes observed alternatives with an algebraic proof from finite tests. Available equivalent programs do not guarantee the writer will select them. Multiple changes at day one preclude an isolated curriculum effect.
+
+### Which information reaches the answer?
+
+On the [early control panels](figures/ii-controls-71502.json), Standard gave zero exact answers on all 128 addition cases with supplied results, including the eight familiar cases with populated clocks. It solved 65/128 direct reads. Changing clock availability alone therefore cannot explain the arithmetic failure. In the consumed mixed prefix all 82 incomplete clocks still implied unknown. This association was avoidable. In the genuinely temporal test, one-second changes survived through the residual path and logits, yet failed to change the greedy decision. We prioritized correcting the examples over expanding the time projection.
+
+Across 16 required development calls in the two frozen gradient batches, six selected results were correct and ten incorrect. On the incorrect subsets (four and six calls), nonmarker NLL increased from 2.27 to 3.16 and 1.87 to 2.01 with the writer's value. Canonical versus selected **answer-only** gradient cosines were −0.851 and −0.492 in the shared blocks, and −0.039 and +0.280 in the reader. The answer path gave no direct gradient to the discrete writer. A zero-norm cosine is undefined. No naturally invalid call occurred in this sample. Historical writer errors cannot be reconstructed from the training receipts. Unavailable returns and label masking are diagnostic interventions. Masking retains the marker while shrinking the answer denominator and can indirectly upweight other labels. We chose verified substitution with full original assistant and field supervision.
+
+On 42,379 text targets, zeroing the message increased Standard loss by 0.00211 nats per target, and permuting channels at fixed norm increased it by 0.00259. Both controls changed two responses without changing exact counts. Fast has no second pass. These small effects provide limited evidence of useful language carry. The fixed-prefix writer has no route to revise its tape from later passes. We deferred shared iterative feedback, which would need paired counts of corrections, newly damaged tapes, inference time and full answer quality before a promotion.
+
+### A new code for an existing channel
+
+We reconstructed 13,056 day-one canonical return presentations including repeated opening updates (5,297 distinct vectors). Define sign fraction as the variance between the negative and nonnegative centroids divided by total centered squared distance, weighted by presentation count. The [encoding study](figures/ii-encoding-71502.json) compares the full input including fixed metadata. We tested exact signed i32 boundaries, random round trips and actual executions. Signed magnitude reserves its negative-zero bit pattern for the minimum integer. A decimal zero occupies the units place.
+
+| Raw 48-vector | Sign fraction | Within-positive distance correlation | Within-negative |
+| --- | ---: | ---: | ---: |
+| Two's complement | 60.86% | .245 | .246 |
+| ZigZag | 6.57% | .245 | .246 |
+| Signed magnitude | 6.49% | .245 | .247 |
+| Place digits, presence and parity | 8.01% | .583 | .586 |
+
+Correlations use all distinct within-sign pairs of observed single-addition results, comparing Euclidean distance with absolute result difference. They are descriptive on this support. Binary alternatives decorrelate sign well. We selected [decimal places](cahokia-ii.md#ii1-numerical-interface) for the stronger within-sign relation and alignment to the output notation. Decimal carries can change multiple places, and BPE boundaries need not coincide with places. We did not compare accuracy by passing a novel encoding through incompatible weights.
+
+Reconstructing just the seeded original projection with MLX 0.32.5 gave sign fraction 59.35%, leading matrix energy 3.21% and effective energy rank 46.47. This is a reconstruction, not a recovered initial checkpoint. The trained pre-intervention matrix had norm 350.28, leading energy 96.77% and effective rank 1.23. Its BF16 projection attributed 99.08% of centered variance to sign. Negative, positive and zero RMS were 62.01, 4.83 and 1.49 respectively. The negative and positive within-group covariance energy ranks were 1.60 and 1.75. The full matrix retained rank and distinct inputs still projected distinctly. Even adjacent changes could survive final normalization without changing the top prediction.
+
+For a linear reader, each column's example gradient is its input coordinate times the same upstream vector. Repeated sign bits coactivate and receive nearly identical gradients and moment updates. They can contribute coherently before normalization. Normalization can suppress small within-sign differences relative to this common direction. These are plausible mechanisms. Neither a large norm nor a reduction in sign fraction demonstrates useful decoding.
+
+We retained the semantic sign and metadata columns and replaced 31 numerical columns plus their moments. [Qualification](qualification.md#ii1-qualification) tested the real state before training. This is a **combined intervention** in representation, procedural distribution and return supervision. It preserves all ordinary text parameters at migration and the original tokenizer. Subsequent gradients still change the shared backbone. The [decision thresholds](evaluation.md#ii1-decision-rules-frozen-before-its-first-update) were frozen before update 71,503. We use one trajectory, one seed and repeatedly observed development panels.
+
+### Initial II.1 observations
+
+| Standard measurement | Pooled BPB | Python BPB | Required calls /16 | False calls /16 | Correct values | Exact /32 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| II at 71,502 | 1.42924 | 1.29025 | 6 | 1 | 2 | 6 |
+| II.1 at 71,588 | 1.42627 | 1.27604 | 2 | 1 | 0 | 2 |
+| II.1 at 72,111 | 1.43017 | 1.30534 | 16 | 12 | 0 | 1 |
+| II.1 at 72,772 | 1.47427 | 1.44110 | 16 | 12 | 2 | 4 |
+
+![Standard language loss and tool selection separated at the intervention](figures/ii-windows-72772.png)
+
+The [early pin](figures/ii-primary-71502.json) and [three closed training segments](figures/ii-windows-72772.json) separate autonomous decisions, execution and final answers. Through 1,764.29 charged seconds, 64 II.1 event batches supplied 544 calls. All 64 updates clipped. Mean procedural objective by segment fell from 4.667 (4 updates) to 3.308 (26) and 2.940 (34). These are different batches. The last segment delivered 2,855 charged and 2,978 synchronized natural targets/s, compared with 2,925 and 3,009 in the pre-intervention mixed segment. The first 522 updates after the restart save at 71,589 moved the reader by 1.60% and the writer by 10.34% of their starting Frobenius norms. [Displacements](figures/ii-movement-72111.json) include natural and procedural steps. A clipping multiplier does not measure displacement.
+
+**Domain warning.** Pooled BPB at 72,772 was 3.15% above the parent. Python worsened by 11.69%, while each other domain moved less than 0.4%. Against the first II.1 save reviewed at 71,588, [all 24 code documents worsened](figures/ii-parity-72772.json), with a pooled Python change of +0.16506 BPB (paired 95% interval +0.13845 to +0.19421). This triggered a source-recency investigation.
+
+We used indexed shifted text targets to count consecutive code-free natural updates ending at each observation, capped at 100. The pause had code in the last update. The 30-minute exit followed **46** updates without code, despite a Python share of 10.85% in the last 100. Among the 28 earlier worker observations at or above update 35,000, the two with gaps of 20 or more scored 1.46268 and 1.47595 Python BPB. The other 26 had a median of 1.32051. This is a post hoc association with very few long gaps. It warrants checking subsequent observations without changing the data order. The single elevated pooled result did not meet the sustained stop rule. The high false-call count remains a separate concern.
 
 ## Threats to validity and reproducibility
 

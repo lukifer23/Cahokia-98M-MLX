@@ -813,6 +813,43 @@ def ii_reader(source, output):
     finish(fig, output, "ii-reader-69205")
 
 
+def ii_windows(source, output, data):
+    """Use separate series for each recipe. Leave the intervention interval unconnected."""
+    early = json.loads((source / "ii-primary-71502.json").read_text())
+    pin, = [r for r in early if r["update"] == 71502]
+    language, = [r["language"] for r in pin["measurements"] if r.get("depth") == 2 and "language" in r]
+    events, = [r["events"]["all"] for r in pin["measurements"] if r.get("depth") == 2 and "events" in r]
+    old, *new = data["segments"]
+    steady = dict(update=71502, development=events, bits_per_original_byte=language["bits_per_original_byte"],
+                  domains={"code": language["by_domain"]["code"]["bits_per_original_byte"]})
+    observations = [r for segment in new for r in segment["evaluations"]]
+    fig, (loss, calls) = plt.subplots(2, 1, figsize=(11, 7), sharex=True)
+    fig.subplots_adjust(left=.11, right=.95, top=.78, bottom=.15, hspace=.4)
+    heading(fig, "Cahokia II.1   /   Language and tool selection",
+            f"Standard depth    ·    72 documents and 32 repeated prompts    ·    Through update {data['through']:,}",
+            "The dashed line marks the operator pause after update 71,502. Points use optimizer update, not elapsed time.")
+    for ax in (loss, calls):
+        ax.grid(axis="y")
+        ax.axvline(71502, ls="--", c=MUTED, lw=1)
+        ax.xaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
+    for i, series in enumerate((old["evaluations"]+[steady], observations)):
+        x = [r["update"] for r in series]
+        for ax, key, color, label in (
+                (loss, lambda r: r["bits_per_original_byte"], INK, "Pooled"),
+                (loss, lambda r: r["domains"]["code"], DEPTH["Deep"], "Python"),
+                (calls, lambda r: r["calls"]-r["false_calls"], DEPTH["Fast"], "Required calls"),
+                (calls, lambda r: r["false_calls"], DEPTH["Standard"], "False calls")):
+            y = [key(r if ax is loss else r["development"]) for r in series]
+            ax.plot(x, y, marker="os"[i], markersize=5, lw=1.6, color=color, label=label if not i else None)
+    for ax, label in ((loss, "A    Bits per original UTF-8 byte"), (calls, "B    Calls in each class of 16")):
+        ax.set_title(label, loc="left", fontsize=11, fontweight="bold", pad=12)
+        ax.legend(ncol=2, bbox_to_anchor=(1, 1.19), loc="upper right", fontsize=9)
+    calls.set_yticks(range(0, 17, 4))
+    calls.set_ylim(-.8, 16.8)
+    calls.set_xlabel("Optimizer update     ·     circles show mixed II, squares show II.1", labelpad=9)
+    finish(fig, output, f"ii-windows-{data['through']}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="folder holding sanitized CSV and JSON snapshots")
@@ -825,6 +862,8 @@ def main():
     points = paired_checkpoints(args.milestones, args.panel, args.context) if args.milestones else None
     args.output.mkdir(parents=True, exist_ok=True)
     setup()
+    for path in sorted(args.source.glob("ii-windows-*.json")):
+        ii_windows(args.source, args.output, json.loads(path.read_text()))
     if (args.source / "ii-mechanisms-69205.json").exists():
         ii_reader(args.source, args.output)
     if (args.source / "ii-exposure-65551.json").exists():

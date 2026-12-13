@@ -1,6 +1,12 @@
 # Cahokia model card
 
-## Cahokia II · in training
+## Cahokia II · II.1 refinement
+
+**Current evidence.** The [parent](docs/research-report.md#why-we-intervened-early) is `ii-pre-refinement` (71,502). Standard measured 1.42924 BPB with 6/32 autonomous exact answers and zero correct supplied additions across 128 clock and wording variants. II.1 at 72,772 had 283,103,232 natural targets, 58,208 fresh events, 1.47427 BPB, 4/32 exact answers and 12/16 unnecessary calls. The [Python warning](docs/research-report.md#initial-ii1-observations) and numerical transfer are under review. Never use this system as a reliable calculator.
+
+**Interface compatibility.** The 48 features are versioned. II.1 uses [decimal places](docs/cahokia-ii.md#ii1-numerical-interface) with explicit sign and zero, and the [verified-return curriculum](docs/data.md#ii1-verified-returns). The teacher supplies checked results during training. In autonomous evaluation only a generated marker activates computation. No replacement weights or optimizer states for the backbone were introduced. [Full migration record](docs/qualification.md#ii1-qualification)
+
+### Historical II specifications and day-one evidence
 
 **Intended use.** Research on small recurrent language models, local execution and program supervision. An experimental base model. Do not rely on it for factual answers, trustworthy timekeeping, decisions or general code execution. No successor weights have been published.
 
@@ -12,7 +18,7 @@
 | Time | Twelve external event features plus three computed pass features. Missing values have explicit availability flags. Time is constant within an event. |
 | Program interface | Generated marker, eight instruction slots, at most 32 signed inputs, eight registers. No arbitrary bytecode, filesystem, network or imports. Execution errors and operand selection remain separate concerns. |
 | Data | Same verified educational, Wikipedia and filtered Python stream as Cahokia I plus a deterministic eight-family stream through 24 hours, then a [mixed procedural stream](docs/data.md#mixed-procedural-continuation). Training content may contain errors, repetition and bias. |
-| Optimization | BF16 compute, FP32 master parameters and delta state, Muon on internal matrices, AdamW on tied embedding and auxiliary tensors. One initialization and one optimizer history. |
+| Optimization | BF16 compute, FP32 master parameters and delta state, Muon on internal matrices, AdamW on tied embedding and auxiliary tensors. One initialization and one optimizer history. II.1 resets only the moments for 31 recoded reader columns. |
 | Context | 1,024 natural-text positions during broad training, 128-position padded procedural rows. 8,192 is the broad decoder limit. Single-document continuation can set a limit of 12,288 or 16,384. Long-distance performance is unestablished. |
 | Reviewed checkpoint | `broad-24h` at update 64,622. 251,392,000 natural targets, 163,109 assistant targets, 193,588 program fields. [Verified rolling save](docs/figures/ii-weights-64622.json) |
 | Language | On 72 documents Fast / Standard / Deep scored 1.436996 / 1.436437 / 1.436305 BPB. Standard perplexity was 48.80. [Paired review](docs/research-report.md#cahokia-ii-at-24-broad-hours) |

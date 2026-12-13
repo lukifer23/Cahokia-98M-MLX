@@ -2,6 +2,8 @@
 
 ## Cahokia II
 
+**Current protocol.** The [II.1 rules](#ii1-decision-rules-frozen-before-its-first-update) supersede the 48-hour schedule. Keep the historical procedures below for reproducibility. Review the appropriate pin with the checkpoint's own codec. A high-bit flip in the old integer intervention changes an integer before encoding. In II.1 that change can affect multiple decimal channels. Use the controlled same-sign contrasts for numerical identification.
+
 At 30-minute intervals the [trainer](../src/cahokia/training/ii.py) scores the 72 original documents at Standard and runs [greedy generation](../src/cahokia/eval/ii.py) on 32 fixed development cases with 32 generation steps per case. Only the generated marker triggers the executor. Count terminated exact answers over all cases, program matches over required calls and false calls over other cases. Report executable and correct-value counts separately. A valid computation can implement the wrong task. These are repeated development observations. The future final family panel remains sealed.
 
 ### First pinned review and next decision
@@ -23,7 +25,7 @@ The [100M–150M interval](research-report.md#where-computation-breaks-down) mot
 
 ### Released-checkpoint diagnostics
 
-The `--curriculum` check is specific to the 24-hour pin and reads two upcoming batches without stepping. Omit it on later pins. Use these read-only protocols after both locks are released. The commands show the completed 24-hour review. For the next comparison substitute the new exit pin on the parity command and repeat diagnostics on both 24- and 48-hour pins. Outgoing verification requires the latest timed exit. The opening pin followed an operator pause and has no timed receipt.
+The `--curriculum` check is specific to the 24-hour pin and reads two upcoming batches without stepping. Omit it on later pins. Use these read-only protocols after both locks are released. The commands show the completed 24-hour review. For II.1 compare the early pin with the timed successor and verify outgoing parity on the successor. Outgoing verification requires the latest timed exit. The opening pin followed an operator pause and has no timed receipt.
 
 ```sh
 uv run --frozen python scripts/ii-review.py --pin broad-24h --verify-outgoing --language --events 32 --depth 1 2 3
@@ -67,11 +69,11 @@ If the base programs already fail under a supplied marker, inspect writer fields
 
 ### Continuation decision
 
-At 48 cumulative II hours compare Standard on the unchanged 84 scenarios to the 24-hour pin. Report both-correct value rates per family and paired changes, resampling the same scenarios across pins. Keep zero outcomes and all denominators. Favor further procedural training if two families gain complete pairs, base performance holds up and false calls decline. Investigate a drop in base performance or a sustained language regression before another continuation. Inspect exact answers separately on the original and matched panels. If only program values improve, prioritize result interpretation. If neither improves, inspect field losses and training support before changing the objective. Keep Fast and Deep secondary. This decision uses repeated development data and cannot validate a general-purpose capability.
+The superseded plan was to compare at 48 cumulative II hours, using Standard on the unchanged 84 scenarios to the 24-hour pin. Report both-correct value rates per family and paired changes, resampling the same scenarios across pins. Keep zero outcomes and all denominators. Favor further procedural training if two families gain complete pairs, base performance holds up and false calls decline. Investigate a drop in base performance or a sustained language regression before another continuation. Inspect exact answers separately on the original and matched panels. If only program values improve, prioritize result interpretation. If neither improves, inspect field losses and training support before changing the objective. Keep Fast and Deep secondary. This decision uses repeated development data and cannot validate a general-purpose capability.
 
 ### Paired 48-hour review
 
-The current worker should reach its timed exit without a maintenance pause. The following is a release procedure. Do not run a model review alongside training. Check `status`, `run-report`, `campaign-report` and `storage --peak-gib 2` first. Confirm a timed exit at 172,800 cumulative II broad seconds, released worker and campaign locks, successful final save and matching outgoing evaluation. Use the exit update for `EXIT_UPDATE`. Preserve the older pins. Check projected rotation headroom with the new pin retained.
+**Historical procedure only.** No 48-hour endpoint was collected. Use the [early and refined modes](#ii1-decision-rules-frozen-before-its-first-update) for this trajectory. Do not run a model review alongside training. Check `status`, `run-report`, `campaign-report` and `storage --peak-gib 2` first. Confirm a timed exit at 172,800 cumulative II broad seconds, released worker and campaign locks, successful final save and matching outgoing evaluation. Use the exit update for `EXIT_UPDATE`. Preserve the older pins. Check projected rotation headroom with the new pin retained.
 
 ```sh
 uv run --frozen cahokia pin-checkpoint cahokia-ii broad-48h --update "$EXIT_UPDATE"

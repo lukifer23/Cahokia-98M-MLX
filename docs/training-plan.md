@@ -4,7 +4,7 @@
 
 The [current plan](../configs/cahokia-ii.toml) starts one random initialization. After the opening lesson the worker interleaves one procedural update per 20 and schedules depths independently within each stream at 1:2:1. The 250-update warmup includes the opening updates. Checkpoint cadence is 20 minutes and periodic evaluation cadence is 30 minutes, measured at optimizer boundaries. See the [training protocol](cahokia-ii.md#training-protocol-and-later-stages) and [runtime evidence](progress.md#cahokia-ii-opening).
 
-The [early review](research-report.md#cahokia-ii-at-two-million-text-targets) preceded one charged hour. Continue the existing 1K stream to 24 cumulative II broad hours with normal periodic saves and evaluations. A resumed worker receives only the remaining time to the milestone and stays subject to the combined broad and campaign budgets. Use the [evaluation decision rules](evaluation.md#cahokia-ii) before changing the mixture, objective or operator choices. Enter the [context stage](long-context.md) only after selecting the broad endpoint.
+The first 24 hours and mixed continuation are complete. After the early review at 71,502 the authorized [II.1 trajectory](checkpoints.md#ii1-boundary) uses verified canonical returns and the [revised event mix](data.md#ii1-verified-returns). Continue the original 1K text cursor. Stop at the two-hour review unless the [precommitted criteria](evaluation.md#ii1-decision-rules-frozen-before-its-first-update) support six hours total. Any later stage requires a new decision. Keep the shared broad and campaign ceilings.
 
 ### Cahokia II.1 decision record before migration
 

@@ -6,6 +6,14 @@ The actual full model ran all three depth paths and a fixed set of causal and bo
 
 The same full checkpoint restored again after the [first review](progress.md#cahokia-ii-first-review). An initial document backward attempt failed on integer label derivatives. A subsequent 8K attempt exceeded the memory guard. With gradient flow stopped only on the labels and the differentiable delta scan tiled, the Standard [length measurements](long-context.md#measured-backward-cost) reached 16K. These observations leave full optimizer and retrieval qualification outstanding.
 
+### II.1 qualification
+
+The [Metal qualification](figures/ii-qualification-71502.json) ran on the actual 71,502 state with MLX 0.32.5 at `c9da113` (ledger 220). Migration preserved the hash of all unaffected values and all three counters. A repeated migration was rejected. Ordinary last logits on the next 1,024 text positions were identical at all depths. Text and procedural differentiation were finite with nonzero reader, writer and shared gradients. Cached versus full hidden and writer relative RMS errors were at most 0.008154 and 0.001373. Peak allocation was 5.33 GiB. No step was taken in the qualification process.
+
+The prospective audit initially failed at ledger 217 because the independent checker indexed a conditional operand incorrectly. We corrected the checker and repeated the complete audit at 218. The failed charge stands. The worker matched the qualified transformation, saved its first text step at 71,503 and saved the first new event update at 71,508. The latter supervised 43 assistant targets including seven calls, plus 30 fields.
+
+A fresh process at 71,588 verified the full state, matched the 72-document and 32-case exit protocol and left the digest unchanged. Training restored the same digest at text cursor 278,499,328 and fresh cursor 57,248. Standard text step 71,589 received a covering save. Another [fresh comparison](figures/ii-parity-72772.json) at 72,772 also had zero maximum nats-per-target discrepancy. The [training receipts](figures/ii-windows-72772.json) record both rolling rotation and the exact restart chain. These checks establish state continuity and execution, without establishing any gain in numerical interpretation.
+
 ### Day-one qualification
 
 The first diagnostic attempt (ledger 195) compared the BF16 forward-only objective with the objective evaluated during differentiation. The discrepancy reproduced at all depths, including 6.87047 versus 6.86284 at Standard on the first 16 development rows. The [revised check](../src/cahokia/eval/ii_recurrence.py) reconstructs both losses independently within their respective execution paths. Both must pass the original 0.0001 tolerance. Ledger 198 contains all terms, counts, errors and raw gradient norms. The training loss function is unchanged.

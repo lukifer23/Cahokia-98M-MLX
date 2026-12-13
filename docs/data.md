@@ -4,9 +4,22 @@
 
 The base corpus and BPE below are reused in place. All 24 parts passed startup verification. The [event generator](../src/cahokia/data/events.py) derives per-example randomness from the generator version, split and index. It produces arithmetic, register, expiry, variable binding, lookup, clock, conditional and chained programs locally. Some families share underlying skills across splits. Distinct templates and seed spaces support development checks, not proof of generalization to unseen algorithms. No sealed examples enter training.
 
-One of each 20 broad-phase updates is procedural. Each has 16 independent padded 128-token rows. Only assistant tokens and active instruction fields are supervised. Event terms use separate denominators. Natural updates retain four 1,024-token sequences. Report counts by stream because the procedural fraction of updates differs greatly from its fraction of target tokens. Training time is synthetic and reproducible. Correct values are checked against WASM plus host arithmetic before learning.
+One of each 20 broad-phase updates is procedural. Each has 16 separately masked padded 128-token rows. Only assistant tokens and active instruction fields are supervised. Event terms use separate denominators. Natural updates retain four 1,024-token sequences. Report counts by stream because the procedural fraction of updates differs greatly from its fraction of target tokens. Training time is synthetic and reproducible. Correct values are checked against WASM plus host arithmetic before learning.
 
 At [update 532](progress.md#cahokia-ii-first-review) the 24-part stream held 1,000,007,423 stored IDs and 1,000,005,632 usable targets in complete 4,096-target updates. Subtracting 2,002,944 natural targets leaves 998,002,688. The event stream does not advance this cursor. An unchanged opening charged rate would consume about 229M text targets in the first 24 hours. Recheck the actual slope after periodic evaluations. The [16K allocation](long-context.md#disjoint-ii-windows) uses this same data and changes its length and source distribution.
+
+### II.1 verified returns
+
+The [versioned generator](../src/cahokia/data/ii_places.py) begins at global fresh cursor **57,184**. The seed domain is `ii-verified-places-v1/train` with batch index (cursor − 57,184)/16. Keep the existing stream permutation and 16 × 128 shape. Every batch contains four unused original events, four serialization rows, four rule rows and four variants of one timed scenario. Related rows share context, so 16 examples do not imply 16 independent units.
+
+* The original quarter advances beyond the mixed prefix's original indices. Irrelevant clocks can be missing. Time-dependent examples keep their intended evidence.
+* Serialization asks for the same result from two decompositions and a related result with one operand fixed. It includes direct reads, signs, carries and binary boundaries. Training reserves absolute results 70,000–79,999 from these canonical calls. The holdback does not imply absence from pretraining text.
+* Paired rules vary operand order, equality, reductions, intermediate registers and implicit constants. Read and compute questions can share records. Independent time availability changes preserve their answers.
+* The timed records use elapsed time one second before, at and after a threshold, plus a missing case. Directions include strict and inclusive comparisons. A missing elapsed reading requires abstention on that task. The same absence can coexist with a definite answer on unrelated tasks.
+
+The [prospective audit](figures/ii-verified-places.json) used the actual tokenizer, strict operand agreement, independent reference arithmetic and Wasmtime on 1,024 batches. It counted 52,590 assistant targets, 49,802 fields, 8,704 calls and 3,117 distinct return vectors. Maximum length was 59. Among 3,072 serialization calls, 920 results were distinct, 1,484 negative and 44 zero. No duplicate inputs or exact matches to 8,994 checked development prompts were found. Exact disjointness leaves semantic overlap possible.
+
+Diversity is uneven. The top ten tapes cover 62.34% of calls, with 126 distinct tapes, Shannon effective count 30.02 and 62 opcode sequences. A words-only classifier still made 6,513/8,192 call decisions correctly. This curriculum prioritizes legible returns and temporal contrasts over tape breadth. The audit is a prospective prefix. Use the actual consumed batch count for exposure claims.
 
 ### Procedural audit and candidate curriculum
 
