@@ -210,7 +210,13 @@ def aggregate(directory,tokenizer,reference,check):
     if source.hexdigest()!="b01a0175bc8469ea21b8f535d0b4b19fd0e9b885ed2d3ab9468e7b536b3f59b8":
         raise ValueError("changed private diagnostic set")
     audit = results[293]["result"]
-    if audit["exposure"]["applied"]!=results[285]["result"]["exposure"]["applied"]:
+    baseline = results[285]["result"]["exposure"]["applied"]
+    # The second audit also reports a binary zero indicator. Derive it
+    # independently from the historical per-depth sign table.
+    from cahokia.eval.ii23_audit import dependence
+    zeros = dependence({d:+Counter({"1":r.get("zero",0),"0":r["positive"]+r["negative"]})
+                        for d,r in baseline["neutral_sign"]["counts"].items()})
+    if audit["exposure"]["applied"]!=dict(baseline,neutral_zero=zeros):
         raise ValueError("historical depth changed")
     for row in audit["actions"]:
         row["groups"]={k:v for k,v in row["groups"].items() if not k.startswith("root_")}
