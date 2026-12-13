@@ -23,7 +23,7 @@ def chunked(q, k, v, log_alpha, beta, reset, state, size=32):
     L is strictly lower triangular, so the inverse polynomial terminates exactly.
     Form all local operators together. Never build a T x D x D state tape.
     """
-    batch, heads, length, width = q.shape
+    batch, heads, length, _ = q.shape
     if size < 1 or size & (size - 1):
         raise ValueError("delta chunk size must be a power of two")
     padding = (-length) % size
@@ -36,10 +36,16 @@ def chunked(q, k, v, log_alpha, beta, reset, state, size=32):
 
     q, k, v = map(chunks, (q, k, v))
     b = chunks(beta[..., None])
-    d = mx.cumsum(chunks(log_alpha[..., None]), axis=-2)
-    segment = mx.cumsum(chunks(reset[:, None, :, None].astype(mx.int32)), axis=-2)
-    start = mx.where(segment == 0, mx.exp(d), 0.0)
+    rates = chunks(log_alpha[..., None])
+    edges = chunks(reset[:, None, :, None].astype(mx.int32))
+    segment = mx.cumsum(edges, axis=-2)
     same = segment == segment.swapaxes(-1, -2)
+    # Subtracting two whole-chunk sums after a reset retains rounding error
+    # from the preceding document. Exclude those terms *before* summation.
+    # At the reset itself the incoming state is zero, regardless of its gate.
+    local = mx.tril(same.astype(mx.float32)) @ mx.where(edges != 0, 0., rates)
+    d = mx.where(segment == 0, mx.cumsum(rates, axis=-2), local)
+    start = mx.where(segment == 0, mx.exp(d), 0.0)
     distance = d - d.swapaxes(-1, -2)
     decay = mx.tril(mx.exp(mx.minimum(distance, 0.0)) * same)
     kt = k.swapaxes(-1, -2)
@@ -62,7 +68,7 @@ def chunked(q, k, v, log_alpha, beta, reset, state, size=32):
     previous = mx.stack(history, axis=2)
     writes = base - incoming @ previous
     y = (q * start) @ previous + ((q @ kt) * decay) @ writes
-    return y.reshape(batch, heads, count * size, width)[:, :, :length], state
+    return y.reshape(batch, heads, count * size, v.shape[-1])[:, :, :length], state
 
 
 def delta_memory(q, k, v, gates, reset, state=None, *, reference=False):

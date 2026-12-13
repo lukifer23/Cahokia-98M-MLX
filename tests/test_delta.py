@@ -6,6 +6,31 @@ from cahokia.model.delta import chunked, sequential
 
 
 class DeltaTests(unittest.TestCase):
+    def test_prefix_and_reset_gate_cannot_change_later_decay(self):
+        # A large prefix defeats cancellation of whole-chunk log sums in FP32.
+        # Hold the suffix fixed, including a repeated key and nonzero writes.
+        n = 67
+        i = mx.arange(n)
+        q = mx.ones((1, 1, n, 1))
+        v = (i + 1).astype(mx.float32)[None, None, :, None]
+        reset = ((i == 3) | (i == 19) | (i == 32))[None]
+        beta = mx.full((1, 1, n), .25)
+        state = mx.ones((1, 1, 1, 1))
+        a = mx.full(beta.shape, -.037)
+
+        def evaluate(alpha):
+            return chunked(q, q, v, alpha, beta, reset, state)
+
+        y, final = evaluate(a)
+        for split in (3, 19, 32):
+            changed = mx.where(i <= split, -100000., a)
+            other, tail = evaluate(changed)
+            self.assertTrue(mx.array_equal(y[:, :, split:], other[:, :, split:]).item())
+            self.assertTrue(mx.array_equal(final, tail).item())
+            grad = mx.grad(lambda x: mx.sum(evaluate(x)[0][:, :, split:]))(a)
+            self.assertTrue(mx.all(grad[:, :, :split+1] == 0).item())
+            self.assertGreater(mx.max(mx.abs(grad[:, :, split+1:])).item(), 0)
+
     def test_differentiable_carry_overwrite_and_reset(self):
         # Repeated unit key, a saturated write, then 1,028 orthogonal distractors.
         # Final retrieval must still depend on the first tile's value.
