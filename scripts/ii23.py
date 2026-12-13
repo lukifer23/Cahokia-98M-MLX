@@ -128,5 +128,5 @@ def main(task):
 
 if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("task",choices=["audit","copy-ii-2h","copy-ii22-screen"])
+    parser.add_argument("task",choices=["audit"]+[f"{mode}-{pin}" for mode in ("copy","prefix") for pin in PINS])
     main(parser.parse_args().task)

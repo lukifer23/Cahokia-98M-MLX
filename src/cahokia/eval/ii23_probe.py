@@ -1,6 +1,5 @@
 """Retained-weight diagnostics, using the actual vocabulary and both native decoders."""
 
-from collections import Counter
 from dataclasses import replace
 
 import mlx.core as mx
@@ -101,4 +100,174 @@ def copy(model,tok,engine,trials,history,check):
         check()
     if len(out)!=32:
         raise ValueError("missing cases")
+    return out
+
+
+def payloads(t,engine):
+    from cahokia.compute.decimal import DecimalReturn
+    a,b = (panel.verified(engine,c) for c in (t.case,t.foil))
+    x,y = a.features(),b.features()
+    if (t.case.clock!=t.foil.clock or x[30:]!=y[30:] or x==y or a.value==0
+            or panel.gain(a,0)!=panel.gain(b,0)):
+        raise ValueError("not a pure same-sign comparison")
+    opposite = replace(a,value=-a.value).features()
+    if [i for i in range(48) if opposite[i]!=x[i]]!=[31]:
+        raise ArithmeticError("not an isolated sign coordinate")
+    return dict(native=x,swap=y,removed=panel.gain(a,0),opposite=opposite,
+                missing=DecimalReturn("unavailable").features(),zero=[0.]*48)
+
+
+def contrast(x,y):
+    p,q = mx.softmax(x,axis=-1),mx.softmax(y,axis=-1)
+    mid = .5*(p+q)
+    def kl(a):
+        return mx.sum(a*(mx.log(mx.maximum(a,1e-35))-mx.log(mx.maximum(mid,1e-35))),axis=-1)
+    return (.5*(kl(p)+kl(q))).tolist()
+
+
+def trace_pair(a,b):
+    # One value per queried position. Position zero predicts the first answer token.
+    result = {}
+    for key in a:
+        x,y = a[key].astype(mx.float32),b[key].astype(mx.float32)
+        rms = mx.sqrt(mx.mean(x*x,axis=-1))
+        delta = mx.sqrt(mx.mean((x-y)**2,axis=-1))
+        result[key] = mx.stack([rms,delta,delta/mx.maximum(rms,1e-12)],axis=1)
+    mx.eval(result)
+    return {k:v.tolist() for k,v in result.items()}
+
+
+def rollout(model,tok,ids,clock,features,given):
+    """Supply only an immutable token prefix. Count exclusively the generated suffix."""
+    cache = model.new_cache(2,capacity=len(ids)+32)
+    model.hidden(mx.array([ids]),2,cache=cache,clock=clock)
+    logits = model(mx.array([[6]]),2,clock=clock,cache=cache,positions=mx.array([0]),
+                   returns=mx.array([features]),last_only=True)
+    for token in given:
+        logits = model(mx.array([[token]]),2,clock=clock,cache=cache,last_only=True)
+    seq = []
+    stop = "budget"
+    for _ in range(31-len(given)):
+        token = mx.argmax(logits[0,-1]).item()
+        if token<10:
+            stop = "turn" if token==5 else "invalid-control"
+            break
+        seq.append(token)
+        logits = model(mx.array([[token]]),2,clock=clock,cache=cache,last_only=True)
+    return tok.decode(seq),stop
+
+
+def prefix(model,tok,engine,trials,history,check):
+    from cahokia.eval.ii_message import MessageView
+
+    vocab = Vocabulary(tok)
+    view = MessageView(model,"native")
+    registered = {(r["root"],r["group"]):r for r in history["numbers"] if r["depth"]==2}
+    out = []
+    for t in trials:
+        if t.group not in panel.PRIMARY:
+            continue
+        c = t.case
+        ids = user_prompt_ids(tok,c.text)
+        gold,foil = [encode_text(tok,item.answer)+[5] for item in (c,t.foil)]
+        diff = next(i for i,(a,b) in enumerate(zip(gold,foil)) if a!=b)
+        negative = int(c.answer.startswith("-"))
+        if gold[:diff]!=foil[:diff] or diff<negative:
+            raise ValueError("unmatched decision prefix")
+        old = registered[t.root,t.group]
+        xs = mx.array([ids+[6]+gold[:-1]])
+        clock = mx.array([c.clock.features()])
+        pos = mx.array([len(ids)])
+        values = payloads(t,engine)
+        conditions = {}
+        scores = {}
+        traces = {}
+        first_hidden = first_writer = None
+        for label,vector in values.items():
+            args = dict(positions=pos,returns=mx.array([vector]),clock=clock)
+            if label in ("native","swap","zero"):
+                arms = (False,True)
+            else:
+                arms = (False,)
+            for persistent in arms:
+                k = "repeat_"+label if persistent else label
+                trace = {}
+                h,w = view.forward(xs,2,**args,trace=trace,repeat_return=persistent)
+                if first_hidden is None:
+                    first_hidden,first_writer = h,w
+                if (not mx.array_equal(w,first_writer).item() or
+                        not mx.array_equal(h[:,:len(ids)],first_hidden[:,:len(ids)]).item()):
+                    raise ArithmeticError("intervention influenced prompt or writer")
+                if not persistent:
+                    actual,writer = model.forward(xs,2,**args)
+                    if not mx.array_equal(actual,h).item() or not mx.array_equal(w,writer).item():
+                        raise ArithmeticError("instrumentation changed native state")
+                h = h[:,len(ids):]
+                z = model.logits(h)[0].astype(mx.float32)
+                if persistent and (not mx.array_equal(z[0],scores[label][0]).item()
+                                   or (label=="zero" and not mx.array_equal(z,scores[label]).item())):
+                    raise ArithmeticError("persistence changed marker or zero input")
+                p = mx.softmax(z,axis=-1)
+                targets = p[mx.arange(len(gold)),mx.array(gold)]
+                greedy = mx.argmax(z,axis=-1)
+                mx.eval(z,targets,greedy)
+                scores[k] = z
+                record = dict(first=vocab.first(z[0],gold[0]),gold=targets.tolist(),
+                              stop=p[:,5].tolist(),tool=p[:,6].tolist(),choices=greedy.tolist(),
+                              diff_margin=(z[diff,gold[diff]]-z[diff,foil[diff]]).item())
+                if label in ("native","swap"):
+                    stages = {key:x[0,len(ids):] for key,x in trace.items() if key in
+                              ("anchor","pass_1_input","pass_1_hidden","pass_2_message",
+                               "pass_2_input","pass_2_hidden","suffix_output")}
+                    projected = model.reader(args["returns"])
+                    stages.update(projection=projected,bf16=projected.astype(mx.bfloat16),
+                                  final=h[0],logits=z)
+                    traces[k] = stages
+                if not persistent:
+                    cache = model.new_cache(2,capacity=xs.shape[1])
+                    model.hidden(mx.array([ids]),2,cache=cache,clock=clock)
+                    states = [model.hidden(mx.array([[6]]),2,cache=cache,clock=clock,
+                                           returns=args["returns"],positions=mx.array([0]))]
+                    for token in gold[:-1]:
+                        states.append(model.hidden(mx.array([[token]]),2,cache=cache,clock=clock))
+                    cached = mx.concatenate(states,axis=1)
+                    rel = mx.linalg.norm(h.astype(mx.float32)-cached.astype(mx.float32),axis=-1)
+                    rel = rel/mx.linalg.norm(h.astype(mx.float32),axis=-1)
+                    if not mx.max(rel).item()<.05:
+                        raise ArithmeticError("cache error exceeds original limit")
+                    record.update(cache=rel[0].tolist(),cache_flips=mx.sum(
+                        mx.argmax(model.logits(cached)[0],axis=-1)!=greedy).item())
+                    if label in ("native","swap"):
+                        original = old["native" if label=="native" else "swapped"]
+                        if max(abs(a-b) for a,b in zip(original["prob"],record["gold"],strict=True))>1e-6:
+                            raise ArithmeticError("historical likelihood disagreement")
+                        forced = {}
+                        for j in sorted({0,negative,negative+1,diff}):
+                            reply,stop = rollout(model,tok,ids,clock,vector,gold[:j])
+                            if j==0 and (reply,stop)!=(original["reply"],original["stop"]):
+                                raise ArithmeticError("historical output changed")
+                            suffix = tok.decode(gold[j:-1])
+                            if tok.decode(gold[:j])+suffix!=c.answer:
+                                raise ArithmeticError("unusable target boundary")
+                            generated_exact = reply==suffix and stop=="turn"
+                            if j==0:
+                                suffix = suffix.lstrip("-")
+                                reply = reply.lstrip("-")
+                            digit_hits = sum(a==b for a,b in zip(reversed(reply),reversed(suffix))) if reply.isascii() and reply.isdigit() else 0
+                            forced[j] = dict(exact=generated_exact,digits=len(suffix),
+                                             hits=digit_hits,stop=stop,reply=reply)
+                        record["forced"] = forced
+                conditions[k] = record
+                check()
+        ordinary = generate(model,tok,engine,c.text,c.clock,2)
+        run = ordinary["execution"]
+        correct = bool(run and run["status"]=="ok" and str(run["value"])==c.answer)
+        exact = ordinary["answer"]==c.answer and ordinary["stop"]=="turn"
+        out.append(dict(root=t.root,group=t.group,negative=negative,gold=gold,foil=foil,diff=diff,
+                        conditions=conditions,ordinary=dict(call=ordinary["program"] is not None,
+                            correct=correct,exact=exact,joint=correct and exact),
+                        js={k:contrast(scores[k+"native"],scores[k+"swap"]) for k in ("","repeat_")},
+                        geometry={k:trace_pair(traces[k+"native"],traces[k+"swap"]) for k in ("","repeat_")}))
+    if len(out)!=96:
+        raise ValueError("incomplete numerical sample")
     return out

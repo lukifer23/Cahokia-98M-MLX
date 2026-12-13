@@ -56,7 +56,7 @@ class MessageView:
                         cosine=v["dot"]/math.sqrt(v["current"]*v["prior"])) for k, v in self.stats.items()}
 
     def forward(self, tokens, depth, *, clock=None, cache=None, positions=None, execute=None, returns=None,
-                regions=None, trace=None, split_delta=False):
+                regions=None, trace=None, split_delta=False, repeat_return=False):
         import mlx.core as mx
         from cahokia.model import EPSILON
         from cahokia.model.ii import rms
@@ -68,6 +68,13 @@ class MessageView:
         length = tokens.shape[1]
         if (positions is None) != (returns is None and execute is None) or (returns is not None and execute is not None):
             raise ValueError("ambiguous return source")
+        if repeat_return:
+            # Single verified call, one segment, full causal replay. Never retain across examples.
+            if cache is not None or positions is None or execute is not None or returns is None:
+                raise ValueError("persistent diagnostic requires a complete supplied prefix")
+            pos = positions.item()
+            if not 0<=pos<length or tokens[0,pos].item()!=6 or mx.any(tokens[:,pos+1:]<10).item():
+                raise ValueError("invalid answer boundary")
         reset = tokens == 0
         segment = mx.cumsum(reset.astype(mx.int32), axis=1)
         offset = 0
@@ -137,6 +144,8 @@ class MessageView:
                 if execute is not None:
                     returns = execute(program)
                 marker = (mx.arange(length) == positions[:, None]) & (tokens == 6)
+                if repeat_return:
+                    marker = mx.arange(length)[None,:] >= positions[:,None]
                 result = mx.where(marker[..., None], model.reader(returns).astype(dtype)[:, None], 0)
         if depth == 1 and result is not None:
             h = h+result
