@@ -83,7 +83,12 @@ def model_run(mode,index,check,record):
         raise ValueError("panel changed")
     record.update(manifest=old["manifest"],state=old["state"],tokenizer=old["tokenizer"],
                   update=old["update"],panel=identity,solver=16)
-    output = getattr(ii23_probe, mode)(model,tok,DecimalEngine(),trials,old["result"],check)
+    if mode=="qualify":
+        from cahokia.eval.ii23_pairs import qualify
+        prior = authenticate(0,retained(0))[0] if index else None
+        output = qualify(model,tok,DecimalEngine(),check,prior)
+    else:
+        output = getattr(ii23_probe, mode)(model,tok,DecimalEngine(),trials,old["result"],check)
     verify()
     record["peak"] = mx.get_peak_memory()
     return output
@@ -107,7 +112,14 @@ def main(task):
                 raise RuntimeError(reason or "time or memory guard")
 
         check()
-        if mode=="audit":
+        if mode=="pairs":
+            from cahokia.compute.decimal import DecimalEngine
+            from cahokia.eval import ii23_pairs, ii_serialization
+            old = retained(1)
+            _,_,tok = authenticate(1,old)
+            record.update(tokenizer=old["tokenizer"],manifest=old["manifest"])
+            result = ii23_pairs.support(tok,DecimalEngine(),ii_serialization.exclusions(tok,check),check)
+        elif mode=="audit":
             from cahokia.eval.ii23_audit import audit
             old = [retained(i) for i in range(2)]
             pairs = [authenticate(i,x) for i,x in enumerate(old)]
@@ -128,5 +140,5 @@ def main(task):
 
 if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("task",choices=["audit"]+[f"{mode}-{pin}" for mode in ("copy","prefix","programs") for pin in PINS])
+    parser.add_argument("task",choices=["audit","pairs"]+[f"{mode}-{pin}" for mode in ("copy","prefix","programs","qualify") for pin in PINS])
     main(parser.parse_args().task)
