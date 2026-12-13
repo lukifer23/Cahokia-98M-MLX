@@ -472,12 +472,20 @@ def ii_monitor(source, output, data):
     calls.set(title="B    Autonomous behavior", xlabel="Natural targets (millions)", ylabel="Count",
               ylim=(-.6, 21.5), yticks=range(0, 17, 4))
     calls.legend(ncol=2, fontsize=8, loc="upper left")
+    switch = next((s["from_update"] for s in data["segments"] if s.get("curriculum")), data["through"])
     for k, color, label in (("text", INK, "Text NLL"), ("canonical", DEPTH["Fast"], "Canonical return"),
                             ("writer", DEPTH["Standard"], "Writer return")):
         rows = data["dynamics"]["streams"][k]["windows"]
-        training.plot([r["last"] for r in rows], [r["loss"] for r in rows], lw=1, color=color, label=label)
+        for new in (False, True):
+            part = [r for r in rows if (r["last"] > switch) == new]
+            training.plot([r["last"] for r in part], [r["loss"] for r in part], lw=1, color=color,
+                          marker="o" if len(part) == 1 else None, label=None if new else label)
+    if switch < data["through"]:
+        training.axvline(switch, color=MUTED, lw=.7, ls="--")
+        training.legend(fontsize=8, loc="upper center")
+    else:
+        training.legend(fontsize=8, loc="upper right")
     training.set(title="C    Separate training objectives", ylabel="Mean step loss", xlabel="Update")
-    training.legend(fontsize=8, loc="upper right")
     saved = sorted(k for k in weights if k <= data["through"] and k != 533)
     gates.vlines(saved, [weights[k]["gate_percentiles"][0] for k in saved],
                  [weights[k]["gate_percentiles"][2] for k in saved], color=DEPTH["Fast"], alpha=.6)
@@ -545,8 +553,9 @@ def compare_language(source, output, data):
 
 def program_support(data, output):
     """Separate canonical supervision from autonomous outcomes on repeated prompts."""
-    audit = data.get("continuation_support", data["program_support"])
-    points = [r for r in data["evaluations"] if r["kind"] == "periodic"]
+    audit = data["program_support"]
+    cutoff = next((s["from_update"] for s in data["segments"] if s.get("curriculum")), data["through"])
+    points = [r for r in data["evaluations"] if r["kind"] == "periodic" and r["update"] <= cutoff]
     families = ("arithmetic", "registers", "expired", "chain")
     fig, (seen, outcomes) = plt.subplots(1, 2, figsize=(11.5, 4.8), gridspec_kw={"width_ratios": [3, 4]})
     fig.subplots_adjust(left=.14, right=.97, top=.64, bottom=.16, wspace=.09)
@@ -701,7 +710,8 @@ def ii_checkpoint_diagnostics(data, output):
         for i, key in enumerate(("required", "unnecessary")):
             color = (DEPTH["Fast"], DEPTH["Standard"])[i]
             def draw(ax, label, getter):
-                ax.plot([1, 2, 3], [getter(d) for d in (1, 2, 3)], "o-", color=color, label=label)
+                ax.plot([1, 2, 3], [getter(d) for d in (1, 2, 3)], "o-", color=color, label=label,
+                        markerfacecolor=color if i else "white", ms=4 if i else 8)
             draw(marker, key, lambda d: decisions[d][key]["marker_p"])
             draw(rank, key, lambda d: decisions[d][key]["median_rank"])
             def accuracy(d):
@@ -715,8 +725,14 @@ def ii_checkpoint_diagnostics(data, output):
             draw(timing, family, lambda d: temporal[d][family]["matched"][0])
             gate = ("retention", "write")[i]
             draw(memory, gate, lambda d: recurrent[d]["mean_profile"][f"pass_1_{gate}_p50"])
+        for ax in (marker, operands, memory, timing):
+            ax.set_ylim(-.06, 1.06)
         rank.set_yscale("log")
-        rank.invert_yaxis()
+        rank.set_ylim(max(v[key]["median_rank"] for v in decisions.values()
+                          for key in ("required", "unnecessary"))*1.5 + 1, .85)
+        rank.yaxis.set_major_formatter(StrMethodFormatter("{x:g}"))
+        rank.yaxis.set_minor_formatter(plt.NullFormatter())
+        rank.set_yticks([1, 2] if rank.get_ylim()[0] < 5 else [1, 10, 100, 1000, 10000])
         for ax in axes.flat:
             ax.legend(fontsize=8)
         finish(fig, output, f"ii-review-{review['ledger_row']}")

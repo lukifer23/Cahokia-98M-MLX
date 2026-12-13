@@ -15,6 +15,7 @@ class ReviewScheduleTest(unittest.TestCase):
         self.assertEqual(review_window(757, successor=True), 24 * 3600 - 757)
         self.assertEqual(review_window(5 * 3600), 3600)
         self.assertEqual(review_window(23 * 3600, successor=True), 3600)
+        self.assertEqual(review_window(24 * 3600 + 24, successor=True), 24 * 3600 - 24)
         self.assertEqual(review_window(6 * 3600, successor=True), 18 * 3600)
 
 

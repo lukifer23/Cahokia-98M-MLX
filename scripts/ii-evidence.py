@@ -273,8 +273,10 @@ def dynamics(rows):
                                ("canonical", [r for r in events if not r["predicted_programs"]], 5),
                                ("writer", [r for r in events if r["predicted_programs"]], 5)):
         windows = []
-        for start in range(0, len(group), width):
-            block = group[start:start+width]
+        # Never average an old-recipe step into the first post-transition bin.
+        split = next((i for i, row in enumerate(group) if row["update"] > transition.UPDATE), len(group))
+        for start in (*range(0, split, width), *range(split, len(group), width)):
+            block = group[start:min(start+width, split) if start < split else start+width]
             windows.append(dict(first=block[0]["update"], last=block[-1]["update"], n=len(block),
                                 loss=statistics.mean(r["loss"] for r in block),
                                 clipped=sum(r["clip_scale"] < 1 for r in block),

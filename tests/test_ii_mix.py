@@ -61,6 +61,44 @@ class Curriculum(unittest.TestCase):
         with self.assertRaises(ValueError):
             continuation(original, Path("u000000064622-legacy"), SOURCE)
 
+    def test_promoted_boundary_and_qualification(self):
+        figures = ROOT / "docs/figures"
+        data = json.loads((figures / "ii-periodic.json").read_text())
+        reviews = {r["ledger_row"]: r for r in data["reviews"]}
+        segment = next(s for s in data["segments"] if s.get("curriculum") == VERSION)
+        self.assertEqual((segment["from_update"], segment["event_cursor"], segment["verified"], segment["parent"]),
+                         (UPDATE, START, DIGEST, MANIFEST))
+        self.assertFalse(reviews[207]["unchanged_verified"])
+        for key in (209, 210):
+            review = reviews[key]
+            self.assertTrue(review["unchanged_verified"])
+            self.assertEqual((review["state"], review["evaluation_source"]), (DIGEST, segment["commit"]))
+        parity = next(r["outgoing_parity"] for r in reviews[209]["measurements"] if "outgoing_parity" in r)
+        self.assertEqual((parity["event_cases"], parity["max_nats_per_target"]), (32, 0))
+        measured = reviews[210]["measurements"]
+        batches = [r["curriculum"] for r in measured if "curriculum" in r]
+        self.assertEqual([(b["cursor"], b["depth"], b["predicted"]) for b in batches],
+                         [(offset, depth, offset != START) for offset in (START, START+BATCH) for depth in (1, 2, 3)])
+        for b in batches:
+            self.assertLessEqual(max(b["forward_error"], b["differentiated_error"]), .0001)
+        numerical = [r["numerics"] for r in measured if "numerics" in r]
+        self.assertEqual([n["depth"] for n in numerical], [1, 2, 3])
+        for n in numerical:
+            self.assertEqual((n["length"], n["leaves"]), (2053, 114))
+            self.assertLess(n["gradient_relative"], .05)
+            self.assertGreater(n["gradient_cosine"], .998)
+            self.assertLess(max(n["tail_relative"], n["marker_relative"], n["writer_relative"]), .05)
+        first, mixed = json.loads((figures / "ii-weights-64634.json").read_text())["rolling"]
+        saved = {r["update"]: r["digest"] for r in data["saves"]}
+        for row in (first, mixed):
+            self.assertEqual(saved[row["update"]], row["state_digest"])
+        self.assertEqual((first["update"], first["next_event_cursor"]), (UPDATE+1, START))
+        self.assertEqual(mixed["next_event_cursor"], START+BATCH)
+        self.assertEqual(mixed["event_fields_seen"] - first["event_fields_seen"],
+                         sum(batches[1][k+"_targets"] for k in ("opcode", "lhs", "rhs")))
+        for stream in data["dynamics"]["streams"].values():
+            self.assertFalse(any(w["first"] <= UPDATE < w["last"] for w in stream["windows"]))
+
     def test_paired_language(self):
         data = json.loads((ROOT/"docs/figures/ii-periodic.json").read_text())
         reviews = {r["ledger_row"]: r for r in data["reviews"]}
