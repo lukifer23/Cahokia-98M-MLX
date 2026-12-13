@@ -11,6 +11,7 @@ from pathlib import Path
 
 from cahokia.campaign import artifact_home
 from cahokia.data.events import BATCH, stream_at
+from cahokia.runtime.ii_transition import check_sources
 from cahokia.runtime.report import GENERATION
 
 FILES = ("model.safetensors", "optimizer.safetensors", "state.json")
@@ -35,8 +36,7 @@ def validate(path):
     if state["phase"] != "ii-broad" or state["run"] != "cahokia-ii" or not state["mastered"]:
         raise ValueError("expected a mastered broad checkpoint")
     root = Path(__file__).resolve().parents[1] / "src/cahokia"
-    if any(checksum(root / k) != v for k, v in state["sources"].items()):
-        raise ValueError("bound source mismatch")
+    check_sources(path, state, root)
     if checksum(root / "compute/program.wat") != state["module_sha256"]:
         raise ValueError("module mismatch")
     base = artifact_home() / "data/broad-v1"

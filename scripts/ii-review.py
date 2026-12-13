@@ -62,6 +62,29 @@ def context_profile(model, parts, maximum, depth, guard, emit, check):
                 raise RuntimeError(reason or "long-document memory threshold")
 
 
+def check_curriculum(model, state, base, tokenizer, engine, depths, emit, check):
+    """Read the next canonical and writer-return batches at their actual parent, without stepping."""
+    from cahokia.data.events import BATCH, batch
+    from cahokia.data.ii_mix import START, mixed_batch
+    from cahokia.eval.ii_recurrence import event_losses
+    from cahokia.runtime.ii_transition import DIGEST, MANIFEST, successor
+    from cahokia.training.ii import predicted_returns
+
+    if file_digest(base / "complete.json") != MANIFEST or state["state_digest"] != DIGEST:
+        raise ValueError("curriculum qualification requires the day-one parent")
+    successor(state, Path(__file__).resolve().parents[1] / "src/cahokia")
+    for offset in (START, START + BATCH):
+        group = mixed_batch(offset, tokenizer, engine)
+        original = batch(tokenizer, engine, group.cases)
+        predicted = bool((offset // BATCH) % 2)
+        for depth in depths:
+            inputs = predicted_returns(model, depth, original, group.cases, engine) if predicted else original
+            losses = event_losses(model, depth, inputs)
+            emit({"curriculum": dict(cursor=offset, predicted=predicted, depth=depth, longest=group.longest,
+                                     calls=sum(bool(c.program) for c in group.cases), **losses)})
+            check()
+
+
 def review(args, emit, deadline):
     # Import MLX only under the campaign lock. Even --help must work during training.
     import mlx.core as mx
@@ -69,6 +92,7 @@ def review(args, emit, deadline):
     from cahokia.eval.ii import evaluate_events
     from cahokia.model.ii import CahokiaII
     from cahokia.optim import optimizer_for
+    from cahokia.runtime.ii_transition import check_sources
     from cahokia.training.checkpoint import GENERATION, verify_generation
     from cahokia.training.ii import RUN, state_digest, validate_cursor
     from cahokia.training.long_document import ContinuationConfig
@@ -99,11 +123,12 @@ def review(args, emit, deadline):
     if state["phase"] == "ii-broad":
         validate_cursor(state)
     root_source = Path(__file__).resolve().parents[1] / "src/cahokia"
-    bound = state["sources"] if state["phase"] == "ii-broad" else state["base_sources"]
-    if state["phase"] == "ii-context":
-        bound = {**bound, **state["context_sources"]}
-    if not bound or any(file_digest(root_source / k) != digest for k, digest in bound.items()):
-        raise ValueError("checkpoint-bound source changed")
+    if state["phase"] == "ii-broad":
+        check_sources(base, state, root_source)
+    else:
+        bound = {**state["base_sources"], **state["context_sources"]}
+        if not bound or any(file_digest(root_source / k) != digest for k, digest in bound.items()):
+            raise ValueError("checkpoint-bound source changed")
     parts = read_parts(dataset)
     if state["tokenizer_sha256"] != file_digest(dataset / "tokenizer.json") or state["mlx"] != mx.__version__:
         raise ValueError("tokenizer or MLX revision changed")
@@ -121,6 +146,7 @@ def review(args, emit, deadline):
     if state_digest(model, optimizer) != state["state_digest"]:
         raise ArithmeticError("restored tensor digest differs")
     emit({"update": state["update"], "targets": state["targets_seen"], "checkpoint": file_digest(base / "complete.json"),
+          "delta_sha256": file_digest(root_source / "model/delta.py"),
           "source": state["source_commit"], "state": state["state_digest"],
           "dirty": bool(subprocess.check_output(["git", "status", "--porcelain"])),
           "evaluation_source": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
@@ -163,9 +189,11 @@ def review(args, emit, deadline):
             check()
         if len(paired) == 3:
             emit({"paired_depth": compare_depths(paired)})
-    if args.events or args.diagnostics or args.temporal or args.transfer or args.numerics:
+    if args.curriculum or args.events or args.diagnostics or args.temporal or args.transfer or args.numerics:
         engine = ProgramEngine()
         tokenizer = load_tokenizer(dataset / "tokenizer.json")
+    if args.curriculum:
+        check_curriculum(model, state, base, tokenizer, engine, args.depth, emit, check)
     if args.events:
         for depth in args.depth:
             events = evaluate_events(model, tokenizer, engine, depth=depth, count=args.events)
@@ -221,10 +249,11 @@ def main():
     parser.add_argument("--diagnostics", action="store_true", help="separate autonomous and supplied-return conditions")
     parser.add_argument("--temporal", action="store_true", help="score matched development scenarios")
     parser.add_argument("--transfer", action="store_true", help="score matched program edits and implicit constants")
+    parser.add_argument("--curriculum", action="store_true", help="differentiate two mixed batches on broad-24h")
     parser.add_argument("--numerics", action="store_true", help="compare gradients, resets and cached tool positions")
     args = parser.parse_args()
     if args.depth is None:
-        args.depth = [1, 2, 3] if args.diagnostics or args.temporal or args.transfer or args.numerics else [2]
+        args.depth = [1, 2, 3] if args.curriculum or args.diagnostics or args.temporal or args.transfer or args.numerics else [2]
     if args.verify_outgoing and (not args.language or 2 not in args.depth):
         parser.error("--verify-outgoing requires --language including Standard")
     if (not (args.maximum or args.language or args.events > 0 or args.diagnostics or args.temporal or args.transfer or args.numerics)

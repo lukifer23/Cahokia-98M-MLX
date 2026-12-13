@@ -119,6 +119,22 @@ def enrich(report, latest, recorded, attempts, rows, ledger, plan):
     seconds = sum(s["seconds"] for s in ledger if s["phase"] == "managed-ii-broad")
     report["ii_health"]["ii_broad_seconds"] = seconds
     report["ii_health"]["seconds_until_first_day"] = max(0, 86400-seconds)
+    # Compute the timed stop from the charged total at launch. Recomputing from
+    # current time would advance it to the next milestone in the final minute.
+    from cahokia.runtime.supervisor import review_window
+    session = next((s for s in ledger if s["id"] == plan.get("ledger_row_id")), None)
+    if session and session["finish_utc"] is None:
+        before = seconds - session["seconds"]
+        stop = min(before + review_window(before, successor=True), BROAD_BUDGET_SECONDS - (broad-seconds))
+        report["ii_health"].update(scheduled_broad_seconds=stop, seconds_until_stop=max(0, stop-seconds))
+    mixed = [r for r in groups["events"] if "required_calls" in r]
+    if mixed:
+        first = mixed[0]["update"]
+        covering = next((x["update"] for x in report["checkpoint_writes"] if x["update"] >= first), None)
+        report["ii_curriculum"] = dict(version=plan["events"], parent=plan["curriculum_parent"],
+                                       first_update=first, covering_save=covering, examples=BATCH*len(mixed),
+                                       calls_required=sum(r["required_calls"] for r in mixed),
+                                       rejected_pairs=sum(r["rejected_pairs"] for r in mixed))
     width = plan["context"] * plan["accumulation"]
     available = (plan["registered_ids"] - 1) // width * width
     rate = text/seconds if seconds and report["active_accounting_complete"] else None

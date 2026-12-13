@@ -110,20 +110,71 @@ def audit(split, count, tokenizer, engine):
     return report, prompts
 
 
+def mixture_audit(count, tokenizer, engine):
+    """Qualify an absolute interval of the proposed continuation. No exposure is credited."""
+    from cahokia.data.events import BATCH
+    from cahokia.data.ii_mix import START, VERSION, mixed_batch
+    from cahokia.eval import ii_transfer, temporal
+
+    if count < 1:
+        raise ValueError("expected positive batch count")
+    panels = [event("development", i) for i in range(8192)]
+    panels.extend(c for scenario in temporal.scenarios() for c in scenario.variants.values())
+    panels.extend(c for group in ii_transfer.scenarios() for c in group.values())
+    development = {tuple(user_prompt_ids(tokenizer, c.text)) for c in panels}
+    used, prompts, programs, opcodes = set(), set(), set(), set()
+    fingerprint = hashlib.sha256()
+    attempts = calls = longest = 0
+    buckets = defaultdict(Counter)
+    for i in range(count):
+        group = mixed_batch(START + BATCH*i, tokenizer, engine)
+        attempts += group.rejected_pairs
+        longest = max(longest, group.longest)
+        for j, case in enumerate(group.cases):
+            ids = tuple(user_prompt_ids(tokenizer, case.text))
+            if ids in development:
+                raise ValueError("training prompt matches a development prompt")
+            values = strict_literals(case.text)
+            label = ("retained" if j < 8 else "crossed" if j < 12 else "paired")
+            bucket = buckets[label]
+            bucket["rows"] += 1
+            bucket["calls"] += int(bool(case.program))
+            if case.program:
+                result = engine.run(case.program, values)
+                if result.status != "ok" or str(result.value) != case.answer:
+                    raise ArithmeticError("procedural reference mismatch")
+                calls += 1
+                programs.add(case.program)
+                opcodes.add(tuple(p[0] for p in case.program))
+            prompts.add(ids)
+            used.add((ids, tuple(case.clock.features())))
+            fingerprint.update(json.dumps([asdict(case), ids, encode_text(tokenizer, case.answer)],
+                                          sort_keys=True, separators=(",", ":"), allow_nan=False).encode())
+    return dict(version=VERSION, start=START, batches=count, examples=count*BATCH,
+                distinct_prompts=len(prompts), distinct_inputs=len(used), development_prompts=len(development),
+                overlap=0, verified_calls=calls, programs=len(programs), opcode_sequences=len(opcodes),
+                rejected_candidate_pairs=attempts, longest=longest, groups=buckets, sha256=fingerprint.hexdigest())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--mixed-batches", type=int, help="audit continuation batches from the day-one boundary")
     args = parser.parse_args()
     path = artifact_home() / "data/broad-v1/tokenizer.json"
     tokenizer, engine = load_tokenizer(path), ProgramEngine()
-    results = {"tokenizer": hashlib.sha256(path.read_bytes()).hexdigest(), "parser": VERSION,
-               "original": SCHEMA, "proposal": CANDIDATE, "temporal": identity(tokenizer, engine),
-               "baselines": shortcuts()}
-    seen = set()
-    for split in ("train", "development", "candidate"):
-        results[split], prompts = audit(split, 8192, tokenizer, engine)
-        results[split]["prompt_overlap_with_prior_splits"] = len(prompts & seen)
-        seen.update(prompts)
+    if args.mixed_batches is not None:
+        results = mixture_audit(args.mixed_batches, tokenizer, engine)
+        results["tokenizer"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    else:
+        results = {"tokenizer": hashlib.sha256(path.read_bytes()).hexdigest(), "parser": VERSION,
+                   "original": SCHEMA, "proposal": CANDIDATE, "temporal": identity(tokenizer, engine),
+                   "baselines": shortcuts()}
+        seen = set()
+        for split in ("train", "development", "candidate"):
+            results[split], prompts = audit(split, 8192, tokenizer, engine)
+            results[split]["prompt_overlap_with_prior_splits"] = len(prompts & seen)
+            seen.update(prompts)
     output = json.dumps(results, allow_nan=False, indent=2) + "\n"
     if args.output:
         args.output.write_text(output)

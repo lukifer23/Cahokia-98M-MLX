@@ -1,4 +1,4 @@
-"""Candidate training-only procedural curriculum. No import from the active sampler."""
+"""Training-only paired procedural curriculum, version 2."""
 
 import random
 from dataclasses import dataclass
@@ -155,13 +155,13 @@ def candidate(index, attempt):
     return Event(family, text, clock, str(expected), tuple(program)), level
 
 
-def example(index, tokenizer, engine):
+def pair(index, tokenizer, engine):
     """Admit both sides together to preserve matching across length rejection."""
     if type(index) is not int or index < 0:
         raise ValueError("invalid training index")
     for attempt in range(64):
         choices = []
-        for i in (index // 2 * 2, index // 2 * 2 + 1):
+        for i in (2 * index, 2 * index + 1):
             case, level = candidate(i, attempt)
             size = (len(user_prompt_ids(tokenizer, case.text)) + int(bool(case.program))
                     + len(encode_text(tokenizer, case.answer)))
@@ -175,5 +175,11 @@ def example(index, tokenizer, engine):
                     raise ArithmeticError("reference answer and program disagree")
             choices.append(Example(case, level, attempt, size))
         if len(choices) == 2:
-            return choices[index % 2]
+            return tuple(choices)
     raise ValueError("no admissible candidate pair")
+
+
+def example(index, tokenizer, engine):
+    if type(index) is not int or index < 0:
+        raise ValueError("invalid training index")
+    return pair(index // 2, tokenizer, engine)[index % 2]

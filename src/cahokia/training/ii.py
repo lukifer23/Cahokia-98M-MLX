@@ -14,6 +14,7 @@ from mlx.utils import tree_flatten
 
 from cahokia.compute.program import DIGEST, ProgramEngine, decode, literals
 from cahokia.data.events import BATCH, LENGTH, SCHEMA, batch, event, stream_at
+from cahokia.data.ii_mix import START, VERSION, mixed_batch
 from cahokia.data.stream import open_tokens, read_parts
 from cahokia.data.tokenizer import load_tokenizer
 from cahokia.eval.depth_review import file_digest
@@ -21,9 +22,10 @@ from cahokia.eval.ii import evaluate_events
 from cahokia.eval.language import evaluate_language, mixture_nll
 from cahokia.model.ii import CahokiaII, IIConfig
 from cahokia.optim import optimizer_for
+from cahokia.runtime.ii_transition import continuation
 from cahokia.runtime.resources import GIB
 from cahokia.training import build_update, read_batch
-from cahokia.training.checkpoint import restore_checkpoint, save_checkpoint
+from cahokia.training.checkpoint import generations, restore_checkpoint, save_checkpoint
 
 RUN = "cahokia-ii"
 PHASE = "ii-broad"
@@ -182,7 +184,10 @@ def fit(dataset, output, *, config, time_budget, checkpoint_root, resume, contro
                  next_event_cursor=0, targets_seen=0, event_targets_seen=0, event_fields_seen=0)
     restored = None
     if resume:
-        restored, previous = restore_checkpoint(checkpoint_root, model, optimizer, identity,
+        # Only the checksummed day-one boundary can change curriculum. Subsequent
+        # resumes again require the entire new source set and the same ancestry.
+        identity, expected = continuation(identity, generations(checkpoint_root)[0], source)
+        restored, previous = restore_checkpoint(checkpoint_root, model, optimizer, expected,
                                                 validate=validate_cursor)
         state = {key: previous[key] for key in state}
         if state_digest(model, optimizer) != previous["state_digest"]:
@@ -243,12 +248,21 @@ def fit(dataset, output, *, config, time_budget, checkpoint_root, resume, contro
             procedure, cursor, depth = (True, 0, 2) if learning else stream_at(index)
             load_at = time.monotonic()
             predicted = False
+            audit = {}
             if procedure:
                 if learning:
                     example = mastery
                 else:
-                    offset = BATCH * (cursor + 1)  # reserve first batch for the opening curriculum
-                    cases = [event("train", offset + i) for i in range(BATCH)]
+                    if cursor * BATCH != state["next_event_cursor"]:
+                        raise ValueError("procedural cursor mismatch")
+                    if identity["events"] == VERSION:
+                        group = mixed_batch(cursor * BATCH, tokenizer, engine)
+                        cases = group.cases
+                        audit = dict(rejected_pairs=group.rejected_pairs, longest=group.longest,
+                                     required_calls=sum(bool(c.program) for c in cases))
+                    else:
+                        offset = BATCH * (cursor + 1)  # reserve the opening examples
+                        cases = [event("train", offset + i) for i in range(BATCH)]
                     example = batch(tokenizer, engine, cases)
                     if cursor % 2:
                         example = predicted_returns(model, depth, example, cases, engine)
@@ -293,7 +307,7 @@ def fit(dataset, output, *, config, time_budget, checkpoint_root, resume, contro
                    "context": LENGTH if procedure else config["context"], "useful_targets": useful,
                    "program_fields": field_count, "predicted_programs": predicted, "loss": loss, "gradient_norm": norm,
                    "lr_fraction": fraction, "update_seconds": seconds, "data_seconds": data_seconds,
-                   **profile, "active_bytes": mx.get_active_memory(), "peak_bytes": mx.get_peak_memory()}
+                   **audit, **profile, "active_bytes": mx.get_active_memory(), "peak_bytes": mx.get_peak_memory()}
             sample, reason = guard.sample(row["active_bytes"])
             if sample:
                 row["system"] = sample
@@ -309,7 +323,7 @@ def fit(dataset, output, *, config, time_budget, checkpoint_root, resume, contro
                 break
             if (time.monotonic() - last_checkpoint >= checkpoint_interval
                     or (restored and state["update"] == start + 1)
-                    or (stream == "events" and state["next_event_cursor"] == BATCH)):
+                    or (stream == "events" and state["next_event_cursor"] in (BATCH, START + BATCH))):
                 save()
             if time.monotonic() - last_validation >= config["validation_interval"]:
                 measure("periodic")

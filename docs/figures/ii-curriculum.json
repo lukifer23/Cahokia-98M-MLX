@@ -1,0 +1,31 @@
+{
+  "version": "ii-mixed-programs-v1",
+  "start": 51680,
+  "batches": 4096,
+  "examples": 65536,
+  "distinct_prompts": 57881,
+  "distinct_inputs": 65536,
+  "development_prompts": 7977,
+  "overlap": 0,
+  "verified_calls": 32497,
+  "programs": 2017,
+  "opcode_sequences": 1388,
+  "rejected_candidate_pairs": 48,
+  "longest": 128,
+  "groups": {
+    "retained": {
+      "rows": 32768,
+      "calls": 16384
+    },
+    "crossed": {
+      "rows": 16384,
+      "calls": 8192
+    },
+    "paired": {
+      "rows": 16384,
+      "calls": 7921
+    }
+  },
+  "sha256": "17873f8b348fd263ed3453c531eb7bdd990a092e1d2ea2c2b5948e1fcf17563a",
+  "tokenizer": "51664427093e04fc68966cb4a9ab7a5889d82c3633403d4c46e5fe89e0929e41"
+}
