@@ -45,3 +45,51 @@ class Screen(unittest.TestCase):
                         "next_event_cursor","targets_seen"):
                 with self.assertRaises(ValueError):
                     plan.validate({**current,key:current[key]+1})
+
+
+class PairedEvidence(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import runpy
+
+        cls.analysis = runpy.run_path(str(plan.ROOT/"scripts/ii22-report.py"))
+        cls.data = json.loads((plan.ROOT/"docs/figures/ii-serialization.json").read_bytes())
+
+    def test_decision_and_accounting(self):
+        d = self.data
+        gates = self.analysis["gates"](d["before"],d["after"],d["paired"],d["transitions"])
+        self.assertEqual(gates,d["gates"])
+        for k in ("reader","retention","integration"):
+            self.assertFalse(all(gates[k].values()))
+        t = d["training"]
+        p = t["performance"]
+        self.assertEqual((p["groups"]["events"]["n"],p["groups"]["text"]["n"]),(160,640))
+        self.assertEqual(sum(t["prefix"][k] for k in ("neutral","program","direct")),160*16)
+        self.assertTrue(t["timed_exit"])
+        self.assertLessEqual(p["charged"],plan.SECONDS)
+        self.assertEqual(t["state"]["next_source_cursor"],plan.TEXT+640*4096)
+        self.assertEqual(t["state"]["next_event_cursor"],plan.EVENT+160*16)
+        self.assertEqual(t["state"]["state_digest"],t["saves"][-1]["state"])
+        self.assertTrue(all(x["passed"]==12 for x in d["controls"]))
+
+    def test_private_pairs_and_denominators(self):
+        d = self.data
+        raw = []
+        for r in d["outputs"][1:]:
+            p = plan.directory()/f"{r['ledger']}-{r['mode']}.json"
+            if not p.exists():
+                self.skipTest("requires both private reviews")
+            self.assertEqual(plan.sha(p),r["sha256"])
+            raw.append(json.loads(p.read_bytes())["result"])
+        a,b = raw
+        self.assertEqual(a["inputs"],b["inputs"])
+        self.assertEqual(self.analysis["aggregate"](b),d["after"])
+        self.assertEqual(self.analysis["movement"](a,b),d["paired"])
+        self.assertEqual(d["after"]["original"]["joint_relation"],{"counterexample":1})
+        self.assertEqual(d["after"]["numerical"]["primary"]["changed"],0)
+        with self.assertRaises(ValueError):
+            self.analysis["movement"](a,dict(b,numbers=list(reversed(b["numbers"]))))
+        with self.assertRaises(ValueError):
+            self.analysis["selected"](dict(b,numbers=b["numbers"][1:]))
+        with self.assertRaises(ValueError):
+            self.analysis["documents"](a["documents"],b["documents"][1:])

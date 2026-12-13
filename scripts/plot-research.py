@@ -948,6 +948,52 @@ def ii_readout(source, output):
     finish(fig, output, "ii-readout-76804")
 
 
+def ii_serialization(data, output):
+    """Paired observations share a solver. Dots show counts, ticks mark prospective gates."""
+    fig, axes = plt.subplots(1, 2, figsize=(11, 5.6))
+    fig.subplots_adjust(top=.715, bottom=.19, left=.19, right=.91, wspace=.82)
+    states = [data["before"],data["after"]]
+    tests = [
+        ("Supplied result", [
+            ("Exact reply", 96, 4, lambda a: a["exact"]),
+            ("Follows swap", 32, 2, lambda a: a["follow_roots"]),
+            ("Fixed digits", 290, 55, lambda a: a["place_hits"]),
+            ("Correct sign", 96, 60, lambda a: a["sign"]),
+            ("Correct length", 96, 44, lambda a: a["length"]),
+            ("End turn", 96, 91, lambda a: a["terminated"]),
+        ], [s["numerical"]["primary"] for s in states]),
+        ("Autonomous path", [
+            ("Required calls", 16, 11, lambda a: a["original"]["recall"]),
+            ("Correctly skipped", 16, 13, lambda a: 16-a["original"]["false"]),
+            ("Register pairs", 28, 22, lambda a: a["transfer"]["registers"]["paired_value"]),
+            ("Action pairs", 128, 4, lambda a: a["actions"]["pairs"]),
+            ("Correct values", 16, None, lambda a: a["original"]["correct"]),
+            ("Joint success", 16, 2, lambda a: a["original"]["joint"]),
+        ],states)
+    ]
+    colors = (DEPTH["Fast"],DEPTH["Standard"])
+    for axis,(title,tests,groups) in zip(axes,tests,strict=True):
+        axis.set_title(title,loc="left",pad=10,fontsize=12,weight="bold")
+        for i,(label,n,gate,value) in enumerate(tests):
+            if gate is not None:
+                axis.plot(100*gate/n,i,marker="|",ms=20,mew=2,color=MUTED,zorder=1)
+            for j,group in enumerate(groups):
+                y = i + (j-.5)*.31
+                count = value(group)
+                axis.scatter(100*count/n,y,color=colors[j],s=36,zorder=3,edgecolor="white",linewidth=.6)
+                axis.text(105,y,f"{count}/{n}",color=colors[j],va="center",fontsize=8)
+        axis.set(yticks=range(len(tests)),yticklabels=[t[0] for t in tests],ylim=(len(tests)-.45,-.6),
+                 xlim=(-3,102),xticks=[0,25,50,75,100],xlabel="Correct (%)")
+        axis.grid(axis="x")
+        axis.tick_params(length=0,pad=6,labelsize=9)
+    heading(fig,"Can the model use a verified number?",
+            "Standard depth  ·  Same development inputs and 16-key delta solve  ·  Vertical ticks show selected engineering thresholds",
+            "Swap counts independent roots. Register pairs require two correct computations. Joint success also requires an exact terminated answer.")
+    for j,label in enumerate(("II.1 parent rescored", "II.2 at 77,604")):
+        fig.text(.11+.22*j,.79,"●  "+label,color=colors[j],fontsize=10,weight="bold")
+    finish(fig, output, "ii-serialization")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="folder holding sanitized CSV and JSON snapshots")
@@ -962,6 +1008,8 @@ def main():
     setup()
     for path in sorted(args.source.glob("ii-windows-*.json")):
         ii_windows(args.source, args.output, json.loads(path.read_text()))
+    if (args.source / "ii-serialization.json").exists():
+        ii_serialization(json.loads((args.source / "ii-serialization.json").read_text()), args.output)
     if (args.source / "ii-readout-76804.json").exists():
         ii_readout(args.source, args.output)
     if (args.source / "ii-assessment-76804.json").exists():
