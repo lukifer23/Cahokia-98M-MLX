@@ -159,3 +159,72 @@ def programs(data):
                                  abs(r["stats"][k][0]-r["stats"]["native"][0]) for r in (a,b))))
         actions[k]=paired(rows,lambda r:{name:v for name,v in r.items() if name!="root"})
     return dict(transfer=data["transfer"],tapes=out,actions=actions)
+
+
+def sensitivity(rows):
+    out = {}
+    for name,subset in (
+        ("positive_start",[r for r in rows if r["first"] and not r["negative"]]),
+        ("negative_start",[r for r in rows if r["first"] and r["negative"]]),
+        ("divergence",[r for r in rows if r["difference"]]),
+    ):
+        lost = [r for r in subset if r["margin"]<0]
+        out[name] = dict(n=len(subset),behind=len(lost),
+            max_shift=max(abs(r["margin"]-r["inference"]) for r in subset),
+            differences=sum(r["margin"]!=r["inference"] for r in subset),
+            switch=sum((r["margin"]>=0)!=(r["inference"]>=0) for r in subset),
+            median_behind={k:median(r[k] for r in lost) for k in
+                           ("margin","gradient","local_tie","late_tie","late_norm")} if lost else {})
+    return out
+
+
+def aggregate(directory,tokenizer,reference,check):
+    """Rebuild solely from the locked private input set and successful ledger receipts."""
+    import hashlib
+    import json
+    import sqlite3
+    from contextlib import closing
+    from cahokia.runtime import ii22
+
+    ids = (285,286,287,289,290,291,292,293,296,298,299,301,302,303,304)
+    source = hashlib.sha256()
+    results,receipts = {},{}
+    with closing(sqlite3.connect(f"file:{ii22.artifact_home()}/campaign.sqlite3?mode=ro",uri=True)) as db:
+        for i in ids:
+            path, = directory.glob(f"{i}-*.json")
+            raw = path.read_bytes()
+            sha = hashlib.sha256(raw).hexdigest()
+            source.update(f"{sha}  {path.name}\n".encode())
+            record = json.loads(raw)
+            ledger = db.execute("SELECT phase,start_utc,outcome,seconds FROM compute WHERE id=?",(i,)).fetchone()
+            if (record["ledger_row_id"]!=i or not record["verified"]
+                    or ledger[:3]!=("ii23-diagnostic",record["ledger_start_utc"],"completed")
+                    or record["evidence"]!=reference):
+                raise ValueError("wrong source receipt")
+            if i!=286 and "solver" in record and (record["solver"]!=16 or record["panel"]!=results[286]["panel"]):
+                raise ValueError("incompatible solver or panel")
+            results[i]=record
+            receipts[i]=dict(task=record["task"],sha256=sha,revision=record["revision"],seconds=ledger[3],
+                             peak=record.get("peak"))
+            check()
+    if source.hexdigest()!="b01a0175bc8469ea21b8f535d0b4b19fd0e9b885ed2d3ab9468e7b536b3f59b8":
+        raise ValueError("changed private diagnostic set")
+    audit = results[293]["result"]
+    if audit["exposure"]["applied"]!=results[285]["result"]["exposure"]["applied"]:
+        raise ValueError("historical depth changed")
+    for row in audit["actions"]:
+        row["groups"]={k:v for k,v in row["groups"].items() if not k.startswith("root_")}
+    report = dict(source=reference,receipts=receipts,audit=audit,pairs=results[296]["result"])
+    for pin,indices in (("ii-2h",(287,290,292,299,302,304)),("ii22-screen",(286,289,291,298,301,303))):
+        identity = {}
+        parts = {}
+        for i,fn in zip(indices,(copies,lambda x:numeric(tokenizer,x),programs,None,sensitivity,None),strict=True):
+            r = results[i]
+            fields = {k:r[k] for k in ("manifest","state","tokenizer","update","panel","solver")}
+            if (identity and identity!=fields) or not r["task"].endswith("-"+pin):
+                raise ValueError("crossed pin")
+            identity=fields
+            parts[r["task"].split("-")[0]]=fn(r["result"]) if fn else r["result"]
+            check()
+        report[pin]=dict(identity=identity,**parts)
+    return report

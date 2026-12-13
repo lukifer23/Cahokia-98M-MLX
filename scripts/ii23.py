@@ -115,7 +115,11 @@ def main(task):
                 raise RuntimeError(reason or "time or memory guard")
 
         check()
-        if mode=="pairs":
+        if mode=="report":
+            from cahokia.eval.ii23_summary import aggregate
+            _,_,tok = authenticate(1,retained(1))
+            result = aggregate(OUTPUT,tok,record["evidence"],check)
+        elif mode=="pairs":
             from cahokia.compute.decimal import DecimalEngine
             from cahokia.eval import ii23_pairs, ii_serialization
             old = retained(1)
@@ -143,5 +147,5 @@ def main(task):
 
 if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("task",choices=["audit","pairs"]+[f"{mode}-{pin}" for mode in ("copy","prefix","programs","qualify","sensitivity","late") for pin in PINS])
+    parser.add_argument("task",choices=["audit","pairs","report"]+[f"{mode}-{pin}" for mode in ("copy","prefix","programs","qualify","sensitivity","late") for pin in PINS])
     main(parser.parse_args().task)
