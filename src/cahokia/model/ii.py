@@ -127,8 +127,8 @@ class Mixer(Block):
                 bias = -mx.log(mx.exp(math.log(2) / half) - 1)
                 gates = ((z[..., :32] @ self.gate[0] + bias).swapaxes(1, 2),
                          (z[..., 32:] @ self.gate[1]).swapaxes(1, 2))
-                y, saved = delta_memory(q, k, v, gates, reset, previous, reference=explicit,
-                                        size=self._delta_size)
+                y, saved = delta_memory(q, k, v, gates, reset, previous,
+                                        reference=explicit or self._delta_size == 1, size=self._delta_size)
             else:
                 y, saved = self.attention(q, k, v, segment, previous, offset, explicit)
                 y = y * self.attention_gate(z).swapaxes(1, 2)[..., None]
@@ -154,7 +154,7 @@ class CahokiaII(Cahokia):
 
     def set_delta_size(self, size):
         """Numerical execution policy, outside the parameter tree. Set before tracing."""
-        if size not in (16, 32) or self.blocks[5]._kind != "D":
+        if size not in (1, 16, 32) or self.blocks[5]._kind != "D":
             raise ValueError("unsupported delta execution policy")
         self.blocks[5]._delta_size = size
 

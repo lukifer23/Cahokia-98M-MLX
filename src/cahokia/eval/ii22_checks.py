@@ -21,14 +21,20 @@ from cahokia.training.ii import check_causality, objective
 def gradient_check(model, data, depth, check):
     """Differentiate every leaf, comparing the candidate with literal recurrence on real rows."""
     def compare_loss(explicit):
+        # reference=True also switches attention from fused SDPA to explicit FP32.
+        # Hold it fixed to identify the effect of delta replacement alone.
+        model.set_delta_size(1 if explicit else 16)
         def loss(x, y, mask, clock, marker, payload, *unused):
-            z = model(x, depth, clock=clock, positions=marker, returns=payload, reference=explicit)
+            z = model(x, depth, clock=clock, positions=marker, returns=payload)
             return mx.sum(mx.where(mask, mx.fast.cross_entropy(z, y), 0.))/mx.sum(mask)
         value, grad = nn.value_and_grad(model, loss)(*data)
         mx.eval(value, grad)
         check()
         return value.item(), dict(tree_flatten(grad))
 
+    x, y, mask, clock, marker, payload, *_ = data
+    baseline = model(x,depth,clock=clock,positions=marker,returns=payload,reference=True)
+    all_explicit = (mx.sum(mx.where(mask,mx.fast.cross_entropy(baseline,y),0.))/mx.sum(mask)).item()
     a, left = compare_loss(True)
     b, right = compare_loss(False)
     if left.keys() != right.keys() or len(left) != 114:
@@ -40,7 +46,7 @@ def gradient_check(model, data, depth, check):
     error, cosine = mx.sqrt(diff/x).item(), (dot/mx.sqrt(x*y)).item()
     if not (error < .05 and cosine > .998 and abs(a-b) < .01):
         raise ArithmeticError(f"gradient mismatch depth {depth}: {a} {b} {error} {cosine}")
-    return dict(relative=error, cosine=cosine, explicit=a, repaired=b)
+    return dict(relative=error, cosine=cosine, explicit_attention=all_explicit, explicit=a, repaired=b)
 
 
 def benchmark(model, x, y, events, check):
