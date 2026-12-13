@@ -545,7 +545,7 @@ def compare_language(source, output, data):
 
 def program_support(data, output):
     """Separate canonical supervision from autonomous outcomes on repeated prompts."""
-    audit = data["program_support"]
+    audit = data.get("continuation_support", data["program_support"])
     points = [r for r in data["evaluations"] if r["kind"] == "periodic"]
     families = ("arithmetic", "registers", "expired", "chain")
     fig, (seen, outcomes) = plt.subplots(1, 2, figsize=(11.5, 4.8), gridspec_kw={"width_ratios": [3, 4]})
@@ -613,6 +613,64 @@ def ii_procedures(source, output):
         ax.grid(axis="y")
         ax.title.set_fontweight("bold")
     finish(fig, output, "ii-shortcuts")
+
+
+def ii_paired_review(data, output):
+    """Require paired receipts, the same evaluator and an unchanged state for each plotted pin."""
+    pins = defaultdict(dict)
+    for review in data.get("reviews", []):
+        if review["unchanged_verified"]:
+            key = (review["evaluation_source"], review["state"], review["update"])
+            for row in review["measurements"]:
+                if row.get("depth") == 2 and "transfer" in row:
+                    pins[key]["transfer"] = row["transfer"]
+                if "paired_depth" in row:
+                    pins[key]["paired_depth"] = row["paired_depth"]
+    for (revision, _, step), later in pins.items():
+        if len(later) != 2:
+            continue
+        earlier = [(update, pin) for (rev, _, update), pin in pins.items()
+                   if len(pin) == 2 and rev == revision and update < step]
+        if not earlier:
+            continue
+        start, opening = max(earlier, key=lambda entry: entry[0])
+        fig, (language, programs) = plt.subplots(1, 2, figsize=(12.3, 5.15), gridspec_kw={"width_ratios": [3, 5]})
+        fig.subplots_adjust(left=.13, right=.97, top=.68, bottom=.20, wspace=.34)
+        heading(fig, "Cahokia II   /   Extra passes and operation edits",
+                f"Updates {start:,} and {step:,}   ·   Frozen development panels   ·   Same evaluator on both checkpoints",
+                "Left   Positive values favor the extra pass. Lines show paired 95% bootstrap intervals.     "
+                "Right   Standard, 28 scenarios per row. Both requires two correct values.")
+        language.set_title("Language gain on 72 documents", pad=12, weight="bold", fontsize=11)
+        language.axvline(0, lw=1, color=INK)
+        for i, (step_id, results) in enumerate(((start, opening), (step, later))):
+            color = (DEPTH["Fast"], DEPTH["Standard"])[i]
+            for j, pair in enumerate(("2-1", "3-2")):
+                value = results["paired_depth"][pair]["corpus"]
+                lo, hi = value["paired_bootstrap_95"]
+                y = j + .24*i
+                language.hlines(y, -1000*hi, -1000*lo, color=color, lw=2)
+                language.plot(-1000*value["bits_per_byte_delta"], y, "o", color=color,
+                              label=f"{step_id:,}" if j == 0 else None)
+            for j, key in enumerate(("registers", "expired", "chain")):
+                group = results["transfer"][key]
+                for col, metric in enumerate(("base_value", "edit_value", "paired_value", "base_exact", "edit_exact")):
+                    rate = group[metric][0]
+                    programs.barh(4*i+j, .98, left=col-.49, height=.95, color=color, alpha=.07+.92*rate)
+                    programs.text(col, 4*i+j, str(round(rate*group["scenarios"])), weight="bold",
+                                  color="white" if rate >= .62 else INK, ha="center", va="center")
+        language.set(yticks=[.12, 1.12], yticklabels=["Second pass", "Third pass"], ylim=(1.94, -.45),
+                     xlabel="Reduction in BPB × 1,000")
+        language.legend(loc="lower right", ncol=2, fontsize=9)
+        language.grid(axis="x")
+        programs.set_title("Correct program values and exact answers", pad=30, fontsize=11, weight="bold")
+        programs.set(yticks=[0, 1, 2, 4, 5, 6], yticklabels=["Registers", "Expiry", "Chain"]*2,
+                     xticks=range(5), xticklabels=["Base", "Edit", "Both", "Exact base", "Exact edit"],
+                     ylim=(6.5, -.5), xlim=(-.5, 4.5))
+        programs.xaxis.tick_top()
+        programs.tick_params(length=0, pad=6, labelsize=9)
+        for y, step_id, color in ((1, start, DEPTH["Fast"]), (5, step, DEPTH["Standard"])):
+            programs.text(-1.52, y, f"{step_id:,}", color=color, weight="bold", rotation=90, va="center")
+        finish(fig, output, f"ii-paired-{step}")
 
 
 def ii_checkpoint_diagnostics(data, output):
@@ -685,6 +743,7 @@ def main():
         if "program_support" in data:
             program_support(data, args.output)
         ii_checkpoint_diagnostics(data, args.output)
+        ii_paired_review(data, args.output)
     if (args.source / "ii-procedures.json").exists():
         ii_procedures(args.source, args.output)
     if (args.source / "checkpoint-comparison.json").exists():

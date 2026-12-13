@@ -98,7 +98,7 @@ def labels(program):
 
 
 def coverage(rows, tokenizer, engine):
-    """Recreate the consumed v1 batches, including repeated opening steps. No optimizer or model."""
+    """Recreate the consumed batches, including repeated opening steps. No optimizer or model."""
     tapes = defaultdict(set)
     positive = set()
     fields = targets = 0
@@ -115,8 +115,17 @@ def coverage(rows, tokenizer, engine):
             raise ValueError("noncontiguous procedural examples")
         previous, distinct = distinct, start + BATCH
         nf = nt = 0
-        for i in range(start, distinct):
-            case = event("train", i)
+        if "required_calls" in row:
+            from cahokia.data.ii_mix import mixed_batch
+            group = mixed_batch(start - BATCH, tokenizer, engine)
+            cases = group.cases
+            if ((group.longest, group.rejected_pairs, sum(bool(c.program) for c in cases)) !=
+                    (row["longest"], row["rejected_pairs"], row["required_calls"])
+                    or row["predicted_programs"] != bool(row["cursor"] % 2)):
+                raise ValueError("mixed curriculum receipt mismatch")
+        else:
+            cases = (event("train", i) for i in range(start, distinct))
+        for i, case in enumerate(cases, start):
             nt += len(encode_text(tokenizer, case.answer)) + 1 + int(bool(case.program))
             if case.program:
                 if i >= previous:

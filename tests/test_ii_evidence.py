@@ -72,16 +72,17 @@ class PublishedReviewTest(unittest.TestCase):
     def test_program_support_and_exposure(self):
         path = Path(__file__).resolve().parents[1] / "docs/figures/ii-periodic.json"
         history = json.loads(path.read_text())
-        audit = history["program_support"]
+        audit = history.get("continuation_support", history["program_support"])
         events = history["dynamics"]["streams"]["events"]["total"]
         opening = [r for r in self.rows if r["stream"] == "mastery"]
         self.assertEqual(audit["distinct_indices"], (events["updates"] + 1) * 16)
-        self.assertEqual(audit["verified_program_indices"] * 2, audit["distinct_indices"])
-        self.assertEqual(audit["last_new_program_update"], 248)
         self.assertEqual(audit["supervised_fields"], events["program_fields"] +
                          sum(int(r["program_fields"]) for r in opening))
         self.assertEqual(audit["assistant_targets"], events["targets"] +
                          sum(int(r["useful_targets"]) for r in opening))
+        audit = history["program_support"]
+        self.assertEqual(audit["verified_program_indices"] * 2, audit["distinct_indices"])
+        self.assertEqual(audit["last_new_program_update"], 248)
         self.assertEqual(audit["distinct_programs"], 16)
         for k, counts in audit["original"].items():
             self.assertEqual(counts["any_family"], 4 if k == "arithmetic" else 0)

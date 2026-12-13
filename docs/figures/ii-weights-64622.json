@@ -1,0 +1,135 @@
+{
+  "reference": {
+    "update": 532,
+    "targets_seen": 2005040,
+    "next_source_cursor": 2002944,
+    "next_event_cursor": 416,
+    "event_fields_seen": 2716,
+    "state_digest": "40d6c345cb331db3f0875ab9d4524da96517274eaece0eef32b804817d5d07d0",
+    "source_commit": "5419312f084e81d75150d147f527f1f1320740fa",
+    "manifest": "3e257bdc09fe517cbda56316299c23eddd4def96e2d61678eab40094924c4a1b",
+    "next_stream": [
+      false,
+      489,
+      2
+    ],
+    "tensor_counts": [
+      114,
+      150
+    ],
+    "mean_absolute_gate": 0.019660242494574723,
+    "gate_percentiles": [
+      0.0010980390430391554,
+      0.015902757022102275,
+      0.05030051572520364
+    ],
+    "abs_gate_below_0_01": 255,
+    "abs_gate_above_0_95": 0,
+    "l2": {
+      "blocks.5.gate": 2.3849318275584803,
+      "blocks.5.q.weight": 32.3228723836566,
+      "blocks.6.gate": 1.0486845300433612,
+      "blocks.6.q.weight": 31.886111024520858,
+      "clock.weight": 6.053155496357133,
+      "message": 0.7159778595017795,
+      "reader.weight": 7.850395213740581,
+      "writer.weight": 27.359973224381516
+    }
+  },
+  "rolling": [
+    {
+      "update": 64461,
+      "targets_seen": 250928024,
+      "next_source_cursor": 250765312,
+      "next_event_cursor": 51552,
+      "event_fields_seen": 193111,
+      "state_digest": "83355bea9c8a0ccb7ac5872e137fd8eefadc2e97f0ba1d4c69ef110543c53d4a",
+      "source_commit": "05309d3a000ea3366f87f41c3b9c9c451fe904e5",
+      "manifest": "2f23c6d98c98f69aaee859bf9e0b2b361add080f4293023726601b0610be5925",
+      "next_stream": [
+        true,
+        3222,
+        2
+      ],
+      "tensor_counts": [
+        114,
+        150
+      ],
+      "mean_absolute_gate": 0.8689073820143071,
+      "gate_percentiles": [
+        0.43263777026836003,
+        0.9493570771953778,
+        0.9995557980000613
+      ],
+      "abs_gate_below_0_01": 1,
+      "abs_gate_above_0_95": 383,
+      "l2": {
+        "blocks.5.gate": 7.773406429323721,
+        "blocks.5.q.weight": 76.61792036165117,
+        "blocks.6.gate": 3.641831546821702,
+        "blocks.6.q.weight": 76.73721925150824,
+        "clock.weight": 34.73954397711676,
+        "message": 63.00806969343398,
+        "reader.weight": 336.29619130835164,
+        "writer.weight": 38.509607523399495
+      },
+      "difference_l2": {
+        "blocks.5.gate": 6.993844377023462,
+        "blocks.5.q.weight": 83.005890679141,
+        "blocks.6.gate": 3.378904150370567,
+        "blocks.6.q.weight": 82.98473625980493,
+        "clock.weight": 34.0390835129184,
+        "message": 63.006879232502,
+        "reader.weight": 333.5591645937885,
+        "writer.weight": 25.80897095431414
+      }
+    },
+    {
+      "update": 64622,
+      "targets_seen": 251555109,
+      "next_source_cursor": 251392000,
+      "next_event_cursor": 51680,
+      "event_fields_seen": 193588,
+      "state_digest": "f88af33fb8811229a5ef5681df9288f71e947f2e328256ae87b94aa74aa87658",
+      "source_commit": "05309d3a000ea3366f87f41c3b9c9c451fe904e5",
+      "manifest": "8de7dd122c288cdf2d996e501fbcf522462c59d3d71c09e6129236f84f5e5ea6",
+      "next_stream": [
+        false,
+        61375,
+        3
+      ],
+      "tensor_counts": [
+        114,
+        150
+      ],
+      "mean_absolute_gate": 0.8693631019260754,
+      "gate_percentiles": [
+        0.4265772460812414,
+        0.9501673835393126,
+        0.9995652921694562
+      ],
+      "abs_gate_below_0_01": 2,
+      "abs_gate_above_0_95": 385,
+      "l2": {
+        "blocks.5.gate": 7.784546428467005,
+        "blocks.5.q.weight": 76.58088984146093,
+        "blocks.6.gate": 3.6384620668510346,
+        "blocks.6.q.weight": 76.78820134646244,
+        "clock.weight": 34.795007208180145,
+        "message": 63.14458998848434,
+        "reader.weight": 336.3901410241938,
+        "writer.weight": 38.51776643622594
+      },
+      "difference_l2": {
+        "blocks.5.gate": 7.009153169464721,
+        "blocks.5.q.weight": 82.98611151048159,
+        "blocks.6.gate": 3.374569842891157,
+        "blocks.6.q.weight": 83.02393184300296,
+        "clock.weight": 34.09735665518883,
+        "message": 63.1434920379784,
+        "reader.weight": 333.65393595713454,
+        "writer.weight": 25.823381597728396
+      }
+    }
+  ]
+}

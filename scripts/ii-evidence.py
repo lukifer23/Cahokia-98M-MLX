@@ -18,7 +18,9 @@ from cahokia.compute.program import OPS, ProgramEngine
 from cahokia.data import events as event_source
 from cahokia.data.events import BATCH, FAMILIES, event as development_event, stream_at
 from cahokia.data.tokenizer import load_tokenizer
+from cahokia.eval.depth_review import compare_documents
 from cahokia.eval.ii_transfer import coverage
+from cahokia.runtime import ii_transition as transition
 from cahokia.runtime.ii_health import describe
 from cahokia.runtime.report import json_lines
 from cahokia.runtime.supervisor import run_path
@@ -43,13 +45,24 @@ def collect(last, ledger, periodic=False):
             raise ValueError("invalid training source")
         if len(rows) != header["start_update"]:
             raise ValueError("discontinuous or replayed history needs separate accounting")
-        if periodic and (header["events"] != event_source.SCHEMA
+        if periodic and (header["events"] not in (event_source.SCHEMA, transition.VERSION)
                          or header["sources"]["data/events.py"] != generator_hash):
             raise ValueError("cannot reconstruct events from a different generator")
         current = {k: header[k] for k in ("sources", "model", "rates", "dataset_prefix_sha256", "mlx",
                                          "tokenizer_sha256", "module_sha256", "events", "ns_steps",
                                          "recipe", "context", "accumulation", "warmup_updates", "registered_ids")}
+        if "curriculum_parent" in header:
+            current["curriculum_parent"] = header["curriculum_parent"]
+        if identity is None and header["events"] != event_source.SCHEMA:
+            raise ValueError("missing original event stream")
         if identity is None:
+            identity = current
+        elif identity["events"] != current["events"]:
+            root = Path(event_source.__file__).resolve().parents[1]
+            if (len(rows) != transition.UPDATE or events != transition.START
+                    or checkpoints[-1]["digest"] != transition.DIGEST
+                    or transition.successor(identity, root) != current):
+                raise ValueError("invalid curriculum intervention")
             identity = current
         elif identity != current:
             chain = identity["dataset_prefix_sha256"]
@@ -70,6 +83,8 @@ def collect(last, ledger, periodic=False):
             previous["charged_seconds"] = charge[0]
         starts.append({"from_update": header["start_update"], "ledger_row": int(header["ledger_row_id"]),
                        "commit": header["source_commit"], "registered_ids": int(header["registered_ids"])})
+        if current["events"] == transition.VERSION:
+            starts[-1].update(curriculum=transition.VERSION, parent=current["curriculum_parent"])
         restored = not header["start_update"]
         for line, row in enumerate(records, start=2):
             if "useful_targets" in row:
@@ -98,6 +113,8 @@ def collect(last, ledger, periodic=False):
                 public = {key: row[key] for key in COLUMNS}
                 if periodic:
                     public.update(numeric(row, "cursor recurrent_grad_norm gate_grad_norm active_bytes"))
+                if row["stream"] == "events" and current["events"] == transition.VERSION:
+                    public.update(numeric(row, "cursor rejected_pairs longest required_calls"))
                 rows.append(public)
             if "checkpoint" in row:
                 digest = row["state_digest"]
@@ -129,6 +146,14 @@ def collect(last, ledger, periodic=False):
                 evaluations.append(event)
     if last < 1 or last != len(rows):
         raise ValueError("requested boundary not available")
+    if periodic:
+        charge = ledger.execute(
+            "SELECT seconds FROM compute WHERE id=? AND phase='managed-ii-broad' AND outcome='completed'",
+            (starts[-1]["ledger_row"],)).fetchone()
+        # Never assign a whole session's charge to a partial historical cutoff.
+        if charge and checkpoints and checkpoints[-1]["update"] == last and evaluations and (
+                evaluations[-1]["update"], evaluations[-1]["kind"]) == (last, "after"):
+            starts[-1]["charged_seconds"] = charge[0]
     digests = {"tokenizer": identity["tokenizer_sha256"], "module": identity["module_sha256"],
                "last_part": identity["dataset_prefix_sha256"][-1]}
     if not all(re.fullmatch("[0-9a-f]{64}", v) for v in digests.values()):
@@ -348,6 +373,11 @@ def review_metric(row):
         return {"numerics": numeric(row["numerics"], "depth length peak_bytes hidden_relative packed_nll tiled_nll "
                 "gradient_relative gradient_cosine leaves tail_relative writer_relative marker_relative "
                 "prefill_positions prefill_seconds incremental_positions incremental_seconds logical_slot_bytes")}
+    if "curriculum" in row:
+        r = row["curriculum"]
+        return {"curriculum": numeric(r, "cursor predicted depth longest calls assistant_targets marker_targets "
+                                       "opcode_targets lhs_targets rhs_targets forward_nll differentiated_nll "
+                                       "forward_error differentiated_error assistant_nll fields_nll")}
     if "recurrence" in row:
         r = row["recurrence"]
         metrics = numeric(r, "depth cases")
@@ -374,6 +404,7 @@ def review_metric(row):
 def collect_reviews(ledger, requested, saves):
     """Select exact local ledger IDs, including incomplete attempts. No prompts or decoded outputs."""
     reviews = []
+    previous = {}
     for path in sorted((artifact_home() / "runs" / "ii-reviews").glob("*.jsonl")):
         rows = list(json_lines(path))
         if not rows:
@@ -397,12 +428,27 @@ def collect_reviews(ledger, requested, saves):
             if not re.fullmatch(f"[0-9a-f]{{{length}}}", header[field]):
                 raise ValueError("bad review source identity")
             entry[field] = header[field]
+        if "delta_sha256" in header:
+            if header["delta_sha256"] != transition.APPROVED[transition.DELTA]:
+                raise ValueError("unapproved delta implementation")
+            entry["delta_sha256"] = header["delta_sha256"]
         for row in rows[1:]:
             if "language" in row:
                 if not re.fullmatch("[0-9a-f]{64}", row["panel"]):
                     raise ValueError("bad panel identity")
                 values = dict(panel=row["panel"], language=language(row["language"]), subset=language(row["subset"]),
                               **numeric(row, "depth mixture_nll max_reference_delta"))
+                # Compare complete reviews with identical evaluators and frozen panel.
+                if complete:
+                    key = entry["evaluation_source"], entry["review_sha256"], row["panel"], row["depth"]
+                    if key in previous:
+                        prior, earlier = previous[key]
+                        if prior["update"] < entry["update"]:
+                            effect = compare_documents(earlier, row["documents"])
+                            if set(effect["by_domain"]) != {"educational", "encyclopedic", "code"}:
+                                raise ValueError("unexpected document domains")
+                            values["paired_checkpoint"] = dict(from_ledger=prior["ledger_row"], **effect)
+                    previous[key] = entry, row["documents"]
             elif "events" in row:
                 fields = ("cases calls required false_calls canonical execution_ok correct_value "
                           "terminated exact seconds time_to_first execution_seconds")
@@ -440,7 +486,10 @@ if __name__ == "__main__":
         tokenizer = artifact_home() / "data/broad-v1/tokenizer.json"
         if hashlib.sha256(tokenizer.read_bytes()).hexdigest() != info["sha256"]["tokenizer"]:
             raise ValueError("tokenizer differs from the training receipt")
-        info["program_support"] = coverage(rows, load_tokenizer(tokenizer), ProgramEngine())
+        tok, engine = load_tokenizer(tokenizer), ProgramEngine()
+        info["program_support"] = coverage(rows[:transition.UPDATE], tok, engine)
+        if len(rows) > transition.UPDATE:
+            info["continuation_support"] = coverage(rows, tok, engine)
         prompts = [development_event("development", i) for i in range(32)]
         info["arithmetic_support"] = {op: sum(c.family == "arithmetic" and OPS[c.program[0][0]] == op
                                              for c in prompts) for op in OPS[2:]}

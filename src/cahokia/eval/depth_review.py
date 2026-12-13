@@ -78,23 +78,26 @@ def stratified_delta(groups, *, equal_domains=False):
             "paired_bootstrap_95": [bootstrap[int((len(bootstrap) - 1) * q)] for q in (0.025, 0.975)]}
 
 
+def compare_documents(before, after):
+    """Require identical support for both checkpoint and depth comparisons."""
+    groups = defaultdict(list)
+    for baseline, alternative in zip(before, after, strict=True):
+        keys = ("document_id", "domain", "targets", "utf8_bytes")
+        if any(baseline[key] != alternative[key] for key in keys):
+            raise ValueError("paired language rows have different documents or scored targets")
+        groups[baseline["domain"]].append(
+            (alternative["loss_nats"] - baseline["loss_nats"], baseline["utf8_bytes"])
+        )
+    return {
+        "corpus": stratified_delta(list(groups.values())),
+        "equal_domain": stratified_delta(list(groups.values()), equal_domains=True),
+        "by_domain": {domain: stratified_delta([rows]) for domain, rows in groups.items()},
+    }
+
+
 def compare_depths(by_depth):
-    result = {}
-    for lower, higher in COMPARISONS:
-        groups = defaultdict(list)
-        for baseline, alternative in zip(by_depth[lower], by_depth[higher], strict=True):
-            keys = ("document_id", "domain", "targets", "utf8_bytes")
-            if any(baseline[key] != alternative[key] for key in keys):
-                raise ValueError("paired language rows have different documents or scored targets")
-            groups[baseline["domain"]].append(
-                (alternative["loss_nats"] - baseline["loss_nats"], baseline["utf8_bytes"])
-            )
-        result[f"{higher}-{lower}"] = {
-            "corpus": stratified_delta(list(groups.values())),
-            "equal_domain": stratified_delta(list(groups.values()), equal_domains=True),
-            "by_domain": {domain: stratified_delta([rows]) for domain, rows in groups.items()},
-        }
-    return result
+    return {f"{higher}-{lower}": compare_documents(by_depth[lower], by_depth[higher])
+            for lower, higher in COMPARISONS}
 
 
 def forward_precision(model, dataset, context, by_depth, documents):
