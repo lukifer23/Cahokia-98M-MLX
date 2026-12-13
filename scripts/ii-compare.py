@@ -121,7 +121,10 @@ def main():
     mode.add_argument("--early", action="store_true", help="24-hour pin to verified operator pause")
     mode.add_argument("--refined", choices=("ii-2h", "ii-6h"), help="operator pause to timed refined review")
     mode.add_argument("--opening-rehearsal", action="store_true", help="only archived rows 199 and 198")
+    parser.add_argument("--controls", action="store_true", help="pair Standard crossed and places receipts")
     args = parser.parse_args()
+    if args.controls and not args.refined:
+        parser.error("--controls requires a refined endpoint")
     home = artifact_home()
     old = args.opening_rehearsal
     first = "first-2m" if old else EARLY if args.refined else "broad-24h"
@@ -130,7 +133,16 @@ def main():
         a, prior = receipt(home, ledger, args.before, first, old)
         b, later = receipt(home, ledger, args.after, last, old)
     tokenizer = load_tokenizer(home / "data/broad-v1/tokenizer.json")
-    result = compare(a, b, tokenizer, ProgramEngine(), historical=old)
+    if args.controls:
+        from cahokia.eval import ii_crossed, ii_places
+        from cahokia.eval.ii_place_pair import compare_controls
+        engine = ProgramEngine()
+        ii_crossed.identity(tokenizer, engine)
+        if ii_places.identity(tokenizer, engine) != ii_places.FROZEN:
+            raise ValueError("transfer panel changed")
+        result = compare_controls(a, b)
+    else:
+        result = compare(a, b, tokenizer, ProgramEngine(), historical=old)
     print(json.dumps(dict(before=prior, after=later, **result), allow_nan=False, separators=(",", ":")))
 
 

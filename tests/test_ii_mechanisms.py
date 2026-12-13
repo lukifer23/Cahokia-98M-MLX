@@ -162,3 +162,40 @@ class Mechanisms(unittest.TestCase):
         self.assertTrue(np.array_equal(bf16(bf16(values)), bf16(values)))
         with self.assertRaises(ArithmeticError):
             bf16(np.array([np.nan], dtype=np.float32))
+
+
+class PairedPlaces(unittest.TestCase):
+    def test_registered_margin(self):
+        from cahokia.eval.ii_place_pair import magnitude
+        path = Path(__file__).resolve().parents[1]/"docs/figures/ii-controls-71502.json"
+        rows = json.loads(path.read_bytes())
+        panel, = [r["crossed"] for entry in rows for r in entry["measurements"]
+                  if r.get("crossed", {}).get("depth") == 2]
+        measured = magnitude(panel)
+        self.assertEqual((measured["n"], measured["digits"], measured["matched_digits"]), (80, 224, 23))
+        self.assertAlmostEqual(measured["mean_margin"], .0180825799703598)
+        self.assertEqual(measured["supplied_add_exact"], 0)
+        panel["contrasts"]["adjacent/natural"]["n"] -= 1
+        with self.assertRaises(ValueError):
+            magnitude(panel)
+
+    def test_private_root_order(self):
+        from cahokia.eval.ii_place_pair import roots
+        for path in (artifact_home()/"runs/ii-reviews").glob("*.jsonl"):
+            with path.open() as f:
+                for line in f:
+                    if line.startswith('{"places":'):
+                        panel = json.loads(line)["places"]
+                        if panel["depth"] != 2:
+                            continue
+                        self.assertEqual(len(roots(panel)), 64)
+                        observations = panel["observations"]
+                        observations.reverse()
+                        with self.assertRaises(ValueError):
+                            roots(panel)
+                        observations.reverse()
+                        observations.pop()
+                        with self.assertRaises(ValueError):
+                            roots(panel)
+                        return
+        self.skipTest("requires a local completed Standard places observation")
