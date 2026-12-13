@@ -357,6 +357,8 @@ def review_metric(row):
                          for s in ("targets", "sum", "nll"))
         for mode in ("canonical", "predicted"):
             metrics[mode] = numeric(r[mode], terms + " fields_nll")
+            if "forward_error" in r[mode]:
+                metrics[mode].update(numeric(r[mode], "forward_nll differentiated_nll forward_error differentiated_error"))
             metrics[mode]["gradient_l2"] = numeric(r[mode]["gradient_l2"],
                                                    "embedding blocks final_norm shared writer clock reader message")
         allowed = (r"anchor_rms|result_rms|result_to_marker_anchor|external_clock_rms|pass_[123]_"

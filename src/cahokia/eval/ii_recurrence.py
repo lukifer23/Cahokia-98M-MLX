@@ -133,9 +133,8 @@ def profile_passes(model, tokenizer, engine, case, depth):
     return scalar_values(metrics)
 
 
-def event_losses(model, depth, inputs):
-    """Reconstruct historical terms on a development batch and check their sum against the real objective."""
-    tokens, targets, mask, clock, marker, returns, labels, counts = inputs
+def _event_terms(model, depth, tokens, targets, mask, clock, marker, returns, labels, counts):
+    """Independent reconstruction using fused CE for the three instruction heads."""
     states, scores = model.forward(tokens, depth, clock=clock, positions=marker, returns=returns)
     nll = mx.fast.cross_entropy(model.logits(states), targets)
     terms = {}
@@ -149,14 +148,28 @@ def event_losses(model, depth, inputs):
         loss = mx.fast.cross_entropy(part, mx.maximum(label, 0))
         terms[name+"_targets"] = mx.sum(label >= 0)
         terms[name+"_sum"] = mx.sum(mx.where(label >= 0, loss, 0.))
-    values = scalar_values(terms)
-    for name in ("assistant", "marker", "nonmarker", "opcode", "lhs", "rhs"):
-        values[name+"_nll"] = values[name+"_sum"]/values[name+"_targets"]
-    values["fields_nll"] = sum(values[k+"_sum"] for k in ("opcode", "lhs", "rhs")) / sum(
-        values[k+"_targets"] for k in ("opcode", "lhs", "rhs"))
-    total, gradients = nn.value_and_grad(model, objective(model, depth))(*inputs)
-    if abs(total.item()-values["assistant_nll"]-values["fields_nll"]) > 1e-4:
-        raise ArithmeticError("event objective decomposition changed")
+    heads = ("opcode", "lhs", "rhs")
+    terms["fields_nll"] = sum(terms[k+"_sum"] for k in heads) / sum(terms[k+"_targets"] for k in heads)
+    for name in ("assistant", "marker", "nonmarker", *heads):
+        terms[name+"_nll"] = terms[name+"_sum"] / terms[name+"_targets"]
+    return terms["assistant_nll"] + terms["fields_nll"], terms
+
+
+def event_losses(model, depth, inputs):
+    """Compare like execution paths. MLX can select a different BF16 forward during autodiff."""
+    production = objective(model, depth)
+
+    def measured(*args):
+        return _event_terms(model, depth, *args)
+
+    inference, _ = measured(*inputs)
+    plain = production(*inputs)
+    (reconstructed, terms), _ = nn.value_and_grad(model, measured)(*inputs)
+    total, gradients = nn.value_and_grad(model, production)(*inputs)
+    values = scalar_values(dict(terms, differentiated_nll=total, forward_nll=plain,
+                                forward_error=mx.abs(inference-plain), differentiated_error=mx.abs(reconstructed-total)))
+    if max(values["forward_error"], values["differentiated_error"]) > 1e-4:
+        raise ArithmeticError("event objective decomposition changed within an execution path")
     groups = {}
     for key, leaf in tree_flatten(gradients):
         category = "shared" if key.startswith(("blocks.5.", "blocks.6.")) else key.split(".")[0]
