@@ -143,7 +143,7 @@ def value_pairs(records, supervised):
             yield (group, i), examples
 
 
-def reconstruct(tokenizer, cursor, check):
+def consumed(tokenizer, cursor, check):
     """Use the post-approval cursor. Historical unlogged selected returns remain unknown."""
     if cursor <= ii_places.START or (cursor-ii_places.START) % BATCH:
         raise ValueError("expected a refined event boundary")
@@ -188,6 +188,11 @@ def reconstruct(tokenizer, cursor, check):
         check()
     summary.update(consumed=describe(records), targets=targets, fields=fields, cursor=cursor,
                    history_sha256=history.hexdigest())
+    return summary, records, supervised, prompts, forbidden
+
+
+def reconstruct(tokenizer, cursor, check):
+    summary, records, supervised, prompts, forbidden = consumed(tokenizer, cursor, check)
     actions, values = list(action_pairs()), list(value_pairs(records, supervised))
     digest = hashlib.sha256(PROTOCOL.encode())
     seen = set()
