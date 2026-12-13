@@ -10,6 +10,8 @@
 
 **[Cahokia II.1](#cahokia-ii1).** After 26.55 II broad hours we jointly changed the numerical encoding, procedural distribution and return supervision. At the [two-hour review](#two-hour-decision) the number of register scenarios with two correct computations rose from 0 to 24 of 28 at Standard. Supplied addition remained at 0/128. No required computation on the original panel produced both the right value and an exact terminated answer. Neither numerical promotion rule passed. We stopped while preserving this trajectory.
 
+**[II.2 investigation](#ii2-investigation-at-the-frozen-two-hour-pin).** With the same II.1 weights, amplifying the magnitude signal fourfold left exact replies at 0/96. A visible copy control recovered 13/32 novel integers. Changing only the hidden sign feature changed no reply. We also observed instability of the parallel delta solve on repeated padding. We retained an offline serialization candidate after correcting a conditional clock shortcut. No new training occurred.
+
 ## Questions and design
 
 1. How do the marginal second and third pass effects evolve with applied targets, and how do the signs vary across domains and documents?
