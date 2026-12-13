@@ -356,3 +356,46 @@ def programs(model,tok,engine,trials,history,check):
             actions.append(dict(root=i,layout=layout,role=role,stats=stats))
             check()
     return dict(transfer=identity,groups=groups,actions=actions)
+
+
+def sensitivity(model,tok,engine,trials,history,check):
+    """Local linearized displacement to tie the best rival. Never apply a perturbation."""
+    import math
+    from cahokia.eval.ii23_pairs import ReaderView
+
+    columns = model.reader.weight[:,:32]
+    out = []
+    for t in trials:
+        if t.group not in panel.PRIMARY:
+            continue
+        c = t.case
+        ids = user_prompt_ids(tok,c.text)
+        gold,foil = [encode_text(tok,q.answer)+[5] for q in (c,t.foil)]
+        diff = next(j for j,(x,y) in enumerate(zip(gold,foil)) if x!=y)
+        data = mx.array([ids+[6]+gold[:-1]])
+        v = mx.array([panel.verified(engine,c).features()])
+        args = dict(clock=mx.array([c.clock.features()]),positions=mx.array([len(ids)]),returns=v)
+        observed = model.logits(model.hidden(data,2,**args))[0].astype(mx.float32)
+        for j in sorted({0,diff}):
+            i = len(ids)+j
+            target = gold[j]
+            rival = mx.argmax(mx.where(mx.arange(observed.shape[1])==target,-float("inf"),observed[i])).item()
+            def margin(w):
+                hidden,_ = ReaderView(model,w).forward(data,2,**args)
+                z = model.logits(hidden)[0,i].astype(mx.float32)
+                return z[target]-z[rival]
+            gap,g = mx.value_and_grad(margin)(columns)
+            if gap.item()!=(observed[i,target]-observed[i,rival]).item():
+                raise ArithmeticError("gap mismatch")
+            n = mx.linalg.norm(g).item()
+            # Gradient of adding W @ phi immediately after final norm at W=0.
+            # BF16 casts are differentiated like MLX, not modeled as a smooth device.
+            rows = model.embedding[mx.array([target,rival])].astype(mx.bfloat16).astype(mx.float32)
+            late = mx.linalg.norm(rows[0]-rows[1]).item()*mx.linalg.norm(v[0,:32]).item()
+            if not (0<n<math.inf and 0<late<math.inf):
+                raise ArithmeticError("singular local sensitivity")
+            out.append(dict(root=t.root,group=t.group,negative=c.answer.startswith("-"),
+                            first=j==0,difference=j==diff,margin=gap.item(),gradient=n,
+                            local_tie=max(-gap.item(),0.)/n,late_norm=late,late_tie=max(-gap.item(),0.)/late))
+            check()
+    return out
