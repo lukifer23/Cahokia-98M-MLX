@@ -68,10 +68,14 @@ def conditional(model, depth, ids, labels, reading, payload, *, cache_check):
     targets = mx.array([labels])
     nll = mx.fast.cross_entropy(logits, targets)
     scores = logits[0].astype(mx.float32)
-    prob = mx.softmax(scores)
+    prob = mx.softmax(scores, axis=-1)
+    reference = mx.exp(-mx.fast.cross_entropy(scores, targets[0]))
+    gold = prob[mx.arange(len(labels)), targets[0]]
+    if not mx.allclose(reference, gold, rtol=2e-5, atol=1e-7).item():
+        raise ArithmeticError("token probabilities disagree with independent FP32 CE")
     ranks = 1+mx.sum(scores[0] > scores[0, labels[0]])+mx.sum(scores[0, :labels[0]] == scores[0, labels[0]])
     metrics = scalars(dict(nll=mx.sum(nll), rank=ranks, target_top=mx.argmax(scores[0]) == labels[0]))
-    metrics.update(prob=prob[mx.arange(len(labels)), targets[0]].tolist(), stop_p=prob[:, 5].tolist())
+    metrics.update(prob=gold.tolist(), stop_p=prob[:, 5].tolist())
     if cache_check:
         cache = model.new_cache(depth, capacity=len(prefix)+len(labels))
         blocks = [model.hidden(mx.array([ids]), depth, clock=reading, cache=cache)[:, -1:]]
