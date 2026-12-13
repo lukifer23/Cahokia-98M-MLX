@@ -147,10 +147,13 @@ def inputs(tokenizer,engine,index,blocked):
 
 def losses(model,depth,data):
     """Standard tied vocabulary CE plus a balanced two-token decision at the divergence."""
-    import mlx.core as mx
     x,y,mask,clock,pos,payload,at = data
     h,_ = model.forward(x,depth,clock=clock,positions=pos,returns=payload)
-    z = model.logits(h)
+    return score(model.logits(h),y,mask,at)
+
+
+def score(z,y,mask,at):
+    import mlx.core as mx
     nll = mx.fast.cross_entropy(z,y)
     ce = mx.sum(mx.where(mask,nll,0.))/mx.sum(mask)
     i = mx.arange(16)

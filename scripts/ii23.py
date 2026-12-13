@@ -87,6 +87,9 @@ def model_run(mode,index,check,record):
         from cahokia.eval.ii23_pairs import qualify
         prior = authenticate(0,retained(0))[0] if index else None
         output = qualify(model,tok,DecimalEngine(),check,prior)
+    elif mode=="late":
+        from cahokia.eval import ii23_late
+        output = ii23_late.qualify(model,tok,DecimalEngine(),trials,old["result"],check)
     else:
         output = getattr(ii23_probe, mode)(model,tok,DecimalEngine(),trials,old["result"],check)
     verify()
@@ -140,5 +143,5 @@ def main(task):
 
 if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("task",choices=["audit","pairs"]+[f"{mode}-{pin}" for mode in ("copy","prefix","programs","qualify","sensitivity") for pin in PINS])
+    parser.add_argument("task",choices=["audit","pairs"]+[f"{mode}-{pin}" for mode in ("copy","prefix","programs","qualify","sensitivity","late") for pin in PINS])
     main(parser.parse_args().task)
