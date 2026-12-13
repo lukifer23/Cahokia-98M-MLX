@@ -161,11 +161,12 @@ def main():
     parser.add_argument("--output", type=Path)
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--mixed-batches", type=int, help="audit continuation batches from the day-one boundary")
+    selection.add_argument("--refinement", type=int, help="audit II.1 from the absolute intervention boundary")
     selection.add_argument("--availability", action="store_true", help="offline unregistered candidate only")
     args = parser.parse_args()
     path = artifact_home() / "data/broad-v1/tokenizer.json"
     tokenizer, engine = load_tokenizer(path), ProgramEngine()
-    if args.availability:
+    if args.availability or args.refinement is not None:
         from cahokia.eval import ii_candidate, ii_crossed, ii_probes, ii_transfer, temporal
         from cahokia.eval.ii_diagnostics import result_probes
         panels = [event("development", i) for i in range(8192)]
@@ -177,8 +178,15 @@ def main():
         panels.extend(c for _, _, group in ii_probes.numbers() for c in group)
         for factory in (ii_crossed.crossed, ii_crossed.contrasts, ii_crossed.development_batches):
             panels.extend(c for _, group in factory() for c in group)
+        if args.refinement is not None:
+            from cahokia.eval.ii_places import transfer
+            panels.extend(c for _, pair in transfer() for c in pair)
         forbidden = {tuple(user_prompt_ids(tokenizer, c.text)) for c in panels}
-        results = ii_candidate.audit(tokenizer, engine, forbidden)
+        if args.refinement is not None:
+            from cahokia.eval.ii_places_audit import audit as refined_audit
+            results = refined_audit(tokenizer, forbidden, args.refinement)
+        else:
+            results = ii_candidate.audit(tokenizer, engine, forbidden)
         results["tokenizer"] = hashlib.sha256(path.read_bytes()).hexdigest()
     elif args.mixed_batches is not None:
         results = mixture_audit(args.mixed_batches, tokenizer, engine)
