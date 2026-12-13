@@ -1,6 +1,6 @@
 # Cahokia operating contract
 
-**Active lineage, December 12, 2026.** [Cahokia II](docs/cahokia-ii.md) uses run `cahokia-ii`. The original `broad-first` is frozen at 90,668. Keep its local freeze marker, rolling checkpoints, pins, corpus and ledger. Never resume it as routine recovery or substitute its weights or optimizer.
+**Active lineage, December 13, 2026.** [Cahokia II](docs/cahokia-ii.md) uses run `cahokia-ii`. The original `broad-first` is frozen at 90,668. Keep its local freeze marker, rolling checkpoints, pins, corpus and ledger. Never resume it as routine recovery or substitute its weights or optimizer.
 
 - Read `uv run --frozen cahokia status cahokia-ii`, `run-report cahokia-ii`, `campaign-report` and `storage --peak-gib 2` before any compute. Do not launch a second worker or run MLX checks alongside an active job.
 - One integrated model and training history. No pilot networks, shadow models or extra branches. Use the real trajectory and actual checkpoints. Separate opening repetitions, natural targets, assistant targets and supervised program fields.
@@ -15,11 +15,11 @@
 - The full-size opening curriculum and hybrid optimizer ran on the same trajectory. Exact state recovery was verified at update 17. Resume only from a validated update boundary and charge lost work to the original campaign ledger.
 - Publish code and sanitized evidence. Keep credentials, corpus text, answers, and weights local.
 
-The early II review is complete at the retained `first-2m` pin (update 532). The next managed time boundary is 24 cumulative II broad hours. Let the 20-minute saves and 30-minute evaluations run within the same worker.
+Keep both verified II milestones, `first-2m` at 532 and `broad-24h` at 64,622. The next scheduled review is **48 cumulative II broad hours**, subject to the shared ledger. Retain 20-minute saves and 30-minute validations. Verify the timed exit, pin `broad-48h` and compare both later checkpoints with the same evaluator before another continuation.
 
-At the 24-hour exit, verify the actual final save and outgoing Standard record before pinning `broad-24h`. Check both language and per-family event counts with `--verify-outgoing --language --events 32`. Include the frozen [program transfer panel](docs/evaluation.md#matched-program-transfer) on both pins. Keep the same clean evaluator revision across the comparison. The training generator, objective and holdout remain unchanged.
+The [mixed curriculum](docs/data.md#mixed-procedural-continuation) starts at fresh event cursor 51,680. Do not substitute a v1 index or edit a manifest. The reset fix and curriculum share one transition. The [one-time migration](docs/checkpoints.md#compatibility-and-stage-boundaries) authenticates the exact 24-hour parent. Later restores require the full new identity. Inspect `ii_curriculum` in the run report after the first mixed update.
 
-Read `ii_health`, `ii_exposure`, `ii_runway` and `recent_by_stream` in the run report. A moving heartbeat alone cannot establish optimizer progress. Inspect a stale progress flag against validation and checkpoint activity. Verify a published save with the CPU-only [state inspector](docs/checkpoints.md#compatibility-and-stage-boundaries). At release follow the [paired review procedure](docs/evaluation.md#released-checkpoint-diagnostics), including outgoing parity. Keep the proposed curriculum and strict parser isolated until a versioned transition is qualified. Publish only allowlisted aggregates. Never publish a raw review file.
+Read `ii_health`, `ii_exposure`, `ii_runway` and `recent_by_stream` in the run report. A moving heartbeat alone cannot establish optimizer progress. Inspect a stale progress flag against validation and checkpoint activity. Verify a published save with the CPU-only [state inspector](docs/checkpoints.md#compatibility-and-stage-boundaries). At release follow the [paired review procedure](docs/evaluation.md#released-checkpoint-diagnostics), including outgoing parity. Keep the original development generator unchanged. Check the matched time and program transfer panels at every major review. Publish only allowlisted aggregates. Never publish a raw review file.
 
 Use [the context procedure](docs/long-context.md) to transition only at a released, verified broad endpoint. The transition pins the broad endpoint, changes the stage of this run and preserves the rolling history. Do not enter the context stage for ordinary evaluation.
 

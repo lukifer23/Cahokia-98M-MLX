@@ -17,19 +17,19 @@ The language scorer reuses the 72 frozen document identities and recomputes the 
 
 The [first three scheduled observations](research-report.md#early-cahokia-ii-continuation) yielded 22, 24 and 23 correct call decisions out of 32. A correct decision means calling on a required prompt or withholding a call on an unnecessary one. Each class has 16 cases. At 4,496 the model made no false calls but missed nine necessary calls, including all four register prompts. Check whether both classes' marker probabilities shift together or their separation changes. A shift in greedy calls alone cannot distinguish these explanations. Retain the same prompts and score result interpretation, serialization and program construction separately.
 
-At 24 cumulative charged hours, verify the final generation and outgoing scores, pin the review checkpoint, then repeat all-depth measurement on the same panels before changing the recipe. Preserve the early pin. Resolve disagreement in state, data or scoring before interpreting changes. Rerun both pins with document-level records before reporting paired uncertainty. Keep each lineage's observations distinct and leave the sealed panel untouched.
+The [24-hour results](research-report.md#cahokia-ii-at-24-broad-hours) compare matching documents from both pins at a common evaluator revision. Language pairs require identical document order, domain, UTF-8 bytes and targets. Keep the first 24-hour result separate from later observations under the changed curriculum.
 
 The [100M–150M interval](research-report.md#where-computation-breaks-down) motivates a specific check. On the repeated register, expiry and chain prompts, all 120 calls executed and zero returned the requested value. For each family, compare the selected operation, operand addresses, intermediate registers and length with the reference program. Check value equivalence separately. Then compare final answers under autonomous generation, a supplied marker, the writer's result and a supplied correct result. Report termination in every condition. A short-lived failure to terminate at 28,904 affected 21 prompts. Preserve the full denominator.
 
 ### Released-checkpoint diagnostics
 
-These are read-only protocols awaiting a free compute slot. First confirm that the 24-hour outgoing score was logged, both locks are free and the new generation was retained under the milestone name used below. Run one command at a time. The first pin exited on an operator request and has no timed outgoing receipt.
+The `--curriculum` check is specific to the 24-hour pin and reads two upcoming batches without stepping. Omit it on later pins. Use these read-only protocols after both locks are released. The commands show the completed 24-hour review. For the next comparison substitute the new exit pin on the parity command and repeat diagnostics on both 24- and 48-hour pins. Outgoing verification requires the latest timed exit. The opening pin followed an operator pause and has no timed receipt.
 
 ```sh
 uv run --frozen python scripts/ii-review.py --pin broad-24h --verify-outgoing --language --events 32 --depth 1 2 3
 uv run --frozen python scripts/ii-review.py --pin first-2m --language --events 32 --diagnostics --temporal --transfer
 uv run --frozen python scripts/ii-review.py --pin broad-24h --diagnostics --temporal --transfer
-uv run --frozen python scripts/ii-review.py --pin broad-24h --numerics
+uv run --frozen python scripts/ii-review.py --pin broad-24h --numerics --curriculum
 ```
 
 The [review script](../scripts/ii-review.py) charges the campaign ledger, verifies the generation, bound files, corpus registration, tokenizer, MLX revision and restored state, then rechecks the model and optimizer digest on exit. The outgoing check matches the producing ledger row, commit, update, save digest and timed evaluation. Standard must match pooled and per-domain counts and differ by at most 0.000001 nats per target. With `--events 32` it also checks every recorded greedy count for the full panel and each family, excluding latencies. The worker stores aggregates, so agreement cannot rule out offsetting changes within one family. Paired language intervals resample documents within source. Retain private case records under the campaign home. Repeat all three depths on both pins with the same clean evaluator commit.
@@ -64,6 +64,10 @@ Each operation pair uses the same numbers in the same order and the same clock. 
 **Secondary diagnostics.** Repeat at the opening pin and other depths. Record calls, termination, canonical programs, exact answers, joint value and answer success, and supplied-marker writer accuracy. Missed calls remain failures for autonomous value accuracy. Average the register implicit-minus-explicit contrasts over the two operations within each scenario. A match on one input cannot prove program equivalence.
 
 If the base programs already fail under a supplied marker, inspect writer fields and familiarity with the new wording. If base programs work but edits fail, prioritize improving program diversity. If verified values are correct but responses fail, test the result reader and serialization with the separate forced conditions. Evaluate these alternatives before changing the active recipe.
+
+### Continuation decision
+
+At 48 cumulative II hours compare Standard on the unchanged 84 scenarios to the 24-hour pin. Report both-correct value rates per family and paired changes, resampling the same scenarios across pins. Keep zero outcomes and all denominators. Favor further procedural training if two families gain complete pairs, base performance holds up and false calls decline. Investigate a drop in base performance or a sustained language regression before another continuation. Inspect exact answers separately on the original and matched panels. If only program values improve, prioritize result interpretation. If neither improves, inspect field losses and training support before changing the objective. Keep Fast and Deep secondary. This decision uses repeated development data and cannot validate a general-purpose capability.
 
 ### Matched temporal development
 

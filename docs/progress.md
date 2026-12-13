@@ -1,6 +1,6 @@
 # Campaign progress
 
-**Current lineage** · [Cahokia II first review and restart](#cahokia-ii-first-review) · [Living paper](research-report.md#cahokia-ii-at-two-million-text-targets) · [Figures](figures/README.md#cahokia-ii-opening). Entries before the freeze describe Cahokia I.
+**Current lineage** · [Cahokia II day-one review and restart](#cahokia-ii-at-24-hours) · [Living paper](research-report.md#cahokia-ii-at-24-broad-hours) · [Figures](figures/README.md#cahokia-ii-opening). Entries before the freeze describe Cahokia I.
 
 ## Initial qualification and first broad tranche
 
@@ -324,3 +324,15 @@ On December 12 the [verified rolling generations](figures/ii-weights-58983.json)
 At 19:37 Central, update 59,329 had reached 230,793,216 natural targets and 47,456 fresh events with zero observed replay. The ledger showed 22.06 II broad hours charged, 30.66 combined broad hours remaining and 110.93 hours left overall. The worker averaged 2,908 total next-token targets and 2,906 natural targets per charged second. The 769.21M remaining usable targets cover the current allocation. The 24-hour projection is 251.08M natural targets.
 
 The project used 17.59 GiB of 25 GiB with 175.98 GiB physically free. The temporary 2 GiB allowance fit with the 15 GiB reserve. MLX peaked at 3.19 GiB. Recent swap was stable at 392.88 MiB. The worker held both locks, with no reported health flags. Keep the active recipe unchanged to the scheduled exit. Check outgoing parity and both pins before deciding on any curriculum change.
+
+## Cahokia II at 24 hours
+
+The December 12 timed exit in ledger row 193 saved **64,622** with 251,392,000 natural targets, 51,680 fresh examples and zero observed replay. We checked both rolling generations and retained the [final state](figures/ii-weights-64622.json) as `broad-24h`. Its digest begins `f88af33fb881`. The previous `first-2m` pin remains available.
+
+On December 13, the [paired review](research-report.md#cahokia-ii-at-24-broad-hours) at evaluator `c2cfa5e` compared both pins. Ledger 198 scored the day-one behavior, 199 scored opening language and behavior, and 200 repeated day-one language and generation. Rows 194 and 200 separately reproduced the outgoing scores. The [qualification log](qualification.md#day-one-qualification) retains the loss-path failure, packed reset failure, first rejected repair and successful verification. Published [receipts](figures/ii-periodic.json) exclude private prompts and document identities.
+
+**Decision.** Continue the same trajectory with corrected document isolation and [mixed procedural training](data.md#mixed-procedural-continuation). No change to the optimizer, parameter count, tokenizer, corpus, context, objective, return schedule or depth distribution. At release the shared broad allocation had 28.71 hours left. The 748,613,632 remaining natural targets covered an estimated 71.49 hours at the day-one charged rate. No corpus extension was required.
+
+**Verified continuation.** Ledger 211 began at 08:26 CST from clean revision `45b294d`. The worker restored the complete model and optimizer digest and all 24 corpus parts. Deep consumed the next 4,096 text targets at cursor 251,392,000. The [new rolling generations](figures/ii-weights-64634.json) cover that first update at 64,623 and the first mixed Standard update at 64,634. The latter consumed event batch 3,230, starting at fresh example 51,680, with 50 assistant targets and 53 fields. It left cursors 251,437,056 and 51,696. Both generations passed CPU checksum, tensor digest and optimizer counter checks. Storage after rotation was 18.37 GiB of 25 GiB, with 175.48 GiB physically free.
+
+The first mixed loss was 8.967 with clipping multiplier 0.0348. It is one update on a changed task distribution. Track stability and false calls alongside the frozen comparisons. The next managed boundary is **48 cumulative II broad hours**, subject to the shared budget and health checks.

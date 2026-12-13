@@ -6,6 +6,16 @@ At a released checkpoint use the [numerical review](evaluation.md#released-check
 
 The cache test starts with 255 positions, crosses the local window one token at a time and checks the supplied marker and writer against full execution with a document reset. Local caches retain 256 positions and global caches keep the request history. Each invocation has separate storage. The II attention path concatenates old keys and values, and short queries explicitly repeat KV heads fourfold in FP32. Report logical slot bytes separately from the allocator peak. Views can retain larger buffers. Timing here includes synchronization and diagnostic work. Profile before changing storage.
 
+At [day one](qualification.md#day-one-qualification), the reset comparison exposed a numerical coupling in the chunked delta scan. After correction, ledger row 210 passed at every depth on the same checkpoint. The [public reductions](figures/ii-periodic.json) include both gradient and cache measurements. These are individual synchronized diagnostic passes with no warmup exclusion.
+
+| Depth | Gradient relative error | Cached tail relative error | Logical cache bytes | 255-token prefill (ms) | 162 incremental positions (s) |
+|---|---:|---:|---:|---:|---:|
+| Fast | 0.00675 | 0.00602 | 2,081,856 | 20.27 | 1.044 |
+| Standard | 0.00701 | 0.00553 | 2,600,388 | 23.58 | 1.188 |
+| Deep | 0.00665 | 0.00571 | 3,118,920 | 28.08 | 1.362 |
+
+Peak allocation across the full numerical check reached 3.75 GiB at Deep. This includes gradient work. No sustained optimizer or distant retrieval result follows from that test.
+
 The current run trains on 1,024-token natural sequences. The decoder accepts up to 8,192 positions. No useful long-context claim follows from this limit. Counting each candidate length independently over the same 24 parts yields the capacities below. Rows overlap in documents and must never be added. These include document controls, not a semantic coherence judgment. The assigned buckets in the later historical inventory are smaller because each document is allocated once.
 
 | Length | Eligible documents | Complete windows |
