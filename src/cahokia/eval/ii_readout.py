@@ -183,6 +183,39 @@ def contrasts(model, tokenizer, engine, trial, depth, check):
     return dict(root=trial.root, group=trial.group, depth=depth, rows=rows)
 
 
+def polarity(model, tokenizer, engine, cases, check):
+    """Follow-up at Standard. Pair both signs of the very same magnitude on a neutral prefix."""
+    from cahokia.compute.integers import strict_literals
+    from cahokia.eval.temporal import summarize
+
+    samples = []
+    for case in cases:
+        x,y = strict_literals(case.text)
+        action = "plus" if case.program[0][0] == 2 else "minus"
+        inverse = replace(case, text=f"Compute {-x} {action} {-y}.", answer=str(-int(case.answer)))
+        a,b = sorted((case,inverse), key=lambda c:int(c.answer))
+        left,right = [verified(engine,c).features() for c in (a,b)]
+        if [i for i in range(48) if left[i] != right[i]] != [31]:
+            raise ValueError("not a pure sign change")
+        obs = {}
+        for tag, features in (("negative",left),("positive",right)):
+            row = score(model, tokenizer, replace(a,text=NEUTRAL), b, 2, features)
+            obs[tag] = row
+            check()
+        n, p = obs["negative"], obs["positive"]
+        samples.append(dict(negative_minus=n["prob"][0], positive_minus=p["prob"][0],
+                            negative_generated=n["reply"].startswith("-"),
+                            positive_generated=p["reply"].startswith("-"),
+                            change=n["prob"][0]-p["prob"][0],
+                            margin=n["margin"]-p["margin"],
+                            changed=(n["reply"],n["stop"])!=(p["reply"],p["stop"]),
+                            both=n["exact"] and p["foil_exact"]))
+    return dict(roots=len(samples), counts={k:sum(s[k] for s in samples) for k in
+                ("negative_generated","positive_generated","changed","both")},
+                paired=summarize([{k:r[k] for k in ("negative_minus","positive_minus","change","margin")}
+                                  for r in samples],seed="ii22-sign-v1"))
+
+
 def measure(model, optimizer, tokenizer, engine, check, emit, mode):
     identity, trials = panel(tokenizer, check)
     if identity != FROZEN:
@@ -221,6 +254,8 @@ def measure(model, optimizer, tokenizer, engine, check, emit, mode):
     elif mode == "candidate":
         from cahokia.eval.ii_serialization import qualify
         emit(dict(readout=qualify(model, tokenizer, engine, check)))
+    elif mode == "polarity":
+        emit(dict(readout=polarity(model, tokenizer, engine, cases, check)))
     elif mode == "timing":
         from cahokia.eval.ii_signal import resolution
         for depth in (1,2,3):
