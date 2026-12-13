@@ -4,6 +4,8 @@
 
 The implemented stages are the opening curriculum, broad training, clock-conditioned event supervision, cached generation, program execution, periodic language and development evaluation, and full-state recovery. A read-only [long-document backward measurement](long-context.md#measured-backward-cost) reached 16K. Long-document optimizer steps, post-training and deployment remain future work. The description below distinguishes targets from demonstrated capabilities.
 
+**II.3 is an offline interface study.** The [candidate](../src/cahokia/eval/ii23_late.py) adds a bounded, causal result-dependent residual after final normalization, with the same tied vocabulary. It is excluded from the training model, cache and inference entry points. See [parameter and migration costs](training-plan.md#intervention-and-alternatives) and [observed limitations](research-report.md#ii3-causal-audit).
+
 ## What we want to find out
 
 Can one small, recurrent model select the right records, write a short program, execute it between passes and use the result in a correct answer on a consumer laptop? A perfect calculator cannot fix selection of an expired record. A fluent answer can hide a wrong program. Score each step separately and report correct answers per charged second.

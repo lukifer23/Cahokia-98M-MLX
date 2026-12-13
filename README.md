@@ -2,6 +2,10 @@
 
 Cahokia II is a **97,536,768-parameter** decoder training from scratch on an 18 GiB Apple M3 Pro. Can a small model select a program, use its verified result between passes and answer a time-dependent question correctly? We study this in one model with one training history. Our contribution is the integration and measurement. [Prior work and attribution](docs/research-report.md#cahokia-ii-methods-and-attribution) · [Source review](docs/research-sources.md)
 
+## II.3 · Read-only investigation
+
+**No training window is open.** The [causal audit](docs/research-report.md#ii3-causal-audit) found immediate tool requests on all 32 failed visible-copy cases. Different numerical returns also left all 96 first-divergence greedy choices unchanged at the endpoint. The [public evidence](docs/figures/ii23-audit.json) separates these failures. An offline adapter passed initialization and gradient checks. It has never been trained. See the [bounded proposal](docs/training-plan.md#ii3-proposal) and [clean-start assessment](docs/training-plan.md#cahokia-iii-feasibility).
+
 ## Cahokia II.2 · Paused at 77,604
 
 **No further training is authorized.** The [serialization screen](docs/research-report.md#ii2-serialization-screen) used 17 min 51 s of charged training and stopped at its update cap. The retained `ii22-screen` generation has 301,416,448 natural targets and 63,984 fresh events. We kept the II.1 backbone, decimal reader and optimizer, qualified a smaller delta solve and tested more frequent verified serialization.

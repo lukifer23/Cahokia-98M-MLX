@@ -6,6 +6,10 @@
 
 Run `cahokia-ii` has its own recovery root. Its receipts include the complete ordered corpus digest list, trainer source hashes, module digest, schema, schedule, optimizer rates, mastery count and two data cursors. The numeric event cursor counts new examples beyond the 16 opening records. Reconstruct the next stream using `stream_at(update - mastery_updates)`. Restore checks all tensor names, shapes, dtypes and a SHA-256 of materialized parameter and optimizer leaves. Save after mastery, first restored update, first new event update, periodic boundaries and orderly pauses. The archived run has a local `frozen.json` marker. Preserve its pins and rolling files.
 
+### II.3 preservation
+
+[Ledger 309](qualification.md#ii3-read-only-qualification) authenticated all retained II generations after the read-only investigation. There was no restore for training. The [selective migration proposal](training-plan.md#prospective-qualification-boundaries) would require an explicit new provenance boundary with distinct source and accounting identities. No current command admits it. Do not modify the latest pointer, revive a spent approval, relabel solver results or advance either cursor.
+
 ### II.1 boundary
 
 Preserve `first-2m` (532), `broad-24h` (64,622) and `ii-pre-refinement` (71,502). The latter is an operator pause. Its private receipt ends with an applied step, a pause request and a complete save. There is no historical timed-exit score. Verify that exact receipt with [the comparator](../scripts/ii-compare.py) and score the pin independently. Retain the II.1 timed review pins as well as two rolling generations. Reserve space before retention and future rotation, including the 2 GiB transient allowance.

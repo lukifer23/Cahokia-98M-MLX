@@ -1,5 +1,9 @@
 # Cahokia model card
 
+## II.3 diagnostic status
+
+There are no II.3 weights. The retained 97,536,768-parameter II.2 endpoint remains a research checkpoint. In the [causal study](docs/research-report.md#ii3-causal-audit) it requested execution on every visible-copy prompt. Its ordinary decoder produced one exact reply in 32 attempts. On a separate 96-case arithmetic panel the autonomous path computed 53 correct values but produced no exact final replies. Seven of 11 apparently successful edited reductions failed literal perturbations. Do not rely on learned routing, arithmetic readout or time decisions. The proposed late adapter and III sizing study do not describe deployed capabilities.
+
 ## Cahokia II.2 · Development checkpoint
 
 **Paused at 77,604.** The [paired screen](docs/research-report.md#ii2-serialization-screen) failed. This checkpoint preserves the 97,536,768 learned parameters by name and shape. It uses 16-key delta solves, decimal returns and the existing tokenizer. The supervised mix changed for 800 steps. The [new pin](docs/checkpoints.md#ii2-screen-boundary) is for research only. There is no deployment or automatic continuation.
