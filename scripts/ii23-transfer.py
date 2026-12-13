@@ -20,8 +20,8 @@ def parent():
     return prior["result"]
 
 
-def measure():
-    with plan.session("transfer") as (record, check):
+def measure(prefix=False):
+    with plan.session("prefix" if prefix else "transfer") as (record, check):
         from cahokia.compute.decimal import DecimalEngine
         from cahokia.eval import ii23_pairs, ii_readout_panel as panel, ii_serialization as serial
         from cahokia.eval.ii import generate
@@ -50,6 +50,12 @@ def measure():
         if identity != panel.FROZEN or len(trials) != 96 or len(old) != 96:
             raise ValueError("unrecognized transfer sample")
         record.update(approval=approval, generation=end["generation"], panel=identity)
+        if prefix:
+            prefixes(record, check, final, model, tok, engine, trials, old)
+            if state_digest(adapter, opt) != end["generation"]["digest"]:
+                raise ArithmeticError("changed adapter")
+            verify()
+            return
         rows = []
         for t, prior in zip(trials, old, strict=True):
             if (t.root, t.group) != (prior["root"], prior["group"]):
@@ -100,6 +106,60 @@ def measure():
         verify()
 
 
+def prefixes(record, check, final, model, tok, engine, trials, old):
+    """Localize a failure with identical answer prefixes. Never score the supplied tokens."""
+    import mlx.core as mx
+    from cahokia.data.chat import user_prompt_ids
+    from cahokia.data.tokenizer import encode_text
+    from cahokia.eval import ii_readout_panel as panel
+    from cahokia.eval.ii23_probe import rollout
+
+    reference = {(r["root"],r["group"]):r for r in final["result"]["numbers"] if r["depth"]==2}
+    samples = []
+    for t, prior in zip(trials, old, strict=True):
+        c = t.case
+        ids = user_prompt_ids(tok, c.text)
+        gold, foil = [encode_text(tok, x.answer)+[5] for x in (c,t.foil)]
+        d = next(i for i,(x,y) in enumerate(zip(gold,foil)) if x!=y)
+        start = int(c.answer.startswith("-"))
+        if ([t.root,t.group,gold,foil,d] != [prior[k] for k in ("root","group","gold","foil","diff")]
+                or d < start):
+            raise ValueError("different prefix")
+        ref = reference[t.root,t.group]
+        clock = mx.array([c.clock.features()])
+        tokens = mx.array([ids+[6]+gold[:-1]])
+        sample = {}
+        for label, case in (("native", c), ("swapped", t.foil)):
+            features = panel.verified(engine, case).features()
+            h, writer = model.forward(tokens, 2, positions=mx.array([len(ids)]),
+                                      returns=mx.array([features]), clock=clock)
+            if label == "native":
+                frozen = writer
+            elif not mx.array_equal(frozen, writer).item():
+                raise ArithmeticError("writer changed")
+            z = model.logits(h)[0,len(ids):].astype(mx.float32)
+            p = mx.softmax(z,axis=-1)[mx.arange(len(gold)),mx.array(gold)].tolist()
+            if p != ref[label]["prob"]:
+                raise ArithmeticError("teacher-forced scores changed")
+            choices = mx.argmax(z, axis=-1).tolist()
+            rank = (1+mx.sum(z[start] > z[start,gold[start]])+
+                    mx.sum(z[start,:gold[start]] == z[start,gold[start]])).item()
+            margin = (z[d,gold[d]]-z[d,foil[d]]).item()
+            # Skip examples with no unprovided numerical token left.
+            rest = None
+            if len(gold)>start+2:
+                reply, stop = rollout(model, tok, ids, clock, features, gold[:start+1])
+                rest = reply == tok.decode(gold[start+1:-1]) and stop == "turn"
+            sample[label] = dict(choices=choices, rank=rank, diff_margin=margin, rest=rest)
+            check()
+        samples.append(dict(root=t.root, group=t.group, **sample))
+    record["rows"] = samples
+
+
 if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--prefix", action="store_true")
     os.umask(0o077)
-    measure()
+    measure(parser.parse_args().prefix)
