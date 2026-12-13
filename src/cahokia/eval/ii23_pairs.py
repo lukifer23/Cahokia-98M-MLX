@@ -194,8 +194,8 @@ def qualify(model,tok,engine,check,parent):
             rows = serial.examples(i,held[0])
             batch = serial.materialize(tok,engine,rows)
             depth = ii22.stream(ii22.BASE+5*i+4)[2]
-            def measured(m):
-                return objective(m,depth)(*batch)
+            def measured():
+                return objective(model,depth)(*batch)
             loss,grad = nn.value_and_grad(model,measured)()
             mx.eval(loss,grad)
             total,partition,_ = groups(model,grad)
@@ -233,8 +233,8 @@ def qualify(model,tok,engine,check,parent):
                 or not mx.array_equal(w,other).item() or mx.any((mx.arange(x.shape[1])<pos[:,None])
                 & mx.any(swapped!=actual,axis=-1)).item()):
             raise ArithmeticError("causal or writer mismatch")
-        def reference(m):
-            return sum(losses(m,depth,data))
+        def reference():
+            return sum(losses(model,depth,data))
         original,grad = nn.value_and_grad(model,reference)()
         target = grad["reader"]["weight"][:,:32]
         if (not mx.array_equal(value,original).item() or not mx.array_equal(g,target).item()
