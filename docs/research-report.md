@@ -14,6 +14,8 @@
 
 **[II.2 screen](#ii2-serialization-screen).** A subsequent 800-update test improved register pairs to 27/28. All 96 primary numerical replies were negative. No greedy answer followed a same-sign change in value. False calls increased and Python retention failed. We stopped at 77,604.
 
+**[II.3 read-only study](#ii3-causal-audit).** The copy failures were immediate tool requests. Numerical substitutions barely changed decisions even with shared prefixes. We checked a late conditioning path without updating the model.
+
 ## Questions and design
 
 1. How do the marginal second and third pass effects evolve with applied targets, and how do the signs vary across domains and documents?
@@ -998,6 +1000,92 @@ The only joint hit came from a chain program that returned the expected value on
 Pooled BPB rose from 1.422705 to 1.450771 (+1.97%, just inside the 2% tolerance). Sixty of 72 documents worsened. The paired difference was +.02807 BPB (95% interval +.02264 to +.03325). Education rose from 1.32080 to 1.34706 and encyclopedia from 1.50140 to 1.52973. Python rose from 1.28872 to 1.31693 (+2.19%, outside tolerance). The independent 64-repository panel rose from 1.29334 to 1.31960 with 43 regressions. Its byte-pooled paired interval was +.01275 to +.03880 BPB, while the equal-repository interval included zero (−.00108 to +.03255). Code accounted for 260,895/2,621,440 new shifted targets and 43,497/409,600 in the last 100 steps. Only one final text step lacked code after the last code exposure. A long terminal gap is implausible. One endpoint cannot establish persistence or assign causality to the event ratio.
 
 **Next question.** Does the first answer decision suppress the numerical pathway before magnitude decoding? On retained weights, separate the probability of a second call, minus, digits and turn-end at the first answer position. Compare later digit likelihoods after an identical forced sign or initial digit under swapped returns. This would locate a routing or sign bottleneck versus failure to use the payload even after a matched prefix. Score forced prefixes separately. No training extension, rollback, new head, gain or recurrence change is supported by this screen.
+
+## II.3 causal audit
+
+**Decision, December 13.** The failure starts at different points on different tasks. Keep the II.2 no-go. A small reversible test of a *later* result interface on a frozen backbone has higher decision value than renewed joint training. We qualified differentiation only. There is no II.3 checkpoint. See the [protocol](evaluation.md#ii3-causal-protocol), [aggregate and source fingerprints](figures/ii23-audit.json), [future decision](training-plan.md#ii3-proposal) and [clean-start comparison](training-plan.md#cahokia-iii-feasibility).
+
+All parent / endpoint comparisons below use 76,804 and 77,604 with the same 16-key solver, Standard depth unless specified. Each arm uses real retained weights. We replayed 32 visible copies and the 96 primary arithmetic presentations, keeping the 32 underlying roots intact. We used the endpoint results to design these exploratory probes. They cannot revise II.2 thresholds.
+
+### Why every visible copy was invalid
+
+The restricted decoder observed token **6**, the call marker, in position zero on every endpoint row. Zero digits preceded it. No completed number was discarded. The ordinary decoder executed 32 valid but unnecessary programs, terminated 32 times and gave **one** exact answer. At the parent only one row hit this control. The restricted path ended 29 turns, hit its budget twice and copied 13 values. Production ended 30 turns and also copied 13. These results diagnose a routing failure on this instruction. They leave open how many values the endpoint could have copied under a different instruction.
+
+| Mean first decision on visible copies | Parent | Endpoint |
+|---|---:|---:|
+| P(call) | .22180 | .50262 |
+| P(turn) | .00048 | .00310 |
+| P(other controls combined) | .0000064 | .0000501 |
+| P(minus) | .72625 | .09958 |
+| P(canonical digit start), sum over 178 tokens | .03723 | .32152 |
+| P(strongest such token) | .00243 | .03912 |
+| P(correct token), mean rank | .40437, 19.63 | .09058, 17.66 |
+
+### Where the numerical decision fails
+
+On a different task, following a supplied marker and correct verified arithmetic result, all 96 endpoint generations started negative. The vocabulary has one minus token. On positive targets both the prior preference for minus and fragmentation across number starts matter.
+
+| Retained state and target | P(minus) | P(digit starts) | Best digit token | Correct token | Mean rank | Entropy in nats | Correct pooled sign / 48 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Parent positive | .8830 | .1083 | .0298 | .00226 | 43.33 | .75 | 0 |
+| Parent negative | .9113 | .0825 | .0224 | .9113 | 1 | .58 | 48 |
+| Endpoint positive | .4830 | .4606 | .0414 | .01044 | 37.13 | 3.05 | 17 |
+| Endpoint negative | .5198 | .4295 | .0393 | .5198 | 1 | 2.86 | 31 |
+
+Pooling would fix 17 positive signs and break 17 negative ones. All 17 recovered positive categories still chose the wrong numerical token. Endpoint mean probability of the **whole** reference magnitude conditional on a valid nonnegative start was .00641, or .00576 on negatives after supplying minus. End-turn is excluded from this particular statistic. Positive-target first-position tool and turn mass averaged .00340 and .00235.
+
+| Endpoint condition | Mean minus probability, positive targets | Negative targets |
+|---|---:|---:|
+| Verified | .4830 | .5198 |
+| Same-sign substitution | .4835 | .5188 |
+| Opposite sign only | .5317 | .4761 |
+| Magnitude removed | .4785 | .5147 |
+| Unavailable | .4804 | .4712 |
+
+A single sign-coordinate flip moves probabilities in the expected direction, but every flipped arm still chose minus. Combining the positive fragments into one sign choice alone cannot rescue this decoder.
+
+Under autonomous generation on the same 96 arithmetic prompts, the parent called and computed correctly 10 times, the endpoint 53. Both produced **zero exact replies and zero joint successes**. With a correct return supplied the corresponding exact counts were 0 and 1. Supplying minus on the 48 negative rows left only one exact generated magnitude at the endpoint. After additionally supplying the first numerical BPE token, **2/63** remaining nonempty numerical suffixes were correct versus 0/63 at the parent. Supplied digits receive no credit. The endpoint generated 12/96 correct units, 7/96 tens and 3/68 hundreds without prefix assistance. The first token is only part of the difficulty.
+
+### From injection to the next token
+
+For same-sign pairs, absolute projection differences survived BF16 conversion. The returned vector enters only after the writer in Standard. At the marker the mean anchor RMS grew from 78.73 to 116.15, the pass-two message from .884 to .896 and the projected return from 3.63 to 3.75. The ratio of these latter two signals to the anchor shrank to .77% and 3.23% at the endpoint (ratios of means). A bounded normalized message can become relatively weak as the anchor grows. This observation alone cannot establish fixed-point convergence.
+
+| Endpoint stage | Native RMS | RMS difference under substitution | Mean relative difference |
+|---|---:|---:|---:|
+| Reader FP32 | 3.7473 | 1.2687 | .37024 |
+| Reader BF16 | 3.7474 | 1.2688 | .37028 |
+| First pass hidden | 319.38 | 0 | 0 |
+| Second input | 116.21 | 1.2753 | .01098 |
+| Second hidden | 316.72 | 1.5142 | .00478 |
+| Suffix | 792.79 | 2.5534 | .00322 |
+| Final normalized state | 2.812 | .00387 | .00137 |
+| Tied logits | 26.57 | .06311 | .00237 |
+
+At the first differing target/foil token, the endpoint's mean correct-minus-foil margin improved by .00911 nats with the genuine payload versus the swapped one (root bootstrap 95% interval 0 to .01855). The greedy decision changed **0/96** times. In the 30 cases already sharing numerical tokens the equal-root effect was −.00198 [−.01190, .00794]. Native mean correct-token probability at divergence was .01376, against .10850 for turn. The matched signal is small even after holding the initial decision fixed.
+
+Repeating the unmodified return projection at each causal answer position increased mean Jensen–Shannon divergence at the next position from .000052 to .000087 nats. The improvement over marker-only in full target log likelihood advantage (true versus swapped payload, including turn) was .00602 [−.00311, .01500]. First-divergence margin effect increased by .00358 [−.00293, .01042]. No first-divergence greedy corrections resulted. Repetition in an untrained location has weak evidence. It did not recover useful routing or prove that trained persistence would fail.
+
+### Action and program transfer
+
+The two-action panel has eight roots and 128 matched variants. Both actions expect two-digit signed integers. Pairs with both calls / neither / reversed / correct changed from 20/105/2/1 to **88/40/0/0**. Endpoint call rates were 88/128 for each role, giving 50% precision and balanced accuracy. All 88 requested computations executed, 56 returned the correct value and zero gave a joint answer. Direct exact fell from 32 to 16. Mean P(call) was .45510 on retrieval and .45533 on computation. Every clock condition had 22/32 calls per role. Putting the computation rule first yielded 40/64 retrieval calls versus 48/64 with it second. Each requested retrieval key had 44/64. Higher word overlap with the training rules gave 40/64 versus 48/64 in the lower bin. Root attributes covary.
+
+In 32 layouts at one fixed clock per root, switching both signs or growing both absolute operands by one moved P(call) by a mean **absolute** .1180 or .1003. Replacing the linking verb, replacing key names or switching the operator moved it by .0577, .0294 or .0264. None yielded even one perfectly distinguished pair. The native *signed* action contrast there was −.00017. These metrics differ in aggregation. Numeric content influences the routing prior, but the controls cannot establish that answer type drives it across arbitrary prompts.
+
+We replayed 168 autonomous base and edit calls or misses at each checkpoint and challenged successful tapes by changing semantic inputs. The 28 register bases and 27 correct edits at the endpoint all used their reference programs (parent 28 and 24). No expiry computation succeeded. For sums, slot two went from 27 ADDs at the parent to 10 ADDs and 15 MINs at the endpoint. Of 25 requested endpoint sums, 22 tapes ended short. All 20 correct parent sums were canonical. None remained correct. Among 11 endpoint minimum hits, **seven admit concrete counterexamples**, three survived finite checks and one was canonical. The two edited-chain joint hits included one counterexample and one finite-only match. Neither establishes general algorithm acquisition. The [historical joint metric](#ii2-serialization-screen) remains intact.
+
+### Language, scheduling and update exposure
+
+Independent reaggregation gave 19/24 educational, 22/24 encyclopedia, 19/24 Python documents and 43/64 separate repositories worse at the endpoint. The broad deterioration (+1.97% pooled, +2.19% Python) coincided with higher event frequency, changing content and the solver transition. Code occupied 9.95% of the screen and 10.62% of the final 100 text updates. Recency offers little support for a simple lack-of-code explanation.
+
+The 2,560 event rows contributed 8,073 assistant targets and 2,822 fields across 160 optimizer steps. Natural text contributed 2,621,440 targets over 640 steps. The 20% procedural **step** share and .31% assistant share of next-token labels describe different exposures. Each procedural update sums separately normalized assistant and field means. All 160 clipped, as did 619/640 text steps. The learning-rate multiplier was one. All parameters participated in the optimizer. Natural text bypasses supervised programs, but optimizer moments can carry across streams.
+
+Actual FP32 displacement divided by parent L2 was 40.23% for outer blocks, 40.06% for shared blocks, 14.03% for the tied embedding, 9.89% writer, 8.91% clock, 5.29% reader and 1.20% message. The last four event batches differentiated anew at the fixed endpoint had total gradient norms 10.65–15.17, of which the tied embedding norms were 10.43–14.96 and reader norms .000370–.000515. These are diagnostic replays. Hybrid Muon and Adam normalization, clipping and momentum preclude assigning those displacements to particular batches. The [schedule audit](evaluation.md#ii3-causal-protocol) confirms a deterministic exposure problem. It cannot attribute language drift to the confound.
+
+### Which interface to test
+
+For each of 94 negative correct-minus-best-rival gaps at the first differing decision we divided the absolute gap by the Frobenius norm of its gradient with respect to the 32 numerical reader columns. This is the shortest displacement to a tie in a **local linear approximation for one decision**. The median was 713.12 at the parent and 2,973.26 at the endpoint. Compare the full reader's measured displacement of 9.45. These distant extrapolations are unreliable as training predictions. They indicate poor local leverage. The derivative of an unconstrained linear map of the same inputs immediately after normalization instead gave median distances .847 and .650. That calculation is analytical, separate from the nonlinear candidate below.
+
+A frozen-backbone, zero-residual adapter gives an explicit late route without moving ordinary language weights. Standard first-batch-of-depth output gradient norms were measurable and the initial outputs were unchanged. No trained adapter exists. The [proposal](training-plan.md#ii3-proposal) specifies the exact intervention. A typed deterministic executor already exists. The unresolved task is learning to serialize the value **and** invoke the right computation. A post-return intervention structurally cannot repair the initial request on an unchanged prefix.
 
 ## Threats to validity and reproducibility
 
