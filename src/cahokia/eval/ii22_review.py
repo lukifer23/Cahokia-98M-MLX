@@ -80,3 +80,37 @@ def measure(model,dataset,tok,engine,state,check):
     results["numbers"] = numbers
     results["sign"] = polarity(model,tok,engine,[t.case for t in trials if t.group=="novel"],check)
     return dict(**results,inputs=prompts.hexdigest(),panel=identity)
+
+
+def controls(model, tok, engine, check):
+    """Supplementary A0 and wording contrasts. Never used to move a gate."""
+    from cahokia.data.events import batch
+    from cahokia.eval.ii_readout_cache import compare
+    from cahokia.eval.ii_serialization import PROMPTS
+    from cahokia.training.ii import check_causality
+
+    identity,trials = panel.panel(tok,check)
+    if identity!=panel.FROZEN:
+        raise ValueError("unrecognized readout panel")
+    novel = [t for t in trials if t.group=="novel"]
+    probe = batch(tok,engine,[t.case for t in novel[:16]])
+    cache = []
+    for i in (0,1,7,15):
+        for depth in (1,2,3):
+            cache.append(compare(model,probe,i,depth,precision="bf16",sequential=False))
+            check()
+    rows = []
+    for trial in novel:
+        c,foil = trial.case,trial.foil
+        a,b = panel.verified(engine,c), panel.verified(engine,foil)
+        if panel.gain(a,0)!=panel.gain(b,0):
+            raise ValueError("uncontrolled sign, zero or metadata")
+        for i,text in enumerate((c.text,panel.NEUTRAL,*PROMPTS)):
+            case = replace(c,text=text)
+            result = dict(root=trial.root,wording=i)
+            for label,vector in (("native",a.features()),("swapped",b.features()),("removed",panel.gain(a,0))):
+                result[label] = score(model,tok,case,foil,2,vector)
+                check()
+            rows.append(result)
+    return dict(panel=identity,wording=hashlib.sha256(canonical(PROMPTS)).hexdigest(),
+                cache=cache,causal=check_causality(model,probe),rows=rows)

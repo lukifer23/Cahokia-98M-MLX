@@ -12,11 +12,11 @@ from cahokia.runtime.supervisor import status, atomic_json
 
 def main(mode, pin):
     home = artifact_home()
-    phase = "ii22-post" if mode == "post" else "ii22-diagnostic"
+    phase = "ii22-post" if mode not in ("parent","repair") else "ii22-diagnostic"
     record = {"mode":mode, "commit":plan.revision(), "pin":pin}
     with compute_session(phase,receipt=record) as remaining:
         started = time.monotonic()
-        budget = min(remaining,(600 if mode=="post" else 1800)-previous_phase_seconds(phase))
+        budget = min(remaining,(600 if phase=="ii22-post" else 1800)-previous_phase_seconds(phase))
         if budget < 100 or status("cahokia-ii")["worker_lock_held"]:
             raise RuntimeError("insufficient review allowance or active worker")
         guard = ResourceGuard(home,power_telemetry_only=True)
@@ -46,7 +46,7 @@ def main(mode, pin):
         base = home/"milestones/cahokia-ii"/pin
         state = verify_generation(base)
         parent = plan.parent_state()
-        if mode=="post":
+        if mode.endswith("post"):
             plan.check_sources(base,state,plan.SOURCE)
             plan.validate(state)
         elif state != parent or plan.sha(base/"complete.json") != plan.PARENT:
@@ -73,6 +73,10 @@ def main(mode, pin):
         if mode=="repair":
             from cahokia.eval.ii22_checks import qualify
             result = qualify(model,parts,tok,engine,check)
+        elif mode.startswith("control-"):
+            from cahokia.eval.ii22_review import controls
+            model.set_delta_size(plan.DELTA)
+            result = controls(model,tok,engine,check)
         else:
             from cahokia.eval.ii22_review import measure
             model.set_delta_size(plan.DELTA)
@@ -92,6 +96,6 @@ def main(mode, pin):
 
 if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode",choices=("repair","parent","post"))
+    parser.add_argument("mode",choices=("repair","parent","post","control-parent","control-post"))
     args = parser.parse_args()
-    main(args.mode,"ii22-screen" if args.mode=="post" else "ii-2h")
+    main(args.mode,"ii22-screen" if args.mode.endswith("post") else "ii-2h")
