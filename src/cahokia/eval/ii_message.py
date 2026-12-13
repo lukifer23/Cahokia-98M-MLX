@@ -92,6 +92,8 @@ class MessageView:
         if clock is None:
             clock = mx.zeros((1, 12))
         anchor = blocks(model.input_embeddings(tokens).astype(dtype), 0, 5)
+        if trace is not None:
+            trace["anchor"] = anchor
         program = result = None
         for j in range(depth):
             step = mx.broadcast_to(mx.array([math.log1p(j), math.sin(j), math.cos(j)]), (1, 3))
@@ -108,6 +110,8 @@ class MessageView:
                     message = mx.take(message, self.indices, axis=-1)
                 elif self.mode == "zero":
                     message = mx.zeros_like(message)
+                if trace is not None:
+                    trace[f"pass_{j+1}_message"] = message
                 x = x+message
                 if result is not None:
                     x = x+result
@@ -128,6 +132,8 @@ class MessageView:
         if trace is not None:
             trace["suffix_input"] = h
         x = blocks(h, len(order)-5, len(order))
+        if trace is not None:
+            trace["suffix_output"] = x
         if cache is not None:
             cache.segment = segment[:, -1:]
             cache.signature = (1, dtype)

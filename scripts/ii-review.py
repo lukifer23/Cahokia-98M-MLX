@@ -194,10 +194,17 @@ def review(args, emit, deadline):
             check()
         if len(paired) == 3:
             emit({"paired_depth": compare_depths(paired)})
-    if args.events or any(getattr(args, key) for key in EVENT_REVIEWS):
+    if args.readout or args.events or any(getattr(args, key) for key in EVENT_REVIEWS):
         from cahokia.compute.decimal import DecimalEngine, VERSION as decimal
         engine = DecimalEngine() if state.get("representation") == decimal else ProgramEngine()
         tokenizer = load_tokenizer(dataset / "tokenizer.json")
+    if args.readout:
+        from cahokia.eval.ii_readout import measure
+        from cahokia.eval.ii_readout_panel import PIN
+        if (file_digest(base / "complete.json") != PIN or state["update"] != 76804
+                or state["representation"] != decimal or subprocess.check_output(["git", "status", "--porcelain"])):
+            raise ValueError("requires clean ii-2h readout")
+        measure(model, optimizer, tokenizer, engine, check, emit, args.readout)
     if args.curriculum:
         check_curriculum(model, state, base, tokenizer, engine, args.depth, emit, check)
     if args.events:
@@ -305,8 +312,12 @@ def parse_args(argv=None):
     parser.add_argument("--execution", action="store_true", help="profile supplied marker and counterfactual returns")
     parser.add_argument("--supplement", action="store_true", help="Standard action and numerical audit at II.1 review")
     parser.add_argument("--numerics", action="store_true", help="compare gradients, resets and cached tool positions")
+    parser.add_argument("--readout", choices=("gain", "gradients"), help="isolated, time-limited II.2 diagnostic")
     args = parser.parse_args(argv)
-    full = any(getattr(args, key) for key in EVENT_REVIEWS)
+    if args.readout and (args.pin != "ii-2h" or args.depth or args.maximum or args.events or args.language
+                         or any(getattr(args, k) for k in EVENT_REVIEWS)):
+        parser.error("--readout requires only --pin ii-2h")
+    full = bool(args.readout) or any(getattr(args, key) for key in EVENT_REVIEWS)
     if args.depth is None:
         args.depth = [1, 2, 3] if full else [2]
     if args.supplement and (args.depth != [2] or args.pin not in ("ii-pre-refinement", "ii-2h")
@@ -326,8 +337,16 @@ def parse_args(argv=None):
 
 def main():
     args = parse_args()
-    with compute_session("ii-checkpoint-review") as remaining:
-        deadline = time.monotonic() + remaining - 60
+    phase = "ii22-diagnostic" if args.readout else "ii-checkpoint-review"
+    receipt = {}
+    with compute_session(phase, receipt=receipt) as remaining:
+        started = time.monotonic()
+        if args.readout:
+            from cahokia.campaign import previous_phase_seconds
+            remaining = min(remaining, 1800-previous_phase_seconds(phase))
+            if remaining < 150:
+                raise RuntimeError("insufficient II.2 review allowance")
+        deadline = started + remaining - 60
         directory = artifact_home() / "runs" / "ii-reviews"
         directory.mkdir(exist_ok=True)
         with (directory / f"{time.time_ns()}-{os.getpid()}.jsonl").open("x", buffering=1) as log:
@@ -335,11 +354,15 @@ def main():
                 line = json.dumps(row, allow_nan=False)
                 print(line, file=log)
                 # Keep raw generated answers and decoded programs in the local receipt only.
+                if "readout" in row:
+                    return
                 private = next((key for key in ("diagnostics", "transfer", "places", "supplement") if key in row), None)
                 if private:
                     print(json.dumps({"recorded": private, "depth": row[private]["depth"]}), flush=True)
                 else:
                     print(line, flush=True)
+            if args.readout:
+                emit(dict(readout_session=receipt, mode=args.readout))
             review(args, emit, deadline)
 
 
