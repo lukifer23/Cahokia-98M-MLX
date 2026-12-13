@@ -4,6 +4,22 @@
 
 [Living analysis](../research-report.md#cahokia-ii1) · [Intervention](../checkpoints.md#ii1-boundary) · [Decision criteria](../evaluation.md#ii1-decision-rules-frozen-before-its-first-update)
 
+**Final two-hour tables.** [Primary](ii-primary-76804.json) and [paired scenarios](ii-pair-71502-76804.json) use ledger rows 226 and 228 under `c9da113`. [Controls](ii-controls-76804.json) and [paired numerical estimates](ii-places-76804.json) use 229 and 230. [Exploratory audit](ii-assessment-76804.json) uses 232 and 233 under `3964a2d`. The private input identities differ by protocol. Keep each evaluator pair together. [Window charges](ii-windows-76804.json), [verified states](ii-weights-76804.json), [last interval movement](ii-movement-76804.json), [reader](ii-encoding-76804.json) and [265 applied batches](ii-verified-places-76804.json) support the [decision](../research-report.md#two-hour-decision).
+
+[Language and calls](ii-windows-76804.png) uses window charges and the parent review. [Program and answer outcomes](ii-results-76804.png) uses the paired scenarios and exploratory audit. [Recency and digits](ii-recency-76804.png) uses the same audit. Reproduce those PNGs with the plotter command below. For local authenticated receipts use the following commands in a released slot. Audit and geometry runs also require the campaign ledger.
+
+```sh
+uv run --frozen python scripts/ii-evidence.py --through 76804 --windows
+uv run --frozen python scripts/ii-evidence.py --through 76804 --periodic --reviews-only --reviews 226 228
+uv run --frozen python scripts/ii-compare.py --refined ii-2h --before 226 --after 228
+uv run --frozen python scripts/ii-evidence.py --through 76804 --periodic --reviews-only --reviews 229 230
+uv run --frozen python scripts/ii-compare.py --refined ii-2h --controls --before 229 --after 230
+uv run --frozen python scripts/ii-assess.py --before 232 --after 233
+uv run --frozen python -m unittest tests.test_ii_supplement
+```
+
+The inspected rolling pair is time-specific. Use `scripts/ii-state.py --pin ii-pre-refinement --movement` while these generations remain available and select the last interval to exclude migration. Use `scripts/ii-encoding.py --pin ii-2h` and `scripts/ii-procedures.py --refinement 265` with the same restrictions as the historical runs below.
+
 The [window figure](ii-windows-72772.png) uses [complete worker segments](ii-windows-72772.json) plus the [operator-pause score](ii-primary-71502.json). Each line ends at its own recipe boundary. The [matched comparison](ii-pair-64622-71502.json) used ledger 213 then 212, and the [pre-intervention controls](ii-controls-71502.json) used 215 and 216. The [encoding comparison](ii-encoding-71502.json) holds the day-one canonical support fixed. The [procedural audit](ii-verified-places.json) is prospective. [Qualification](ii-qualification-71502.json) identifies the unchanged and changed slices and the exact source. The [movement file](ii-movement-72111.json) retains only within-II.1 differences captured from rolling saves. These snapshots cannot be reconstructed after rotation. [Restore comparisons](ii-parity-72772.json) use 222 and 225.
 
 Run these read-only reports against local receipts. The training export checks update order, ledger charges, digest continuity, first stream, curriculum origin and the single transformation. Timing by stream and depth separates the first observation in each process. All charged figures include startup, checkpoints and validation. Recent code exposure includes document controls and counts only natural updates. No prompts, individual replies or per-case likelihoods are released.

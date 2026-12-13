@@ -850,6 +850,69 @@ def ii_windows(source, output, data):
     finish(fig, output, f"ii-windows-{data['through']}")
 
 
+def ii_results(source, output):
+    """Render counts, preserving the distinction between execution and final answers."""
+    pair = json.loads((source / "ii-pair-71502-76804.json").read_text())
+    data = json.loads((source / "ii-assessment-76804.json").read_text())
+    colors = ("#6c8192", "#126b66")
+    fig, axes = plt.subplots(1, 2, figsize=(12, 6))
+    fig.subplots_adjust(left=.08, right=.97, top=.73, bottom=.29, wspace=.29)
+    heading(fig, "What changed after two hours of II.1?",
+            "Standard depth    ·    One training history    ·    The reader, examples and return supervision changed together",
+            "Left, both computations must be right in a matched scenario. Right, the model decides whether to call, then generates its answer.")
+    for j, (label, field) in enumerate((("II at 71,502", "before"), ("II.1 at 76,804", "after"))):
+        families = pair["depths"]["2"]["families"]
+        original = data["observations"][j]["groups"]["original"]
+        for ax, values in (
+                (axes[0], [families[k]["autonomous"]["both_value"][field]
+                           for k in ("registers", "expired", "chain")]),
+                (axes[1], [original[k] for k in ("true_calls", "correct", "joint", "false_calls")])):
+            bars = ax.bar([i+(j-.5)*.38 for i in range(len(values))], values, width=.34, color=colors[j], label=label)
+            ax.bar_label(bars, padding=4, fontsize=10)
+    for ax, title, labels, limit in (
+            (axes[0], "A    Both values correct, out of 28", ["Registers", "Expiry", "Reduction"], 28),
+            (axes[1], "B    Original call outcomes, out of 16",
+             ["Required\ncalls made", "Correct\nvalues", "Value and\nanswer", "False\ncalls"], 16)):
+        ax.set_title(title, loc="left", fontsize=12, weight="bold", pad=14)
+        ax.set_xticks(range(len(labels)), labels)
+        ax.set_yticks(range(0, limit+1, 4))
+        ax.set_ylim(0, limit+1)
+        ax.grid(axis="y")
+    axes[0].legend(ncol=2, loc="upper left", bbox_to_anchor=(-.03, -.23))
+    fig.text(.564, .135, "False calls use the separate 16 direct-answer cases.", fontsize=9, color=MUTED)
+    finish(fig, output, "ii-results-76804")
+
+
+def ii_recency(source, output):
+    data = json.loads((source / "ii-assessment-76804.json").read_text())
+    sample = [r for r in data["recency"] if r["update"] >= 35000]
+    fig, (gap, reader) = plt.subplots(1, 2, figsize=(12, 6))
+    fig.subplots_adjust(left=.09, right=.96, top=.73, bottom=.26, wspace=.30)
+    heading(fig, "Two constraints on the interpretation",
+            "Recent Python exposure varies across checkpoints. Digit exposure varies by decimal place within II.1.",
+            "Each point is a repeated evaluation. Gaps count natural updates only. The right panel counts occupied digits in verified II.1 returns.")
+    for k, name, color in ((False, "Earlier II", "#6c8192"), (True, "II.1", "#a1432f")):
+        group = [r for r in sample if (r["update"] > 71502) == k]
+        gap.scatter([r["since_code"] for r in group], [r["domains"]["code"] for r in group],
+                    marker="s" if k else "o", label=name, s=36, color=color, alpha=.9)
+    gap.set_title("A    Python bits per byte since update 35,000", loc="left", weight="bold", fontsize=11, pad=12)
+    gap.grid(axis="y")
+    gap.set_xlabel("Consecutive updates without Python")
+    gap.legend(loc="upper left", ncol=2, bbox_to_anchor=(-.04, -.2))
+    positions = data["exposure"]["consumed"]["positions"][:5]
+    values = [[counts.get(str(i), 0) for i in range(10)] for counts in positions]
+    reader.set_title("B    Digit counts by place", loc="left", weight="bold", fontsize=11, pad=12)
+    reader.imshow(values, cmap="GnBu", aspect="auto", vmin=0)
+    reader.set_xticks(range(10))
+    reader.set_xlabel("Digit")
+    reader.set_yticks(range(5), ["1", "10", "100", "1k", "10k"])
+    for j, row in enumerate(values):
+        for i, n in enumerate(row):
+            reader.text(i, j, str(n), fontsize=8, ha="center", va="center",
+                        color="white" if n > max(map(max, values))*.65 else INK)
+    finish(fig, output, "ii-recency-76804")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="folder holding sanitized CSV and JSON snapshots")
@@ -864,6 +927,9 @@ def main():
     setup()
     for path in sorted(args.source.glob("ii-windows-*.json")):
         ii_windows(args.source, args.output, json.loads(path.read_text()))
+    if (args.source / "ii-assessment-76804.json").exists():
+        ii_results(args.source, args.output)
+        ii_recency(args.source, args.output)
     if (args.source / "ii-mechanisms-69205.json").exists():
         ii_reader(args.source, args.output)
     if (args.source / "ii-exposure-65551.json").exists():
