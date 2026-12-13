@@ -116,6 +116,19 @@ class ReleasedEvidence(unittest.TestCase):
             self.assertEqual(pair["both"] + pair["correct"], groups["actions/compute"]["called"])
             self.assertEqual(pair["both"] + pair["reversed"], groups["actions/read"]["called"])
             self.assertEqual(sum(pair[k] for k in ("both", "neither", "correct", "reversed")), 128)
+            wording = Counter(observation["paired_addition"])
+            self.assertEqual(wording["pairs"], 64)
+            self.assertEqual(wording["pairs"], sum(wording[k] for k in (
+                "original_only", "paraphrase_only", "both_called", "neither")))
+            self.assertLessEqual(wording["common_roots"], min(8, wording["both_called"]))
+            self.assertEqual(groups["crossed/add"]["called"],
+                             wording["original_only"]+wording["paraphrase_only"]+2*wording["both_called"])
+            crossed, = [m["crossed"] for m in table("controls")[index]["measurements"] if "crossed" in m]
+            for variant, label in enumerate(("original", "paraphrase")):
+                cells = [v for key, v in crossed["cells"].items()
+                         if key.startswith("add/") and int(key.split("/")[2]) == variant]
+                self.assertEqual(sum(c["called"] for c in cells), wording["both_called"]+wording[label+"_only"])
+                self.assertLessEqual(wording[label+"_correct"], sum(c["correct_program_value"] for c in cells))
         for segment in table("windows")["segments"][2:4]:
             row = segment["evaluations"][-1]
             for key, family in row["families"].items():

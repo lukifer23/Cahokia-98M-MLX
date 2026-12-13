@@ -10,8 +10,9 @@ from pathlib import Path
 from statistics import mean, median, quantiles
 
 from cahokia.campaign import artifact_home
+from cahokia.compute.integers import strict_literals
 from cahokia.data.ii_places import START
-from cahokia.eval import confirmation, ii_supplement as protocol, ii_support as support
+from cahokia.eval import confirmation, ii_crossed, ii_supplement as protocol, ii_support as support
 from cahokia.eval.language import summarize_language
 from cahokia.runtime import ii_migration as migration
 from cahokia.runtime.ii_health import describe
@@ -54,6 +55,37 @@ def selection(rows):
                 mean_probability=mean(r["probability"] for r in rows), median_margin=median(r["margin"] for r in rows))
 
 
+def paired_wording(rows):
+    """Separate selection changes from execution differences on common calls."""
+    variants = {}
+    for (root, family, extended, paraphrase), cases in ii_crossed.crossed():
+        if family != "add":
+            continue
+        for clock, case in enumerate(cases):
+            variants[root, extended, clock, paraphrase] = case
+    pairs = {}
+    for key, row in zip(variants, rows, strict=True):
+        pairs.setdefault(key[:3], {})[key[3]] = row
+    counts = Counter()
+    common_roots = set()
+    for key, pair in pairs.items():
+        a, b = (variants[(*key, j)] for j in (0, 1))
+        if ((a.clock, a.program, a.answer) != (b.clock, b.program, b.answer)
+                or strict_literals(a.text) != strict_literals(b.text)):
+            raise ValueError("unmatched addition contrast")
+        x, y = pair[0], pair[1]
+        counts["pairs"] += 1
+        if x["called"] and y["called"]:
+            counts["both_called"] += 1
+            common_roots.add(key[0])
+            counts["original_correct"] += x["correct"]
+            counts["paraphrase_correct"] += y["correct"]
+            counts["both_correct"] += x["correct"] and y["correct"]
+        else:
+            counts["original_only" if x["called"] else "paraphrase_only" if y["called"] else "neither"] += 1
+    return dict(counts, common_roots=len(common_roots))
+
+
 def split_decisions(rows, events):
     groups = defaultdict(list)
     panel = list(protocol.generation_cases(support.action_pairs()))
@@ -78,7 +110,7 @@ def split_decisions(rows, events):
         pairs[key] += 1
         pairs["higher_on_compute"] += compute["probability"] > read["probability"]
         pairs["margin_gain"] += compute["margin"]-read["margin"]
-    return dict(groups=output, paired_actions=pairs)
+    return dict(groups=output, paired_actions=pairs, paired_addition=paired_wording(groups["crossed/add"]))
 
 
 def readouts(rows):
