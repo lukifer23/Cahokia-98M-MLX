@@ -175,6 +175,106 @@ def collect(last, ledger, periodic=False):
                       parts=len(identity["dataset_prefix_sha256"]), sha256=digests)
 
 
+def profile(rows):
+    """Warmup means first observation of each stream and depth in this process."""
+    groups, cold = {}, []
+    for r in rows:
+        k = r["stream"]+str(r["depth"])
+        if k not in groups:
+            cold.append(r)
+            groups[k] = []
+        else:
+            groups[k].append(r)
+
+    def timing(block):
+        fields = ("update_seconds", "data_seconds", "forward_backward_seconds",
+                  "gradient_norm_seconds", "optimizer_seconds")
+        return dict(updates=len(block), **{k: sum(r[k] for r in block) for k in fields})
+
+    return dict(first=timing(cold), by_depth={k: timing(v) for k, v in groups.items()})
+
+
+def windows(rows, history, ledger):
+    """Closed training segments only. Validate the migration against the prior qualification."""
+    import runpy
+    from cahokia.runtime.ii_window import BASE, LIMITS
+
+    count_sources = runpy.run_path(str(Path(__file__).with_name("audit-dynamics.py")))["source_counts"]
+
+    def recency(header, end):
+        recent = [r for r in rows[:int(end)] if r["stream"] == "text"][-100:]
+        count_sources(header, recent)
+        gap = next((j for j, r in enumerate(reversed(recent)) if r["source_counts"]["code"]), len(recent))
+        return dict(gap=gap, fractions={str(n): sum(r["source_counts"]["code"] for r in recent[-n:])/(4096*n)
+                                        for n in (1, 5, 20, 100)})
+
+    if history["through"] <= migration.UPDATE:
+        raise ValueError("expected an II.1 endpoint")
+    segments, charges = [], 0.
+    starts = history["segments"]
+    for i, entry in enumerate(starts):
+        start = entry["from_update"]
+        if start < transition.UPDATE:
+            continue
+        end = starts[i+1]["from_update"] if i+1 < len(starts) else history["through"]
+        steps = rows[start:end]
+        events = [r for r in steps if r["stream"] == "events"]
+        text = [r for r in steps if r["stream"] == "text"]
+        saves = [r for r in history["saves"] if start < r["update"] <= end]
+        evals = [r for r in history["evaluations"] if start < r["update"] <= end]
+        session = ledger.execute("SELECT pid, start_utc, seconds FROM compute WHERE id=? "
+                                 "AND phase='managed-ii-broad' AND outcome='completed'",
+                                 (entry["ledger_row"],)).fetchone()
+        if not session or saves[-1]["update"] != end:
+            raise ValueError("not a durable closed segment")
+        pid, utc, charge = session
+        path, = run_path("cahokia-ii").glob(f"*-{pid}-hybrid.jsonl")
+        header, restore, *log = json_lines(path)
+        if (header["ledger_start_utc"] != utc or header["ledger_row_id"] != entry["ledger_row"]
+                or log[-1].get("update", end) != end or ("checkpoint" not in log[-1] and not evals)
+                or sum("useful_targets" in r for r in log) != len(steps)
+                or list(restore["next"]) != list(stream_at(start-restore["mastery_updates"]))):
+            raise ValueError("incomplete segment")
+        for event in evals:
+            event["recent_code"] = recency(header, event["update"])
+        if start == transition.UPDATE:
+            prior = [dict(update=e["update"], bpb=e["domains"]["code"], **recency(header, e["update"]))
+                     for e in history["evaluations"] if 35000 <= e["update"] <= migration.UPDATE]
+            parent = recency(header, migration.UPDATE)
+        k = header.get("refinement_window", "mixed")
+        if start >= migration.UPDATE:
+            migrations = [r["migration"] for r in log if "migration" in r]
+            if start == migration.UPDATE:
+                record = json.loads(refined.record_path(header["sources"]).read_bytes())
+                if (migrations != [record["migration"]] or record["commit"] != entry["commit"]
+                        or record["migration"]["original"] != entry["verified"]):
+                    raise ValueError("different migration")
+            elif migrations:
+                raise ValueError("repeated migration")
+            charges += charge
+            if (header["scheduled_broad_seconds"] != BASE+LIMITS[k] or charges > LIMITS[k]
+                    or log[-1].get("evaluation") != "after"):
+                raise ValueError("window or outgoing measurement mismatch")
+        samples = [r["system"] for r in log if "system" in r]
+        swaps = [s["swap_used_mib"] for s in samples]
+        sync = sum(r["update_seconds"] for r in steps)
+        target_count = sum(r["useful_targets"] for r in text)
+        segments.append(dict(**entry, window=k, through=end, seconds=charge, saves=saves, evaluations=evals,
+                             receipt_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+                             first_depth=steps[0]["depth"], first_stream=steps[0]["stream"],
+                             text=describe(text), events=describe(events), profile=profile(steps),
+                             calls=sum(r["required_calls"] for r in events),
+                             selected_batches=sum(r["predicted_programs"] for r in events),
+                             peak_bytes=max(r["peak_bytes"] for r in steps),
+                             memory_samples=len(samples), swap_mib=[min(swaps), max(swaps), swaps[-1]],
+                             thermal_warnings=sum(bool(s["thermal_warning"]) for s in samples),
+                             seconds_synchronized=sync, seconds_data=sum(r["data_seconds"] for r in steps),
+                             seconds_saving=sum(s["seconds"] for s in saves),
+                             charged_targets_s=target_count/charge, synchronized_targets_s=target_count/sync))
+    return dict(through=history["through"], sha256=history["sha256"], segments=segments,
+                parent_recency=parent, prior_python=prior, refinement_seconds=charges)
+
+
 def capacities(parts, tip):
     base = artifact_home() / "data"
     lengths = (1024, 2048, 4096, 8192, 12288, 16384)
@@ -657,11 +757,17 @@ if __name__ == "__main__":
     parser.add_argument("--reviews", nargs="+", type=int)
     parser.add_argument("--reviews-only", action="store_true", help="print separate sanitized review aggregates")
     parser.add_argument("--periodic", action="store_true", help="export aggregates without replacing opening evidence")
+    parser.add_argument("--windows", action="store_true", help="closed mixed and II.1 sessions through an exit")
     args = parser.parse_args()
+    if args.windows and (args.reviews or args.periodic):
+        parser.error("--windows is a standalone training export")
     if args.reviews_only and (not args.reviews or not args.periodic):
         parser.error("--reviews-only requires --periodic and --reviews")
     with closing(sqlite3.connect(f"{(artifact_home() / 'campaign.sqlite3').as_uri()}?mode=ro", uri=True)) as ledger:
-        rows, info = collect(args.through, ledger, args.periodic)
+        rows, info = collect(args.through, ledger, args.periodic or args.windows)
+        if args.windows:
+            print(json.dumps(windows(rows, info, ledger), allow_nan=False, separators=(",", ":")))
+            raise SystemExit(0)
         if args.reviews:
             info["reviews"] = collect_reviews(ledger, args.reviews, {(s["update"], s["digest"]) for s in info["saves"]})
     if args.reviews_only:

@@ -32,6 +32,40 @@ class PublishedReviewTest(unittest.TestCase):
             self.assertEqual(review["targets"], sum(int(r["useful_targets"]) for r in self.rows[:review["update"]]))
             self.assertEqual(review["unchanged_verified"], review["outcome"] == "completed")
 
+    def test_refinement_windows(self):
+        root = Path(__file__).resolve().parents[1] / "docs" / "figures"
+        check = json.loads((root / "ii-qualification-71502.json").read_text())
+        trial = check["migration"]
+        self.assertEqual(trial["before"]["unchanged"], trial["after"]["unchanged"])
+        self.assertEqual(trial["after"]["steps"], [71502]*3)
+        self.assertEqual(check["parameters"], 97536768)
+        paths = list(root.glob("ii-windows-*.json"))
+        self.assertTrue(paths)
+        for path in paths:
+            info = json.loads(path.read_text())
+            mixed, *refined = info["segments"]
+            self.assertEqual(mixed["saves"][-1]["digest"], trial["original"])
+            previous, spent = mixed, 0.
+            for row in refined:
+                self.assertEqual(row["from_update"], previous["through"])
+                self.assertEqual(row["verified"], previous["saves"][-1]["digest"])
+                self.assertEqual(row["text_cursor"], previous["text_cursor"] + previous["text"]["targets"])
+                self.assertEqual(row["event_cursor"], previous["event_cursor"] + previous["events"]["updates"]*16)
+                self.assertEqual(row["selected_batches"], 0)
+                self.assertEqual(row["commit"], check["commit"])
+                self.assertEqual(row["parent"], trial["parent"])
+                self.assertEqual(row["saves"][-1]["update"], row["through"])
+                self.assertEqual(row["evaluations"][-1]["kind"], "after")
+                self.assertAlmostEqual(row["text"]["targets"]/row["seconds"], row["charged_targets_s"])
+                profile = row["profile"]
+                self.assertAlmostEqual(profile["first"]["update_seconds"] +
+                                       sum(p["update_seconds"] for p in profile["by_depth"].values()),
+                                       row["seconds_synchronized"])
+                previous = row
+                spent += row["seconds"]
+            self.assertAlmostEqual(info["refinement_seconds"], spent)
+            self.assertEqual(info["through"], previous["through"])
+
     def test_periodic_accounting(self):
         root = Path(__file__).resolve().parents[1] / "docs" / "figures"
         data = json.loads((root / "ii-periodic.json").read_text())
