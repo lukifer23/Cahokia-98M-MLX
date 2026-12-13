@@ -13,6 +13,8 @@ from cahokia.eval.ii_diagnostics import autonomous, forced_answer, result_probes
 from cahokia.eval.ii_places import transfer
 from cahokia.eval.ii_supervision import shorter
 
+PANEL = "dbde00d28240514240459a5ae1ff536981540b2d445ccf4fc265f29d4063fa12"
+HISTORY = "be5d0d41c943c2750ac82cb2e4639d3fa178f8b867eb10e9c268c0e63374dfeb"
 AUDIT = "539a8cf47abc42ee9151b069d1ea6a66fadc5e6b565961bbc2977876dbfb8cc3"
 
 
@@ -143,6 +145,8 @@ def reader_change(model, state):
 def measure(model, tokenizer, engine, state, check, support):
     """No stateful caches shared by any two requests. Private observations never enter the evidence tree."""
     summary, actions, values = support
+    if summary["panel_sha256"] != PANEL or summary["history_sha256"] != HISTORY:
+        raise ValueError("supplementary development inputs or training prefix changed")
     ii_crossed.identity(tokenizer, engine)
     ii_probes.frozen(tokenizer, engine)
     ii_transfer.identity(tokenizer, engine)
@@ -173,6 +177,6 @@ def measure(model, tokenizer, engine, state, check, support):
                 results = readout(model, tokenizer, engine, c, ii_crossed.checked(c, engine))
                 numbers.append(dict(cell="crossed", **results))
                 check()
-    return dict(summary=summary, decisions=decisions, numbers=numbers, repositories=code,
+    return dict(depth=2, summary=summary, decisions=decisions, numbers=numbers, repositories=code,
                 reader_change=reader_change(model, state),
                 confirmation=confirmation.CONFIRMATION, audit=AUDIT)

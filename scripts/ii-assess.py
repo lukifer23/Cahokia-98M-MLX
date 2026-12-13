@@ -110,7 +110,9 @@ def review(rows):
     panel, = [r["supplement"] for r in rows if "supplement" in r]
     events, = [r["events"] for r in rows if "events" in r and r["depth"] == 2]
     timing, = [r for r in rows if "execution_profile" in r]
-    if (panel["confirmation"] != confirmation.CONFIRMATION or panel["audit"] != protocol.AUDIT
+    if (panel["depth"] != 2 or panel["summary"]["panel_sha256"] != protocol.PANEL
+            or panel["summary"]["history_sha256"] != protocol.HISTORY
+            or panel["confirmation"] != confirmation.CONFIRMATION or panel["audit"] != protocol.AUDIT
             or len(panel["repositories"]) != 64):
         raise ValueError("unverified repository comparison")
     measure = runpy.run_path(str(HERE/"ii-evidence.py"))["review_metric"](timing)
