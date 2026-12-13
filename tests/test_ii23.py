@@ -60,3 +60,59 @@ class PairedTest(unittest.TestCase):
                     self.assertEqual(x.value,-y.value)
         with self.assertRaises(ValueError):
             pairs(MAX_BATCHES,tok,set())
+
+
+class EvidenceTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import json
+        from pathlib import Path
+        figures = Path(__file__).resolve().parents[1]/"docs/figures"
+        cls.audit = json.loads((figures/"ii23-audit.json").read_bytes())
+        cls.history = json.loads((figures/"ii-serialization.json").read_bytes())
+
+    def test_replay(self):
+        import hashlib
+        from cahokia.runtime.ii22 import ROOT
+        source = (ROOT/"docs/figures/ii-serialization.json").read_bytes()
+        self.assertEqual(hashlib.sha256(source).hexdigest(), self.audit["source"])
+        for name,manifest in (("ii-2h",self.history["parent"]),
+                              ("ii22-screen",self.history["training"]["state"]["manifest"])):
+            record = self.audit[name]
+            self.assertEqual(record["identity"]["manifest"],manifest)
+            self.assertEqual(record["identity"]["solver"],16)
+            self.assertEqual(record["identity"]["panel"],self.history["panel"])
+            self.assertEqual(sum(record["copy"]["restricted"].values()),32)
+            self.assertEqual(sum(record["copy"]["ordinary"].values()),32)
+            self.assertEqual(sum(record["copy"]["invalid"].values()),
+                             record["copy"]["restricted"]["invalid-control"])
+            for conditions in record["prefix"]["first"].values():
+                for stats in conditions.values():
+                    self.assertEqual(stats["n"],48)
+                    self.assertAlmostEqual(sum(stats["mass"].values()),1,places=5)
+            places = record["prefix"]["generated"]["native"]
+            self.assertEqual(sum(places["free"]["positions"].values()),290)
+            self.assertEqual(places["after_digit"]["n"],63)
+            self.assertEqual(places["after_digit"]["positions"]["0"],63)
+            self.assertEqual(record["prefix"]["decisions"]["marker"]["all"]["scenarios"],32)
+            for tapes in record["programs"]["tapes"].values():
+                self.assertEqual(sum(tapes["relation"].values()),28)
+                self.assertEqual(sum(tapes["slots"][0].values()), tapes["calls"])
+
+    def test_no_empty_core_cells(self):
+        tables = self.audit["audit"]["exposure"]
+        for field in ("family","direction","neutral_zero","structured_kind","zero_clock"):
+            stat = tables["candidate"][field]
+            cells = list(stat["counts"].values())
+            self.assertEqual(len(cells),3)
+            self.assertTrue(all(min(r.values())>0 and r.keys()==cells[0].keys() for r in cells))
+            if field in ("family","direction","neutral_zero"):
+                self.assertEqual(stat["v"],0.)
+        self.assertEqual(tables["applied"]["direction"]["counts"]["1"],{"below":160})
+        self.assertEqual(tables["applied"]["direction"]["counts"]["3"],{"at_least":160})
+        for steps,window in self.audit["pairs"].items():
+            self.assertEqual(sum(window["lengths"].values()),16*int(steps))
+            for group in ("sign","magnitude","stop"):
+                counts=window["depth_task"]
+                self.assertEqual(counts[f"1_{group}"],counts[f"3_{group}"])
+                self.assertEqual(counts[f"2_{group}"],2*counts[f"1_{group}"])
