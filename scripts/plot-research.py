@@ -913,6 +913,41 @@ def ii_recency(source, output):
     finish(fig, output, "ii-recency-76804")
 
 
+def ii_readout(source, output):
+    data = json.loads((source / "ii-readout-76804.json").read_text())
+    panel, unseen = (data["groups"][name] for name in ("primary/2", "novel/2"))
+    fig, axes = plt.subplots(1, 3, figsize=(10.4, 4.5))
+    fig.subplots_adjust(left=.11, right=.96, top=.67, bottom=.23, wspace=.54)
+    heading(fig, "A stronger numerical signal still produced no exact answers",
+            "Cahokia II.1   /   76,804   /   Standard depth   /   32 roots, 96 primary presentations",
+            "Left and middle use supplied markers. Right uses 32 novel targets. Visible copying exposes the number and bypasses the tool.")
+    arms = ["A0", "A1", "A4"]
+    colors = [MUTED, DEPTH["Fast"], DEPTH["Standard"]]
+    for ax, title in zip(axes, ("Return / anchor RMS", "Correct target places", "Exact replies"), strict=True):
+        ax.set_title(title, fontsize=11, loc="left", pad=14, fontweight="bold")
+        ax.grid(axis="y")
+        ax.tick_params(length=0)
+    ratios = [100*panel[a+"/trace"]["result_ratio"] for a in arms]
+    bars = axes[0].bar(arms, ratios, color=colors, width=.68)
+    axes[0].bar_label(bars, fmt="%.1f%%", padding=4, fontsize=9)
+    axes[0].set(ylim=(0,16), yticks=[0,5,10,15])
+    places = [panel[a+"/true"]["places"] for a in arms]
+    counts = [sum(p["right"] for p in row) for row in places]
+    bars = axes[1].bar(arms, counts, color=colors, width=.68)
+    axes[1].bar_label(bars, labels=[f"{k}/{sum(p['n'] for p in row)}" for k,row in zip(counts,places,strict=True)],
+                      padding=4, fontsize=9)
+    axes[1].set(ylim=(0,34), yticks=[0,10,20,30])
+    for ax in axes[:2]:
+        ax.set_xticks(range(3), ["0×", "1×", "4×"])
+        ax.set_xlabel("Magnitude gain", labelpad=9)
+    counts = [unseen[k]["exact"] for k in ("A1/true", "B/native", "B/copy")]
+    bars = axes[2].bar(["Inputs", "Neutral", "Visible"], counts, color=[colors[1], colors[1], DEPTH["Deep"]], width=.68)
+    axes[2].bar_label(bars, labels=[str(k)+"/32" for k in counts], padding=4, fontsize=9)
+    axes[2].set(ylim=(0,17), yticks=[0,5,10,15])
+    axes[2].set_xlabel("Prompt condition", labelpad=9)
+    finish(fig, output, "ii-readout-76804")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="folder holding sanitized CSV and JSON snapshots")
@@ -927,6 +962,8 @@ def main():
     setup()
     for path in sorted(args.source.glob("ii-windows-*.json")):
         ii_windows(args.source, args.output, json.loads(path.read_text()))
+    if (args.source / "ii-readout-76804.json").exists():
+        ii_readout(args.source, args.output)
     if (args.source / "ii-assessment-76804.json").exists():
         ii_results(args.source, args.output)
         ii_recency(args.source, args.output)

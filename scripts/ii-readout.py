@@ -3,6 +3,8 @@
 import argparse
 import hashlib
 import json
+import math
+import time
 import runpy
 import sqlite3
 import subprocess
@@ -11,7 +13,7 @@ from contextlib import closing
 from pathlib import Path
 from statistics import mean, median
 
-from cahokia.campaign import artifact_home
+from cahokia.campaign import artifact_home, compute_session, previous_phase_seconds
 from cahokia.eval.ii_readout_panel import FROZEN, PIN, PRIMARY, VERSION
 from cahokia.eval.temporal import summarize
 
@@ -33,7 +35,11 @@ def receipt(db, state, mode, number):
     data = path.read_bytes()
     session, h, protocol, *body, last = [json.loads(line) for line in data.splitlines()]
     source = h["evaluation_source"]
-    if (session["mode"] != mode or session["readout_session"]["ledger_start_utc"] != start
+    parent = json.loads((artifact_home()/"milestones/cahokia-ii/ii-2h/state.json").read_bytes())
+    if (session["mode"] != mode or h["tokenizer"] != parent["tokenizer_sha256"]
+            or h["mlx"] != parent["mlx"] or h["targets"] != state["targets_seen"]
+            or h["delta_sha256"] != parent["sources"]["model/delta.py"]
+            or session["readout_session"]["ledger_phase"] != "ii22-diagnostic" or session["readout_session"]["ledger_start_utc"] != start
             or h["checkpoint"] != PIN or h["state"] != state["state_digest"] or h["pin"] != "ii-2h"
             or h["source"] != state["source_commit"] or h["dirty"] or h["update"] != 76804
             or h["representation"] != "ii-decimal-place-v1" or protocol["protocol"] != FROZEN
@@ -49,9 +55,6 @@ def receipt(db, state, mode, number):
         if peak > 11*1024**3:
             raise ValueError("peak exceeded")
         meta["peak"] = peak
-    if mode == "gain" and b"mx.softmax(scores, axis=-1)" not in subprocess.check_output(
-            ["git", "show", source+":src/cahokia/eval/ii_readout.py"]):
-        raise ValueError("withdrawn token probabilities")
     return meta, [x["readout"] for x in body]
 
 
@@ -76,6 +79,9 @@ def metrics(records):
                                first=mean(r["prob"][0] for r in group))
     steps = defaultdict(list)
     for r in records:
+        if (not all(0 < p <= 1 for p in r["prob"]) or
+                abs(math.fsum(math.log(p) for p in r["prob"])+r["nll"]) > 1e-4):
+            raise ValueError("target probabilities disagree with sequence NLL")
         if len(r["prob"]) != len(r["stop_p"]):
             raise ValueError("missing stop probability")
         for i, p in enumerate(r["prob"][:-1]):
@@ -102,8 +108,10 @@ def paired(rows, arm):
         damaged += b["exact"] and not a["exact"]
         roots[sample["root"]].append(dict(discrimination=a["margin"]-b["margin"],
                                           switch=int(a["exact"] and b["foil_exact"])))
-    return dict(changed=changed, corrected=corrected, damaged=damaged,
-                **{k: mean(mean(d[k] for d in g) for g in roots.values()) for k in ("discrimination","switch")})
+        first = math.log(a["prob"][0]/b["prob"][0])
+        roots[sample["root"]][-1].update(first_logp=first, later_logp=b["nll"]-a["nll"]-first)
+    units = [{k:mean(d[k] for d in g) for k in g[0]} for g in roots.values()]
+    return dict(changed=changed, corrected=corrected, damaged=damaged, ci95=summarize(units,seed=VERSION))
 
 
 def difference(rows):
@@ -133,10 +141,16 @@ def collect(rows):
         root, group, depth = key
         samples[f"{group}/{depth}"].append(item)
         if depth == 2 and group in PRIMARY:
-            samples["primary/2"].append(item)
+            samples["primary/2"].append(dict(item,rows={k:v for k,v in item["rows"].items() if k.startswith("A")}))
     result = {}
     for name, group in samples.items():
         cells = {}
+        required = {f"{arm}/{suffix}" for arm in (("A1",) if not name.endswith("/2") else ("A0","A1","A4"))
+                    for suffix in ("true","swap","trace")}
+        if name == "novel/2":
+            required.update(("B/native","B/swap","B/copy","B/missing","B/zero"))
+        if any(set(r["rows"]) != required for r in group):
+            raise ValueError("missing or extra condition")
         for key in group[0]["rows"]:
             records = [d["rows"][key] for d in group]
             if key.endswith("/trace"):
@@ -148,28 +162,81 @@ def collect(rows):
                 cells[arm+"/effect"] = paired(group, arm)
         if "A4/true" in cells:
             cells["amplification"] = difference(group)
+        if name == "novel/2":
+            cells["B/effect"] = paired([dict(root=r["root"], rows={"B/true":r["rows"]["B/native"],
+                "B/swap":r["rows"]["B/swap"]}) for r in group], "B")
         result[name] = cells
     return result
 
 
-def export(cache, gain, gradients):
+def decision(groups):
+    full, new = (groups[k+"/2"]["amplification"] for k in ("primary","recomposed"))
+    delta, other = full["ci95"], new["ci95"]
+    exact = sum(groups["primary/2"][arm+"/true"]["exact"]*n for arm,n in (("A4",1),("A1",-1)))
+    return dict(discrimination=delta["discrimination"][0]>0,
+                performance=((exact>=4 and full["improved_roots"]>=3) or
+                             (delta["place_fraction"][0]>=.10 and delta["margin"][0]>=.10)),
+                replication=other["discrimination"][0]>0 and max(other[k][0] for k in ("exact","place_fraction"))>0,
+                preservation=min(delta[k][0] for k in ("sign","length","terminated"))>=-.03)
+
+
+MODES = ("cache","gain","gradients","stability","candidate","timing","polarity")
+
+
+def export(ids):
     home = artifact_home()
     inspect = runpy.run_path(str(HERE/"ii-state.py"))["inspect"]
     state, _ = inspect(home/"milestones/cahokia-ii/ii-2h", None)
     if state["manifest"] != PIN:
         raise ValueError("wrong milestone")
+    meta, data = {}, {}
     with closing(sqlite3.connect(f"{(home/'campaign.sqlite3').as_uri()}?mode=ro", uri=True)) as db:
-        c, empty = receipt(db,state,"cache",cache)
-        a, rows = receipt(db,state,"gain",gain)
-        b, (grad,) = receipt(db,state,"gradients",gradients)
-        if empty or any(len({entry[k] for entry in (a,b,c)}) != 1 for k in (
-                "tokenizer","state","checkpoint","mlx","representation")):
-            raise ValueError("incompatible observations")
-    return dict(cache=c, gain=a, gradient=b, groups=collect(rows), batches=grad["batches"])
+        for mode,number in zip(MODES,ids,strict=True):
+            meta[mode], data[mode] = receipt(db,state,mode,number)
+    if data.pop("cache") or any(len({v[k] for v in meta.values()}) != 1 for k in (
+            "tokenizer","state","checkpoint","mlx","representation")):
+        raise ValueError("incompatible observations")
+    if [v["depth"] for v in data["timing"]] != [1,2,3] or len({v["sha256"] for v in data["timing"]}) != 1:
+        raise ValueError("invalid temporal trace")
+    groups = collect(data.pop("gain"))
+    timing = data.pop("timing")
+    if any(len(v)!=1 for v in data.values()):
+        raise ValueError("incomplete receipt")
+    return dict(sessions=meta,groups=groups,decision=decision(groups),timing=timing,
+                **{k:v[0] for k,v in data.items()})
+
+
+def full_report(ids):
+    from cahokia.compute.decimal import DecimalEngine
+    from cahokia.data.tokenizer import load_tokenizer
+    from cahokia.eval import ii_readout_audit, ii_serialization
+    from cahokia.runtime.resources import ResourceGuard
+
+    with compute_session("ii22-diagnostic") as remaining:
+        started = time.monotonic()
+        limit = min(remaining,1800-previous_phase_seconds("ii22-diagnostic"))
+        if limit<150:
+            raise RuntimeError("insufficient diagnostic allowance")
+        guard=ResourceGuard(artifact_home(),interval=10,power_telemetry_only=True)
+
+        def check():
+            _,reason=guard.sample()
+            if reason or time.monotonic()-started>limit-60:
+                raise RuntimeError(reason or "review time limit")
+
+        check()
+        report=export(ids)
+        report["support"]=ii_readout_audit.audit(check)
+        tokenizer=load_tokenizer(artifact_home()/"data/broad-v1/tokenizer.json")
+        held=ii_serialization.exclusions(tokenizer,check)
+        report["prospective"]=ii_serialization.inspect(tokenizer,DecimalEngine(),held,check)
+        check()
+        return report
 
 
 if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for opt in ("cache","gain","gradients"):
+    for opt in MODES:
         parser.add_argument("--"+opt, type=int, required=True)
-    print(json.dumps(export(**vars(parser.parse_args())), separators=(",", ":"), allow_nan=False))
+    args = parser.parse_args()
+    print(json.dumps(full_report([getattr(args, k) for k in MODES]), separators=(",",":"),allow_nan=False))

@@ -90,3 +90,28 @@ class Readout(unittest.TestCase):
             aggregate["collect"]([])
         with self.assertRaises(ValueError):
             aggregate["collect"]([dict(root=0, group="novel", depth=2)])
+
+    def test_measured_gate_and_derivatives(self):
+        import json
+
+        root = Path(__file__).resolve().parents[1]
+        report = json.loads((root/"docs/figures/ii-readout-76804.json").read_bytes())
+        tool = runpy.run_path(str(root/"scripts/ii-readout.py"))
+        self.assertEqual(tool["decision"](report["groups"]), report["decision"])
+        self.assertFalse(report["decision"]["performance"])
+        self.assertFalse(report["decision"]["replication"])
+        self.assertFalse(report["sessions"]["gain"]["protocol"]["full_cache_pass"])
+        rows = report["stability"]["rows"]
+        for width in (16, 32):
+            cells = [v for v in rows if v["span"] == width]
+            self.assertEqual(len(cells), 12)
+            self.assertEqual(sum(max(c["full"], c["writer"]) >= .05 for c in cells), 0 if width==16 else 9)
+        vjp = report["stability"]["kernel"]["vjp"]
+        self.assertLess(max(vjp["including_tail/16"]), 1e-5)
+        self.assertGreater(max(vjp["including_tail/32"]), .05)
+        self.assertEqual([x["depth"] for x in report["candidate"]["depths"]],[1,2,3])
+        for row in report["candidate"]["depths"]:
+            self.assertGreater(min(row["reader"], row["writer"]), 0)
+        places = report["groups"]["primary/2"]["A1/true"]["places"]
+        self.assertEqual(sum(v["n"] for v in places), 290)
+        self.assertEqual(report["polarity"]["counts"]["both"], 0)
