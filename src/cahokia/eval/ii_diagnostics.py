@@ -7,7 +7,7 @@ from statistics import mean, median
 from cahokia.compute.integers import strict_literals
 from cahokia.compute.program import Execution, decode, literals
 from cahokia.data.chat import user_prompt_ids
-from cahokia.data.events import Clock, Event, event
+from cahokia.data.events import FAMILIES, Clock, Event, event
 from cahokia.data.tokenizer import encode_text
 
 PROTOCOL = "ii-decision-v1"
@@ -253,7 +253,21 @@ def transitions(lower, higher):
                 exact_delta=sum(int(b["exact"]) - a["exact"] for a, b in zip(lower, higher)))
 
 
-def verify_outgoing(report, state, restored):
+def verify_event_counts(before, restored):
+    """Compare greedy behavior by family. Execution latency varies between processes."""
+    keys = ("cases", "required", "calls", "false_calls", "execution_ok", "canonical",
+            "correct_value", "terminated", "exact")
+    if set(before) != set(restored) or set(before) != {"all", *FAMILIES}:
+        raise ValueError("restored event families differ")
+    for family in before:
+        for key in keys:
+            value = before[family][key]
+            if type(value) is not int or value != restored[family][key]:
+                raise ArithmeticError(f"restored {family} event count differs for {key}")
+    return before["all"]["cases"]
+
+
+def verify_outgoing(report, state, restored, restored_events=None):
     """Match one timed broad exit to its actual save on the producing segment."""
     from cahokia.eval.depth_review import STANDARD_TOLERANCE
 
@@ -274,5 +288,10 @@ def verify_outgoing(report, state, restored):
         errors.append(abs(a["loss_nats"] - b["loss_nats"]) / a["targets"])
         if not errors[-1] <= STANDARD_TOLERANCE:
             raise ArithmeticError("restored Standard language loss differs")
-    return {"ledger_row": state["ledger_row_id"], "update": state["update"],
-            "event": before["evaluation_event_id"], "max_nats_per_target": max(errors)}
+    verified = {"ledger_row": state["ledger_row_id"], "update": state["update"],
+                "event": before["evaluation_event_id"], "max_nats_per_target": max(errors)}
+    if restored_events is not None:
+        verified["event_cases"] = verify_event_counts(before["events"], restored_events)
+        if verified["event_cases"] != state["event_examples"]:
+            raise ValueError("outgoing event count differs from the checkpoint protocol")
+    return verified

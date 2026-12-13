@@ -141,11 +141,11 @@ def grade(scenario, predictions):
     return result
 
 
-def summarize(rows, draws=2000):
+def summarize(rows, draws=2000, *, seed=VERSION):
     """Percentile interval resampling whole scenarios, never treating variants as independent."""
     if not rows or any(r.keys() != rows[0].keys() for r in rows):
         raise ValueError("expected one family with complete paired observations")
-    rng = random.Random(VERSION)
+    rng = random.Random(seed)
     n = len(rows)
     indices = [rng.choices(range(n), k=n) for _ in range(draws)]
     output = {"scenarios": n}

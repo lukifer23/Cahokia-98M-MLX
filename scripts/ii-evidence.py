@@ -14,8 +14,11 @@ from contextlib import closing
 from pathlib import Path
 
 from cahokia.campaign import artifact_home
-from cahokia.compute.program import OPS
+from cahokia.compute.program import OPS, ProgramEngine
+from cahokia.data import events as event_source
 from cahokia.data.events import BATCH, FAMILIES, event as development_event, stream_at
+from cahokia.data.tokenizer import load_tokenizer
+from cahokia.eval.ii_transfer import coverage
 from cahokia.runtime.ii_health import describe
 from cahokia.runtime.report import json_lines
 from cahokia.runtime.supervisor import run_path
@@ -28,6 +31,7 @@ COLUMNS = ("update", "stream", "depth", "context", "useful_targets", "program_fi
 def collect(last, ledger, periodic=False):
     rows, checkpoints, starts, evaluations = [], [], [], []
     identity = None
+    generator_hash = hashlib.sha256(Path(event_source.__file__).read_bytes()).hexdigest()
     text = events = mastery = 0
     for file in sorted(run_path("cahokia-ii").glob("*.jsonl")):
         records = json_lines(file)
@@ -39,6 +43,9 @@ def collect(last, ledger, periodic=False):
             raise ValueError("invalid training source")
         if len(rows) != header["start_update"]:
             raise ValueError("discontinuous or replayed history needs separate accounting")
+        if periodic and (header["events"] != event_source.SCHEMA
+                         or header["sources"]["data/events.py"] != generator_hash):
+            raise ValueError("cannot reconstruct events from a different generator")
         current = {k: header[k] for k in ("sources", "model", "rates", "dataset_prefix_sha256", "mlx",
                                          "tokenizer_sha256", "module_sha256", "events", "ns_steps",
                                          "recipe", "context", "accumulation", "warmup_updates", "registered_ids")}
@@ -90,7 +97,7 @@ def collect(last, ledger, periodic=False):
                         raise ValueError("expected numeric fields")
                 public = {key: row[key] for key in COLUMNS}
                 if periodic:
-                    public.update(numeric(row, "recurrent_grad_norm gate_grad_norm active_bytes"))
+                    public.update(numeric(row, "cursor recurrent_grad_norm gate_grad_norm active_bytes"))
                 rows.append(public)
             if "checkpoint" in row:
                 digest = row["state_digest"]
@@ -299,7 +306,10 @@ def review_metric(row):
     if "diagnostics" in row:
         return {"decisions": decisions(row["diagnostics"])}
     if "outgoing_parity" in row:
-        return {"outgoing_parity": numeric(row["outgoing_parity"], "ledger_row update max_nats_per_target")}
+        fields = "ledger_row update max_nats_per_target"
+        if "event_cases" in row["outgoing_parity"]:
+            fields += " event_cases"
+        return {"outgoing_parity": numeric(row["outgoing_parity"], fields)}
     if "depth_transition" in row:
         return {**numeric(row, "from_depth to_depth"),
                 "depth_transition": numeric(row["depth_transition"], "first_agree fixed harmed exact_delta")}
@@ -309,6 +319,18 @@ def review_metric(row):
                     "paired_bootstrap_95": vector(d["paired_bootstrap_95"], 2)}
         return {"paired_depth": {pair: {k: effect(row["paired_depth"][pair][k]) for k in ("corpus", "equal_domain")}
                                  for pair in ("2-1", "3-2", "3-1")}}
+    if "transfer" in row:
+        from cahokia.eval import ii_transfer
+        r = row["transfer"]
+        if r["sha256"] != ii_transfer.FROZEN_SHA256 or (r["scenarios"], r["cases"]) != (84, 224):
+            raise ValueError("changed program transfer panel")
+        scores = {}
+        for key in ii_transfer.FAMILIES:
+            group = r["families"][key]
+            if group["scenarios"] != 28:
+                raise ValueError("incomplete program transfer group")
+            scores[key] = dict(scenarios=28, **{k: vector(group[k], 3) for k in ii_transfer.metrics(key)})
+        return {"transfer": scores, "sha256": ii_transfer.FROZEN_SHA256, **numeric(r, "depth cases scenarios")}
     if "temporal" in row:
         from cahokia.eval.temporal import FROZEN_SHA256
         r = row["temporal"]
@@ -413,6 +435,10 @@ if __name__ == "__main__":
     destination = Path(__file__).resolve().parents[1] / "docs/figures/ii-opening"
     if args.periodic:
         info["dynamics"] = dynamics(rows)
+        tokenizer = artifact_home() / "data/broad-v1/tokenizer.json"
+        if hashlib.sha256(tokenizer.read_bytes()).hexdigest() != info["sha256"]["tokenizer"]:
+            raise ValueError("tokenizer differs from the training receipt")
+        info["program_support"] = coverage(rows, load_tokenizer(tokenizer), ProgramEngine())
         prompts = [development_event("development", i) for i in range(32)]
         info["arithmetic_support"] = {op: sum(c.family == "arithmetic" and OPS[c.program[0][0]] == op
                                              for c in prompts) for op in OPS[2:]}

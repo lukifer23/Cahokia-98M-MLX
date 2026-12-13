@@ -140,6 +140,7 @@ def review(args, emit, deadline):
             last_check = time.monotonic()
 
     check()
+    standard_events = None
     if args.language:
         paired = {}
         panel, documents = freeze_panel(dataset, home / "private" / "language-depth" / f"{PROTOCOL}.json")
@@ -157,20 +158,25 @@ def review(args, emit, deadline):
             subset = summarize_language([r for key, r in zip(panel["full"], scored, strict=True) if key in panel["subset"]])
             emit({"language": metrics, "depth": depth, "subset": subset, "mixture_nll": mixture_nll(metrics),
                   "panel": panel["fingerprint"], "max_reference_delta": error, "documents": paired[depth]})
-            if args.verify_outgoing and depth == 2:
-                from cahokia.eval.ii_diagnostics import verify_outgoing
-                from cahokia.runtime.report import summarize
-                emit({"outgoing_parity": verify_outgoing(summarize(RUN), state, metrics)})
+            if depth == 2:
+                standard_language = metrics
             check()
         if len(paired) == 3:
             emit({"paired_depth": compare_depths(paired)})
-    if args.events or args.diagnostics or args.temporal or args.numerics:
+    if args.events or args.diagnostics or args.temporal or args.transfer or args.numerics:
         engine = ProgramEngine()
         tokenizer = load_tokenizer(dataset / "tokenizer.json")
     if args.events:
         for depth in args.depth:
-            emit({"events": evaluate_events(model, tokenizer, engine, depth=depth, count=args.events), "depth": depth})
+            events = evaluate_events(model, tokenizer, engine, depth=depth, count=args.events)
+            emit({"events": events, "depth": depth})
+            if depth == 2:
+                standard_events = events
             check()
+    if args.verify_outgoing:
+        from cahokia.eval.ii_diagnostics import verify_outgoing
+        from cahokia.runtime.report import summarize
+        emit({"outgoing_parity": verify_outgoing(summarize(RUN), state, standard_language, standard_events)})
     if args.diagnostics:
         from cahokia.eval.ii_diagnostics import diagnose, transitions
         from cahokia.eval.ii_recurrence import recurrence
@@ -188,6 +194,10 @@ def review(args, emit, deadline):
         from cahokia.eval.temporal import evaluate
         for depth in args.depth:
             emit({"temporal": evaluate(model, tokenizer, engine, depth, check)})
+    if args.transfer:
+        from cahokia.eval.ii_transfer import evaluate as transfer
+        for depth in args.depth:
+            emit({"transfer": transfer(model, tokenizer, engine, depth, check)})
     if args.numerics:
         from cahokia.eval.ii_numerics import numerics
         for depth in args.depth:
@@ -210,13 +220,14 @@ def main():
     parser.add_argument("--verify-outgoing", action="store_true", help="require a matching timed Standard exit")
     parser.add_argument("--diagnostics", action="store_true", help="separate autonomous and supplied-return conditions")
     parser.add_argument("--temporal", action="store_true", help="score matched development scenarios")
+    parser.add_argument("--transfer", action="store_true", help="score matched program edits and implicit constants")
     parser.add_argument("--numerics", action="store_true", help="compare gradients, resets and cached tool positions")
     args = parser.parse_args()
     if args.depth is None:
-        args.depth = [1, 2, 3] if args.diagnostics or args.temporal or args.numerics else [2]
+        args.depth = [1, 2, 3] if args.diagnostics or args.temporal or args.transfer or args.numerics else [2]
     if args.verify_outgoing and (not args.language or 2 not in args.depth):
         parser.error("--verify-outgoing requires --language including Standard")
-    if (not (args.maximum or args.language or args.events > 0 or args.diagnostics or args.temporal or args.numerics)
+    if (not (args.maximum or args.language or args.events > 0 or args.diagnostics or args.temporal or args.transfer or args.numerics)
             or args.events < 0 or args.depth != sorted(set(args.depth))):
         parser.error("select a review")
     with compute_session("ii-checkpoint-review") as remaining:

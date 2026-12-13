@@ -1,11 +1,16 @@
+import csv
+import json
 import unittest
 from collections import Counter
+from dataclasses import asdict
+from pathlib import Path
 
 from cahokia.compute.integers import strict_literals
 from cahokia.compute.program import ProgramEngine, literals
 from cahokia.data.events import event
 from cahokia.data.procedural import candidate
-from cahokia.eval.ii_diagnostics import alternatives, compare_program, result_probes
+from cahokia.eval import ii_transfer
+from cahokia.eval.ii_diagnostics import alternatives, compare_program, result_probes, verify_event_counts
 from cahokia.eval.temporal import OFFSETS, grade, scenarios
 from cahokia.runtime.ii_health import exposure
 
@@ -37,6 +42,103 @@ class Procedures(unittest.TestCase):
         expiry = [event("development", i) for i in range(2, 8192, 8)]
         self.assertEqual(sum(c.program[0][1] == (1 if strict_literals(c.text)[0] >= 300 else 2)
                              for c in expiry), 776)
+
+    def test_transfer_edits(self):
+        prompts, ages, lengths = set(), Counter(), Counter()
+        for variants in ii_transfer.scenarios():
+            base, edit = variants["base"], variants["edit"]
+            self.assertNotEqual(base.answer, edit.answer)
+            self.assertEqual(literals(base.text), literals(edit.text))
+            self.assertEqual([ins[1:] for ins in base.program], [ins[1:] for ins in edit.program])
+            if base.family == "registers":
+                for key, other in (("base", "implicit"), ("edit", "both")):
+                    self.assertEqual(variants[key].answer, variants[other].answer)
+                    self.assertEqual(literals(variants[key].text), (*literals(variants[other].text), 2))
+                    self.assertEqual(variants[other].program[1], (4, 32, 35))
+            elif base.family == "expired":
+                ages[base.clock.elapsed - literals(base.text)[0]] += 1
+            else:
+                lengths[len(base.program)] += 1
+            for case in variants.values():
+                self.assertEqual(base.clock, case.clock)
+                self.assertNotIn(case.text, prompts)
+                prompts.add(case.text)
+                inputs = strict_literals(case.text)
+                self.assertEqual(inputs, literals(case.text))
+                executed = self.engine.run(case.program, inputs)
+                self.assertEqual(executed.status, "ok")
+                self.assertEqual(str(executed.value), case.answer)
+                if case is edit:
+                    # A fixed base tape on identical inputs cannot succeed on the pair.
+                    self.assertNotEqual(self.engine.run(base.program, inputs).value, executed.value)
+        self.assertEqual(len(prompts), 224)
+        self.assertEqual(ages, {-9: 7, -1: 7, 0: 7, 9: 7})
+        self.assertEqual(lengths, {n: 4 for n in range(2, 9)})
+
+    def test_writer_labels_include_halt_and_mask_load(self):
+        chains = [event("train", i).program for i in range(7, 512, 8)]
+        for n in (2, 8):
+            tape = next(p for p in chains if len(p) == n)
+            fields = list(ii_transfer.labels(tape))
+            self.assertEqual(len(fields), 3*n - 1 + int(n < 8))
+            self.assertNotIn((0, 2, 32), fields)
+            self.assertEqual((n, 0, 0) in fields, n < 8)
+        self.assertEqual(list(ii_transfer.labels(())), [])
+
+    def test_program_diversity_in_opening_receipts(self):
+        path = Path(__file__).resolve().parents[1] / "docs/figures/ii-opening.csv"
+        programs = {}
+        with path.open(newline="") as stream:
+            start = 0
+            for row in csv.DictReader(stream):
+                if row["stream"] == "text":
+                    continue
+                start = 0 if row["stream"] == "mastery" else start + 16
+                fields = 0
+                for i in range(start, start + 16):
+                    tape = event("train", i).program
+                    if tape:
+                        programs.setdefault(tape, int(row["update"]))
+                        fields += len(list(ii_transfer.labels(tape)))
+                self.assertEqual(fields, int(row["program_fields"]))
+        self.assertEqual(len(programs), 16)
+        self.assertEqual(max(programs.values()), 248)
+        for variants in ii_transfer.scenarios():
+            for label, case in variants.items():
+                self.assertEqual(case.program in programs, label == "base")
+
+    def test_fixed_program_baseline_cannot_pass_transfer_pairs(self):
+        # Execute the unedited instruction sequence on both sides of every operation edit.
+        for variants in ii_transfer.scenarios():
+            outcomes = {}
+            for label, case in variants.items():
+                fixed = variants["implicit" if label in ("implicit", "both") else "base"].program
+                result = self.engine.run(fixed, literals(case.text))
+                self.assertEqual(result.status, "ok")
+                response = dict(answer=str(result.value), stop="turn", program=fixed, execution=asdict(result))
+                outcomes[label] = ii_transfer.score(case, response, fixed, result)
+            row = ii_transfer.contrast(outcomes)
+            self.assertEqual(set(row), set(ii_transfer.metrics(variants["base"].family)))
+            self.assertEqual(row["delta_value"], -1)
+            self.assertTrue(row["base_joint"])
+            self.assertFalse(row["edit_joint"])
+            self.assertFalse(row["paired_value"])
+            self.assertFalse(row["paired_exact"])
+            if "implicit" in variants:
+                self.assertEqual(row["implicit_delta_supplied_value"], 0)
+
+    def test_behavioral_parity_checks_each_family(self):
+        path = Path(__file__).resolve().parents[1] / "docs/figures/ii-periodic.json"
+        row = json.loads(path.read_text())["evaluations"][-1]
+        original = dict(row["families"], all=row["development"])
+        other = {k: dict(v, seconds=0.) for k, v in original.items()}
+        self.assertEqual(verify_event_counts(original, other), 32)
+        other["chain"]["exact"] += 1
+        with self.assertRaisesRegex(ArithmeticError, "chain"):
+            verify_event_counts(original, other)
+        del other["chain"]
+        with self.assertRaises(ValueError):
+            verify_event_counts(original, other)
 
     def test_counterfactuals(self):
         addresses = Counter()
