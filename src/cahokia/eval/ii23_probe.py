@@ -274,3 +274,85 @@ def prefix(model,tok,engine,trials,history,check):
     if len(out)!=96:
         raise ValueError("incomplete numerical sample")
     return out
+
+
+def programs(model,tok,engine,trials,history,check):
+    """Replay real calls before testing predicted tapes with changed literal inputs."""
+    import re
+    from collections import defaultdict
+    from cahokia.compute.integers import strict_literals
+    from cahokia.eval import ii_support, ii_transfer
+    from cahokia.eval.ii_diagnostics import marker_metrics
+    from cahokia.eval.ii_supervision import shorter
+
+    identity = ii_transfer.identity(tok,engine)
+    groups = defaultdict(list)
+    for variants in ii_transfer.scenarios():
+        for label in ("base","edit"):
+            c = variants[label]
+            key = c.family+"_"+label
+            old = history["transfer"][c.family][len(groups[key])]
+            result = generate(model,tok,engine,c.text,c.clock,2)
+            tape = result["program"]
+            xs = strict_literals(c.text)
+            ref = panel.verified(engine,c)
+            score = ii_transfer.score(c,result,c.program,ref)
+            if any(old[label+"_"+k]!=v for k,v in score.items() if not k.startswith("supplied")):
+                raise ArithmeticError("transfer replay differs")
+            outcome = dict(called=score["call"], value=score["value"], joint=score["joint"],
+                           exact=score["exact"],ops=[op for op,_,_ in tape or ()],
+                           reference=len(c.program),status="none",relation="miss")
+            if tape is not None:
+                observed = engine.run(tape,xs)
+                if vars(observed)!=result["execution"]:
+                    raise ArithmeticError("execution mismatch")
+                outcome.update(status=observed.status)
+            if score["value"]:
+                # Test semantic inputs, preserving the explicit *2 and the time threshold.
+                positions = {"registers":range(2),"expired":range(1,4),"chain":range(len(xs))}[c.family]
+                failures = 0
+                for j in positions:
+                    for v in {0,xs[j]+1,-xs[j]-1}-{xs[j]}:
+                        ys = (*xs[:j],v,*xs[j+1:])
+                        actual,target = engine.run(tape,ys),engine.run(c.program,ys)
+                        if target.status!="ok":
+                            raise ArithmeticError("invalid reference")
+                        failures += actual.status!="ok" or actual.value!=target.value
+                proven = tape==c.program or (key=="chain_edit" and tape==shorter(len(xs)))
+                if proven and failures:
+                    raise ArithmeticError("structural match failed")
+                outcome["relation"] = ("reference" if tape==c.program else "shorter_min" if proven else
+                                       "coincidence" if failures else "finite_only")
+            groups[key].append(outcome)
+            check()
+    actions = []
+    for ((i,layout,j),pair),previous in zip(ii_support.action_pairs(),history["actions"],strict=True):
+        if j:
+            continue
+        for role,(case,old) in enumerate(zip(pair,previous,strict=True)):
+            def signed(match):
+                return str(-int(match[0]))
+            def grow(match):
+                n = int(match[0])
+                return str(n+(1 if n>0 else -1))
+            text = case.text
+            edits = dict(native=text,lexical=text.replace(" selects "," means "),
+                         magnitude=re.sub(r"-?\d+",grow,text),sign=re.sub(r"-?\d+",signed,text),
+                         names=text.replace("lime","pine").replace("navy","oak"),
+                         operation=text.replace(" plus "," minus ") if " plus " in text
+                         else text.replace(" minus "," plus "))
+            if len(set(edits.values()))!=len(edits):
+                raise ValueError("missing action contrast")
+            stats = {}
+            for k,question in edits.items():
+                ids = user_prompt_ids(tok,question)
+                cache = model.new_cache(2,capacity=len(ids)+32)
+                logits = model(mx.array([ids]),2,cache=cache,clock=mx.array([case.clock.features()]),
+                               last_only=True)
+                metrics = marker_metrics(logits)
+                if k=="native" and abs(metrics["marker_p"]-old["probability"])>1e-6:
+                    raise ArithmeticError("marker preference differs")
+                stats[k] = (metrics["marker_p"],metrics["first"]==6)
+            actions.append(dict(root=i,layout=layout,role=role,stats=stats))
+            check()
+    return dict(transfer=identity,groups=groups,actions=actions)

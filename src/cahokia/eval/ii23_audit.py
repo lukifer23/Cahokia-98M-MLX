@@ -22,8 +22,12 @@ def candidate_depth(i):
         raise ValueError("expected event ordinal")
     block,slot = divmod(i,32)
     rng = random.Random(f"{SEED}/{block}/{slot%8}")
-    depths = [1,2,2,3]
-    rng.shuffle(depths)
+    # For a fixed residue the neutral zero clocks alternate every eight
+    # batches. Cross both pairs and reverse Fast/Deep in the next block.
+    parity = random.Random(f"{SEED}/pair/{block//2}/{slot%8}").randrange(2)
+    depths = [2]*4
+    for side in range(2):
+        depths[side+2*rng.randrange(2)] = 1 if (parity+side+block)%2 else 3
     return depths[slot//8]
 
 
@@ -62,7 +66,7 @@ def dependence(table):
         for key,count in totals.items():
             expected = row.total()*count/n
             chi += (row[key]-expected)**2/expected
-    return dict(n=n, counts=table, v=math.sqrt(chi/(n*min(2,len(totals)-1))) if len(totals)>1 else 0.)
+    return dict(n=n, counts=table, v=math.sqrt(chi/(n*min(len(table)-1,len(totals)-1))) if min(len(table),len(totals))>1 else 0.)
 
 
 def arithmetic(case):
@@ -96,7 +100,7 @@ def attributes(i,j,r,tok):
                     tokens=len(encode_text(tok,c.answer)), role="supplied" if r.neutral else
                     "call" if c.program else "unknown" if v is None else "read")
     if r.neutral:
-        features.update(neutral_sign=sign, neutral_clock=clock, neutral_length=features["length"],
+        features.update(neutral_zero=int(not v), neutral_sign=sign, neutral_clock=clock, neutral_length=features["length"],
                         format=serial.PROMPTS.index(r.neutral))
         if not v:
             features.update(zero_clock=clock)
