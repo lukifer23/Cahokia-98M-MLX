@@ -82,3 +82,48 @@ class CorpusTest(unittest.TestCase):
             write_json(folder / "catalog.json", plan, replace=True)
             with self.assertRaisesRegex(ValueError, "rights"):
                 catalog(folder)
+
+    def test_bounded_ingestion_and_ambiguous_records(self):
+        from cahokia.iii.sources import raw_records, BOUND
+        from cahokia.iii.artifacts import read_json
+
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "input.jsonl"
+            p.write_bytes(b"!" * (17 * BOUND) + b'\n{"id":1}\n' + b"!" * (9 * BOUND))
+            self.assertEqual(list(raw_records(p, {})), [None, dict(id=1), None])
+            p.write_bytes(b'{"id":1,"id":2}\n')
+            with self.assertRaisesRegex(ValueError, "duplicate"):
+                list(raw_records(p, {}))
+            with self.assertRaisesRegex(ValueError, "duplicate"):
+                read_json(p)
+            p.write_bytes(b"[]\n")
+            with self.assertRaisesRegex(ValueError, "JSONL"):
+                list(raw_records(p, {}))
+        with self.assertRaisesRegex(ValueError, "Parquet"):
+            list(raw_records(self.source / "code.parquet", {"text": "missing"}))
+
+    def test_no_partial_publication_or_credentialed_attribution(self):
+        from cahokia.iii.limits import Limits, LimitExceeded
+
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "catalog"
+            out = Path(tmp) / "packed"
+            approval = source_catalog(folder)
+            with self.assertRaises(LimitExceeded):
+                build(folder, out, expected=approval, tick=Limits(0).check)
+            self.assertFalse(out.exists())
+            self.assertEqual(list(Path(tmp).glob(".building-*")), [])
+            plan = catalog(folder)
+            for uri in (
+                "https://login@invalid.example/data",
+                "https://invalid.example/?query=value",
+            ):
+                plan["shards"][0]["uri"] = uri
+                write_json(folder / "catalog.json", plan, replace=True)
+                with self.assertRaisesRegex(ValueError, "credential"):
+                    catalog(folder)
+            plan["shards"][0]["uri"] = "local:public"
+            plan["shards"][0]["path"] = "absent.jsonl"
+            write_json(folder / "catalog.json", plan, replace=True)
+            with self.assertRaisesRegex(ValueError, "regular"):
+                catalog(folder)

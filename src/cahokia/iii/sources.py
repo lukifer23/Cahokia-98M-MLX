@@ -6,11 +6,12 @@ from dataclasses import dataclass
 import hashlib
 import json
 from pathlib import Path
+from urllib.parse import urlsplit
 import re
 
 from cahokia.data.mixture import CODE_LICENSES, signature
 
-from .artifacts import SHA, SLUG, read_json, sha
+from .artifacts import SHA, SLUG, distinct_keys, read_json, sha
 from .config import fingerprint
 
 CATALOG = "iii-sources-v1"
@@ -41,6 +42,7 @@ def checked_path(folder, shard):
     if (
         path.resolve() != path
         or folder not in path.parents
+        or not path.is_file()
         or path.suffix not in {".jsonl", ".parquet"}
     ):
         raise ValueError(
@@ -106,10 +108,19 @@ def catalog(folder):
                 isinstance(shard[k], str) and shard[k].strip()
                 for k in ("uri", "revision", "license", "path")
             )
-            or shard["revision"].lower() in ("main", "head", "latest")
-            or shard["license"].lower() in ("none", "unknown", "unlicensed")
+            or shard["revision"].strip().casefold() in ("main", "head", "latest")
+            or shard["license"].strip().casefold() in ("none", "unknown", "unlicensed")
         ):
             raise ValueError("missing pinned source identity, rights or digest")
+        uri = urlsplit(shard["uri"])
+        if (
+            not uri.scheme
+            or uri.username is not None
+            or uri.password is not None
+            or uri.query
+            or SECRET.search(shard["uri"])
+        ):
+            raise ValueError("expected a credential-free persistent attribution URI")
         required = {"id", "group", "text"}
         if shard["domain"] == "python":
             required.update(("license", "generated"))
@@ -124,21 +135,33 @@ def catalog(folder):
     return spec
 
 
-def raw_records(path, fields):
+def raw_records(path, fields, tick=None):
     if path.suffix == ".parquet":
         import pyarrow.parquet as parquet
 
         with parquet.ParquetFile(path) as source:
-            for batch in source.iter_batches(batch_size=64, columns=sorted(set(fields.values()))):
-                for r in batch.to_pylist():
-                    yield r
-    else:
-        with path.open("rb") as source:
-            for line in source:
-                if len(line) > 8 * BOUND:
-                    yield {}
-                else:
-                    yield json.loads(line)
+            columns = sorted(set(fields.values()))
+            if any(source.schema_arrow.names.count(column) != 1 for column in columns):
+                raise ValueError("missing or ambiguous Parquet column")
+            for batch in source.iter_batches(batch_size=64, columns=columns):
+                yield from batch.to_pylist()
+        return
+    # One rejected row still occupies one physical cursor, even if it is
+    # much larger than the allowed record. Never allocate the whole line.
+    limit = 8 * BOUND
+    with path.open("rb") as source:
+        while line := source.readline(limit + 1):
+            if len(line) > limit:
+                while line and not line.endswith(b"\n"):
+                    if tick is not None:
+                        tick()
+                    line = source.readline(limit)
+                yield None
+                continue
+            record = json.loads(line, object_pairs_hook=distinct_keys)
+            if not isinstance(record, dict):
+                raise ValueError("each JSONL record must be an object")
+            yield record
 
 
 def group_digest(group):
@@ -196,7 +219,7 @@ class Sources:
     def verify_files(self):
         for index in sorted(self.opened):
             shard = self.spec["shards"][index]
-            if sha(checked_path(self.folder, shard)) != shard["sha256"]:
+            if sha(checked_path(self.folder, shard), tick=self.check) != shard["sha256"]:
                 raise ValueError("shard changed during preparation")
 
     def documents(self, domain):
@@ -204,14 +227,17 @@ class Sources:
             if domain != shard["domain"]:
                 continue
             path = checked_path(self.folder, shard)
-            if sha(path) != shard["sha256"]:
+            if sha(path, tick=self.check) != shard["sha256"]:
                 raise ValueError("source file checksum mismatch")
             self.opened.add(index)
             metric = self.metrics[shard["name"]]
-            for cursor, r in enumerate(raw_records(path, shard["fields"]), 1):
+            for cursor, r in enumerate(raw_records(path, shard["fields"], self.check), 1):
                 metric["rows"] = cursor
                 if cursor % 64 == 1:
                     self.check()
+                if r is None:
+                    metric["oversize_record"] += 1
+                    continue
                 row = {k: r.get(field) for k, field in shard["fields"].items()}
                 failure = rejected(row, domain)
                 if failure:

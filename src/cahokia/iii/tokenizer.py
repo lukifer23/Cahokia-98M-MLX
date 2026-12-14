@@ -97,17 +97,28 @@ def load(path, *, individual=True):
     return validate(Tokenizer.from_file(str(path)), individual=individual)
 
 
-def fit_comparison(sample, directory):
+def fit_comparison(sample, directory, *, tick=None):
     """One ordered, already filtered *training-only* sample for both policies."""
     digest = hashlib.sha256()
     for source, text in sample:
         digest.update(canonical([source, text]) + b"\n")
-    digit = fit(text for _, text in sample)
-    reference = fit((text for _, text in sample), individual=False)
+
+    def texts():
+        for i, (_, text) in enumerate(sample):
+            if tick is not None and i % 64 == 0:
+                tick()
+            yield text
+
+    digit = fit(texts())
+    reference = fit(texts(), individual=False)
+    if tick is not None:
+        tick()
     digit.save(str(directory / PRODUCTION))
     reference.save(str(directory / REFERENCE))
     rows = {}
-    for source, text in sample:
+    for i, (source, text) in enumerate(sample):
+        if tick is not None and i % 64 == 0:
+            tick()
         row = rows.setdefault(source, dict(documents=0, bytes=0, digit=0, bpe=0))
         row["documents"] += 1
         row["bytes"] += len(text.encode())

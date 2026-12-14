@@ -55,11 +55,17 @@ def space(additional=0):
     return result
 
 
-def sha(path):
+def sha(path, *, tick=None):
     if path.is_symlink() or not path.is_file():
         raise ValueError("expected a regular artifact file")
     with path.open("rb") as handle:
-        return hashlib.file_digest(handle, "sha256").hexdigest()
+        if tick is None:
+            return hashlib.file_digest(handle, "sha256").hexdigest()
+        digest = hashlib.sha256()
+        while chunk := handle.read(4 * 1024**2):
+            digest.update(chunk)
+            tick()
+        return digest.hexdigest()
 
 
 def sync(path):
@@ -86,10 +92,17 @@ def write_json(path, data, *, replace=False):
         temp.unlink(missing_ok=True)
 
 
+def distinct_keys(pairs):
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("duplicate JSON field")
+    return fields
+
+
 def read_json(path):
     if path.is_symlink():
         raise ValueError("redirected receipt")
-    return json.loads(path.read_bytes())
+    return json.loads(path.read_bytes(), object_pairs_hook=distinct_keys)
 
 
 def sign(body):

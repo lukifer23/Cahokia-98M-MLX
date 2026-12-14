@@ -78,6 +78,8 @@ def build(folder, destination, *, expected, tick=None):
             # The index only lives until this atomic publication.
             db.execute("PRAGMA journal_mode=OFF")
             db.execute("PRAGMA cache_size=-32768")
+            page_size = db.execute("PRAGMA page_size").fetchone()[0]
+            db.execute(f"PRAGMA max_page_count={max(1,peak//page_size)}")
             sources = Sources(folder, spec, UniqueDocuments(db), check)
             metadata = pack(stage, spec, sources, check)
             sources.verify_files()
@@ -124,7 +126,7 @@ def pack(stage, spec, sources, check):
                 queues[d].append(doc)
                 size += len(doc.text.encode())
         check()
-        tokenizer, reference, tokenizer_report = fit_comparison(sample, stage)
+        tokenizer, reference, tokenizer_report = fit_comparison(sample, stage, tick=check)
         sample.clear()
         check()
         counts = Counter()
@@ -138,7 +140,13 @@ def pack(stage, spec, sources, check):
             }
             entries = {s: handles.enter_context((stage / f"{s}.idx").open("xb")) for s in data}
 
+            written = 0
+
             def write(doc):
+                nonlocal written
+                if written % 64 == 0:
+                    check()
+                written += 1
                 ids = [DOC, *exact(tokenizer, doc.text)]
                 s = doc.split
                 raw = len(doc.text.encode())
@@ -160,6 +168,11 @@ def pack(stage, spec, sources, check):
                     row["digit"] += len(ids) - 1
                     row["bytes"] += raw
                     row["bpe"] += len(exact(reference, doc.text))
+                if (
+                    2 * (sum(positions.values()) + len(ids)) + written * INDEX.size
+                    > spec["peak_bytes"]
+                ):
+                    raise RuntimeError("packed documents exceed data staging limit")
                 data[s].write(as_bytes(ids))
                 entries[s].write(
                     INDEX.pack(
@@ -299,7 +312,10 @@ def proposal(name, seconds):
     from .accounting import admit_time
     from .provenance import clean_revision, packages, sources
 
-    spec = catalog(root("input", name))
+    from .sources import checked_path
+
+    directory = root("input", name)
+    spec = catalog(directory)
     if root("data", name).exists():
         raise FileExistsError("data name already published")
     space(spec["peak_bytes"])
@@ -310,6 +326,11 @@ def proposal(name, seconds):
             seconds=seconds,
             catalog=fingerprint(spec),
             peak_bytes=spec["peak_bytes"],
+            input_bytes=sum(checked_path(directory, s).stat().st_size for s in spec["shards"]),
+            domains=len(spec["mix"]),
+            sample_bytes_per_domain=spec["sample_bytes"],
+            validation_groups_per_domain=spec["development_groups"],
+            final_committed="final_commitment" in spec,
             budget=admit_time("data", seconds),
             revision=clean_revision(),
             implementation=fingerprint([sources(), packages()]),

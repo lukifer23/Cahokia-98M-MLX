@@ -61,3 +61,9 @@ Use `uv run --frozen python -m tests.iii.study --stage 1 --batches 1024` and rep
 | Integrated | 16,384 | 7,964 / 14,336 | 10,012 | 43,814 | 4,096 / 6,320 | 23 | 0 / 0 |
 
 At `90fce4b`, the first regular foundation period gave 836 assistant labels, 428 numerical role labels and **zero** call or field targets. That is distinct from the repeated opening. The revised first period gives 949 assistant and 447 role labels. At 1.128 billion planned natural targets, the 10–15% band would expose roughly 20–30 thousand negative decisions in either recipe. The repair adds roughly 5–7.5 thousand positive decisions. This projection confers no budget. Stage-one v1 had seven of 60 distinct development action pairs and four of 62 transfer pairs present in other families, with one exact primary ordered computation per split and two per split counting both action directions. The earlier family-only exclusion could not establish global arithmetic novelty.
+
+## Input bounds
+
+A proposal reports the source size, validation groups per domain, tokenizer sample bound, protected commitment status and output staging limit. Require existing regular files, distinct JSON fields and unambiguous mapped Parquet columns. Use a stable attribution URI with a scheme and no user information or query parameters. Pin physical content with SHA-256. For JSONL, discard a record longer than 1.5 MiB in bounded reads and count exactly one physical row and one `oversize_record` rejection. The 192 KiB text limit still applies inside otherwise eligible records.
+
+Sample the time and resource guards during file hashing, long-line disposal, tokenization input, packing, and comparison. Limit SQLite pages as well as checking total staging growth. Synchronous BPE merge learning, filesystem synchronization and individual Arrow decodes still need headroom. Recheck the source digests before publication. An incomplete build cannot satisfy the independent preparation receipt at qualification.

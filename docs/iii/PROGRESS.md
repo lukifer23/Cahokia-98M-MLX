@@ -116,3 +116,8 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 
 - Published review economics through `2e3144f`. Fixed a flat one-additional-checkpoint estimate that could undercount two linked rolls, or overcount after a milestone had rotated out. Added a pre-lineage `capacity` check. At 19.944 GiB allocated, 1,143.6 MiB remained for inputs, build and evidence after all reserves and the projected opening retention.
 - In a 28.16 s public CPU test, created a real immutable pin at disposable initialization, applied the first opening update, restored from disk in a new process and published the second applied update. The pin survived rotation. Both rolls verified. Detected a single-byte optimizer corruption in the second applied generation, quarantined the disposable child by approved test digest, and reverified the surviving parent, pin and exposure. Test files were confined to a disposable directory. This was not a Metal opening.
+
+## Data guard audit · December 14
+
+- Verified remote `3edd518`. Found oversized JSONL records were buffered in full before rejection. Added bounded discard with exact physical cursor preservation, unambiguous catalog and column checks, staging limits and more frequent resource checks, including during hashing and packing from memory.
+- Eleven public source, tokenizer and custodial tests passed. An expired real time budget removed only the incomplete temporary build. The test accepted no artifact. No private corpus was prepared.
