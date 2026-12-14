@@ -1240,6 +1240,60 @@ The four net-improved roots and 28 ties also allow a sensitivity check. Assuming
 
 The relative exact-answer advantage did not extend to multidigit fit or independent transfer. Both arms fit very few consumed multidigit examples, consistent with the concern behind outcome C. The protocol defined a relative fit threshold only, so we leave an absolute fit cutoff unspecified. The observed loss of length fidelity and the post hoc sign errors motivate testing **one learned position selector** that distinguishes sign, occupied digit places and termination from the causal state and verified payload. Require better consumed fit, unseen substitutions and full-vocabulary generation before considering integration. Preserve the historical comparisons. No additional training, gain change or clean start follows automatically.
 
+## II.3b prefix and position study
+
+**Retrospective analysis of the two closed reviews.** [Registration](qualification.md#ii3b-prefix-study--registration) · [Paired observations in aggregate](figures/ii23b-prefix.json) · [Reproduction](figures/README.md#ii3b-prefix-evidence)
+
+We examined Standard responses on the same 32 roots × three variants. Earlier marginal scores and errors were known. We registered the new paired analysis at `5b1d33c` before computing intersections. No model was loaded. All 96 correct answer strings have different lengths in tokens under the two spellings. No identical-token stratum is available.
+
+### Where does the answer end?
+
+After the entire **correct answer** was supplied, we checked whether end-turn won against the full vocabulary. The decoded answer bytes, prompt, clock and verified return were identical within a pair. The model saw different token histories and offsets.
+
+| Trained weights | Turn on both | BPE prefix only | Digit prefix only | Neither | Digit minus BPE, percentage points [95%] |
+|---|---:|---:|---:|---:|---:|
+| A · BPE | 80 | 8 | 8 | 0 | 0.0 [−8.3, 9.4] |
+| B · digits | 25 | 0 | 67 | 4 | +69.8 [60.4, 79.2] |
+
+The difference between these paired contrasts was **+69.8 points [56.3, 84.4]** over 2,000 whole-root bootstrap draws. Even after substituting a different verified value while keeping the original answer prefix, B still selected turn on 87 digit prefixes versus 23 BPE prefixes. Stopping is strongly sensitive to spelling in B. This could reflect offset, hidden-state history or their interaction. It does not demonstrate verification of the answer's value. All free native replies eventually terminated.
+
+### How far does a correct start carry?
+
+On the digit path we counted the first magnitude argmax after the sign if needed, then separately scored a cached rollout given that sign and first digit. Only the generated remainder plus end-turn received suffix credit.
+
+| Arm | First hit and suffix correct | First hit only | Suffix only | Neither | Free exact |
+|---|---:|---:|---:|---:|---:|
+| A | 0 | 11 | 2 | 83 | 0/96 |
+| B | 4 | 25 | 3 | 64 | 4/96 |
+
+In B, the four free exact answers were among the seven successful suffixes. A correct start yielded three additional successful completions. The other 89 still failed. Under BPE prefixes with at least one magnitude token remaining, A and B generated 12/63 and 5/63 exact suffixes. The two paths supply different amounts of information. Comparing those fractions as equivalent trials would be misleading.
+
+| B with individual-digit prefixes | Cases | First digit top choice | Later hits given correct preceding digits | Generated suffix exact | Turn after complete correct prefix |
+|---|---:|---:|---:|---:|---:|
+| Two digits | 28 | 7 | 4/28 | 4 | 24 |
+| Three digits | 48 | 21 | 17/96 | 3 | 48 |
+| Four digits | 10 | 1 | 4/30 | 0 | 10 |
+| Five digits | 10 | 0 | 6/40 | 0 | 10 |
+
+The positive and negative halves had 4/48 and 3/48 exact suffixes. Familiar, recomposed and novel groups had 4, 2 and 1 of 32. Mean saturation was 71.0% on correct suffixes and 70.8% on failures. Seven successes provide little basis to identify saturation as the cause.
+
+Under substitution the original later digit hits fell from 31 to 10 of 194. Six of seven successful original suffixes were lost and none gained. That is sensitivity to the payload. Only three free responses exactly followed the substituted value and only one root followed both. A perfect teacher-forced token path and an exact generated string are different events. A merged spelling can earn exact string credit even when a particular target token loses.
+
+### Exploratory check on overlong responses
+
+We inferred whether any merged digit token occurred by comparing ASCII length with the number of emitted non-control tokens from the logged decoding steps. The registered byte vocabulary has no combined sign-and-digit token. We made no attempt to recover an exact token path. The following split by generated form is observational and depends on model choices.
+
+| B canonical replies | Count | Too short | Right length | Too long | Exact |
+|---|---:|---:|---:|---:|---:|
+| One token per character | 56 | 20 | 35 | 1 | 4 |
+| At least one merged digit token | 27 | 1 | 3 | 23 | 0 |
+
+Of 24 overlong B replies, 23 used a merged token. In 17 of those 23 the model used **exactly the expected number of digit-policy tokens**, including the sign and turn. The remaining 13 of 96 replies were malformed, each with a misplaced minus. A emitted a merged token in 94/96 canonical replies. Merging alone cannot explain the broader failure. Even when B produced the right length with one token per character, only 4/35 strings were correct.
+
+One presentation per arm contained a full versus cached argmax difference on the canonical teacher path. Neither affected presentation was a free exact success. The receipts do not record the differing index or alternative winner, and these checks cannot rule out differences on other generated paths.
+
+**Decision.** Retain the no-go. Test whether the late adapter counts tokens where decimal progress matters. The evidence also shows persistent wrong digit choices with correct prefixes. A better stopping rule alone would leave a substantial capability gap. The [proposed intervention](progress.md#bounded-position-test) is inference-only and awaits a separate decision.
+
 ## Threats to validity and reproducibility
 
 The one seed, shared training history, repeated evaluation and small panels preclude population-level claims about training algorithms. The original language panel includes two documents from one Python repository. Its historical document bootstrap can understate uncertainty from repository clustering. Preserve that estimator for comparability and use the independent repository panel for corroboration. Shingle matching is an incomplete defense against paraphrase, forks and common boilerplate. Hyperparameter selection on this evidence would require a new control. A formal final panel remains sealed.
