@@ -1,0 +1,40 @@
+version = "cahokia-iii-v1"
+seed = 20261214
+
+[model]
+layout = "CSCGSDGSCGCG"
+shared_start = 5
+width = 768
+heads = 12
+kv_heads = 3
+ffn = 1792
+shared_ffn = 1664
+places_rank = 64
+kernel = 4
+window = 256
+context_limit = 16384
+rope_base = 100000.0
+delta_chunk = 16
+vocab = 16384
+message_init = 0.01
+
+[training]
+context = 1024
+text_targets = 4096
+event_length = 128
+event_rows = 16
+event_microbatch = 4
+depths = [1, 2, 2, 3]
+event_intervals = [12, 10, 10, 16]
+warmup = 250
+decay_fraction = 0.10
+muon_lr = 0.015
+adam_lr = 0.001
+weight_decay = 0.01
+ns_steps = 3
+clip_norm = 1.0
+answer_weight = 1.0
+field_weight = 1.0
+place_weight = 0.25
+save_seconds = 1200
+validation_seconds = 1800
