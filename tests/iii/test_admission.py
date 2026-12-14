@@ -22,12 +22,14 @@ class Bounds(unittest.TestCase):
         authorize_shape("qualify", 360, 64)
         authorize_shape("qualify", 360, 1, opening=63)
         authorize_shape("review", 60, 0)
+        authorize_shape("confirm", 60, 0)
         for args in (
             ("export", -1, 0),
             ("qualify", 600, 1),
             ("qualify", 600, 65),
             ("qualify", 600, True),
             ("review", 600, 1),
+            ("confirm", 60, 1),
             ("train", 600, 0),
             ("ii-broad", 600, 1),
             ("export", True, 0),
@@ -40,6 +42,15 @@ class Bounds(unittest.TestCase):
             Limits(0).check()
         with self.assertRaises(LimitExceeded):
             Limits(float("inf")).check(11 * 2**30 + 1)
+
+    def test_opening_bounds(self):
+        from cahokia.iii.state import overfit
+
+        self.assertTrue(overfit(5.0, 1.0, 4))
+        for nll in (1.0001, -1.0, float("nan"), float("inf")):
+            self.assertFalse(overfit(6.0, nll, 4))
+        self.assertFalse(overfit(4.0, 0.801, 4))
+        self.assertFalse(overfit(6.0, 0.1, 3))
 
     def test_file_lock(self):
         with tempfile.TemporaryDirectory() as tmp:

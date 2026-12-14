@@ -42,6 +42,10 @@ Qualification is a bounded opening on the **one real trajectory**. It charges bo
 
 After at least four steps require loss on those same rows at most 1.0 and at most 20% of the pre-update value. Verify both rolls and retain the opening pin. No further opening steps beyond 64. The predicate is only an engineering check for trainability. Failure or exhaustion grants no continuation. Each decision stops at the earliest update, stage, resource, pause or time limit. Time checks reserve an exit margin between bounded operations. A synchronous Apple kernel or filesystem operation cannot be preempted mid-call. Charge actual elapsed time, including failures and any overrun.
 
+Restore replaces the MLX optimizer dictionaries. The worker resolves the complete initialized state before capturing any update kernel. A stale binding fails before gradient calculation. Each passing opening checkpoint binds its earlier restore identity, proof leg and measured loss. The opening pin and closed ledger outcome must agree before `qualified.json` can appear. Status separates `opening_passed`, `confirmation_pending` and `qualified`.
+
+If publication stops after a verified passing roll but before completion, preserve both rolls, inspect the attempt and release both locks. A new operator decision on `propose-confirm --recover --seconds N` allows **zero** updates. It verifies the original proof and earlier fresh restore, independently restores the same head, reproduces its next batch and loss as well as the fixed opening loss, checks both rolls and creates or verifies the same pin. It cannot rescue a failed opening criterion or extend the 64-step ceiling. This read-only action consumes campaign time. Broad training still requires a separate decision.
+
 ## Later decisions
 
 Every command below is a separate future proposal or private local action. They cannot inherit qualification approval.

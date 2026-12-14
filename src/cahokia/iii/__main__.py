@@ -32,7 +32,7 @@ def main(argv=None):
         if operation == "pin":
             task.add_argument("name")
         task.add_argument("--approve")
-    for kind in ("qualify", "train", "review", "export", "final"):
+    for kind in ("qualify", "train", "review", "export", "final", "confirm"):
         task = commands.add_parser(
             "propose-" + kind, help="prepare a new bounded decision without starting compute"
         )

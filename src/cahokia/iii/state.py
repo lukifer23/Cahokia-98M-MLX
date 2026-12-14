@@ -169,8 +169,25 @@ class Progress:
         ).validate(config, total, self.update)
 
 
+def overfit(initial, current, steps):
+    """Opening engineering predicate. No inference or transfer claim."""
+    return steps >= 4 and 0 <= current <= min(1.0, 0.20 * initial)
+
+
 def boundary(
-    config, run, progress, *, parent, decision, ledger, digests, rates, probe, reason, chain
+    config,
+    run,
+    progress,
+    *,
+    parent,
+    decision,
+    ledger,
+    digests,
+    rates,
+    probe,
+    reason,
+    chain,
+    witness=None,
 ):
     progress.validate(config, run["targets"], progress.update)
     seen = progress.exposure
@@ -191,6 +208,7 @@ def boundary(
             next=probe,
             reason=reason,
             chain=chain,
+            witness=witness,
         )
     )
 
@@ -216,6 +234,20 @@ def verify_boundary(config, run, state):
     ):
         raise ValueError("incompatible III generation")
     progress = Progress.parse(state["progress"]).validate(config, run["targets"], state["update"])
+    witness = state["witness"]
+    if state["reason"] == "qualified":
+        if (
+            not progress.qualified
+            or progress.update != progress.opening
+            or not witness
+            or set(witness) != {"leg", "restore", "final"}
+            or witness["leg"] not in (0, 1)
+            or not SHA.fullmatch(witness["restore"])
+            or not overfit(progress.initial_loss, witness["final"], progress.opening)
+        ):
+            raise ValueError("missing opening qualification evidence")
+    elif witness is not None or (progress.qualified and progress.update == progress.opening):
+        raise ValueError("unexpected qualification boundary")
     seen = progress.exposure
     if state["targets_seen"] != sum(
         seen.get(k, 0) for k in ("natural", "assistant", "opening/assistant")

@@ -101,6 +101,7 @@ class Stepper:
         self.compile = compile
         self.kernels = {}
         state = [model.state, opt.state]
+        self.bound_groups = tuple(state[1]["states"])
         config = model.config
 
         def apply(gradients, fraction, norm):
@@ -168,6 +169,11 @@ class Stepper:
         return loss
 
     def step(self, work, fraction, update):
+        if any(
+            bound is not group.state
+            for bound, group in zip(self.bound_groups, self.opt.optimizers, strict=True)
+        ):
+            raise ValueError("optimizer state replaced after stepper binding")
         if not 0 < fraction <= 1 or update < 1:
             raise ValueError("invalid learning rate fraction or step")
         begin = time.monotonic()

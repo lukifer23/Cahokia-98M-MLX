@@ -85,3 +85,8 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 
 - Published `9a06250` after 10/10 optional evaluation and panel checks. The private tier now requires a catalog commitment, a successful terminal science review and a separate one-use ticket. A protected receipt cannot qualify a stage. Added cross-split numerical and decomposition exclusions and language fingerprint checks.
 - Four public custody checks passed, including changed exclusions, repeat spending, private tier admission refusal and transfer overlap. No final seed, held-out text or private task was opened or generated. Remaining priorities are worker recovery correctness, measured profiling and independent release checks.
+
+## Worker and optimizer recovery
+
+- Verified publication through `96c54ee`. On MLX 0.32.5 restoring state replaced all three optimizer group dictionaries. Capturing the compiled update before that replacement could leave stale state. The worker now binds the loaded tree after initialization and byte verification. The public CPU test deliberately attempts a stale application, rejects it, rebinds, verifies the next loss and applies step two in the fresh process. All three counters advanced and the previously zero-gradient reader value projection moved. The original saved roll was unchanged. Metal graph behavior requires the real proof.
+- A passing opening now binds the proof leg, earlier restore identity and loss. Only the closed ledger and outcome can publish qualification. After an interrupted publication a separate read-only decision can reproduce the exact criterion without replay. No actual qualification was run. Public boundary, threshold and negative controls passed.

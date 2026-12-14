@@ -11,7 +11,7 @@ from .protocol import Review, gates, validate, scope, verify_scope
 from .snapshots import head
 from .state import RUN, OPENING_LIMIT, verify_boundary
 
-ACTIONS = ("qualify", "train", "review", "export", "final")
+ACTIONS = ("qualify", "train", "review", "export", "final", "confirm")
 
 
 def run_path():
@@ -76,43 +76,90 @@ def advance(config, run, state, digest):
     return progress.advance(config, run["targets"], digest)
 
 
-def qualification_receipt(run):
-    receipt = check(read_json(run_path() / "qualified.json"))
-    if receipt["run"] != run["identity"] or not receipt["passed"]:
+def opening_evidence(run, state):
+    """Authenticate the measured opening test and the restore which preceded it."""
+    source = read_plan(state["decision"])
+    progress = verify_boundary(Config.parse(source["config"]), run, state)
+    if (
+        source["run"] != run
+        or source["request"]["action"] != "qualify"
+        or state["reason"] != "qualified"
+    ):
+        raise ValueError("not a measured qualification boundary")
+    proof = state["witness"]
+    leg = proof["leg"]
+    restore = check(
+        read_json(item(run_path() / f"restore-{leg}", state["decision"])), proof["restore"]
+    )
+    if (
+        state["ledger"] != source["budget"]["tail"] + 1 + leg
+        or restore["ledger"] != state["ledger"]
+        or restore["update"] != source["start_update"] + leg
+        or not 1 <= restore["update"] < progress.opening
+        or (not leg and restore["state"] != source["parent"])
+        or progress.opening > source["start_update"] + source["request"]["updates"]
+    ):
+        raise ValueError("missing fresh-process opening evidence")
+    if leg:
+        require_completed(state["ledger"] - 1, "iii-qualify")
+    return progress
+
+
+def qualification_receipt(run, receipt=None):
+    path = run_path()
+    if receipt is None:
+        receipt = read_json(path / "qualified.json")
+    check(receipt)
+    plan = read_plan(receipt["decision"])
+    kind = plan["request"]["action"]
+    if (
+        plan["run"] != run
+        or receipt["run"] != run["identity"]
+        or receipt["passed"] is not True
+        or kind not in ("qualify", "confirm")
+    ):
         raise ValueError("no successful III qualification")
-    require_completed(receipt["ledger"], "iii-qualify")
-    result = check(read_json(item(run_path() / "outcomes", receipt["decision"])))
+    require_completed(receipt["ledger"], "iii-" + kind)
+    result = check(read_json(item(path / "outcomes", receipt["decision"])))
     if (
         result["status"] != "complete"
         or result["result"] != receipt["identity"]
         or result["ledger"] != receipt["ledger"]
         or result["decision"] != receipt["decision"]
+        or result["applied"] != receipt["opening"]
     ):
         raise ValueError("incomplete qualification receipt")
-    plan = read_plan(receipt["decision"])
-    settings = Config.parse(plan["config"])
-    retained = read_json(run_path() / "pins" / "opening" / "state.json")
-    progress = verify_boundary(settings, run, retained)
+    retained = read_json(path / "pins" / "opening" / "state.json")
+    progress = opening_evidence(run, retained)
     restore = check(
-        read_json(item(run_path() / f'restore-{receipt["leg"]}', receipt["decision"])),
+        read_json(item(path / f'restore-{receipt["leg"]}', receipt["decision"])),
         receipt["restore"],
     )
     if (
-        not progress.qualified
-        or progress.update != progress.opening
-        or retained["identity"] != receipt["state"]
-        or retained["decision"] != receipt["decision"]
-        or plan["request"]["action"] != "qualify"
-        or plan["run"] != run
+        retained["identity"] != receipt["state"]
+        or retained["witness"]["final"] != receipt["final"]
         or progress.initial_loss != receipt["initial"]
-        or receipt["initial"] <= 0
         or receipt["opening"] != progress.opening
-        or progress.opening < 4
-        or not 0 <= receipt["final"] <= min(1.0, 0.2 * receipt["initial"])
         or restore["ledger"] != receipt["ledger"]
-        or not 1 <= restore["update"] < progress.opening
     ):
         raise ValueError("unsubstantiated qualification claim")
+    if kind == "confirm":
+        if (
+            plan["parent"] != retained["identity"]
+            or not plan["request"]["recover"]
+            or plan["request"]["updates"] != 0
+            or receipt["leg"] != 0
+            or restore["state"] != plan["parent"]
+            or restore["update"] != progress.opening
+            or restore["tensors"] != retained["tensors"]
+            or restore["probe"] != retained["next"]
+        ):
+            raise ValueError("confirmation changed the opening generation")
+    elif (
+        retained["decision"] != receipt["decision"]
+        or retained["witness"]["restore"] != receipt["restore"]
+    ):
+        raise ValueError("original opening restore differs")
     return receipt
 
 
@@ -189,6 +236,10 @@ def proposal(
             raise PermissionError("cannot repeat a completed qualification")
     elif not progress:
         raise ValueError("missing checkpoint parent")
+    if action == "confirm":
+        if not recover or (path / "qualified.json").exists():
+            raise PermissionError("only an interrupted opening publication can be confirmed")
+        opening_evidence(run, state)
     if action == "train":
         if not progress.qualified:
             raise PermissionError("trained recovery has not qualified")
@@ -241,6 +292,8 @@ def proposal(
     if action in ("train", "qualify"):
         additional = (max(0, 2 - len(list((path / "checkpoints").glob("u*-*")))) + 1) * unit
         additional += updates * 8192
+    elif action == "confirm":
+        additional = unit
     elif action == "export":
         additional = config.model.summary()["parameters"] * 4 + 16 * 1024**2
     else:

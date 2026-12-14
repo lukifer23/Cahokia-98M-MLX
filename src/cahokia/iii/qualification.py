@@ -87,8 +87,3 @@ def preflight(stepper, data, engine, guard):
     validate_optimizer(c, stepper.opt, 0)
     guard()
     return result
-
-
-def overfit(initial, current, steps):
-    """Opening engineering predicate. No inference or transfer claim."""
-    return steps >= 4 and current <= min(1.0, 0.20 * initial)

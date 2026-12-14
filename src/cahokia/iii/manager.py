@@ -46,14 +46,25 @@ def show():
                 or current.get("heartbeat_age_seconds", 0) > 60
             )
     try:
-        path = head(path / "checkpoints")
-        if path:
-            state = check(read_json(path / "state.json"))
+        roll = head(path / "checkpoints")
+        if roll:
+            state = check(read_json(roll / "state.json"))
+            criterion = state["progress"]["qualified"]
+            complete = False
+            if (path / "qualified.json").exists():
+                from .admission import qualification_receipt
+
+                receipt = qualification_receipt(check(read_json(path / "lineage.json")))
+                if not criterion or receipt["opening"] != state["progress"]["opening"]:
+                    raise ValueError("qualification receipt and live opening count disagree")
+                complete = True
             current.update(
                 published=state["identity"],
                 durable_update=state["update"],
                 cursor=state["progress"]["cursor"],
-                qualified=state["progress"]["qualified"],
+                qualified=complete,
+                opening_passed=criterion,
+                confirmation_pending=criterion and not complete,
             )
     except (OSError, ValueError, KeyError):
         current["integrity_warning"] = "invalid generation pointer or state"

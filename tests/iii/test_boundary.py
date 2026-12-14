@@ -96,6 +96,11 @@ class Boundary(unittest.TestCase):
                 original = read_json(home / "saved.json")
                 resumed = restore(head(rolls), config, run, model, optimizer, original["identity"])
                 self.assertEqual(resumed, original)
+                with self.assertRaisesRegex(ValueError, "state replaced"):
+                    stepper.advance(
+                        data, engine, verify_boundary(config, run, resumed), data.targets
+                    )
+                stepper = Stepper(model, optimizer, dtype=mx.float32, compile=False)
                 verify_chain(home, resumed, run)
                 p = verify_boundary(config, run, resumed)
                 self.assertEqual(stepper.probe(data, engine, p, data.targets), resumed["next"])
@@ -103,6 +108,23 @@ class Boundary(unittest.TestCase):
                 self.assertEqual(p.cursor.update, 0)
                 self.assertEqual(p.exposure["opening/rows"], 16)
                 self.assertGreater(mx.linalg.norm(model.reader.output.weight).item(), 0)
+                # The next step must actually read and advance the restored moment trees.
+                from cahokia.iii.training import validate_optimizer
+                from cahokia.iii.snapshots import digests
+
+                value = model.reader.value.weight
+                after, applied = stepper.advance(data, engine, p, data.targets)
+                validate_optimizer(config, optimizer, 2)
+                self.assertEqual(applied["work"], resumed["next"]["work"])
+                self.assertAlmostEqual(applied["loss"], resumed["next"]["loss"], places=5)
+                self.assertEqual(applied["lr_fraction"], resumed["next"]["fraction"])
+                self.assertEqual(after.opening, 2)
+                self.assertEqual(after.cursor, p.cursor)
+                self.assertGreater(mx.linalg.norm(model.reader.value.weight - value).item(), 0)
+                self.assertNotEqual(
+                    digests(model, optimizer)["optimizer"], resumed["tensors"]["optimizer"]
+                )
+                self.assertEqual(inspect(head(rolls), config, run), resumed)
                 return
             p = Progress()
             initial = stepper.probe(data, engine, p, data.targets)

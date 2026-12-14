@@ -174,7 +174,12 @@ def roundtrip(leg):
             if digests(m, optimizer) == read_json(p / "save.json")["tensors"]:
                 raise AssertionError("precondition requires distinct state")
             receipt = restore(path, c, run, m, optimizer, expected)
-            for key, value in (("run", "cahokia-ii"), ("update", 1)):
+            for key, value in (
+                ("run", "cahokia-ii"),
+                ("update", 1),
+                ("reason", "qualified"),
+                ("witness", {}),
+            ):
                 changed = dict(receipt)
                 changed.pop("identity")
                 changed[key] = value
@@ -186,6 +191,7 @@ def roundtrip(leg):
                     pass
                 else:
                     raise AssertionError("incompatible receipt accepted")
+            stepper = Stepper(m, optimizer, dtype=mx.float32, compile=False)
             state = verify_boundary(c, run, receipt)
             probe = stepper.probe(d, engine, state, d.targets)
             if probe != receipt["next"]:

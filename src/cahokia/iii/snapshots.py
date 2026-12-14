@@ -158,6 +158,9 @@ def restore(path, config, run, model, opt, expected):
     state = inspect(path, config, run, expected=expected)
     model.load_weights(str(path / FILES[0]), strict=True)
     opt.state = tree_unflatten(list(mx.load(str(path / FILES[1])).items()))
+    # MLX resets each group's initialization flag on state assignment. Resolve
+    # the optimizer tree before graph capture, then verify every restored byte.
+    opt.init(model.trainable_parameters())
     mx.eval(model.state, opt.state)
     rates = validate_optimizer(config, opt, state["update"])
     if (

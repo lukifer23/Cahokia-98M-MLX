@@ -79,7 +79,6 @@ class Job:
         start = time.monotonic()
         self.model = CahokiaIII(self.config)
         self.opt = new_optimizer(self.model)
-        self.stepper = Stepper(self.model, self.opt)
         self.path = head(self.rolls)
         expected = self.plan["parent"]
         if self.supervisor.leg:
@@ -90,6 +89,9 @@ class Job:
             self.state = restore(self.path, self.config, self.run, self.model, self.opt, expected)
             verify_chain(self.home, self.state, self.run)
             self.progress = verify_boundary(self.config, self.run, self.state)
+        # restore() replaces optimizer state dictionaries. Capture that tree only now.
+        self.stepper = Stepper(self.model, self.opt)
+        if expected is not None:
             probe = self.stepper.probe(self.data, self.engine, self.progress, self.total)
             if probe != self.state["next"]:
                 raise ArithmeticError("resume inputs, depth, rate or loss changed")
@@ -119,7 +121,7 @@ class Job:
             memory=self.guard(),
         )
 
-    def snapshot(self, reason):
+    def snapshot(self, reason, *, witness=None):
         if self.state is not None and self.progress.update == self.state["update"]:
             return
         start = time.monotonic()
@@ -137,6 +139,7 @@ class Job:
             ledger=self.row,
             probe=probe,
             reason=reason,
+            witness=witness,
             chain=self.journal.sync(),
         )
         self.last_save = time.monotonic()
@@ -181,10 +184,8 @@ class Job:
         self.progress = replace(self.progress, validation_seconds=0.0)
 
     def training(self):
-        from .qualification import preflight, overfit
-        from .state import opening_batch
-        from .objectives import event_work
-        from .snapshots import GENERATION
+        from .qualification import preflight
+        from .state import overfit
 
         if self.qualifying == self.progress.qualified:
             raise ValueError("wrong optimization phase")
@@ -235,42 +236,19 @@ class Job:
             if self.qualifying and (
                 self.progress.opening % 4 == 0 or self.progress.update == maximum
             ):
-                work = event_work(
-                    opening_batch(self.config, self.data.tokenizer, self.engine),
-                    self.config.training.event_microbatch,
-                )
-                current = self.stepper.evaluate(work)
+                current = self.opening_loss()
                 if overfit(self.progress.initial_loss, current, self.progress.opening):
                     if not self.checked_restore:
                         raise ValueError("a fresh restore is mandatory before qualification")
                     self.guard(max(15, 2 * self.save_cost + 5))
                     self.progress = replace(self.progress, qualified=True)
-                    self.snapshot("qualified")
-                    retained = [p for p in self.rolls.iterdir() if GENERATION.fullmatch(p.name)]
-                    if len(retained) != 2:
-                        raise ValueError("rotation did not preserve exactly two recovery rolls")
-                    for p in retained:
-                        inspect(p, self.config, self.run)
-                    pin(self.home, "opening", self.config, self.run, self.state["identity"])
-                    result = sign(
-                        dict(
-                            run=self.run["identity"],
-                            ledger=self.row,
-                            decision=self.key,
-                            passed=True,
-                            state=self.state["identity"],
-                            leg=self.supervisor.leg,
-                            initial=self.progress.initial_loss,
-                            final=current,
-                            opening=self.progress.opening,
-                            rolls=sorted(p.name for p in retained),
-                            restore=check(
-                                read_json(self.private(f"restore-{self.supervisor.leg}"))
-                            )["identity"],
-                        )
+                    self.snapshot(
+                        "qualified",
+                        witness=dict(
+                            final=current, leg=self.supervisor.leg, restore=self.restored()
+                        ),
                     )
-                    write_json(self.home / "qualified.json", result)
-                    return "complete", result["identity"]
+                    return self.certify()
             if self.progress.validation_seconds >= self.config.training.validation_seconds:
                 self.validation()
             if first or time.monotonic() - self.last_save >= self.config.training.save_seconds:
@@ -279,10 +257,64 @@ class Job:
         self.snapshot("opening-stop" if self.qualifying else "window-boundary")
         return ("limited" if self.qualifying else "complete"), self.state["identity"]
 
+    def restored(self):
+        return check(read_json(self.private(f"restore-{self.supervisor.leg}")))["identity"]
+
+    def opening_loss(self):
+        from .state import opening_batch
+        from .objectives import event_work
+
+        work = event_work(
+            opening_batch(self.config, self.data.tokenizer, self.engine),
+            self.config.training.event_microbatch,
+        )
+        return self.stepper.evaluate(work)
+
+    def certify(self):
+        from .snapshots import GENERATION
+        from .admission import opening_evidence
+
+        opening_evidence(self.run, self.state)
+        retained = sorted(p for p in self.rolls.iterdir() if GENERATION.fullmatch(p.name))
+        if len(retained) != 2 or retained[-1] != self.path:
+            raise ValueError("rotation did not preserve exactly two recovery rolls")
+        self.guard()
+        parent = inspect(retained[0], self.config, self.run)
+        if parent["identity"] != self.state["parent"]:
+            raise ValueError("opening rolls have different ancestry")
+        self.guard()
+        pin(self.home, "opening", self.config, self.run, self.state["identity"])
+        self.guard()
+        result = sign(
+            dict(
+                run=self.run["identity"],
+                ledger=self.row,
+                decision=self.key,
+                passed=True,
+                state=self.state["identity"],
+                leg=self.supervisor.leg,
+                initial=self.progress.initial_loss,
+                final=self.state["witness"]["final"],
+                opening=self.progress.opening,
+                rolls=[p.name for p in retained],
+                restore=self.restored(),
+            )
+        )
+        write_json(self.private("certifications"), result)
+        return "complete", result["identity"]
+
     def readonly(self):
         from .artifacts import root
 
         result = None
+        if self.supervisor.kind == "confirm":
+            if (
+                not self.checked_restore
+                or self.opening_loss() != self.state["witness"]["final"]
+                or digests(self.model, self.opt) != self.state["tensors"]
+            ):
+                raise ArithmeticError("interrupted qualification did not reproduce")
+            return self.certify()
         if self.supervisor.kind in ("review", "final"):
             from .protocol import Review, verify_scope
             from .evaluation import evaluate
@@ -405,6 +437,10 @@ def dispatch(managed):
                 )
             )
             write_json(item(managed.root / "outcomes", key), outcome)
+    if status == "complete" and managed.kind in ("qualify", "confirm"):
+        # Publish only after the bound outcome AND ledger have closed.
+        proposed = check(read_json(item(managed.root / "certifications", key)), result)
+        write_json(managed.root / "qualified.json", qualification_receipt(plan["run"], proposed))
     if status == "proof":
         managed.restart()
     else:
