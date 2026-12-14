@@ -27,7 +27,7 @@ def group_for(key, split_name, seed=101):
     raise ArithmeticError("could not select group")
 
 
-def source_catalog(folder, targets=73728):
+def source_catalog(folder, targets=73728, *, groups=1):
     """Deterministic, authored public rows in both supported file formats."""
     import pyarrow as pa
     import pyarrow.parquet as pq
@@ -62,6 +62,8 @@ def source_catalog(folder, targets=73728):
             entry(-1, domain, "dev", " ".join(reversed(lexicon[0].split()))),
             entry(-2, domain, "sealed", " ".join(reversed(lexicon[1].split()))),
         ]
+        for i in range(1, groups):
+            rows.append(entry(-2 - i, domain, "dev", " ".join(reversed(lexicon[i + 1].split()))))
         if domain == "python":
             rows.append(dict(rows[0], license="unlicensed"))
         rows.append(dict(rows[0], text="Bad text"))
@@ -70,6 +72,16 @@ def source_catalog(folder, targets=73728):
         for i, text in enumerate(lexicon):
             words = text.split()
             rows.append(entry(i + 200, domain, "train", " ".join(words[1::2] + words[::2])))
+        if targets > 73728:
+            from random import Random
+
+            for step in range(12):
+                for i, text in enumerate(lexicon):
+                    terms = text.split()
+                    Random(step * len(lexicon) + i).shuffle(terms)
+                    rows.append(
+                        entry(500 + step * len(lexicon) + i, domain, "train", " ".join(terms))
+                    )
         if domain == "python":
             path = folder / "code.parquet"
             pq.write_table(pa.Table.from_pylist(rows), path)
@@ -95,7 +107,7 @@ def source_catalog(folder, targets=73728):
         train_targets=targets,
         sample_bytes=70000,
         peak_bytes=16 * 1024**2,
-        development_groups=1,
+        development_groups=groups,
         mix=dict(educational=50, python=50),
         exclude=dict(groups=[], documents=[], anchors=[]),
         shards=shards,

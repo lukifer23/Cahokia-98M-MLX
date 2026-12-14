@@ -13,7 +13,7 @@ from cahokia.optim import DecoupledMuon
 from .batch import event_batch
 from .config import partition
 from .objectives import objective, measurements, event_work, text_work
-from .schedule import rate_fraction
+from .state import opening_batch
 
 
 def rates(config):
@@ -51,7 +51,11 @@ def validate_optimizer(config, opt, update):
     return tuple(o.learning_rate.item() for o in opt.optimizers)
 
 
-def next_work(config, corpus, engine, cursor):
+def next_work(config, corpus, engine, progress):
+    if not progress.qualified:
+        batch = opening_batch(config, corpus.tokenizer, engine)
+        return event_work(batch, config.training.event_microbatch)
+    cursor = progress.cursor
     stream, index, depth = cursor.next(config)
     t = config.training
     if stream == "text":
@@ -186,13 +190,25 @@ class Stepper:
             synchronized_seconds=end - begin,
         )
 
-    def advance(self, corpus, engine, cursor, total):
+    def probe(self, corpus, engine, progress, total):
+        schedule = progress.scheduled(self.model.config, total)
+        if schedule is None:
+            return None
+        work = next_work(self.model.config, corpus, engine, progress)
+        return dict(
+            work=work.identity,
+            schedule=list(schedule),
+            fraction=progress.fraction(self.model.config, total),
+            loss=self.evaluate(work),
+        )
+
+    def advance(self, corpus, engine, progress, total):
         config = self.model.config
-        if cursor.at_cap(config, total):
+        if progress.scheduled(config, total) is None:
             raise ValueError("stage review required")
         start = time.monotonic()
-        work = next_work(config, corpus, engine, cursor)
+        work = next_work(config, corpus, engine, progress)
         preparation = time.monotonic() - start
-        result = self.step(work, rate_fraction(config, cursor, total), cursor.update + 1)
+        result = self.step(work, progress.fraction(config, total), progress.update + 1)
         result["preparation_seconds"] = preparation
-        return cursor.applied(config), result
+        return progress.applied(config, total, result), result

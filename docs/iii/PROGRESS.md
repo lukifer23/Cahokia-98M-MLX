@@ -44,3 +44,9 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 
 - A later operator decision authorizes periodic publication of verified engineering increments to origin/main. The earlier local-only decision is superseded for source and public evidence. All compute and privacy limits remain.
 - Clean detached verification of `43564e2` passed all 23 III tests with the three explicit CPU test flags. The public historical selection ran 85 checks with 8 skips and no failures under an empty campaign home. No private evaluation or historical weight load. Worker and recovery work in progress is excluded from this snapshot.
+
+## Recovery primitives
+
+- Added source and package fingerprints, separate opening repetition counts, monotonic global optimizer scheduling, stage-origin checks and a full model and optimizer inspector. Recovery checks the authenticated parent explicitly and binds the next input digest, stream, index, depth, learning-rate fraction and loss. Reuses existing atomic publication, two-roll retention and hard-link milestone primitives.
+- Public CPU test wrote one full-size untrained model and optimizer to a temporary test home and restored them in a fresh process. The second process deliberately started with changed reader weights and optimizer rate. All logical tensor digests and the next-input probe matched exactly. A one-byte optimizer mutation, wrong run and inconsistent update were rejected. The test directory was removed. This is initialization I/O evidence only. It does not qualify trained moments or a Metal restart.
+- First GitHub engineering sync verified at `fba6a5854446a2f9be789bfed1eae071a9410374`. The development checkout remains on `development/cahokia-iii`. Continue on managed admission, worker, export and device qualification.
