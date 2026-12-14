@@ -42,7 +42,15 @@ def historical():
     lengths=[b["lengths"][str(i)]-a["lengths"][str(i)] for i in range(1,6)]
     fit=d["supplement"]["seen_by_digits"]
     p=d["supplement"]["prefix"]["after"]
+    if (p["n"]!=after["n"] or d["after"]["actions"]["n"]!=256
+            or d["after"]["actions"]["required"]!=128
+            or sum(x["n"] for x in d["after"]["temporal"].values())!=96
+            or sum(x["n"] for x in fit.values())!=64
+            or sum(x["targets"] for x in d["blocks"])!=a["counts"]["tokens"]
+            or sum(x["examples"] for x in d["blocks"])!=a["rows"]):
+        raise ValueError("exposure or supplemental denominator mismatch")
     return dict(steps=d["steps"]["end"],sample=after["n"],exact=after["exact"],
+                magnitude_token_rank=p["median_rank"],answered=after["terminated"],
                 magnitude=after["magnitude"],sign=after["sign"],changed=after["changed"],
                 length=[before["length"],after["length"]],
                 hits=[before["place_hits"],after["place_hits"]],places=after["place_n"],
@@ -122,8 +130,16 @@ def outcome(raw,baseline,tok,prior,arm,charges,support):
     if controls!=raw["stable"] or len(raw["seen"])!=240 or len(raw["decisions"])!=96:
         raise ValueError("missing verification")
     # Exact document equality is stricter than the two-percent retention ceiling.
-    new["original"]["direct_numeric_uncalled"]=sum(r["exact"] and not r["called"]
-            for r in d["original"] if not r["required"] and r["family"]!="clock")
+    docs={k:TOOLS["documents"](baseline[k],d[k]) for k in ("documents","repositories")}
+    if docs["documents"]["n"]!=72 or docs["repositories"]["n"]!=64:
+        raise ValueError("incorrect language denominators")
+    direct=[r for r in d["original"] if not r["required"] and r["family"]!="clock"]
+    new["original"]["direct_numeric_uncalled"]=sum(r["exact"] and not r["called"] for r in direct)
+    new["original"]["retrieval"]={}
+    for called in (False,True):
+        subset=[x for x in direct if bool(x["called"])==called]
+        new["original"]["retrieval"]["called" if called else "direct"]=dict(
+            n=len(subset),exact=sum(x["exact"] and x["terminated"] for x in subset))
     for k in ("language","python"):
         def bpb(arm):
             a=arm["language"]
@@ -185,6 +201,11 @@ def outcome(raw,baseline,tok,prior,arm,charges,support):
         wording[i]=dict(native=TOOLS["readout"](g),removed=TOOLS["readout"](g,"removed",None))
     sessions=[prior[arm+"-"+k] for k in ("proof","continue")]
     rows=sessions[0]["rows"]+sessions[1]["rows"]
+    if ([x["step"] for session in sessions for x in session["saves"]]!=[1,2,*range(32,513,32)]
+            or any(s["saves"][-1]!=s["generation"] for s in sessions)
+            or sessions[0]["initial"]!=sessions[1]["initial"]
+            or sessions[1]["generation"]!=prior[arm+"-review"]["restored"]):
+        raise ValueError("incomplete save chain")
     timing=speed(sum(charges[s["task"]] for s in sessions),rows)
     if (timing["labels"]!=support["counts"]["labels"][arm] or not sessions[1]["parity"]
             or sessions[1]["restored"]!=sessions[0]["generation"]):
@@ -205,7 +226,8 @@ def outcome(raw,baseline,tok,prior,arm,charges,support):
         part=[x for x in raw["held"] if x[feature]]
         special[feature]=dict(fit=fit([x for x in raw["seen"] if x[feature]]),
                               held=TOOLS["readout"](part) if part else {"n":0})
-    return dict(primary=new,changes=change,transitions=shifts,teacher=teacher,depths=groups,wording=wording,
+    return dict(primary=new,documents=docs,changes=change,transitions=shifts,
+                teacher=teacher,depths=groups,wording=wording,
                 fit_by_block_depth=fit_by_block,patterns=special,
                 token_effect=tokens,held=TOOLS["readout"](raw["held"]),fit=groups_seen,gates=gates,
                 action_roots=OLD["independent_actions"](d),timing=timing,stable=controls,seconds=total,
