@@ -350,3 +350,74 @@ Use the production source `ef82052` with the original private evidence. The [pro
 | Permuted | 352 | `11decd9b5d28d36f55083b86d13bb76e5334bf1675a8e5fcc080a8125c4ffdc7` |
 
 Use `uv run --frozen python -m cahokia.iii results REPORT_SHA` for an authenticated aggregate and `uv run --frozen python -m cahokia.iii compare LEFT_SHA RIGHT_SHA` in the order given above. Both commands read existing evidence without launching a model. The training series is from the row 347 journal. The language subset joins the health documents on domain, document, group, byte count and target count. For supported joints intersect the autonomous joint flag with program support in the same row. Count widths over genuine verified rows and exclude the optional minus and final turn token from digit ranks. Keep private scenario evidence local.
+
+## Foundation continuation evidence
+
+**Authorization, admission and work are separate.** The operator allowed at most another 18,932 updates or 23,400 active seconds on the same foundation schedule. Decision `a3cbd742b141f622f84e69cffbc5eb1408f036dd8d483aed7a4ff36c58d8c42b` at boundary 352 was consumed on row 353 at 20:02:45 UTC on December 14. The detached worker at `13dc453` reproduced the model, optimizer and next probe from `broad-2h`. The first new application was Deep event 518 at 6,244. Its covering state `462439bc27176884856d831836e9e365e63c8eb679a8b02aab8fffd64ee9afa3` advanced only the event cursor. The next application took the saved natural batch starting at target 23,384,064.
+
+The timed save at 7,283 names that cover as parent. Its identity was `9dc881917da13deab3349ccd9f05134899429847a579adfbe97ed8e2457b1f0e`. The journal and state agree on 953 more natural and 87 more event steps since the pin, bringing total natural exposure to 27,287,552. Both continuation saves are ordinary rolling generations subject to rotation.
+
+### What failed at broad-2h?
+
+This exploratory analysis uses the [existing development reports](#reproducing-the-assessment), the production tokenizer and recorded work identities. All behavior below is **Standard at 6,243**, before the continuation. The unit is a presentation. Related edits and clock variants share roots. No new inference, change to decoding or change to promotion criteria was made.
+
+#### Width, continuation and stopping
+
+Of 368 genuine supplied results, 109 replies had the right width and 92 were exact. Width was wrong on 259 of 276 errors. Sign was correct throughout. There were **207 confirmed short replies, 40 confirmed long replies and 12 of unresolved direction**. All short replies selected end-turn. Of the long replies, 34 selected end-turn late and six exhausted the generation limit.
+
+| First divergence in unrestricted generation | Presentations |
+| --- | ---: |
+| Exact digits and turn | 92 |
+| Turn after a strict correct prefix | 138 |
+| Wrong second digit | 95 |
+| Wrong third digit | 2 |
+| Extra digit after complete correct answer | 27 |
+| First divergence unresolved | 14 |
+
+Among the 207 short replies, 69 already had a wrong digit before stopping. Among the 27 confirmed overruns of a correct answer, 26 immediately repeated its last digit. On at least 53 of the 97 replies that first failed on a digit, the model repeated the preceding digit. A width miss alone is therefore a poor measure of stopping failure. The first digit was correct on all 354 classifiable replies. Among those with sufficiently long targets, 106/309 survived through two correct digits and 1/118 through three. These are selected denominators. The receipts do not identify the model's chosen internal decimal place.
+
+The decoder retained output fingerprints and right-aligned place matches. For equal widths, reverse the place matches to find the first error. For unequal widths, join identical output fingerprints across the five settings to known widths or exact numerical outputs. Also test exact fingerprint equality for strict target prefixes, one appended digit, a single deletion or duplication and runs repeating the last prefix digit. Require the recorded stop, control and complete numerical grade to match. A matched highest target place at unequal width proves excess length, as does exhausting the 16-token limit on a canonical digit-only magnitude here. Count unresolved cases explicitly. Short, simple patterns are easier to identify. These are **lower bounds** on specific failure types.
+
+With **teacher forcing** on 16 neutral echo roots, the first magnitude digit ranked first on 16/16 for either payload. On genuine returns the second ranked first on 5/12 and only 1/9 retained first rank through three digits. With adjacent substitutions those counts were 6/12 and 2/9. The correct turn ranked first after the supplied complete string on 9/16 and 13/16 respectively. Seven roots in each condition ranked every digit first. Only 1/7 genuine and 5/7 substituted also ranked the turn first. Rank one allows ties. Correct prefixes bypass earlier errors.
+
+#### Exposure and transfer
+
+Replay of all 518 fresh event batches matched every work digest and exposure counter through the pinned journal head. The following table separates true numerical return supervision from supplied evaluation. Copying, direct answers, repeated opening examples and ordinary text do not enter these training counts. No edit, register or other family supplied training returns.
+
+| Source | Rows | Widths 1 / 2 / 3 / 4 / 5 / 6 | Positive / negative / zero | Repeated | Internal zero | Boundary | Carry / borrow / eligible | Exact |
+| --- | ---: | --- | --- | ---: | ---: | ---: | --- | ---: |
+| Training echo | 3,112 | 990 / 810 / 766 / 308 / 218 / 20 | 1476 / 1556 / 80 | 878 | 388 | 430 | 172 / 1723 / 3112 | — |
+| Training action | 1,040 | 439 / 601 / 0 / 0 / 0 / 0 | 516 / 524 / 0 | 91 | 0 | 89 | 261 / 160 / 1040 | — |
+| Supplied echo | 16 | 4 / 3 / 2 / 4 / 3 / 0 | 8 / 8 / 0 | 7 | 4 | 1 | 2 / 10 / 16 | 1 |
+| Supplied action | 32 | 1 / 23 / 5 / 3 / 0 / 0 | 22 / 10 / 0 | 6 | 2 | 0 | 10 / 10 / 27 | 6 |
+| Supplied edit | 64 | 20 / 34 / 5 / 5 / 0 / 0 | 31 / 30 / 3 | 7 | 1 | 1 | 8 / 5 / 22 | 25 |
+| Supplied register | 64 | 4 / 26 / 24 / 8 / 2 / 0 | 33 / 31 / 0 | 13 | 3 | 0 | 7 / 7 / 18 | 12 |
+| Supplied other | 192 | 16 / 106 / 54 / 16 / 0 / 0 | 107 / 85 / 0 | 31 | 14 | 7 | 36 / 16 / 96 | 48 |
+
+Repeated means any digit occurs twice or more. Internal excludes both ends. Boundaries are powers of ten from ten upward and their immediate predecessors, measured in absolute value. For final ADD or SUB, combine signed arguments, then test any decimal carry in magnitude addition or borrow in magnitude subtraction. Among two-digit targets alone, exactness was 2/31 with carry, 6/32 with borrow and 19/51 with neither. Operations, prompts and numbers differ across groups.
+
+All 1,312 training returns with at least three digits came from echo. **None of 131 longer supplied cases succeeded**, including 22 with signed values seen in that stream and 109 absent from fresh returns. On one- or two-digit non-echo prompts, 39/132 were exact for values previously returned only in echo, 50/96 for values returned by both families and 2/2 for action alone. This is consistent with some short readout across contexts. Overlap with copying and ordinary text and the lack of a training control preclude causal attribution to echo.
+
+#### Routing, program choice and readout
+
+| Required presentations | No call | Invalid | Valid, wrong value | Right value, wrong reply | Accidental value and exact reply | Supported value and exact reply |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Autonomous, 352 | 167 | 0 | 133 | 40 | 1 | 11 |
+| Supplied marker, 352 | — | 0 | 293 | 45 | 1 | 13 |
+
+Six missed calls and one wrong computation still gave exact autonomous answers. Among the 52 correct autonomous computations, 40 programs matched the reference, 11 were structurally equivalent and one failed perturbation. All 52 output fingerprints matched the outputs on the same prompts with verified returns, including the 40 errors. Exactness was 3/5 for single digits, 9/41 for two digits and 0/6 for three. Of 12 joint successes, 11 were supported. The supplied marker bypasses routing.
+
+Every required call produced one ADD or SUB followed by HALT. All 70 autonomous calls with multi-instruction references halted early and returned wrong values. Supplying the marker yielded 0/128 correct on multi-instruction references. On the 133 wrong autonomous computations, the first mismatch was a different opcode on 41, left address alone on 14, right alone on 45, both addresses on 22 and premature HALT on 11. Early HALT overlaps prior errors on the other 59.
+
+Among first instructions with the correct opcode, the left and right addresses matched on 96/143 and 65/143. **The difference is concentrated in registers.** The respective counts were 44/44 and 11/44 on multi-instruction references with matching first opcode, all registers, versus 52/99 and 54/99 on single-instruction references. A global right-address defect is not established. The taught action tapes have just one instruction. Compare matched first slots and subsequent HALT decisions separately after composition exposure.
+
+### Gradient and movement evidence
+
+| Interval | Clipped event steps | Median norm / multiplier | Median event reader / writer / bridge norms | Clipped text steps |
+| --- | ---: | --- | --- | ---: |
+| First window | 517/518 | 5.723 / 0.175 | 1.520 / 1.835 / 0.0000614 | 1,912/5,709 |
+| Continuation through 7,283 | 86/87 | 4.323 / 0.231 | 1.953 / 1.200 / 0.0000170 | 360/953 |
+
+The component norms are pre-clip and include zeros. All 6,662 text steps recorded zero gradients for these three groups. Their stored Adam moments still move the parameters. At 6,243 → 6,244 the measured FP32 change divided by prior weight norm was **0.27790% reader, 0.08689% bridge and 0.00292% writer**. This batch had 12 neutral echoes and four copies. Writer gradient was zero. It is not an example of a supervised writer update.
+
+At full constant rate, the auxiliary AdamW group has no decay or bias correction. For zero subsequent gradients, each coordinate's step relative to the preceding event step is `0.9^j (sqrt(v) + eps) / (0.95^(j/2) sqrt(v) + eps)` at text step *j*, with *v* from the event. The 11-step net norm is bounded between approximately 6.176 and 7.037 event steps in unrounded arithmetic for nonzero movement. Applying the stored 6,244 moments gives 7.037 reader, 6.659 bridge and 7.036 writer. The same bound applies after 7,276, which did supervise eight writer fields. Both stretches had 11 zero-gradient text steps at unchanged rate. These are **analytical estimates**, distinct from measured tensor changes. The single-step reconstruction from saved moments agreed with the observed 6,244 change to within 0.027% relative L2 error for each group. The snapshots were inspected before normal rotation. Continuing momentum can be substantial without direct text supervision. Its effect on accuracy is unknown.
