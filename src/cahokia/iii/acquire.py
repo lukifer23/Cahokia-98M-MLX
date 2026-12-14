@@ -25,6 +25,7 @@ OER = {
     "pressbooks": "1a1d3b50d77f834370f8eb4c0d174668dd1676bb",
     "oercommons": "506b6159dadcbc0dc67611cea024eedb04232fb2",
 }
+DOAB = "defb24ca72ef6aba6ce0228b669eec06dcfbffbc"
 SE = "5ec3aa2e65b7c61b7c18f1ff18ccbc4d3279a23c"
 WIKI = "b04c8d1ceb2f5cd4588862100d08de323dccfbaa"
 CODE = "9456261576d61e16b127fc97699663d6bf75b52a"
@@ -49,6 +50,8 @@ SITES = (
 def locations():
     for n, rev in OER.items():
         yield n, "common-pile/" + n + "_filtered", rev, n + "-0000.json.gz"
+    for i in range(5):
+        yield f"books{i}", "common-pile/doab_filtered", DOAB, f"doab-{i:04}.json.gz"
     for n in SITES:
         yield n, "common-pile/stackexchange", SE, n + ".stackexchange.com/documents/00000_se.jsonl.gz"
     for i in range(41):
