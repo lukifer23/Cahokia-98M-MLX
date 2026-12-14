@@ -160,6 +160,12 @@ The [new batches](data.md#ii2-applied-exposure) supply a true marker only on neu
 
 **Design only.** The [matched II.3b test](research-report.md#ii3b-results) improved supplied exact answers on four roots, with little evidence for dependable multidigit fitting or generalization. The same late adapter saw all decimal places and a token offset. Its offset alone cannot identify the remaining place after a variable-width prefix. Test one learned position selector that uses the verified payload and causal state to distinguish sign, occupied place and termination. Keep the full tied decoder and free generation. Require multidigit fit, unseen substitutions and preserved language before funding integration. A fresh start would still need credible evidence for the interface and a separate resource decision.
 
+### What the matched run changes
+
+**Can the readout track its position in the answer?** The [public cross-check](research-report.md#ii3b-public-cross-check) shows why this matters. [Cho et al.](https://arxiv.org/abs/2405.20671) assigned matching positions to digits of equal significance in arithmetic. [McLeish et al.](https://arxiv.org/abs/2405.17399) represented a digit's position from the start of a number. Those experiments motivate a position signal. Neither tests a learned interface from a verified integer to an unrestricted tied decoder.
+
+First examine the remaining errors at matched visible prefixes. Compare prefixes with the same decoded bytes and different token counts, then the same offset and different numbers of digits already consumed. Keep payload and clock fixed. Use the two existing adapters and distinguish results following a correct prefix from ordinary generation. If correct prefixes recover the next place but early free errors compound, focus on initial vocabulary competition. If errors persist at the first required change of place, test a single learned position selector driven by the causal state and verified payload before reconsidering the backbone. Any new inference needs separate approval. A future model must generate the entire answer freely, including the turn.
+
 ### Smallest successor worth qualifying
 
 The [historical design](training-plan.md#candidate-single-model-design) preserves 768 width, KV width 192, tied 16,384-entry vocabulary, twelve blocks and the shared delta/global pair. Narrow outer/shared SwiGLU to 1,792/1,664. This gives **79,944,960** including the present 102,912-weight late maps. Treat this as a reference inventory pending the interface decision. A different readout requires recounting and requalification. The smaller 640-width alternative would also change head grouping and delta geometry. That adds another unmeasured risk. A fresh 97.54M model has greater feedforward capacity at lower expected exposure.
@@ -180,6 +186,21 @@ The older [scenario table](training-plan.md#compute-and-storage-scenarios) label
 Reserve 8/8/113/13/12/10/4 hours in seven days or 10/10/168/18/16/14/4 in ten for data, qualification, broad, evaluation, context, post-training and recovery respectively. Include rolling saves and periodic checks inside broad. At 90% duty factor these require 7.78 or 11.11 calendar days. The smaller model projects 0.959–1.297B or 1.426–1.929B natural targets. A different procedural ratio or tokenizer may change bytes per second and capability per target. Project 3–5 GiB MLX at 1K, remeasure on-device and retain the 11 GiB guard. Short 8K/16K backward measurements alone cannot qualify sustained context training.
 
 The estimates use the pre-comparison allocation of 19.973 GiB retained, two rolls and two distinct pins using the hybrid-state formula above in the linked plan, uint16 targets plus 15% index overhead, 0.10 GiB tokenizer and manifests, 0.25 GiB logs, 0.50 GiB staging and 2 GiB write reserve. The smaller model needs roughly 2.10/3.12 GiB for raw IDs. Extra transfers, exports or milestones require more. **Neither projection fits 25 GiB.** Retain the 15 GiB physical reserve separately. A new budget and storage decision are prerequisites. After II.3b allocation was 19.983 GiB and remaining time was 102.656 h overall including 23.805 shared broad h, only about 210M additional natural targets at the reference rate if authorized. None is allocated to III.
+
+### Fixed calendar time after II.3b
+
+For seven or ten **calendar** days with 90% uptime, keep all 55 or 72 non-broad hours in the plan. Broad hours become 0.90 × 24 × days less those reservations. The same measured reference and assumed scaling above give the following sensitivity ranges. The disk column uses the central rate and 19.983 GiB of retained history.
+
+| Calendar limit | Model | Broad hours | Natural targets, billions (±15% rate) | Central targets per weight | Project GiB |
+|---|---|---:|---:|---:|---:|
+| 7 days | 79.94M | 96.2 | 0.960 (0.816–1.104) | 12.01 | 27.47 |
+| 7 days | 97.54M | 96.2 | 0.848 (0.721–0.975) | 8.69 | 27.75 |
+| 10 days | 79.94M | 144 | 1.438 (1.222–1.653) | 17.98 | 28.49 |
+| 10 days | 97.54M | 144 | 1.269 (1.079–1.459) | 13.01 | 28.65 |
+
+The active-day projections above would now require 27.83/29.01 GiB for the smaller design or 28.07/29.11 GiB for the reference. Even before adding corpus IDs, 19.983 retained + 2 write reserve + 0.85 other allowances + 4 × 0.645 states = **25.41 GiB** for the smaller model. Streaming alone with these same retention and staging assumptions cannot bring it under 25 GiB. Physical free space and a campaign storage authorization are separate requirements.
+
+At equal active time the smaller design projects 13.3% more targets. If a tokenizer increases targets per byte by 10%, the projected advantage in natural bytes falls to about 3%. At a 15% shortfall from the smaller model’s central rate, even the target advantage disappears against a fixed reference. Compare held-out BPB and useful bytes per charged second before inferring a capability advantage. A changed tokenizer would require retokenizing eligible source text and rechecking document fingerprints, leakage and license coverage.
 
 ### Acquisition and retention
 
