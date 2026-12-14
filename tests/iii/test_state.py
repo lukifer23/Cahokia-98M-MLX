@@ -58,13 +58,13 @@ class PublicRecovery(unittest.TestCase):
         from cahokia.iii.artifacts import root
 
         with cpu_check():
-            space(900 * 1024**2)
+            space(1200 * 1024**2)
             scratch = root("scratch")
             scratch.mkdir(exist_ok=True, parents=True)
             with tempfile.TemporaryDirectory(dir=scratch, prefix="public-check-") as tmp:
                 p = Path(tmp)
                 env = dict(os.environ, CAHOKIA_HOME=tmp, TOKENIZERS_PARALLELISM="false")
-                for leg in ("save", "restore"):
+                for leg in ("save", "restore", "inference"):
                     subprocess.run(
                         [sys.executable, "-m", "tests.iii.test_state", leg],
                         env=env,
@@ -77,11 +77,11 @@ class PublicRecovery(unittest.TestCase):
 
 
 def roundtrip(leg):
-    """Two sequential CPU processes. A disposable public test directory owns every file."""
+    """Three sequential CPU processes. A disposable public test directory owns every file."""
     from cahokia.campaign import artifact_home, compute_session
 
     p = artifact_home()
-    if not p.name.startswith("public-check-") or leg not in ("save", "restore"):
+    if not p.name.startswith("public-check-") or leg not in ("save", "restore", "inference"):
         raise ValueError("test directory required")
     from cahokia.iii.corpus import Corpus, build
     from cahokia.iii.artifacts import write_json
@@ -104,6 +104,40 @@ def roundtrip(leg):
         d = Corpus(p / "corpus")
         run = lineage(c, "public", d, d.targets)
         engine = DecimalEngine()
+        if leg == "inference":
+            from cahokia.iii.portable import load_bundle, inspect_bundle
+            from cahokia.iii.inference import generate
+            from cahokia.iii.execution import Clock
+            from cahokia.iii.snapshots import tensor_digest
+
+            identity = read_json(p / "bundle.json")["identity"]
+            before = read_json(p / "save.json")
+            bundle = p / "export"
+            model, tokens, meta = load_bundle(bundle, identity)
+            if (
+                meta["checkpoint"] != before["identity"]
+                or meta["applied_update"] != 0
+                or tensor_digest(model.trainable_parameters()) != before["tensors"]["model"]
+            ):
+                raise ArithmeticError("export parity failure")
+            output = generate(
+                model,
+                tokens,
+                engine,
+                "Copy 101.",
+                clock=Clock(),
+                depth=1,
+                limit=2,
+                dtype=mx.float32,
+            )
+            if not output:
+                raise AssertionError("no inference record")
+            (bundle / "program.wat").write_bytes(b"corrupt")
+            try:
+                inspect_bundle(bundle, identity)
+            except ValueError:
+                return
+            raise AssertionError("modified WASM accepted")
         m = CahokiaIII(c)
         optimizer = new_optimizer(m)
         stepper = Stepper(m, optimizer, dtype=mx.float32, compile=False)
@@ -154,6 +188,13 @@ def roundtrip(leg):
             dict(identity=receipt["identity"], next=probe, tensors=digests(m, optimizer)),
         )
         if leg == "restore":
+            from cahokia.iii.portable import export_bundle
+
+            dest = p / "export"
+            result = export_bundle(dest, c, d, path, receipt)
+            if (dest / "model.safetensors").samefile(path / "model.safetensors"):
+                raise AssertionError("export aliases checkpoint")
+            write_json(p / "bundle.json", result)
             with (path / "optimizer.safetensors").open("r+b") as f:
                 f.seek(-1, 2)
                 byte = f.read(1)

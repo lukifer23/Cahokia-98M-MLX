@@ -2,8 +2,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from cahokia.iii.artifacts import read_json, write_json
-from cahokia.iii.config import fingerprint
+from cahokia.iii.artifacts import write_json
 from cahokia.iii.corpus import Corpus, build, index_entries
 from cahokia.iii.sources import catalog, group_digest, rejected, split
 from tests.iii.support import source_catalog

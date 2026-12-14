@@ -68,6 +68,11 @@ class ProductionForward(unittest.TestCase):
 
         self.assertEqual(set(check_forward(self.model, self.mx.float32, 1e-4)), {"1", "2", "3"})
 
+    def test_wrap_and_reset(self):
+        from cahokia.iii.qualification import check_cache
+
+        self.assertLess(check_cache(self.model, 2, self.mx.float32), 1e-4)
+
     def test_reset_and_causal_isolation(self):
         m, mx = self.model, self.mx
         x = mx.array(

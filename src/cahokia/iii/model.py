@@ -331,6 +331,7 @@ class CahokiaIII(nn.Module):
         marker = None
         if positions is not None:
             marker = (mx.arange(length)[None, :] == positions[:, None]) & (tokens == CALL)
+        h = anchor
         for j in range(depth):
             step = mx.broadcast_to(mx.array([math.log1p(j), math.sin(j), math.cos(j)]), (batch, 3))
             time_code = self.clock(mx.concatenate([step, clock], 1)).astype(dtype)

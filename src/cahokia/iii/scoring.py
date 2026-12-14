@@ -2,13 +2,11 @@
 
 import math
 from collections import defaultdict
-from dataclasses import asdict
 import re
 
 from .batch import operands
 from .config import CALL, fingerprint
 from .execution import support
-from .schedule import FAMILIES
 
 INTEGER = re.compile(r"(?:0|-?[1-9][0-9]*)")
 VALID = ("reference", "structural", "probed")

@@ -1,0 +1,54 @@
+# Cahokia III operating procedure
+
+**Development only.** No campaign window is open. The following commands describe future operator decisions. Use the approved, clean checkout on the Mac. Keep the existing campaign home outside Git. Never point it at a new empty directory to obtain time or storage. No historical run name is accepted.
+
+## Read-only commands
+
+```sh
+uv run --frozen python -m cahokia.iii inventory
+uv run --frozen python -m cahokia.iii status
+uv run --frozen python -m cahokia.iii run-report
+uv run --frozen cahokia campaign-report
+uv run --frozen cahokia storage --peak-gib 2
+```
+
+Status shows run and global lock ownership, progress age, heartbeat age when available, last published update, upcoming cursor and time left. A free worker lock with stale active status means interruption. The ledger records attempts, including startup failures. An open row with released ownership requires investigation. The inherited lock spans the qualification restart. The campaign lock covers each charged attempt. Do not start another workload in the gap.
+
+The report traces the durable chain through the per-attempt applied journals, including separate opening rehearsals. An uncovered tail can include work that will be replayed on explicit recovery. Count every attempt against elapsed budget. After a first publication, use `uv run --frozen python -m cahokia.iii inspect` with released compute for a full CPU scan of generation files, optimizer counters, tensor identities, corpus and receipts. Do not run heavy inspections alongside a worker.
+
+## Before qualification
+
+Review [data admission](DATA.md), stage only approved local inputs and obtain separate approval for the exact data plan before the build. Use `inspect-data NAME` and `audit-events NAME` on the immutable output. Preserve group exclusions and attribution. Require at least 24 independent development groups per domain, an approved inflation ratio and enough integral 4,096-target updates for every stage. Choose the **whole** planned natural target count when registering the lineage. No part of that plan is an authorization to train.
+
+Example proposal with an already reviewed release and a 67,108,864-target plan, under a later operator decision only:
+
+```sh
+uv run --frozen python -m cahokia.iii propose-qualify --data opening --targets 67108864 --seconds 600 --updates 64
+```
+
+Proposals check the exact source, environment, data, configuration, current head, prior attempt, ledger and storage. A proposal alone neither initializes weights nor opens a ledger row. Review its `approval_required` digest, limits and parent before deciding. Any changed input or another ledger attempt invalidates it. An operation consumes that exact authorization once.
+
+```sh
+uv run --frozen python -m cahokia.iii start --approve "$APPROVED_DIGEST"
+uv run --frozen python -m cahokia.iii status
+uv run --frozen python -m cahokia.iii pause
+```
+
+The optional `--foreground` on start waits for the managed worker. Logs are private. Pause only for an intended stop. Wait for both locks to clear. SIGTERM, SIGINT or SIGHUP request a boundary stop. Never edit status, admission, receipts, ledger or tensors. An operator pause spends the authorization. Subsequent windows always require a fresh digest. After failure or interruption, inspect the latest generation and uncovered tail and acknowledge with `--recover` on a new proposal. Omit `--data` and `--targets` once the run is registered. The worker refuses a silent rollback. Preserve a damaged or orphaned generation for investigation.
+
+## Hardware proof
+
+Qualification is a bounded opening on the **one real trajectory**. It charges both campaign and shared broad time. It tests initialized inventory and optimizer, causal and cached forward paths, irregular resets and local-window rollover, all-depth natural and event differentiation, finite gradients and active specialized pathways. The 16 fixed verified opening rows repeat separately from fresh events. Neither broad cursor moves. Initialization and the first applied update each get a durable checkpoint. A fresh interpreter under the same run lock verifies exact model and optimizer state, rates, next batch, learning-rate fraction, depth and loss. A first continuation save covers the next update. The two ledger rows share one absolute deadline and one update ceiling.
+
+After at least four steps require loss on those same rows at most 1.0 and at most 20% of the pre-update value. Verify both rolls and retain the opening pin. No further opening steps beyond 64. The predicate is only an engineering check for trainability. Failure or exhaustion grants no continuation. Each decision stops at the earliest update, stage, resource, pause or time limit. Time checks reserve an exit margin between bounded operations. A synchronous Apple kernel or filesystem operation cannot be preempted mid-call. Charge actual elapsed time, including failures and any overrun.
+
+## Later decisions
+
+Every command below is a separate future proposal or private local action. They cannot inherit qualification approval.
+
+- `propose-train --seconds N --updates U` needs verified opening evidence and a healthy parent. `--promotion REPORT` additionally requires the current Standard development report and the applicable stage predicates and natural exposure band. Without that evidence training stops at its stage ceiling. Rolling publication occurs at the first continuation step, then at least every 20 active minutes and at a normal exit. Periodic Standard language observations after 30 minutes of accumulated optimizer work do not qualify a stage.
+- `propose-review --seconds N --roots 64 --depth 2 --split development --message native` uses [the registered review](EVALUATION.md). Use `results REPORT` and `compare BEFORE AFTER` after completion. Smaller panels, transfer, other depths or message controls are diagnostic. Reports contain private information and remain outside Git.
+- `propose-export --seconds N --export NAME` requires successful opening evidence and an unused name. The export contains independently copied FP32 weights, tokenizer, configuration, program source and an identity manifest. The exact runtime implementation is also required. The optimizer stays in recovery storage.
+- After a further operator decision, `demo NAME --approve-bundle SHA256 --seconds N --depth 2 --limit 64` reads one local request on stdin. Optional `--elapsed`, `--utc` and `--event` supply causal clock inputs. Missing time stays missing. Uses the exclusive ledger and native Metal with unrestricted generation. The verification status, generated text and program are private. A sealed bundle does not establish learned capability.
+
+Power and thermal telemetry never change machine settings. The 11 GiB MLX allocation guard, sustained memory and swap gates, 25 GiB project cap, 2 GiB temporary room and 15 GiB system reserve still apply. The historical budget remains 168 total and 86 shared broad hours. No command resets either ceiling.

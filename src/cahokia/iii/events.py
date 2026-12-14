@@ -1,6 +1,6 @@
 """Four-member counterfactual roots. References are independent of WASM and the decoder."""
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 
 from .config import fingerprint
 from .execution import Clock

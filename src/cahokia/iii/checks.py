@@ -23,6 +23,13 @@ def cpu_check():
             yield
 
 
+def relative_error(a, b):
+    import mlx.core as mx
+
+    a, b = a.astype(mx.float32), b.astype(mx.float32)
+    return (mx.linalg.norm(a - b) / mx.maximum(mx.linalg.norm(a), 1.0e-12)).item()
+
+
 def check_forward(model, dtype, tolerance):
     """Compare sequential, tiled, teacher forced and cached paths at the live dimensions."""
     import mlx.core as mx
@@ -50,7 +57,7 @@ def check_forward(model, dtype, tolerance):
             depth,
             cache=cache,
             positions=mx.array([0]),
-            execute=lambda writer: payload,
+            returns=payload,
             dtype=dtype,
         )
         parts = [call]
@@ -89,8 +96,15 @@ def check_forward(model, dtype, tolerance):
             prefix=error(full.hidden[:, :6], no_result.hidden[:, :6]),
             selector=error(full.places[:, 6:], mx.concatenate([p.places for p in parts], 1)),
         )
-        if not all(v <= tolerance for v in row.values()):
+        if row["prefix"] != 0 or not all(v <= tolerance for v in row.values()):
             raise ArithmeticError(f"depth {depth} consistency failed {row}")
+        for name, a, b in (
+            ("hidden_relative", full.hidden, cached),
+            ("writer_relative", full.writer, call.writer),
+        ):
+            row[name] = relative_error(a, b)
+            if not row[name] < 0.05:
+                raise ArithmeticError(f"excess relative error at depth {depth}")
         observations[str(depth)] = row
     return observations
 

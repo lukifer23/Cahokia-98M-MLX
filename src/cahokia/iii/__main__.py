@@ -22,6 +22,51 @@ def main(argv=None):
     task = commands.add_parser("audit-events")
     task.add_argument("name")
     task.add_argument("--cycles", type=int, default=1)
+    for name in ("status", "run-report", "pause", "inspect"):
+        commands.add_parser(name)
+    for kind in ("qualify", "train", "review", "export"):
+        task = commands.add_parser(
+            "propose-" + kind, help="prepare a new bounded decision without starting compute"
+        )
+        task.add_argument("--seconds", type=int, required=True)
+        task.add_argument(
+            "--recover",
+            action="store_true",
+            help="acknowledge an interrupted attempt from its verified head",
+        )
+        if kind in ("qualify", "train"):
+            task.add_argument("--updates", type=int, required=True)
+        if kind == "qualify":
+            task.add_argument("--data")
+            task.add_argument("--targets", type=int)
+        if kind == "train":
+            task.add_argument(
+                "--promotion", help="approved passing Standard report for a stage transition"
+            )
+        if kind == "review":
+            task.add_argument("--split", choices=("development", "transfer"), default="development")
+            task.add_argument("--depth", type=int, choices=(1, 2, 3), default=2)
+            task.add_argument("--roots", type=int, default=64)
+            task.add_argument("--message", choices=("native", "zero", "permute"), default="native")
+        if kind == "export":
+            task.add_argument("--export", required=True)
+    task = commands.add_parser("start", help="consume one exact, operator-approved proposal")
+    task.add_argument("--approve", required=True)
+    task.add_argument("--foreground", action="store_true")
+    for op in ("results", "compare"):
+        task = commands.add_parser(op)
+        task.add_argument("report")
+        if op == "compare":
+            task.add_argument("other")
+    task = commands.add_parser("demo", help="run one approved local request from stdin")
+    task.add_argument("name")
+    task.add_argument("--approve-bundle", required=True)
+    task.add_argument("--seconds", required=True, type=int)
+    task.add_argument("--depth", type=int, choices=(1, 2, 3), default=2)
+    task.add_argument("--limit", type=int, default=64)
+    task.add_argument("--utc", type=float)
+    task.add_argument("--elapsed", type=float)
+    task.add_argument("--event", type=int, default=0)
     args = parser.parse_args(argv)
     config = Config.load(args.config)
     if args.command == "inventory":
@@ -49,6 +94,53 @@ def main(argv=None):
             proposal(args.name, args.seconds)
             if args.command == "data-plan"
             else prepare(args.name, args.seconds, args.approve)
+        )
+    elif args.command.startswith("propose-"):
+        from .admission import register
+
+        opts = vars(args).copy()
+        kind = opts.pop("command").removeprefix("propose-")
+        opts.pop("config")
+        if kind == "review":
+            opts["review"] = {k: opts.pop(k) for k in ("split", "roots", "depth", "message")}
+        result = register(config, kind, **opts)
+    elif args.command == "start":
+        from .manager import launch
+
+        result = launch(args.approve, foreground=args.foreground)
+    elif args.command in ("status", "pause"):
+        from .manager import show, pause
+
+        result = show() if args.command == "status" else pause()
+    elif args.command in ("run-report", "inspect"):
+        from .report import report, inventory
+
+        result = report(config) if args.command == "run-report" else inventory(config)
+    elif args.command in ("results", "compare"):
+        from .admission import stored_review, run_path
+        from .artifacts import read_json
+        from .protocol import compare
+
+        run = read_json(run_path() / "lineage.json")
+        left = stored_review(run, args.report)
+        result = (
+            left["summary"]
+            if args.command == "results"
+            else compare(left, stored_review(run, args.other))
+        )
+    elif args.command == "demo":
+        import sys
+        from .execution import Clock
+        from .portable import demo
+
+        result = demo(
+            args.name,
+            args.approve_bundle,
+            sys.stdin.read(65537),
+            seconds=args.seconds,
+            depth=args.depth,
+            limit=args.limit,
+            clock=Clock(args.utc, args.elapsed, args.event),
         )
     print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))
 

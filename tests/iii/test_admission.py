@@ -1,0 +1,199 @@
+"""Isolated operator decisions, real filesystem locks and disposable campaign accounting."""
+
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+from cahokia.campaign import BROAD_BUDGET_SECONDS, BUDGET_SECONDS
+from cahokia.iii.accounting import admit_time, budget, entries, exclusive, locked, require_completed
+from cahokia.iii.admission import authorize_shape, read_plan, revalidate, run_path
+from cahokia.iii.artifacts import root, read_json
+from cahokia.iii.config import Config, fingerprint
+from cahokia.iii.manager import Journal, receipts, pause, show
+from cahokia.iii.limits import LimitExceeded, Limits
+
+
+class Bounds(unittest.TestCase):
+    def test_limits(self):
+        authorize_shape("qualify", 360, 64)
+        authorize_shape("qualify", 360, 1, opening=63)
+        authorize_shape("review", 60, 0)
+        for args in (
+            ("export", -1, 0),
+            ("qualify", 600, 1),
+            ("qualify", 600, 65),
+            ("qualify", 600, True),
+            ("review", 600, 1),
+            ("train", 600, 0),
+            ("ii-broad", 600, 1),
+            ("export", True, 0),
+        ):
+            with self.assertRaises(ValueError):
+                authorize_shape(*args)
+        with self.assertRaises(ValueError):
+            authorize_shape("qualify", 15, 2, opening=63)
+        with self.assertRaises(LimitExceeded):
+            Limits(0).check()
+        with self.assertRaises(LimitExceeded):
+            Limits(float("inf")).check(11 * 2**30 + 1)
+
+    def test_file_lock(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            lock = Path(tmp) / "owner"
+            with exclusive(lock):
+                self.assertTrue(locked(lock))
+                with self.assertRaises(RuntimeError):
+                    with exclusive(lock):
+                        self.fail("second owner admitted")
+            self.assertFalse(locked(lock))
+
+    def test_torn_or_changed_journal(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            journal = Journal(Path(tmp), 2, fingerprint([]), fingerprint("decision"))
+            for i in (1, 2):
+                journal.append(dict(update=i))
+            last = journal.sync()
+            journal.close()
+            rows = list(receipts(journal.path))
+            self.assertEqual(rows[-1]["identity"], last)
+            self.assertEqual(rows[-1]["previous"], rows[0]["identity"])
+            with journal.path.open("ab") as f:
+                f.write(b'{"missing"')
+            self.assertEqual(list(receipts(journal.path, incomplete=True)), rows)
+            with self.assertRaises(ValueError):
+                list(receipts(journal.path))
+            journal.path.write_bytes(
+                journal.path.read_bytes().replace(b'"update":1', b'"update":0')
+            )
+            with self.assertRaises(ValueError):
+                list(receipts(journal.path, incomplete=True))
+
+    def test_accounting(self):
+        self.private("accounting")
+
+    @unittest.skipUnless(
+        os.environ.get("CAHOKIA_III_ADMISSION_CPU") == "1", "requires clean tracked release"
+    )
+    def test_clean_proposal(self):
+        self.private("decision")
+
+    @staticmethod
+    def private(mode):
+        with tempfile.TemporaryDirectory(prefix="public-admission-") as tmp:
+            subprocess.run(
+                [sys.executable, "-m", "tests.iii.test_admission", mode],
+                env=dict(os.environ, CAHOKIA_HOME=tmp),
+                check=True,
+                timeout=28,
+            )
+
+
+class Safety(unittest.TestCase):
+    """All effects stay within an isolated CPU subprocess and its private temporary directory."""
+
+    def exercise(self, mode):
+        from cahokia.campaign import compute_session, artifact_home
+
+        home = artifact_home()
+        if not home.name.startswith("public-admission-") or entries():
+            raise RuntimeError("empty disposable home required")
+        self.assertEqual(show()["state"], "uninitialized")
+        with self.assertRaises(RuntimeError):
+            pause()
+        if mode == "accounting":
+            with compute_session("iii-qualify"):
+                self.assertTrue(show()["compute_lock_held"])
+                self.assertEqual(
+                    budget(entries())["broad_remaining_seconds"], BROAD_BUDGET_SECONDS - 15
+                )
+                with self.assertRaises(RuntimeError):
+                    admit_time("qualify", 5)
+            row = require_completed(1, "iii-qualify")
+            self.assertEqual(
+                admit_time("train", 10)["broad_remaining_seconds"],
+                BROAD_BUDGET_SECONDS - row["seconds"],
+            )
+            with self.assertRaises(ArithmeticError):
+                with compute_session("iii-train"):
+                    raise ArithmeticError("public failure accounting test")
+            with self.assertRaises(ValueError):
+                require_completed(2, "iii-train")
+            self.assertEqual(entries()[-1]["outcome"], "failed")
+            for kind, s in (("train", BROAD_BUDGET_SECONDS + 1), ("review", BUDGET_SECONDS + 1)):
+                with self.assertRaises(RuntimeError):
+                    admit_time(kind, s)
+            # Actual abrupt CPU exit, no ledger edits and no worker process.
+            subprocess.run(
+                [
+                    sys.executable,
+                    "-c",
+                    "import os\nfrom cahokia.campaign import compute_session\nwith compute_session('iii-review'):\n os._exit(0)",
+                ],
+                check=True,
+            )
+            with self.assertRaises(RuntimeError):
+                admit_time("review", 2)
+            before = admit_time("review", 2, recover=True)
+            with compute_session("iii-review"):
+                self.assertEqual(entries()[-2]["outcome"], "interrupted")
+                self.assertEqual(entries()[-2]["seconds"], 15)
+            self.assertEqual(before["tail"] + 1, entries()[-1]["id"])
+            return
+        if mode != "decision":
+            raise ValueError("unknown public check")
+        from tests.iii.support import source_catalog
+        from cahokia.iii.corpus import build
+        from cahokia.iii.report import report
+        from cahokia.iii.provenance import validate_run
+        from cahokia.iii.artifacts import sign
+
+        c = Config.load()
+        folder = root("input", "public")
+        digest = source_catalog(folder, 409600, groups=24)
+        build(folder, root("data", "public"), expected=digest)
+        cli = [sys.executable, "-m", "cahokia.iii"]
+        command = cli + [
+            "propose-qualify",
+            "--seconds",
+            "600",
+            "--updates",
+            "64",
+            "--data",
+            "public",
+            "--targets",
+            "409600",
+        ]
+        reply = json.loads(subprocess.check_output(command))
+        self.assertEqual(reply, json.loads(subprocess.check_output(command)))
+        plan = read_plan(reply["approval_required"])
+        self.assertEqual(revalidate(plan), c)
+        self.assertEqual(reply["budget"]["tail"], 0)
+        self.assertEqual(reply["durable_update"], 0)
+        self.assertFalse((run_path() / "lineage.json").exists())
+        self.assertEqual(report(c)["status"]["state"], "uninitialized")
+        with self.assertRaises(ValueError):
+            read_plan("../cahokia-ii")
+        bad = dict(plan["run"])
+        bad.pop("identity")
+        bad["source"] = {}
+        with self.assertRaises(ValueError):
+            validate_run(c, sign(bad))
+        with compute_session("public-activity"):
+            pass
+        with self.assertRaisesRegex(ValueError, "stale"):
+            revalidate(plan)
+        path = root("decisions", "cahokia-iii") / (reply["approval_required"] + ".json")
+        changed = read_json(path)
+        changed["request"]["seconds"] += 1
+        path.write_text(json.dumps(changed))
+        with self.assertRaisesRegex(ValueError, "identity"):
+            read_plan(reply["approval_required"])
+        self.assertFalse((run_path() / "authorizations").exists())
+
+
+if __name__ == "__main__":
+    Safety().exercise(sys.argv[1])
