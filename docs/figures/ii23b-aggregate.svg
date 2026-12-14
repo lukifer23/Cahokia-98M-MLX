@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 390">
+<rect width="740" height="390" fill="white"/>
+<g fill="#152c45" font-family="sans-serif" font-size="15">
+<text x="20" y="30" font-size="19">II.3b · Standard depth · share correct</text>
+<text x="460" y="30" fill="#39506d">A · BPE</text>
+<text x="20" y="75">Primary exact</text>
+<rect x="202" y="62" width="420" height="14" fill="#eef2f7"/>
+<rect x="202" y="62" width="0.00" height="14" fill="#39506d"/>
+<text x="635" y="74" fill="#39506d">0/96</text>
+<text x="20" y="129">Correct places</text>
+<rect x="202" y="116" width="420" height="14" fill="#eef2f7"/>
+<rect x="202" y="116" width="56.48" height="14" fill="#39506d"/>
+<text x="635" y="128" fill="#39506d">39/290</text>
+<text x="20" y="183">Correct sign</text>
+<rect x="202" y="170" width="420" height="14" fill="#eef2f7"/>
+<rect x="202" y="170" width="420.00" height="14" fill="#39506d"/>
+<text x="635" y="182" fill="#39506d">96/96</text>
+<text x="20" y="237">Correct length</text>
+<rect x="202" y="224" width="420" height="14" fill="#eef2f7"/>
+<rect x="202" y="224" width="271.25" height="14" fill="#39506d"/>
+<text x="635" y="236" fill="#39506d">62/96</text>
+<text x="20" y="291">Fresh transfer exact</text>
+<rect x="202" y="278" width="420" height="14" fill="#eef2f7"/>
+<rect x="202" y="278" width="0.00" height="14" fill="#39506d"/>
+<text x="635" y="290" fill="#39506d">0/64</text>
+<text x="20" y="345">Original joint</text>
+<rect x="202" y="332" width="420" height="14" fill="#eef2f7"/>
+<rect x="202" y="332" width="0.00" height="14" fill="#39506d"/>
+<text x="635" y="344" fill="#39506d">0/16</text>
+<text x="580" y="30" fill="#007363">B · digits</text>
+<rect x="202" y="79" width="420" height="14" fill="#eef2f7"/>
+<rect x="202" y="79" width="17.50" height="14" fill="#007363"/>
+<text x="635" y="91" fill="#007363">4/96</text>
+<rect x="202" y="133" width="420" height="14" fill="#eef2f7"/>
+<rect x="202" y="133" width="81.10" height="14" fill="#007363"/>
+<text x="635" y="145" fill="#007363">56/290</text>
+<rect x="202" y="187" width="420" height="14" fill="#eef2f7"/>
+<rect x="202" y="187" width="363.12" height="14" fill="#007363"/>
+<text x="635" y="199" fill="#007363">83/96</text>
+<rect x="202" y="241" width="420" height="14" fill="#eef2f7"/>
+<rect x="202" y="241" width="166.25" height="14" fill="#007363"/>
+<text x="635" y="253" fill="#007363">38/96</text>
+<rect x="202" y="295" width="420" height="14" fill="#eef2f7"/>
+<rect x="202" y="295" width="0.00" height="14" fill="#007363"/>
+<text x="635" y="307" fill="#007363">0/64</text>
+<rect x="202" y="349" width="420" height="14" fill="#eef2f7"/>
+<rect x="202" y="349" width="26.25" height="14" fill="#007363"/>
+<text x="635" y="361" fill="#007363">1/16</text>
+</g></svg>

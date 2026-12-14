@@ -1,5 +1,7 @@
 # Cahokia research figures
 
+**Latest** · [II.3b results and reproduction](#ii3b-aggregates) · [Matched table](ii23b-aggregate.json) · [Figure](ii23b-aggregate.svg)
+
 ## II.1 refinement
 
 [Living analysis](../research-report.md#cahokia-ii1) · [Intervention](../checkpoints.md#ii1-boundary) · [Decision criteria](../evaluation.md#ii1-decision-rules-frozen-before-its-first-update)
@@ -259,4 +261,31 @@ From the repository root, `uv run --frozen python scripts/ii23-figure.py` rebuil
 
 ## II.3b aggregates
 
-Run `python scripts/ii23b-report.py audit` with this checkout's src on PYTHONPATH to cross-check the two historical JSON tables. That command uses no weights or private rows. After a separately authorized and completed comparison only, `export --mode matched --approval SHA256` on the same script checks the final ledger and receipt chain and emits the aggregate table. Review that output before publication. The `plot --table FILE` command renders SVG from that table, rejecting missing arms, charges, receipts or denominators. There is no II.3b result figure yet. Compare arm-specific charges per example, label and success with the total including shared preparation and report. Zero hits have undefined cost per success.
+The [matched table](ii23b-aggregate.json) and [SVG](ii23b-aggregate.svg) are the exact allowlisted outputs of the [registered comparison](../evaluation.md#ii3b-matched-serialization) at `dcf616f9c5edcec7edacbaa8d10f17e6f861a99d`. Both screens failed qualification. Read the [results](../research-report.md#ii3b-results) for the differences between supplied, free and teacher-forced decisions. The plot shows observed proportions. Use the paired intervals in the table for inference.
+
+With the existing project environment, from the repository root, the following checks need no campaign artifacts or MLX execution.
+
+```sh
+export PYTHONPATH="$PWD/src"
+table=docs/figures/ii23b-aggregate.json
+python scripts/ii23b-report.py plot --table "$table" | cmp - docs/figures/ii23b-aggregate.svg
+python -m unittest tests.test_ii23b_report
+jq '{paired,seconds,wall_seconds,charges}' "$table"
+```
+
+The `audit` command on that script checks the earlier II.3 tables. For II.3b the public file includes receipt digests, per-arm block summaries, paired changes, fit and evaluation aggregates. Divide each arm's training charge by its own example and label counts. The cost per success includes that arm's assessment and excludes shared work. A zero denominator produces null. The total includes preparation and reporting.
+
+**Historical verification.** Private export requires the exact clean experiment checkout, original receipt bundle and closed ledger through row 331. The exporter authenticates its own revision. Run `python scripts/ii23b-report.py export --mode matched --approval "$digest"` there with the operator receipt SHA-256 in `digest` and use a pipe or destination outside the checkout. The recovered table matched SHA-256 `297ad1def5a384c31b82f869415ba75af581d66025c126b59b5b70fa0089a6d0`. Do not reopen the run or regenerate the panel to reproduce a plot.
+
+**Exploratory formatting audit.** This separate check on the private B receipt counted 13 invalid integer strings, 13 with a minus after the first character and nine with multiple minus signs. It prints counts only. It changes no gate.
+
+```sh
+table=docs/figures/ii23b-aggregate.json
+receipt="${CAHOKIA_HOME:-$HOME/.local/share/cahokia}/runs/ii23b/B-review.json"
+test "$(shasum -a 256 "$receipt" | cut -d' ' -f1)" = "$(jq -r '.receipts["B-review"]' "$table")" &&
+jq '[.result.original.numbers[] |
+     select(.depth==2 and (.group=="familiar" or .group=="recomposed" or .group=="novel")) |
+     .native | select(.integer==0) | .reply] |
+    {invalid:length, later_minus:(map(select(.[1:] | contains("-")))|length),
+     multiple:(map(select(test("-.*-")))|length)}' "$receipt"
+```
