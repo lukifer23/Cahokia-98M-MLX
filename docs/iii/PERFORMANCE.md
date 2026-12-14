@@ -421,3 +421,25 @@ Among first instructions with the correct opcode, the left and right addresses m
 The component norms are pre-clip and include zeros. All 6,662 text steps recorded zero gradients for these three groups. Their stored Adam moments still move the parameters. At 6,243 → 6,244 the measured FP32 change divided by prior weight norm was **0.27790% reader, 0.08689% bridge and 0.00292% writer**. This batch had 12 neutral echoes and four copies. Writer gradient was zero. It is not an example of a supervised writer update.
 
 At full constant rate, the auxiliary AdamW group has no decay or bias correction. For zero subsequent gradients, each coordinate's step relative to the preceding event step is `0.9^j (sqrt(v) + eps) / (0.95^(j/2) sqrt(v) + eps)` at text step *j*, with *v* from the event. The 11-step net norm is bounded between approximately 6.176 and 7.037 event steps in unrounded arithmetic for nonzero movement. Applying the stored 6,244 moments gives 7.037 reader, 6.659 bridge and 7.036 writer. The same bound applies after 7,276, which did supervise eight writer fields. Both stretches had 11 zero-gradient text steps at unchanged rate. These are **analytical estimates**, distinct from measured tensor changes. The single-step reconstruction from saved moments agreed with the observed 6,244 change to within 0.027% relative L2 error for each group. The snapshots were inspected before normal rotation. Continuing momentum can be substantial without direct text supervision. Its effect on accuracy is unknown.
+
+## Foundation health checks
+
+At **21:39:28 UTC on December 14**, row 353 had applied update **11,275**. Its 5,032 updates comprised 4,612 text batches and 420 event batches. They added 18,890,752 natural targets, 6,720 fresh examples, 24,930 assistant labels and 3,312 program fields. Cumulative exposure reached 42,274,816 natural targets and 15,008 fresh examples. The latest published roll at that observation was **10,426**, covering 39,088,128 natural targets and 13,872 fresh examples. The health result at 11,075 was still ahead of that roll.
+
+The continuation averaged **3,255 natural targets/s** over the first 5,802.83 elapsed seconds including startup, saves and checks. The synchronized rate including event work was 3,323/s. Both locks were held, peak MLX allocation was 2.41 GiB and swap remained at 211.56 MiB. The snapshot showed AC power, no thermal warning and 166.48 GiB of physical space free.
+
+These checks repeat the [same 14 documents and 12 procedural roots](#90-minute-health-update) at Standard depth. Each signed observation matches its applied journal entry. The first check inherited the previous validation timer. Four checks took 23.34 seconds in total.
+
+| Applied | Pooled BPB | Python BPB | Direct exact | Required calls | False calls | Right value | Joint | Supported joint | Roots with support | Supplied exact | Echo genuine / adjacent |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 6,318 | 1.67940 | 1.72596 | 7/18 | 9/23 | 0/18 | 6/23 | 1/23 | 0/23 | 0 | 6/24 | 0 / 0 |
+| 7,898 | 1.69833 | 1.83717 | 5/18 | 10/23 | 0/18 | 6/23 | 1/23 | 0/23 | 0 | 5/24 | 0 / 0 |
+| 9,487 | 1.56636 | 1.49369 | 7/18 | 10/23 | 0/18 | 5/23 | 1/23 | 0/23 | 0 | 6/24 | 1 / 1 |
+| 11,075 | 1.54668 | 1.48534 | 8/18 | 10/23 | 0/18 | 6/23 | 5/23 | 5/23 | 2 | 11/24 | 0 / 0 |
+
+Direct requires an exact terminated reply without a call when none was needed. Joint requires the call, correct execution value and exact terminated reply on the same presentation. Support additionally checks the program against the reference or perturbations. Supplied exact uses genuine verified returns. The two echo columns score one paired root, one point per reply.
+
+- **Language improved on 13/14 documents** from 6,318 to 11,075. Python recovered after the rise at 7,898. Two documents per domain make these observations sensitive to individual examples.
+- **Five supported joint replies came from two roots** at 11,075. One used the reference action program. Four used a structurally equivalent program on clock variations of one arithmetic problem. All five had two-digit targets. The one joint reply at each earlier check was accidental agreement on an edit.
+- Autonomous exact replies rose from 9/41 to 14/41. Binding was 3/4 at both ends. The model still missed 13/23 required calls at 11,075. Every required call ended after one instruction at all four checks. Neither the complete matched action nor the true temporal transition succeeded at any check.
+- Copy succeeded each time. Both echo values were correct only at 9,487. At 11,075, 13/24 genuine supplied replies had the right width, 23/24 the right sign and 21/24 a proper turn terminator. One three-digit supplied reply was exact. Earlier improvements on this small panel have reversed, so keep the full foundation criteria unchanged.
