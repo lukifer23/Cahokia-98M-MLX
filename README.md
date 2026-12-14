@@ -12,12 +12,15 @@ The [configuration](configs/cahokia-iii.toml) specifies **79,946,240 trainable p
 
 ```sh
 uv run --frozen python -m cahokia.iii inventory
+uv run --frozen python -m cahokia.iii storage
 uv run --frozen python -m unittest discover -s tests/iii
 # Apple Silicon with MLX, CPU only, no checkpoint or training required
 uv run --frozen python -m cahokia.iii check-model
 ```
 
 The public tests include real tokenization, packing and verified Wasmtime execution. See the matrix for the optional full-size CPU checks. The [worker](src/cahokia/iii/worker.py) implements bounded admission, fresh-process recovery, gated stage transitions and read-only assessment and export. An isolated CPU test has restored full-size untrained weights and optimizer state, reloaded an independent inference bundle and rejected corruption. Compiled Metal execution and a real optimizer-boundary restart remain unqualified. Untrained checks provide engineering evidence only.
+
+The operator expanded the **III storage allowance** by 15 GB. III measures the entire project against 41,843,545,600 bytes, keeps 2 GiB for temporary checkpoints and preserves 15 GiB of free system space. The archival CLI still reports the historical ceiling.
 
 ## Cahokia II · Closed research lineage
 

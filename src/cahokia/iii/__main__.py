@@ -11,6 +11,15 @@ def main(argv=None):
     parser.add_argument("--config", default=DEFAULT)
     commands = parser.add_subparsers(required=True, dest="command")
     commands.add_parser("inventory", help="inspect configuration and exact parameter counts")
+    usage = commands.add_parser(
+        "storage", help="total allocated bytes, III ceiling and space after reserves"
+    )
+    usage.add_argument(
+        "--additional-mib",
+        type=int,
+        default=0,
+        help="test further growth excluding the mandatory 2 GiB allowance",
+    )
     sizing = commands.add_parser(
         "capacity", help="check prequalification room including full rotation"
     )
@@ -98,6 +107,14 @@ def main(argv=None):
     config = Config.load(args.config)
     if args.command == "inventory":
         result = dict(version=config.version, identity=config.identity, **config.model.summary())
+    elif args.command == "storage":
+        from .artifacts import storage
+
+        result = storage(args.additional_mib * 2**20)
+        print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))
+        if not result["fits"]:
+            raise SystemExit(1)
+        return
     elif args.command == "capacity":
         from .report import capacity
 

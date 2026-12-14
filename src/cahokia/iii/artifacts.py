@@ -16,6 +16,9 @@ from .config import canonical, fingerprint
 SHA = re.compile("[a-f0-9]{64}")
 SLUG = re.compile("[a-z][a-z0-9_-]{0,62}")
 RESERVE = 2 * GIB
+FLOOR = 15 * GIB
+# The III-only December 14 extension was specified in decimal GB.
+PROJECT_BYTES = STORAGE_CAP_GIB * GIB + 15_000_000_000
 
 
 def root(area, name=None):
@@ -39,17 +42,23 @@ def root(area, name=None):
     return path
 
 
-def space(additional=0):
+def storage(additional=0):
+    """Read-only estimate using the whole project root, including archived lineages."""
     if type(additional) is not int or additional < 0:
         raise ValueError("invalid storage request")
     result = storage_plan(
         artifact_home(),
         Path(__file__).resolve().parents[3],
-        STORAGE_CAP_GIB * GIB,
-        15 * GIB,
+        PROJECT_BYTES,
+        FLOOR,
         additional + RESERVE,
     )
     del result["home"]
+    return result
+
+
+def space(additional=0):
+    result = storage(additional)
     if not result["fits"]:
         raise RuntimeError("insufficient storage including checkpoint reserve")
     return result

@@ -121,3 +121,8 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 
 - Verified remote `3edd518`. Found oversized JSONL records were buffered in full before rejection. Added bounded discard with exact physical cursor preservation, unambiguous catalog and column checks, staging limits and more frequent resource checks, including during hashing and packing from memory.
 - Eleven public source, tokenizer and custodial tests passed. An expired real time budget removed only the incomplete temporary build. The test accepted no artifact. No private corpus was prepared.
+
+## III storage authorization · December 14
+
+- Verified `df2a7d5` on GitHub. The original 1,143.6 MiB of room after opening and reserves could not hold even the 2.10 GiB of uint16 IDs for the 1.128B projection. Applied the operator's increase of **15,000,000,000 bytes** to III. The shared total limit is 41,843,545,600 bytes. No files moved or preallocated. The original I/II source, evidence and time ceilings remain unchanged.
+- Measured 19.944 GiB allocated, 17.026 GiB available after both reserves, 15.087 GiB after opening and recovery projections. An illustrative 6 GiB input, 4.5 GiB peak and 3.5 GiB future evidence scenario leaves 1.087 GiB. This is a sizing example only. No new compute or corpus acquisition was approved.

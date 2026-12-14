@@ -43,6 +43,22 @@ class Bounds(unittest.TestCase):
         with self.assertRaises(LimitExceeded):
             Limits(float("inf")).check(11 * 2**30 + 1)
 
+    def test_project_allowance(self):
+        from cahokia.campaign import STORAGE_CAP_GIB
+        from cahokia.iii.artifacts import PROJECT_BYTES, RESERVE, FLOOR, storage, space
+
+        self.assertEqual(STORAGE_CAP_GIB, 25)
+        self.assertEqual(PROJECT_BYTES, 41_843_545_600)
+        self.assertEqual((RESERVE, FLOOR), (2 * 2**30, 15 * 2**30))
+        result = storage(PROJECT_BYTES)
+        self.assertFalse(result["fits"])
+        self.assertNotIn("home", result)
+        self.assertEqual(result["project_cap_bytes"], PROJECT_BYTES)
+        self.assertEqual(result["additional_peak_bytes"], PROJECT_BYTES + RESERVE)
+        self.assertEqual(result["free_space_floor_bytes"], FLOOR)
+        with self.assertRaises(RuntimeError):
+            space(PROJECT_BYTES)
+
     def test_opening_bounds(self):
         from cahokia.iii.state import overfit
 

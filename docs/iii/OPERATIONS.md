@@ -9,7 +9,7 @@ uv run --frozen python -m cahokia.iii inventory
 uv run --frozen python -m cahokia.iii status
 uv run --frozen python -m cahokia.iii run-report
 uv run --frozen cahokia campaign-report
-uv run --frozen cahokia storage --peak-gib 2
+uv run --frozen python -m cahokia.iii storage
 ```
 
 Status shows run and global lock ownership, progress age, heartbeat age when available, last published update, upcoming cursor and time left. A free worker lock with stale active status means interruption. The ledger records attempts, including startup failures. An open row with released ownership requires investigation. The inherited lock spans the qualification restart. The campaign lock covers each charged attempt. Do not start another workload in the gap.
@@ -55,7 +55,7 @@ Every command below is a separate future proposal or private local action. They 
 - `propose-export --seconds N --export NAME` requires successful opening evidence and an unused name. The export contains independently copied FP32 weights, tokenizer, configuration, program source and an identity manifest. The exact runtime implementation is also required. The optimizer stays in recovery storage.
 - After a further operator decision, `demo NAME --approve-bundle SHA256 --seconds N --depth 2 --limit 64` reads one local request on stdin. Optional `--elapsed`, `--utc` and `--event` supply causal clock inputs. Missing time stays missing. Uses the exclusive ledger and native Metal with unrestricted generation. The verification status, generated text and program are private. A sealed bundle does not establish learned capability.
 
-Power and thermal telemetry never change machine settings. The 11 GiB MLX allocation guard, sustained memory and swap gates, 25 GiB project cap, 2 GiB temporary room and 15 GiB system reserve still apply. The historical budget remains 168 total and 86 shared broad hours. No command resets either ceiling.
+Power and thermal telemetry never change machine settings. The 11 GiB MLX allocation guard, sustained memory and swap gates, 41,843,545,600-byte III project cap, 2 GiB temporary room and 15 GiB system reserve still apply. The historical budget remains 168 total and 86 shared broad hours. No command resets either ceiling.
 
 ## Interrupted publication and milestone retention
 
@@ -66,6 +66,8 @@ With both locks released, `repair` produces a digest-bound plan. A lost or stale
 The [protected final tier](EVALUATION.md#protected-final-tier) has no ordinary review switch. It requires a precommitted catalog, a separately held release and its own final-stage authorization. Its one-use receipt also covers failed startup.
 
 ## Before staging inputs
+
+On December 14 the operator approved an increase of 15 GB (15,000,000,000 bytes) over the historical 25 GiB. III enforces the resulting 38.96984 GiB ceiling across the entire campaign home. The archival CLI keeps its original 25 GiB default. No automatic space allocation occurs. Use `storage --additional-mib N` for live dry runs with a nonzero exit on insufficient space. The independent temporary reserve is always included.
 
 ```sh
 uv run --frozen python -m cahokia.iii capacity --input-mib 384 --build-mib 416 --evidence-mib 224
