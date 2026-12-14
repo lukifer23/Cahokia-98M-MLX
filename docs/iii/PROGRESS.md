@@ -4,12 +4,19 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 
 ## Current handoff · December 14, 2026
 
-**Stopped and verified at `broad-2h`, update 6,243.** The first authorization is closed. No training or evaluation is running. The next operation requires a new operator decision. Preserve the current parent, both rolls and both III pins. Keep all historical artifacts and the final panel untouched.
+### Foundation continuation
+
+**One new window approved.** The operator accepted the [two-hour recommendation](PERFORMANCE.md#cost-recovery-and-next-decision). The decision starts from the authenticated `broad-2h` state at update 6,243 and ledger boundary 352. Both locks were free at preflight. Both pins and recovery rolls verified, with no replay or uncovered work. Training code and configuration are unchanged from `ef82052`.
+
+- Limit the managed worker to **18,932 additional updates or 23,400 seconds**, whichever comes first. The first eligible foundation review is at update 25,175 (23,063 natural and 2,096 event updates plus 16 opening updates). No stage change, automatic extension or retry.
+- Restore the exact parent model, optimizer and next-batch probe. Expect Deep event index 518 at 6,244, then natural offset 23,384,064. Verify the first covering save. Preserve the accumulated health timer, regular checkpoint rotation, both pins and the sealed final panel.
+- Check `uv run --frozen python -m cahokia.iii status` and `run-report` for current ownership and progress. A consumed ticket cannot be reused. Keep the training checkout fixed during execution. At release inspect both generations and reconcile the journal before any new decision.
+
+### First broad window and assessment · closed
 
 - [Training](PERFORMANCE.md#first-broad-endpoint--december-14-2026) stopped at the managed limit on row 347 after 7,184.21 seconds. The 15, 30, 60 and end-of-window observations and the periodic sample are recorded separately. End-to-end throughput was 3,255 natural targets/s. Exposure reached 23,384,064 natural targets and 8,288 fresh examples with no lost or repeated journal entries.
-- [Assessment](PERFORMANCE.md#two-hour-development-assessment) completed on rows 348–352 in 342.77 charged seconds. Every worker verified the same model, optimizer, next batch and probe on restore. Both locks are free. The independent III ledger has 165.28 hours left across its two pools.
+- [Assessment](PERFORMANCE.md#two-hour-development-assessment) completed on rows 348–352 in 342.77 charged seconds. Every worker verified the same model, optimizer, next batch and probe on restore. Both locks were released. The independent III ledger had 165.28 hours left at that boundary.
 - Standard measured 1.72288 pooled BPB and 1.79187 Python BPB. Language improved on the identical 14-document subset. Of 352 required presentations, 12 achieved the complete call, correct computation and exact terminated answer together. One value was accidental. No genuine and adjacent echo pair succeeded on both members. The intermediate panel has no stage authority.
-- **Recommendation only.** The [next decision](PERFORMANCE.md#cost-recovery-and-next-decision) is a bounded continuation of foundation, stopping by the first eligible review. Keep the recipe frozen. The exact next batch is Deep event index 518. The first eligible update is 25,175. Approval for this window has not been given.
 
 ### Original authorization · closed
 

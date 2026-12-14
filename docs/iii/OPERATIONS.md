@@ -1,6 +1,6 @@
 # Cahokia III operating procedure
 
-**Current status.** The [December 14 training and assessment](PROGRESS.md) have stopped. The commands below document procedures. New compute requires a separate operator decision.
+**Current scope.** The [foundation continuation](MASTER_PLAN.md#foundation-continuation) permits one training ticket from the verified `broad-2h` state at ledger boundary 352. Check the [handoff](PROGRESS.md) and live status first. If consumed, do not repeat it.
 
 **Production scope.** Follow the [operator authorization](MASTER_PLAN.md#production-authorization). Verify every digest, immutable input and remaining allowance on the actual Mac before consumption. Keep the same private home, ledger and locks. No reuse of historical approvals.
 
@@ -53,7 +53,7 @@ If publication stops after a verified passing roll but before completion, preser
 
 ## Later decisions
 
-The first broad and development review proposals have separate delegated limits. Only use the unspent portion. All subsequent work requires another operator decision.
+The first broad and development review proposals have separate delegated limits. Only use the unspent portion. The subsequent decision covers only `propose-train --seconds 23400 --updates 18932` from the original two-hour endpoint. Use no promotion or recovery flag. Continue the existing 20-minute saves and 30-minute training-time health checks. Further work requires another decision.
 
 - `propose-train --seconds N --updates U` needs verified opening evidence and a healthy parent. `--promotion REPORT` additionally requires the current Standard development report and the applicable stage predicates and natural exposure band. Without that evidence training stops at its stage ceiling. Rolling publication occurs at the first continuation step, then at least every 20 active minutes and at a normal exit. Periodic Standard health checks include routing and writer retention after 30 minutes of accumulated optimizer work. They cannot qualify a stage.
 - `propose-review --seconds N --tier science --depth 2 --split development --message native` uses [the registered review](EVALUATION.md). Use `results REPORT` and `compare BEFORE AFTER` after completion. Use `--tier health`, `--tier early` or `--tier intermediate` for fixed smaller tiers. Smaller panels, transfer, support, other depths and message controls are diagnostic. Reports contain private information and remain outside Git.

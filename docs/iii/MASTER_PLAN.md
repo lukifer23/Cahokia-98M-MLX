@@ -4,6 +4,12 @@
 
 The operator approved active III development on December 14, 2026 and clarified the implementation scope in a ten-part addendum. The later production authorization below governs execution. This document preserves the available requirements, together with the [published successor design](../training-plan.md#candidate-single-model-design), [calendar and storage estimates](../cahokia-ii.md#fixed-calendar-time-after-ii3b), [source eligibility rules](../data.md#candidate-data-for-a-clean-start) and [historical evidence](../research-report.md#ii3b-prefix-and-position-study). The visible history and checkouts contained no separate verbatim III master document at intake. Distinguish the following engineering choices from operator requirements. Record changes and verification in [PROGRESS.md](PROGRESS.md).
 
+## Foundation continuation
+
+On December 14 the operator accepted the [post-review recommendation](PERFORMANCE.md#cost-recovery-and-next-decision). Use one fresh admission after ledger row 352 on the existing trajectory from update 6,243. Stop at the first of 18,932 more optimizer applications, 23,400 charged seconds or any applicable safety stop. The first eligible foundation review is at update 25,175, with 94,466,048 natural targets. A time stop can leave the model short of that point.
+
+Keep the qualified training code, scheduling, corpus and frozen evaluation criteria. Continue periodic health measurements. Stop before stage advancement. This decision grants no separate assessment, restart, migration, new lineage or extension.
+
 ## Production authorization
 
 **Completed.** The bounds below describe the December 14 decision. The [verified training endpoint](PERFORMANCE.md#first-broad-endpoint--december-14-2026) and [development assessment](PERFORMANCE.md#two-hour-development-assessment) close this authorization. Do not reuse an approval.
