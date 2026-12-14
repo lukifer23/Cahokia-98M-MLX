@@ -117,6 +117,13 @@ def roundtrip(leg):
             identity = read_json(p / "bundle.json")["identity"]
             before = read_json(p / "save.json")
             bundle = p / "export"
+            for bad in (None, "unapproved", fingerprint("other bundle")):
+                try:
+                    inspect_bundle(bundle, bad)
+                except ValueError:
+                    pass
+                else:
+                    raise AssertionError("missing or wrong bundle identity accepted")
             model, tokens, meta = load_bundle(bundle, identity)
             if (
                 meta["checkpoint"] != before["identity"]
@@ -180,6 +187,7 @@ def roundtrip(leg):
             receipt = restore(path, c, run, m, optimizer, expected)
             for key, value in (
                 ("run", "cahokia-ii"),
+                ("parent", fingerprint("unrelated parent")),
                 ("update", 1),
                 ("reason", "qualified"),
                 ("witness", {}),

@@ -1,5 +1,6 @@
 """One inherited run lock, one ticket per window, no restart service."""
 
+from contextlib import contextmanager
 import fcntl
 import os
 import signal
@@ -89,7 +90,9 @@ def pause():
     return dict(request="pause", decision=decision, at="optimizer boundary")
 
 
-def launch(digest, *, foreground=False):
+@contextmanager
+def admitted(digest):
+    """Spend a single-use ticket and hold its lock until the child inherits it."""
     plan = read_plan(digest)
     path = run_path()
     with exclusive(path / "run.lock") as lock:
@@ -112,7 +115,6 @@ def launch(digest, *, foreground=False):
             spend(path, plan, ticket)
         if not (path / "lineage.json").exists():
             write_json(path / "lineage.json", plan["run"])
-        command = [sys.executable, "-m", "cahokia.iii.worker", digest, str(lock.fileno()), "0"]
         status = dict(
             utc=utc_now(),
             decision=digest,
@@ -122,7 +124,13 @@ def launch(digest, *, foreground=False):
             revision=plan["revision"],
         )
         write_json(path / "status.json", status, replace=True)
-        log = item(path / "diagnostics", digest).with_suffix(".log")
+        yield lock
+
+
+def launch(digest, *, foreground=False):
+    with admitted(digest) as lock:
+        command = [sys.executable, "-m", "cahokia.iii.worker", digest, str(lock.fileno()), "0"]
+        log = item(run_path() / "diagnostics", digest).with_suffix(".log")
         log.parent.mkdir(exist_ok=True)
         with log.open("xb") as handle:
             worker = subprocess.Popen(

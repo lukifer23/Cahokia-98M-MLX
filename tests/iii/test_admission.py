@@ -288,6 +288,59 @@ class Safety(unittest.TestCase):
             read_plan(reply["approval_required"])
         self.assertFalse((run_path() / "authorizations").exists())
 
+        # Exercise the real controller on a disposable admission without going
+        # through device dispatch. The manager drops its copy of the descriptor.
+        from cahokia.iii.manager import admitted
+
+        fresh = json.loads(subprocess.check_output(command))["approval_required"]
+        with admitted(fresh) as lock:
+            child = subprocess.Popen(
+                [
+                    sys.executable,
+                    "-m",
+                    "tests.iii.test_admission",
+                    "signal",
+                    fresh,
+                    str(lock.fileno()),
+                ],
+                pass_fds=(lock.fileno(),),
+                stdin=subprocess.PIPE,
+            )
+        with child:
+            try:
+                self.assertTrue(show()["worker_lock_held"])
+                self.assertEqual(pause()["decision"], fresh)
+                with self.assertRaises(RuntimeError):
+                    with admitted(fresh):
+                        self.fail("duplicate admission")
+            finally:
+                child.communicate(b"check", timeout=8)
+        self.assertEqual(child.returncode, 0)
+        self.assertFalse(show()["worker_lock_held"])
+        self.assertEqual(show()["state"], "interrupted")
+        self.assertEqual(len(entries()), 2)
+        with self.assertRaises(ValueError):
+            with admitted(fresh):
+                self.fail("spent ticket accepted")
+
+    def signal(self, digest, fd):
+        import signal
+        from cahokia.campaign import artifact_home
+        from cahokia.iii.manager import Supervisor
+
+        self.assertTrue(artifact_home().name.startswith("public-admission-"))
+        self.assertEqual(sys.stdin.buffer.read(), b"check")
+        managed = Supervisor(digest, fd, 0)
+        self.assertTrue(managed.paused)
+        self.assertFalse(managed.stop)
+        signal.raise_signal(signal.SIGTERM)
+        self.assertTrue(managed.stop)
+        with self.assertRaises(FileExistsError):
+            Supervisor(digest, fd, 0)
+
 
 if __name__ == "__main__":
-    Safety().exercise(sys.argv[1])
+    if sys.argv[1] == "signal":
+        Safety().signal(sys.argv[2], int(sys.argv[3]))
+    else:
+        Safety().exercise(sys.argv[1])

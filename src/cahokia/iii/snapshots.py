@@ -212,13 +212,17 @@ def publish(directory, run, model, opt, progress, **receipt):
         raise ArithmeticError("refuse nonfinite checkpoint")
     space()
     state = boundary(config, run, progress, digests=digests(model, opt), rates=rates, **receipt)
+    # A bad probe or damaged active parent must fail before latest can move.
+    verify_boundary(config, run, state)
     prior = head(directory)
     if prior is not None:
-        parent = read_json(prior / "state.json")
+        parent = inspect(prior, config, run)
         if (
             parent["identity"] != state["parent"]
             or state["update"] <= parent["update"]
             or parent["progress"]["calibration"] != state["progress"]["calibration"]
+            or parent["progress"]["initial_loss"] != state["progress"]["initial_loss"]
+            or (parent["progress"]["qualified"] and not progress.qualified)
         ):
             raise ValueError("checkpoint publication must advance the authenticated head")
     elif state["parent"] is not None:

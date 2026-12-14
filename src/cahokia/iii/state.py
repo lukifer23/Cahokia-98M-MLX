@@ -258,6 +258,7 @@ def verify_boundary(config, run, state):
         or run["config"] != config.identity
         or not SHA.fullmatch(state["decision"])
         or not SHA.fullmatch(state["chain"])
+        or (state["parent"] is None) != (state["update"] == 0)
         or (state["parent"] is not None and not SHA.fullmatch(state["parent"]))
         or type(state["ledger"]) is not int
         or state["ledger"] < 1

@@ -210,19 +210,35 @@ class Boundary(unittest.TestCase):
             probe = stepper.probe(data, engine, p, data.targets)
             self.assertEqual(probe["schedule"], ["opening", 1, 2])
             self.assertEqual(probe["work"], initial["work"])
-            saved, updated = publish(
-                rolls,
-                run,
-                model,
-                optimizer,
-                p,
-                parent=parent["identity"],
-                probe=probe,
-                decision=decision,
-                ledger=row,
-                chain=journal.sync(),
-                reason="public-applied",
-            )
+
+            def save(proof):
+                return publish(
+                    rolls,
+                    run,
+                    model,
+                    optimizer,
+                    p,
+                    parent=parent["identity"],
+                    probe=proof,
+                    decision=decision,
+                    ledger=row,
+                    chain=journal.sync(),
+                    reason="public-applied",
+                )
+
+            with self.assertRaisesRegex(ValueError, "resume probe"):
+                save(dict(probe, fraction=0.0))
+            manifest = first / "complete.json"
+            pristine = manifest.read_bytes()
+            try:
+                manifest.write_bytes(b"{}")
+                with self.assertRaisesRegex(ValueError, "unverified III generation"):
+                    save(probe)
+            finally:
+                manifest.write_bytes(pristine)
+            self.assertEqual(head(rolls), first)
+            self.assertEqual(len(list(rolls.glob("u*-*"))), 1)
+            saved, updated = save(probe)
             for name in ("model", "optimizer"):
                 self.assertNotEqual(updated["tensors"][name], parent["tensors"][name])
             self.assertEqual(len(list(rolls.glob("u*-*"))), 2)

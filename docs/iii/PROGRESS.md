@@ -131,3 +131,8 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 
 - Verified publication of the storage decision through `1619afa`. Linked the exact nonmutating calibration evidence to managed recovery and added an explicit production geometry and device check.
 - Ran the preflight functions on the M3 Pro CPU with 79,946,240 parameters, BF16, all 16 public opening rows and all three depths. Only natural input was shortened to one 128-target row and compilation was off. Total test time was 17.02 s. All three optimizer counters stayed at zero and both complete digests matched before and after. The hardware-only admission check rejected the CPU result as required. Full compiled 4 × 1,024 natural batches on Metal remain pending.
+
+## Recovery audit · December 14
+
+- Verified GitHub through `1ece2c1`. Existing checkpoint pruning skips bad file checksums. III now reuses the full inspector on the current parent and validates the proposed boundary before moving the pointer. A broken continuation probe or damaged parent left the original roll in place. Missing or unrelated bundle authorization was rejected.
+- An initial public restart check refused an in-flight change to bound source between its legs. With source fixed across the processes, the full CPU apply, restart, rotation and damage check passed in 27.19 s and fresh export and I/O checks passed in 11.71 s. Added a public subprocess check using the controller's real inherited lock and signal handling without starting a device job.

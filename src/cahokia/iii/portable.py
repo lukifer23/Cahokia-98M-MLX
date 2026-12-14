@@ -11,7 +11,7 @@ from cahokia.campaign import compute_session
 
 from .accounting import admit_time, exclusive
 from .admission import run_path
-from .artifacts import publication, seal, verify, write_json, read_json, sha, root
+from .artifacts import SHA, publication, seal, verify, write_json, read_json, sha, root, check
 from .config import Config, fingerprint
 from .limits import Limits
 from .provenance import packages, sources
@@ -71,6 +71,8 @@ def export_bundle(destination, config, data, source, state):
 
 
 def inspect_bundle(path, expected):
+    if not isinstance(expected, str) or not SHA.fullmatch(expected):
+        raise ValueError("expected approved bundle SHA-256")
     receipt = verify(path, FORMAT, expected)
     meta = receipt["meta"]
     c = Config.parse(read_json(path / "config.json"))
@@ -108,6 +110,10 @@ def demo(name, identity, prompt, *, seconds, depth, limit, clock):
     from .device import activate, check_memory
 
     path = root("exports", name)
+    if not isinstance(identity, str) or not SHA.fullmatch(identity):
+        raise ValueError("expected approved bundle SHA-256")
+    check(read_json(path / "manifest.json"), identity)
+    clock.features()
     budget = admit_time("demo", seconds)
     begin = monotonic()
     receipt = {}
