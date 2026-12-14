@@ -20,7 +20,7 @@ The report traces the durable chain through the per-attempt applied journals, in
 
 ### Production release
 
-Review [data admission](DATA.md), source licenses, the actual ordered files and the prospective target count. The corpus needs ≥24 independent development groups per domain and ≤10% pooled token inflation. Choose the whole immutable natural exposure plan near one billion targets, in multiples of 4,096. Use remaining acquisition and preparation time, including all prior attempts, for the build deadline.
+Review [data admission](DATA.md), source licenses, the actual ordered files and the prospective target count. The corpus needs ≥24 independent development groups per domain and ≤10% pooled token inflation. Choose the whole immutable natural exposure plan near one billion targets, in multiples of 4,096. Use remaining acquisition and preparation time, including all prior attempts, for the build deadline. First use the [pinned download](DATA.md#production-acquisition) and [one-way intake](DATA.md#intake-and-private-split) commands. On this run all exact decisions within scope are delegated. The same approved revision and ledger boundary must still reproduce each digest.
 
 ```sh
 uv run --frozen python -m cahokia.iii data-plan "$NAME" --seconds "$BUILD_SECONDS"

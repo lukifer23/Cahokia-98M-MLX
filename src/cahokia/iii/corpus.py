@@ -66,9 +66,12 @@ def build(folder, destination, *, expected, tick=None):
         raise FileExistsError(destination.name)
     with publication(destination) as stage:
         peak = spec["peak_bytes"]
+        staged = 0
 
         def check():
-            if sum(p.stat().st_size for p in stage.iterdir()) > peak:
+            nonlocal staged
+            staged = max(staged, sum(p.stat().st_size for p in stage.iterdir()))
+            if staged > peak:
                 raise RuntimeError("data staging limit exceeded")
             if tick is not None:
                 tick()
@@ -86,6 +89,7 @@ def build(folder, destination, *, expected, tick=None):
             check()
         index.unlink()
         write_json(stage / "catalog.json", spec)
+        metadata["observed_staging_bytes"] = staged
         receipt = seal(stage, FORMAT, metadata)
         check()
     return receipt
@@ -316,6 +320,10 @@ def proposal(name, seconds):
 
     directory = root("input", name)
     spec = catalog(directory)
+    if any("policy" in s for s in spec["shards"]):
+        from .intake import authenticate
+
+        authenticate(name, spec)
     if root("data", name).exists():
         raise FileExistsError("data name already published")
     space(spec["peak_bytes"])

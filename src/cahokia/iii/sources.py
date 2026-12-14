@@ -3,6 +3,7 @@
 import ast
 from collections import Counter
 from dataclasses import dataclass
+import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -13,6 +14,7 @@ from cahokia.data.mixture import CODE_LICENSES, signature
 
 from .artifacts import SHA, SLUG, distinct_keys, read_json, sha
 from .config import fingerprint
+from .eligibility import BOUND, POLICY, source_row
 
 CATALOG = "iii-sources-v1"
 DOMAINS = ("educational", "encyclopedic", "python", "math", "science", "records", "dialogue")
@@ -31,7 +33,6 @@ SECRET = re.compile(
     r"(?i)-----BEGIN[ ][A-Z ]*PRIVATE KEY|\b(?:gh[pousr]_[\w]{25,}|hf_[\w]{25,}|AKIA[A-Z0-9]{16})\b"
     r"|\b(?:password|api[_-]?key|secret[_-]?key)\s*[:=]\s*['\"][^'\"]{8,}['\"]"
 )
-BOUND = 192 * 1024
 
 
 def checked_path(folder, shard):
@@ -43,11 +44,12 @@ def checked_path(folder, shard):
         path.resolve() != path
         or folder not in path.parents
         or not path.is_file()
-        or path.suffix not in {".jsonl", ".parquet"}
-    ):
-        raise ValueError(
-            "shard must be a local, regular JSONL or Parquet file under the input catalog"
+        or (
+            path.suffix not in {".jsonl", ".parquet"}
+            and not (path.suffix == ".gz" and shard.get("policy") == POLICY)
         )
+    ):
+        raise ValueError("shard must be a reviewed local regular file under the input catalog")
     return path
 
 
@@ -98,7 +100,8 @@ def catalog(folder):
     names = set()
     for shard in spec["shards"]:
         if (
-            set(shard) != FIELDS
+            set(shard) - {"policy"} != FIELDS
+            or ("policy" in shard and shard["policy"] != POLICY)
             or shard["domain"] not in mix
             or shard["allow_training"] is not True
             or not SLUG.fullmatch(shard["name"])
@@ -149,7 +152,7 @@ def raw_records(path, fields, tick=None):
     # One rejected row still occupies one physical cursor, even if it is
     # much larger than the allowed record. Never allocate the whole line.
     limit = 8 * BOUND
-    with path.open("rb") as source:
+    with gzip.open(path, "rb") if path.suffix == ".gz" else path.open("rb") as source:
         while line := source.readline(limit + 1):
             if len(line) > limit:
                 while line and not line.endswith(b"\n"):
@@ -223,51 +226,75 @@ class Sources:
                 raise ValueError("shard changed during preparation")
 
     def documents(self, domain):
-        for index, shard in enumerate(self.spec["shards"]):
-            if domain != shard["domain"]:
+        parts = [(i, s) for i, s in enumerate(self.spec["shards"]) if s["domain"] == domain]
+        if not any("policy" in s for i, s in parts):
+            for i, s in parts:
+                yield from self.shard_documents(i, s)
+            return
+        # Keep sources within one domain interleaved, including BPE fit and held-out draws.
+        # Balance accepted bytes, then drain whichever shards still have eligible material.
+        streams = {i: self.shard_documents(i, s) for i, s in parts}
+        cumulative = Counter()
+        try:
+            while streams:
+                i = min(streams, key=cumulative.__getitem__)
+                doc = next(streams[i], None)
+                if doc is None:
+                    del streams[i]
+                else:
+                    cumulative[i] += len(doc.text.encode())
+                    yield doc
+        finally:
+            for stream in streams.values():
+                stream.close()
+
+    def shard_documents(self, index, shard):
+        domain = shard["domain"]
+        path = checked_path(self.folder, shard)
+        if sha(path, tick=self.check) != shard["sha256"]:
+            raise ValueError("source file checksum mismatch")
+        self.opened.add(index)
+        metric = self.metrics[shard["name"]]
+        for cursor, r in enumerate(raw_records(path, shard["fields"], self.check), 1):
+            metric["rows"] = cursor
+            if cursor % 64 == 1:
+                self.check()
+            if r is None:
+                metric["oversize_record"] += 1
                 continue
-            path = checked_path(self.folder, shard)
-            if sha(path, tick=self.check) != shard["sha256"]:
-                raise ValueError("source file checksum mismatch")
-            self.opened.add(index)
-            metric = self.metrics[shard["name"]]
-            for cursor, r in enumerate(raw_records(path, shard["fields"], self.check), 1):
-                metric["rows"] = cursor
-                if cursor % 64 == 1:
-                    self.check()
-                if r is None:
-                    metric["oversize_record"] += 1
-                    continue
-                row = {k: r.get(field) for k, field in shard["fields"].items()}
-                failure = rejected(row, domain)
-                if failure:
-                    metric[failure] += 1
-                    continue
-                group = group_digest(row["group"])
-                key = split(self.spec["seed"], group)
-                sig = signature(row["text"])
-                exact = sig[0].hex()
-                if (
-                    group in self.exclusions["groups"]
-                    or exact in self.exclusions["documents"]
-                    or any(a.hex() in self.exclusions["anchors"] for a in sig[1])
-                ):
-                    metric["protected"] += 1
-                    continue
-                # The first representative owns its cluster, including withheld groups.
-                if not self.seen.consider(sig):
-                    metric["duplicate"] += 1
-                    continue
-                metric[key] += 1
-                if key != "sealed":
-                    yield Document(
-                        row["text"],
-                        domain,
-                        shard["name"],
-                        index,
-                        cursor,
-                        fingerprint([row["id"], row.get("license", shard["license"])]),
-                        group,
-                        exact,
-                        key,
-                    )
+            row, failure = source_row(shard, r)
+            failure = failure or rejected(row, domain)
+            if failure:
+                metric[failure] += 1
+                continue
+            group = group_digest(row["group"])
+            key = split(self.spec["seed"], group)
+            sig = signature(row["text"])
+            exact = sig[0].hex()
+            if (
+                group in self.exclusions["groups"]
+                or exact in self.exclusions["documents"]
+                or any(a.hex() in self.exclusions["anchors"] for a in sig[1])
+            ):
+                metric["protected"] += 1
+                continue
+            # The first representative owns its cluster, including withheld groups.
+            if not self.seen.consider(sig):
+                metric["duplicate"] += 1
+                metric[
+                    "exact_duplicate" if self.seen.contains((sig[0], ())) else "near_duplicate"
+                ] += 1
+                continue
+            metric[key] += 1
+            if key != "sealed":
+                yield Document(
+                    row["text"],
+                    domain,
+                    shard["name"],
+                    index,
+                    cursor,
+                    fingerprint([row["id"], row.get("license", shard["license"])]),
+                    group,
+                    exact,
+                    key,
+                )

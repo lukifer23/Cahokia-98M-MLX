@@ -10,6 +10,9 @@ Prepare a real corpus near one billion natural targets. Execute the full compile
 
 At intake GitHub main was `837cf88`, row 331 closed, both locks free and III uninitialized. Historical charged time remains recorded. The engineering estimate of 201,326,592 targets is superseded. Follow the dated entries below.
 
+- `b3d09a6` separates III through the existing ledger. Production acquisition at `d801de4` and `1b61493` completed on rows 332 and 335 with 16 checksummed public archives (3,166,818,435 logical bytes) outside Git. Retain those records and the preparation scans. Row 340 added another open-book shard and structured explanations after a yield check. The combined 18 archives occupy 4,091,870,748 logical bytes. No GPU use at this point.
+- The [natural plan](MASTER_PLAN.md#production-sizing--december-14-2026) uses the slower II.2 charged rate and a reserve. Corpus generation, both tokenizer fits, the opening proof and the first training window have separate evidence requirements. Never reuse an approval after a changed ledger boundary.
+
 ## Earlier engineering handoff · December 14, 2026
 
 **Engineering checks passed. No III campaign has started.** The [implemented model](MASTER_PLAN.md#implemented-design) and [verification matrix](COVERAGE.md) cover the ten requested areas. Use the [first release procedure](OPERATIONS.md#proposed-first-release) for the next decision. Earlier entries below are chronological. Their pending tasks and permissions describe those revisions.

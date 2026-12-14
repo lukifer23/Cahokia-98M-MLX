@@ -56,3 +56,15 @@ At the first generated call the first pass predicts eight parallel instruction s
 The [optimizer](../../src/cahokia/iii/training.py) accumulates four natural rows of 1,024 labels or four procedural microbatches of four 128-position rows. Natural loss averages shifted-token cross-entropy. Procedural loss adds the separate means for active assistant tokens, verified program fields and 0.25 times the position loss. A supplied echo masks the call decision and program. All numerical labels follow verified reference execution. No gradient crosses Wasmtime. Whole-update norm clipping at one precedes Muon at 0.015 with three Newton–Schulz steps and AdamW at 0.001 with betas 0.9 and 0.95 and no bias correction. Internal matrices and the embedding use 0.01 decay. Auxiliary parameters have none. Rates warm up over 250 applied updates and decay by cosine to 10% over the last tenth of planned natural exposure.
 
 Keep this one model, the existing verified executor and one managed worker. Changes to kernels, architecture or scheduling need an observed problem and a test that distinguishes improvement from added complexity.
+
+## Production sizing · December 14, 2026
+
+The initial target plan is **944,656,384 shifted natural labels**, 230,629 whole text updates at 4,096 labels and 11.82 natural labels per unique parameter. Replace the former 201,326,592-label shared-budget proposal. Use the [local II.2 timing record](../research-report.md#ii2-serialization-screen) as a conservative planning reference. The II.2 screen delivered 640 × 4,096 natural targets in 1,070.66 charged seconds including 160 event updates, verification and restoration. Use its rounded 2,448/s rate with another 5% operating margin and reserve the full 600 seconds for qualification. Round down by a whole batch before registration.
+
+```text
+floor((113 × 3600 − 600) × 2448 × 0.95 / 4096) × 4096 = 944656384
+```
+
+At least 2,325.60 useful natural targets per charged second would finish within the remaining 112 h 50 min. At 2,100/s the plan would need nearly 125 hours and must stop short. At 2,448/s it needs 107.19 hours. These are planning sensitivities. III performance remains unmeasured at selection. Its architecture, event mix and operating overhead differ. No pilot, extra model initialization, learning-rate retiming or inferred extension. Report the projection again after the first two hours.
+
+Opening repetitions never consume natural labels. The first potential foundation transition is after 23,063 text updates. The hard stop is 34,594. The first authorized broad window of at most 7,200 seconds ends independently of that band. A diagnostic review cannot move the stage.
