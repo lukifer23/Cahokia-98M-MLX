@@ -78,3 +78,21 @@ On the two matched payloads record conditional ranks, probabilities and two-way 
 The read-only `run-report` groups committed reports by exact protocol using the closed campaign row, authorization, checkpoint, panel and terminal receipt. A normal ledger close with a limited or paused worker still consumes time. It contributes no successful cost sample. Retain the minimum, median, maximum and count per protocol.
 
 The planning scenario counts one new Standard science review per remaining stage including the current stage. Multiply by the median charged seconds of that same protocol. Estimate training from surviving natural targets per charged III training second, including events, in-loop health, saves and failed attempts. Opening time has already reduced both allowances. Deduct future training from both, released reviews only from total. A negative remainder is a projected deficit. A missing relevant observation yields `null`. This is a conditional planning scenario, excluding optional reviews and repeated attempts. It grants no time. No production III timing is available yet.
+
+## First broad endpoint · diagnostic selection
+
+Selected during the first broad window after the first periodic health observation, before any endpoint scores. Keep the existing `intermediate` development tier, 16 roots per family, 12 independent documents per domain and the 16-token unrestricted decoder. This review cannot advance a stage. The small, repeated health panel is separate. Compare its own longitudinal scores only on identical inputs.
+
+Use the retained endpoint in this order, subject to the aggregate assessment limit. Each setting has a ceiling of 600 seconds. Include all failed work and verification in the 3,600-second overall ceiling. Stop if the remaining allowance cannot cover the next measurement. Leave the protected and separate transfer panels closed.
+
+| Condition | Protocol SHA-256 |
+|---|---|
+| Standard native, primary | `ee3ea91f2a9dbc9988eed12928c991dc6fd1b8d06bac97ea2514722709616c59` |
+| Fast native | `e50c4bf3f2697ab50f57a921638ac794b03bd92e62f1ccd8356115bd62f8cc75` |
+| Deep native | `499b7e12fe7b4336213dc45fa1277d3f0ca56af8b309e787a13fbadb3f480660` |
+| Standard zero message | `6e16eff77602b13f2f6e0ed2a3302896865fabd6b006b5e6cce5642c7758f116` |
+| Standard permuted message | `1141b8f81102cff13468580931f089938a79ac024447140bed3d0873d4521c48` |
+
+Report the registered paired contrasts Fast → Standard → Deep, zero → native and permuted → native. Use the existing 2,000-draw paired intervals over groups or scenario roots. Report constant outcomes and raw denominators. Separate per-presentation execution from exact terminated generation and from same-example autonomous joint success. A call followed by valid execution alone earns no joint credit. Look for value following on both true and substituted payloads. Report whether sign, place or length performance transfers to exact strings. Treat clock invariance of the action or output separately from the stricter successful invariant answer. Do not infer time use just because a response was stable.
+
+At this early foundation exposure, the useful continuation signals are improving held-out language, stable recovery and evidence of learning the taught tasks. Keep missing integrated behavior visible, including tasks outside foundation. The complete science gates stay unchanged. No review authorizes more training.
