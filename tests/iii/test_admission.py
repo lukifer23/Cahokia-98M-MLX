@@ -211,7 +211,7 @@ class Safety(unittest.TestCase):
             raise ValueError("unknown public check")
         from tests.iii.support import source_catalog
         from cahokia.iii.corpus import prepare
-        from cahokia.iii.report import capacity, report
+        from cahokia.iii.report import capacity, inventory, report
         from cahokia.iii.provenance import validate_run
         from cahokia.iii.artifacts import sign
 
@@ -269,6 +269,7 @@ class Safety(unittest.TestCase):
         self.assertEqual(reply["durable_update"], 0)
         self.assertFalse((run_path() / "lineage.json").exists())
         self.assertEqual(report(c)["status"]["state"], "uninitialized")
+        self.assertEqual(inventory(c)["verified"], {})
         with self.assertRaises(ValueError):
             read_plan("../cahokia-ii")
         bad = dict(plan["run"])
@@ -322,6 +323,19 @@ class Safety(unittest.TestCase):
         with self.assertRaises(ValueError):
             with admitted(fresh):
                 self.fail("spent ticket accepted")
+        # A measured start without a roll must never be confused with a fresh run.
+        self.assertIsNone(inventory(c)["latest"])
+        journal = Journal(run_path(), 3, fingerprint([plan["run"]["identity"], 0]), fresh)
+        journal.append(dict(update=1))
+        journal.close()
+        from cahokia.iii.admission import proposal
+
+        with self.assertRaisesRegex(ValueError, "missing recovery rolls"):
+            proposal(c, "qualify", 600, 64, recover=True)
+        (run_path() / "lineage.json").unlink()
+        for check in (inventory, report, capacity):
+            with self.assertRaisesRegex(ValueError, "orphaned"):
+                check(c)
 
     def signal(self, digest, fd):
         import signal

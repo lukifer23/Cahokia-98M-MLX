@@ -136,3 +136,8 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 
 - Verified GitHub through `1ece2c1`. Existing checkpoint pruning skips bad file checksums. III now reuses the full inspector on the current parent and validates the proposed boundary before moving the pointer. A broken continuation probe or damaged parent left the original roll in place. Missing or unrelated bundle authorization was rejected.
 - An initial public restart check refused an in-flight change to bound source between its legs. With source fixed across the processes, the full CPU apply, restart, rotation and damage check passed in 27.19 s and fresh export and I/O checks passed in 11.71 s. Added a public subprocess check using the controller's real inherited lock and signal handling without starting a device job.
+
+## Startup inspection · December 14
+
+- Verified `dac0e44` on GitHub after seven admission checks, including a real handoff to a separate CPU process. The inherited lock survived closure in the parent, SIGTERM and a pause request were observed, a spent leg was rejected and the lock was released on exit.
+- `inspect` used to raise a file error on an untouched installation. It now returns an empty inventory. Check for orphaned history in planning and reporting, including the case where the entire checkpoint directory is gone and only applied receipts survive. Existing recovery transactions and historical lineages are unchanged.

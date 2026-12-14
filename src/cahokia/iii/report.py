@@ -4,7 +4,7 @@ from collections import defaultdict, deque
 import statistics
 
 from .accounting import entries, budget
-from .admission import active_state, calibration, run_path
+from .admission import active_state, calibration, has_lineage, run_path
 from .artifacts import read_json, root, space
 from .corpus import Corpus
 from .manager import show, receipts, verify_chain, history
@@ -18,7 +18,7 @@ def capacity(config, additional_input=0, build_peak=0, evidence=0):
     from .state import OPENING_LIMIT
 
     path = run_path()
-    if (path / "lineage.json").exists():
+    if has_lineage(path):
         raise ValueError("this lineage already exists, inspect its rolls instead")
     if any(type(n) is not int or n < 0 for n in (additional_input, build_peak, evidence)):
         raise ValueError("nonnegative additional byte counts required")
@@ -52,9 +52,13 @@ def inventory(config):
     status = show()
     if status["worker_lock_held"] or status["compute_lock_held"]:
         raise RuntimeError("full inspection requires released compute")
+    if not has_lineage(path):
+        return dict(run=None, data=None, verified={}, latest=None, storage=space())
     run = validate_run(config, read_json(path / "lineage.json"))
     data = Corpus(root("data", run["data_name"]), run["data"])
     latest = head(path / "checkpoints")
+    if latest is None:
+        active_state(config, run)  # Reject lost history even before the first surviving roll.
     reports = {}
     for folder in ("checkpoints", "pins"):
         directory = path / folder
@@ -86,7 +90,7 @@ def inventory(config):
 def report(config):
     path = run_path()
     status = show()
-    if not (path / "lineage.json").exists():
+    if not has_lineage(path):
         return dict(status=status)
     run = validate_run(config, read_json(path / "lineage.json"))
     state = active_state(config, run)

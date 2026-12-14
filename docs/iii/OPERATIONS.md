@@ -14,7 +14,7 @@ uv run --frozen python -m cahokia.iii storage
 
 Status shows run and global lock ownership, progress age, heartbeat age when available, last published update, upcoming cursor and time left. A free worker lock with stale active status means interruption. The ledger records attempts, including startup failures. An open row with released ownership requires investigation. The inherited lock spans the qualification restart. The campaign lock covers each charged attempt. Do not start another workload in the gap.
 
-The report traces the durable chain through the per-attempt applied journals, including separate opening rehearsals. An uncovered tail can include work that will be replayed on explicit recovery. Count every attempt against elapsed budget. After a first publication, use `uv run --frozen python -m cahokia.iii inspect` with released compute for a full CPU scan of generation files, optimizer counters, tensor identities, corpus and receipts. Do not run heavy inspections alongside a worker.
+The report traces the durable chain through the per-attempt applied journals, including separate opening rehearsals. An uncovered tail can include work that will be replayed on explicit recovery. Count every attempt against elapsed budget. Use `uv run --frozen python -m cahokia.iii inspect` with released compute. It reports an empty inventory before initialization. After publication it checks generation files, optimizer counters, tensor identities, corpus and receipts on CPU. Missing registration with existing artifacts or missing rolls after an applied journal entry requires investigation. `--recover` cannot initialize over that evidence. Do not run heavy inspections alongside a worker.
 
 ## Before qualification
 

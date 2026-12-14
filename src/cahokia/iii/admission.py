@@ -18,6 +18,15 @@ def run_path():
     return root("runs", RUN)
 
 
+def has_lineage(path):
+    if (path / "lineage.json").exists():
+        return True
+    # A data build can create the shared lock before first admission.
+    if any(p.name != "run.lock" for p in path.glob("*")):
+        raise ValueError("orphaned III history without lineage")
+    return False
+
+
 def item(folder, digest):
     if not isinstance(digest, str) or not SHA.fullmatch(digest):
         raise ValueError("expected a SHA-256 receipt identity")
@@ -77,8 +86,13 @@ def calibration(config, run, state):
 
 
 def active_state(config, run):
-    path = head(run_path() / "checkpoints")
+    home = run_path()
+    path = head(home / "checkpoints")
     if path is None:
+        if any((home / "publications").glob("*.json")) or any(
+            p.stat().st_size for p in (home / "steps").glob("*.jsonl")
+        ):
+            raise ValueError("missing recovery rolls for existing III work")
         return None
     state = read_json(path / "state.json")
     verify_boundary(config, run, state)
@@ -261,19 +275,17 @@ def proposal(
         raise PermissionError("final decision already spent, this run is closed")
     if action != "final" and reference is not None:
         raise ValueError("unexpected protected reference")
-    spec = path / "lineage.json"
-    if not spec.exists():
+    registered = has_lineage(path)
+    if not registered:
         if action != "qualify" or not data or targets is None:
             raise ValueError("a new III lineage starts only by explicit qualification")
-        if (path / "checkpoints").exists():
-            raise ValueError("orphaned history")
         corpus = Corpus(root("data", data))
         run = lineage(config, data, corpus, targets)
         state = None
     else:
         if data is not None or targets is not None:
             raise ValueError("the registered dataset and target budget are immutable")
-        run = validate_run(config, read_json(spec))
+        run = validate_run(config, read_json(path / "lineage.json"))
         state = active_state(config, run)
         if state is None and (action != "qualify" or not recover):
             raise ValueError("prior admission without a generation needs explicit investigation")
@@ -339,7 +351,7 @@ def proposal(
     elif export is not None:
         raise ValueError("unexpected export name")
     budget = admit_time(action, seconds, recover=recover)
-    if spec.exists():
+    if registered:
         corpus = Corpus(root("data", run["data_name"]), run["data"])
     approval = preparation(run["data_name"], corpus)
     if action in ("train", "qualify", "confirm"):
