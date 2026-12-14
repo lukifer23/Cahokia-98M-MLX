@@ -5,7 +5,7 @@ from dataclasses import asdict, dataclass, field, replace
 import math
 
 from .artifacts import SHA, sign, check
-from .batch import Batch, group
+from .batch import Batch, group, check_period, period
 from .schedule import Cursor, rate_fraction
 
 RUN = "cahokia-iii"
@@ -33,6 +33,7 @@ class Progress:
     initial_loss: float | None = None
     qualified: bool = False
     exposure: dict = field(default_factory=dict)
+    period_exposure: dict = field(default_factory=dict)
     advances: tuple = ()
     validation_seconds: float = 0.0
 
@@ -83,6 +84,15 @@ class Progress:
 
         if 100 * self.cursor.text_steps * t.text_targets > total * BANDS[self.cursor.stage][1]:
             raise ValueError("stage budget exceeded")
+        n = (self.cursor.event_steps - self.cursor.start_event) % period(config)
+        if (
+            any(
+                type(v) is not int or not 0 <= v <= self.exposure.get(k, 0)
+                for k, v in self.period_exposure.items()
+            )
+            or self.period_exposure.get("rows", 0) != n * t.event_rows
+        ):
+            raise ValueError("inconsistent partial supervision period")
         tally = Counter(self.exposure)
         if (
             any(type(k) is not str or type(v) is not int or v < 0 for k, v in self.exposure.items())
@@ -132,8 +142,15 @@ class Progress:
         prefix = "opening/" if stream == "opening" else ""
         data.update({prefix + k: v for k, v in receipt["exposure"].items()})
         cursor = self.cursor if stream == "opening" else self.cursor.applied(config)
+        cell = Counter(self.period_exposure)
+        if stream == "event":
+            cell.update(receipt["exposure"])
+            if (cursor.event_steps - cursor.start_event) % period(config) == 0:
+                check_period(cursor.stage, cell)
+                cell.clear()
         after = replace(
             self,
+            period_exposure=dict(cell),
             opening=self.opening + int(stream == "opening"),
             cursor=cursor,
             exposure=dict(data),
@@ -145,7 +162,10 @@ class Progress:
             raise ValueError("unqualified advance")
         advance = dict(text=self.cursor.text_steps, events=self.cursor.event_steps, review=review)
         return replace(
-            self, cursor=self.cursor.transition(config, total), advances=(*self.advances, advance)
+            self,
+            cursor=self.cursor.transition(config, total),
+            advances=(*self.advances, advance),
+            period_exposure={},
         ).validate(config, total, self.update)
 
 

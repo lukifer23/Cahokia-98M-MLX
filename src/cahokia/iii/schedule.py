@@ -5,14 +5,16 @@ from random import Random
 
 from .config import fingerprint
 
-POLICY = "iii-schedule-v1"
+# Existing random streams define the longitudinal development roots.
+SEED_SPACE = "iii-schedule-v1"
+POLICY = "iii-schedule-v2"
 INTRO = ("copy", "echo", "binding")
 BASIC = ("action", "edit", "conditional", "invariance")
 COMPOSE = ("register", "reduction", "records", "time")
 FAMILIES = INTRO + BASIC + COMPOSE + ("integrated",)
 # Each bag spans four sets of four roots at production geometry.
 BAGS = (
-    INTRO * 4 + ("echo",) * 4,
+    ("echo",) * 6 + ("copy", "binding") * 3 + ("action",) * 4,
     INTRO * 2 + BASIC * 2 + ("action", "echo"),
     INTRO + BASIC + COMPOSE * 2 + ("echo",),
     INTRO + BASIC + COMPOSE + ("integrated",) * 4 + ("echo",),
@@ -22,7 +24,7 @@ BANDS = ((10, 15), (30, 40), (65, 75), (100, 100))
 
 
 def rng(*keys):
-    return Random(int(fingerprint([POLICY, *keys]), 16))
+    return Random(int(fingerprint([SEED_SPACE, *keys]), 16))
 
 
 def balanced(choices, offset, *keys):
@@ -38,17 +40,23 @@ def depth(config, stage, stream, index):
     return balanced(config.training.depths, index, config.seed, "depth", stage, stream)
 
 
-def families(config, stage, batch):
+def placements(config, stage, batch):
     if stage not in range(len(BAGS)) or batch < 0:
         raise ValueError("invalid curriculum position")
     width = config.training.event_rows // 4
     start = (batch // 4) * width
+    bag = BAGS[stage]
+    slots = [(family, bag[:i].count(family)) for i, family in enumerate(bag)]
     families = [
-        balanced(BAGS[stage], pos, config.seed, "families", stage)
+        balanced(slots, pos, config.seed, POLICY, "families", stage)
         for pos in range(start, start + width)
     ]
-    rng(config.seed, "within", stage, batch).shuffle(families)
+    rng(config.seed, POLICY, "within", stage, batch).shuffle(families)
     return tuple(families)
+
+
+def families(config, stage, batch):
+    return tuple(name for name, _ in placements(config, stage, batch))
 
 
 @dataclass(frozen=True)

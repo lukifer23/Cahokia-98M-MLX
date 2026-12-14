@@ -6,7 +6,8 @@ from .config import fingerprint
 from .execution import Clock
 from .schedule import FAMILIES, balanced, rng
 
-SCHEMA = "iii-scenarios-v1"
+LONGITUDINAL = "iii-scenarios-v1"
+SCHEMA = "iii-scenarios-v2"
 NAMES = {
     "train": ("ash", "elm", "bay", "oak", "fir", "ivy"),
     "development": ("red", "lime", "blue", "teal", "tan", "pink"),
@@ -43,7 +44,7 @@ def withheld(n):
 
 
 def decomposition(a, b):
-    # Hold out both permutations of the visible operand pair for action tests.
+    # Both orders share one partition. Enforced on every resolved binary training instruction.
     bucket = int(fingerprint(["iii-actions", sorted((a, b))])[:12], 16) % 10
     return "transfer" if bucket == 0 else "development" if bucket == 1 else "train"
 
@@ -75,15 +76,52 @@ def number(r, width, kind):
     }[kind]
 
 
-def scenario(seed, split, family, index, *, stage=3, retry=0):
+@dataclass(frozen=True)
+class TransferCell:
+    high: int
+    negative: int
+    adjacent: int
+    style: int
+    availability: int
+    operation: int
+
+    @property
+    def member(self):
+        return 2 * self.negative + self.adjacent
+
+
+def transfer_cell(seed, family, index):
+    """A randomized 2×2×2×2×4 crossing. Replenishment cannot change the cell."""
+    if family not in ("copy", "echo") or type(index) is not int or index < 0:
+        raise ValueError("invalid transfer coordinate")
+    keys = (seed, SCHEMA, "factorial", family)
+    u, v, w = (balanced(range(4), index // stride, *keys, stride) for stride in (1, 4, 16))
+    # Addition in GF(4). Each four roots cross sign and range. Every 16
+    # roots are pairwise balanced. The full 64 realize every cell once.
+    high, negative = divmod(u, 2)
+    neighbour, style = divmod(u ^ v, 2)
+    availability = u ^ (0, 2, 3, 1)[v] ^ w
+    parity = (u.bit_count() + (u ^ v).bit_count() + availability.bit_count()) % 2
+    return TransferCell(high, negative, neighbour, style, availability, 2 + parity)
+
+
+def representative(seed, split, family, index):
+    if split == "transfer":
+        return transfer_cell(seed, family, index).member
+    return (0, 2, 1, 3)[index % 4]
+
+
+def scenario(seed, split, family, index, *, stage=3, retry=0, ordinal=None):
     if (
         split not in NAMES
         or family not in FAMILIES
+        or (ordinal is not None and (split != "train" or type(ordinal) is not int or ordinal < 0))
         or stage not in range(4)
         or any(type(i) is not int or i < 0 for i in (index, retry))
     ):
         raise ValueError("unknown scenario identity")
-    keys = (seed, SCHEMA, split, family, stage)
+    namespace = SCHEMA if split == "train" else LONGITUDINAL
+    keys = (seed, namespace, split, family, stage)
 
     def random(field):
         return rng(*keys, index, field, retry)
@@ -91,10 +129,13 @@ def scenario(seed, split, family, index, *, stage=3, retry=0):
     def pick(field, items):
         return balanced(items, index, *keys, field)
 
-    root = fingerprint([*keys, index, retry])
+    root = fingerprint([*keys, index, retry] + ([] if ordinal is None else [ordinal]))
     numbers = random("numbers")
+    simple = split == "train" and family == "action" and stage == 0
     for _ in range(256):
-        a, b, c = numbers.sample(range(-83, 84), 3)
+        a, b, c = numbers.sample(range(-19, 20) if simple else range(-83, 84), 3)
+        if simple and (not a or not b or a == -b or a == 2 * b or b == 2 * a):
+            continue
         if family != "action" or decomposition(a, b) == split:
             break
     else:
@@ -107,6 +148,10 @@ def scenario(seed, split, family, index, *, stage=3, retry=0):
     ]
     clock = clocks[pick("availability", range(4))]
     style = pick("template", range(2))
+    cell = None
+    if split == "transfer" and family in ("copy", "echo"):
+        cell = transfer_cell(seed, family, index)
+        style, clock = cell.style, clocks[cell.availability]
     intro = {
         "train": ("Give", "Find"),
         "development": ("State", "Return"),
@@ -117,19 +162,21 @@ def scenario(seed, split, family, index, *, stage=3, retry=0):
         return Event(root, family, member, text, time, str(value), program, hidden)
 
     if family in ("echo", "copy"):
-        width = pick("digits", range(1, (3, 4, 5, 5)[stage] + 1))
+        # Longer strings get minority practice before the unchanged longitudinal gate.
+        widths = ((1, 2, 3) * 3 + (4, 5)) if stage == 0 else range(1, (3, 4, 5, 5)[stage] + 1)
+        width = pick("digits", widths)
         kind = pick(
             "pattern", ("ordinary",) * 5 + ("boundary", "repeat", "internal", "zero", "trailing")
         )
         m = number(random("magnitude"), width, kind)
-        if split == "transfer":
+        if cell is not None:
             m = (
                 70000 + random("reserved").randrange(9998)
-                if index % 2
+                if cell.high
                 else 100 * random("unseen").randrange(1, 690) + 57
             )
         values = (m, m + 1, -m, -m - 1) if m else (0, 1, -1, -2)
-        op = pick("operation", (2, 3))
+        op = cell.operation if cell else pick("operation", (2, 3))
         rows = []
         for j, n in enumerate(values):
             if family == "copy":
@@ -158,12 +205,17 @@ def scenario(seed, split, family, index, *, stage=3, retry=0):
             row("revision", f"{facts}; now {name}={c}. {intro} current {name}.", c),
         )
     if family == "action":
-        op = pick("math", (2, 3, 4))
+        op = pick("math", (2, 3) if simple else (2, 3, 4))
+        operations = (op, 3 if op != 3 else 2)
+        if ordinal is not None and stage == 1:
+            # Each rank occurs at every depth within a complete family period.
+            pair = ((2, 3), (3, 4), (2, 4))[ordinal]
+            operations = random("action-order").sample(pair, 2)
         rows = []
         for i, (k, v, l, w, ik, il) in enumerate(
             ((name, a, other, b, ka, kb), (other, b, name, a, kb, ka))
         ):
-            operation = op if i == 0 else (3 if op != 3 else 2)
+            operation = operations[i]
             prefix = f"{facts}. {intro} " if style else f"{intro} from {facts}; "
             rows.extend(
                 (

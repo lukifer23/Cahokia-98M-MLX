@@ -8,9 +8,10 @@ from .artifacts import sign, check
 from .batch import group
 from .config import DEPTHS, fingerprint
 from .schedule import FAMILIES, rng
+from .events import representative
 from .scoring import PRIMARY, root_scores, summarize
 
-VERSION = "iii-matched-v1"
+VERSION = "iii-matched-v2"
 ROOTS = 64
 TOKENS = 16
 DRAWS = 2000
@@ -53,13 +54,13 @@ class Scenario:
         return fingerprint(asdict(self))
 
 
-def scenario_plan(config, tokenizer, engine, review, family, index):
-    examples, _ = group(config, tokenizer, engine, review.split, family, index)
+def scenario_plan(config, tokenizer, engine, review, family, index, *, forbidden=frozenset()):
+    examples, _ = group(config, tokenizer, engine, review.split, family, index, forbidden=forbidden)
     events = tuple(ex.event for ex in examples)
     requests = []
     if family in ("copy", "echo"):
         # Counterbalance the representative of each root across signs and adjacent members.
-        j = (0, 2, 1, 3)[index % 4]
+        j = representative(config.seed, review.split, family, index)
         if family == "copy":
             requests.append((j, "autonomous", None))
         else:
