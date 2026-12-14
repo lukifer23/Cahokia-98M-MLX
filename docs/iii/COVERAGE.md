@@ -1,6 +1,6 @@
 # Cahokia III verification matrix
 
-Paths below are relative to `src/cahokia/iii` unless specified. Commands use `P=uv run --frozen python` as shorthand. In shell use `uv run --frozen python` directly. Only authorized engineering checks appear as passed. This matrix tracks implementation separately from empirical capability.
+Paths below are relative to `src/cahokia/iii` unless specified. Commands use `P=uv run --frozen python` as shorthand. In shell use `uv run --frozen python` directly. The production authorization in [the master plan](MASTER_PLAN.md#production-authorization) supersedes the approval column for data, qualification, two active hours of broad training and one hour of development assessment. Results below describe prior engineering checks unless explicitly dated. This matrix tracks implementation separately from empirical capability.
 
 | Requirement | Source | Implementation | Verification command | Result | Hardware remaining | Approval remaining |
 |---|---|---|---|---|---|---|

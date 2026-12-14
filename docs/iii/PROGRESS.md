@@ -4,6 +4,14 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 
 ## Current handoff · December 14, 2026
 
+The December 14 production authorization supersedes engineering-only limits. Use one fresh III model and the original shared compute lock and SQLite ledger. Charge every `iii-` phase independently of I and II. III has 168 active hours, including at most 113 for qualification and broad training and 55 for other work. Data acquisition and preparation together have an eight-hour limit. The operator delegates inspection and consumption of exact proposal digests within these bounds.
+
+Prepare a real corpus near one billion natural targets. Execute the full compiled BF16 Metal opening on the production trajectory, at most 64 applications or 600 seconds. Only on a verified pass, run the first managed broad window for at most 7,200 active seconds. Monitor around 15, 30, 60 and 120 minutes. Preserve the verified endpoint and allow at most 3,600 further seconds of development assessment. Include failures and recovery in each allowance. No extra window, reset, sealed evaluation or historical model use. Continue to publish verified code and sanitized evidence to origin/main. Check actual remaining authority in the ledger and [progress record](PROGRESS.md) before acting.
+
+At intake GitHub main was `837cf88`, row 331 closed, both locks free and III uninitialized. Historical charged time remains recorded. The engineering estimate of 201,326,592 targets is superseded. Follow the dated entries below.
+
+## Earlier engineering handoff · December 14, 2026
+
 **Engineering checks passed. No III campaign has started.** The [implemented model](MASTER_PLAN.md#implemented-design) and [verification matrix](COVERAGE.md) cover the ten requested areas. Use the [first release procedure](OPERATIONS.md#proposed-first-release) for the next decision. Earlier entries below are chronological. Their pending tasks and permissions describe those revisions.
 
 - Verified production source through `0c3c83ef8eefee840964dd606802f36f77d40fd9` on origin/main. All 54 III tests passed in five serial groups using the optional CPU flags. The historical regression selection produced 78 individual passes and eight skips including a class setup that requires private materials. No historical checkpoint was opened.
@@ -153,3 +161,8 @@ The final archival regression run flagged a local navigation draft that added li
 
 - Verified `dac0e44` on GitHub after seven admission checks, including a real handoff to a separate CPU process. The inherited lock survived closure in the parent, SIGTERM and a pause request were observed, a spent leg was rejected and the lock was released on exit.
 - `inspect` used to raise a file error on an untouched installation. It now returns an empty inventory. Check for orphaned history in planning and reporting, including the case where the entire checkpoint directory is gone and only applied receipts survive. Existing recovery transactions and historical lineages are unchanged.
+
+## Production accounting · December 14
+
+- The original shared ledger still contains 331 closed records at intake. Historical work used 235,237.908 seconds. Verified a fresh III allowance of 604,800 total seconds, 406,800 broad including opening, 198,000 other and at most 28,800 of the latter for acquisition and processing. No rows were rewritten.
+- Mixed-history and exhaustion tests use a real isolated SQLite ledger, including failure and interruption recovery. Historical checkpoint identities include the earlier campaign module. Use the preserved pre-production revision `837cf88` for archival source verification. Never modify archived manifests or substitute hashes.

@@ -230,6 +230,9 @@ def projection(total, natural, stage, ledger, protocols):
         remaining_broad_after_projection=(
             limits["broad_remaining_seconds"] - training if training is not None else None
         ),
+        remaining_other_after_reviews=(
+            limits["other_remaining_seconds"] - science if science is not None else None
+        ),
         remaining_campaign_after_projection=(
             limits["remaining_seconds"] - combined if combined is not None else None
         ),

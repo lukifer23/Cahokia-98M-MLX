@@ -1,6 +1,6 @@
 # Cahokia · Recurrent language modeling on Apple Silicon
 
-**Cahokia III is implemented and awaiting data preparation and Metal qualification.** The new MLX model combines shared recurrence, hybrid sequence mixing, explicit time, a learned program writer, verified WASM execution and a position-aware numerical reader. No III training window is open. There are no trained III weights or capability results.
+**Cahokia III is authorized for production preparation, Metal qualification and the first bounded training window.** The new MLX model combines shared recurrence, hybrid sequence mixing, explicit time, a learned program writer, verified WASM execution and a position-aware numerical reader. See [current progress](docs/iii/PROGRESS.md) for actual execution and measured outcomes.
 
 [III design](docs/iii/MASTER_PLAN.md#implemented-design) · [Progress](docs/iii/PROGRESS.md) · [Verification matrix](docs/iii/COVERAGE.md) · [Historical evidence](docs/research-report.md)
 
@@ -18,7 +18,7 @@ uv run --frozen python -m unittest discover -s tests/iii
 uv run --frozen python -m cahokia.iii check-model
 ```
 
-The public tests include real tokenization, packing and verified Wasmtime execution. See the matrix for the optional full-size CPU checks. The [worker](src/cahokia/iii/worker.py) implements bounded admission, fresh-process recovery, gated stage transitions and read-only assessment and export. Disposable CPU checks applied two full-size opening updates across a fresh interpreter, verified optimizer continuity and roll rotation, tested a separate export and rejected damaged state. The [first GPU window](docs/iii/OPERATIONS.md#before-qualification) still requires private inputs and operator approval. Only the managed Metal proof can qualify that trajectory.
+The public tests include real tokenization, packing and verified Wasmtime execution. See the matrix for the optional full-size CPU checks. The [worker](src/cahokia/iii/worker.py) implements bounded admission, fresh-process recovery, gated stage transitions and read-only assessment and export. Disposable CPU checks applied two full-size opening updates across a fresh interpreter, verified optimizer continuity and roll rotation, tested a separate export and rejected damaged state. The [first GPU window](docs/iii/OPERATIONS.md#before-qualification) uses reviewed private inputs and the operator’s delegated authorization. Only the managed Metal proof can qualify that trajectory.
 
 The operator expanded the **III storage allowance** by 15 GB. III measures the entire project against 41,843,545,600 bytes, keeps 2 GiB for temporary checkpoints and preserves 15 GiB of free system space. The archival CLI still reports the historical ceiling.
 

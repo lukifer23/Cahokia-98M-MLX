@@ -1,6 +1,6 @@
 # Cahokia III operating procedure
 
-**Development only.** No campaign window is open. The following commands describe future operator decisions. Use the approved, clean checkout on the Mac. Keep the existing campaign home outside Git. Never point it at a new empty directory to obtain time or storage. No historical run name is accepted.
+**Production scope.** Follow the [operator authorization](MASTER_PLAN.md#production-authorization). Verify every digest, immutable input and remaining allowance on the actual Mac before consumption. Keep the same private home, ledger and locks. No reuse of historical approvals.
 
 ## Read-only commands
 
@@ -18,30 +18,16 @@ The report traces the durable chain through the per-attempt applied journals, in
 
 ## Before qualification
 
-Review [data admission](DATA.md), stage only approved local inputs and obtain separate approval for the exact data plan before the build. Use `inspect-data NAME` and `audit-events NAME` on the immutable output. Preserve group exclusions and attribution. Require at least 24 independent development groups per domain, an approved inflation ratio and enough integral 4,096-target updates for every stage. Choose the **whole** planned natural target count when registering the lineage. No part of that plan is an authorization to train.
+### Production release
 
-### Proposed first release
-
-No III input has been staged. Under the remaining time ceiling, consider a plan of **201,326,592 natural targets** (49,152 text updates). A 600-second opening leaves about 85,099 shared broad seconds. Finishing this plan inside them requires roughly 2,366 charged targets/s before any additional interruptions. Previous II measurements of 2,448–2,909/s are planning references. III throughput is unknown. The earlier 1.128B projection would require over 13,250/s or a separate time decision. Decide before registration because the target count controls stage boundaries and decay. No ordinary training is included here.
-
-1. Seek approval to acquire and stage up to 2 GiB of [rights-reviewed local inputs](../data.md#candidate-data-for-a-clean-start). Start with educational, encyclopedic, Python and math target shares of 55/20/15/10 after the ramp, 8 MiB of tokenizer training material per domain, 24 independent development groups each and disjoint exclusions. Preserve all previous lineages. Obtain the independent commitment before preparation if the protected final tier will be used.
-2. Review the exact catalog, hashes, attribution, sufficiency and `data-plan` digest. Propose up to 1.5 GiB build peak and 1,800 charged seconds for the CPU build. These are ceilings. Source yield and actual build duration are unmeasured. Require a new decision on a shortfall. Do not substitute domains or reduce the target count automatically.
-3. Require a completed build receipt, acceptable inflation and a successful procedural audit. Review a **separate** opening digest for at most 600 seconds and 64 applications across both processes. Stop on proof or at the first limit. Include checkpoint, restore and calibration time. The initial request does not cover broad updates or review jobs.
-
-Run the following in order only after the corresponding approvals. Each shell variable must contain the exact independently approved digest.
+Review [data admission](DATA.md), source licenses, the actual ordered files and the prospective target count. The corpus needs ≥24 independent development groups per domain and ≤10% pooled token inflation. Choose the whole immutable natural exposure plan near one billion targets, in multiples of 4,096. Use remaining acquisition and preparation time, including all prior attempts, for the build deadline.
 
 ```sh
-uv run --frozen python -m cahokia.iii capacity --input-mib 2048 --build-mib 1536 --evidence-mib 1024
-uv run --frozen python -m cahokia.iii data-plan opening --seconds 1800
-uv run --frozen python -m cahokia.iii build-data opening --seconds 1800 --approve "$APPROVED_DATA_DIGEST"
-uv run --frozen python -m cahokia.iii inspect-data opening
-uv run --frozen python -m cahokia.iii audit-events opening
-```
-
-With a reviewed release, generate the separate Metal proposal.
-
-```sh
-uv run --frozen python -m cahokia.iii propose-qualify --data opening --targets 201326592 --seconds 600 --updates 64
+uv run --frozen python -m cahokia.iii data-plan "$NAME" --seconds "$BUILD_SECONDS"
+uv run --frozen python -m cahokia.iii build-data "$NAME" --seconds "$BUILD_SECONDS" --approve "$APPROVED_DATA_DIGEST"
+uv run --frozen python -m cahokia.iii inspect-data "$NAME"
+uv run --frozen python -m cahokia.iii audit-events "$NAME"
+uv run --frozen python -m cahokia.iii propose-qualify --data "$NAME" --targets "$TARGETS" --seconds 600 --updates 64
 ```
 
 Proposals check the exact source, environment, data, configuration, current head, prior attempt, ledger and storage. A proposal alone neither initializes weights nor opens a ledger row. Review its `approval_required` digest, limits and parent before deciding. Any changed input or another ledger attempt invalidates it. An operation consumes that exact authorization once.
@@ -65,14 +51,14 @@ If publication stops after a verified passing roll but before completion, preser
 
 ## Later decisions
 
-Every command below is a separate future proposal or private local action. They cannot inherit qualification approval.
+The first broad and development review proposals have separate delegated limits. Only use the unspent portion. All subsequent work requires another operator decision.
 
 - `propose-train --seconds N --updates U` needs verified opening evidence and a healthy parent. `--promotion REPORT` additionally requires the current Standard development report and the applicable stage predicates and natural exposure band. Without that evidence training stops at its stage ceiling. Rolling publication occurs at the first continuation step, then at least every 20 active minutes and at a normal exit. Periodic Standard health checks include routing and writer retention after 30 minutes of accumulated optimizer work. They cannot qualify a stage.
 - `propose-review --seconds N --tier science --depth 2 --split development --message native` uses [the registered review](EVALUATION.md). Use `results REPORT` and `compare BEFORE AFTER` after completion. Use `--tier health`, `--tier early` or `--tier intermediate` for fixed smaller tiers. Smaller panels, transfer, support, other depths and message controls are diagnostic. Reports contain private information and remain outside Git.
 - `propose-export --seconds N --export NAME` requires successful opening evidence and an unused name. The export contains independently copied FP32 weights, tokenizer, configuration, program source and an identity manifest. The exact runtime implementation is also required. The optimizer stays in recovery storage.
 - After a further operator decision, `demo NAME --approve-bundle SHA256 --seconds N --depth 2 --limit 64` reads one local request on stdin. Optional `--elapsed`, `--utc` and `--event` supply causal clock inputs. Missing time stays missing. Uses the exclusive ledger and native Metal with unrestricted generation. The verification status, generated text and program are private. A sealed bundle does not establish learned capability.
 
-Power and thermal telemetry never change machine settings. The 11 GiB MLX allocation guard, sustained memory and swap gates, 41,843,545,600-byte III project cap, 2 GiB temporary room and 15 GiB system reserve still apply. The historical budget remains 168 total and 86 shared broad hours. No command resets either ceiling.
+Power and thermal telemetry never change machine settings. The 11 GiB MLX allocation guard, sustained memory and swap gates, 41,843,545,600-byte III project cap, 2 GiB temporary room and 15 GiB system reserve still apply. III uses its independent 168 total and 113 broad hours. Historical I and II charges stay in the shared database. No command resets either ceiling.
 
 ## Interrupted publication and milestone retention
 
@@ -86,7 +72,7 @@ The [protected final tier](EVALUATION.md#protected-final-tier) has no ordinary r
 
 On December 14 the operator approved an increase of 15 GB (15,000,000,000 bytes) over the historical 25 GiB. III enforces the resulting 38.96984 GiB ceiling across the entire campaign home. The archival CLI keeps its original 25 GiB default. No automatic space allocation occurs. Use `storage --additional-mib N` for live dry runs with a nonzero exit on insufficient space. The independent temporary reserve is always included.
 
-For the [capacity estimate](#proposed-first-release), supply only growth **above current allocation**. Use zero for already staged input. This read-only estimate for the first release charges the entire build peak as if it persisted, three complete tensor inventories with 1 MiB each for headers and receipts, and 64 × 8 KiB for opening steps. It keeps the independent 2 GiB temporary allowance and 15 GiB physical floor. The evidence figure is a scenario for subsequent journals and reviews. A later full export or additional retained milestone needs its own measured space. Recheck immediately before any decision.
+For the [capacity estimate](#production-release), supply only growth **above current allocation**. Use zero for already staged input. This read-only estimate for the first release charges the entire build peak as if it persisted, three complete tensor inventories with 1 MiB each for headers and receipts, and 64 × 8 KiB for opening steps. It keeps the independent 2 GiB temporary allowance and 15 GiB physical floor. The evidence figure is a scenario for subsequent journals and reviews. A later full export or additional retained milestone needs its own measured space. Recheck immediately before any decision.
 
 A new, empty run reserves two rolling generations plus the opening pin. Later decisions count actual tensor hard links. An unlinked live roll is replaceable. A roll still sharing a milestone inode is not reclaimable when it rotates. Already separate retained files are in the physical project total. The oldest roll survives through logical verification of its replacement.
 

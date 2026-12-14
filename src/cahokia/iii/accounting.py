@@ -4,11 +4,9 @@ from contextlib import closing, contextmanager
 import fcntl
 import sqlite3
 
-from cahokia.campaign import artifact_home, BROAD_BUDGET_SECONDS, BUDGET_SECONDS
+from cahokia.campaign import artifact_home, iii_budget, iii_available
 
 from .config import fingerprint
-
-BROAD = ("managed-broad-pretraining", "managed-ii-broad", "iii-qualify", "iii-train")
 
 
 def locked(path):
@@ -51,17 +49,10 @@ def entries():
 
 def budget(rows):
     # compute_session charges one additional heartbeat when recovering an open row.
-    used = broad = 0.0
-    for row in rows:
-        charged = (row["seconds"] or 0) + (15 if row["finish_utc"] is None else 0)
-        used += charged
-        if row["phase"] in BROAD:
-            broad += charged
     return dict(
         tail=rows[-1]["id"] if rows else 0,
         digest=fingerprint(rows),
-        remaining_seconds=max(0.0, BUDGET_SECONDS - used),
-        broad_remaining_seconds=max(0.0, BROAD_BUDGET_SECONDS - broad),
+        **iii_budget(rows, recover=True),
     )
 
 
@@ -81,10 +72,10 @@ def admit_time(kind, seconds, *, recover=False):
         ):
             raise RuntimeError("unsettled ledger row requires explicit interruption review")
     result = budget(rows)
-    if seconds > result["remaining_seconds"] or (
-        "iii-" + kind in BROAD and seconds > result["broad_remaining_seconds"]
-    ):
-        raise RuntimeError("proposed duration exceeds the remaining campaign or broad allowance")
+    if seconds > iii_available("iii-" + kind, result):
+        raise RuntimeError(
+            "proposed duration exceeds the remaining III campaign or stage allowance"
+        )
     return result
 
 

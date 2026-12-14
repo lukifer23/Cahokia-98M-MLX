@@ -8,7 +8,7 @@ import sys
 import tempfile
 import unittest
 
-from cahokia.campaign import BROAD_BUDGET_SECONDS, BUDGET_SECONDS
+from cahokia.campaign import III_BROAD_SECONDS, III_BUDGET_SECONDS
 from cahokia.iii.accounting import admit_time, budget, entries, exclusive, locked, require_completed
 from cahokia.iii.admission import authorize_shape, read_plan, revalidate, run_path
 from cahokia.iii.artifacts import root, read_json
@@ -99,6 +99,9 @@ class Bounds(unittest.TestCase):
             with self.assertRaises(ValueError):
                 list(receipts(journal.path, incomplete=True))
 
+    def test_independent_history(self):
+        self.private("mixed")
+
     def test_accounting(self):
         self.private("accounting")
 
@@ -131,18 +134,85 @@ class Safety(unittest.TestCase):
         self.assertEqual(show()["state"], "uninitialized")
         with self.assertRaises(RuntimeError):
             pause()
+        if mode == "mixed":
+            import sqlite3
+            from cahokia.campaign import (
+                ledger_report,
+                III_DATA_SECONDS,
+                III_OTHER_SECONDS,
+                BUDGET_SECONDS,
+            )
+            from cahokia.iii.report import projection
+
+            def fill(phase, duration, *, interrupt=False):
+                # Only adjust durations inside the empty disposable test home.
+                with compute_session(phase):
+                    pass
+                with sqlite3.connect(home / "campaign.sqlite3") as db:
+                    db.execute(
+                        "UPDATE compute SET seconds=? WHERE id=(SELECT max(id) FROM compute)",
+                        (duration,),
+                    )
+                    if interrupt:
+                        db.execute(
+                            "UPDATE compute SET finish_utc=NULL, outcome=NULL WHERE id=(SELECT max(id) FROM compute)"
+                        )
+
+            fill("managed-ii-broad", BUDGET_SECONDS - 15, interrupt=True)
+            with self.assertRaisesRegex(RuntimeError, "unsettled"):
+                admit_time("data", 10, recover=True)
+            with self.assertRaisesRegex(RuntimeError, "exhausted"):
+                with compute_session("managed-broad-pretraining"):
+                    self.fail("archival allocation reopened")
+            self.assertEqual(admit_time("train", III_BROAD_SECONDS)["ledger_seconds"], 0)
+            fill("iii-acquire", III_DATA_SECONDS - 50)
+            fill("iii-data", 35, interrupt=True)
+            with self.assertRaisesRegex(RuntimeError, "stage"):
+                admit_time("audit", 1, recover=True)
+            with self.assertRaisesRegex(RuntimeError, "exhausted"):
+                with compute_session("iii-data"):
+                    self.fail("data cap exceeded")
+            self.assertEqual(entries()[-1]["outcome"], "interrupted")
+            fill("iii-qualify", 600)
+            fill("iii-train", III_BROAD_SECONDS - 610)
+            room = admit_time("train", 10)
+            self.assertEqual(room["broad_remaining_seconds"], 10)
+            self.assertEqual(room["data_remaining_seconds"], 0)
+            self.assertEqual(room["other_remaining_seconds"], III_OTHER_SECONDS - III_DATA_SECONDS)
+            with self.assertRaises(RuntimeError):
+                admit_time("train", 11)
+            plan = projection(8192, 4096, 1, entries(), {})
+            self.assertEqual(plan["train_seconds"], III_BROAD_SECONDS - 610)
+            self.assertEqual(plan["remaining_broad_after_projection"], 10 - plan["train_seconds"])
+            fill("iii-train", 10)
+            with self.assertRaises(RuntimeError):
+                admit_time("qualify", 1)
+            with self.assertRaisesRegex(RuntimeError, "exhausted"):
+                with compute_session("iii-train"):
+                    self.fail("broad cap exceeded")
+            fill("iii-review", III_OTHER_SECONDS - III_DATA_SECONDS)
+            report = ledger_report()
+            self.assertEqual(report["ledger_seconds"], BUDGET_SECONDS)
+            self.assertEqual(report["iii"]["ledger_seconds"], III_BUDGET_SECONDS)
+            self.assertEqual(report["iii"]["remaining_seconds"], 0)
+            with self.assertRaises(RuntimeError):
+                admit_time("review", 1)
+            with self.assertRaisesRegex(RuntimeError, "exhausted"):
+                with compute_session("iii-demo"):
+                    self.fail("III allocation exceeded")
+            return
         if mode == "accounting":
             with compute_session("iii-qualify"):
                 self.assertTrue(show()["compute_lock_held"])
                 self.assertEqual(
-                    budget(entries())["broad_remaining_seconds"], BROAD_BUDGET_SECONDS - 15
+                    budget(entries())["broad_remaining_seconds"], III_BROAD_SECONDS - 15
                 )
                 with self.assertRaises(RuntimeError):
                     admit_time("qualify", 5)
             row = require_completed(1, "iii-qualify")
             self.assertEqual(
                 admit_time("train", 10)["broad_remaining_seconds"],
-                BROAD_BUDGET_SECONDS - row["seconds"],
+                III_BROAD_SECONDS - row["seconds"],
             )
             with self.assertRaises(ArithmeticError):
                 with compute_session("iii-train"):
@@ -150,7 +220,7 @@ class Safety(unittest.TestCase):
             with self.assertRaises(ValueError):
                 require_completed(2, "iii-train")
             self.assertEqual(entries()[-1]["outcome"], "failed")
-            for kind, s in (("train", BROAD_BUDGET_SECONDS + 1), ("review", BUDGET_SECONDS + 1)):
+            for kind, s in (("train", III_BROAD_SECONDS + 1), ("review", III_BUDGET_SECONDS + 1)):
                 with self.assertRaises(RuntimeError):
                     admit_time(kind, s)
             # Actual abrupt CPU exit, no ledger edits and no worker process.
