@@ -3,7 +3,7 @@
 from collections import defaultdict, deque
 import statistics
 
-from .accounting import entries
+from .accounting import entries, budget
 from .admission import active_state, run_path
 from .artifacts import read_json, root, space
 from .corpus import Corpus
@@ -96,9 +96,11 @@ def report(config):
                 for key in values[-1]["gradient_groups"]
             },
         )
+    ledger = entries()
     charged = sum(
-        (r["seconds"] or 0.0) for r in entries() if r["phase"] in ("iii-qualify", "iii-train")
+        (r["seconds"] or 0.0) for r in ledger if r["phase"] in ("iii-qualify", "iii-train")
     )
+    assessments = evaluation_costs(path, committed, run, ledger)
     surviving = state["progress"]["exposure"] if state else {}
     natural = surviving.get("natural", 0)
     return dict(
@@ -116,7 +118,14 @@ def report(config):
         recent=metrics,
         release_checks=release_costs(path, recent.get("opening", ())),
         charged_seconds=charged,
-        assessments=evaluation_costs(path, committed),
+        assessments=assessments,
+        projection=projection(
+            run["targets"],
+            natural,
+            state["progress"]["cursor"]["stage"] if state else 0,
+            ledger,
+            assessments["closed_by_protocol"],
+        ),
         charged_targets_per_second=natural / charged if charged else None,
         synchronized_text_targets_per_second=natural / seconds["text"] if seconds["text"] else None,
     )
@@ -152,11 +161,88 @@ def results(run, record):
     )
 
 
-def evaluation_costs(path, committed):
+def projection(total, natural, stage, ledger, protocols):
+    """One full qualifying review per remaining stage. Never scale up a health check."""
+    from .protocol import Review
+
+    limits = budget(ledger)
+    remaining = total - natural
+    if not 0 <= natural <= total or stage not in range(4):
+        raise ValueError("invalid review projection inputs")
+    active = sum(row["seconds"] or 0 for row in ledger if row["phase"] == "iii-train")
+    # Training time includes in-loop health, recovery, pauses and failed windows.
+    rate = natural / active if natural and active else None
+    cost = protocols.get(Review().identity)
+    reviews = 4 - stage
+    training = remaining / rate if rate else None
+    if not remaining:
+        training = 0.0
+    science = reviews * cost["median_seconds"] if cost else None
+    combined = training + science if training is not None and science is not None else None
+    return dict(
+        active_training_seconds=active,
+        durable_targets_per_train_second=rate,
+        remaining_targets=remaining,
+        train_seconds=training,
+        standard_science_reviews=reviews,
+        science_seconds=science,
+        total_seconds=combined,
+        remaining_broad_after_projection=(
+            limits["broad_remaining_seconds"] - training if training is not None else None
+        ),
+        remaining_campaign_after_projection=(
+            limits["remaining_seconds"] - combined if combined is not None else None
+        ),
+    )
+
+
+def closed_reviews(path, run, rows):
+    """Only a committed review with an exact completed ledger row can price that protocol."""
+    from .admission import stored_review
+    from .artifacts import check
+
+    successful = {
+        r["id"]: r for r in rows if r["outcome"] == "completed" and r["finish_utc"] is not None
+    }
+    accepted = set()
+    charges = defaultdict(list)
+    settings = {}
+    for file in (path / "outcomes").glob("*.json"):
+        decision = check(read_json(file))
+        i = decision["ledger"]
+        if i not in successful or decision["status"] != "complete":
+            continue
+        record = stored_review(run, decision["result"])
+        if (
+            i in accepted
+            or record["binding"]["ledger"] != i
+            or decision["decision"] != file.stem
+            or file.stem != record["binding"]["decision"]
+        ):
+            raise ValueError("reused or mismatched review ledger row")
+        accepted.add(i)
+        protocol = record["protocol"]
+        charges[protocol].append(successful[i]["seconds"])
+        settings[protocol] = record["settings"]
+    by_protocol = {
+        k: dict(
+            settings=settings[k],
+            completed=len(v),
+            median_seconds=statistics.median(v),
+            min_seconds=min(v),
+            max_seconds=max(v),
+        )
+        for k, v in charges.items()
+    }
+    return by_protocol, len(rows) - len(accepted)
+
+
+def evaluation_costs(path, committed, run, ledger):
     from .artifacts import check
     from .protocol import validate
 
-    rows = [r for r in entries() if r["phase"] in ("iii-review", "iii-final")]
+    rows = [r for r in ledger if r["phase"] in ("iii-review", "iii-final")]
+    costs, uncommitted = closed_reviews(path, run, rows)
     health = []
     for file in (path / "periodic").glob("*.json"):
         rec = check(read_json(file))
@@ -183,7 +269,8 @@ def evaluation_costs(path, committed):
     return dict(
         review_attempts=len(rows),
         charged_seconds=sum(r["seconds"] or 0 for r in rows),
-        unsuccessful_or_open=sum(r["outcome"] != "completed" for r in rows),
+        unsuccessful_or_open=uncommitted,
+        closed_by_protocol=costs,
         periodic_seconds_inside_training=sum(x[1]["seconds"] for x in health),
         periodic=[x[1] for x in sorted(health, key=lambda t: t[0])[-8:]],
     )

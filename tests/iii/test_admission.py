@@ -153,6 +153,42 @@ class Safety(unittest.TestCase):
                 self.assertEqual(entries()[-2]["outcome"], "interrupted")
                 self.assertEqual(entries()[-2]["seconds"], 15)
             self.assertEqual(before["tail"] + 1, entries()[-1]["id"])
+            from cahokia.iii.report import evaluation_costs, projection
+            from cahokia.iii.protocol import Review
+
+            rows = entries()
+            costs = evaluation_costs(run_path(), set(), None, rows)
+            self.assertEqual(costs["charged_seconds"], sum(r["seconds"] for r in rows[2:]))
+            self.assertEqual(costs["unsuccessful_or_open"], 2)
+            self.assertEqual(costs["closed_by_protocol"], {})
+            # Pure arithmetic on a measured disposable ledger duration. An absent full
+            # review cannot be priced by scaling another mode, depth or tier.
+            elapsed = costs["charged_seconds"]
+            modes = (
+                Review(roots=1),
+                Review(roots=16),
+                Review(message="zero"),
+                Review(depth=1),
+                Review(split="transfer"),
+            )
+            tariffs = {r.identity: dict(median_seconds=elapsed) for r in modes}
+            result = projection(40960, 4096, 0, rows, tariffs)
+            self.assertIsNone(result["science_seconds"])
+            self.assertIsNone(result["total_seconds"])
+            tariffs[Review().identity] = dict(median_seconds=elapsed)
+            result = projection(40960, 4096, 1, rows, tariffs)
+            self.assertEqual(result["science_seconds"], 3 * elapsed)
+            self.assertAlmostEqual(result["train_seconds"], 9 * rows[1]["seconds"])
+            self.assertAlmostEqual(result["total_seconds"], 9 * rows[1]["seconds"] + 3 * elapsed)
+            self.assertAlmostEqual(
+                result["remaining_campaign_after_projection"],
+                budget(rows)["remaining_seconds"] - result["total_seconds"],
+            )
+            self.assertAlmostEqual(
+                result["remaining_broad_after_projection"],
+                budget(rows)["broad_remaining_seconds"] - result["train_seconds"],
+            )
+            self.assertIsNone(projection(40960, 0, 0, rows, tariffs)["total_seconds"])
             return
         if mode != "decision":
             raise ValueError("unknown public check")

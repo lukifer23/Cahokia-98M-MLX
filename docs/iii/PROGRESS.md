@@ -106,3 +106,8 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 
 - Verified remote `e2fab75`. Reproduced a discarded arithmetic result that could overflow outside the observed input even though the output expressions matched. Program comparisons now include all potentially overflowing operations. A real Wasmtime test catches the counterexample. No change to the executor, generated roots or model.
 - [Scoring v4](EVALUATION.md#program-and-prefix-checks) adds edit identifiability, opcode confusion and conditional divergence statistics. The live CPU review passed with 91 development and 14 support presentations on initialized weights, including tampered rank and trajectory rejections. The public panel census counted 7/64 development and 6/64 transfer register edits preserving the final answer.
+
+## Review economics · December 14
+
+- Verified publication through `02950e8`. Made the [projection](EVALUATION.md#charged-projections) depend on exact closed evidence. A normal ledger close without a valid review cannot price a scientific decision. Periodic health costs stay inside training.
+- Isolated SQLite accounting, interruption, missing and wrong-tier controls passed. Actual III status remains uninitialized with both locks free at ledger 331. No III production rate is assumed.
