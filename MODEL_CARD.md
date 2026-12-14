@@ -2,7 +2,7 @@
 
 ## Cahokia III · development
 
-The [successor](docs/iii/MASTER_PLAN.md) is approved for engineering work. There is no trained III checkpoint, validated capability, deployment claim or production release. Earlier observations below belong to the closed I and II research lineages.
+The [successor](docs/iii/MASTER_PLAN.md) is approved for engineering work. The development configuration has 79,946,240 distinct parameters, tied 16,384-entry vocabulary and a learned position-aware decimal selector. The [verification matrix](docs/iii/COVERAGE.md) distinguishes public CPU checks from pending hardware and capability evidence. There is no trained III checkpoint, validated capability, deployment claim or production release. Earlier observations below belong to the closed I and II research lineages.
 
 ## II.3b · Matched numerical readouts
 

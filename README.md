@@ -2,7 +2,22 @@
 
 **Cahokia III is in active development.** The target is a new roughly 80M-parameter MLX model with shared recurrent computation, hybrid sequence mixing, explicit time, learned program writing, verified WASM execution and a position-aware numerical reader. Engineering verification is approved. Training and expensive hardware qualification require separate decisions. No III capability results or weights are available.
 
-[III master plan](docs/iii/MASTER_PLAN.md) · [Implementation and verification](docs/iii/PROGRESS.md) · [Historical evidence](docs/research-report.md)
+[III master plan](docs/iii/MASTER_PLAN.md) · [Progress](docs/iii/PROGRESS.md) · [Verification matrix](docs/iii/COVERAGE.md) · [Historical evidence](docs/research-report.md)
+
+### Review the III implementation
+
+The [configuration](configs/cahokia-iii.toml) specifies **79,946,240 trainable parameters**, including 101,120 in the [learned numerical selector](src/cahokia/iii/reader.py). The [model](src/cahokia/iii/model.py) shares a delta-memory and global-attention pair across one, two or three invocations. A program comes from the first invocation. Verified results reach the recurrent computation and a learned decimal-place selector. The ordinary tied decoder generates the answer.
+
+[Data contract](docs/iii/DATA.md) · [Training kernels](src/cahokia/iii/training.py) · [Evaluation protocol](docs/iii/EVALUATION.md) · [Cached inference](src/cahokia/iii/inference.py)
+
+```sh
+uv run --frozen python -m cahokia.iii inventory
+uv run --frozen python -m unittest discover -s tests/iii
+# Apple Silicon with MLX, CPU only, no checkpoint or training required
+uv run --frozen python -m cahokia.iii check-model
+```
+
+The public tests include real tokenization, packing and verified Wasmtime execution. See the matrix for the optional full-size CPU checks. The training worker, recovery, export and Metal qualification are still under development. Untrained forward and backward checks provide engineering evidence only.
 
 ## Cahokia II · Closed research lineage
 

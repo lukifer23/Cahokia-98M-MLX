@@ -1,6 +1,6 @@
 # Campaign progress
 
-**December 14, 2026 · [Cahokia III](iii/MASTER_PLAN.md) approved for active development.** The [III progress record](iii/PROGRESS.md) is the current handoff. I, II, II.1, II.2, II.3 and II.3b are closed. The II.3b position diagnostic is deferred. Preserve the existing ledger, model artifacts and evidence. The new authorization covers implementation and bounded engineering checks only.
+**December 14, 2026 · [Cahokia III](iii/MASTER_PLAN.md) approved for active development.** The [III progress record](iii/PROGRESS.md) is the current handoff. I, II, II.1, II.2, II.3 and II.3b are closed. The II.3b position diagnostic is deferred. Preserve the existing ledger, model artifacts and evidence. The operator authorized implementation, bounded engineering checks and publication of verified III engineering increments. No new training window is open.
 
 ## Historical record
 
