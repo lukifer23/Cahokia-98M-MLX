@@ -15,3 +15,9 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 - `uv run --frozen python -m cahokia.iii check-model` on CPU FP32 gave maximum absolute hidden differences 0.00001991 cached, 0.00000483 sequential reference, zero prefix change under substitution of unavailable for verified execution. The short fixed check tests alignment, not generation quality. Real Wasmtime, no training, no campaign artifacts.
 - Four foundation checks passed including live selector gradients and exact isolation. Different GEMM row positions produced up to 0.0000079 difference even for identical inputs. The isolation test swaps surrounding documents at fixed row positions and requires bit equality. See [coverage](COVERAGE.md).
 - Next implement strict tokenizer preparation, provenance and data admission. Metal BF16, sustained memory, full backward and update checks remain prospective.
+
+## Tokenizer and natural stream
+
+- Implemented the digit-aware and reference tokenizer, private immutable artifact contract, streaming JSONL and Parquet ingestion, pinned source approval, filtering, grouped splits, cross-source deduplication, target-weighted packing, deterministic cursor replay, per-source inflation and protected fingerprints. [Data operations](DATA.md) document admission.
+- Five new public tests passed. Two full 16,384-ID tokenizer fits matched byte for byte. Rebuilding 73,728 public shifted targets reproduced the whole manifest and verified non-overlapping groups. Changed inputs, outputs and unapproved licenses failed. The sample is solely a format test. No private corpus build or measured natural compression.
+- Next implement real matched event families, clock and execution truth, loss masks, counterbalanced schedules and deterministic replenishment.

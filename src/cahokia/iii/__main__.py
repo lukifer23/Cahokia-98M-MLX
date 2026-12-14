@@ -12,6 +12,13 @@ def main(argv=None):
     commands = parser.add_subparsers(required=True, dest="command")
     commands.add_parser("inventory", help="inspect configuration and exact parameter counts")
     commands.add_parser("check-model", help="short full-size CPU forward and cache check")
+    for name in ("data-plan", "build-data"):
+        task = commands.add_parser(name)
+        task.add_argument("name")
+        task.add_argument("--seconds", type=int, required=True)
+        if name == "build-data":
+            task.add_argument("--approve", required=True, help="approved proposal identity")
+    commands.add_parser("inspect-data").add_argument("name")
     args = parser.parse_args(argv)
     config = Config.load(args.config)
     if args.command == "inventory":
@@ -20,6 +27,20 @@ def main(argv=None):
         from .checks import cpu_model
 
         result = cpu_model(config)
+    elif args.command == "inspect-data":
+        from .artifacts import root
+        from .corpus import Corpus
+
+        data = Corpus(root("data", args.name))
+        result = dict(identity=data.receipt["identity"], **data.meta)
+    elif args.command in ("data-plan", "build-data"):
+        from .corpus import proposal, prepare
+
+        result = (
+            proposal(args.name, args.seconds)
+            if args.command == "data-plan"
+            else prepare(args.name, args.seconds, args.approve)
+        )
     print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))
 
 
