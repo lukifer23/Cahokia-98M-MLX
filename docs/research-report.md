@@ -1215,6 +1215,27 @@ Familiar register values reached 28/28, autonomous register pairs 24/28 and supp
 
 On the **separate autonomous** 96-case numerical panel, Fast / Standard / Deep yielded 1 / 0 / 1 joint hits for A and 0 / 0 / 0 for B. Standard lost one A hit relative to Fast. No higher depth corrected a Fast miss. Total generation times were 4.06 / 4.87 / 5.25 seconds for A and 4.14 / 4.96 / 5.34 for B. There is no evidence here for useful additional depth.
 
+### II.3b public cross-check
+
+**Post hoc, with no change to the registered decisions.** The [release checker](figures/README.md#ii3b-aggregates) reproduces the following from the paired and exposure tables. The input string, minus and terminator were matched. The two spellings gave different proportions of supervised labels.
+
+| Pooled label exposure | A · BPE | B · digits |
+|---|---:|---:|
+| Magnitude | 14,614 (54.44%) | 23,893 (66.14%) |
+| Minus | 4,038 (15.04%) | 4,038 (11.18%) |
+| Turn | 8,192 (30.52%) | 8,192 (22.68%) |
+| Total | 26,844 | 36,123 |
+
+For the same ASCII number A can merge digits, so its spelling is always at most as long as B's. After *k* answer tokens, subtract the cumulative count finished under B from the count finished under A, excluding end-turn. At *k* = 1 through 6 this gives 1,242, 2,888, 2,893, 1,708, 548 and 0 rows where B still owes a digit and A has finished the string. These counts overlap across offsets. Their sum accounts for all 9,279 additional labels. They describe teacher forcing only.
+
+The [loss](../src/cahokia/eval/ii23_pairs.py) averages active labels **within each batch** and adds a separately averaged contrast. Each batch has 16 turns. Adding digits can only reduce or preserve the fraction of CE coefficient mass assigned to those turns. The table pools labels across batches and cannot recover gradient contributions. A decline in correct lengths with perfect eventual termination could reflect incorrect stopping positions, malformed strings or both. The comparison cannot attribute it to weighting alone.
+
+The [late residual](../src/cahokia/eval/ii23_late.py) uses 32 verified numerical features and four functions of token offset. Its additive correction before the cast is identical at the same payload and offset, even when two valid prefixes have consumed different numbers of digits. The frozen hidden state still sees the actual prefix. Digits fix this ambiguity on the training path but the free decoder can still emit a merged token. Only 1/192 consumed multidigit targets was exact under B. This weak fit makes a vocabulary redesign premature.
+
+The full and cached Standard paths disagreed on one argmax in 314 canonical teacher-forced positions per arm, in the familiar stratum for A and the recomposed stratum for B. Maximum relative hidden errors were 0.01424 and 0.01477, both below 0.05. The aggregate cannot locate either mismatch relative to the four successes. Exact greedy parity across execution shapes remains unproven.
+
+The four net-improved roots and 28 ties also allow a sensitivity check. Assuming independent, equally probable improvement and regression among discordant roots, the two-sided exact sign probability is 2/16 = 0.125. The registered bootstrap resamples observed roots and has no regressions to resample. Its positive lower bound met the engineering rule. The small number of directional observations limits generalization. Neither calculation measures variation across training seeds.
+
 ### Decision after II.3b
 
 The relative exact-answer advantage did not extend to multidigit fit or independent transfer. Both arms fit very few consumed multidigit examples, consistent with the concern behind outcome C. The protocol defined a relative fit threshold only, so we leave an absolute fit cutoff unspecified. The observed loss of length fidelity and the post hoc sign errors motivate testing **one learned position selector** that distinguishes sign, occupied digit places and termination from the causal state and verified payload. Require better consumed fit, unseen substitutions and full-vocabulary generation before considering integration. Preserve the historical comparisons. No additional training, gain change or clean start follows automatically.

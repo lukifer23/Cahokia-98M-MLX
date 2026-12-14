@@ -1,4 +1,4 @@
-"""Reduce authenticated II.3b receipts. The CLI only reads public aggregate evidence."""
+"""Review the public II.3b evidence. Private export requires the original authorization."""
 
 import argparse
 import json
@@ -312,14 +312,73 @@ def export(mode,token):
                 report=ii22.sha(plan.ROOT/"report.json"))
 
 
-def plot(data):
-    """One panel per outcome. An absent arm or incomplete receipt is an error."""
+# Canonical JSON of the closed release, independently checked against ledger 322–331.
+# Bind arm labels and unplotted evidence too. The digest of a private receipt in a
+# user-supplied table cannot by itself authenticate any of the table's cells.
+RELEASE = "09a98c513f65de78ab3bf8abac1b05917bbbf07e5374df3b326086b67b56eaa9"
+
+
+def check_release(data):
+    if ii22.fingerprint(data)!=RELEASE:
+        raise ValueError("unrecognized II.3b release")
     if (set(data["arms"])!=set(plan.SCOPES[data["mode"]]) or data["historical"]!=ii22.sha(plan.HISTORICAL)
             or set(data["receipts"])!=set(plan.schedule(data["mode"])[:-1])
             or set(data["charges"])!=set(plan.schedule(data["mode"]))
             or not math.isclose(data["seconds"],sum(data["charges"].values()))
             or len(data["report"])!=64):
         raise ValueError("incomplete comparison")
+
+
+def label_mix(counts):
+    """Pooled label frequencies, before per-batch means or contrast weighting."""
+    n=sum(counts["sign"].values())
+    minus=counts["sign"]["negative"]
+    lengths={}
+    shares={}
+    for arm in ("A","B"):
+        hist={int(k):v for k,v in counts[arm+"_tokens"].items()}
+        total=sum((k+1)*v for k,v in hist.items())
+        if sum(hist.values())!=n or total!=counts["labels"][arm]:
+            raise ValueError("token histogram mismatch")
+        lengths[arm]=hist
+        shares[arm]=dict(turn=n/total,minus=minus/total,magnitude=(total-n-minus)/total)
+    digits=sum(int(k)*v for k,v in counts["places"].items())
+    if digits+minus+n!=counts["labels"]["B"]:
+        raise ValueError("digit exposure mismatch")
+    # Same ASCII number, same minus. A cannot be longer than B. Consequently
+    # F_A(k)-F_B(k) counts rows with A complete and B still spelling at k.
+    gap=0
+    pending=[]
+    for k in range(1,max(map(max,lengths.values()))+1):
+        gap+=lengths["A"].get(k,0)-lengths["B"].get(k,0)
+        if gap<0:
+            raise ValueError("impossible paired spelling lengths")
+        pending.append(gap)
+    if gap or sum(pending)!=counts["labels"]["B"]-counts["labels"]["A"]:
+        raise ValueError("inconsistent spelling exposure")
+    return dict(pooled_shares=shares,unresolved_after_k=pending)
+
+
+def review(data):
+    """Post hoc arithmetic only. Does not reclassify any registered outcome."""
+    check_release(data)
+    pairs=data["paired"]["primary"]
+    up,down=pairs["improved"],pairs["worse"]
+    n=up+down
+    if n+pairs["unchanged"]!=data["paired"]["passive"]["scenarios"]:
+        raise ValueError("paired root mismatch")
+    # Exact two-sided sign test conditional on discordant root count, ignoring ties.
+    tail=sum(math.comb(n,k) for k in range(min(up,down)+1))
+    p=min(1.,2*tail/2**n) if n else None
+    return dict(**label_mix(data["support"]["counts"]),discordant_roots=n,
+                sign_test_two_sided=p,
+                primary_cache={k:x["primary"]["numerical"]["primary"]["cache"]
+                               for k,x in data["arms"].items()})
+
+
+def plot(data):
+    """Render only the verified closed comparison."""
+    check_release(data)
     lines=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 390">',
            '<rect width="740" height="390" fill="white"/>',
            '<g fill="#152c45" font-family="sans-serif" font-size="15">',
@@ -349,7 +408,7 @@ def plot(data):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action",choices=["audit","plot","export"])
+    parser.add_argument("action",choices=["audit","review","plot","export"])
     parser.add_argument("--table",type=Path)
     parser.add_argument("--mode",choices=plan.SCOPES)
     parser.add_argument("--approval")
@@ -360,5 +419,7 @@ if __name__=="__main__":
         print(json.dumps(export(args.mode,args.approval),sort_keys=True,allow_nan=False,indent=2))
     elif args.table is None:
         parser.error("supply a completed public --table")
+    elif args.action=="review":
+        print(json.dumps(review(json.loads(args.table.read_bytes())),sort_keys=True,indent=2))
     else:
         print(plot(json.loads(args.table.read_bytes())))

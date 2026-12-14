@@ -101,3 +101,36 @@ class MatchedRelease(unittest.TestCase):
         self.assertEqual(rendered,self.table.with_suffix(".svg").read_text())
         with self.assertRaises(ValueError):
             TOOLS["plot"](dict(self.release,arms={"A":self.release["arms"]["A"]}))
+
+    def test_closed_release_binding(self):
+        d=self.release
+        arms=d["arms"]
+        for bad in (dict(d,arms={"A":arms["B"],"B":arms["A"]}),
+                    {k:v for k,v in d.items() if k!="paired"},
+                    dict(d,revision=d["revision"][:-1]),
+                    dict(d,report=d["historical"])):
+            for action in ("plot","review"):
+                with self.subTest(action=action,keys=tuple(bad)), self.assertRaisesRegex(
+                        ValueError,"unrecognized II.3b release"):
+                    TOOLS[action](bad)
+
+    def test_post_hoc_review(self):
+        result=TOOLS["review"](self.release)
+        self.assertEqual(result["discordant_roots"],4)
+        self.assertEqual(result["sign_test_two_sided"],.125)
+        self.assertEqual(result["unresolved_after_k"],[1242,2888,2893,1708,548,0])
+        for key,counts in result["pooled_shares"].items():
+            self.assertAlmostEqual(sum(counts.values()),1)
+            n=self.release["arms"][key]["timing"]["labels"]
+            self.assertAlmostEqual(counts["turn"]*n,8192)
+            self.assertAlmostEqual(counts["minus"]*n,4038)
+            cache=result["primary_cache"][key]
+            self.assertEqual((cache["n"],cache["disagreements"]),(314,1))
+            self.assertLess(cache["maximum"],.05)
+
+    def test_length_accounting(self):
+        counts=self.release["support"]["counts"]
+        with self.assertRaisesRegex(ValueError,"token histogram"):
+            TOOLS["label_mix"](dict(counts,A_tokens=counts["B_tokens"]))
+        with self.assertRaisesRegex(ValueError,"digit exposure"):
+            TOOLS["label_mix"](dict(counts,places=counts["B_tokens"]))

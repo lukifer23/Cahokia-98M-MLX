@@ -92,6 +92,31 @@ class Registered(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.targets.render("55","unknown")
 
+    def test_paired_spelling_order(self):
+        # The release analysis subtracts two length CDFs. Verify the nesting
+        # it depends on, including signs, end-turn and the i32 endpoints.
+        from cahokia.compute import MAX_I32, MIN_I32
+        from runpy import run_path
+        review=run_path(str(PUBLIC.parents[1]/"scripts"/"ii23b-report.py"))
+        counts=defaultdict(Counter)
+        pending=Counter()
+        for value in (MIN_I32, MAX_I32, *range(-999,1000)):
+            text=str(value)
+            counts["places"][str(len(text.lstrip("-")))]+=1
+            counts["sign"]["negative" if value<0 else "other"]+=1
+            lengths=[]
+            for arm,policy in target.POLICIES.items():
+                ids=self.targets.render(text,policy)
+                self.assertEqual(ids[-1],target.TURN)
+                lengths.append(len(ids)-1)
+                counts[arm+"_tokens"][str(lengths[-1])]+=1
+                counts["labels"][arm]+=len(ids)
+            self.assertLessEqual(*lengths)
+            pending.update(range(*lengths))
+        gap=review["label_mix"](counts)["unresolved_after_k"]
+        self.assertGreater(sum(gap),0)
+        self.assertEqual(gap,[pending[k] for k in range(1,12)])
+
     def test_small_public_pairs(self):
         counts=defaultdict(Counter)
         for i in (0,535,1024):

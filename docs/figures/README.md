@@ -268,12 +268,15 @@ With the existing project environment, from the repository root, the following c
 ```sh
 export PYTHONPATH="$PWD/src"
 table=docs/figures/ii23b-aggregate.json
+python scripts/ii23b-report.py review --table "$table"
 python scripts/ii23b-report.py plot --table "$table" | cmp - docs/figures/ii23b-aggregate.svg
 python -m unittest tests.test_ii23b_report
 jq '{paired,seconds,wall_seconds,charges}' "$table"
 ```
 
-The `audit` command on that script checks the earlier II.3 tables. For II.3b the public file includes receipt digests, per-arm block summaries, paired changes, fit and evaluation aggregates. Divide each arm's training charge by its own example and label counts. The cost per success includes that arm's assessment and excludes shared work. A zero denominator produces null. The total includes preparation and reporting.
+The `audit` command checks the earlier II.3 tables. Both `review` and `plot` check the SHA-256 of the complete, canonically serialized II.3b release, including arm assignments, unplotted paired outcomes and provenance. Key order and JSON whitespace can differ. The digest identifies the released aggregate. It cannot authenticate private checkpoints or reproduce individual trials. The [supplementary analysis](../research-report.md#ii3b-public-cross-check) reports pooled label shares, spelling lengths, cache differences and a direction test on discordant roots.
+
+The public file includes receipt digests, per-arm block summaries, paired changes, fit and evaluation aggregates. Divide each arm's training charge by its own example and label counts. The cost per success includes that arm's assessment and excludes shared work. A zero denominator produces null. The total includes preparation and reporting.
 
 **Historical verification.** Private export requires the exact clean experiment checkout, original receipt bundle and closed ledger through row 331. The exporter authenticates its own revision. Run `python scripts/ii23b-report.py export --mode matched --approval "$digest"` there with the operator receipt SHA-256 in `digest` and use a pipe or destination outside the checkout. The recovered table matched SHA-256 `297ad1def5a384c31b82f869415ba75af581d66025c126b59b5b70fa0089a6d0`. Do not reopen the run or regenerate the panel to reproduce a plot.
 
