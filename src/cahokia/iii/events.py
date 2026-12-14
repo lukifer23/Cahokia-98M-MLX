@@ -11,11 +11,13 @@ SCHEMA = "iii-scenarios-v2"
 NAMES = {
     "train": ("ash", "elm", "bay", "oak", "fir", "ivy"),
     "development": ("red", "lime", "blue", "teal", "tan", "pink"),
+    "protected": ("reed", "iris", "flax", "fern", "rose", "sage"),
     "transfer": ("birch", "alder", "cedar", "maple", "pine", "larch"),
 }
 DOMAINS = {
     "train": ("box", "lot", "kit"),
     "development": ("crate", "cart", "pallet"),
+    "protected": ("seat", "unit", "tube"),
     "transfer": ("sample", "parcel", "vial"),
 }
 SIGNS = ("plus", "minus", "times", "compare", "minimum", "maximum")
@@ -106,7 +108,7 @@ def transfer_cell(seed, family, index):
 
 
 def representative(seed, split, family, index):
-    if split == "transfer":
+    if split in ("transfer", "protected"):
         return transfer_cell(seed, family, index).member
     return (0, 2, 1, 3)[index % 4]
 
@@ -114,6 +116,7 @@ def representative(seed, split, family, index):
 def scenario(seed, split, family, index, *, stage=3, retry=0, ordinal=None):
     if (
         split not in NAMES
+        or (split == "protected" and (not isinstance(seed, str) or len(seed) != 64))
         or family not in FAMILIES
         or (ordinal is not None and (split != "train" or type(ordinal) is not int or ordinal < 0))
         or stage not in range(4)
@@ -136,7 +139,9 @@ def scenario(seed, split, family, index, *, stage=3, retry=0, ordinal=None):
         a, b, c = numbers.sample(range(-19, 20) if simple else range(-83, 84), 3)
         if simple and (not a or not b or a == -b or a == 2 * b or b == 2 * a):
             continue
-        if family != "action" or decomposition(a, b) == split:
+        if family != "action" or decomposition(a, b) == (
+            "transfer" if split == "protected" else split
+        ):
             break
     else:
         raise RuntimeError("exhausted split-specific operand sampler")
@@ -149,12 +154,13 @@ def scenario(seed, split, family, index, *, stage=3, retry=0, ordinal=None):
     clock = clocks[pick("availability", range(4))]
     style = pick("template", range(2))
     cell = None
-    if split == "transfer" and family in ("copy", "echo"):
+    if split in ("transfer", "protected") and family in ("copy", "echo"):
         cell = transfer_cell(seed, family, index)
         style, clock = cell.style, clocks[cell.availability]
     intro = {
         "train": ("Give", "Find"),
         "development": ("State", "Return"),
+        "protected": ("Specify", "List"),
         "transfer": ("Report", "Write"),
     }[split][style]
 

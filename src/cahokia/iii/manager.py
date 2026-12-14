@@ -95,6 +95,10 @@ def launch(digest, *, foreground=False):
         )
         approval = item(path / "authorizations", digest)
         write_json(approval, ticket)
+        if plan["request"]["action"] == "final":
+            from .custody import spend
+
+            spend(path, plan, ticket)
         if not (path / "lineage.json").exists():
             write_json(path / "lineage.json", plan["run"])
         command = [sys.executable, "-m", "cahokia.iii.worker", digest, str(lock.fileno()), "0"]

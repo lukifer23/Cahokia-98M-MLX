@@ -118,7 +118,9 @@ def results(run, record):
     from .protocol import gates
 
     context = record["binding"]
-    ledger = require_completed(context["ledger"], "iii-review")
+    ledger = require_completed(
+        context["ledger"], "iii-final" if record["tier"] == "protected" else "iii-review"
+    )
     cost = ledger["seconds"]
     summary = record["summary"]
     check = None
@@ -142,7 +144,7 @@ def evaluation_costs(path, committed):
     from .artifacts import check
     from .protocol import validate
 
-    rows = [r for r in entries() if r["phase"] == "iii-review"]
+    rows = [r for r in entries() if r["phase"] in ("iii-review", "iii-final")]
     health = []
     for file in (path / "periodic").glob("*.json"):
         rec = check(read_json(file))

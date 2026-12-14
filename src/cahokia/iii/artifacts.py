@@ -19,7 +19,16 @@ RESERVE = 2 * GIB
 
 
 def root(area, name=None):
-    if area not in {"input", "data", "runs", "exports", "decisions", "reports", "scratch"}:
+    if area not in {
+        "input",
+        "data",
+        "runs",
+        "exports",
+        "decisions",
+        "reports",
+        "scratch",
+        "protected",
+    }:
         raise ValueError("invalid III artifact area")
     if name is not None and (not isinstance(name, str) or not SLUG.fullmatch(name)):
         raise ValueError("invalid III artifact name")

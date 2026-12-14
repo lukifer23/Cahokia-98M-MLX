@@ -11,7 +11,7 @@ from .protocol import Review, gates, validate, scope, verify_scope
 from .snapshots import head
 from .state import RUN, OPENING_LIMIT, verify_boundary
 
-ACTIONS = ("qualify", "train", "review", "export")
+ACTIONS = ("qualify", "train", "review", "export", "final")
 
 
 def run_path():
@@ -38,7 +38,9 @@ def stored_review(run, digest):
     validate(record)
     if record["binding"]["run"] != run["identity"]:
         raise ValueError("review belongs to another run")
-    row = require_completed(record["binding"]["ledger"], "iii-review")
+    final = record["tier"] == "protected"
+    kind = "final" if final else "review"
+    row = require_completed(record["binding"]["ledger"], "iii-" + kind)
     terminal = check(read_json(item(run_path() / "outcomes", record["binding"]["decision"])))
     plan = read_plan(record["binding"]["decision"])
     if (
@@ -46,13 +48,19 @@ def stored_review(run, digest):
         or terminal["result"] != digest
         or terminal["status"] != "complete"
         or terminal["decision"] != plan["identity"]
-        or plan["request"]["action"] != "review"
+        or plan["request"]["action"] != kind
         or plan["run"] != run
         or plan["parent"] != record["binding"]["checkpoint"]
         or plan["request"]["review"] != record["settings"]
     ):
         raise ValueError("uncommitted evaluation evidence")
-    verify_scope(record, plan["scope"])
+    if final:
+        from .custody import verify_use, verify_final
+
+        verify_use(run_path(), plan)
+        verify_final(record, plan["scope"])
+    else:
+        verify_scope(record, plan["scope"])
     return record
 
 
@@ -141,9 +149,16 @@ def proposal(
     review=None,
     promotion=None,
     export=None,
+    reference=None,
     recover=False,
 ):
     path = run_path()
+    from .custody import USE, commitment
+
+    if (path / USE).exists() and action != "export":
+        raise PermissionError("final decision already spent, this run is closed")
+    if action != "final" and reference is not None:
+        raise ValueError("unexpected protected reference")
     spec = path / "lineage.json"
     if not spec.exists():
         if action != "qualify" or not data or targets is None:
@@ -188,6 +203,27 @@ def proposal(
         raise ValueError("only training can bind a promotion")
     if action == "review":
         review = asdict(Review(**(review or {})))
+        if review["split"] == "protected":
+            raise PermissionError("protected material requires a separate final decision")
+    elif action == "final":
+        qualification_receipt(run)
+        if (
+            not progress.qualified
+            or progress.cursor.stage != 3
+            or not progress.cursor.in_band(config, run["targets"])
+            or not reference
+            or review is not None
+            and review != asdict(Review(split="protected"))
+        ):
+            raise PermissionError("protected release requires the completed final stage")
+        current = stored_review(run, reference)
+        prior = stored_review(run, progress.advances[-1]["review"])
+        if (
+            any(current["binding"][k] != v for k, v in binding(run, state).items())
+            or not gates(current, 3, prior)["passed"]
+        ):
+            raise PermissionError("no passing science review of the final checkpoint")
+        review = asdict(Review(split="protected"))
     elif review is not None:
         raise ValueError("unexpected evaluation settings")
     if action == "export":
@@ -218,6 +254,7 @@ def proposal(
         targets=targets,
         review=review,
         promotion=promotion,
+        reference=reference,
         export=export,
         recover=recover,
     )
@@ -228,7 +265,7 @@ def proposal(
             scope=(
                 scope(config, corpus, Review(**review), parent=(path, state, run))
                 if action == "review"
-                else None
+                else commitment(corpus.spec, reference) if action == "final" else None
             ),
             request=args,
             run=run,

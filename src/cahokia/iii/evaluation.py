@@ -112,7 +112,14 @@ def evaluate_root(model, tokenizer, engine, review, plan, *, dtype=mx.bfloat16, 
 
 def evaluate(model, corpus, review, binding, *, dtype=mx.bfloat16, guard=None, progress=None):
     engine = DecimalEngine()
-    protocol = panel(model.config, corpus.tokenizer, engine, review)
+    if review.split == "protected":
+        from .custody import Release
+
+        if type(corpus) is not Release or guard is None:
+            raise PermissionError("unreleased final set")
+        protocol = corpus.plans(model.config, engine, review, guard)
+    else:
+        protocol = panel(model.config, corpus.tokenizer, engine, review)
     documents = language(
         model,
         corpus,

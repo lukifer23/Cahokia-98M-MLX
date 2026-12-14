@@ -283,26 +283,36 @@ class Job:
         from .artifacts import root
 
         result = None
-        if self.supervisor.kind == "review":
+        if self.supervisor.kind in ("review", "final"):
             from .protocol import Review, verify_scope
             from .evaluation import evaluate
 
             self.model.eval()
             review = Review(**self.request["review"])
+            data = self.data
+            context = dict(binding(self.run, self.state), ledger=self.row, decision=self.key)
+            if self.supervisor.kind == "final":
+                from .custody import Release, verify_final
+
+                data = Release(self)
+                context["commitment"] = self.plan["scope"]["commitment"]
 
             def progress(done, total):
                 if done == total or done % 4 == 0:
-                    self.status("reviewing", operation="development", completed=done, total=total)
+                    self.status("reviewing", operation=review.split, completed=done, total=total)
 
             evidence = evaluate(
                 self.model,
-                self.data,
+                data,
                 review,
-                dict(binding(self.run, self.state), ledger=self.row, decision=self.key),
+                context,
                 guard=self.guard,
                 progress=progress,
             )
-            verify_scope(evidence, self.plan["scope"])
+            if self.supervisor.kind == "final":
+                verify_final(evidence, self.plan["scope"])
+            else:
+                verify_scope(evidence, self.plan["scope"])
             target = item(root("reports", self.run["name"]), evidence["identity"])
             result = evidence["identity"]
         elif self.supervisor.kind == "export":
@@ -317,7 +327,7 @@ class Job:
         if digests(self.model, self.opt) != self.state["tensors"]:
             raise ArithmeticError("read-only operation changed campaign state")
         self.guard()
-        if self.supervisor.kind == "review":
+        if self.supervisor.kind in ("review", "final"):
             write_json(target, evidence)
         return "complete", result
 

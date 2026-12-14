@@ -80,3 +80,8 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 
 - Verified publication through `8ddd911`. Added tier identities and actual approved input counts, position and writer statistics, regular routing and writer health checks, causal and taught-width floors, and a measured cost report. [The preregistration](EVALUATION.md) retains the original challenge and separates 91 health generations from 5,689 full development generations.
 - The support comparison recomputes the consumed event prefix and uses a new three-instruction composition. Public CPU verification checked 64 source pairs, 77 scheduled batches and 896 planned presentations. A real untrained CPU run exercised the health and support decoders. With the review flag 9 of 10 tests passed, one separate MLX flag skipped. The isolated protected tier, profiling, recovery hardening and final audit follow.
+
+## Final evaluation isolation
+
+- Published `9a06250` after 10/10 optional evaluation and panel checks. The private tier now requires a catalog commitment, a successful terminal science review and a separate one-use ticket. A protected receipt cannot qualify a stage. Added cross-split numerical and decomposition exclusions and language fingerprint checks.
+- Four public custody checks passed, including changed exclusions, repeat spending, private tier admission refusal and transfer overlap. No final seed, held-out text or private task was opened or generated. Remaining priorities are worker recovery correctness, measured profiling and independent release checks.

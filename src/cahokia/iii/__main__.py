@@ -32,7 +32,7 @@ def main(argv=None):
         if operation == "pin":
             task.add_argument("name")
         task.add_argument("--approve")
-    for kind in ("qualify", "train", "review", "export"):
+    for kind in ("qualify", "train", "review", "export", "final"):
         task = commands.add_parser(
             "propose-" + kind, help="prepare a new bounded decision without starting compute"
         )
@@ -62,6 +62,12 @@ def main(argv=None):
             extent.add_argument("--tier", choices=tuple(TIERS))
             extent.add_argument("--roots", type=int)
             task.add_argument("--message", choices=("native", "zero", "permute"), default="native")
+        if kind == "final":
+            task.add_argument(
+                "--reference",
+                required=True,
+                help="passing complete science report of the terminal checkpoint",
+            )
         if kind == "export":
             task.add_argument("--export", required=True)
     task = commands.add_parser("start", help="consume one exact, operator-approved proposal")

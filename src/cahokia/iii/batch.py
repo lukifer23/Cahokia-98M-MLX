@@ -183,16 +183,29 @@ class Batch:
 
 
 def group(
-    config, tokenizer, engine, split, family, index, stage=3, *, forbidden=frozenset(), ordinal=None
+    config,
+    tokenizer,
+    engine,
+    split,
+    family,
+    index,
+    stage=3,
+    *,
+    forbidden=frozenset(),
+    ordinal=None,
+    release=None,
 ):
+    if (release is not None) != (split == "protected"):
+        raise ValueError("protected scenarios require a separate release")
+    seed = release.key if release is not None else config.seed
     rejected = Counter()
     for attempt in range(128):
-        events = scenario(
-            config.seed, split, family, index, stage=stage, retry=attempt, ordinal=ordinal
-        )
+        events = scenario(seed, split, family, index, stage=stage, retry=attempt, ordinal=ordinal)
         try:
             if len(events) != 4 or len({e.member for e in events}) != 4:
                 raise ArithmeticError("incomplete contrast group")
+            if release is not None and release.collides(events):
+                raise RejectGroup("public comparison")
             for e in events:
                 if fingerprint(e.text) in forbidden:
                     raise RejectGroup("protected")

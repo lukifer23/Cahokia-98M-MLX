@@ -63,7 +63,7 @@ def catalog(folder):
         "shards",
         "exclude",
     }
-    if set(spec) != keys or spec["version"] != CATALOG:
+    if set(spec) - {"final_commitment"} != keys or spec["version"] != CATALOG:
         raise ValueError("unrecognized source catalog")
     for k in ("seed", "train_targets", "sample_bytes", "development_groups", "peak_bytes"):
         if type(spec[k]) is not int or not 0 < spec[k] < 2**63:
@@ -87,6 +87,12 @@ def catalog(folder):
         or any(not re.fullmatch("[a-f0-9]{16}", s) for s in x["anchors"])
     ):
         raise ValueError("invalid protected fingerprints")
+    if "final_commitment" in spec and (
+        not isinstance(spec["final_commitment"], str)
+        or not SHA.fullmatch(spec["final_commitment"])
+        or min(len(set(x[k])) for k in x) < 24 * len(mix)
+    ):
+        raise ValueError("a protected release requires precommitted content and exclusions")
     names = set()
     for shard in spec["shards"]:
         if (

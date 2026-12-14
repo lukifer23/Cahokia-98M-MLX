@@ -17,7 +17,7 @@ ROOTS = 64
 TOKENS = 16
 DRAWS = 2000
 TIERS = {"health": 1, "early": 4, "intermediate": 16, "science": ROOTS}
-LANGUAGE_LIMIT = {"health": 2, "early": 4, "intermediate": 12, "science": None}
+LANGUAGE_LIMIT = {"health": 2, "early": 4, "intermediate": 12, "science": None, "protected": None}
 PAIRS = (4, 12, 24, 24)
 
 
@@ -30,7 +30,7 @@ class Review:
 
     def __post_init__(self):
         if (
-            self.split not in ("development", "transfer", "support")
+            self.split not in ("development", "transfer", "support", "protected")
             or type(self.roots) is not int
             or not 1 <= self.roots <= ROOTS
             or type(self.depth) is not int
@@ -38,11 +38,19 @@ class Review:
             or self.message not in ("native", "zero", "permute")
         ):
             raise ValueError("invalid review protocol")
+        if self.split == "protected" and (self.roots, self.depth, self.message) != (
+            ROOTS,
+            2,
+            "native",
+        ):
+            raise ValueError("the protected tier requires the complete native Standard review")
         if self.message != "native" and self.depth == 1:
             raise ValueError("no recurrent message at depth one")
 
     @property
     def tier(self):
+        if self.split == "protected":
+            return "protected"
         return next((name for name, n in TIERS.items() if n == self.roots), "diagnostic")
 
     @property
@@ -91,11 +99,13 @@ def scenario_plan(config, tokenizer, engine, review, family, index, *, forbidden
     return arrange(config, review, family, index, events)
 
 
-def arrange(config, review, family, index, events):
+def arrange(config, review, family, index, events, *, release=None):
     requests = []
     if family in ("copy", "echo"):
         # Counterbalance the representative of each root across signs and adjacent members.
-        j = representative(config.seed, review.split, family, index)
+        j = representative(
+            release.key if release is not None else config.seed, review.split, family, index
+        )
         if family == "copy":
             requests.append((j, "autonomous", None))
         else:
@@ -111,6 +121,8 @@ def arrange(config, review, family, index, events):
 
 
 def panel(config, tokenizer, engine, review, *, proven=None):
+    if review.split == "protected":
+        raise PermissionError("protected evaluation requires a one-use release")
     if review.split == "support":
         groups, required = controls(config, tokenizer, engine, review.roots)
         if proven is not None:
