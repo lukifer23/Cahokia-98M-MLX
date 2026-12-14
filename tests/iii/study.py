@@ -91,6 +91,17 @@ def census(config, tokens, stage, batches):
             primary_operation_collisions=len(keys[0] & seen),
             operation_collisions=len(keys[1] & seen),
         )
+        # Equal numerical outputs do not identify the selected action or opcode.
+        out["equal_answers"] = {}
+        for family, left, right in (
+            ("action", "get0", "use0"),
+            ("edit", "base", "edit"),
+            ("register", "base", "edit"),
+            ("time", "before", "after"),
+            ("integrated", "before", "after"),
+        ):
+            groups = [{e.member: e.answer for e in p.events} for p in tests if p.family == family]
+            out["equal_answers"][family] = sum(g[left] == g[right] for g in groups)
         for family in ("echo", "copy"):
             rows = [s.events[s.requests[0][0]] for s in tests if s.family == family]
             out[family] = dict(

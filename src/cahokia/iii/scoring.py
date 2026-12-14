@@ -1,7 +1,7 @@
 """Private presentation evidence and root-level scoring. MLX independent."""
 
 import math
-from collections import defaultdict
+from collections import Counter, defaultdict
 import re
 
 from .batch import operands
@@ -10,6 +10,7 @@ from .execution import support
 
 INTEGER = re.compile(r"(?:0|-?[1-9][0-9]*)")
 VALID = ("reference", "structural", "probed")
+AGREEMENT = (*VALID, "accidental", "untested")
 PRIMARY = (
     "copy",
     "echo",
@@ -95,6 +96,7 @@ def grade(event, response, engine, *, expected=None):
             if actual is not None and event.required
             else None
         ),
+        tape=fingerprint(actual.program) if actual is not None else None,
         equivalent=equivalence,
         robust=computed and equivalence in VALID,
         exact=exact,
@@ -180,6 +182,7 @@ def writer_summary(rows):
     def count(items):
         return dict(
             opcode=ratio(sum(x["opcode"] == x["chosen"] for x in items), len(items)),
+            confusion=dict(Counter(f"{x['opcode']}/{x['chosen']}" for x in items)),
             halt=total([dict(ok=x["chosen"] == 0) for x in items if x["opcode"] == 0], "ok"),
             left=total([x for x in items if x["left"] is not None], "left"),
             right=total([x for x in items if x["right"] is not None], "right"),
@@ -198,13 +201,23 @@ def aggregate(rows):
     direct = [r for r in auto if not r["required"]]
     numeric = [r["numeric"] for r in rows if r["numeric"]]
     places = [v for r in numeric for v in r["places"]]
-    outcomes = ("reference", "structural", "probed", "accidental", "untested")
+
+    def preference(items):
+        return dict(
+            n=len(items),
+            marker=math.fsum(x["marker"] for x in items) / len(items) if items else None,
+            margin=math.fsum(x["margin"] for x in items) / len(items) if items else None,
+            turn=math.fsum(x["turn"] for x in items) / len(items) if items else None,
+        )
+
     return dict(
         exact=total(rows, "exact"),
         termination=total(rows, "stopped"),
         call_recall=total(calls, "called"),
         false_calls=total(direct, "called"),
         call_precision=total([r for r in auto if r["called"]], "required"),
+        marker_when_required=preference(calls),
+        marker_when_direct=preference(direct),
         writer=writer_summary(rows),
         autonomous_joint=total(calls, "joint"),
         valid_execution=total([r for r in rows if r["status"] is not None], "valid"),
@@ -215,7 +228,7 @@ def aggregate(rows):
         correct_direct=total(direct, "clean"),
         direct_including_calls=total(direct, "exact"),
         correct_direct_on_false_call=total([r for r in direct if r["called"]], "exact"),
-        support={k: sum(r["equivalent"] == k for r in rows) for k in outcomes},
+        support={k: sum(r["equivalent"] == k for r in rows) for k in AGREEMENT},
         sign=total(numeric, "sign"),
         length=total(numeric, "length"),
         magnitude=total(numeric, "magnitude"),
@@ -286,6 +299,70 @@ def competency(roots):
     return out
 
 
+def edits(roots):
+    """Stratify edited roots by identifiability and count actual program changes."""
+    counts = defaultdict(Counter)
+    for root in roots:
+        if root["family"] not in ("register", "edit", "fork"):
+            continue
+        group = "changed" if root["changed_target"] else "same"
+        for mode in ("autonomous", "marker"):
+            by_name = {r["member"]: r for r in root["rows"] if r["condition"] == mode}
+            base, change = by_name["base"], by_name["edit"]
+            both = base["tape"] is not None and change["tape"] is not None
+            entry = counts["/".join([root["family"], group, mode])]
+            entry.update(
+                roots=1,
+                both_invoked=int(both),
+                changed_tape=int(both and base["tape"] != change["tape"]),
+                both_computed=int(base["computed"] and change["computed"]),
+                both_robust=int(base["robust"] and change["robust"]),
+                both_exact=int(base["exact"] and change["exact"]),
+            )
+    return {k: dict(v) for k, v in sorted(counts.items())}
+
+
+def readout(roots):
+    """Top-rank and paired preference at the first differing target, on identical histories."""
+    contrasts = [r["contrast"] for r in roots if r["family"] == "echo"]
+    if not contrasts:
+        return None
+
+    def decision(c, key):
+        return c[key]["nll"][c["decision"]]
+
+    def wins(c):
+        return decision(c, "genuine") < decision(c, "foil") and decision(
+            c, "substituted"
+        ) < decision(c, "original")
+
+    n = len(contrasts)
+    return dict(
+        roots=n,
+        prefix=dict(Counter(str(c["decision"]) for c in contrasts)),
+        both_preferred=ratio(sum(wins(c) for c in contrasts), n),
+        both_rank_one=ratio(
+            sum(
+                all(c[k]["ranks"][c["decision"]] == 1 for k in ("genuine", "substituted"))
+                for c in contrasts
+            ),
+            n,
+        ),
+        both_sequence_preferred=ratio(
+            sum(c["genuine_margin"] > 0 and c["swapped_margin"] > 0 for c in contrasts), n
+        ),
+        conditional={
+            k: dict(
+                mean_decision_rank=math.fsum(c[k]["ranks"][c["decision"]] for c in contrasts) / n,
+                mean_decision_probability=math.fsum(math.exp(-decision(c, k)) for c in contrasts)
+                / n,
+                mean_turn_probability=math.fsum(math.exp(-c[k]["nll"][-1]) for c in contrasts) / n,
+            )
+            for k in ("genuine", "substituted", "original", "foil")
+        },
+    )
+
+
 def summarize(roots, documents):
     flags = defaultdict(list)
     sections = defaultdict(list)
@@ -304,6 +381,8 @@ def summarize(roots, documents):
     return dict(
         language=language_summary(documents),
         competency=competency(roots),
+        edited_targets=edits(roots),
+        echo_preference=readout(roots),
         presentations=sum(len(r["rows"]) for r in roots),
         decoding_seconds=times,
         primary={key: ratio(sum(v), len(v)) for key, v in flags.items()},

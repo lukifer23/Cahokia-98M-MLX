@@ -11,6 +11,7 @@ from .batch import verify_event
 from .inference import intervention, likelihoods
 from .protocol import TOKENS, envelope, metadata, panel
 from .scoring import grade
+from .tokenizer import answer_ids
 
 
 def language(
@@ -80,6 +81,9 @@ def evaluate_root(model, tokenizer, engine, review, plan, *, dtype=mx.bfloat16, 
             grade(event, response, engine, expected=alternative.answer if alternative else None)
         )
     info.update(rows=rows)
+    if plan.family in ("register", "edit", "fork"):
+        targets = {e.member: e.answer for e in plan.events}
+        info["changed_target"] = targets["base"] != targets["edit"]
     if plan.family == "echo":
         if guard:
             guard()
@@ -98,7 +102,11 @@ def evaluate_root(model, tokenizer, engine, review, plan, *, dtype=mx.bfloat16, 
         # Difference in pair preference with only the numerical value changed.
         mx_a = ab["sequence_nll"] - aa["sequence_nll"]
         mx_b = ba["sequence_nll"] - bb["sequence_nll"]
+        # III encodes each decimal digit and the optional minus as one token.
+        first, second = answer_ids(tokenizer, a.answer), answer_ids(tokenizer, b.answer)
+        decision = next(i for i, (ca, cb) in enumerate(zip(first, second)) if ca != cb)
         info["contrast"] = dict(
+            decision=decision,
             discrimination=(mx_a + mx_b) / 2,
             genuine_margin=mx_a,
             swapped_margin=mx_b,

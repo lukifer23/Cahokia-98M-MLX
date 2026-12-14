@@ -116,6 +116,31 @@ class LiveReview(unittest.TestCase):
             verify_scope(record, approved)
             self.assertEqual(approved["presentations"], 91)
             summary = record["summary"]
+            self.assertEqual(summary["echo_preference"]["roots"], 1)
+            self.assertEqual(sum(summary["echo_preference"]["prefix"].values()), 1)
+            self.assertEqual(
+                sum(
+                    v["roots"]
+                    for k, v in summary["edited_targets"].items()
+                    if k.startswith("register/") and k.endswith("/marker")
+                ),
+                1,
+            )
+            marker = summary["by_condition"]["all/marker"]["writer"]["all"]
+            self.assertEqual(sum(marker["confusion"].values()), marker["opcode"]["total"])
+            self.assertEqual(summary["by_condition"]["all/marker"]["marker_when_required"]["n"], 0)
+            for field in ("contrast", "computed"):
+                bad = copy.deepcopy(record)
+                bad.pop("identity")
+                if field == "contrast":
+                    contrast = next(x["contrast"] for x in bad["roots"] if x["family"] == "echo")
+                    contrast["genuine"]["ranks"][0] = 0
+                    reason = "teacher-forced"
+                else:
+                    bad["roots"][0]["rows"][0]["robust"] = True
+                    reason = "trajectory"
+                with self.assertRaisesRegex(ValueError, reason):
+                    validate(sign(bad))
             self.assertGreater(summary["by_condition"]["all/marker"]["writer"]["invocations"], 0)
             self.assertEqual(summary["by_condition"]["all/verified"]["writer"]["invocations"], 0)
             self.assertEqual(

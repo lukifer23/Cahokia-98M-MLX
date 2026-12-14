@@ -47,20 +47,24 @@ def execute(engine, text, scores):
 
 
 def expression(program, count):
-    """A sufficient structural test for common equivalent tapes, not a general proof."""
+    """Compare the result tree and all potentially overflowing register expressions."""
     registers = (
         [("literal", i) for i in range(count)]
         + [None] * (32 - count)
         + [("constant", i) for i in INITIAL]
     )
+    checked = set()
     last = None
     for i, (op, a, b) in enumerate(program):
         lhs, rhs = registers[a], registers[b]
         if op in (2, 4, 6, 7) and repr(lhs) > repr(rhs):
             lhs, rhs = rhs, lhs
         last = lhs if op == 1 else (op, lhs, rhs)
+        # The engine aborts on *any* overflow, even when a later write ignores it.
+        if op in (2, 3, 4):
+            checked.add(last)
         registers[32 + i] = last
-    return last
+    return last, frozenset(checked)
 
 
 def support(engine, reference, proposed, inputs):

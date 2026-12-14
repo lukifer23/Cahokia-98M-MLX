@@ -101,3 +101,8 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 - Published CPU profiling through `77108b8`. Added the development and qualification probes in [evaluation](EVALUATION.md#recurrent-diagnostics) with a new review identity. Preserved all generated development and transfer roots.
 - Two real MLX CPU tests passed. The FP32 identity probe had identical forward values and clock gradients. BF16 opening and text probes had nonzero native gradients through every invocation and zero earlier gradients under message removal. The initialized message was about 1% of anchor RMS. Parameter digests matched before and after the controls. These observations establish connectivity on public examples. They give no evidence of learned benefit.
 - Continue with the cross-component audit, release review economics, integrity and hardware readiness checks.
+
+## Program execution and token evidence · December 14
+
+- Verified remote `e2fab75`. Reproduced a discarded arithmetic result that could overflow outside the observed input even though the output expressions matched. Program comparisons now include all potentially overflowing operations. A real Wasmtime test catches the counterexample. No change to the executor, generated roots or model.
+- [Scoring v4](EVALUATION.md#program-and-prefix-checks) adds edit identifiability, opcode confusion and conditional divergence statistics. The live CPU review passed with 91 development and 14 support presentations on initialized weights, including tampered rank and trajectory rejections. The public panel census counted 7/64 development and 6/64 transfer register edits preserving the final answer.

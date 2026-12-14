@@ -9,10 +9,11 @@ from .batch import group
 from .config import DEPTHS, fingerprint
 from .schedule import FAMILIES, rng
 from .events import representative
-from .scoring import PRIMARY, root_scores, summarize
+from .scoring import AGREEMENT, PRIMARY, VALID, root_scores, summarize
 from .transfer import SUPPORT, OUTCOMES, controls
+from .tokenizer import VOCAB
 
-VERSION = "iii-matched-v3"
+VERSION = "iii-matched-v4"
 ROOTS = 64
 TOKENS = 16
 DRAWS = 2000
@@ -207,6 +208,35 @@ def validate_rehearsal(settings, sample):
                 raise ValueError("invalid recurrent observation")
 
 
+def validate_contrast(root):
+    if root["family"] != "echo":
+        if "contrast" in root:
+            raise ValueError("unexpected likelihood intervention")
+        return
+    c = root["contrast"]
+    index = c["decision"]
+    if type(index) is not int or index < 0:
+        raise ValueError("invalid shared numerical prefix")
+    for name, row in zip(("genuine", "substituted"), root["rows"][:2], strict=True):
+        foil = "original" if name == "genuine" else "foil"
+        width = row["numeric"]["width"] + row["numeric"]["signed"] + 1
+        for key in (name, foil):
+            sample = c[key]
+            if (
+                len(sample["nll"]) != width
+                or len(sample["ranks"]) != width
+                or index >= width
+                or any(type(rank) is not int or not 1 <= rank <= VOCAB for rank in sample["ranks"])
+                or any(loss < 0 or not math.isfinite(loss) for loss in sample["nll"])
+                or sample["sequence_nll"] != sum(sample["nll"])
+            ):
+                raise ValueError("inconsistent teacher-forced scores")
+    x = c["foil"]["sequence_nll"] - c["genuine"]["sequence_nll"]
+    y = c["original"]["sequence_nll"] - c["substituted"]["sequence_nll"]
+    if (x, y, (x + y) / 2) != (c["genuine_margin"], c["swapped_margin"], c["discrimination"]):
+        raise ValueError("inconsistent payload discrimination")
+
+
 def validate(record, *, plan=None):
     check(record)
     settings = Review(**record["settings"])
@@ -222,7 +252,11 @@ def validate(record, *, plan=None):
     if (
         not docs
         or any(
-            d["labels"] < 1 or d["bytes"] < 1 or not math.isfinite(d["nll"]) or d["nll"] < 0
+            d["labels"] < 1
+            or d["bytes"] < 1
+            or not math.isfinite(d["nll"])
+            or d["nll"] < 0
+            or not 0 < d["seconds"] < math.inf
             for d in docs
         )
         or len({d["group"] for d in docs}) != len(docs)
@@ -239,8 +273,15 @@ def validate(record, *, plan=None):
         info = {key: root[key] for key in ("scenario", "index", "family", "requests")}
         if [[r["member"], r["condition"], r["required"]] for r in root["rows"]] != info["requests"]:
             raise ValueError("unexpected presentations")
+        validate_contrast(root)
+        if (
+            root["family"] in ("register", "edit", "fork")
+            and type(root.get("changed_target")) is not bool
+        ):
+            raise ValueError("missing edit stratum")
         for row in root["rows"]:
             auto = row["condition"] == "autonomous"
+            invoked = row["called"] or row["condition"] == "marker"
             if (
                 row["joint"]
                 != (
@@ -253,6 +294,14 @@ def validate(record, *, plan=None):
                 )
                 or row["computed"]
                 and (not row["valid"] or not row["required"])
+                or row["valid"] != (row["status"] == "ok")
+                or row["status"] not in (None, "ok", "overflow", "unavailable", "invalid")
+                or invoked != (row["status"] is not None)
+                or invoked != (row["tape"] is not None)
+                or row["computed"] != (row["equivalent"] in AGREEMENT)
+                or row["robust"] != (row["computed"] and row["equivalent"] in VALID)
+                or row["clean"] != (auto and not row["called"] and row["exact"])
+                or not 0 < row["seconds"] < math.inf
                 or row["called"]
                 and not auto
                 or row["exact"]

@@ -127,6 +127,17 @@ class Curriculum(unittest.TestCase):
         self.assertEqual(support(self.e, ((2, 0, 1),), ((1, 0, 32),), (4, 0)), "accidental")
         self.assertEqual(support(self.e, ((2, 0, 1),), ((3, 0, 1),), (4, 0)), "accidental")
 
+    def test_unused_arithmetic_can_change_execution_domain(self):
+        reference = ((1, 0, 32),)
+        risky = ((4, 0, 0), (1, 0, 32))
+        self.assertEqual(self.e.run(reference, (46340,)).value, self.e.run(risky, (46340,)).value)
+        self.assertEqual(self.e.run(risky, (46341,)).status, "overflow")
+        self.assertEqual(self.e.run(reference, (46341,)).status, "ok")
+        self.assertEqual(support(self.e, reference, risky, (46340,)), "accidental")
+        # Local tests still agree at smaller inputs. That does not prove equivalence.
+        self.assertEqual(support(self.e, reference, risky, (4,)), "probed")
+        self.assertEqual(support(self.e, reference, ((6, 0, 0), (1, 0, 32)), (4,)), "structural")
+
     def test_schedule_recovery(self):
         cursor = Cursor()
         total = self.c.training.text_targets * 1000
