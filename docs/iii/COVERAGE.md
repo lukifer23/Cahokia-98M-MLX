@@ -2,6 +2,13 @@
 
 Paths below are relative to `src/cahokia/iii` unless specified. Commands use `P=uv run --frozen python` as shorthand. In shell use `uv run --frozen python` directly. The production authorization in [the master plan](MASTER_PLAN.md#production-authorization) supersedes the approval column for data, qualification, two active hours of broad training and one hour of development assessment. Results below describe prior engineering checks unless explicitly dated. This matrix tracks implementation separately from empirical capability.
 
+### Production evidence · December 14, 2026
+
+- [Source verification and packing](DATA.md#production-corpus--december-14-2026) passed on rows 332–344. Both tokenizers, all seven training domains, 168 development groups and 4,096 prospective procedural rows were checked on the Mac. The protected tier remains sealed.
+- [Native BF16 qualification](PERFORMANCE.md#production-metal-opening--december-14-2026) passed on rows 345–346. This supersedes pending entries below for full-size construction, calibration, cache checks, compiled training, opening learning, fresh-process restore, rotation and the managed worker. The first broad window is row 347. Longer contexts and integrated capability remain separate questions.
+
+### Engineering matrix at intake
+
 | Requirement | Source | Implementation | Verification command | Result | Hardware remaining | Approval remaining |
 |---|---|---|---|---|---|---|
 | Full-size construction | config.py, model.py, configs/cahokia-iii.toml | Exact tied inventory, group partition, shared DG execution | `P -m cahokia.iii inventory` and `P -m cahokia.iii check-model` | CPU FP32 pass, 79,946,240 | Metal BF16 | Device qualification |

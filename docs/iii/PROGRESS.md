@@ -13,6 +13,16 @@ At intake GitHub main was `837cf88`, row 331 closed, both locks free and III uni
 - `b3d09a6` separates III through the existing ledger. Production acquisition at `d801de4` and `1b61493` completed on rows 332 and 335 with 16 checksummed public archives (3,166,818,435 logical bytes) outside Git. Retain those records and the preparation scans. Row 340 added another open-book shard and structured explanations after a yield check. The combined 18 archives occupy 4,091,870,748 logical bytes. No GPU use at this point.
 - The [natural plan](MASTER_PLAN.md#production-sizing--december-14-2026) uses the slower II.2 charged rate and a reserve. Corpus generation, both tokenizer fits, the opening proof and the first training window have separate evidence requirements. Never reuse an approval after a changed ledger boundary.
 
+### Production execution · December 14, 2026
+
+**The production data release and opening authorization have been used.** [Source `ef82052`](https://github.com/lukifer23/Cahokia-98M-MLX/tree/ef82052b28ef84a3356770a783b7ccf3a0426309) is the clean training revision. Sixty III checks ran with 18 opt-in skips. All eight admission checks passed with CPU admission enabled. The historical regression selection ran 85 checks with eight skips.
+
+- Row 342 committed the isolated terminal groups. Row 343 built both tokenizers and the 944,656,384-target [corpus](DATA.md#production-corpus--december-14-2026). Row 344 checked all split and training indices, shifted replay and four full procedural periods per stage. Held-out inflation was 1.779%.
+- Rows 345 and 346 completed the [Metal opening](PERFORMANCE.md#production-metal-opening--december-14-2026) after 16 optimizer applications and 71.68 charged seconds. The repeated-example objective fell from 12.9097 to 0.6089. The second process image reproduced update 1 exactly. Both rolling generations and the permanent opening pin verified.
+- Row 347 began at 17:50:04 UTC. The two-hour ceiling includes worker restoration, health evaluations and saves. The first natural batch and its covering save were at 17. Fresh events began at 28. At update 132 the journal contained 107 natural and nine fresh event updates, about 3,140 useful natural targets/s since this window began. This short sample includes startup. It predates the first timed health evaluation. No continuation decision follows from the opening.
+
+Use `status` and the live ledger for worker ownership. Do not start another worker or alter the authenticated source set. After the authorized stop, verify the rolls, retain the endpoint and perform only the bounded development review. Any further training requires a new decision.
+
 ## Earlier engineering handoff · December 14, 2026
 
 **Engineering checks passed. No III campaign has started.** The [implemented model](MASTER_PLAN.md#implemented-design) and [verification matrix](COVERAGE.md) cover the ten requested areas. Use the [first release procedure](OPERATIONS.md#proposed-first-release) for the next decision. Earlier entries below are chronological. Their pending tasks and permissions describe those revisions.

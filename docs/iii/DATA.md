@@ -85,3 +85,60 @@ Use `python -m cahokia.iii.intake NAME SOURCES... --mix E W P M S R D --targets 
 `iii-open-v1` reads the reviewed gzip JSONL archives in place, preserving physical cursors. Within each domain, take from the source with the fewest accepted UTF-8 bytes so far, with catalog order breaking ties. Continue with remaining material when a source exhausts. Validate CC URLs and every listed thread license, reject Wikipedia-linked Q&A, require the matching site and credited contributors, and filter short or non-English educational fragments using an explicit word heuristic. Keep textbook pages together by book, OER lessons by URL, Wikipedia by article, QA by thread and Python by case-folded repository basename. Retain Python owner and path in attribution. Reject generated code, detected conflicting terms, failed parses, ineligible per-file licenses and suspected secrets. This conservative mirror grouping can merge unrelated repositories. It can miss a renamed fork, a paraphrase or an unmarked quote. Do not infer independently authored material from hash separation alone.
 
 Before fitting, the isolated intake command selects 24 distinct eligible groups per domain from the reserved bucket, with no examples emitted to the console. It draws an independent 256-bit procedural key and commits the entire protected file once. It sends only the group, normalized-document and bottom-shingle exclusions and commitment to the builder. All remaining reserved material stays unused. The final-use decision is closed during the initial production experiment.
+
+## Production corpus · December 14, 2026
+
+The admitted build contains **944,656,384 shifted natural targets** across 595,182 documents from 410,897 groups. The stream starts with one additional input ID. The binary index and target counts agree, including the single final truncation. The 3,403,897,980 UTF-8 source bytes include that whole last document. The effective yield is 0.2775 natural targets per original byte. This counts shifts to document boundaries. Development uses 168 complete documents from 168 other groups and 209,332 IDs including their document markers.
+
+[Production source](https://github.com/lukifer23/Cahokia-98M-MLX/tree/ef82052b28ef84a3356770a783b7ccf3a0426309/src/cahokia/iii) uses the following order for intake with `--mix 50 15 12 10 7 4 2 --targets 944656384`. The eventual target counts reflect the gradual ramp. They are 484,921,043 educational, 144,847,831 encyclopedic, 112,108,750 Python, 88,166,740 mathematical, 61,714,975 science, 35,264,640 structured explanations and 17,632,405 Q&A. The science slice uses physics questions with explanations. Computational science, CS and software engineering supply the structured explanation slice. English learning and history threads supply Q&A.
+
+Both 16,384-entry byte BPEs used the same accepted training sample, at least 8 MiB per domain. The production tokenizer passed digit, sign, control and round-trip checks. Held-out growth was **1.779%** pooled by token count against the reference, below the 10% gate. The table shows physical rows scanned, documents written to training, shifted training labels, labels per source byte, tokenizer-fit bytes per token and relative token growth (%), then development document count and corresponding compression. A dash means no development observation. The early eligible groups concentrate the educational development set in OER Commons (22) and Pressbooks (2). Its BPB cannot establish performance on the book shards or LibreTexts.
+
+| Shard | Scanned | Written | Targets | Yield | Fit B/T | Fit Δ% | Dev n | Dev B/T | Dev Δ% |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| libretexts | 40049 | 32005 | 77868714 | 0.2672 | 4.024 | 3.071 | 0 | – | – |
+| pressbooks | 54455 | 47649 | 120891543 | 0.2546 | 4.003 | 2.193 | 2 | 4.342 | 2.210 |
+| oercommons | 5249 | 4362 | 10371135 | 0.2454 | 4.032 | 1.751 | 22 | 4.287 | 1.263 |
+| wiki8 | 61793 | 57388 | 48613289 | 0.2930 | 3.400 | 8.069 | 4 | 3.618 | 8.560 |
+| wiki9 | 74728 | 62802 | 47975260 | 0.2888 | 3.547 | 6.792 | 9 | 3.845 | 3.778 |
+| python5 | 33353 | 12833 | 37474261 | 0.3016 | 3.416 | 1.923 | 10 | 3.392 | 1.116 |
+| python6 | 32871 | 12736 | 37371307 | 0.3018 | 3.405 | 2.376 | 6 | 3.790 | 0.854 |
+| python7 | 33022 | 12949 | 37263182 | 0.3011 | 3.485 | 1.693 | 8 | 3.318 | 4.721 |
+| math | 105324 | 96333 | 88166740 | 0.3186 | 3.383 | 2.073 | 24 | 3.358 | 1.658 |
+| physics | 74137 | 61071 | 61714975 | 0.2550 | 4.150 | 0.940 | 24 | 4.031 | 0.861 |
+| ell | 13801 | 12268 | 8810404 | 0.2541 | 3.962 | 0.300 | 11 | 3.828 | 0.073 |
+| cs | 17603 | 14439 | 13038962 | 0.2739 | 3.766 | 1.278 | 14 | 3.717 | 1.500 |
+| scicomp | 11428 | 9562 | 10754768 | 0.2882 | 3.739 | 1.765 | 8 | 3.144 | 0.980 |
+| history | 8864 | 6716 | 8822001 | 0.2555 | 3.959 | 2.391 | 13 | 3.882 | 1.561 |
+| books0 | 54100 | 43436 | 137385873 | 0.2740 | 3.864 | 4.521 | 0 | – | – |
+| wiki10 | 62817 | 58969 | 48259282 | 0.2908 | 3.484 | 6.734 | 11 | 3.716 | 6.425 |
+| books1 | 52683 | 43110 | 138403778 | 0.2747 | 3.660 | 5.468 | 0 | – | – |
+| softwareengineering | 7498 | 6554 | 11470910 | 0.2407 | 4.169 | 0.531 | 2 | 4.274 | 0.352 |
+
+Of 743,775 physical rows scanned, 595,182 entered training, 6,037 were development candidates, 5,158 were withheld and 137,398 were rejected. The latter include 20,058 protected group, document or anchor matches, 77 exact duplicates and 22,757 near duplicates. The other reasons were 39,012 code license or generation exclusions, 617 conflicting terms, 7,405 Python syntax failures, 17,051 Wikipedia-linked threads, 9,485 attribution failures, 757 license exclusions, 10,348 fragments or language exclusions, 6,472 size failures, 143 oversized records, 3,202 unsafe records, 4 diversity failures and 10 markup exclusions. These are first-failure counts over consumed source prefixes. The protected match count includes conservative shingle collisions.
+
+**Storage and charge.** The 18 immutable upstream files total 4,091,870,748 bytes. Staging reached an observed 2,368,274,934 logical bytes with its duplicate index. The sealed build retains 1,965,896,286 logical bytes. Ledger rows 332–344 consumed 2,183.02 seconds including eligibility scans, the separate 168-group terminal commitment and the post-build audit. Packing and tokenizer preparation accounted for 1,668.21 seconds. Whole-project allocation was 27,583,791,104 bytes before opening. Historical artifacts remained in place.
+
+### Reproduction identities
+
+Use `inspect-data production` on the admitted release. Its tokenizer sample and development fields contain the numerators for the compression table. The ordered split uses seed 20261214. The catalog binds each archive path, pinned revision, checksum and exclusion hashes. The terminal key and texts stay private. Another independently committed terminal release would have its own identity.
+
+| Object | SHA-256 |
+|---|---|
+| Catalog | `fe7ad2e30744f334a3b1c461834ea170fc812cac514f18814a90de1d3fb82f33` |
+| Preparation decision | `9b605032458cdb667a1282845f830cf2529e37932afa5f5e3d20c90eb197c50e` |
+| Packed manifest | `986ded17035af0535ea1689a684917651d5bb3b413614adbe2c482e5aa1cc298` |
+| Digit tokenizer | `5f5903727a74ecf0d006186282d552b265258c9c29863efda75f48131eae935e` |
+| BPE reference | `0d06b6e44e570f7c24fb29730c0d642e5155365e7cb060f2eabd6fd1e1b11d3f` |
+| Shared tokenizer sample | `aed441e3df6656b165ed4cd10dfad203571b92490fb29891782c43bb51e1c781` |
+
+The independent index pass checked every training group and document against all selected development and protected identities, checked split assignment and physical cursors and reproduced exact contiguous shifted batches at the beginning, middle and end. No overlap or index discontinuity was found. The private terminal release stayed closed.
+
+`audit-events production --cycles 4` passed with the actual tokenizer and Wasmtime verification. Each stage produced 1,024 distinct inputs. These prospective counts exclude real training consumption.
+
+| Stage | Positive / routed | Verified returns | Program fields | Role labels | Assistant labels | Distinct results |
+|---|---:|---:|---:|---:|---:|---:|
+| Foundation | 128 / 640 | 512 | 512 | 1,809 | 3,707 | 245 |
+| Elementary | 316 / 832 | 508 | 1,264 | 1,968 | 4,052 | 283 |
+| Composition | 460 / 896 | 588 | 3,409 | 2,370 | 4,267 | 350 |
+| Integrated | 492 / 896 | 620 | 2,703 | 2,481 | 4,337 | 349 |

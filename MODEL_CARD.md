@@ -1,8 +1,10 @@
 # Cahokia model card
 
-## Cahokia III · development
+## Cahokia III · Production experiment
 
-The [successor](docs/iii/MASTER_PLAN.md) is approved for engineering work. The development configuration has 79,946,240 distinct parameters, tied 16,384-entry vocabulary and a learned position-aware decimal selector. The [verification matrix](docs/iii/COVERAGE.md) distinguishes public CPU checks from pending hardware and capability evidence. The [CPU verification](docs/iii/PROGRESS.md) includes full-size disposable optimizer and restore checks. There is no retained III checkpoint, validated capability, deployment claim or production release. Earlier observations below belong to the closed I and II research lineages.
+[III](docs/iii/MASTER_PLAN.md) is a 79,946,240-parameter model initialized from scratch on an M3 Pro. It has a tied 16,384-entry digit-isolating vocabulary, shared recurrent blocks, explicit time, a learned program writer, verified Wasmtime execution and a position-aware numerical reader. The normal decoder generates the answer. The [source register](docs/iii/DATA.md#production-corpus--december-14-2026) covers the seven-domain corpus, compression and limitations.
+
+The [opening checkpoint](docs/iii/PERFORMANCE.md#production-metal-opening--december-14-2026) qualified for a bounded pretraining experiment. Its repeated-batch result demonstrates trainability and recovery. It cannot establish held-out quality, reliable tool use or numerical generalization. Follow [the production record](docs/iii/PROGRESS.md) for active decisions. No public weights or deployment. The evidence below describes the closed I and II lineages.
 
 ## II.3b · Matched numerical readouts
 

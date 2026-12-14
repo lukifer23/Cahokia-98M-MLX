@@ -64,3 +64,34 @@ After the parent verification change at `dac0e44`, repeating the check at `0c3c8
 ## Device verification still required
 
 The separately authorized qualification runs all six stream/depth specializations, recording each synchronized microbatch and accumulation, the isolated transform costs on actual opening gradients, writer dispatch and cache comparisons. Timing includes real graph creation on first use, with no inferred compile-time subtraction. The preflight has extra barriers. It does not estimate normal throughput. Use `run-report` for those timings, actual measured first post-update scan, production step components, saves, restores and assessment charges. Investigate a sustained 5% throughput loss against a matched qualified baseline and pause for diagnosis at 10%. The project has no measured III training baseline yet. Compare charged and synchronized rates separately, retaining data, validation, recovery, compilation and startup costs.
+
+## Production Metal opening · December 14, 2026
+
+Native Apple M3 Pro with 18 GiB unified memory, MLX 0.32.5. [Source ef82052](https://github.com/lukifer23/Cahokia-98M-MLX/tree/ef82052b28ef84a3356770a783b7ccf3a0426309) used the [production corpus](DATA.md#production-corpus--december-14-2026) and the unchanged 79,946,240-parameter model. The initial and final read-only digests of the preflight agreed. All three depths used compiled BF16 computation with four 1 × 1,024 natural microbatches and four 4 × 128 event microbatches per gradient. A single short measurement at each setting includes specialization and warm-up.
+
+| Depth | Natural objective | Event objective | Cache wrap relative error | Message gradient norm | Reader gradient norm | Writer gradient norm |
+|---|---:|---:|---:|---:|---:|---:|
+| Fast | 10.1844 | 12.9340 | 0.01136 | 0 | 1.2283 | 7.3584 |
+| Standard | 10.1995 | 12.9121 | 0.01195 | 0.3178 | 1.2281 | 7.3584 |
+| Deep | 10.1926 | 12.9698 | 0.01205 | 0.3143 | 1.2399 | 7.3584 |
+
+The three component norms are from event gradients before clipping. Standard clock and bridge norms were 3.0271 and 0.8757. Short prefix and writer mismatches were zero. Maximum absolute short cached discrepancy was 0.0625. The wrap check crossed a document reset and used the existing BF16 relative limit of 0.05. The initial Standard second-pass message was 1.00% of anchor RMS on the return probe. It had a measurable gradient. Its usefulness requires matched outcomes.
+
+**Opening learning.** The same 16 examples appeared 16 times. The Standard probe objective fell from 12.909729 to 0.608883, passing both ≤1.0 and ≤20% of initial loss. The differentiated first objective was 12.912065. The value used for the predicate is the separately reproduced no-gradient probe. The opening supplied 1,136 assistant, 768 field and 832 role labels. There were zero fresh broad updates in this proof.
+
+**Recovery.** Rows 345 and 346 charged 24.017 and 47.663 seconds against the same 600-second deadline. The worker saved at update 1, replaced its process image, restored the same weights, moments and counters in 2.58 seconds and matched the next batch, rate, depth and probe loss. The first forward/backward after restore took 19.74 seconds. The following three took 0.418–0.421 seconds. The worker authenticated both rolls (2 and 16), retained the `opening` pin and released both locks. Broad row 347 then restored update 16 with the same tensor digests and probe. It applied Deep text update 17 from offset zero and saved the covering generation in 4.05 seconds. The first fresh procedural update was 28.
+
+**Isolated costs.** Preflight retained the old parameters and optimizer. A single synchronized transform took 300.3 ms for the 84 Muon matrices, 18.6 ms for the tied embedding and 2.4 ms for the 34 other AdamW leaves. Clipping took 12.0 ms and the full finite scan 37.1 ms. These eager measurements cannot be added to predict compiled update latency. One marker-to-logits path took 8.18 ms, including a 2.79 ms writer wait and 0.35 ms dispatch. A single global layer at 1,024 positions took 0.422 ms median for growing-cache decode versus 0.491 ms with reserved storage. At 2,048 the values were 0.510 and 0.515 ms. Keep the current cache and integrity checks.
+
+**Inactive numerical paths.** A read-only comparison of the opening and first covering roll found zero ordinary-text gradients on the reader, bridge and writer. The stored relative L2 changes were 0.1243%, 0.0982% and 0.0496% respectively. We compared the relevant FP32 tensor ranges in the two published files and the first text receipt before rotation. The auxiliary AdamW group has zero decay and retained moments from the opening. This observation is consistent with moment-driven updates. The covering roll rotates, so reproducing that single-step difference requires the original pair. No optimizer settings changed. No downstream damage or benefit follows from that displacement measurement alone.
+
+| Evidence | SHA-256 |
+|---|---|
+| Training lineage | `7af2bf6e483470949cb0ad05a743bc42c811be1359f674ee3c67a47aab61238c` |
+| Initial calibration | `7393367d770ad9e0ca023a046ce79a9d270378d63a123712f963414410d05075` |
+| Fresh-process restore | `ccd9cce7aea47db484573fa6e4cce0c9b81fddf30a6ecb7b0ae75914f9ca4e3d` |
+| Opening certification | `b9003b7220f2175a37a701834a356addb3e2bfda34a2f730fc69ba2aed4a0ca5` |
+| Opening state | `3afc0858c52fcd8de659a64d0b2c0817feaddfb4f8ff06eb6dc60e016edce1d1` |
+| Opening model tensors | `1cc64600033c90c8d36db35ab65cffce3a2f8cd4920b644a94413906762ab67a` |
+| Opening optimizer tensors | `7c6d8ec4fcd8d7a4f08b2ee442f5b164b4ea5f6b1c7b4b929e52b5ecb6ccb6c0` |
+| First broad covering state | `22a795d9a7bc500bcc845e9a62f2f79a1db48a4adb50c2d489beda11f30f45f5` |
