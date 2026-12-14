@@ -292,3 +292,19 @@ jq '[.result.original.numbers[] |
     {invalid:length, later_minus:(map(select(.[1:] | contains("-")))|length),
      multiple:(map(select(test("-.*-")))|length)}' "$receipt"
 ```
+
+## II.3b prefix evidence
+
+[Study registration](../qualification.md#ii3b-prefix-study--registration) · [Aggregate](ii23b-prefix.json) · [Reducer](../../scripts/ii23b-prefix.py)
+
+The top-level arms are trained weights. Within an arm, `continuation.A` and `continuation.B` mean BPE and individual-digit **teacher paths**. The stopping table counts BPE on the left and digits on the right at the same final answer bytes. `first_suffix` pairs first-magnitude argmax with a successful generated suffix. `free_suffix` pairs a free exact answer with suffix success. The swap tables put the original target under native conditioning on the left and the same target under substitution on the right. `swapped_foil_exact` instead counts terminated answers matching the alternative. Unscored suffixes are excluded. All groups under `digits` refer to the individual-digit path and overlap across breakdowns. The intervals list estimate, lower and upper bound as fractions.
+
+Check the table against the public experiment marginals using `python -m unittest tests.test_ii23b_prefix` with the repository source on the Python path. The exact paired outputs require authenticated private receipts. In the prepared development checkout the following commands use the existing CPU environment without launching a worker, evaluating a model or entering a compute session.
+
+```sh
+export PYTHONPATH="$PWD/src"
+python scripts/ii23b-prefix.py | cmp - docs/figures/ii23b-prefix.json
+CAHOKIA_PREFIX_RECEIPTS=1 python -m unittest tests.test_ii23b_prefix
+```
+
+The aggregate SHA-256 is `d2c0f70c013f814d048bb23d1c3d3e3fdd73b4eb7d938140a2982827cead4f74`. Private decision rows lack separate root IDs. Their order is bound by the original evaluator, ordered panel checks and intact receipt hashes. The reducer also checks canonical scores against each corresponding observation. It emits no prompt, reply, root record or token sequence.
