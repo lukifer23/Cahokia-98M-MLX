@@ -2,6 +2,18 @@
 
 Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.md) before continuing. Log genuine check results and clean Git milestones here. Historical decisions stay closed. Engineering readiness and hardware qualification are separate.
 
+## Current handoff · December 14, 2026
+
+**Engineering checks passed. No III campaign has started.** The [implemented model](MASTER_PLAN.md#implemented-design) and [verification matrix](COVERAGE.md) cover the ten requested areas. Use the [first release procedure](OPERATIONS.md#proposed-first-release) for the next decision. Earlier entries below are chronological. Their pending tasks and permissions describe those revisions.
+
+- Verified production source through `0c3c83ef8eefee840964dd606802f36f77d40fd9` on origin/main. All 54 III tests passed in five serial groups using the optional CPU flags. The historical regression selection produced 78 individual passes and eight skips including a class setup that requires private materials. No historical checkpoint was opened.
+- Rechecked the 119 real tensor leaves and all three depths. Maximum short FP32 cache difference was 0.00001967. The prefix was unchanged by the result intervention. Two real optimizer applications across a fresh process preserved the public cursor, optimizer and next-batch proof. The final read-only BF16 rehearsal took 15.59 s with all 16 event rows and 128 natural labels. The disposable checks establish no learned capability.
+- Independent audit covered shifted text and answer masks, marker placement, verified execution, the role selector, counterbalanced foundation batches, held-out arithmetic, paired root counts, tier eligibility, one-use decisions, pin retention, storage and the export round trip. Tested both an empty installation and lost recovery history. Keep the existing decoder and optimizer. No extra model branch, service or custom kernel is needed to run the opening.
+- Ledger 331 was closed with 102.656 h total and 23.805 h shared broad remaining. Both locks were free. III inputs, prepared datasets and runs were empty. The proposed sizing leaves 10.587 GiB after input, build peak, evidence, recovery and reserves. No stage budget was increased. The larger projected natural target count needs a separate time decision before registration.
+- Pending work requires private source approval, then an approved corpus build and a digest-bound hardware proof. There is no production tokenizer yield, compiled Metal result, measured III GPU throughput, long-context qualification or trained outcome. Keep all older artifacts and authorizations closed.
+
+The final archival regression run flagged a local navigation draft that added links to the historical training plan and evaluation protocol. Both are inputs to authenticated receipts. The draft remains local and unpublished. Keep all III protocol updates in this directory and preserve the archived documents byte for byte.
+
 ## Intake · December 14, 2026
 
 - Main, origin/main and the separate II.3b checkout were clean at `ffb394022b825ef122878b305e86bb7da024fa2c`. Active local development is on `development/cahokia-iii`. No external publication authorized.

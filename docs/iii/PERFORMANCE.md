@@ -59,6 +59,8 @@ One public FP32 eager opening application on 16 × 128 at Standard and a second 
 
 The second publication took 2.298 s including digest and read-back verification through the generation inspection. The generation occupied 692,784,741 logical file bytes, including 692,754,468 tensor bytes. Restoring and authenticating the updated state took 1.030 s. The subsequent synchronized step took 2.394 s. This ephemeral test discards the new in-memory state and deliberately damages only its disposable copy to exercise recovery. It has no training or promotion authority.
 
+After the parent verification change at `dac0e44`, repeating the check at `0c3c83e` measured 2.370 s for the first step, 2.691 s to publish, 0.989 s to restore and 2.385 s for the continuation. The extra finite scan took 0.195 s. Both sets of figures are single CPU observations. Retain the parent integrity check.
+
 ## Device verification still required
 
 The separately authorized qualification runs all six stream/depth specializations, recording each synchronized microbatch and accumulation, the isolated transform costs on actual opening gradients, writer dispatch and cache comparisons. Timing includes real graph creation on first use, with no inferred compile-time subtraction. The preflight has extra barriers. It does not estimate normal throughput. Use `run-report` for those timings, actual measured first post-update scan, production step components, saves, restores and assessment charges. Investigate a sustained 5% throughput loss against a matched qualified baseline and pause for diagnosis at 10%. The project has no measured III training baseline yet. Compare charged and synchronized rates separately, retaining data, validation, recovery, compilation and startup costs.

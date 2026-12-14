@@ -20,10 +20,28 @@ The report traces the durable chain through the per-attempt applied journals, in
 
 Review [data admission](DATA.md), stage only approved local inputs and obtain separate approval for the exact data plan before the build. Use `inspect-data NAME` and `audit-events NAME` on the immutable output. Preserve group exclusions and attribution. Require at least 24 independent development groups per domain, an approved inflation ratio and enough integral 4,096-target updates for every stage. Choose the **whole** planned natural target count when registering the lineage. No part of that plan is an authorization to train.
 
-Example proposal with an already reviewed release and a 67,108,864-target plan, under a later operator decision only:
+### Proposed first release
+
+No III input has been staged. Under the remaining time ceiling, consider a plan of **201,326,592 natural targets** (49,152 text updates). A 600-second opening leaves about 85,099 shared broad seconds. Finishing this plan inside them requires roughly 2,366 charged targets/s before any additional interruptions. Previous II measurements of 2,448–2,909/s are planning references. III throughput is unknown. The earlier 1.128B projection would require over 13,250/s or a separate time decision. Decide before registration because the target count controls stage boundaries and decay. No ordinary training is included here.
+
+1. Seek approval to acquire and stage up to 2 GiB of [rights-reviewed local inputs](../data.md#candidate-data-for-a-clean-start). Start with educational, encyclopedic, Python and math target shares of 55/20/15/10 after the ramp, 8 MiB of tokenizer training material per domain, 24 independent development groups each and disjoint exclusions. Preserve all previous lineages. Obtain the independent commitment before preparation if the protected final tier will be used.
+2. Review the exact catalog, hashes, attribution, sufficiency and `data-plan` digest. Propose up to 1.5 GiB build peak and 1,800 charged seconds for the CPU build. These are ceilings. Source yield and actual build duration are unmeasured. Require a new decision on a shortfall. Do not substitute domains or reduce the target count automatically.
+3. Require a completed build receipt, acceptable inflation and a successful procedural audit. Review a **separate** opening digest for at most 600 seconds and 64 applications across both processes. Stop on proof or at the first limit. Include checkpoint, restore and calibration time. The initial request does not cover broad updates or review jobs.
+
+Run the following in order only after the corresponding approvals. Each shell variable must contain the exact independently approved digest.
 
 ```sh
-uv run --frozen python -m cahokia.iii propose-qualify --data opening --targets 67108864 --seconds 600 --updates 64
+uv run --frozen python -m cahokia.iii capacity --input-mib 2048 --build-mib 1536 --evidence-mib 1024
+uv run --frozen python -m cahokia.iii data-plan opening --seconds 1800
+uv run --frozen python -m cahokia.iii build-data opening --seconds 1800 --approve "$APPROVED_DATA_DIGEST"
+uv run --frozen python -m cahokia.iii inspect-data opening
+uv run --frozen python -m cahokia.iii audit-events opening
+```
+
+With a reviewed release, generate the separate Metal proposal.
+
+```sh
+uv run --frozen python -m cahokia.iii propose-qualify --data opening --targets 201326592 --seconds 600 --updates 64
 ```
 
 Proposals check the exact source, environment, data, configuration, current head, prior attempt, ledger and storage. A proposal alone neither initializes weights nor opens a ledger row. Review its `approval_required` digest, limits and parent before deciding. Any changed input or another ledger attempt invalidates it. An operation consumes that exact authorization once.
@@ -31,10 +49,9 @@ Proposals check the exact source, environment, data, configuration, current head
 ```sh
 uv run --frozen python -m cahokia.iii start --approve "$APPROVED_DIGEST"
 uv run --frozen python -m cahokia.iii status
-uv run --frozen python -m cahokia.iii pause
 ```
 
-The optional `--foreground` on start waits for the managed worker. Logs are private. Pause only for an intended stop. Wait for both locks to clear. SIGTERM, SIGINT or SIGHUP request a boundary stop. Never edit status, admission, receipts, ledger or tensors. An operator pause spends the authorization. Subsequent windows always require a fresh digest. After failure or interruption, inspect the latest generation and uncovered tail and acknowledge with `--recover` on a new proposal. Omit `--data` and `--targets` once the run is registered. The worker refuses a silent rollback. Preserve a damaged or orphaned generation for investigation.
+The optional `--foreground` on start waits for the managed worker. Logs are private. Only for an intended stop, use `uv run --frozen python -m cahokia.iii pause`. Wait for both locks to clear. SIGTERM, SIGINT or SIGHUP request a boundary stop. Never edit status, admission, receipts, ledger or tensors. An operator pause spends the authorization. Subsequent windows always require a fresh digest. After failure or interruption, inspect the latest generation and uncovered tail and acknowledge with `--recover` on a new proposal. Omit `--data` and `--targets` once the run is registered. The worker refuses a silent rollback. Preserve a damaged or orphaned generation for investigation.
 
 ## Hardware proof
 
@@ -69,11 +86,7 @@ The [protected final tier](EVALUATION.md#protected-final-tier) has no ordinary r
 
 On December 14 the operator approved an increase of 15 GB (15,000,000,000 bytes) over the historical 25 GiB. III enforces the resulting 38.96984 GiB ceiling across the entire campaign home. The archival CLI keeps its original 25 GiB default. No automatic space allocation occurs. Use `storage --additional-mib N` for live dry runs with a nonzero exit on insufficient space. The independent temporary reserve is always included.
 
-```sh
-uv run --frozen python -m cahokia.iii capacity --input-mib 384 --build-mib 416 --evidence-mib 224
-```
-
-Supply only growth **above current allocation**. Use zero for already staged input. This read-only estimate for the first release charges the entire build peak as if it persisted, three complete tensor inventories with 1 MiB each for headers and receipts, and 64 × 8 KiB for opening steps. It keeps the independent 2 GiB temporary allowance and 15 GiB physical floor. The evidence figure is a scenario for subsequent journals and reviews. A later full export or additional retained milestone needs its own measured space. Recheck immediately before any decision.
+For the [capacity estimate](#proposed-first-release), supply only growth **above current allocation**. Use zero for already staged input. This read-only estimate for the first release charges the entire build peak as if it persisted, three complete tensor inventories with 1 MiB each for headers and receipts, and 64 × 8 KiB for opening steps. It keeps the independent 2 GiB temporary allowance and 15 GiB physical floor. The evidence figure is a scenario for subsequent journals and reviews. A later full export or additional retained milestone needs its own measured space. Recheck immediately before any decision.
 
 A new, empty run reserves two rolling generations plus the opening pin. Later decisions count actual tensor hard links. An unlinked live roll is replaceable. A roll still sharing a milestone inode is not reclaimable when it rotates. Already separate retained files are in the physical project total. The oldest roll survives through logical verification of its replacement.
 
