@@ -1,6 +1,18 @@
 # Cahokia model card
 
-**II.3b is a [prospective comparison](docs/evaluation.md#ii3b-matched-serialization).** There are no II.3b weights, capabilities or release. Individual digit targets would change numerical supervision only. Inference still considers the full tied vocabulary. Even a qualified supplied reader would leave autonomous routing and temporal behavior unresolved.
+## II.3b · Matched numerical readouts
+
+**Closed, research only. Neither arm qualified for use.** Two separately initialized readouts with identical starting values received the same 512 batches, sequentially on the frozen 76,804 backbone. Each tested configuration had 97,639,680 parameters, of which only the 102,912 adapter weights received updates. A used canonical BPE supervision and B used single-digit labels. The vocabulary and unrestricted inference policy stayed fixed.
+
+| Standard evaluation | A | B |
+|---|---:|---:|
+| Supplied correct value, exact terminated answer | 0/96 | 4/96 |
+| Fresh numerical transfer | 0/64 | 0/64 |
+| Autonomous correct computation and exact reply | 0/16 | 1/16 |
+| Complete base/edit scenarios | 0/84 | 0/84 |
+| Correct temporal transitions | 0/96 | 0/96 |
+
+B produced 13 malformed numerical replies on the primary supplied panel despite terminating all 96. It can emit a minus sign inside a magnitude. Neither system is reliable for calculation, action selection or time-sensitive decisions. The [comparison](docs/research-report.md#ii3b-results) used repeated development roots and one seed. The frozen language scores were unchanged. No weights or deployment artifact are released. [Evidence](docs/figures/ii23b-aggregate.json) · [Preserved lineage](docs/checkpoints.md#ii3b-isolation)
 
 ## II.3 · Experimental readout at step 512
 

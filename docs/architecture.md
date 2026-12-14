@@ -4,6 +4,8 @@
 
 The [Cahokia II decoder](../src/cahokia/model/ii.py) uses the ordered operators `CSCGS (DG) SCGCG`. The parenthesized pair repeats with a new cache slot per invocation. C is a four-tap gated convolution, S is 256-position sliding attention, D is a gated delta memory and G is global attention. See the [equations, clock, typed return and parameter ledger](cahokia-ii.md#implemented-model) and [source attribution](research-report.md#cahokia-ii-methods-and-attribution). The historical dimensions below cannot load the successor.
 
+The [II.3 and II.3b readouts](../src/cahokia/training/ii23.py) add a learned 102,912-weight residual to normalized hidden states before the tied vocabulary projection. A successful verified call supplies 32 numerical features. Four causal token-offset features carry position until the next control. Routing and writing precede the residual. The [matched labeling comparison](research-report.md#ii3b-results) changed supervision with the same architecture and ordinary greedy decoding. Each readout is a separate private dependency on frozen II.1 weights. The broad model still has 97,536,768 parameters.
+
 The [long-document path](long-context.md#measured-backward-cost) carries the same 12-head FP32 delta state between 1,024-token tiles without truncating gradients. The attention blocks still see the entire causal prefix or local window as appropriate. This execution change leaves the parameter tree, packing rules for broad updates and number of recurrent invocations intact.
 
 ## Cahokia I and shared infrastructure

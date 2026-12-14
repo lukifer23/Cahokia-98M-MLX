@@ -1,8 +1,16 @@
 # Cahokia II · Recurrent language modeling on Apple Silicon
 
-Cahokia II is a **97,536,768-parameter** decoder training from scratch on an 18 GiB Apple M3 Pro. Can a small model select a program, use its verified result between passes and answer a time-dependent question correctly? We study this in one model with one training history. Our contribution is the integration and measurement. [Prior work and attribution](docs/research-report.md#cahokia-ii-methods-and-attribution) · [Source review](docs/research-sources.md)
+Cahokia II is a **97,536,768-parameter** decoder trained from scratch on an 18 GiB Apple M3 Pro. Can a small model select a program, use its verified result between passes and answer a time-dependent question correctly? We study one backbone with a recorded training history and separately measured readouts. Our contribution is the integration and measurement. [Prior work and attribution](docs/research-report.md#cahokia-ii-methods-and-attribution) · [Source review](docs/research-sources.md)
 
-**II.3b is prepared and awaiting a separate decision.** The [matched screen](docs/evaluation.md#ii3b-matched-serialization) would compare canonical BPE and one existing token per digit under equal example budgets. Both adapters start from the same initialization. Neither arm has run. [Decision and limits](docs/qualification.md#ii3b-admission) · [Scientific rationale](docs/research-report.md#ii3b-hypothesis) · [III feasibility](docs/cahokia-ii.md#clean-start-after-ii3)
+## II.3b · Better digit selection, weak transfer
+
+**Closed. Neither reader qualified.** We compared two fresh 102,912-parameter readouts trained sequentially on the same frozen backbone and the same 8,192 examples. Spelling numerical targets one digit at a time raised exact answers with verified results supplied from **0/96 to 4/96**. Correct lengths fell from 62 to 38. Neither arm solved any of 64 fresh transfer cases.
+
+With autonomous tool use the digit candidate completed **1/16** required computations with the right result, exact reply and end-turn. The language scores were unchanged. The broad worker remains paused at 77,604.
+
+[Paired results](docs/research-report.md#ii3b-results) · [Aggregate](docs/figures/ii23b-aggregate.json) · [Reproduction](docs/figures/README.md#ii3b-aggregates) · [Handoff](docs/progress.md#ii3b-handoff) · [III feasibility](docs/cahokia-ii.md#clean-start-after-ii3)
+
+![Standard results for BPE and individual-digit supervision on supplied, transfer and autonomous trials](docs/figures/ii23b-aggregate.svg)
 
 ## II.3 · A learned sign and an unresolved magnitude
 

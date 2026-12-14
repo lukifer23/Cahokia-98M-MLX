@@ -18,6 +18,8 @@
 
 **[II.3 trained readout](#ii3-readout-screen).** With a frozen II.1 decoder, a small learned residual made the generated sign reliable on one supplied-result panel. It also changed the response to same-sign substitutions. No primary reply reproduced an exact magnitude. The integrated system remains below its promotion thresholds.
 
+**[II.3b matched labels](#ii3b-results).** With the same 8,192 verified presentations and a fresh readout per arm, individual-digit supervision raised exact supplied replies from 0 to 4 of 96. Both arms scored 0/64 on a separate transfer sample. The candidate failed length and substitution requirements and showed no improvement in multidigit fit. Neither readout qualified.
+
 ## Questions and design
 
 1. How do the marginal second and third pass effects evolve with applied targets, and how do the signs vary across domains and documents?
@@ -1139,13 +1141,15 @@ All 72 language documents and 64 independent code repositories had identical los
 
 ### Next decision
 
+This was the decision after II.3. The [follow-up](#ii3b-results) has since closed.
+
 Keep the adapter pin for study. Decline longer training on this recipe. The next experiment worth requesting is a **single change to numerical training targets**. Spell each target magnitude using existing single-digit vocabulary IDs with the existing minus and turn. Keep ordinary text tokenization, the tied output, the verified feature path and unconstrained generation unchanged. Check exact byte round trips and prefix alignment before admission. Recompute first divergence on the new labels, record both per-example and per-token losses, and budget by verified examples as well as by labels. This tests whether consistent decimal positions and reuse of ten output tokens support transfer. More generation steps and an output bias toward merged tokens could still defeat it.
 
 Require a new disjoint training prefix, the same frozen reader gates and explicit operator approval. Use the retained screen as a paired reference and keep an independent unused transfer sample for any serious promotion decision. Additional exposure would confound a sequential improvement. Do not claim a tokenizer effect without a matched control. Even successful readout would leave the frozen router below its action threshold. A broad extension or a fresh architecture needs its own decision.
 
 ## II.3b hypothesis
 
-**Prospective.** The closed [II.3 screen](figures/ii23-screen.json) motivates a matched test of numerical output segmentation. In the earlier [II.1 revision](figures/ii23-audit.json), a less sign-dominated decimal interface still failed exact generation. Updating the full model in II.2 damaged language and action selection. The late II.3 residual preserved those underlying behaviors at the better 76,804 weight source, but its improved sign and length left the central failure intact.
+**Recorded before the matched run.** See the [completed comparison](#ii3b-results). The closed [II.3 screen](figures/ii23-screen.json) motivates a matched test of numerical output segmentation. In the earlier [II.1 revision](figures/ii23-audit.json), a less sign-dominated decimal interface still failed exact generation. Updating the full model in II.2 damaged language and action selection. The late II.3 residual preserved those underlying behaviors at the better 76,804 weight source, but its improved sign and length left the central failure intact.
 
 ### Where the hypothesis could fail
 
@@ -1164,6 +1168,56 @@ We found no public evidence of a shifted target or leaked answer invalidating th
 Our [paired protocol](evaluation.md#ii3b-matched-serialization) tests the **whole effect of label segmentation** under equal semantic exposure. Keeping BPE pair acceptance avoids changing the example distribution. Recomputing divergence, causal offsets, label counts and teacher prefixes changes the learning signal. These effects cannot be separated by this comparison. The tied decoder can still prefer merged tokens. Autoregressive errors can accumulate over longer strings. We predict improved multidigit fit and correct unfamiliar substitutions if token offset ambiguity is important. Failure on consumed inputs in both arms would instead prioritize testing learned position selection, one change at a time.
 
 No current evidence establishes useful additional recurrence on this task. The 32 supplied novel roots had zero net exact movement at either higher depth. Separation of action twins stayed at 1/128, complete edited-program success at 0/84 and genuine time transitions at 0/96. A selective post-execution change cannot fix which prompts get routed. These are reasons to keep integration and reader decisions separate. [Clean-start feasibility](cahokia-ii.md#clean-start-after-ii3) is a conditional alternative.
+
+## II.3b results
+
+**December 13, 2026 · Neither reader qualified.** The operator authorized a single sequential comparison on one frozen II.1 backbone. At the registered revision `dcf616f9c5edcec7edacbaa8d10f17e6f861a99d` we trained two fresh 102,912-weight adapters from the same initialization. A used canonical BPE. B spelled magnitudes with existing single-digit IDs. The common [data order](data.md#ii3b-paired-data) fixed prompts, verified payloads, clocks and depth. Both ran 512 updates. The tied decoder retained its full vocabulary. The [preregistration](evaluation.md#ii3b-matched-serialization) and [aggregate](figures/ii23b-aggregate.json) distinguish comparison with A from absolute qualification against the calibrated II.1 parent.
+
+![Matched BPE and single-digit outcomes on supplied, transfer and autonomous tasks](figures/ii23b-aggregate.svg)
+
+### Exact answers and transfer
+
+| Standard, supplied verified result | A · BPE | B · digits | Reader requirement |
+|---|---:|---:|---|
+| Exact string and end-turn | 0/96 | 4/96 | ≥4 across ≥3 roots |
+| Familiar / recomposed / novel exact, each of 32 | 0 / 0 / 0 | 2 / 1 / 1 | ≥1 recomposed and ≥1 novel |
+| Both genuine and substituted values followed in one contrast | 0 roots | 1 root | ≥2 roots |
+| Sequence discrimination gain vs parent, nats | 2.000 [1.593, 2.453] | 0.364 [0.222, 0.509] | ≥0.10 with lower bound >0 |
+| Correct fixed positions | 39/290 | 56/290 | ≥55 |
+| Correct sign, positive / negative targets | 48 / 48 | 43 / 40 | ≥60 total, ≥24 each |
+| Correct magnitude length | 62/96 | 38/96 | ≥44 |
+| Turn termination | 96/96 | 96/96 | ≥91 |
+
+B gained four exact replies across four distinct roots with no regressions. The paired difference was +4.17 percentage points [1.04, 8.33] over 2,000 whole-root bootstrap draws. This met the prospective relative advantage criterion. The interval describes variation among 32 repeatedly studied roots under one initialization. BPE discrimination gain favored A by 1.636 nats [1.273, 2.082]. A strong sequence preference can coexist with zero exact greedy replies.
+
+All four B hits were multidigit, one with two places and three with three. Fifteen of the 17 additional correct places were units. Correct hundreds stayed at 13/68. Swaps changed 53 replies for A and 76 for B, yet only B followed both values even once. Both scored 0/64 exact on the separately reserved four- and five-digit transfer sample, 0/32 on the reserved range, 6/32 on decimal boundaries and 13/32 on visible copying. B solved 8/8 zero controls against 0/8 for A. The representation provides an explicit zero flag. No observed transfer successes means the empirical bootstrap difference is identically zero. The samples cannot establish equal population performance.
+
+### Fitting and vocabulary competition
+
+The fit sample drew four consumed cases from each length × training depth × quarter cell. A and B respectively reached 30 and 28 of 48 one-digit cases, 3 and 1 of 48 two-digit cases and zero of 144 longer cases each. B gained one and lost three multidigit responses, far below the required net gain of 20/192. The batch-clustered interval for the mean batch difference included zero. The change in prompt and magnitude distribution between fit and transfer panels precludes direct comparison of their success rates.
+
+| Matched target path | Trained arm | First magnitude hit | Median rank | Later token hits | Exact remaining suffix | Both binary preferences | Both vocabulary choices |
+|---|---|---:|---:|---:|---:|---:|---:|
+| BPE | A | 9/96 | 14.5 | 17/74 | 12/63 | 35/96 | 3/96 |
+| BPE | B | 10/96 | 25 | 6/74 | 5/63 | 10/96 | 2/96 |
+| Digits | A | 11/96 | 16 | 0/194 | 2/96 | 42/96 | 0/96 |
+| Digits | B | 29/96 | 2 | 31/194 | 7/96 | 54/96 | 6/96 |
+
+Compare arms **within** a teacher-forced path. Only the suffix after the supplied first magnitude token earns suffix credit. Digit-path first-magnitude probability averaged 2.07% for A and 14.20% for B. B often ranked the right initial digit highly but failed to finish. On its 96 native replies B produced 83 canonical integers. All 83 had the right sign. A [post hoc formatting check](figures/README.md#ii3b-aggregates) found a minus after the first character in all 13 malformed outputs, including multiple minus signs in nine. All terminated. The sign criterion alone obscures this distinction.
+
+The final 32 updates put 50.57% of A's and 70.34% of B's active residual coordinates within 0.01 of the 0.25 bound. Gradient clipping affected 131 and 37 updates out of 512 respectively. The last block's mean CE was 2.296 and 1.766, and mean paired contrast was 0.422 and 0.338. Different segmentations change the labels, effective weighting and location of the contrast. Neither these losses nor saturation identify a causal mechanism.
+
+### Integrated outcomes
+
+Both systems called on 11/16 required and 3/16 unnecessary original cases. Each returned three correct required values. A and B solved 0 and 1 of the 16 cases jointly, below two required. Direct numerical accuracy was 3/12 and 2/12, including 2/9 without a call in each arm and 1/3 versus 0/3 after unnecessary calls. Both reached 60/128 crossed lookups. The frozen router distinguished 1/128 matched action pairs, short of four. A achieved 15 joint hits on the computation side of those pairs, all from one of eight underlying roots. B achieved zero. Neither arm got both actions and both responses right in a pair.
+
+Familiar register values reached 28/28, autonomous register pairs 24/28 and supplied-marker register pairs 28/28 in both arms. Neither completed both computations and both answers on any of 84 base/edit scenarios. Both retained 2/4 original clock answers and made zero of 96 genuine temporal transitions. The [language checks](qualification.md#ii3b-admission) found exact equality on all 72 documents and 64 independent repositories. Pooled, Python and independent repository BPB remained 1.422705, 1.288716 and 1.293340 respectively.
+
+On the **separate autonomous** 96-case numerical panel, Fast / Standard / Deep yielded 1 / 0 / 1 joint hits for A and 0 / 0 / 0 for B. Standard lost one A hit relative to Fast. No higher depth corrected a Fast miss. Total generation times were 4.06 / 4.87 / 5.25 seconds for A and 4.14 / 4.96 / 5.34 for B. There is no evidence here for useful additional depth.
+
+### Decision after II.3b
+
+The relative exact-answer advantage did not extend to multidigit fit or independent transfer. Both arms fit very few consumed multidigit examples, consistent with the concern behind outcome C. The protocol defined a relative fit threshold only, so we leave an absolute fit cutoff unspecified. The observed loss of length fidelity and the post hoc sign errors motivate testing **one learned position selector** that distinguishes sign, occupied digit places and termination from the causal state and verified payload. Require better consumed fit, unseen substitutions and full-vocabulary generation before considering integration. Preserve the historical comparisons. No additional training, gain change or clean start follows automatically.
 
 ## Threats to validity and reproducibility
 
