@@ -1,5 +1,9 @@
 # Cahokia model card
 
+## Cahokia III · development
+
+The [successor](docs/iii/MASTER_PLAN.md) is approved for engineering work. There is no trained III checkpoint, validated capability, deployment claim or production release. Earlier observations below belong to the closed I and II research lineages.
+
 ## II.3b · Matched numerical readouts
 
 **Closed, research only. Neither arm qualified for use.** Two separately initialized readouts with identical starting values received the same 512 batches, sequentially on the frozen 76,804 backbone. Each tested configuration had 97,639,680 parameters, of which only the 102,912 adapter weights received updates. A used canonical BPE supervision and B used single-digit labels. The vocabulary and unrestricted inference policy stayed fixed.

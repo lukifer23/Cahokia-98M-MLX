@@ -1,5 +1,9 @@
 # Campaign progress
 
+**December 14, 2026 · [Cahokia III](iii/MASTER_PLAN.md) approved for active development.** The [III progress record](iii/PROGRESS.md) is the current handoff. I, II, II.1, II.2, II.3 and II.3b are closed. The II.3b position diagnostic is deferred. Preserve the existing ledger, model artifacts and evidence. The new authorization covers implementation and bounded engineering checks only.
+
+## Historical record
+
 **II.3b closed · Neither reader qualified.** [Latest handoff](#ii3b-handoff) · [Results](research-report.md#ii3b-results) · [Preservation](checkpoints.md#ii3b-isolation) · [Public evidence](figures/README.md#ii3b-aggregates) · [Conditional clean start](cahokia-ii.md#clean-start-after-ii3)
 
 **Closed at adapter step 512** · [II.3 handoff](#ii3-handoff) · [Earlier audit](#ii3-audit-handoff) · [II.2 screen handoff](#ii2-screen-handoff) · [II.2 investigation](#ii2-readout-handoff) · [Two-hour handoff](#two-hour-handoff) · [II.1 controlled intervention](#cahokia-ii1-early-intervention) · [Living paper](research-report.md#cahokia-ii1) · [Evidence](figures/README.md#ii1-refinement). Entries before the freeze describe Cahokia I.
@@ -458,7 +462,7 @@ GitHub main was verified at `dcef02d7575873ccfcb5091601093d1027b43676` after a f
 
 ### Bounded position test
 
-**Proposed only · requires new authorization.** The CPU study cannot separate the late adapter's phase from a different hidden prefix. Use one fixed comparison on the same 96 supplied Standard cases. Keep the original BPE and digit adapters sequential, on the frozen `ii-2h` base with the 16-key solver. No new examples, gain search, update, readout training or extra depths.
+**Deferred · no III dependency.** The CPU study cannot separate the late adapter's phase from a different hidden prefix. Use one fixed comparison on the same 96 supplied Standard cases. Keep the original BPE and digit adapters sequential, on the frozen `ii-2h` base with the 16-key solver. No new examples, gain search, update, readout training or extra depths.
 
 1. Authenticate both step-512 pins, parent, frozen panel, tokenizer, resident sources and optimizer inventories. Reproduce native full and cached controls on the registered paths. Preserve the original evaluator shapes. Require identical native greedy strings and stop reasons, unchanged first-pass writer and inactive positions, unchanged model and optimizer digests and all existing cache bounds. Preserve any discrepancy and stop.
 2. At the complete correct answer, cross the two frozen hidden states (BPE versus digit prefix) with the two offsets (consumed BPE tokens versus consumed signed characters). Count the minus once. Derive both offsets from the visible prefix alone. Hold the payload, weights, hidden state and full vocabulary fixed when changing the phase. Use the same late maps and output projection. Compare end-turn versus the strongest competing logit, rank and top choice. Reproduce both native diagonal cells. Use complete supplied prefixes only for diagnosis.

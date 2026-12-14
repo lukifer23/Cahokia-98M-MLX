@@ -1,4 +1,10 @@
-# Cahokia II · Recurrent language modeling on Apple Silicon
+# Cahokia · Recurrent language modeling on Apple Silicon
+
+**Cahokia III is in active development.** The target is a new roughly 80M-parameter MLX model with shared recurrent computation, hybrid sequence mixing, explicit time, learned program writing, verified WASM execution and a position-aware numerical reader. Engineering verification is approved. Training and expensive hardware qualification require separate decisions. No III capability results or weights are available.
+
+[III master plan](docs/iii/MASTER_PLAN.md) · [Implementation and verification](docs/iii/PROGRESS.md) · [Historical evidence](docs/research-report.md)
+
+## Cahokia II · Closed research lineage
 
 Cahokia II is a **97,536,768-parameter** decoder trained from scratch on an 18 GiB Apple M3 Pro. Can a small model select a program, use its verified result between passes and answer a time-dependent question correctly? We study one backbone with a recorded training history and separately measured readouts. Our contribution is the integration and measurement. [Prior work and attribution](docs/research-report.md#cahokia-ii-methods-and-attribution) · [Source review](docs/research-sources.md)
 
@@ -8,7 +14,7 @@ Cahokia II is a **97,536,768-parameter** decoder trained from scratch on an 18 G
 
 With autonomous tool use the digit candidate completed **1/16** required computations with the right result, exact reply and end-turn. The language scores were unchanged. The broad worker remains paused at 77,604.
 
-A [follow-up analysis of the saved responses](docs/research-report.md#ii3b-prefix-and-position-study) found that the digit-trained reader chose end-turn after **92/96** correct answers supplied as individual digits and **25/96** supplied as BPE tokens. Even with the correct sign and first digit supplied, it completed only 7/96 answers. The [proposed position test](docs/progress.md#bounded-position-test) awaits authorization.
+A [follow-up analysis of the saved responses](docs/research-report.md#ii3b-prefix-and-position-study) found that the digit-trained reader chose end-turn after **92/96** correct answers supplied as individual digits and **25/96** supplied as BPE tokens. Even with the correct sign and first digit supplied, it completed only 7/96 answers. The [proposed position test](docs/progress.md#bounded-position-test) is deferred.
 
 [Paired results](docs/research-report.md#ii3b-results) · [Aggregate](docs/figures/ii23b-aggregate.json) · [Reproduction](docs/figures/README.md#ii3b-aggregates) · [Handoff](docs/progress.md#ii3b-handoff) · [III feasibility](docs/cahokia-ii.md#clean-start-after-ii3)
 
