@@ -454,7 +454,7 @@ The original matched exception cannot be spent again. The 64 transfer roots have
 
 ### Publication and prefix review
 
-GitHub main was verified at `dcef02d7575873ccfcb5091601093d1027b43676` after a fast-forward from `f5200c6`. The [separate CPU study](research-report.md#ii3b-prefix-and-position-study) is local to `research/ii3b-prefix`. Its [registration](qualification.md#ii3b-prefix-study--registration) preceded new pair counts. The [reducer](figures/README.md#ii3b-prefix-evidence) authenticates ledger 327 and 330 and checks the original study charges, approval, release and tokenizer. The two screens remain closed. No new campaign charge, model evaluation, migration or optimizer update occurred.
+GitHub main was verified at `dcef02d7575873ccfcb5091601093d1027b43676` after a fast-forward from `f5200c6`. The [subsequent CPU study](research-report.md#ii3b-prefix-and-position-study) used the retained receipts from that release. Its [registration](qualification.md#ii3b-prefix-study--registration) preceded new pair counts. The [reducer](figures/README.md#ii3b-prefix-evidence) authenticates ledger 327 and 330 and checks the original study charges, approval, release and tokenizer. The two screens remain closed. No new campaign charge, model evaluation, migration or optimizer update occurred.
 
 ### Bounded position test
 
