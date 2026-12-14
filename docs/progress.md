@@ -1,6 +1,6 @@
 # Campaign progress
 
-**II.3b preparation only** · [Decision package](#ii3b-preparation) · [Proposed comparison](evaluation.md#ii3b-matched-serialization) · [Conditional clean start](cahokia-ii.md#clean-start-after-ii3)
+**II.3b closed · Neither reader qualified.** [Latest handoff](#ii3b-handoff) · [Results](research-report.md#ii3b-results) · [Preservation](checkpoints.md#ii3b-isolation) · [Public evidence](figures/README.md#ii3b-aggregates) · [Conditional clean start](cahokia-ii.md#clean-start-after-ii3)
 
 **Closed at adapter step 512** · [II.3 handoff](#ii3-handoff) · [Earlier audit](#ii3-audit-handoff) · [II.2 screen handoff](#ii2-screen-handoff) · [II.2 investigation](#ii2-readout-handoff) · [Two-hour handoff](#two-hour-handoff) · [II.1 controlled intervention](#cahokia-ii1-early-intervention) · [Living paper](research-report.md#cahokia-ii1) · [Evidence](figures/README.md#ii1-refinement). Entries before the freeze describe Cahokia I.
 
@@ -432,4 +432,14 @@ December 13, 2026. Development checkout from `f5200c6a7f19496a71875cf7ec792a429b
 
 [Public cross-check](figures/README.md#ii3b-aggregates) and [analysis](research-report.md#ii3b-hypothesis) confirm the failure to recover magnitude. The nominal next interval contains 26,843 BPE labels versus 36,123 individual-digit labels. [The protected builder](data.md#ii3b-paired-data) must still determine exact overlaps, replacements, final counts and hashes under a new decision.
 
-**Decision requested, no run admitted.** Authorize one sequential matched comparison on one frozen base only if the narrow disposable-control exception is acceptable. [Admission](qualification.md#ii3b-admission) limits shared training to 480 seconds within 1,800 total, leaving at least 23.720 shared and 102.370 total hours at maximum spend. The candidate-only alternative allows 240 within 960 seconds and supports descriptive comparisons. No result authorizes integration, further training or III.
+The operator subsequently authorized the matched exception once. The [completed run](#ii3b-handoff) exhausted that authorization.
+
+## II.3b handoff
+
+**December 13, 2026 · Closed. No further training or evaluation is authorized.** On `dcf616f9c5edcec7edacbaa8d10f17e6f861a99d`, A (BPE) and B (individual digits) each completed 512 adapter steps from the same initialization, sequentially on the same 76,804 backbone. The [registered decision](evaluation.md#ii3b-matched-serialization) is a no-go for both arms. [Paper](research-report.md#ii3b-results) · [Aggregate](figures/ii23b-aggregate.json) · [Figure](figures/ii23b-aggregate.svg)
+
+B met the relative exact advantage rule with four additional supplied successes on four roots. It missed the length and paired substitution requirements. Neither arm solved a fresh transfer case. On 192 consumed multidigit examples A solved three and B solved one. B had one autonomous joint success among 16 required calls. Neither arm separated more than one of 128 action pairs, completed any of 84 edited-program scenarios or made any of 96 genuine temporal transitions.
+
+Ledger 322–331 charged 770.813 of 1,800 s including 171.991 shared training seconds. At close, 102.656 h overall and 23.805 shared broad h remained. Allocation was 19.983/25 GiB with 3.017 GiB cap headroom after the 2 GiB allowance. Physical availability was about 175 GiB. Both locks released and the broad pointer stayed at 77,604 with 301,416,448 natural targets, 63,984 fresh events and 698,589,184 natural targets remaining. Preserve all [endpoint dependencies](checkpoints.md#ii3b-isolation).
+
+For the next review, isolate whether a learned position selector can improve multidigit fitting and paired substitutions without damaging termination. That proposal and any III work require a separate decision.

@@ -277,4 +277,19 @@ The [private builder](../src/cahokia/data/ii23b_stream.py) defines `ii23b-paired
 
 Those excess counts cannot identify cross-window overlap, within-window duplicates, or the number of affected pairs. Count these separately under the historical raw clock key. Also reject collisions on the model-visible key of neutral user IDs, FP32 clock features and verified return vector, and on tape plus ordered operands. Repeated numerical values alone are permissible. For each rejected pair re-decompose both members, retaining prompt, operation, contrast class, sign and length of each member and clock availability. When a value is protected choose an eligible same-stratum BPE-accepted pair from indices 1,024–1,535 first. Fail on exhaustion. Run the actual executor and independent arithmetic for every row. Require 8,192 new contexts and computations and exactly 36,123 B labels. Recount A after replacements.
 
-Use local update indices 0–511 for the original counterbalanced 8/16/8 depth schedule per 32. Each batch includes two sign, four magnitude and two BPE stop pairs. Both arms use the same private file. Freeze its SHA-256, semantic order, transfer identities, rejected slots, fit indices and histograms before either arm. Publish only hashes and counts, including digit patterns, boundaries, clocks, labels, padding, offsets and stop changes. No realized prefix, transfer identities or rejection counts are claimed during preparation.
+Use local update indices 0–511 for the original counterbalanced 8/16/8 depth schedule per 32. Each batch includes two sign, four magnitude and two BPE stop pairs. Both arms use the same private file. Freeze its SHA-256, semantic order, transfer identities, rejected slots, fit indices and histograms before either arm. Publish only hashes and counts, including digit patterns, boundaries, clocks, labels, padding, offsets and stop changes. The [registered release](figures/ii23b-aggregate.json) records the following realized counts in `support`.
+
+### Realized II.3b exposure
+
+The historical raw key found one prior-window context collision and three within-window duplicates. The one duplicate computation crossed the historical window. Broader training exclusions and model-visible context checks rejected 13 pairs in total, five for contexts, two for computations and six for protected values. Replacement retained the signed length counts and produced 8,192 distinct contexts and computations covering 3,916 distinct results. Numerical value repetition was intentional.
+
+| Realized measure | Both arms unless specified |
+|---|---:|
+| Negative / positive / zero | 4,038 / 4,135 / 19 |
+| Addition / subtraction | 4,148 / 4,044 |
+| Fast / Standard / Deep | 2,048 / 4,096 / 2,048 |
+| Both clocks / elapsed only / UTC only / neither | 2,002 / 2,042 / 2,150 / 1,998 |
+| Boundary / internal zero / trailing zero / repeated digits, overlapping | 202 / 853 / 773 / 2,417 |
+| A / B active labels including end-turn | 26,844 / 36,123 |
+
+Digit supervision moved the first divergent token in 1,997 of 4,096 pairs. Four additional pairs became turn contrasts. Therefore the experiment changes the positions and weighting of supervision even with identical semantic exposure. The ordered semantic SHA-256 is `4810dbfc4299aea9a5562a40b513e39dc11f1c7caf24e4a00c540e4a37217a3f`. The table also binds private dataset bytes, transfer roots and fit indices. The two arms share the same 8,192 examples. Do not count the second presentation stream as additional unique data or advance the event cursor.

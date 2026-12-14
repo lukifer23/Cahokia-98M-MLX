@@ -246,7 +246,33 @@ The final 102-test selection passed. The [paired exporter](../scripts/ii23-repor
 
 ### II.3b admission
 
-**No authorization has been issued.** The [runner](../scripts/ii23b.py) uses [one ordered policy](../src/cahokia/runtime/ii23b.py) and the shared guarded session. It has no approval or autostart option. A separate decision must identify the exact clean revision, mode, ledger origin 321 and limits. Matched mode requires a narrow exception for one disposable BPE control and one digit candidate, sequentially on the same unmodified backbone. Preserve both receipts and endpoint states. Candidate-only mode drops A and loses causal identification against the historical run. Different examples, exposure history and order remain confounds.
+**Closed after ledger 331.** The operator authorized the [matched protocol](evaluation.md#ii3b-matched-serialization) once at `dcf616f9c5edcec7edacbaa8d10f17e6f861a99d` from ledger origin 321. The single exception allowed one BPE control and one digit candidate sequentially with one frozen backbone. Both completed mechanical checks. Both [failed reader and integration qualification](research-report.md#ii3b-results). No candidate-only fallback, retry or extra use of the remaining seconds is authorized.
+
+| Task | Ledger rows | Charged seconds |
+|---|---|---:|
+| Prepare and freeze the paired prefix | 322 | 18.450 |
+| A and B preflight | 323, 324 | 10.484 + 10.328 |
+| A proof, fresh-process continuation, assessment | 325–327 | 3.424 + 82.573 + 268.904 |
+| B proof, fresh-process continuation, assessment | 328–330 | 3.433 + 82.561 + 290.271 |
+| Final aggregate | 331 | 0.385 |
+
+Total 770.813 charged seconds including 171.991 shared training seconds, 813.205 seconds elapsed including gaps. The [export](figures/ii23b-aggregate.json) lists unrounded values. The historical forecasts below preceded measurement.
+
+| Per arm | A · BPE | B · digits |
+|---|---:|---:|
+| Charged training seconds | 85.997 | 85.994 |
+| Qualification and assessment seconds | 279.388 | 300.599 |
+| Presentations / charged training second | 95.26 | 95.26 |
+| Labels / charged training second | 312.15 | 420.06 |
+| Batch time, ms including saves | 153.93 | 153.97 |
+| Preparation / forward / objective and backward / optimizer, ms per step | 1.59 / 119.44 / 31.89 / 0.73 | 1.53 / 119.53 / 31.93 / 0.71 |
+| Save time summed over steps, ms | 97.0 | 95.1 |
+
+Both arms matched the step-zero state, checked zero-residual identity, exercised full and cached decoding across all depths, verified exact continuation at step one and confirmed unchanged frozen state after review. The largest full-sequence relative cache difference during preflight was 0.00745 against the 0.05 limit. The largest matched slowdown was below 1%. Peak MLX allocation across training and review was under 1.7 GiB. Review memory availability stayed at or above 63%, swap at 312.88 MiB and no thermal warning was recorded. The 72 document and 64 repository losses were identical to their calibrated references. See [checkpoint identities](checkpoints.md#ii3b-isolation).
+
+#### Historical admission procedure
+
+This records the [runner](../scripts/ii23b.py) and [admission policy](../src/cahokia/runtime/ii23b.py) at experiment time. The original approval is spent.
 
 After authorization only, encode the approved scope and actual clean HEAD with `ii23b.request(mode, ii22.revision())` and publish it once with the existing exclusive-create receipt primitive at the private `ii23b.APPROVAL` path. Pass its exact SHA-256 to [the runner](../scripts/ii23b.py) using `TASK --mode MODE --approval SHA256`, with the existing environment pointed at this checkout's src. Verify the origin and admission before each process. These are separate invocations in the following order.
 
@@ -259,6 +285,8 @@ Require headroom for the whole selected schedule, including failed attempts, set
 
 Reuse the exact [initialization](../src/cahokia/eval/ii23_late.py) and [training objective](../src/cahokia/training/ii23.py). Draw 36 × 128 FP32 down weights from the MLX standard normal with seed 20261213, divide by √6 and zero the 128 × 768 output map. Only these 102,912 weights receive gradients. Use fresh bias-corrected Adam (β₁=.9, β₂=.95, ε=1e−8), learning rate .001 × min(1, step/32) starting at step one, adapter global norm clip 1.0. Add mean active-label full-vocabulary CE and mean first-divergence logistic loss, each with unit coefficient. Marker input predicts answer token one. The last active input predicts turn. Padding, prompt, marker prediction and all program labels have zero weight. Recompute both shifts, offsets and first unequal ID in each arm. The paired causal token prefixes through the decision input must match within that arm.
 
-On the development checkout 58 targeted CPU tests passed with an import guard rejecting MLX. With an empty campaign home, unittest reported 55 tests and three skips (a class can skip before expanding its individual methods). For the focused tests use `python -m unittest tests.test_ii23b_data tests.test_ii23b_admission tests.test_ii23b_report` with the existing environment and this checkout’s src on PYTHONPATH.
+Before the experiment 58 targeted CPU tests passed with an import guard rejecting MLX. With an empty campaign home, unittest reported 55 tests and three skips (a class can skip before expanding its individual methods). For the focused tests use `python -m unittest tests.test_ii23b_data tests.test_ii23b_admission tests.test_ii23b_report` with the existing environment and this checkout’s src on PYTHONPATH.
 
-Public CPU tests check actual digit mappings where the registered tokenizer is available, real Wasmtime results, pair admission, masks, accounting, state metadata rejection and the published evidence arithmetic. No private prefix materialization, checkpoint authentication, device execution, gradient parity, latency qualification or restart is claimed here. The original [training plan](training-plan.md) is authenticated historical input.
+Public CPU tests check actual digit mappings where the registered tokenizer is available, real Wasmtime results, pair admission, masks, accounting, state metadata rejection and the published evidence arithmetic. These CPU checks preceded the separately authorized private checks recorded above. The original [training plan](training-plan.md) is authenticated historical input.
+
+The [release checks](../tests/test_ii23b_report.py) additionally cross-foot the paired decisions, label and time totals and reproduced figure against the completed public table. The expanded selection passed 61 tests with MLX imports blocked. With an empty campaign home, unittest ran 58 with three skips and no failures.

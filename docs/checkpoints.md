@@ -2,7 +2,7 @@
 
 ## Cahokia II
 
-**Closed.** Preserve the broad [ii22-screen](#ii2-screen-boundary) endpoint and the separate [II.3 readout](#ii3-preservation). Neither has an open continuation.
+**Closed.** Preserve the broad [ii22-screen](#ii2-screen-boundary) endpoint, the separate [II.3 readout](#ii3-preservation) and [both II.3b adapters](#ii3b-isolation). No continuation is open.
 
 Run `cahokia-ii` has its own recovery root. Its receipts include the complete ordered corpus digest list, trainer source hashes, module digest, schema, schedule, optimizer rates, mastery count and two data cursors. The numeric event cursor counts new examples beyond the 16 opening records. Reconstruct the next stream using `stream_at(update - mastery_updates)`. Restore checks all tensor names, shapes, dtypes and a SHA-256 of materialized parameter and optimizer leaves. Save after mastery, first restored update, first new event update, periodic boundaries and orderly pauses. The archived run has a local `frozen.json` marker. Preserve its pins and rolling files.
 
@@ -120,7 +120,14 @@ Ledger 272 saved 76,805 and 76,809. After full CPU inspection and lock release, 
 
 ## II.3b isolation
 
-[Admission](qualification.md#ii3b-admission) is closed. Future artifacts would live only under `runs/ii23b` in the campaign home. Each arm has its own adapter rolls and pin. Authenticate the original 76,804 model, all optimizer groups, tokenizer, corpus order, both cursor pairs, latest broad pointer at 77,604 and the historical II.3 pin and qualification. Keep the 16-key calibrated solver. Trainable state consists of two FP32 matrices and fresh Adam state. Require the original step-zero digest and byte-identical frozen state on exit.
+The [matched run](qualification.md#ii3b-admission) is complete and [did not qualify](research-report.md#ii3b-results). Preserve the private `runs/ii23b` directory, including the operator and task receipts, ordered semantic file, logs, both arms' rolls at steps 480 and 512 and their `pins/readout` hard links. Disposable refers to the control's scientific role. Retain its artifacts. The two adapters were initialized independently from identical values. Each depends on the frozen `ii-2h` pin at 76,804, with calibrated 16-key execution. Neither inherits the earlier II.3 step-512 weights or supersedes the broad 77,604 pointer.
+
+| Arm | Step 512 manifest SHA-256 | Adapter and optimizer digest |
+|---|---|---|
+| A | `0a2c04982c87dc5693805f167553842675977043601e99ecd12ce0fcd3479c15` | `9427304b2182df64c92faa07ad3330d6881a90c02698c366c55ddbc92c1f3607` |
+| B | `2c91eddc04ddb618d7427395fb029014fd4e76b9228e8a59ca4317992ea9b538` | `978956e5d1538f465b0c192d71df934e84f26f6bce6c95d36c94ffe245182352` |
+
+Each arm passed the following historical checks. The shared initial digest was `266970ea8083834c4fdca9b97b5e23fe98db8e874daa2214f1e2d40688d567f3`. Compare endpoint identities with `arms.A.endpoint` and `arms.B.endpoint` in the [authenticated aggregate](figures/ii23b-aggregate.json).
 
 Save step one and record next-batch identity, loss and both clipped gradient norms. In a fresh process check the SHA-256 manifest, complete tensor digest, optimizer step, stored rate, label count, semantic digest, rendering, arm, depth, pointer, source policy, approval and ledger identity. Require exact next-probe parity before applying step two. Publish the covering save at two and save every 32 steps. Keep rolls 480 and 512 and pin 512 by hard link. Reopen and verify them for review. Check the trained state again after scoring.
 

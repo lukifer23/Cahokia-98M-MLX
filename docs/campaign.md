@@ -2,7 +2,9 @@
 
 ## Cahokia II
 
-On December 11 the operator raised the physical allocation allowance by 25%, from 20 to 25 GiB. The 15 GiB device reserve and 2 GiB temporary-save allowance are unchanged. Earlier storage numbers below describe the old limit. Both lineages share the same 168-hour ledger, one compute slot, the original 86-hour broad allocation and the existing disk reserves. The active phase is `managed-ii-broad`. The first pinned review took place at update 532 after 2,002,944 text targets. In response to the operator’s request for a longer uninterrupted session, the next managed pause is at 24 charged II broad hours. Scheduled saves and evaluations continue inside that session. The old 48-hour review did not occur. The [current operating record](progress.md#cahokia-ii-opening) separates the two trajectories. The table below is the original budget proposal. No second training branch is planned for II.
+**Paused after the [II.3b comparison](progress.md#ii3b-handoff).** The II broad worker stopped at update 77,604. The separate readout comparisons used frozen II.1 weights. There is no open training or assessment allocation. The 24-hour II review is historical. An early intervention superseded the planned 48-hour review.
+
+The shared limits remain 168 charged hours overall and 86 broad hours. The operator increased storage from 20 to 25 GiB on December 11. Keep 15 GiB physically free and 2 GiB available for temporary saves. After ledger 331 the balances were 102.656 h overall and 23.805 h shared broad. Earlier tables record the original plan and historical measurements.
 
 ## Cahokia I and shared infrastructure
 
