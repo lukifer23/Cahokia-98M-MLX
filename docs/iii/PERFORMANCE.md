@@ -428,7 +428,7 @@ At **21:39:28 UTC on December 14**, row 353 had applied update **11,275**. Its 5
 
 The continuation averaged **3,255 natural targets/s** over the first 5,802.83 elapsed seconds including startup, saves and checks. The synchronized rate including event work was 3,323/s. Both locks were held, peak MLX allocation was 2.41 GiB and swap remained at 211.56 MiB. The snapshot showed AC power, no thermal warning and 166.48 GiB of physical space free.
 
-These checks repeat the [same 14 documents and 12 procedural roots](#90-minute-health-update) at Standard depth. Each signed observation matches its applied journal entry. The first check inherited the previous validation timer. Four checks took 23.34 seconds in total.
+These checks repeat the [same 14 documents and 12 procedural roots](#90-minute-health-update) at Standard depth. Each signed observation matches its applied journal entry. The first check inherited the previous validation timer. The first five checks took 28.95 seconds in total.
 
 | Applied | Pooled BPB | Python BPB | Direct exact | Required calls | False calls | Right value | Joint | Supported joint | Roots with support | Supplied exact | Echo genuine / adjacent |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -436,10 +436,49 @@ These checks repeat the [same 14 documents and 12 procedural roots](#90-minute-h
 | 7,898 | 1.69833 | 1.83717 | 5/18 | 10/23 | 0/18 | 6/23 | 1/23 | 0/23 | 0 | 5/24 | 0 / 0 |
 | 9,487 | 1.56636 | 1.49369 | 7/18 | 10/23 | 0/18 | 5/23 | 1/23 | 0/23 | 0 | 6/24 | 1 / 1 |
 | 11,075 | 1.54668 | 1.48534 | 8/18 | 10/23 | 0/18 | 6/23 | 5/23 | 5/23 | 2 | 11/24 | 0 / 0 |
+| 12,664 | 1.53273 | 1.49084 | 7/18 | 10/23 | 0/18 | 1/23 | 1/23 | 0/23 | 0 | 13/24 | 1 / 1 |
 
 Direct requires an exact terminated reply without a call when none was needed. Joint requires the call, correct execution value and exact terminated reply on the same presentation. Support additionally checks the program against the reference or perturbations. Supplied exact uses genuine verified returns. The two echo columns score one paired root, one point per reply.
 
 - **Language improved on 13/14 documents** from 6,318 to 11,075. Python recovered after the rise at 7,898. Two documents per domain make these observations sensitive to individual examples.
 - **Five supported joint replies came from two roots** at 11,075. One used the reference action program. Four used a structurally equivalent program on clock variations of one arithmetic problem. All five had two-digit targets. The one joint reply at each earlier check was accidental agreement on an edit.
-- Autonomous exact replies rose from 9/41 to 14/41. Binding was 3/4 at both ends. The model still missed 13/23 required calls at 11,075. Every required call ended after one instruction at all four checks. Neither the complete matched action nor the true temporal transition succeeded at any check.
-- Copy succeeded each time. Both echo values were correct only at 9,487. At 11,075, 13/24 genuine supplied replies had the right width, 23/24 the right sign and 21/24 a proper turn terminator. One three-digit supplied reply was exact. Earlier improvements on this small panel have reversed, so keep the full foundation criteria unchanged.
+- Autonomous exact replies rose from 9/41 to 14/41. Binding was 3/4 at both ends. The model still missed 13/23 required calls at 11,075. Every required call ended after one instruction at the first five checks. Neither the complete matched action nor the true temporal transition succeeded at any check.
+- Copy succeeded each time. Both echo values were correct at 9,487 and 12,664. At 11,075, 13/24 genuine supplied replies had the right width, 23/24 the right sign and 21/24 a proper turn terminator. One three-digit supplied reply was exact. At 12,664 the genuine supplied count rose to 13/24 while supported autonomous joint success fell to zero. Keep the full foundation criteria unchanged.
+
+## Why five computations reversed
+
+**Operand binding is the immediate failure.** This is a read-only analysis of existing records through update 12,664. The five supported autonomous successes at 11,075 all became incorrect executions on the next check. No required call decision changed. In all five cases, the first operation stayed the same and the writer switched from using the two literals in display order to using the **second literal twice**. The left selection changed. On the four addition variants the previous operand order was already reversed relative to the reference, which is valid by commutativity. One subtraction and four versions of one addition are two independent problems. The reader received a wrong value in each case. Faithfully reading it could only give a wrong answer.
+
+### Checking the labels
+
+- All 16 opening receipts match the dedicated repeated batch. It contains two action calls, one per order, four forward register first instructions and three integrated first instructions using other positions. Opening repetitions contribute no fresh roots.
+- Through 12,664, replay matched the production work digest and exposure counters on all 762 fresh writer-bearing batches. For each two-key action prompt, parse the displayed key assignments and the requested expression independently. Resolve the operand indices by matching key strings, apply signed arithmetic and compare with the recorded example, execution, tokenized prefix, shifted answer and terminator. Check CALL alignment, masks, first instruction, HALT and absence of fields on retrieval. **All 2,104 fresh calls and 2,104 matched direct rows passed.** This rules out swapped training labels on the checked prefix.
+- Each of 1,052 fresh roots trained both literal orders and neither repeated a literal. Forward and reverse counts were equal at every depth (264 each at Fast, 524 each at Standard, 264 each at Deep). During the 133 event batches between checks the 268 writer targets were split 134/134.
+- Each root changes operation **and** order together. Addition was forward 581/1,052 times and subtraction 471/1,052. All 60 combinations of ordered key names and operation occurred in both directions somewhere. But holding the ordered names, values and operation fixed, only 12 of 2,072 distinct combinations occurred in both directions, even allowing different wording and clocks. This is weak direct practice on reversing the same calculation.
+
+### What the writer learned
+
+On the 16 action roots of the larger Standard diagnostic at 6,243, a supplied marker fixes routing. Resolve the unique single-instruction tape matching the recorded fingerprint among legal addresses. Require agreement with both field grades, the opcode, HALT and executed-value grade. The last column is a descriptive shortcut using the **same chosen opcode** with literals always taken in display order.
+
+| Requested operation | Prompts | Correct opcode | Forward / reverse / duplicate | Correct value | Display-order shortcut |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Addition | 11 | 11 | 7 / 0 / 4 | 7 | 11 |
+| Subtraction | 16 | 16 | 16 / 0 / 0 | 11 | 11 |
+| Multiplication | 5 | 0 | 5 / 0 / 0 | 0 | 0 |
+| All | 32 | 27 | 28 / 0 / 4 | 18 | 22 |
+
+Six roots had both computation values correct. **None had both reference address pairs correct.** Reversing an addition is a valid alternative. Subtraction is the stronger test. Every forward subtraction succeeded and every reverse subtraction failed. Seven roots also retrieved both keys correctly without a call, yet only four of those seven subtractions succeeded. All 32 prompts used at least one operand outside the fresh foundation action range of −19 to 19. Development names and wording also differ. These observations leave in-distribution generalization unresolved.
+
+### Training and architecture
+
+| Training interval | Left / right labels each | Mean left NLL | Mean right NLL | Opcode including HALT NLL |
+| --- | ---: | ---: | ---: | ---: |
+| Fresh through 6,243 | 1,040 | 0.9852 | 0.9904 | 0.1729 |
+| 6,244–12,664 | 1,064 | 0.8066 | 0.8061 | 0.0680 |
+| 11,076–12,664 only | 268 | 0.8175 | 0.8227 | 0.0704 |
+
+Divide summed negative log likelihood by the actual label count in each interval. These are online training losses. A rule putting half its probability on each displayed literal scores 0.6931 nats per address. The model also competes against register constants, so the gap cannot separate uncertain ordering from probability spent elsewhere. Both sides struggle similarly. Clipping occurred on 109/113 writer-bearing updates between checks. This does not identify an optimizer cause.
+
+The [field losses](../../src/cahokia/iii/objectives.py) and [decoder](../../src/cahokia/compute/program.py) use matching legal addresses. Independent left and right choices can select the same literal. Some tasks legitimately reuse an operand. The [writer](../../src/cahokia/iii/model.py) reads one first-pass marker state, before the result or later messages. All 352 supplied-marker tape identities matched across the five existing depth and message settings. Additional passes cannot revise these selections. The records do not contain address logits or establish an architectural capacity limit.
+
+**Next discriminator, subject to a separate decision.** First stratify the existing science review by requested operand order, duplicate selection and same-root clean retrieval. For a separate diagnostic, cross both display orders with both subtraction directions on identical facts. Keep the names, operation, clock and wording fixed within each root. Test familiar ranges before separately varying names, phrasing and range. Require both subtraction directions and invariance under display reversal, then report the intersection with exact terminated answers. If familiar binding fails, the smallest training change to test is replacing a balanced subset of action pairs with same-operation reversals, preserving total calls, direct labels and operation frequencies across blocks. If only transfer fails, vary the failing factor instead. Consider an address mechanism change only if matched supervision still fails on seen contexts. No decoder restriction, curriculum change or new evaluation was applied.
