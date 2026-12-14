@@ -57,3 +57,9 @@ class Screen(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 plan.immutable(target,dict(steps=513))
             self.assertEqual(plan.read_json(target),dict(steps=512))
+            self.assertEqual(target.read_bytes(), b'{"steps":512}\n')
+            alias=target.with_name("alias.json")
+            alias.symlink_to(target)
+            with self.assertRaises(FileExistsError):
+                plan.immutable(alias,dict(steps=513))
+            self.assertEqual(target.read_bytes(), b'{"steps":512}\n')

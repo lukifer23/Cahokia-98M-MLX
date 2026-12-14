@@ -270,6 +270,12 @@ Total 770.813 charged seconds including 171.991 shared training seconds, 813.205
 
 Both arms matched the step-zero state, checked zero-residual identity, exercised full and cached decoding across all depths, verified exact continuation at step one and confirmed unchanged frozen state after review. The largest full-sequence relative cache difference during preflight was 0.00745 against the 0.05 limit. The largest matched slowdown was below 1%. Peak MLX allocation across training and review was under 1.7 GiB. Review memory availability stayed at or above 63%, swap at 312.88 MiB and no thermal warning was recorded. The 72 document and 64 repository losses were identical to their calibrated references. See [checkpoint identities](checkpoints.md#ii3b-isolation).
 
+#### Public checks after close
+
+With MLX imports blocked the receipt test initially failed because the directory sync imported the full training package. The development version syncs the directory descriptor directly, preserving the exclusive-create mode, canonical bytes, newline and file sync. Tests in a temporary directory reject an existing file and a symlink. No campaign receipt changed. Historical private reproduction stays at `dcf616f`.
+
+The CPU selection passed 66 checks with the registered tokenizer and real Wasmtime. With an empty campaign directory the runner reported 62 tests, three skipped, including a class-level skip for the tokenizer. For a focused public check run `python -m unittest tests.test_ii23b_data tests.test_ii23b_admission tests.test_ii23b_report tests.test_ii23_screen.Screen.test_immutable_receipt` with the project environment. See the [release audit](figures/README.md#ii3b-aggregates) for table and plot reproduction. This pass checked recorded evidence without loading the model or repeating device qualification.
+
 #### Historical admission procedure
 
 This records the [runner](../scripts/ii23b.py) and [admission policy](../src/cahokia/runtime/ii23b.py) at experiment time. The original approval is spent.

@@ -31,12 +31,16 @@ SCOPE = "ii-2h frozen + II.3 late adapter only, superseding ii22-screen for weig
 
 
 def immutable(path, data):
-    from cahokia.training.checkpoint import fsync_path
+    """Publish a receipt without importing the MLX training package."""
     with path.open("xb") as f:
         f.write(ii22.canonical(data)+b"\n")
         f.flush()
         os.fsync(f.fileno())
-    fsync_path(path.parent)
+    directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
 
 
 def history():
