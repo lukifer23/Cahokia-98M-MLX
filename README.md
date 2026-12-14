@@ -1,6 +1,6 @@
 # Cahokia · Recurrent language modeling on Apple Silicon
 
-**Cahokia III passed its Metal opening and began its first bounded pretraining window on December 14, 2026.** The new MLX model combines shared recurrence, hybrid sequence mixing, explicit time, a learned program writer, verified WASM execution and a position-aware numerical reader. See [current progress](docs/iii/PROGRESS.md) for actual execution and measured outcomes.
+**Cahokia III passed its Metal opening and began its first bounded pretraining window on December 14, 2026.** The new MLX model combines shared recurrence, hybrid sequence mixing, explicit time, a learned program writer, verified WASM execution and a position-aware numerical reader. See the [90-minute results](docs/iii/PERFORMANCE.md#90-minute-health-update) and [current progress](docs/iii/PROGRESS.md).
 
 [III design](docs/iii/MASTER_PLAN.md#implemented-design) · [Progress](docs/iii/PROGRESS.md) · [Verification matrix](docs/iii/COVERAGE.md) · [Historical evidence](docs/research-report.md)
 

@@ -95,3 +95,52 @@ The three component norms are from event gradients before clipping. Standard clo
 | Opening model tensors | `1cc64600033c90c8d36db35ab65cffce3a2f8cd4920b644a94413906762ab67a` |
 | Opening optimizer tensors | `7c6d8ec4fcd8d7a4f08b2ee442f5b164b4ea5f6b1c7b4b929e52b5ecb6ccb6c0` |
 | First broad covering state | `22a795d9a7bc500bcc845e9a62f2f79a1db48a4adb50c2d489beda11f30f45f5` |
+
+## 90-minute health update
+
+On December 14, the first broad window used ledger row 347 and the same frozen production source `ef82052`. The third periodic observation, at update **4,733**, covered 4,324 natural batches and 393 fresh procedural batches. The 16 opening updates are separate. This is an in-training observation. The next timed recovery roll at 5,243 covered it. No new training window or advancement was requested.
+
+### Training and throughput
+
+| Update | Natural targets | Fresh examples | End-to-end targets/s | Synchronized targets/s | Text loss | Event objective | Validation s |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1,566 | 5,820,416 | 2,064 | 3244 | 3314 | 5.1095 | 2.7801 | 5.88 |
+| 3,145 | 11,751,424 | 4,160 | 3247 | 3313 | 4.7199 | 1.8699 | 5.64 |
+| 4,733 | 17,711,104 | 6,288 | 3252 | 3317 | 4.2612 | 1.2509 | 5.11 |
+
+End-to-end rates use the interval from the broad ledger start through the publication time of each periodic receipt, including startup, checkpoints and evaluation. The final training charge will come from the closed ledger. Synchronized rates divide natural targets by all synchronized text and event update time. Text-only synchronized throughput at the third check was 3,499/s. Loss columns average the last 100 applied updates of each stream. At 4,733, 40/100 recent natural updates and all 100 procedural updates clipped. Their median gradient norms were 0.935 and 4.563 and their median multipliers were 1.000 and 0.219.
+
+### Fixed development observations
+
+Fourteen complete documents, two per domain, were identical at all three checks. Lower BPB is better. Pooled BPB fell **16.5%** from the first observation to the third, and Python BPB fell **23.7%**. All 14 documents had lower loss at the third check. These are short, repeatedly observed samples. They cannot establish broad generalization.
+
+| Domain | Labels | BPB at 1,566 | BPB at 3,145 | BPB at 4,733 |
+|---|---:|---:|---:|---:|
+| dialogue | 661 | 2.1618 | 1.9982 | 1.9724 |
+| educational | 1,043 | 1.7738 | 1.7548 | 1.6513 |
+| encyclopedic | 1,175 | 2.0862 | 1.9671 | 1.6898 |
+| math | 3,806 | 1.9663 | 1.8397 | 1.7271 |
+| pooled | 22,412 | 2.1133 | 1.9805 | 1.7639 |
+| python | 8,327 | 2.5020 | 2.3401 | 1.9089 |
+| records | 4,293 | 1.9151 | 1.8067 | 1.7219 |
+| science | 3,107 | 1.8592 | 1.7102 | 1.5823 |
+
+Each Standard health check used one root per family, with 91 presentations including 41 autonomous requests. The dependent variants share a scenario. The five correct computations at 4,733 came from only two roots.
+
+| Measure | 1,566 | 3,145 | 4,733 |
+|---|---:|---:|---:|
+| Exact terminated autonomous answer | 1/41 | 4/41 | 12/41 |
+| Correct direct answer without calling | 1/18 | 1/18 | 8/18 |
+| Required call made | 8/23 | 10/23 | 9/23 |
+| Unnecessary call | 0/18 | 0/18 | 0/18 |
+| Valid executions among calls | 8/8 | 10/10 | 9/9 |
+| Correct computed value | 1/23 | 1/23 | 5/23 |
+| Correct call, value and terminated answer together | 0/23 | 0/23 | 1/23 |
+| Same success with a supported program | 0/23 | 0/23 | 0/23 |
+| Supplied verified result, exact answer | 1/24 | 7/24 | 3/24 |
+| Genuine and substituted supplied pair both exact | 0/1 | 0/1 | 1/1 |
+| Direct time answers exact | 0/4 | 0/4 | 0/4 |
+
+At 4,733 the model correctly copied the selected number and followed both the genuine and substituted single-digit payloads on the one echo root. It also returned the right number for the opposite-sign control. Broader supplied exact performance fell from 7 to 3 out of 24. Four correct computations were variants of the same clock-invariance scenario and none ended in an exact answer. The single joint success on an edit used a program that failed an operand perturbation. Preserve this as accidental agreement. There was no supported joint success or correct matched action pair.
+
+The [preselected larger endpoint diagnostic](EVALUATION.md#first-broad-endpoint--diagnostic-selection) tests whether these behaviors recur on more roots. The three health receipts share protocol `845aa2b47b7c5fe9bee46a51167e60d9e1b9fe34244b0dd549d990e3b9eb1c8f`, panel `9faf6b2d96e07e3bd026123b70b9341b1500d8117decf346298d2116e95574b4` and document identity `374ef6b6012e265ce2043494a3ba5f42d1df792df7dd4f45143b52799f71d68a`. Each observation's chain matches the corresponding signed training journal entry.

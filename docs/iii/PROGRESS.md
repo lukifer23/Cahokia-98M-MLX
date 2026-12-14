@@ -24,6 +24,8 @@ At intake GitHub main was `837cf88`, row 331 closed, both locks free and III uni
 - At 905.57 charged seconds update 801 had 2,949,120 natural targets and 1,040 fresh presentations. At 1,802.86 seconds update 1,573 had 5,849,088 targets and 2,064 presentations. The respective live rates were 3,257 and 3,244 natural targets/s. The first scheduled roll covered update 1,065 in 4.28 seconds. These snapshots include applied work beyond the latest roll.
 - The first periodic health measurement at 1,566 took 5.88 seconds. Pooled BPB was 2.1133 on 14 documents including two Python groups at 2.5020. The tiny panel had eight required calls out of 23, zero false calls out of 18, one correct computation and zero joint successes. The [endpoint diagnostic selection](EVALUATION.md#first-broad-endpoint--diagnostic-selection) preserves a larger, separate comparison.
 
+- The [90-minute observation](PERFORMANCE.md#90-minute-health-update) at update 4,733 covered 17,711,104 natural targets and 6,288 fresh examples. Pooled BPB fell to 1.7639 and Python to 1.9089 on the fixed health panel. Twelve of 41 autonomous replies were exact. One of 23 required computations gave the right value and reply together, but its program failed a perturbation check. The timed checkpoint at 5,243 covered the observation.
+
 Use `status` and the live ledger for worker ownership. Do not start another worker or alter the authenticated source set. After the authorized stop, verify the rolls, retain the endpoint and perform only the bounded development review. Any further training requires a new decision.
 
 ## Earlier engineering handoff · December 14, 2026
