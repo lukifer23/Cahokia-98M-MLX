@@ -1,5 +1,7 @@
 # Cahokia model card
 
+**II.3b is a [prospective comparison](docs/evaluation.md#ii3b-matched-serialization).** There are no II.3b weights, capabilities or release. Individual digit targets would change numerical supervision only. Inference still considers the full tied vocabulary. Even a qualified supplied reader would leave autonomous routing and temporal behavior unresolved.
+
 ## II.3 · Experimental readout at step 512
 
 A frozen 97,536,768-parameter II.1 backbone at 76,804 plus 102,912 learned numerical parameters makes **97,639,680** total. Only the latter received updates. A successful execution can influence the ordinary tied decoder at the marker and during its answer. The additional weights and their optimizer remain private and depend on that exact base. The last broad worker checkpoint at 77,604 is a separate, preserved historical endpoint.

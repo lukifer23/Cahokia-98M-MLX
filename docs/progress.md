@@ -1,5 +1,7 @@
 # Campaign progress
 
+**II.3b preparation only** · [Decision package](#ii3b-preparation) · [Proposed comparison](evaluation.md#ii3b-matched-serialization) · [Conditional clean start](cahokia-ii.md#clean-start-after-ii3)
+
 **Closed at adapter step 512** · [II.3 handoff](#ii3-handoff) · [Earlier audit](#ii3-audit-handoff) · [II.2 screen handoff](#ii2-screen-handoff) · [II.2 investigation](#ii2-readout-handoff) · [Two-hour handoff](#two-hour-handoff) · [II.1 controlled intervention](#cahokia-ii1-early-intervention) · [Living paper](research-report.md#cahokia-ii1) · [Evidence](figures/README.md#ii1-refinement). Entries before the freeze describe Cahokia I.
 
 ## Initial qualification and first broad tranche
@@ -423,3 +425,11 @@ The model source had seen 298,795,008 natural targets, 61,424 fresh events, 193,
 [Ledger 310–321](qualification.md#ii3-screen-verification) closed after 100.053 training seconds and 277.507 assessment seconds. Remaining campaign allowance was 102.870 hours, including 23.853 shared broad hours. Allocation was 19.973/25 GiB with about 175.6 GiB physically available. After the 2 GiB temporary reserve, 3.027 GiB remained under the project cap. No open worker, lock or charge remained. Physical reserve stays at 15 GiB.
 
 Use the [public comparison](figures/ii23-screen.json), [figure](figures/ii23-screen.svg) and [evaluation record](evaluation.md#ii3-screen-review) for review. The original broad status command still reports 77,604. Do not resume that worker or run a second screen. The [next proposal](research-report.md#next-decision) is a numerical training-label change using the existing vocabulary. It needs new authorization, a separate registered protocol and explicit source and accounting decisions. There is no active training, export or III campaign.
+
+## II.3b preparation
+
+December 13, 2026. Development checkout from `f5200c6a7f19496a71875cf7ec792a429b44116f`, matching local and remote main. The broad worker was paused at 77,604 with no worker lock, no open session and 698,589,184 usable natural targets remaining. Ledger 321 was the last charge. The CLI showed 102.870 h remaining, 23.853 h shared broad, 19.973 GiB allocated and about 175 GiB physically available. The 2 GiB staging allowance leaves 3.027 GiB under the cap. No cursors or receipts changed. Neither the model at 76,804 nor the retained adapter was loaded.
+
+[Public cross-check](figures/README.md#ii3b-aggregates) and [analysis](research-report.md#ii3b-hypothesis) confirm the failure to recover magnitude. The nominal next interval contains 26,843 BPE labels versus 36,123 individual-digit labels. [The protected builder](data.md#ii3b-paired-data) must still determine exact overlaps, replacements, final counts and hashes under a new decision.
+
+**Decision requested, no run admitted.** Authorize one sequential matched comparison on one frozen base only if the narrow disposable-control exception is acceptable. [Admission](qualification.md#ii3b-admission) limits shared training to 480 seconds within 1,800 total, leaving at least 23.720 shared and 102.370 total hours at maximum spend. The candidate-only alternative allows 240 within 960 seconds and supports descriptive comparisons. No result authorizes integration, further training or III.

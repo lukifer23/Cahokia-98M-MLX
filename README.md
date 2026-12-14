@@ -2,6 +2,8 @@
 
 Cahokia II is a **97,536,768-parameter** decoder training from scratch on an 18 GiB Apple M3 Pro. Can a small model select a program, use its verified result between passes and answer a time-dependent question correctly? We study this in one model with one training history. Our contribution is the integration and measurement. [Prior work and attribution](docs/research-report.md#cahokia-ii-methods-and-attribution) · [Source review](docs/research-sources.md)
 
+**II.3b is prepared and awaiting a separate decision.** The [matched screen](docs/evaluation.md#ii3b-matched-serialization) would compare canonical BPE and one existing token per digit under equal example budgets. Both adapters start from the same initialization. Neither arm has run. [Decision and limits](docs/qualification.md#ii3b-admission) · [Scientific rationale](docs/research-report.md#ii3b-hypothesis) · [III feasibility](docs/cahokia-ii.md#clean-start-after-ii3)
+
 ## II.3 · A learned sign and an unresolved magnitude
 
 **Paused after a failed qualification.** We trained a 102,912-parameter readout for 512 updates on the frozen II.1 backbone, retaining II.2 and all its compute charges. With verified results supplied, signs improved from 47 to **96/96**, and changing the value changed 60 replies. **Zero of 96** were exact. On the original 16 required tasks the ordinary decoder produced one correct program, result and terminated answer together. All 72 language documents and 64 independent Python repositories retained identical loss. No training window is open.
