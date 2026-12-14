@@ -150,7 +150,13 @@ class ModelSpec:
             leaves=len(shapes),
             groups=counts,
             reader=sum(math.prod(s) for k, s in shapes.items() if k.startswith("reader.")),
-            state_bytes=12 * parameters - 4 * counts["muon"],
+            # FP32 weights, Muon velocity, two AdamW moments, three U64
+            # step counters and three F32 learning rates, before file headers.
+            state_bytes=4 * parameters
+            + sum(
+                math.prod(s) * (8 if kind == "U64" else 4)
+                for s, kind in self.optimizer_inventory().values()
+            ),
         )
 
 
@@ -192,6 +198,7 @@ class TrainingSpec:
             or min(self.event_intervals) < 2
             or self.text_targets % self.context
             or self.event_rows % self.event_microbatch
+            or self.event_rows < 16
             or self.event_rows % 4
             or self.decay_fraction >= 1
             or self.weight_decay >= 1

@@ -74,6 +74,16 @@ def report(config):
             clipped=sum(r["clip_multiplier"] < 1 for r in values),
             multiplier_median=statistics.median(r["clip_multiplier"] for r in values),
             seconds=seconds[stream],
+            median_seconds={
+                k: statistics.median(r[k] for r in values)
+                for k in (
+                    "preparation_seconds",
+                    "forward_backward_seconds",
+                    "reduction_seconds",
+                    "optimizer_seconds",
+                    "synchronized_seconds",
+                )
+            },
             losses={
                 key: dict(
                     total_nll=sum(r["losses"][key]["nll"] for r in values),
@@ -104,6 +114,7 @@ def report(config):
         uncovered_or_repeated_natural=attempted["natural"] - natural,
         natural_remaining=run["targets"] - natural,
         recent=metrics,
+        release_checks=release_costs(path, recent.get("opening", ())),
         charged_seconds=charged,
         assessments=evaluation_costs(path, committed),
         charged_targets_per_second=natural / charged if charged else None,
@@ -174,4 +185,36 @@ def evaluation_costs(path, committed):
         unsuccessful_or_open=sum(r["outcome"] != "completed" for r in rows),
         periodic_seconds_inside_training=sum(x[1]["seconds"] for x in health),
         periodic=[x[1] for x in sorted(health, key=lambda t: t[0])[-8:]],
+    )
+
+
+def release_costs(path, opening):
+    """Summarize isolated probes and durable publication latency without prompts or tensors."""
+    from .artifacts import check
+
+    tests = []
+    for file in sorted((path / "initial").glob("*.json")):
+        rec = check(read_json(file))
+        data = rec["proof"]
+        tests.append(
+            dict(
+                ledger=rec["ledger"],
+                groups=data["transforms"],
+                dispatch=data["dispatch"],
+                global_attention=data["global_attention"],
+                kernels={
+                    d: {stream: row[stream]["microbatches"] for stream in ("text", "event")}
+                    for d, row in data["calibration"].items()
+                },
+            )
+        )
+    saves = [check(read_json(p))["seconds"] for p in (path / "publications").glob("*.json")]
+    restores = [check(read_json(p))["seconds"] for p in path.glob("restore-*/*.json")]
+    return dict(
+        preflight=tests,
+        median_save_seconds=statistics.median(saves) if saves else None,
+        median_restore_seconds=statistics.median(restores) if restores else None,
+        first_post_update_finite_seconds=next(
+            (r["post_update_finite_seconds"] for r in opening if r["update"] == 1), None
+        ),
     )

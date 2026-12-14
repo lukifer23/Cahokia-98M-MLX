@@ -18,6 +18,9 @@ class Specification(unittest.TestCase):
         self.assertEqual(
             summary["groups"], {"muon": 66_650_112, "embedding": 12_582_912, "auxiliary": 713_216}
         )
+        self.assertEqual(
+            summary["state_bytes"], 12 * summary["parameters"] - 4 * summary["groups"]["muon"] + 36
+        )
         self.assertEqual(sum(partition(k) == "muon" for k in c.model.inventory()), 84)
         for d in (1, 2, 3):
             self.assertEqual(c.model.order(d), (0, 1, 2, 3, 4) + (5, 6) * d + (7, 8, 9, 10, 11))
@@ -68,10 +71,53 @@ class ProductionForward(unittest.TestCase):
 
         self.assertEqual(set(check_forward(self.model, self.mx.float32, 1e-4)), {"1", "2", "3"})
 
+    def test_short_grouped_attention_gradients(self):
+        from cahokia.iii.model import attention
+        from cahokia.iii.checks import relative_error
+
+        mx = self.mx
+        spec = self.model.config.model
+        for length, history in ((1, 1), (1, 1025), (3, 258), (8, 37)):
+            q, k, v = [
+                mx.random.normal((2, h, n, spec.dim), key=mx.random.key(351 + i + history))
+                for i, (h, n) in enumerate(
+                    ((spec.heads, length), (spec.kv_heads, history), (spec.kv_heads, history))
+                )
+            ]
+            mask = (
+                mx.arange(history)[None, None, None, :]
+                <= (history - length + mx.arange(length))[None, None, :, None]
+            )
+            values = []
+            gradients = []
+            for reference in (True, False):
+
+                def objective(query, key, value):
+                    out = attention(query, key, value, mask, reference)
+                    return mx.sum(mx.square(out)), out
+
+                (_, out), grad = mx.value_and_grad(objective, argnums=(0, 1, 2))(q, k, v)
+                mx.eval(out, grad)
+                values.append(out)
+                gradients.append(grad)
+            self.assertLess(relative_error(*values), 1e-4)
+            for a, b in zip(*gradients, strict=True):
+                self.assertLess(relative_error(a, b), 1e-4)
+        self.assertEqual(values[-1].shape, q.shape)
+
     def test_wrap_and_reset(self):
         from cahokia.iii.qualification import check_cache
 
         self.assertLess(check_cache(self.model, 2, self.mx.float32), 1e-4)
+
+    def test_cpu_bf16_paths(self):
+        from cahokia.iii.checks import check_forward
+        from cahokia.iii.qualification import check_cache
+
+        short = check_forward(self.model, self.mx.bfloat16, 0.25)
+        for depth in (1, 2, 3):
+            self.assertLess(short[str(depth)]["hidden_relative"], 0.05)
+            self.assertLess(check_cache(self.model, depth, self.mx.bfloat16), 0.05)
 
     def test_reset_and_causal_isolation(self):
         m, mx = self.model, self.mx

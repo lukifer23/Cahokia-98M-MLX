@@ -47,13 +47,32 @@ class Forward(NamedTuple):
 
 def attention(q, k, v, mask, reference):
     factor = q.shape[-1] ** -0.5
-    if reference or q.shape[2] <= 8:
-        # MLX vector SDPA does not expose a VJP for all short shapes.
+    if reference:
         groups = q.shape[1] // k.shape[1]
         scores = q.astype(mx.float32) @ mx.repeat(k.astype(mx.float32), groups, 1).swapaxes(-1, -2)
         probs = mx.softmax(mx.where(mask, scores * factor, -mx.inf), axis=-1)
         return (probs @ mx.repeat(v.astype(mx.float32), groups, 1)).astype(q.dtype)
+    if q.shape[2] <= 8:
+        # Keep a VJP for short queries. Fold query groups into the short row
+        # dimension rather than expanding every key and value along the cache.
+        batch, heads, length, dim = q.shape
+        kv = k.shape[1]
+        rows = (batch, kv, heads // kv * length)
+        query = q.astype(mx.float32).reshape(*rows, dim)
+        scores = query @ k.astype(mx.float32).swapaxes(-1, -2)
+        scores = scores.reshape(batch, heads, length, k.shape[2])
+        weights = mx.softmax(mx.where(mask, scores * factor, -mx.inf), axis=-1)
+        return (
+            (weights.reshape(*rows, k.shape[2]) @ v.astype(mx.float32))
+            .reshape(q.shape)
+            .astype(q.dtype)
+        )
     return mx.fast.scaled_dot_product_attention(q, k, v, mask=mask, scale=factor)
+
+
+def append_kv(previous, k, v, tags):
+    pk, pv, pt = previous
+    return mx.concatenate([pk, k], 2), mx.concatenate([pv, v], 2), mx.concatenate([pt, tags], 1)
 
 
 class Mixer(nn.Module):
@@ -101,7 +120,7 @@ class Mixer(nn.Module):
             tags[:, -pad:],
         )
 
-    def attend(self, q, k, v, segment, previous, offset, reference):
+    def attend(self, q, k, v, segment, previous, offset, reference, append=append_kv):
         spec = self._spec
         local = self._kind == "S"
         dims = spec.dim if local else spec.dim // 2
@@ -117,12 +136,11 @@ class Mixer(nn.Module):
             )
 
         q, k = rope(q), rope(k)
+        length = q.shape[2]
         tags = segment
         if previous is not None:
-            pk, pv, pt = previous
-            k, v = mx.concatenate([pk, k], 2), mx.concatenate([pv, v], 2)
-            tags = mx.concatenate([pt, segment], 1)
-        length, total = q.shape[2], k.shape[2]
+            k, v, tags = append(previous, k, v, segment)
+        total = k.shape[2]
         window = spec.window if local else total
         saved = (k[:, :, -window:], v[:, :, -window:], tags[:, -window:])
         chunks = []

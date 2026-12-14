@@ -1,6 +1,8 @@
-"""A single ephemeral CPU update at production geometry, with no private inputs or retained state."""
+"""Two CPU applications across a real restart on public inputs. Retain no model state."""
 
 import os
+from time import monotonic
+import json
 import subprocess
 import sys
 import tempfile
@@ -94,7 +96,9 @@ class Boundary(unittest.TestCase):
             stepper = Stepper(model, optimizer, dtype=mx.float32, compile=False)
             if leg == "restart":
                 original = read_json(home / "saved.json")
+                start = monotonic()
                 resumed = restore(head(rolls), config, run, model, optimizer, original["identity"])
+                restored = monotonic() - start
                 self.assertEqual(resumed, original)
                 with self.assertRaisesRegex(ValueError, "state replaced"):
                     stepper.advance(
@@ -125,6 +129,15 @@ class Boundary(unittest.TestCase):
                     digests(model, optimizer)["optimizer"], resumed["tensors"]["optimizer"]
                 )
                 self.assertEqual(inspect(head(rolls), config, run), resumed)
+                if os.environ.get("CAHOKIA_III_TIMINGS") == "1":
+                    print(
+                        json.dumps(
+                            dict(
+                                restore_seconds=restored,
+                                continuation_seconds=applied["synchronized_seconds"],
+                            )
+                        )
+                    )
                 return
             p = Progress()
             initial = stepper.probe(data, engine, p, data.targets)
@@ -148,12 +161,13 @@ class Boundary(unittest.TestCase):
             )
             p, metrics = stepper.advance(data, engine, p, data.targets)
             self.assertEqual(metrics["work"], initial["work"])
+            self.assertGreater(metrics["post_update_finite_seconds"], 0)
             self.assertAlmostEqual(metrics["loss"], initial["loss"], places=5)
             journal.append(metrics)
             probe = stepper.probe(data, engine, p, data.targets)
             self.assertEqual(probe["schedule"], ["opening", 1, 2])
             self.assertEqual(probe["work"], initial["work"])
-            _, updated = publish(
+            saved, updated = publish(
                 rolls,
                 run,
                 model,
@@ -170,6 +184,27 @@ class Boundary(unittest.TestCase):
                 self.assertNotEqual(updated["tensors"][name], parent["tensors"][name])
             self.assertEqual(len(list(rolls.glob("u*-*"))), 2)
             write_json(home / "saved.json", updated)
+            published = read_json(home / "publications" / (saved.name + ".json"))
+            actual = sum(x.stat().st_size for x in saved.iterdir())
+            from cahokia.iii.report import release_costs
+
+            costs = release_costs(home, [metrics])
+            self.assertEqual(
+                costs["first_post_update_finite_seconds"], metrics["post_update_finite_seconds"]
+            )
+            self.assertGreater(costs["median_save_seconds"], 0)
+            self.assertLess(config.model.summary()["state_bytes"], actual)
+            self.assertLess(actual, config.model.summary()["state_bytes"] + 2**20)
+            if os.environ.get("CAHOKIA_III_TIMINGS") == "1":
+                print(
+                    json.dumps(
+                        dict(
+                            bytes=actual,
+                            save_seconds=published["seconds"],
+                            **{k: v for k, v in metrics.items() if k.endswith("_seconds")},
+                        )
+                    )
+                )
 
 
 if __name__ == "__main__":

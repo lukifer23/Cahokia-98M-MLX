@@ -41,6 +41,8 @@ def check_cache(model, depth, dtype):
 
 
 def preflight(stepper, data, engine, guard):
+    from .profile import transformations, dispatch, global_attention
+
     model = stepper.model
     c = model.config
     model.parameter_inventory()
@@ -67,7 +69,9 @@ def preflight(stepper, data, engine, guard):
             event_work(replace(batch, depth=depth), t.event_microbatch),
         ):
             guard()
-            gradients, _, report = stepper.gradients(work)
+            gradients, norm, report = stepper.gradients(work, profile=True, guard=guard)
+            if depth == 2 and work.stream == "event":
+                result["transforms"] = transformations(stepper, gradients, norm, guard)
             groups = report["gradient_groups"]
             if not all(groups[key] > 0 for key in ("embedding", "outer", "shared")):
                 raise ArithmeticError("disconnected core")
@@ -84,6 +88,12 @@ def preflight(stepper, data, engine, guard):
             metrics[work.stream] = report
             del gradients
         result["calibration"][str(depth)] = metrics
+    guard()
+    record = max(
+        (ex.event for ex in batch.examples if ex.event.required), key=lambda e: len(e.program)
+    )
+    result["dispatch"] = dispatch(model, data.tokenizer, engine, record, stepper.dtype, guard)
+    result["global_attention"] = global_attention(model, stepper.dtype, guard)
     validate_optimizer(c, stepper.opt, 0)
     guard()
     return result

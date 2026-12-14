@@ -123,12 +123,22 @@ class Stepper:
             self.kernels[key] = grad
         return self.kernels[key]
 
-    def gradients(self, work):
+    def gradients(self, work, *, profile=False, guard=None):
         start = time.monotonic()
+        first = (work.stream, work.depth) not in self.kernels
+        trace = [] if profile else None
         gradient = self.kernel(work.stream, work.depth)
         grads = loss = stats = None
         for batch in work.batches:
+            if guard is not None:
+                guard()
+            if profile:
+                mx.eval(batch)
+                begin = time.monotonic()
             (value, terms), part = gradient(*batch)
+            if profile:
+                mx.eval(value, terms, part)
+                ready = time.monotonic()
             if grads is None:
                 grads, loss, stats = part, value, terms
             else:
@@ -136,6 +146,15 @@ class Stepper:
                 loss = loss + value
                 stats = stats + terms
             mx.eval(grads, loss, stats)
+            if profile:
+                trace.append(
+                    dict(
+                        gradient=ready - begin,
+                        accumulate=time.monotonic() - ready,
+                        rows=batch[0].shape[0],
+                        length=batch[0].shape[1],
+                    )
+                )
         done = time.monotonic()
         norm, groups = gradient_summary(grads, self.model.config.model)
         mx.eval(norm, groups)
@@ -156,6 +175,14 @@ class Stepper:
             forward_backward_seconds=done - start,
             reduction_seconds=time.monotonic() - done,
         )
+        if profile:
+            receipt["microbatches"] = dict(
+                compiled=self.compile,
+                new_kernel=first,
+                stream=work.stream,
+                depth=work.depth,
+                times=trace,
+            )
         return grads, norm, receipt
 
     def evaluate(self, work):
@@ -217,4 +244,10 @@ class Stepper:
         preparation = time.monotonic() - start
         result = self.step(work, progress.fraction(config, total), progress.update + 1)
         result["preparation_seconds"] = preparation
+        if progress.update == 0:
+            from .profile import finite
+
+            # One isolated repeat after the first real update. The fused check
+            # inside apply() remains mandatory on every step.
+            result["post_update_finite_seconds"] = finite(self.model, self.opt)
         return progress.applied(config, total, result), result
