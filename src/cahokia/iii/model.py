@@ -6,6 +6,7 @@ from typing import NamedTuple
 
 import mlx.core as mx
 import mlx.nn as nn
+from mlx.nn.utils import checkpoint
 from mlx.utils import tree_flatten
 
 from cahokia.model import EPSILON, Linear
@@ -315,7 +316,7 @@ class CahokiaIII(nn.Module):
                     def call(value, tag, boundary, layer=block):
                         return layer(value, tag, boundary, None, 0, reference)[0]
 
-                    x = nn.checkpoint(block, call)(x, segment, reset)
+                    x = checkpoint(block, call)(x, segment, reset)
                 else:
                     previous = None if cache is None else cache.slots[slot]
                     x, state = block(x, segment, reset, previous, offset, reference)

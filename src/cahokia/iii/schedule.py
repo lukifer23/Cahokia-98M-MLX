@@ -119,3 +119,17 @@ class Cursor:
     def at_cap(self, config, total):
         _, hi = BANDS[self.stage]
         return (self.text_steps + 1) * config.training.text_targets * 100 > hi * total
+
+
+def rate_fraction(config, cursor, total):
+    """Warm up by applied update, then cosine decay over the final token fraction."""
+    import math
+
+    cursor.validate(config)
+    train = config.training
+    used = cursor.text_steps * train.text_targets
+    if type(total) is not int or not 0 <= used < total:
+        raise ValueError("invalid planned natural target count")
+    ramp = min(1.0, (cursor.update + 1) / train.warmup)
+    phase = max(0.0, 1.0 - (1.0 - used / total) / train.decay_fraction)
+    return ramp * (0.1 + 0.9 * (1 + math.cos(math.pi * phase)) / 2)

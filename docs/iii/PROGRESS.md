@@ -27,3 +27,9 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 - Added versioned matched generators, independent reference solutions, real verified execution, role and field masks, causal signed progress, four stages and stage-local shuffled depths. Corrected a numeric delimiter rejected by the strict parser and replaced redundant operand reversal on comparison equality with an unequal contrast.
 - Six new public tests passed, including an audit of 1,024 rows at the production event shape. Each stage's 256 rows had 256 distinct inputs and exact family/depth proportions. The original cursor test revealed that changing the event count alone can describe the preceding valid update. Recovery also binds the optimizer step. A separate 768-root sweep checked every programmed member against Wasmtime.
 - Next implement differentiated objectives, optimizer, real accumulation and step accounting. No model update authorized.
+
+## Production training kernels
+
+- Added two shifted objectives, global denominator accumulation, per-objective receipts, exact optimizer tensor schemas, warmup and token decay, full hybrid clipping and finite-state checks. Teacher answers only see verified reference execution. Metrics separate routing, actual call labels, direct, returned, termination, opcode and both address streams.
+- Fixed the installed MLX checkpoint import. Eager CPU FP32 full-model gradients on one public computation matched exactly across all 119 leaves with and without recomputation. Three optimizer groups passed one isolated in-memory CPU application on fresh initialization and one public row. No model, state or campaign artifact was retained. A CPU JIT attempt was stopped after approximately 33 seconds compiling to keep checks lightweight. Production compiled Metal remains unexecuted.
+- Next implement inference, controlled evaluations, paired decisions and authenticated runtime.

@@ -128,6 +128,17 @@ class ModelSpec:
                 )
         return shapes
 
+    def optimizer_inventory(self):
+        result = {}
+        for i in range(3):
+            result[f"states.{i}.step"] = ((), "U64")
+            result[f"states.{i}.learning_rate"] = ((), "F32")
+        for name, shape in self.inventory().items():
+            group = ("muon", "embedding", "auxiliary").index(partition(name))
+            for slot in ("v",) if group == 0 else ("m", "v"):
+                result[f"states.{group}.{name}.{slot}"] = (shape, "F32")
+        return result
+
     def summary(self):
         counts = {"muon": 0, "embedding": 0, "auxiliary": 0}
         shapes = self.inventory()
