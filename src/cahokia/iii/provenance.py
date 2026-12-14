@@ -114,5 +114,11 @@ def binding(run, snapshot):
         evaluator=fingerprint([run["source"], run["environment"]]),
         checkpoint=snapshot["identity"],
         update=snapshot["update"],
+        stage=snapshot["progress"]["cursor"]["stage"],
+        previous=(
+            snapshot["progress"]["advances"][-1]["review"]
+            if snapshot["progress"]["advances"]
+            else None
+        ),
         model=snapshot["tensors"]["model"],
     )

@@ -74,6 +74,17 @@ def report(config):
             clipped=sum(r["clip_multiplier"] < 1 for r in values),
             multiplier_median=statistics.median(r["clip_multiplier"] for r in values),
             seconds=seconds[stream],
+            losses={
+                key: dict(
+                    total_nll=sum(r["losses"][key]["nll"] for r in values),
+                    labels=sum(r["losses"][key]["count"] for r in values),
+                )
+                for key in values[-1]["losses"]
+            },
+            median_gradient_by_component={
+                key: statistics.median(r["gradient_groups"][key] for r in values)
+                for key in values[-1]["gradient_groups"]
+            },
         )
     charged = sum(
         (r["seconds"] or 0.0) for r in entries() if r["phase"] in ("iii-qualify", "iii-train")
@@ -94,6 +105,71 @@ def report(config):
         natural_remaining=run["targets"] - natural,
         recent=metrics,
         charged_seconds=charged,
+        assessments=evaluation_costs(path, committed),
         charged_targets_per_second=natural / charged if charged else None,
         synchronized_text_targets_per_second=natural / seconds["text"] if seconds["text"] else None,
+    )
+
+
+def results(run, record):
+    """Actual charge of a committed review, separate from synchronized decoder timing."""
+    from .accounting import require_completed
+    from .admission import stored_review
+    from .protocol import gates
+
+    context = record["binding"]
+    ledger = require_completed(context["ledger"], "iii-review")
+    cost = ledger["seconds"]
+    summary = record["summary"]
+    check = None
+    if record["gate_protocol"]:
+        previous = stored_review(run, context["previous"]) if context["previous"] else None
+        check = gates(record, context["stage"], previous)
+    return dict(
+        report=record["identity"],
+        settings=record["settings"],
+        tier=record["tier"],
+        checkpoint=context["checkpoint"],
+        update=context["update"],
+        summary=summary,
+        scientific_predicates=check,
+        charged_seconds=cost,
+        charged_per_presentation_including_language=cost / summary["presentations"],
+    )
+
+
+def evaluation_costs(path, committed):
+    from .artifacts import check
+    from .protocol import validate
+
+    rows = [r for r in entries() if r["phase"] == "iii-review"]
+    health = []
+    for file in (path / "periodic").glob("*.json"):
+        rec = check(read_json(file))
+        evidence = rec["review"]
+        values = validate(evidence)
+        if evidence["tier"] != "health" or evidence["gate_protocol"]:
+            raise ValueError("unexpected periodic claim")
+        if evidence["binding"]["chain"] in committed:
+            health.append(
+                (
+                    rec["update"],
+                    dict(
+                        stage=rec["stage"],
+                        update=rec["update"],
+                        seconds=rec["seconds"],
+                        language=values["language"],
+                        actions=values["primary"]["actions"],
+                        routing=values["by_condition"]["all/autonomous"]["call_recall"],
+                        false_calls=values["by_condition"]["all/autonomous"]["false_calls"],
+                        writer=values["by_condition"]["all/marker"]["writer"]["all"],
+                    ),
+                )
+            )
+    return dict(
+        review_attempts=len(rows),
+        charged_seconds=sum(r["seconds"] or 0 for r in rows),
+        unsuccessful_or_open=sum(r["outcome"] != "completed" for r in rows),
+        periodic_seconds_inside_training=sum(x[1]["seconds"] for x in health),
+        periodic=[x[1] for x in sorted(health, key=lambda t: t[0])[-8:]],
     )

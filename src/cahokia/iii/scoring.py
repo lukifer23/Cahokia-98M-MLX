@@ -36,6 +36,7 @@ def decimal_score(target, predicted):
     got = predicted.removeprefix("-") if canonical else ""
     return dict(
         signed=target.startswith("-"),
+        polarity="negative" if target.startswith("-") else "zero" if target == "0" else "positive",
         width=len(want),
         formatted=canonical,
         sign=canonical and target.startswith("-") == predicted.startswith("-"),
@@ -43,6 +44,24 @@ def decimal_score(target, predicted):
         magnitude=want == got,
         places=[i < len(got) and v == got[-1 - i] for i, v in enumerate(reversed(want))],
     )
+
+
+def writer_counts(reference, program):
+    """Score actual invoked writers. Missing instructions count as failures through reference HALT."""
+    recorded = []
+    for i, (opcode, left, right) in enumerate((*reference, (0, -1, -1))):
+        observed = (
+            program[i] if i < len(program) else (0, -1, -1) if i == len(program) else (-1, -1, -1)
+        )
+        recorded.append(
+            dict(
+                opcode=opcode,
+                chosen=observed[0],
+                left=observed[1] == left if opcode else None,
+                right=observed[2] == right if opcode > 1 else None,
+            )
+        )
+    return recorded
 
 
 def grade(event, response, engine, *, expected=None):
@@ -71,6 +90,11 @@ def grade(event, response, engine, *, expected=None):
         valid=valid,
         status=status,
         computed=computed,
+        writer=(
+            writer_counts(event.program, actual.program)
+            if actual is not None and event.required
+            else None
+        ),
         equivalent=equivalence,
         robust=computed and equivalence in VALID,
         exact=exact,
@@ -101,7 +125,17 @@ def root_scores(family, rows):
             next(r for r in rows if r["condition"] == k) for k in ("verified", "swapped")
         )
         flags["echo"] = verified["exact"]
-        flags["substitution"] = verified["exact"] and swapped["exact"]
+        flags["substitution"] = (
+            verified["exact"] and swapped["exact"] and verified["output"] != swapped["output"]
+        )
+    elif family == "familiar":
+        flags["familiar_actions"] = not auto["get0"]["called"] and auto["use0"]["called"]
+        flags["familiar_joint"] = auto["use0"]["joint"] and auto["use0"]["robust"]
+    elif family == "fork":
+        flags["novel_execution"] = all(auto[k]["robust"] for k in ("base", "edit"))
+        flags["novel_joint"] = flags["novel_execution"] and all(
+            auto[k]["joint"] for k in ("base", "edit")
+        )
     elif family == "action":
         flags["actions"] = not auto["get0"]["called"] and auto["use0"]["called"]
         flags["computation"] = auto["use0"]["joint"] and auto["use0"]["robust"]
@@ -136,6 +170,28 @@ def total(rows, field):
     return ratio(sum(r[field] for r in rows), len(rows))
 
 
+def writer_summary(rows):
+    programs = [r["writer"] for r in rows if r["writer"] is not None]
+    slots = defaultdict(list)
+    for fields in programs:
+        for i, r in enumerate(fields):
+            slots[i].append(r)
+
+    def count(items):
+        return dict(
+            opcode=ratio(sum(x["opcode"] == x["chosen"] for x in items), len(items)),
+            halt=total([dict(ok=x["chosen"] == 0) for x in items if x["opcode"] == 0], "ok"),
+            left=total([x for x in items if x["left"] is not None], "left"),
+            right=total([x for x in items if x["right"] is not None], "right"),
+        )
+
+    return dict(
+        invocations=len(programs),
+        all=count([x for f in programs for x in f]),
+        by_slot={str(k): count(v) for k, v in slots.items()},
+    )
+
+
 def aggregate(rows):
     auto = [r for r in rows if r["condition"] == "autonomous"]
     calls = [r for r in auto if r["required"]]
@@ -148,6 +204,8 @@ def aggregate(rows):
         termination=total(rows, "stopped"),
         call_recall=total(calls, "called"),
         false_calls=total(direct, "called"),
+        call_precision=total([r for r in auto if r["called"]], "required"),
+        writer=writer_summary(rows),
         autonomous_joint=total(calls, "joint"),
         valid_execution=total([r for r in rows if r["status"] is not None], "valid"),
         computation=total(
@@ -162,6 +220,13 @@ def aggregate(rows):
         length=total(numeric, "length"),
         magnitude=total(numeric, "magnitude"),
         places=ratio(sum(places), len(places)),
+        by_place={
+            str(i): ratio(
+                sum(bool(v["places"][i]) for v in numeric if v["width"] > i),
+                sum(v["width"] > i for v in numeric),
+            )
+            for i in range(max((v["width"] for v in numeric), default=0))
+        },
         seconds=sum(r["seconds"] for r in rows),
     )
 
@@ -189,6 +254,38 @@ def language_summary(documents):
     return summary
 
 
+def competency(roots):
+    # Fixed longitudinal challenge with nested taught-width diagnostics.
+    scores = defaultdict(list)
+    for r in roots:
+        if r["family"] not in ("copy", "echo"):
+            continue
+        primary = root_scores(r["family"], r["rows"])
+        for k, value in primary.items():
+            scores[k].append((r["rows"][0]["numeric"], value))
+    out = {}
+    for k, items in scores.items():
+        solved = [n for n, ok in items if ok]
+
+        def widths(lo, hi):
+            cases = [v for n, v in items if lo <= n["width"] <= hi]
+            return ratio(sum(cases), len(cases))
+
+        out[k] = dict(
+            core=widths(1, 3),
+            longer=widths(4, 5),
+            carry_beyond=widths(6, 10),
+            by_width={
+                str(i): widths(i, i) for i in range(1, 11) if any(n["width"] == i for n, _ in items)
+            },
+            lengths_solved=len({n["width"] for n in solved}),
+            solved={
+                p: sum(n["polarity"] == p for n in solved) for p in ("negative", "zero", "positive")
+            },
+        )
+    return out
+
+
 def summarize(roots, documents):
     flags = defaultdict(list)
     sections = defaultdict(list)
@@ -206,6 +303,8 @@ def summarize(roots, documents):
             margins.append(root["contrast"]["discrimination"])
     return dict(
         language=language_summary(documents),
+        competency=competency(roots),
+        presentations=sum(len(r["rows"]) for r in roots),
         decoding_seconds=times,
         primary={key: ratio(sum(v), len(v)) for key, v in flags.items()},
         discrimination=math.fsum(margins) / len(margins) if margins else None,

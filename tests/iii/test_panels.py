@@ -131,3 +131,58 @@ class Realized(unittest.TestCase):
                     self.assertFalse(protected(x.event))
                     self.assertFalse(unordered(actual) & protected_pairs)
         self.assertGreater(rejected, 0)
+
+    def test_tiers_and_substitution_minima(self):
+        from cahokia.iii.protocol import TIERS, minimums
+
+        for stage, pairs in enumerate((4, 12, 24, 24)):
+            self.assertEqual(minimums(stage)["substitution"], pairs)
+            self.assertEqual(minimums(stage)["copy"], 48)
+            self.assertEqual(minimums(stage)["echo"], 16)
+        self.assertEqual(minimums(2)["joint_edits"], 8)
+        for tier, n in TIERS.items():
+            settings = Review(roots=n)
+            self.assertEqual(settings.tier, tier)
+            self.assertEqual(settings.eligible, n == 64)
+            self.assertIsNotNone(settings.identity)
+            for changed in (
+                Review("transfer", n),
+                Review("support", n),
+                Review(depth=3, roots=n),
+                Review(message="zero", roots=n),
+            ):
+                self.assertNotEqual(settings.identity, changed.identity)
+                self.assertFalse(changed.eligible)
+        self.assertFalse(Review(roots=63).eligible)
+
+    def test_known_operands_and_unseen_graphs(self):
+        work = []
+        plans = panel(self.c, self.t, self.e, Review(split="support"), proven=work)
+        self.assertEqual(len(work), 77)
+        self.assertEqual(len(plans), 128)
+        self.assertEqual(sum(len(s.requests) for s in plans), 896)
+        examples = set()
+        prompts = set()
+        for i, digest in enumerate(work):
+            batch = event_batch(self.c, self.t, self.e, 0, i)
+            self.assertEqual(batch.identity, digest)
+            for row in batch.examples:
+                prompts.add(row.event.text)
+                examples.update(resolved(self.e, row.event))
+        for p in plans:
+            for test in p.events:
+                ops = resolved(self.e, test)
+                self.assertNotIn(test.text, prompts)
+                self.assertTrue(set(ops[:2]) <= examples)
+                if p.family == "fork":
+                    self.assertEqual(len(ops), 3)
+                    self.assertEqual(test.program[-1][1:], (32, 33))
+                    self.assertTrue(
+                        all(addr < 2 for _, a, b in test.program[:2] for addr in (a, b))
+                    )
+                else:
+                    self.assertLessEqual(len(ops), 1)
+        for i in range(64):
+            first, second = plans[i].events, plans[i + 64].events
+            self.assertEqual(first[0].clock, second[0].clock)
+            self.assertNotEqual(second[0].answer, second[1].answer)

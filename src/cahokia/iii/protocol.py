@@ -10,11 +10,15 @@ from .config import DEPTHS, fingerprint
 from .schedule import FAMILIES, rng
 from .events import representative
 from .scoring import PRIMARY, root_scores, summarize
+from .transfer import SUPPORT, OUTCOMES, controls
 
 VERSION = "iii-matched-v2"
 ROOTS = 64
 TOKENS = 16
 DRAWS = 2000
+TIERS = {"health": 1, "early": 4, "intermediate": 16, "science": ROOTS}
+LANGUAGE_LIMIT = {"health": 2, "early": 4, "intermediate": 12, "science": None}
+PAIRS = (4, 12, 24, 24)
 
 
 @dataclass(frozen=True)
@@ -26,7 +30,7 @@ class Review:
 
     def __post_init__(self):
         if (
-            self.split not in ("development", "transfer")
+            self.split not in ("development", "transfer", "support")
             or type(self.roots) is not int
             or not 1 <= self.roots <= ROOTS
             or type(self.depth) is not int
@@ -38,8 +42,35 @@ class Review:
             raise ValueError("no recurrent message at depth one")
 
     @property
+    def tier(self):
+        return next((name for name, n in TIERS.items() if n == self.roots), "diagnostic")
+
+    @property
+    def eligible(self):
+        return (
+            self.tier == "science"
+            and self.split == "development"
+            and self.depth == 2
+            and self.message == "native"
+        )
+
+    @property
+    def language_limit(self):
+        return LANGUAGE_LIMIT.get(self.tier, 4)
+
+    @property
     def identity(self):
-        return fingerprint(dict(version=VERSION, tokens=TOKENS, draws=DRAWS, **asdict(self)))
+        return fingerprint(
+            dict(
+                version=VERSION,
+                tokens=TOKENS,
+                draws=DRAWS,
+                tier=self.tier,
+                language=self.language_limit,
+                substitution=PAIRS,
+                **asdict(self),
+            )
+        )
 
 
 @dataclass(frozen=True)
@@ -57,6 +88,10 @@ class Scenario:
 def scenario_plan(config, tokenizer, engine, review, family, index, *, forbidden=frozenset()):
     examples, _ = group(config, tokenizer, engine, review.split, family, index, forbidden=forbidden)
     events = tuple(ex.event for ex in examples)
+    return arrange(config, review, family, index, events)
+
+
+def arrange(config, review, family, index, events):
     requests = []
     if family in ("copy", "echo"):
         # Counterbalance the representative of each root across signs and adjacent members.
@@ -75,7 +110,16 @@ def scenario_plan(config, tokenizer, engine, review, family, index, *, forbidden
     return Scenario(family, index, events, tuple(requests))
 
 
-def panel(config, tokenizer, engine, review):
+def panel(config, tokenizer, engine, review, *, proven=None):
+    if review.split == "support":
+        groups, required = controls(config, tokenizer, engine, review.roots)
+        if proven is not None:
+            proven.extend(required)
+        return tuple(
+            arrange(config, review, name, i, g[name])
+            for name in SUPPORT
+            for i, g in enumerate(groups)
+        )
     return tuple(
         scenario_plan(config, tokenizer, engine, review, name, i)
         for name in FAMILIES
@@ -97,18 +141,27 @@ def metadata(plan):
 def validate(record, *, plan=None):
     check(record)
     settings = Review(**record["settings"])
-    if record["protocol"] != settings.identity:
+    if (
+        record["protocol"] != settings.identity
+        or record["tier"] != settings.tier
+        or record["gate_protocol"] is not settings.eligible
+    ):
         raise ValueError("changed evaluation protocol")
     docs = record["documents"]
     keys = [(d["domain"], d["group"], d["document"], d["bytes"], d["labels"]) for d in docs]
     if (
         not docs
+        or any(
+            d["labels"] < 1 or d["bytes"] < 1 or not math.isfinite(d["nll"]) or d["nll"] < 0
+            for d in docs
+        )
         or len({d["group"] for d in docs}) != len(docs)
         or fingerprint(keys) != record["documents_id"]
     ):
         raise ValueError("inconsistent language documents")
     roots = record["roots"]
-    order = [(family, i) for family in FAMILIES for i in range(settings.roots)]
+    families = SUPPORT if settings.split == "support" else FAMILIES
+    order = [(family, i) for family in families for i in range(settings.roots)]
     if [(r["family"], r["index"]) for r in roots] != order:
         raise ValueError("missing, duplicated or reordered roots")
     frozen = []
@@ -116,6 +169,32 @@ def validate(record, *, plan=None):
         info = {key: root[key] for key in ("scenario", "index", "family", "requests")}
         if [[r["member"], r["condition"], r["required"]] for r in root["rows"]] != info["requests"]:
             raise ValueError("unexpected presentations")
+        for row in root["rows"]:
+            auto = row["condition"] == "autonomous"
+            if (
+                row["joint"]
+                != (
+                    auto
+                    and row["required"]
+                    and row["called"]
+                    and row["computed"]
+                    and row["exact"]
+                    and row["stopped"]
+                )
+                or row["computed"]
+                and (not row["valid"] or not row["required"])
+                or row["called"]
+                and not auto
+                or row["exact"]
+                and not row["stopped"]
+                or row["stopped"] != (row["stop"] == "turn")
+                or (row["writer"] is not None)
+                != (row["required"] and (row["called"] or row["condition"] == "marker"))
+                or not 0 <= row["marker"] <= 1
+                or not 0 <= row["turn"] <= 1
+                or not math.isfinite(row["margin"])
+            ):
+                raise ValueError("inconsistent trajectory grade")
         frozen.append(info)
     if fingerprint(frozen) != record["panel"] or (
         plan is not None and frozen != [metadata(x) for x in plan]
@@ -124,7 +203,7 @@ def validate(record, *, plan=None):
     result = summarize(roots, docs)
     if (
         result != record["summary"]
-        or set(result["primary"]) != set(PRIMARY)
+        or set(result["primary"]) != set(OUTCOMES if settings.split == "support" else PRIMARY)
         or any(v["total"] != settings.roots for v in result["primary"].values())
     ):
         raise ValueError("invalid score or denominator")
@@ -139,6 +218,8 @@ def envelope(binding, settings, roots, documents):
             binding=binding,
             settings=asdict(settings),
             protocol=settings.identity,
+            tier=settings.tier,
+            gate_protocol=settings.eligible,
             panel=fingerprint(ordered),
             documents_id=fingerprint(keys),
             roots=roots,
@@ -172,10 +253,14 @@ def compare(before, after):
     for key in ("config", "data", "tokenizer", "evaluator", "run"):
         if before["binding"][key] != after["binding"][key]:
             raise ValueError("unpaired provenance")
+    if before["settings"]["split"] != after["settings"]["split"] or before["tier"] != after["tier"]:
+        raise ValueError("unmatched splits or tiers")
+    if all(before["settings"][k] != after["settings"][k] for k in ("depth", "message")):
+        raise ValueError("a comparison can change only one inference factor")
     cross_setting = before["settings"] != after["settings"]
     if cross_setting and before["binding"]["checkpoint"] != after["binding"]["checkpoint"]:
         raise ValueError("cannot change checkpoint and depth or message simultaneously")
-    pairs = {key: [] for key in PRIMARY}
+    pairs = {key: [] for key in a["primary"]}
     margins = []
     changed = {}
     for left, right in zip(before["roots"], after["roots"], strict=True):
@@ -212,31 +297,46 @@ def compare(before, after):
             k: dict(intervals(d, k), gains=d.count(1), losses=d.count(-1), unchanged=d.count(0))
             for k, d in pairs.items()
         },
-        discrimination=intervals(margins, "contrast"),
+        discrimination=intervals(margins, "contrast") if margins else None,
         changes=changed,
         decoding_seconds=b["decoding_seconds"] - a["decoding_seconds"],
     )
 
 
-def gates(record, stage, previous=None):
-    """Scientific predicates only. Runtime admission separately requires verified recovery."""
-    results = validate(record)
-    if record["settings"] != asdict(Review()) or stage not in range(4):
-        raise ValueError("stage gates require a full native Standard development review")
-    echoes = [
-        r["rows"][0]["numeric"]
-        for r in record["roots"]
-        if r["family"] == "echo" and r["rows"][0]["exact"]
-    ]
-    minimum = dict(copy=48, echo=16)
+def minimums(stage):
+    if type(stage) is not int or stage not in range(4):
+        raise ValueError("unknown curriculum stage")
+    minimum = dict(copy=48, echo=16, substitution=PAIRS[stage])
     if stage >= 1:
         minimum.update(actions=48, computation=32)
     if stage >= 2:
         minimum.update(edited=16, joint_edits=8, transition=32, invariance=56)
+    if stage == 3:
+        minimum.update(integrated=8)
+    return minimum
+
+
+def gates(record, stage, previous=None):
+    """Scientific predicates only. Runtime admission separately requires verified recovery."""
+    results = validate(record)
+    if not Review(**record["settings"]).eligible:
+        raise ValueError("stage gates require a full native Standard development review")
+    minimum = minimums(stage)
     flags = {k: results["primary"][k]["hits"] >= n for k, n in minimum.items()}
+    taught = results["competency"]
+    copy = taught["copy"]["core"]
+    echo = taught["echo"]["core"]
+
+    def signs(name):
+        return all(taught[name]["solved"][k] > 0 for k in ("positive", "negative"))
+
     flags.update(
-        both_signs=len({x["signed"] for x in echoes}) == 2,
-        several_lengths=len({x["width"] for x in echoes}) >= 3,
+        foundational_copy=copy["total"] == 41 and copy["hits"] >= 31,
+        foundational_echo=echo["total"] == 40 and echo["hits"] >= 10,
+        substitution_signs=signs("substitution"),
+        substitution_lengths=taught["substitution"]["lengths_solved"] >= (2 if stage == 0 else 3),
+        both_signs=signs("echo"),
+        several_lengths=taught["echo"]["lengths_solved"] >= 3,
         independent_groups=min(x["groups"] for x in results["language"].values()) >= 24,
     )
     if stage >= 1:
@@ -249,4 +349,57 @@ def gates(record, stage, previous=None):
         paired = compare(previous, record)
         for domain in ("pooled", "python"):
             flags[domain + "_retention"] = paired["language"][domain]["pooled_relative"] <= 0.02
-    return dict(criteria=flags, eligible=all(flags.values()) and stage < 3)
+    return dict(
+        minimum=minimum,
+        criteria=flags,
+        passed=all(flags.values()),
+        eligible=all(flags.values()) and stage < 3,
+    )
+
+
+def scope(config, corpus, review, *, parent=None):
+    """Bind actual replenishment and target denominators before a model is loaded."""
+    from cahokia.compute.decimal import DecimalEngine
+    from collections import Counter
+
+    required = []
+    plans = panel(config, corpus.tokenizer, DecimalEngine(), review, proven=required)
+    if required:
+        from .transfer import confirm
+
+        if not parent:
+            raise ValueError("support panels require authenticated exposure")
+        confirm(*parent, required)
+    totals = Counter()
+    docs = []
+    for domain, group_id, document, size, ids in corpus.documents():
+        if review.language_limit is not None and totals[domain] >= review.language_limit:
+            continue
+        totals[domain] += 1
+        docs.append((domain, group_id, document, size, len(ids) - 1))
+    return dict(
+        tier=review.tier,
+        familiar_prefix=fingerprint(required) if required else None,
+        protocol=review.identity,
+        gate_protocol=review.eligible,
+        roots=len(plans),
+        presentations=sum(len(s.requests) for s in plans),
+        panel=fingerprint([metadata(s) for s in plans]),
+        documents_id=fingerprint(docs),
+        groups=dict(totals),
+        labels=sum(x[4] for x in docs),
+    )
+
+
+def verify_scope(record, expected):
+    if any(
+        record[key] != expected[key]
+        for key in ("protocol", "tier", "gate_protocol", "panel", "documents_id")
+    ) or (
+        len(record["roots"]) != expected["roots"]
+        or record["summary"]["presentations"] != expected["presentations"]
+        or record["summary"]["language"]["pooled"]["labels"] != expected["labels"]
+        or {d: v["groups"] for d, v in record["summary"]["language"].items() if d != "pooled"}
+        != expected["groups"]
+    ):
+        raise ValueError("realized review differs from its approved protocol and denominators")

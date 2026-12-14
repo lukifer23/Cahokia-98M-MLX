@@ -52,9 +52,15 @@ def main(argv=None):
                 "--promotion", help="approved passing Standard report for a stage transition"
             )
         if kind == "review":
-            task.add_argument("--split", choices=("development", "transfer"), default="development")
+            task.add_argument(
+                "--split", choices=("development", "transfer", "support"), default="development"
+            )
             task.add_argument("--depth", type=int, choices=(1, 2, 3), default=2)
-            task.add_argument("--roots", type=int, default=64)
+            from .protocol import TIERS
+
+            extent = task.add_mutually_exclusive_group()
+            extent.add_argument("--tier", choices=tuple(TIERS))
+            extent.add_argument("--roots", type=int)
             task.add_argument("--message", choices=("native", "zero", "permute"), default="native")
         if kind == "export":
             task.add_argument("--export", required=True)
@@ -110,6 +116,9 @@ def main(argv=None):
         kind = opts.pop("command").removeprefix("propose-")
         opts.pop("config")
         if kind == "review":
+            tier = opts.pop("tier")
+            if opts["roots"] is None:
+                opts["roots"] = TIERS[tier or "science"]
             opts["review"] = {k: opts.pop(k) for k in ("split", "roots", "depth", "message")}
         result = register(config, kind, **opts)
     elif args.command in ("repair", "pin"):
@@ -134,11 +143,13 @@ def main(argv=None):
         from .admission import stored_review, run_path
         from .artifacts import read_json
         from .protocol import compare
+        from .report import results
+        from .provenance import validate_run
 
-        run = read_json(run_path() / "lineage.json")
+        run = validate_run(config, read_json(run_path() / "lineage.json"))
         left = stored_review(run, args.report)
         result = (
-            left["summary"]
+            results(run, left)
             if args.command == "results"
             else compare(left, stored_review(run, args.other))
         )

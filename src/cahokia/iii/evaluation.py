@@ -114,7 +114,13 @@ def evaluate(model, corpus, review, binding, *, dtype=mx.bfloat16, guard=None, p
     engine = DecimalEngine()
     protocol = panel(model.config, corpus.tokenizer, engine, review)
     documents = language(
-        model, corpus, review.depth, dtype=dtype, message=review.message, guard=guard
+        model,
+        corpus,
+        review.depth,
+        dtype=dtype,
+        message=review.message,
+        guard=guard,
+        per_domain=review.language_limit,
     )
     rows = []
     for plan in protocol:

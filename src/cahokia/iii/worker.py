@@ -149,19 +149,31 @@ class Job:
         )
 
     def validation(self):
-        from .evaluation import language
-        from .scoring import language_summary
+        from .evaluation import evaluate
+        from .protocol import Review, TIERS
 
-        self.status("validating", operation="periodic language")
+        self.status("validating", operation="periodic health")
         begin = time.monotonic()
-        # Fixed two independent groups per source. Never use a periodic subset as a gate.
-        docs = language(self.model, self.data, 2, per_domain=2, guard=self.guard)
+        # Ineligible for progression. This can occur between durable generations.
+        review = Review(roots=TIERS["health"])
+        measured = evaluate(
+            self.model,
+            self.data,
+            review,
+            dict(
+                run=self.run["identity"],
+                update=self.progress.update,
+                ledger=self.row,
+                chain=self.journal.digest,
+            ),
+            guard=self.guard,
+        )
         result = sign(
             dict(
                 update=self.progress.update,
                 ledger=self.row,
-                documents=docs,
-                summary=language_summary(docs),
+                stage=self.progress.cursor.stage,
+                review=measured,
                 seconds=time.monotonic() - begin,
             )
         )
@@ -272,7 +284,7 @@ class Job:
 
         result = None
         if self.supervisor.kind == "review":
-            from .protocol import Review
+            from .protocol import Review, verify_scope
             from .evaluation import evaluate
 
             self.model.eval()
@@ -290,6 +302,7 @@ class Job:
                 guard=self.guard,
                 progress=progress,
             )
+            verify_scope(evidence, self.plan["scope"])
             target = item(root("reports", self.run["name"]), evidence["identity"])
             result = evidence["identity"]
         elif self.supervisor.kind == "export":

@@ -7,7 +7,7 @@ from .artifacts import root, read_json, write_json, check, sign, space, SHA
 from .config import Config
 from .corpus import Corpus, preparation
 from .provenance import lineage, validate_run, binding, clean_revision
-from .protocol import Review, gates, validate
+from .protocol import Review, gates, validate, scope, verify_scope
 from .snapshots import head
 from .state import RUN, OPENING_LIMIT, verify_boundary
 
@@ -52,6 +52,7 @@ def stored_review(run, digest):
         or plan["request"]["review"] != record["settings"]
     ):
         raise ValueError("uncommitted evaluation evidence")
+    verify_scope(record, plan["scope"])
     return record
 
 
@@ -224,6 +225,11 @@ def proposal(
         dict(
             version="iii-window-v1",
             preparation=approval,
+            scope=(
+                scope(config, corpus, Review(**review), parent=(path, state, run))
+                if action == "review"
+                else None
+            ),
             request=args,
             run=run,
             revision=clean_revision(),
@@ -254,6 +260,7 @@ def register(config, *args, **kwargs):
         source=plan["revision"],
         budget=plan["budget"],
         growth=plan["growth"],
+        scope=plan["scope"],
         parent=plan["parent"],
         durable_update=plan["start_update"],
         last_applied=plan["prior_applied"],

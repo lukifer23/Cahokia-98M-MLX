@@ -75,3 +75,8 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 
 - Published `90fce4b` with verified applied-state recovery. Independently reproduced the zero-call foundation, sign-by-range confound, long-copy exposure gap and cross-family collisions. Preserved the complete development panel and recorded [census results](DATA.md#reproduction-from-public-inputs). Versioned the schedule, training scenarios and evaluation before learning.
 - Implemented elementary mixed actions, controlled longer practice, cross-family exclusion via resolved registers, coverage checks and a randomized transfer crossing. Independent WASM trace audit found zero held-out action pair collisions across 65,536 public presentations. The first four new tests passed, including deliberate replenishment across every transfer echo and copy root. No evidence of learning or inference improvement follows from these counts.
+
+## Matched decisions and review costs
+
+- Verified publication through `8ddd911`. Added tier identities and actual approved input counts, position and writer statistics, regular routing and writer health checks, causal and taught-width floors, and a measured cost report. [The preregistration](EVALUATION.md) retains the original challenge and separates 91 health generations from 5,689 full development generations.
+- The support comparison recomputes the consumed event prefix and uses a new three-instruction composition. Public CPU verification checked 64 source pairs, 77 scheduled batches and 896 planned presentations. A real untrained CPU run exercised the health and support decoders. With the review flag 9 of 10 tests passed, one separate MLX flag skipped. The isolated protected tier, profiling, recovery hardening and final audit follow.

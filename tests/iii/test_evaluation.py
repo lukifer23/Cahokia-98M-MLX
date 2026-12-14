@@ -108,7 +108,34 @@ class LiveReview(unittest.TestCase):
                 data=receipt["identity"],
                 tokenizer=receipt["files"]["tokenizer.json"],
             )
-            record = evaluate(CahokiaIII(c), data, settings, binding, dtype=mx.float32)
+            from cahokia.iii.protocol import scope, verify_scope
+
+            m = CahokiaIII(c)
+            approved = scope(c, data, settings)
+            record = evaluate(m, data, settings, binding, dtype=mx.float32)
+            verify_scope(record, approved)
+            self.assertEqual(approved["presentations"], 91)
+            summary = record["summary"]
+            self.assertGreater(summary["by_condition"]["all/marker"]["writer"]["invocations"], 0)
+            self.assertEqual(summary["by_condition"]["all/verified"]["writer"]["invocations"], 0)
+            self.assertEqual(
+                summary["competency"]["substitution"]["core"]["total"]
+                + summary["competency"]["substitution"]["longer"]["total"]
+                + summary["competency"]["substitution"]["carry_beyond"]["total"],
+                1,
+            )
+            with self.assertRaises(ValueError):
+                verify_scope(record, dict(approved, presentations=90))
+            with self.assertRaises(ValueError):
+                scope(c, data, Review(split="support", roots=1))
+            # These are public control definitions only. No claim of exposure on random weights.
+            profile = Review(split="support", roots=1, depth=1)
+            support = evaluate(m, data, profile, binding, dtype=mx.float32)
+            self.assertEqual(support["summary"]["presentations"], 14)
+            self.assertEqual(compare(support, support)["primary"]["novel_joint"]["unchanged"], 1)
+            self.assertIsNone(support["summary"]["discrimination"])
+            with self.assertRaises(ValueError):
+                gates(support, 0)
             results = validate(record, plan=panel(c, data.tokenizer, DecimalEngine(), settings))
             self.assertEqual(len(record["roots"]), 12)
             self.assertEqual(results["language"]["pooled"]["groups"], 2)
