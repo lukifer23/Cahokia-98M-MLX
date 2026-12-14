@@ -43,6 +43,7 @@ def check_cache(model, depth, dtype):
 def preflight(stepper, data, engine, guard):
     from .profile import transformations, dispatch, global_attention
     from .dynamics import probe
+    from .snapshots import digests
 
     model = stepper.model
     c = model.config
@@ -54,7 +55,13 @@ def preflight(stepper, data, engine, guard):
     ):
         raise ArithmeticError("initial model or reader state invalid")
     guard()
+    before = digests(model, stepper.opt)
     result = dict(
+        backend="metal" if mx.default_device() == mx.gpu and mx.metal.is_available() else "cpu",
+        compiled=stepper.compile,
+        bf16=stepper.dtype == mx.bfloat16,
+        configuration=c.identity,
+        tensors=before,
         short=check_forward(model, mx.bfloat16, 0.25),
         calibration={},
         events=audit(c, data.tokenizer),
@@ -105,5 +112,7 @@ def preflight(stepper, data, engine, guard):
     result["dispatch"] = dispatch(model, data.tokenizer, engine, record, stepper.dtype, guard)
     result["global_attention"] = global_attention(model, stepper.dtype, guard)
     validate_optimizer(c, stepper.opt, 0)
+    if digests(model, stepper.opt) != before:
+        raise ArithmeticError("preflight changed the initialized model or optimizer")
     guard()
     return result

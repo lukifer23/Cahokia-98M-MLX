@@ -56,6 +56,7 @@ class Progress:
     cursor: Cursor = Cursor()
     opening: int = 0
     initial_loss: float | None = None
+    calibration: str | None = None
     qualified: bool = False
     exposure: dict = field(default_factory=dict)
     period_exposure: dict = field(default_factory=dict)
@@ -80,6 +81,14 @@ class Progress:
             or (self.qualified and self.opening < 2)
             or (not self.qualified and self.cursor.update)
             or (self.opening and self.initial_loss is None)
+            or (
+                self.calibration is not None
+                and (
+                    not isinstance(self.calibration, str)
+                    or not SHA.fullmatch(self.calibration)
+                    or self.initial_loss is None
+                )
+            )
             or (
                 self.initial_loss is not None
                 and (not math.isfinite(self.initial_loss) or self.initial_loss <= 0)

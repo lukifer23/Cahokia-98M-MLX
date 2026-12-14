@@ -215,7 +215,11 @@ def publish(directory, run, model, opt, progress, **receipt):
     prior = head(directory)
     if prior is not None:
         parent = read_json(prior / "state.json")
-        if parent["identity"] != state["parent"] or state["update"] <= parent["update"]:
+        if (
+            parent["identity"] != state["parent"]
+            or state["update"] <= parent["update"]
+            or parent["progress"]["calibration"] != state["progress"]["calibration"]
+        ):
             raise ValueError("checkpoint publication must advance the authenticated head")
     elif state["parent"] is not None:
         raise ValueError("missing recovery history")

@@ -126,3 +126,8 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 
 - Verified `df2a7d5` on GitHub. The original 1,143.6 MiB of room after opening and reserves could not hold even the 2.10 GiB of uint16 IDs for the 1.128B projection. Applied the operator's increase of **15,000,000,000 bytes** to III. The shared total limit is 41,843,545,600 bytes. No files moved or preallocated. The original I/II source, evidence and time ceilings remain unchanged.
 - Measured 19.944 GiB allocated, 17.026 GiB available after both reserves, 15.087 GiB after opening and recovery projections. An illustrative 6 GiB input, 4.5 GiB peak and 3.5 GiB future evidence scenario leaves 1.087 GiB. This is a sizing example only. No new compute or corpus acquisition was approved.
+
+## Preflight provenance · December 14
+
+- Verified publication of the storage decision through `1619afa`. Linked the exact nonmutating calibration evidence to managed recovery and added an explicit production geometry and device check.
+- Ran the preflight functions on the M3 Pro CPU with 79,946,240 parameters, BF16, all 16 public opening rows and all three depths. Only natural input was shortened to one 128-target row and compilation was off. Total test time was 17.02 s. All three optimizer counters stayed at zero and both complete digests matched before and after. The hardware-only admission check rejected the CPU result as required. Full compiled 4 × 1,024 natural batches on Metal remain pending.

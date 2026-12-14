@@ -4,7 +4,7 @@ from collections import defaultdict, deque
 import statistics
 
 from .accounting import entries, budget
-from .admission import active_state, run_path
+from .admission import active_state, calibration, run_path
 from .artifacts import read_json, root, space
 from .corpus import Corpus
 from .manager import show, receipts, verify_chain, history
@@ -65,6 +65,7 @@ def inventory(config):
                 if folder == "checkpoints" and not GENERATION.fullmatch(member.name):
                     raise ValueError("unexpected generation")
                 state = inspect(member, config, run)
+                calibration(config, run, state)
                 verify_chain(path, state, run)
                 reports[f"{folder}/{member.name}"] = dict(
                     identity=state["identity"],

@@ -2,7 +2,7 @@
 
 from dataclasses import asdict
 
-from .accounting import admit_time, locked, require_completed
+from .accounting import admit_time, entries, locked, require_completed
 from .artifacts import root, read_json, write_json, check, sign, space, SHA
 from .config import Config
 from .corpus import Corpus, preparation
@@ -24,12 +24,65 @@ def item(folder, digest):
     return folder / (digest + ".json")
 
 
+def check_preflight(proof, config):
+    """Eager CPU measurements cannot stand in for the compiled Metal calibration."""
+    from .config import DEPTHS
+
+    if (
+        proof["backend"] != "metal"
+        or proof["compiled"] is not True
+        or proof["bf16"] is not True
+        or proof["configuration"] != config.identity
+        or set(proof["calibration"]) != {str(d) for d in DEPTHS}
+        or set(proof["tensors"]) != {"model", "optimizer"}
+        or not all(SHA.fullmatch(v) for v in proof["tensors"].values())
+    ):
+        raise ValueError("missing compiled Metal preflight evidence")
+    t = config.training
+    for metrics in proof["calibration"].values():
+        for stream, rows, n, length in (
+            ("text", 1, t.text_targets // t.context, t.context),
+            ("event", t.event_microbatch, t.event_rows // t.event_microbatch, t.event_length),
+        ):
+            profile = metrics[stream]["microbatches"]
+            if (
+                profile["compiled"] is not True
+                or profile["stream"] != stream
+                or [(b["rows"], b["length"]) for b in profile["times"]] != [(rows, length)] * n
+            ):
+                raise ValueError("nonproduction preflight geometry")
+
+
+def calibration(config, run, state):
+    """Every managed generation refers to one immutable, charged initial calibration."""
+    digest = state["progress"]["calibration"]
+    rec = check(read_json(item(run_path() / "initial", digest)), digest)
+    proof = rec["proof"]
+    check_preflight(proof, config)
+    source = read_plan(rec["decision"])
+    row = next((r for r in entries() if r["id"] == rec["ledger"]), None)
+    if (
+        not row
+        or row["phase"] != "iii-qualify"
+        or source["request"]["action"] != "qualify"
+        or source["parent"] is not None
+        or source["run"] != run
+        or rec["ledger"] != source["budget"]["tail"] + 1
+        or rec["ledger"] > state["ledger"]
+        or rec["loss"] != state["progress"]["initial_loss"]
+        or (state["update"] == 0 and state["tensors"] != proof["tensors"])
+    ):
+        raise ValueError("checkpoint and initial calibration disagree")
+    return rec
+
+
 def active_state(config, run):
     path = head(run_path() / "checkpoints")
     if path is None:
         return None
     state = read_json(path / "state.json")
     verify_boundary(config, run, state)
+    calibration(config, run, state)
     return state
 
 
@@ -79,7 +132,9 @@ def advance(config, run, state, digest):
 def opening_evidence(run, state):
     """Authenticate the measured opening test and the restore which preceded it."""
     source = read_plan(state["decision"])
-    progress = verify_boundary(Config.parse(source["config"]), run, state)
+    config = Config.parse(source["config"])
+    progress = verify_boundary(config, run, state)
+    calibration(config, run, state)
     if (
         source["run"] != run
         or source["request"]["action"] != "qualify"

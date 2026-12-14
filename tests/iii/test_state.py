@@ -26,6 +26,10 @@ class Continuation(unittest.TestCase):
         with self.assertRaises(ValueError):
             replace(state, qualified=True).validate(c, total, 0)
         with self.assertRaises(ValueError):
+            replace(state, calibration="bad", initial_loss=4.0).validate(c, total, 0)
+        with self.assertRaises(ValueError):
+            replace(state, calibration=fingerprint("unmeasured")).validate(c, total, 0)
+        with self.assertRaises(ValueError):
             state.advance(c, total, fingerprint("review"))
         batch = opening_batch(c, tokenizer(), DecimalEngine())
         self.assertEqual(len(batch.examples), 16)

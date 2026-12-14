@@ -8,7 +8,7 @@ from cahokia.campaign import compute_session
 from cahokia.compute.decimal import DecimalEngine
 
 from .accounting import admit_time, require_completed
-from .admission import advance, item, qualification_receipt
+from .admission import advance, item, qualification_receipt, calibration, check_preflight
 from .artifacts import read_json, write_json, check, sign, space
 from .config import Config, fingerprint
 from .corpus import Corpus, preparation
@@ -87,6 +87,7 @@ class Job:
             raise ValueError("unexpected latest generation")
         if expected is not None:
             self.state = restore(self.path, self.config, self.run, self.model, self.opt, expected)
+            calibration(self.config, self.run, self.state)
             verify_chain(self.home, self.state, self.run)
             self.progress = verify_boundary(self.config, self.run, self.state)
         # restore() replaces optimizer state dictionaries. Capture that tree only now.
@@ -195,10 +196,15 @@ class Job:
         self.journal = Journal(self.home, self.row, chain, self.key)
         if self.state is None:
             proof = preflight(self.stepper, self.data, self.engine, self.guard)
-            write_json(self.private("initial"), sign(dict(ledger=self.row, proof=proof)))
+            check_preflight(proof, self.config)
             loss = self.stepper.probe(self.data, self.engine, self.progress, self.total)["loss"]
-            self.progress = replace(self.progress, initial_loss=loss)
+            evidence = sign(dict(ledger=self.row, decision=self.key, loss=loss, proof=proof))
+            write_json(item(self.home / "initial", evidence["identity"]), evidence)
+            self.progress = replace(
+                self.progress, initial_loss=loss, calibration=evidence["identity"]
+            )
             self.snapshot("initialized")
+            calibration(self.config, self.run, self.state)
         first = True
         maximum = self.plan["start_update"] + self.request["updates"]
         while self.progress.update < maximum:
