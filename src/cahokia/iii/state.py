@@ -26,6 +26,31 @@ def opening_batch(config, tokenizer, engine):
     return Batch(2, tuple(rows), dict(retries))
 
 
+def rehearsal_cases(config, corpus, engine):
+    """Use the same shifted text and four opening rows at every declared depth."""
+    from .config import fingerprint
+
+    opening = opening_batch(config, corpus.tokenizer, engine)
+    selected = []
+    for family, member in (
+        ("echo", "0"),
+        ("action", "get0"),
+        ("action", "use0"),
+        ("register", "base"),
+    ):
+        selected.append(
+            next(
+                ex
+                for ex in opening.examples
+                if ex.event.family == family and ex.event.member == member
+            )
+        )
+    x, y = corpus.batch(0, 128, 128)
+    text = x[0] + y[0][-1:]
+    key = fingerprint([text, [asdict(ex) for ex in selected]])
+    return text, tuple(selected), key
+
+
 @dataclass(frozen=True)
 class Progress:
     cursor: Cursor = Cursor()

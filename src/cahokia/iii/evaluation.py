@@ -136,4 +136,9 @@ def evaluate(model, corpus, review, binding, *, dtype=mx.bfloat16, guard=None, p
         )
         if progress:
             progress(len(rows), len(protocol))
-    return envelope(binding, review, rows, documents)
+    trace = None
+    if review.rehearsal:
+        from .dynamics import rehearsal
+
+        trace = rehearsal(model, corpus, engine, review, dtype, guard)
+    return envelope(binding, review, rows, documents, rehearsal=trace)

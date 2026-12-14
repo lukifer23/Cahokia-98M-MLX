@@ -146,6 +146,7 @@ def results(run, record):
         update=context["update"],
         summary=summary,
         scientific_predicates=check,
+        rehearsal=record["rehearsal"],
         charged_seconds=cost,
         charged_per_presentation_including_language=cost / summary["presentations"],
     )
@@ -202,6 +203,7 @@ def release_costs(path, opening):
                 groups=data["transforms"],
                 dispatch=data["dispatch"],
                 global_attention=data["global_attention"],
+                rehearsal={d: row["rehearsal"] for d, row in data["calibration"].items()},
                 kernels={
                     d: {stream: row[stream]["microbatches"] for stream in ("text", "event")}
                     for d, row in data["calibration"].items()

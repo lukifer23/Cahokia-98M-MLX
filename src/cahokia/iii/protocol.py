@@ -4,7 +4,7 @@ from dataclasses import asdict, dataclass
 import math
 from statistics import fmean
 
-from .artifacts import sign, check
+from .artifacts import SHA, sign, check
 from .batch import group
 from .config import DEPTHS, fingerprint
 from .schedule import FAMILIES, rng
@@ -12,7 +12,7 @@ from .events import representative
 from .scoring import PRIMARY, root_scores, summarize
 from .transfer import SUPPORT, OUTCOMES, controls
 
-VERSION = "iii-matched-v2"
+VERSION = "iii-matched-v3"
 ROOTS = 64
 TOKENS = 16
 DRAWS = 2000
@@ -63,6 +63,10 @@ class Review:
         )
 
     @property
+    def rehearsal(self):
+        return self.split == "development" and self.tier in ("early", "intermediate", "science")
+
+    @property
     def language_limit(self):
         return LANGUAGE_LIMIT.get(self.tier, 4)
 
@@ -76,6 +80,7 @@ class Review:
                 tier=self.tier,
                 language=self.language_limit,
                 substitution=PAIRS,
+                rehearsal=self.rehearsal,
                 **asdict(self),
             )
         )
@@ -150,9 +155,62 @@ def metadata(plan):
     )
 
 
+def validate_rehearsal(settings, sample):
+    if not settings.rehearsal:
+        if sample is not None:
+            raise ValueError("unexpected rehearsal observations")
+        return
+    if (
+        not sample
+        or not isinstance(sample.get("inputs"), str)
+        or not SHA.fullmatch(sample["inputs"])
+        or set(sample["regions"]) != {"text", "routing", "return", "direct_tail"}
+        or any(not 0 <= sample[k] <= 1 for k in ("closed", "saturated", "gate_mean"))
+        or sample["regions"]["text"]["labels"] != 128
+        or sample["regions"]["routing"]["labels"] != 3
+        or sample["seconds"] <= 0
+        or not math.isfinite(sample["seconds"])
+    ):
+        raise ValueError("missing recurrent evidence")
+    for row in sample["regions"].values():
+        if (
+            row["labels"] <= 0
+            or len(row["passes"]) != settings.depth
+            or not math.isfinite(row["mean_nll"])
+            or row["mean_nll"] < 0
+        ):
+            raise ValueError("invalid rehearsal denominators")
+        for i, step in enumerate(row["passes"]):
+            expected = {
+                "anchor",
+                "hidden",
+                "message",
+                "message_to_anchor",
+                "step_and_clock",
+                "displacement",
+                "output_to_anchor",
+                "gradient",
+            }
+            if i:
+                expected.update(("pass_change", "cosine"))
+            if (
+                set(step) != expected
+                or not all(math.isfinite(x) for x in step.values())
+                or step["anchor"] <= 0
+                or step["gradient"] < 0
+                or (i == 0 or settings.message == "zero")
+                and step["message"] != 0
+                or settings.message == "zero"
+                and i < settings.depth - 1
+                and step["gradient"] != 0
+            ):
+                raise ValueError("invalid recurrent observation")
+
+
 def validate(record, *, plan=None):
     check(record)
     settings = Review(**record["settings"])
+    validate_rehearsal(settings, record["rehearsal"])
     if (
         record["protocol"] != settings.identity
         or record["tier"] != settings.tier
@@ -222,7 +280,7 @@ def validate(record, *, plan=None):
     return result
 
 
-def envelope(binding, settings, roots, documents):
+def envelope(binding, settings, roots, documents, *, rehearsal=None):
     keys = [(d["domain"], d["group"], d["document"], d["bytes"], d["labels"]) for d in documents]
     ordered = [{k: r[k] for k in ("scenario", "index", "family", "requests")} for r in roots]
     receipt = sign(
@@ -236,6 +294,7 @@ def envelope(binding, settings, roots, documents):
             documents_id=fingerprint(keys),
             roots=roots,
             documents=documents,
+            rehearsal=rehearsal,
             summary=summarize(roots, documents),
         )
     )
@@ -272,6 +331,8 @@ def compare(before, after):
     cross_setting = before["settings"] != after["settings"]
     if cross_setting and before["binding"]["checkpoint"] != after["binding"]["checkpoint"]:
         raise ValueError("cannot change checkpoint and depth or message simultaneously")
+    if (before["rehearsal"] or {}).get("inputs") != (after["rehearsal"] or {}).get("inputs"):
+        raise ValueError("recurrent calibration sample changed")
     pairs = {key: [] for key in a["primary"]}
     margins = []
     changed = {}
@@ -374,6 +435,8 @@ def scope(config, corpus, review, *, parent=None):
     from cahokia.compute.decimal import DecimalEngine
     from collections import Counter
 
+    from .state import rehearsal_cases
+
     required = []
     plans = panel(config, corpus.tokenizer, DecimalEngine(), review, proven=required)
     if required:
@@ -392,6 +455,7 @@ def scope(config, corpus, review, *, parent=None):
     return dict(
         tier=review.tier,
         familiar_prefix=fingerprint(required) if required else None,
+        rehearsal=rehearsal_cases(config, corpus, DecimalEngine())[2] if review.rehearsal else None,
         protocol=review.identity,
         gate_protocol=review.eligible,
         roots=len(plans),
@@ -404,6 +468,8 @@ def scope(config, corpus, review, *, parent=None):
 
 
 def verify_scope(record, expected):
+    if (record["rehearsal"] or {}).get("inputs") != expected["rehearsal"]:
+        raise ValueError("unexpected rehearsal scope")
     if any(
         record[key] != expected[key]
         for key in ("protocol", "tier", "gate_protocol", "panel", "documents_id")

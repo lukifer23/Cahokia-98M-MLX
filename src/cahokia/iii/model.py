@@ -366,14 +366,9 @@ class CahokiaIII(nn.Module):
                     x = x + result
             h = apply(x, split + 2 * j, split + 2 * j + 2)
             if trace is not None:
-                trace.append(
-                    dict(
-                        anchor=scale(anchor),
-                        hidden=scale(h),
-                        change=scale(h - x),
-                        message=scale(message) if j else mx.zeros_like(anchor_scale),
-                    )
-                )
+                from .dynamics import observe
+
+                h = observe(trace, anchor, x, h, time_code, message if j else None)
             if j == 0 and marker is not None:
                 at = mx.clip(positions, 0, length - 1)
                 source = norm(h[mx.arange(batch), at].astype(mx.float32))

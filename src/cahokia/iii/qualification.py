@@ -8,7 +8,7 @@ from .batch import audit
 from .checks import check_forward, relative_error
 from .config import DOC, DEPTHS
 from .objectives import event_work, text_work
-from .state import opening_batch
+from .state import opening_batch, rehearsal_cases
 from .training import finite_state, validate_optimizer
 
 
@@ -42,6 +42,7 @@ def check_cache(model, depth, dtype):
 
 def preflight(stepper, data, engine, guard):
     from .profile import transformations, dispatch, global_attention
+    from .dynamics import probe
 
     model = stepper.model
     c = model.config
@@ -61,6 +62,7 @@ def preflight(stepper, data, engine, guard):
     batch = opening_batch(c, data.tokenizer, engine)
     t = c.training
     xy = data.batch(0, t.text_targets, t.context)
+    cases = rehearsal_cases(c, data, engine)
     for depth in DEPTHS:
         guard()
         metrics = dict(wrap=check_cache(model, depth, mx.bfloat16))
@@ -87,6 +89,14 @@ def preflight(stepper, data, engine, guard):
                 raise ArithmeticError("unexpected recurrent gradient")
             metrics[work.stream] = report
             del gradients
+        dynamics = probe(model, cases, depth, stepper.dtype, guard=guard)
+        for region in dynamics["regions"].values():
+            if any(
+                p["gradient"] <= 0 or (i and p["message_to_anchor"] <= 0)
+                for i, p in enumerate(region["passes"])
+            ):
+                raise ArithmeticError("an earlier invocation is disconnected")
+        metrics["rehearsal"] = dynamics
         result["calibration"][str(depth)] = metrics
     guard()
     record = max(

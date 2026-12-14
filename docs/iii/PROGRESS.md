@@ -95,3 +95,9 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 
 - Published `85af6ef`. [Measured full-size MLX CPU costs](PERFORMANCE.md) on public inputs, including an extra finite scan after the first optimizer step. The full check remains in every update. Qualification records graph shape timings, component transforms, dispatch, prefill and append alternatives. Cleared the separate CPU restart, storage size and BF16 checks. Corrected state byte inventory to include the three U64 steps and three learning rates.
 - Short queries now fold their groups into the row dimension, with an independent expanded reference and derivative checks. Pre-sized append alone looked favorable, but the full BF16 attention call did not improve on this CPU. Kept the existing cache representation and made the comparison reproducible. No Metal training, quality or long-context claims.
+
+## Recurrent measurement · December 14
+
+- Published CPU profiling through `77108b8`. Added the development and qualification probes in [evaluation](EVALUATION.md#recurrent-diagnostics) with a new review identity. Preserved all generated development and transfer roots.
+- Two real MLX CPU tests passed. The FP32 identity probe had identical forward values and clock gradients. BF16 opening and text probes had nonzero native gradients through every invocation and zero earlier gradients under message removal. The initialized message was about 1% of anchor RMS. Parameter digests matched before and after the controls. These observations establish connectivity on public examples. They give no evidence of learned benefit.
+- Continue with the cross-component audit, release review economics, integrity and hardware readiness checks.
