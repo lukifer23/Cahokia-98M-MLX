@@ -11,7 +11,7 @@ from .accounting import admit_time, require_completed
 from .admission import advance, item, qualification_receipt
 from .artifacts import read_json, write_json, check, sign, space
 from .config import Config, fingerprint
-from .corpus import Corpus
+from .corpus import Corpus, preparation
 from .device import activate, check_memory
 from .limits import Limits, LimitExceeded
 from .manager import Supervisor, Journal, verify_chain
@@ -70,7 +70,10 @@ class Job:
         check(read_json(self.home / "lineage.json"), self.run["identity"])
         self.supervisor.update("active", ledger=self.row, operation="restore")
         self.data = Corpus(root("data", self.run["data_name"]), self.run["data"])
-        if lineage(self.config, self.run["data_name"], self.data, self.total) != self.run:
+        if (
+            preparation(self.run["data_name"], self.data) != self.plan["preparation"]
+            or lineage(self.config, self.run["data_name"], self.data, self.total) != self.run
+        ):
             raise ValueError("campaign registration changed")
         self.guard()
         start = time.monotonic()

@@ -2,23 +2,11 @@
 
 import time
 
-from cahokia.campaign import artifact_home, ledger_report
+from cahokia.campaign import artifact_home
 from cahokia.cli import GIB
 from cahokia.runtime.resources import ResourceGuard
 
 from .artifacts import space
-
-
-def available(seconds):
-    report = ledger_report()
-    if (
-        type(seconds) is not int
-        or seconds <= 0
-        or report["open_session"] is not None
-        or seconds > report["remaining_budget_seconds"]
-    ):
-        raise RuntimeError("invalid window, open session or insufficient campaign time")
-    return sum(row["attempts"] for row in report["phases"].values())
 
 
 class LimitExceeded(RuntimeError):

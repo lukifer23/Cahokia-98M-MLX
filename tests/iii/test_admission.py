@@ -146,7 +146,7 @@ class Safety(unittest.TestCase):
         if mode != "decision":
             raise ValueError("unknown public check")
         from tests.iii.support import source_catalog
-        from cahokia.iii.corpus import build
+        from cahokia.iii.corpus import prepare
         from cahokia.iii.report import report
         from cahokia.iii.provenance import validate_run
         from cahokia.iii.artifacts import sign
@@ -154,8 +154,21 @@ class Safety(unittest.TestCase):
         c = Config.load()
         folder = root("input", "public")
         digest = source_catalog(folder, 409600, groups=24)
-        build(folder, root("data", "public"), expected=digest)
         cli = [sys.executable, "-m", "cahokia.iii"]
+        options = ["public", "--seconds", "20"]
+        decision = json.loads(subprocess.check_output(cli + ["data-plan"] + options))
+        self.assertEqual(decision["catalog"], digest)
+        with self.assertRaises(PermissionError):
+            prepare("public", 20, digest)
+        self.assertFalse(entries())
+        build = json.loads(
+            subprocess.check_output(
+                cli + ["build-data"] + options + ["--approve", decision["identity"]]
+            )
+        )
+        self.assertEqual(
+            build["identity"], read_json(root("decisions", "public") / "data.json")["artifact"]
+        )
         command = cli + [
             "propose-qualify",
             "--seconds",
@@ -171,7 +184,13 @@ class Safety(unittest.TestCase):
         self.assertEqual(reply, json.loads(subprocess.check_output(command)))
         plan = read_plan(reply["approval_required"])
         self.assertEqual(revalidate(plan), c)
-        self.assertEqual(reply["budget"]["tail"], 0)
+        audit = root("decisions", "public") / "data.json"
+        original = audit.read_bytes()
+        audit.unlink()
+        with self.assertRaises(FileNotFoundError):
+            revalidate(plan)
+        audit.write_bytes(original)
+        self.assertEqual(reply["budget"]["tail"], 1)
         self.assertEqual(reply["durable_update"], 0)
         self.assertFalse((run_path() / "lineage.json").exists())
         self.assertEqual(report(c)["status"]["state"], "uninitialized")

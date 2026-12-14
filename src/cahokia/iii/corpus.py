@@ -296,7 +296,8 @@ class Corpus:
 
 def proposal(name, seconds):
     from .artifacts import root, sign, space
-    from .limits import available
+    from .accounting import admit_time
+    from .provenance import clean_revision, packages, sources
 
     spec = catalog(root("input", name))
     if root("data", name).exists():
@@ -309,7 +310,9 @@ def proposal(name, seconds):
             seconds=seconds,
             catalog=fingerprint(spec),
             peak_bytes=spec["peak_bytes"],
-            after_attempts=available(seconds),
+            budget=admit_time("data", seconds),
+            revision=clean_revision(),
+            implementation=fingerprint([sources(), packages()]),
             targets=spec["train_targets"],
             mix=spec["mix"],
         )
@@ -320,15 +323,18 @@ def prepare(name, seconds, approval):
     from time import monotonic
     from cahokia.campaign import compute_session
     from .limits import Limits
-    from .artifacts import root, space
+    from .artifacts import root, space, sign
+    from .provenance import clean_revision
+    from .admission import run_path
+    from .accounting import exclusive
 
     decision = proposal(name, seconds)
     if decision["identity"] != approval:
         raise PermissionError("operator approval must bind the current data proposal")
     started = monotonic()
     row = {}
-    with compute_session("iii-data", receipt=row) as left:
-        if left < seconds or row["ledger_row_id"] != decision["after_attempts"] + 1:
+    with exclusive(run_path() / "run.lock"), compute_session("iii-data", receipt=row) as left:
+        if left < seconds or row["ledger_row_id"] != decision["budget"]["tail"] + 1:
             raise RuntimeError("campaign advanced before admission")
         limits = Limits(started + seconds)
         limits.check()
@@ -337,9 +343,36 @@ def prepare(name, seconds, approval):
             root("input", name), root("data", name), expected=decision["catalog"], tick=limits.check
         )
         limits.check()
+        if clean_revision() != decision["revision"]:
+            raise RuntimeError("data release changed during preparation")
         result = dict(identity=receipt["identity"], **receipt["meta"])
         write_json(
             root("decisions", name) / "data.json",
-            dict(decision=decision, ledger=row, artifact=receipt["identity"]),
+            sign(dict(decision=decision, ledger=row, artifact=receipt["identity"])),
         )
         return result
+
+
+def preparation(name, corpus):
+    """A packed directory alone cannot qualify a run. Require the approved, charged build."""
+    from .artifacts import root, check
+    from .accounting import require_completed
+
+    record = check(read_json(root("decisions", name) / "data.json"))
+    decision = check(record["decision"])
+    row = record["ledger"]
+    ledger = require_completed(row["ledger_row_id"], "iii-data")
+    if (
+        record["artifact"] != corpus.receipt["identity"]
+        or decision["name"] != name
+        or decision["action"] != "iii-build"
+        or decision["targets"] != corpus.targets
+        or decision["mix"] != corpus.spec["mix"]
+        or decision["catalog"] != corpus.meta["catalog"]
+        or ledger["id"] != decision["budget"]["tail"] + 1
+        or row["ledger_phase"] != ledger["phase"]
+        or row["ledger_start_utc"] != ledger["start_utc"]
+        or ledger["seconds"] > decision["seconds"]
+    ):
+        raise ValueError("packed corpus has no matching completed preparation")
+    return record["identity"]

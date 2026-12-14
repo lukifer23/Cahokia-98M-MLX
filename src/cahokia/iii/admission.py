@@ -5,7 +5,7 @@ from dataclasses import asdict
 from .accounting import admit_time, locked, require_completed
 from .artifacts import root, read_json, write_json, check, sign, space, SHA
 from .config import Config
-from .corpus import Corpus
+from .corpus import Corpus, preparation
 from .provenance import lineage, validate_run, binding, clean_revision
 from .protocol import Review, gates, validate
 from .snapshots import head
@@ -196,6 +196,9 @@ def proposal(
     elif export is not None:
         raise ValueError("unexpected export name")
     budget = admit_time(action, seconds, recover=recover)
+    if spec.exists():
+        corpus = Corpus(root("data", run["data_name"]), run["data"])
+    approval = preparation(run["data_name"], corpus)
     unit = config.model.summary()["state_bytes"] + 2**20
     # Keep both rolls and a first milestone, even after subsequent rotation.
     if action in ("train", "qualify"):
@@ -220,6 +223,7 @@ def proposal(
     return sign(
         dict(
             version="iii-window-v1",
+            preparation=approval,
             request=args,
             run=run,
             revision=clean_revision(),

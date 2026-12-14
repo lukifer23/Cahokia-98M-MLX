@@ -60,3 +60,7 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 ## Managed worker release check
 
 - Clean detached checkout of `efdd0d5` passed all 32 III tests with the opt-in CPU flags, including the real dry proposal CLI against an isolated release, exposure and identity checks, full-size export and inference. Historical public selection ran 85 checks with 8 skips. A changed ledger or authorization invalidates the proposal. No worker or Mac qualification was launched.
+
+## Data approval audit
+
+- Publication through `494d1d7` verified on GitHub. The subsequent audit found that an independently packed directory could satisfy the format and checksum tests alone. Added a requirement for the exact completed preparation decision, release, charged ledger row and output artifact at both proposal and worker startup. Data builds and demos now respect the inherited III lock across qualification legs.

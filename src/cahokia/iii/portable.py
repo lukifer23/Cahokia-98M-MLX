@@ -9,12 +9,12 @@ from cahokia.compute.program import DIGEST, FUEL
 from cahokia.compute.decimal import DecimalEngine
 from cahokia.campaign import compute_session
 
-from .accounting import admit_time
+from .accounting import admit_time, exclusive
+from .admission import run_path
 from .artifacts import publication, seal, verify, write_json, read_json, sha, root
-from .config import Config
+from .config import Config, fingerprint
 from .limits import Limits
 from .provenance import packages, sources
-from .config import fingerprint
 from .snapshots import FILES, inspect_tensors, weights, tensor_digest
 from .tokenizer import PRODUCTION, POLICY, load
 
@@ -111,7 +111,10 @@ def demo(name, identity, prompt, *, seconds, depth, limit, clock):
     budget = admit_time("demo", seconds)
     begin = monotonic()
     receipt = {}
-    with compute_session("iii-demo", receipt=receipt) as remaining:
+    with (
+        exclusive(run_path() / "run.lock"),
+        compute_session("iii-demo", receipt=receipt) as remaining,
+    ):
         if receipt["ledger_row_id"] != budget["tail"] + 1 or remaining < seconds:
             raise RuntimeError("campaign moved before inference")
         limits = Limits(begin + seconds)

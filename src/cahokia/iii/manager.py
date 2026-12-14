@@ -62,7 +62,14 @@ def show():
 
 def pause():
     current = show()
-    if not current["worker_lock_held"]:
+    if not current["worker_lock_held"] or current["state"] not in (
+        "starting",
+        "active",
+        "saving",
+        "validating",
+        "proof",
+        "reviewing",
+    ):
         raise RuntimeError("no active III worker")
     decision = current["decision"]
     path = item(run_path() / "requests", decision)
