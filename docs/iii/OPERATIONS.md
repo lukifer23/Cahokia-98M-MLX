@@ -64,3 +64,13 @@ With both locks released, `repair` produces a digest-bound plan. A lost or stale
 `pin NAME` plans one immutable research pin for the latest authenticated generation. Check the storage projection after both recovery rolls rotate. Only after approval use `pin NAME --approve DIGEST`. The reserved `opening` pin is managed inside qualification. Both maintenance commands exclude competing compute and write an immutable record before applying a change.
 
 The [protected final tier](EVALUATION.md#protected-final-tier) has no ordinary review switch. It requires a precommitted catalog, a separately held release and its own final-stage authorization. Its one-use receipt also covers failed startup.
+
+## Before staging inputs
+
+```sh
+uv run --frozen python -m cahokia.iii capacity --input-mib 384 --build-mib 416 --evidence-mib 224
+```
+
+Supply only growth **above current allocation**. Use zero for already staged input. This read-only estimate for the first release charges the entire build peak as if it persisted, three complete tensor inventories with 1 MiB each for headers and receipts, and 64 × 8 KiB for opening steps. It keeps the independent 2 GiB temporary allowance and 15 GiB physical floor. The evidence figure is a scenario for subsequent journals and reviews. A later full export or additional retained milestone needs its own measured space. Recheck immediately before any decision.
+
+A new, empty run reserves two rolling generations plus the opening pin. Later decisions count actual tensor hard links. An unlinked live roll is replaceable. A roll still sharing a milestone inode is not reclaimable when it rotates. Already separate retained files are in the physical project total. The oldest roll survives through logical verification of its replacement.

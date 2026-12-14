@@ -12,6 +12,41 @@ from .provenance import validate_run
 from .snapshots import head, inspect, GENERATION
 
 
+def capacity(config, additional_input=0, build_peak=0, evidence=0):
+    """Read-only sizing before a first lineage. No reservation, download or approval."""
+    from .snapshots import rotation_growth
+    from .state import OPENING_LIMIT
+
+    path = run_path()
+    if (path / "lineage.json").exists():
+        raise ValueError("this lineage already exists, inspect its rolls instead")
+    if any(type(n) is not int or n < 0 for n in (additional_input, build_peak, evidence)):
+        raise ValueError("nonnegative additional byte counts required")
+    info = space()
+    available = (
+        min(
+            info["project_cap_bytes"] - info["project_allocated_bytes"],
+            info["available_bytes"] - info["free_space_floor_bytes"],
+        )
+        - info["additional_peak_bytes"]
+    )
+    rolls = rotation_growth(config, path / "checkpoints", new_pin=True)
+    opening = rolls + OPENING_LIMIT * 8192
+    after = available - opening - additional_input - build_peak - evidence
+    return dict(
+        storage=info,
+        available_after_reserves=available,
+        model_and_optimizer=config.model.summary()["state_bytes"],
+        two_rolls_and_retained_opening=rolls,
+        opening_journal=opening - rolls,
+        additional_input=additional_input,
+        build_peak=build_peak,
+        subsequent_evidence=evidence,
+        unallocated_after_projection=after,
+        fits=after >= 0,
+    )
+
+
 def inventory(config):
     path = run_path()
     status = show()

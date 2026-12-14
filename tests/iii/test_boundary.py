@@ -21,7 +21,7 @@ class AppliedBoundary(unittest.TestCase):
         from cahokia.iii.checks import cpu_check
 
         with cpu_check():
-            space(1600 * 1024**2)
+            space(2100 * 1024**2)
             scratch = root("scratch")
             scratch.mkdir(exist_ok=True, parents=True)
             with tempfile.TemporaryDirectory(dir=scratch, prefix="public-boundary-") as tmp:
@@ -45,12 +45,13 @@ class Boundary(unittest.TestCase):
             raise ValueError("public boundary directory required")
         from cahokia.iii.corpus import Corpus, build
         from cahokia.iii.provenance import lineage
-        from cahokia.iii.snapshots import head, inspect
+        from cahokia.iii.snapshots import head, inspect, pin, rotation_growth
         from cahokia.iii.manager import verify_chain
         from tests.iii.support import source_catalog
 
         config = Config.load()
         rolls = home / "checkpoints"
+        unit = config.model.summary()["state_bytes"] + 2**20
         ledger = {}
         with compute_session("public-boundary-" + leg, receipt=ledger):
             if leg == "apply":
@@ -62,7 +63,7 @@ class Boundary(unittest.TestCase):
                 from cahokia.iii.recovery import recovery_plan, repair
 
                 newest = head(rolls)
-                self.assertEqual(inspect(newest, config, run)["update"], 1)
+                self.assertEqual(inspect(newest, config, run)["update"], 2)
                 with (newest / "optimizer.safetensors").open("r+b") as f:
                     f.seek(-1, 2)
                     byte = f.read(1)
@@ -72,12 +73,14 @@ class Boundary(unittest.TestCase):
                     inspect(newest, config, run)
                 plan = recovery_plan(home, config, run)
                 self.assertEqual(plan["uncovered_updates"], 1)
-                self.assertEqual(plan["update"], 0)
+                self.assertEqual(plan["update"], 1)
                 self.assertEqual(plan["quarantine"]["generation"], newest.name)
                 self.assertEqual(head(rolls), newest)
                 repair(home, config, run, plan["identity"])
                 self.assertTrue((home / "quarantine" / newest.name).is_dir())
-                self.assertEqual(inspect(head(rolls), config, run)["update"], 0)
+                self.assertEqual(inspect(head(rolls), config, run)["update"], 1)
+                self.assertEqual(rotation_growth(config, rolls), unit)
+                self.assertEqual(inspect(home / "pins" / "initialized", config, run)["update"], 0)
                 return
             import mlx.core as mx
 
@@ -129,6 +132,34 @@ class Boundary(unittest.TestCase):
                     digests(model, optimizer)["optimizer"], resumed["tensors"]["optimizer"]
                 )
                 self.assertEqual(inspect(head(rolls), config, run), resumed)
+                decision = fingerprint(ledger)
+                row = ledger["ledger_row_id"]
+                journal = Journal(home, row, resumed["chain"], decision)
+                self.addCleanup(journal.close)
+                journal.append(applied)
+                self.assertEqual(rotation_growth(config, rolls), unit)
+                saved, child = publish(
+                    rolls,
+                    run,
+                    model,
+                    optimizer,
+                    after,
+                    parent=resumed["identity"],
+                    probe=stepper.probe(data, engine, after, data.targets),
+                    decision=decision,
+                    ledger=row,
+                    chain=journal.sync(),
+                    reason="public-continuation",
+                )
+                verify_chain(home, child, run)
+                self.assertEqual(head(rolls), saved)
+                self.assertEqual(sorted(int(x.name[1:13]) for x in rolls.glob("u*-*")), [1, 2])
+                self.assertEqual(rotation_growth(config, rolls), 0)
+                self.assertEqual(rotation_growth(config, rolls, pin_head=True), unit)
+                self.assertEqual(
+                    inspect(home / "pins" / "initialized", config, run)["identity"],
+                    resumed["parent"],
+                )
                 if os.environ.get("CAHOKIA_III_TIMINGS") == "1":
                     print(
                         json.dumps(
@@ -146,7 +177,8 @@ class Boundary(unittest.TestCase):
             row = ledger["ledger_row_id"]
             journal = Journal(home, row, fingerprint([run["identity"], 0]), decision)
             self.addCleanup(journal.close)
-            _, parent = publish(
+            self.assertEqual(rotation_growth(config, rolls, new_pin=True), 3 * unit)
+            first, parent = publish(
                 rolls,
                 run,
                 model,
@@ -159,6 +191,17 @@ class Boundary(unittest.TestCase):
                 chain=journal.sync(),
                 reason="public-initialization",
             )
+            self.assertEqual(rotation_growth(config, rolls), unit)
+            self.assertEqual(rotation_growth(config, rolls, pin_head=True), 2 * unit)
+            self.assertEqual(
+                pin(home, "initialized", config, run, parent["identity"]), parent["identity"]
+            )
+            self.assertTrue(
+                (first / "model.safetensors").samefile(
+                    home / "pins" / "initialized" / "model.safetensors"
+                )
+            )
+            self.assertEqual(rotation_growth(config, rolls), 2 * unit)
             p, metrics = stepper.advance(data, engine, p, data.targets)
             self.assertEqual(metrics["work"], initial["work"])
             self.assertGreater(metrics["post_update_finite_seconds"], 0)

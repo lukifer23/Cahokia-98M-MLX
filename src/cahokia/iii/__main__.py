@@ -11,6 +11,13 @@ def main(argv=None):
     parser.add_argument("--config", default=DEFAULT)
     commands = parser.add_subparsers(required=True, dest="command")
     commands.add_parser("inventory", help="inspect configuration and exact parameter counts")
+    sizing = commands.add_parser(
+        "capacity", help="check prequalification room including full rotation"
+    )
+    for item in ("input", "build", "evidence"):
+        sizing.add_argument(
+            f"--{item}-mib", type=int, default=0, help="additional MiB beyond bytes already on disk"
+        )
     commands.add_parser("check-model", help="short full-size CPU forward and cache check")
     for name in ("data-plan", "build-data"):
         task = commands.add_parser(name)
@@ -91,6 +98,12 @@ def main(argv=None):
     config = Config.load(args.config)
     if args.command == "inventory":
         result = dict(version=config.version, identity=config.identity, **config.model.summary())
+    elif args.command == "capacity":
+        from .report import capacity
+
+        result = capacity(
+            config, args.input_mib * 2**20, args.build_mib * 2**20, args.evidence_mib * 2**20
+        )
     elif args.command == "check-model":
         from .checks import cpu_model
 

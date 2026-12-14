@@ -8,7 +8,7 @@ from .config import Config
 from .corpus import Corpus, preparation
 from .provenance import lineage, validate_run, binding, clean_revision
 from .protocol import Review, gates, validate, scope, verify_scope
-from .snapshots import head
+from .snapshots import head, rotation_growth
 from .state import RUN, OPENING_LIMIT, verify_boundary
 
 ACTIONS = ("qualify", "train", "review", "export", "final", "confirm")
@@ -287,13 +287,16 @@ def proposal(
     if spec.exists():
         corpus = Corpus(root("data", run["data_name"]), run["data"])
     approval = preparation(run["data_name"], corpus)
-    unit = config.model.summary()["state_bytes"] + 2**20
-    # Keep both rolls and a first milestone, even after subsequent rotation.
-    if action in ("train", "qualify"):
-        additional = (max(0, 2 - len(list((path / "checkpoints").glob("u*-*")))) + 1) * unit
-        additional += updates * 8192
-    elif action == "confirm":
-        additional = unit
+    if action in ("train", "qualify", "confirm"):
+        additional = (
+            rotation_growth(
+                config,
+                path / "checkpoints",
+                new_pin=action == "qualify",
+                pin_head=action == "confirm",
+            )
+            + updates * 8192
+        )
     elif action == "export":
         additional = config.model.summary()["parameters"] * 4 + 16 * 1024**2
     else:

@@ -154,6 +154,7 @@ class Safety(unittest.TestCase):
                 self.assertEqual(entries()[-2]["seconds"], 15)
             self.assertEqual(before["tail"] + 1, entries()[-1]["id"])
             from cahokia.iii.report import evaluation_costs, projection
+
             from cahokia.iii.protocol import Review
 
             rows = entries()
@@ -194,11 +195,22 @@ class Safety(unittest.TestCase):
             raise ValueError("unknown public check")
         from tests.iii.support import source_catalog
         from cahokia.iii.corpus import prepare
-        from cahokia.iii.report import report
+        from cahokia.iii.report import capacity, report
         from cahokia.iii.provenance import validate_run
         from cahokia.iii.artifacts import sign
 
         c = Config.load()
+        sizing = capacity(c)
+        self.assertTrue(sizing["fits"])
+        self.assertEqual(
+            sizing["two_rolls_and_retained_opening"], 3 * (c.model.summary()["state_bytes"] + 2**20)
+        )
+        spare = sizing["unallocated_after_projection"]
+        self.assertEqual(capacity(c, spare)["unallocated_after_projection"], 0)
+        self.assertFalse(capacity(c, spare, 1)["fits"])
+        with self.assertRaises(ValueError):
+            capacity(c, -1)
+
         folder = root("input", "public")
         digest = source_catalog(folder, 409600, groups=24)
         cli = [sys.executable, "-m", "cahokia.iii"]

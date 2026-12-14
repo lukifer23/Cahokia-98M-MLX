@@ -111,3 +111,8 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 
 - Verified publication through `02950e8`. Made the [projection](EVALUATION.md#charged-projections) depend on exact closed evidence. A normal ledger close without a valid review cannot price a scientific decision. Periodic health costs stay inside training.
 - Isolated SQLite accounting, interruption, missing and wrong-tier controls passed. Actual III status remains uninitialized with both locks free at ledger 331. No III production rate is assumed.
+
+## Retention budget and three-publication proof · December 14
+
+- Published review economics through `2e3144f`. Fixed a flat one-additional-checkpoint estimate that could undercount two linked rolls, or overcount after a milestone had rotated out. Added a pre-lineage `capacity` check. At 19.944 GiB allocated, 1,143.6 MiB remained for inputs, build and evidence after all reserves and the projected opening retention.
+- In a 28.16 s public CPU test, created a real immutable pin at disposable initialization, applied the first opening update, restored from disk in a new process and published the second applied update. The pin survived rotation. Both rolls verified. Detected a single-byte optimizer corruption in the second applied generation, quarantined the disposable child by approved test digest, and reverified the surviving parent, pin and exposure. Test files were confined to a disposable directory. This was not a Metal opening.

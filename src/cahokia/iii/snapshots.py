@@ -17,6 +17,35 @@ FILES = ("model.safetensors", "optimizer.safetensors", "state.json")
 TYPES = {"F32": 4, "U64": 8}
 
 
+def rotation_growth(config, directory, *, pin_head=False, new_pin=False):
+    """Additional durable bytes for two fully rotated rolls and any new milestone.
+
+    space() accounts for all existing files by inode and keeps the independent
+    2 GiB temporary reserve. A pinned roll will not free its bytes at rotation.
+    """
+    if pin_head and new_pin:
+        raise ValueError("one milestone at a time")
+    current = head(directory)
+    if pin_head and current is None:
+        raise ValueError("missing milestone source")
+    reclaimable = 0
+    if current is not None:
+        for path in sorted(
+            (p for p in directory.iterdir() if GENERATION.fullmatch(p.name)), reverse=True
+        )[:2]:
+            if path == current and pin_head:
+                continue
+            if path.is_symlink():
+                raise ValueError("redirected rolling generation")
+            members = [path / name for name in FILES[:2]]
+            if any(f.is_symlink() or not f.is_file() for f in members):
+                raise ValueError("missing rolling tensors")
+            if all(f.stat().st_nlink == 1 for f in members):
+                reclaimable += 1
+    unit = config.model.summary()["state_bytes"] + 2**20
+    return (2 - reclaimable + int(new_pin)) * unit
+
+
 def unique(pairs):
     out = {}
     for key, value in pairs:
@@ -223,7 +252,7 @@ def pin(run_path, name, config, run, expected):
         raise ValueError("invalid milestone")
     if not (destination / name).exists():
         # The roll may rotate, leaving one extra durable generation.
-        space(config.model.summary()["state_bytes"] + 2**20)
+        space(rotation_growth(config, directory, pin_head=True))
         pin_checkpoint(directory, destination, name)
     if inspect(destination / name, config, run, expected=expected) != state:
         raise ValueError("milestone does not preserve current parent")

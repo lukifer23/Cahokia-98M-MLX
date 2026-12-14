@@ -12,7 +12,7 @@ from .admission import item, run_path
 from .artifacts import check, read_json, sha, sign, space, sync, write_json
 from .manager import history, verify_chain
 from .provenance import clean_revision, validate_run
-from .snapshots import FILES, GENERATION, head, inspect, pin
+from .snapshots import FILES, GENERATION, head, inspect, pin, rotation_growth
 
 
 def _pointer(directory):
@@ -143,9 +143,14 @@ def maintain(config, action, *, name=None, approve=None):
                 raise FileExistsError("milestone already exists")
             state = inspect(head(home / "checkpoints"), config, run)
             verify_chain(home, state, run)
-            space(config.model.summary()["state_bytes"] + 2**20)
+            growth = rotation_growth(config, home / "checkpoints", pin_head=True)
+            space(growth)
             detail = dict(
-                action="iii-pin", name=name, checkpoint=state["identity"], update=state["update"]
+                action="iii-pin",
+                name=name,
+                checkpoint=state["identity"],
+                update=state["update"],
+                growth=growth,
             )
         elif action == "repair" and name is None:
             detail = recovery_plan(home, config, run)
