@@ -2,6 +2,8 @@
 
 ## Active work · Cahokia III · December 14, 2026
 
+**The first production authorization has been used.** Training stopped at update 6,243. The `broad-2h` pin and five diagnostic reviews are complete. Preserve both rolls, both III pins, all receipts and the sealed final panel. The foundation stage has not advanced. No further training, preparation or assessment window is open. A new operator decision and fresh admission are required. See [the current handoff](docs/iii/PROGRESS.md).
+
 The operator approved **III production data acquisition, preparation, Metal qualification, the first two active hours of broad training and a one-hour development assessment**. Start with [the master plan](docs/iii/MASTER_PLAN.md) and [durable progress](docs/iii/PROGRESS.md). Maintain the coverage matrix, run public CPU tests, verify production paths with lightweight checks and commit coherent increments. Keep all III artifacts isolated. The proposed II.3b position test is deferred and has no bearing on III admission.
 
 - Build one new integrated roughly 80M model from scratch. Preserve the earlier code and private data. Do not resume, evaluate, migrate or reuse historical models, runs, receipts or exemptions.

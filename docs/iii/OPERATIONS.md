@@ -1,5 +1,7 @@
 # Cahokia III operating procedure
 
+**Current status.** The [December 14 training and assessment](PROGRESS.md) have stopped. The commands below document procedures. New compute requires a separate operator decision.
+
 **Production scope.** Follow the [operator authorization](MASTER_PLAN.md#production-authorization). Verify every digest, immutable input and remaining allowance on the actual Mac before consumption. Keep the same private home, ledger and locks. No reuse of historical approvals.
 
 ## Read-only commands

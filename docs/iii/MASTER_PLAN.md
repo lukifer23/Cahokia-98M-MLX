@@ -6,6 +6,8 @@ The operator approved active III development on December 14, 2026 and clarified 
 
 ## Production authorization
 
+**Completed.** The bounds below describe the December 14 decision. The [verified training endpoint](PERFORMANCE.md#first-broad-endpoint--december-14-2026) and [development assessment](PERFORMANCE.md#two-hour-development-assessment) close this authorization. Do not reuse an approval.
+
 The December 14 production authorization supersedes engineering-only limits. Use one fresh III model and the original shared compute lock and SQLite ledger. Charge every `iii-` phase independently of I and II. III has 168 active hours, including at most 113 for qualification and broad training and 55 for other work. Data acquisition and preparation together have an eight-hour limit. The operator delegates inspection and consumption of exact proposal digests within these bounds.
 
 Prepare a real corpus near one billion natural targets. Execute the full compiled BF16 Metal opening on the production trajectory, at most 64 applications or 600 seconds. Only on a verified pass, run the first managed broad window for at most 7,200 active seconds. Monitor around 15, 30, 60 and 120 minutes. Preserve the verified endpoint and allow at most 3,600 further seconds of development assessment. Include failures and recovery in each allowance. No extra window, reset, sealed evaluation or historical model use. Continue to publish verified code and sanitized evidence to origin/main. Check actual remaining authority in the ledger and [progress record](PROGRESS.md) before acting.
@@ -65,6 +67,6 @@ The initial target plan is **944,656,384 shifted natural labels**, 230,629 whole
 floor((113 × 3600 − 600) × 2448 × 0.95 / 4096) × 4096 = 944656384
 ```
 
-At least 2,325.60 useful natural targets per charged second would finish within the remaining 112 h 50 min. At 2,100/s the plan would need nearly 125 hours and must stop short. At 2,448/s it needs 107.19 hours. These are planning sensitivities. III performance remains unmeasured at selection. Its architecture, event mix and operating overhead differ. No pilot, extra model initialization, learning-rate retiming or inferred extension. Report the projection again after the first two hours.
+At least 2,325.60 useful natural targets per charged second would finish within the remaining 112 h 50 min. At 2,100/s the plan would need nearly 125 hours and must stop short. At 2,448/s it needs 107.19 hours. These are planning sensitivities. III performance remains unmeasured at selection. Its architecture, event mix and operating overhead differ. No pilot, extra model initialization, learning-rate retiming or inferred extension. The [two-hour projection](PERFORMANCE.md#cost-recovery-and-next-decision) uses the closed broad ledger. The registered target and learning-rate schedule remain fixed.
 
 Opening repetitions never consume natural labels. The first potential foundation transition is after 23,063 text updates. The hard stop is 34,594. The first authorized broad window of at most 7,200 seconds ends independently of that band. A diagnostic review cannot move the stage.

@@ -63,7 +63,7 @@ After the parent verification change at `dac0e44`, repeating the check at `0c3c8
 
 ## Device verification still required
 
-The separately authorized qualification runs all six stream/depth specializations, recording each synchronized microbatch and accumulation, the isolated transform costs on actual opening gradients, writer dispatch and cache comparisons. Timing includes real graph creation on first use, with no inferred compile-time subtraction. The preflight has extra barriers. It does not estimate normal throughput. Use `run-report` for those timings, actual measured first post-update scan, production step components, saves, restores and assessment charges. Investigate a sustained 5% throughput loss against a matched qualified baseline and pause for diagnosis at 10%. The project has no measured III training baseline yet. Compare charged and synchronized rates separately, retaining data, validation, recovery, compilation and startup costs.
+The separately authorized qualification runs all six stream/depth specializations, recording each synchronized microbatch and accumulation, the isolated transform costs on actual opening gradients, writer dispatch and cache comparisons. Timing includes real graph creation on first use, with no inferred compile-time subtraction. The preflight has extra barriers. It does not estimate normal throughput. Use `run-report` for those timings, actual measured first post-update scan, production step components, saves, restores and assessment charges. Investigate a sustained 5% throughput loss against a matched qualified baseline and pause for diagnosis at 10%. The [first broad window](#first-broad-endpoint--december-14-2026) supplies the first measured III baseline at foundation geometry. Compare charged and synchronized rates separately, retaining data, validation, recovery, compilation and startup costs.
 
 ## Production Metal opening · December 14, 2026
 
@@ -108,7 +108,7 @@ On December 14, the first broad window used ledger row 347 and the same frozen p
 | 3,145 | 11,751,424 | 4,160 | 3247 | 3313 | 4.7199 | 1.8699 | 5.64 |
 | 4,733 | 17,711,104 | 6,288 | 3252 | 3317 | 4.2612 | 1.2509 | 5.11 |
 
-End-to-end rates use the interval from the broad ledger start through the publication time of each periodic receipt, including startup, checkpoints and evaluation. The final training charge will come from the closed ledger. Synchronized rates divide natural targets by all synchronized text and event update time. Text-only synchronized throughput at the third check was 3,499/s. Loss columns average the last 100 applied updates of each stream. At 4,733, 40/100 recent natural updates and all 100 procedural updates clipped. Their median gradient norms were 0.935 and 4.563 and their median multipliers were 1.000 and 0.219.
+End-to-end rates use the interval from the broad ledger start through the publication time of each periodic receipt, including startup, checkpoints and evaluation. The [closed ledger](#first-broad-endpoint--december-14-2026) gives the final training charge. Synchronized rates divide natural targets by all synchronized text and event update time. Text-only synchronized throughput at the third check was 3,499/s. Loss columns average the last 100 applied updates of each stream. At 4,733, 40/100 recent natural updates and all 100 procedural updates clipped. Their median gradient norms were 0.935 and 4.563 and their median multipliers were 1.000 and 0.219.
 
 ### Fixed development observations
 
@@ -144,3 +144,209 @@ Each Standard health check used one root per family, with 91 presentations inclu
 At 4,733 the model correctly copied the selected number and followed both the genuine and substituted single-digit payloads on the one echo root. It also returned the right number for the opposite-sign control. Broader supplied exact performance fell from 7 to 3 out of 24. Four correct computations were variants of the same clock-invariance scenario and none ended in an exact answer. The single joint success on an edit used a program that failed an operand perturbation. Preserve this as accidental agreement. There was no supported joint success or correct matched action pair.
 
 The [preselected larger endpoint diagnostic](EVALUATION.md#first-broad-endpoint--diagnostic-selection) tests whether these behaviors recur on more roots. The three health receipts share protocol `845aa2b47b7c5fe9bee46a51167e60d9e1b9fe34244b0dd549d990e3b9eb1c8f`, panel `9faf6b2d96e07e3bd026123b70b9341b1500d8117decf346298d2116e95574b4` and document identity `374ef6b6012e265ce2043494a3ba5f42d1df792df7dd4f45143b52799f71d68a`. Each observation's chain matches the corresponding signed training journal entry.
+
+## First broad endpoint · December 14, 2026
+
+**Training stopped at update 6,243.** Ledger row 347 ran from 17:50:04 to 19:49:49 UTC and charged 7,184.21 seconds. The worker reserved time for the last save before the 7,200-second deadline. The `limited` status records this time limit. It exited successfully and released both locks. Inspection verified the opening pin, both recovery generations (5,243 and 6,243) and the new `broad-2h` pin. The next scheduled batch is Deep event index 518. No further training is authorized.
+
+### Applied work and cost
+
+The first three samples are live observations. The last uses the closed ledger. At each sample, losses average the preceding 100 applied updates per stream. Applied counts include work ahead of the most recent checkpoint. All comparisons below exclude the 16 opening updates unless stated.
+
+| Charged s | Applied | Durable | Natural targets | Fresh rows | Targets/s | Text loss | Event objective |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 905.57 | 801 | 17 | 2,949,120 | 1,040 | 3,257 | 5.5942 | 3.7639 |
+| 1,802.86 | 1,573 | 1,065 | 5,849,088 | 2,064 | 3,244 | 5.1316 | 2.7801 |
+| 3,608.28 | 3,140 | 2,105 | 11,730,944 | 4,160 | 3,251 | 4.7383 | 1.8699 |
+| 7,184.21 | 6,243 | 6,243 | 23,384,064 | 8,288 | 3,255 | 4.1724 | 1.0689 |
+
+The journal contains **5,709 text updates** at 4,096 shifted targets each and **518 event updates** at 16 examples each. Independent replay of stream, depth, learning-rate fraction and exposure counts matched every receipt. The saved update and optimizer counters agree with the journal. The recovery report found zero uncovered or repeated updates, rows or natural targets. The worker accumulated 1,716.12 seconds of training toward the next 1,800-second health check, so there was no fourth periodic measurement.
+
+| Rate | Natural targets/s |
+| --- | ---: |
+| Synchronized text only | 3,499.46 |
+| Synchronized text and events | 3,318.29 |
+| Full charged broad window | 3,254.92 |
+| Including the Metal opening | 3,222.77 |
+
+Synchronized updates took 7,047.02 seconds, including 364.81 seconds of events (1.42 event updates/s). Forward, backward and accumulation took 5,291.04 seconds, reduction 86.35 and optimizer application with the mandatory state checks 1,658.08. The optimizer and checks account for 23.5% of synchronized time. About 11.54 seconds fall between these component timings. Mean synchronized times by Fast, Standard and Deep were 1.019, 1.170 and 1.323 seconds on text and 0.648, 0.705 and 0.760 on events. These include first uses of compiled graphs. There is no independent estimate of compilation time inside them.
+
+Outside that denominator, input preparation took 9.97 seconds. Three health checks took 16.64 seconds. The seven checkpoint publication receipts totalled 22.10 seconds at updates 17, 1,065, 2,105, 3,145, 4,196, 5,243 and 6,243. The wider final save including its probe took 4.10 seconds. Restore took 1.19 seconds. The remaining 87.30 seconds include startup, probes, reporting and other costs outside those timings. Subtotals are independently timed and rounded. Keep the existing checks and cadence. Saving is a small share of cost.
+
+### Supervision and gradients
+
+The foundation stream contained 3,112 echo, 1,544 copy, 1,552 binding and 2,080 matched action presentations. It supplied 30,568 assistant labels, 4,160 program fields and 15,223 numerical roles. The 5,176 supervised routing decisions included 1,040 positive calls, evenly split between addition and subtraction, and 4,136 direct decisions. Echo supplies its own marker. The 4,152 numerical returns included 2,080 negative, 1,992 positive and 80 zero targets. The numbers of returns with one through six decimal digits were 1,429, 1,411, 766, 308, 218 and 20. None of these labels counts as a model success.
+
+First and last 100 event updates, weighted by active labels within each diagnostic. The rows overlap. The optimized objective combines assistant, field and role means per update. Its mean fell from 3.3822 to 1.0689. Text loss went from 7.1490 to 4.1724. Both use different examples over time.
+
+| Loss in nats per label | First labels | First mean | Last labels | Last mean |
+| --- | ---: | ---: | ---: | ---: |
+| Assistant | 5,804 | 2.5837 | 5,949 | 0.5759 |
+| Direct answer | 2,754 | 2.5969 | 2,740 | 0.1737 |
+| Routing position | 1,008 | 2.4802 | 992 | 0.1653 |
+| Positive marker | 208 | 1.7664 | 196 | 0.0142 |
+| After return | 2,842 | 2.6307 | 3,013 | 0.9782 |
+| End of turn | 1,600 | 1.7375 | 1,600 | 0.4916 |
+| Numerical role | 2,842 | 1.1099 | 3,013 | 0.7462 |
+| Program fields | 832 | 0.9324 | 784 | 0.4649 |
+| Opcode including HALT | 416 | 0.5192 | 392 | 0.0830 |
+| Left address | 208 | 1.3110 | 196 | 0.8507 |
+| Right address | 208 | 1.3804 | 196 | 0.8428 |
+
+| Last 100 per stream | Text | Event |
+| --- | ---: | ---: |
+| Clipped | 39 | 99 |
+| Median multiplier | 1.0000 | 0.2102 |
+| Global norm | 0.9306 | 4.7572 |
+| Tied embedding | 0.878962 | 3.165403 |
+| Outer blocks | 0.304408 | 0.969929 |
+| Shared blocks | 0.053324 | 0.204395 |
+| Recurrent message | 0.017605 | 0.046257 |
+| Clock | 0.000236 | 0.000776 |
+| Return bridge | 0.000000 | 0.000032 |
+| Place reader | 0.000000 | 2.266381 |
+| Writer | 0.000000 | 1.398346 |
+| Final norm | 0.099276 | 0.155832 |
+
+Component and global norms are medians before clipping. Across the entire window, 1,912/5,709 natural and 517/518 procedural updates clipped at 1.0. The hybrid optimizer can still move a parameter on a batch with a zero gradient. Measure displacement before changing optimizer behavior. The low marker loss applies only to positive supervision. Matched routing and correct execution require independent tests.
+
+### Checkpoint evidence
+
+| Identity | SHA-256 |
+| --- | --- |
+| Broad decision | `7f7fd54ad220a35f6f46d4f5b4188309acf525a357ad53fa92beb13a655efa80` |
+| Pinned state | `63edff7e0348ab9a978a70621d47a6cadddc8ea115c0a258f20a1316259edb76` |
+| Model tensors | `c8b37a129962d8dbdb39ae0393c02cb7205f7f6c89550b62e4c732e9db6ab285` |
+| Optimizer tensors | `11292ca4397ddbfbe5da6f0404c5932d26cdf08ebaaa3beff8e0eb0cfcadc796` |
+
+## Two-hour development assessment
+
+We evaluated the fixed `broad-2h` checkpoint under the [preselected diagnostic protocol](EVALUATION.md#first-broad-endpoint--diagnostic-selection). Standard is primary. Each setting uses 84 documents and 192 scenario roots, with 1,422 procedural presentations across generation and intervention conditions. Members of one scenario are dependent. The development sample includes the smaller health panel. Neither the transfer nor the protected final panel was used. The intermediate tier cannot qualify a stage.
+
+### Language at Standard
+
+Each domain has 12 held-out groups. The exposure column counts actual shifted training targets by source. BPB pools 397,950 bytes across all seven domains. Documents and domains contribute unequal numbers of bytes.
+
+| Domain | Consumed targets | Review labels | BPB | Perplexity |
+| --- | ---: | ---: | ---: | ---: |
+| dialogue | 120,048 | 12,731 | 1.83872 | 148.56 |
+| educational | 15,145,476 | 12,742 | 1.31469 | 57.64 |
+| encyclopedic | 4,370,053 | 7,217 | 1.74941 | 82.71 |
+| math | 608,252 | 16,135 | 1.87007 | 79.18 |
+| python | 2,477,769 | 23,293 | 1.79187 | 73.77 |
+| records | 241,011 | 16,693 | 1.77128 | 126.28 |
+| science | 421,455 | 15,828 | 1.72126 | 126.04 |
+| pooled | 23,384,064 | 104,639 | 1.72288 | 93.85 |
+
+On the **same 14 documents** as the periodic checks, the endpoint measured 1.71858 BPB pooled and 1.79803 on the two Python groups. This is 18.7% and 28.1% lower respectively than at 1,566. All 14 improved relative to 1,566 and 10 improved relative to 4,733. These changes use a repeated subset, with no full-panel earlier baseline. The short samples and the education-heavy training mixture limit comparisons.
+
+### Autonomous behavior at Standard
+
+A joint success requires the model to make a required call, execute a valid program, compute the correct value and give the exact terminated answer on **one presentation**. The supported count excludes accidental or untested agreement with the reference program. A dash means no applicable cases. Echo has no autonomous condition.
+
+| Autonomous family | Exact | Direct, no call | Required calls | False calls | Correct value | Joint | Supported joint |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| copy | 14/16 | 14/16 | – | 0/16 | – | – | – |
+| binding | 36/64 | 36/64 | – | 1/64 | – | – | – |
+| action | 24/64 | 22/32 | 27/32 | 0/32 | 18/32 | 2/32 | 2/32 |
+| conditional | 21/64 | 21/64 | – | 0/64 | – | – | – |
+| edit | 9/64 | – | 32/64 | – | 17/64 | 7/64 | 6/64 |
+| records | 12/64 | 9/32 | 18/32 | 0/32 | 9/32 | 3/32 | 3/32 |
+| register | 1/64 | – | 55/64 | – | 0/64 | 0/64 | 0/64 |
+| reduction | 4/64 | – | 15/64 | – | 0/64 | 0/64 | 0/64 |
+| time | 0/64 | 0/64 | – | 0/64 | – | – | – |
+| invariance | 4/64 | 4/16 | 32/48 | 0/16 | 8/48 | 0/48 | 0/48 |
+| integrated | 0/64 | 0/16 | 6/48 | 2/16 | 0/48 | 0/48 | 0/48 |
+| all | 125/656 | 106/304 | 185/352 | 3/304 | 52/352 | 12/352 | 11/352 |
+
+- All 188 generated calls executed successfully. Mean initial marker probability was 0.518 on required and 0.010 on direct presentations. Only 52 of the 185 required calls that fired produced the right value. Of those programs, 40 matched the reference, 11 had structural support and one agreed accidentally. All 11 supported joint replies used reference programs and came from ten of the 108 roots containing a required computation. The remaining joint success was accidental. All 12 joint answers were one or two digits in magnitude.
+- The 125 exact autonomous replies include 106 direct successes, six exact answers where the model skipped the required call, one correct answer after a wrong value and 12 joint successes. None of the three false calls produced an exact answer. Overall, 606/656 terminated correctly.
+- On the designated retrieval/computation pair within each action root, routing split correctly on 11/16. Neither member called on five. Retrieval itself was correct on 11/16, the computation had program support on 8/16 and both actions and answers succeeded on 2/16. Visible copy was correct on 11/11 one-to-three-digit and 3/5 longer examples.
+- When called autonomously on required prompts, the writer matched 143/320 non-HALT opcodes, 115/185 reference stops, 134/320 left addresses and 75/320 right addresses. The writer emitted HALT instead of the required operation in 70 slots. Another 65 slots were missing after an early stop. With the **marker supplied**, 352/352 programs executed, 59/352 returned correct values and 15/352 answers were exact. Only 14 had both the right value and answer, 13 with support. No base/edit or register scenario got both computations right under either routing condition.
+- Time-only outputs changed around the threshold on 2/16 roots. There were no correct transitions, no correct missing-time responses and no integrated successes. Calls and outputs were unchanged under irrelevant clock variation on 16/16 roots, yet only 1/16 had all required answers and actions right. Temporal decision tasks are outside the current foundation bag.
+
+### Reading verified values at Standard
+
+Exactness includes end-turn. Sign counts negative versus nonnegative on canonical numerical strings. Width and places are decimal, with positions measured from the right. Genuine supplied returns combine the 352 required cases with 16 neutral echoes. The adjacent, opposite-sign and missing-payload rows are controlled changes on that subset. They never count as autonomous.
+
+| Condition | Exact | Terminated | Sign | Width | Magnitude | Places |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| All supplied, genuine | 92/368 | 362/368 | 368/368 | 109/368 | 92/368 | 320/868 |
+| Neutral echo, genuine | 1/16 | 14/16 | 16/16 | 3/16 | 1/16 | 24/47 |
+| Adjacent payload | 5/16 | 14/16 | 16/16 | 8/16 | 5/16 | 21/48 |
+| Opposite sign | 1/14 | 11/14 | 14/14 | 3/14 | 1/14 | 19/45 |
+| Missing payload | 0/16 | 0/16 | 8/16 | 0/16 | 0/16 | 2/47 |
+| Visible copy | 14/16 | 16/16 | 16/16 | 15/16 | 14/16 | 41/43 |
+
+Genuine supplied exactness was **23/45 one-digit, 69/192 two-digit and 0/131 three-or-more-digit**. Just 5/131 longer replies even had the correct width. Genuine units, tens and hundreds matched on 194/368, 116/323 and 5/131 respectively. This is a substantial length and continuation problem despite reliable sign selection.
+
+The adjacent payload changed the decoded output on 15/16 neutral roots. The model followed **both values exactly on 0/16**. It changed the output on all 16 when the payload was removed. Fourteen pairs kept a strictly positive or strictly negative sign, with 1/14 genuine and 3/14 substituted exact. The other two include zero. Opposite-sign changes were available on 14 roots.
+
+With correct prefixes supplied, both payloads favored their own sequence over the other on 14/16 roots. Mean bidirectional sequence margin was 4.889 nats (exploratory 95% interval 3.052 to 7.841 over 2,000 root resamples). Both conditional comparisons favored the correct token over its foil at the first divergence on 12/16 roots, and both ranked their token first against the entire vocabulary on 7/16. Rank one includes ties.
+
+In the genuine neutral condition the first magnitude digit ranked first on 16/16 correct prefixes, yet only 27/47 digit positions ranked first overall. Seven roots ranked every magnitude digit first. Six of those then missed the turn token at the correct boundary. These teacher-forced observations locate errors after the first digit. They cannot establish reliable free generation or a specific architectural cause.
+
+### Does recurrence help?
+
+Zero and Permuted both use Standard depth. They respectively remove the recurrent message and permute its channels at inference. All settings share the same frozen tensors. Decoding time sums timed responses, while the charge also includes restore, language evaluation, teacher-forced and rehearsal work, and verification.
+
+| Setting | Pooled BPB | Python BPB | Exact auto | Recall | False calls | Computed | Joint | Supported joint | Supplied exact | Decoding s | Charged s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fast | 1.72973 | 1.80687 | 127/656 | 174/352 | 0/304 | 51/352 | 13/352 | 12/352 | 94/368 | 50.54 | 63.57 |
+| Standard | 1.72288 | 1.79187 | 125/656 | 185/352 | 3/304 | 52/352 | 12/352 | 11/352 | 92/368 | 53.99 | 68.78 |
+| Deep | 1.72239 | 1.79081 | 128/656 | 186/352 | 2/304 | 52/352 | 12/352 | 11/352 | 89/368 | 62.25 | 79.33 |
+| Zero | 1.72977 | 1.80691 | 128/656 | 174/352 | 0/304 | 51/352 | 13/352 | 12/352 | 93/368 | 50.82 | 64.42 |
+| Permuted | 1.73386 | 1.81379 | 124/656 | 175/352 | 0/304 | 51/352 | 14/352 | 13/352 | 102/368 | 52.28 | 66.67 |
+
+| Setting | Copy | Echo | Both payloads | Matched routing | Correct action computation and answer | Transition | Invariance | Sequence discrimination, nats |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fast | 16/16 | 1/16 | 0/16 | 11/16 | 3/16 | 0/16 | 1/16 | 4.874 |
+| Standard | 14/16 | 1/16 | 0/16 | 11/16 | 2/16 | 0/16 | 1/16 | 4.889 |
+| Deep | 14/16 | 1/16 | 0/16 | 11/16 | 2/16 | 0/16 | 1/16 | 4.904 |
+| Zero | 16/16 | 1/16 | 0/16 | 11/16 | 3/16 | 0/16 | 1/16 | 4.874 |
+| Permuted | 16/16 | 1/16 | 0/16 | 11/16 | 3/16 | 0/16 | 1/16 | 4.843 |
+
+All five settings scored 0/16 on each of the base/edit program pairs, base/edit joint pairs, register program pairs, register joint pairs, missing-time answers and integrated scenarios. These repeated measurements share roots and a checkpoint.
+
+| Paired change | Mean group Δ BPB [95%] | Worse groups | Autonomous changed | Corrected | Regressed | Supported joint +/− | Δ discrimination [95%], nats |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fast → Standard | -0.00585 [-0.00718, -0.00466] | 8/84 | 77/656 | 9 | 11 | 0/1 | 0.014 [-0.012, 0.044] |
+| Standard → Deep | -0.00044 [-0.00064, -0.00027] | 26/84 | 21/656 | 4 | 1 | 0/0 | 0.016 [-0.001, 0.033] |
+| Zero → Standard | -0.00587 [-0.00719, -0.00468] | 6/84 | 75/656 | 8 | 11 | 0/1 | 0.015 [-0.015, 0.051] |
+| Permuted → Standard | -0.00957 [-0.01108, -0.00809] | 4/84 | 92/656 | 9 | 8 | 0/2 | 0.046 [-0.005, 0.106] |
+
+The paired table reports second minus first, with 2,000 resamples of the 84 document groups or 16 echo roots. Group-mean BPB weights each group equally. The pooled BPB above weights bytes. Corrected and regressed refer to exact terminated autonomous replies. The supported joint column gives gains and losses in that order. All four comparisons reproduced all 352 supplied-marker program tapes. No jointly invoked autonomous tape changed either. The first invocation writes the program. Later passes can affect the decision to call and the generated reply.
+
+Only two registered binary root outcomes changed. Switching from Fast, Zero or Permuted to Standard lost two copy roots (−12.5 percentage points, interval −31.25 to 0) and one joint action root (−6.25 points, interval −18.75 to 0). Standard to Deep changed none. All other binary root differences were constant zero on this sample. Such intervals cannot rule out differences in the population.
+
+The learned message helped language. Standard lowered pooled BPB by 0.40% against Fast, 0.40% against Zero and 0.63% against Permuted. Deep improved on Standard by 0.028% at a further 8.26 seconds of decoding. No extra invocation gained a supported joint success, so cost per additional joint success is undefined. The small counts do not establish a procedural benefit or a reason to disable recurrence.
+
+A fixed rehearsal probe measured Standard second-pass message RMS at 16.1% of anchor RMS on 128 text labels, 18.5% on three routing labels, 28.8% on ten return labels and 16.2% on two direct-tail labels. Mean gate activation was 0.138. At return positions the relative pass change fell from 21.2% on the second pass to 2.7% on the third. Gradients reached the first pass under native recurrence and were zero there in the zero-message control. This tiny rehearsal sample measures connectivity. It does not establish reasoning quality.
+
+### Cost, recovery and next decision
+
+The five read-only jobs charged **342.77 seconds** against the 3,600-second review ceiling. Each fresh process restored update 6,243, its model and optimizer digests, the identical next batch and the same probe loss of 0.706602 at full rate. All verified the tensor digests again after evaluation. A final inspection matched both rolls and both pins. No further optimizer steps occurred.
+
+Broad peak MLX allocation was 2.41 GiB against the 11 GiB guard. At the four training snapshots, swap was 219.56, 219.56, 219.56 and 211.56 MiB. Reported memory free was 59%, 59%, 61% and 51%. The Mac was on AC with no thermal warning at these checks. Post-review allocation was 29,675,782,144 bytes out of 41,843,545,600, with about 167 GiB free on the volume. Reserving 2 GiB for transients plus 1,387,606,088 bytes for rotation and a further milestone leaves about 8.04 GiB under the project cap. Retain the 15 GiB system floor.
+
+At ledger row 352, III has **165.28 active hours** remaining, including 110.98 broad and 54.30 other. Data used 2,183.02 seconds, qualification 71.68, broad 7,184.21 and assessment 342.77. Remaining budget is separate from permission to spend it.
+
+The 921,272,320 remaining natural targets would take 78.62 broad hours at the observed rate. At least 2,306 targets/s are needed to fit the remaining broad allowance. Different stage mixtures, validation and any interruptions can change that estimate. No complete scientific review has been timed. The diagnostic prices only its own protocol.
+
+**Recommendation for a separate decision.** Continue foundation on this checkpoint and the unchanged recipe to the first eligible review, with a maximum of 18,932 more updates or 6.5 active hours, whichever comes first. Exact schedule replay places the first eligible position at update 25,175 with 23,063 text and 2,096 event updates after opening, or 94,466,048 natural targets. At the first window's rate that takes about 6.07 further hours. Preserve the normal safety stops and investigate sustained throughput loss at 5%, pausing at 10%. Do not advance early.
+
+The language trend and matched action behavior justify testing additional foundation exposure. Only 2.48% of the registered natural targets have been consumed. Watch whether the reader learns how many digits to generate and when to stop. At eligibility the [registered foundation criteria](EVALUATION.md#registered-decision-rules-and-review-cost--before-any-trained-iii-outcome) require at least 48/64 copies, 16/64 genuine echoes and 4/64 correct pairs. The one-to-three-digit subsets must reach 31/41 copies and 10/40 echoes. Echo successes must span both signs and at least three widths, paired successes both signs and at least two widths. Each language domain requires at least 24 groups. Scoring 16 roots per family cannot decide those gates. If copying stays strong while neutral echo and supplied substitutions stall, examine length and stopping errors before any architecture or loss change. Leave composition and temporal claims open until those skills have actually been taught.
+
+### Reproducing the assessment
+
+Use the production source `ef82052` with the original private evidence. The [protocol identities](EVALUATION.md#first-broad-endpoint--diagnostic-selection) bind settings and inference policy. All reports share evaluator `f5fa82108b872b3f5827e3d5d2ec5e21c546369403644d43a579088e6e7e08d1`, panel `cc2ca28fe09ff24e618265140677d9a87b9e875853c8db66cfaa257d641ddf17` and document identity `e491d9d258b128e93e3c371506b65b255c194ad9aa0f3aca3c6bd5bb6797d24f`.
+
+| Setting | Ledger | Committed report SHA-256 |
+| --- | ---: | ---: |
+| Standard | 348 | `ca613652672e60f4a184062064a89f2c48082c177c7b49e64c6ca2835824deae` |
+| Fast | 349 | `24dadebe808569679e74339f3fa1e7f9d8a240613376fb2b040a0ba315155d99` |
+| Deep | 350 | `c3e7f87f96f4733a3ad0a43d7eeaa0dffd3b164f29f5bf091f6045c688811539` |
+| Zero | 351 | `6a69bd06af085a983deeaa3f526c074d554dc1eadebb845d740345f394109d52` |
+| Permuted | 352 | `11decd9b5d28d36f55083b86d13bb76e5334bf1675a8e5fcc080a8125c4ffdc7` |
+
+Use `uv run --frozen python -m cahokia.iii results REPORT_SHA` for an authenticated aggregate and `uv run --frozen python -m cahokia.iii compare LEFT_SHA RIGHT_SHA` in the order given above. Both commands read existing evidence without launching a model. The training series is from the row 347 journal. The language subset joins the health documents on domain, document, group, byte count and target count. For supported joints intersect the autonomous joint flag with program support in the same row. Count widths over genuine verified rows and exclude the optional minus and final turn token from digit ranks. Keep private scenario evidence local.
