@@ -33,3 +33,9 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 - Added two shifted objectives, global denominator accumulation, per-objective receipts, exact optimizer tensor schemas, warmup and token decay, full hybrid clipping and finite-state checks. Teacher answers only see verified reference execution. Metrics separate routing, actual call labels, direct, returned, termination, opcode and both address streams.
 - Fixed the installed MLX checkpoint import. Eager CPU FP32 full-model gradients on one public computation matched exactly across all 119 leaves with and without recomputation. Three optimizer groups passed one isolated in-memory CPU application on fresh initialization and one public row. No model, state or campaign artifact was retained. A CPU JIT attempt was stopped after approximately 33 seconds compiling to keep checks lightweight. Production compiled Metal remains unexecuted.
 - Next implement inference, controlled evaluations, paired decisions and authenticated runtime.
+
+## Inference and measurement
+
+- Implemented one unrestricted cached decoder, a true writer/executor boundary, supplied and swapped probes, numerical sequence ranks, same-presentation execution and answer grading, paired scenario and language comparisons, and prospective phase predicates. Held out unordered operand decompositions for the action family.
+- Public checks passed for malformed numerals, denominator integrity, matched context, full panel generation, live execution provenance and rejection of unpaired receipts. A bounded eager CPU review ran 91 presentations across one root in each of 12 families and two public language groups on untrained weights. This proves plumbing only. [Review protocol](EVALUATION.md).
+- Next build authenticated state, managed resource windows and fresh-process recovery, then export, integrated hardware qualification and final audit.

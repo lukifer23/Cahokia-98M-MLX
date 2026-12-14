@@ -42,6 +42,12 @@ def withheld(n):
     return 70000 <= n < 80000 or (n >= 100 and n % 100 in (57, 58))
 
 
+def decomposition(a, b):
+    # Hold out both permutations of the visible operand pair for action tests.
+    bucket = int(fingerprint(["iii-actions", sorted((a, b))])[:12], 16) % 10
+    return "transfer" if bucket == 0 else "development" if bucket == 1 else "train"
+
+
 def reference(op, a, b):
     return (a + b, a - b, a * b, int(a > b) - int(a < b), min(a, b), max(a, b))[op - 2]
 
@@ -86,9 +92,14 @@ def scenario(seed, split, family, index, *, stage=3, retry=0):
         return balanced(items, index, *keys, field)
 
     root = fingerprint([*keys, index, retry])
-    a, b, c = random("numbers").sample(range(-83, 84), 3)
+    numbers = random("numbers")
+    for _ in range(256):
+        a, b, c = numbers.sample(range(-83, 84), 3)
+        if family != "action" or decomposition(a, b) == split:
+            break
+    else:
+        raise RuntimeError("exhausted split-specific operand sampler")
     name, other, third = random("entity").sample(NAMES[split], 3)
-    dev = split != "train"
     r = random("times")
     utc, age, event = r.randrange(1700000000, 1900000000), r.randint(1, 85000), r.randrange(1000)
     clocks = [
