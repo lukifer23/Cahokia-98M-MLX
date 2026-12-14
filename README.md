@@ -1,6 +1,6 @@
 # Cahokia · Recurrent language modeling on Apple Silicon
 
-**Cahokia III completed its first two-hour training window on an M3 Pro on December 14, 2026.** The verified `broad-2h` checkpoint at update 6,243 is the parent for the [approved foundation continuation](docs/iii/PROGRESS.md#foundation-continuation), bounded by update 25,175 or 6.5 additional active hours. In the first window the model consumed 23,384,064 natural targets and 8,288 fresh procedural examples at 3,255 natural targets/s including overhead.
+**Cahokia III completed its first two-hour training window on an M3 Pro on December 14, 2026.** The [foundation continuation](docs/iii/PROGRESS.md#foundation-continuation) started from the verified `broad-2h` checkpoint at update 6,243. Its limits are update 25,175 or 6.5 additional active hours, whichever comes first. In the first window the model consumed 23,384,064 natural targets and 8,288 fresh procedural examples at 3,255 natural targets/s including overhead.
 
 In the [endpoint review](docs/iii/PERFORMANCE.md#two-hour-development-assessment), Standard copied 14/16 numbers and chose the right action on 11/16 matched pairs. Only 12/352 required presentations combined the right call, value and terminated answer. Eleven of those had supporting programs. No neutral result pair followed both the genuine and substituted values exactly. See the [90-minute observation](docs/iii/PERFORMANCE.md#90-minute-health-update), [training costs](docs/iii/PERFORMANCE.md#first-broad-endpoint--december-14-2026) and [handoff](docs/iii/PROGRESS.md).
 
