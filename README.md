@@ -8,7 +8,7 @@
 
 The [configuration](configs/cahokia-iii.toml) specifies **79,946,240 trainable parameters**, including 101,120 in the [learned numerical selector](src/cahokia/iii/reader.py). The [model](src/cahokia/iii/model.py) shares a delta-memory and global-attention pair across one, two or three invocations. A program comes from the first invocation. Verified results reach the recurrent computation and a learned decimal-place selector. The ordinary tied decoder generates the answer.
 
-[Data contract](docs/iii/DATA.md) · [Training kernels](src/cahokia/iii/training.py) · [Evaluation protocol](docs/iii/EVALUATION.md) · [Cached inference](src/cahokia/iii/inference.py)
+[Data contract](docs/iii/DATA.md) · [Training kernels](src/cahokia/iii/training.py) · [Evaluation protocol](docs/iii/EVALUATION.md) · [Cached inference](src/cahokia/iii/inference.py) · [Qualification and recovery](docs/iii/OPERATIONS.md)
 
 ```sh
 uv run --frozen python -m cahokia.iii inventory
@@ -17,7 +17,7 @@ uv run --frozen python -m unittest discover -s tests/iii
 uv run --frozen python -m cahokia.iii check-model
 ```
 
-The public tests include real tokenization, packing and verified Wasmtime execution. See the matrix for the optional full-size CPU checks. The training worker, recovery, export and Metal qualification are still under development. Untrained forward and backward checks provide engineering evidence only.
+The public tests include real tokenization, packing and verified Wasmtime execution. See the matrix for the optional full-size CPU checks. The [worker](src/cahokia/iii/worker.py) implements bounded admission, fresh-process recovery, gated stage transitions and read-only assessment and export. An isolated CPU test has restored full-size untrained weights and optimizer state, reloaded an independent inference bundle and rejected corruption. Compiled Metal execution and a real optimizer-boundary restart remain unqualified. Untrained checks provide engineering evidence only.
 
 ## Cahokia II · Closed research lineage
 

@@ -56,3 +56,7 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 - Published the recovery foundation at `857ad30`. Added [operator commands](OPERATIONS.md), single-use approval digests, managed jobs, shared ledger and guard integration, a first-update fresh-interpreter proof, two-roll inspection, decision-bound reviews and independent inference exports. No campaign worker has run.
 - Isolated real ledger tests verified lock contention, charged failure and abrupt CPU process exit with recovery. CPU tests rejected modified journals and invalid limits. The Standard FP32 cache crossed 525 tokens including an irregular reset. The public I/O check now spans three sequential processes, loads a separate export and invokes the production decoder. A modified module failed verification. All three state checks passed in 9.22 s.
 - Next verify admission under a clean checkout, audit interruption edge cases and perform the cross-component readiness review. Metal checks, real training and private source preparation remain unapproved.
+
+## Managed worker release check
+
+- Clean detached checkout of `efdd0d5` passed all 32 III tests with the opt-in CPU flags, including the real dry proposal CLI against an isolated release, exposure and identity checks, full-size export and inference. Historical public selection ran 85 checks with 8 skips. A changed ledger or authorization invalidates the proposal. No worker or Mac qualification was launched.
