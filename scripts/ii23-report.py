@@ -242,7 +242,25 @@ def report():
     if spec!=plan.policy(spec["revision"]):
         raise ValueError("incompatible registration")
     approval=ii22.sha(plan.ROOT/"operator.json")
-    proof,end=plan.admission("review",spec,approval)
+    # Further broad charges close admission permanently. Reproduction of this already
+    # published study may verify its exact, pinned receipts without reopening admission.
+    if any(r[1]==plan.TRAIN and r[0]>321 for r in plan.history()):
+        archive=ii22.ROOT/"docs/figures/ii23-screen.json"
+        if ii22.sha(archive)!="003686735ed489014da852851b353918ef7f18e80c115613e489a267f7eefd2b":
+            raise ValueError("changed historical evidence")
+        published=plan.read_json(archive)
+        if (published["policy"]!=spec or published["approval"]!=approval
+                or plan.read_json(plan.ROOT/"operator.json")!=plan.authorization(spec)
+                or [r[0] for r in plan.history() if r[1]==plan.TRAIN and r[0]<=321]!=[312,313]):
+            raise ValueError("changed closed-screen provenance")
+        for name,entry in published["evidence"].items():
+            if ii22.sha(plan.ROOT/(name+".json"))!=entry["sha256"]:
+                raise ValueError("changed archived receipt")
+        proof,end=[plan.receipt(name,plan.TRAIN,spec) for name in ("proof","continue")]
+        if end["restored"]!=proof["generation"] or end["stop"]!="step-limit":
+            raise ValueError("incomplete closed screen")
+    else:
+        proof,end=plan.admission("review",spec,approval)
     q=plan.receipt("qualify",plan.REVIEW,spec)
     final=plan.receipt("review",plan.REVIEW,spec)
     pin=plan.ROOT/"pins/ii23-readout"

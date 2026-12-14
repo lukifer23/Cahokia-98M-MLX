@@ -130,18 +130,25 @@ def allowance(training):
 def session(task):
     training = task in ("proof","continue")
     phase = TRAIN if training else REVIEW
-    if status("cahokia-ii")["state"]!="paused" or allowance(training)<35:
+    with guarded_session(task, phase, training, ROOT, lambda: allowance(training), policy) as context:
+        yield context
+
+
+@contextmanager
+def guarded_session(task, phase, training, root, available, registration):
+    """Share the existing lock, guards, charging and durable publication across screens."""
+    if status("cahokia-ii")["state"]!="paused" or available()<35:
         raise RuntimeError("closed or busy")
     revision = ii22.revision()
-    record = dict(task=task, policy=policy(revision), resources=[])
-    ROOT.mkdir(exist_ok=True, parents=True)
-    if (ROOT/f"{task}.json").exists():
+    record = dict(task=task, policy=registration(revision), resources=[])
+    root.mkdir(exist_ok=True, parents=True)
+    if (root/f"{task}.json").exists():
         raise FileExistsError(task)
     with (run_path("cahokia-ii")/"run.lock").open("rb") as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         with compute_session(phase,receipt=record) as remaining:
             started = time.monotonic()
-            budget = min(remaining,allowance(training))
+            budget = min(remaining,available())
             record["available"] = budget
             guard = ResourceGuard(HOME,interval=5,power_telemetry_only=True)
             import mlx.core as mx
@@ -174,7 +181,7 @@ def session(task):
             if ii22.revision()!=revision or time.monotonic()-started>=budget-3:
                 raise RuntimeError("changed source or time exhausted")
             record.update(verified=True,peak=mx.get_peak_memory(),elapsed=time.monotonic()-started)
-            immutable(ROOT/f"{task}.json",record)
+            immutable(root/f"{task}.json",record)
             print(task,record["ledger_row_id"],round(record["elapsed"],2),flush=True)
 
 

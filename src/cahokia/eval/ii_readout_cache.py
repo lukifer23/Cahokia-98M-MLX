@@ -6,9 +6,11 @@ from cahokia.eval.ii_numerics import relative
 
 
 def compare(model, example, index, depth, *, precision, sequential):
-    tokens, _, mask, clock, marker, returns, _, _ = [v[index:index+1] for v in example]
+    # Event batches also supervise the marker. Supplied-answer batches start one
+    # position later and carry a divergence index instead of writer fields.
+    tokens, _, mask, clock, marker, returns = [v[index:index+1] for v in example[:6]]
     pos = marker.item()
-    end = pos+mx.sum(mask).item()-1
+    end = max(i+1 for i, active in enumerate(mask[0].tolist()) if active)
     options = dict(clock=clock, dtype=mx.float32 if precision=="fp32" else mx.bfloat16, reference=sequential)
     args = dict(positions=marker, returns=returns)
     full, writer = model.forward(tokens, depth, **args, **options)

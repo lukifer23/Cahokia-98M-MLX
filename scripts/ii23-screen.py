@@ -95,12 +95,12 @@ def qualify(runtime,model,tok,engine,held,trials,adapter,opt,record,check):
         raise ArithmeticError("qualification modified state")
 
 
-def restore(adapter,opt,spec,token,session):
+def restore(adapter,opt,spec,token,session,root=plan.ROLL):
     from cahokia.training.checkpoint import restore_checkpoint,verify_generation,generations
     from cahokia.training.ii import state_digest
     expected = session["generation"]
-    path = plan.ROLL/expected["name"]
-    if (path!=generations(plan.ROLL)[0] or path.name!=(plan.ROLL/"latest").read_text().strip()
+    path = root/expected["name"]
+    if (path!=generations(root)[0] or path.name!=(root/"latest").read_text().strip()
             or expected["manifest"]!=ii22.sha(path/"complete.json")):
         raise ValueError("rolling pointer mismatch")
     state = verify_generation(path)
@@ -111,7 +111,7 @@ def restore(adapter,opt,spec,token,session):
             or state["targets_seen"]!=session["targets"] or state["ledger"]!=session["ledger_row_id"]
             or state["state_digest"]!=expected["digest"]):
         raise ValueError("changed successor state")
-    selected,metadata=restore_checkpoint(plan.ROLL,adapter,opt,state)
+    selected,metadata=restore_checkpoint(root,adapter,opt,state)
     if (selected!=path or metadata!=state or state_digest(adapter,opt)!=expected["digest"]
             or opt.step.item()!=state["update"]):
         raise ArithmeticError("inexact adapter restore")

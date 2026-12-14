@@ -1,6 +1,7 @@
 """Cahokia II.3. The differentiated tree contains the two late maps only."""
 
 import math
+import time
 
 import mlx.core as mx
 import mlx.nn as nn
@@ -85,12 +86,19 @@ def check_finite(adapter, opt):
         raise ArithmeticError("nonfinite II.3 state")
 
 
-def differentiate(base, adapter, data, depth):
+def differentiate(base, adapter, data, depth, *, profile=None):
+    if profile is not None:
+        start = time.monotonic()
     x, y, mask, clock, pos, payload, at = data
     steps = late.positions(x, pos, payload)
     if not mx.array_equal(mask, steps >= 0).item():
         raise ValueError("answer mask mismatch")
     h = base.hidden(x, depth, clock=clock, positions=pos, returns=payload)
+
+    if profile is not None:
+        mx.eval(h)
+        split = time.monotonic()
+        profile["forward"] = split-start
 
     def objective(weights):
         conditioned = late.condition(weights, h, payload, steps)
@@ -103,6 +111,8 @@ def differentiate(base, adapter, data, depth):
     gradients = dict(down=down, up=up)
     gradients, norm = optim.clip_grad_norm(gradients, 1.)
     mx.eval(loss, terms, norm, gradients)
+    if profile is not None:
+        profile["loss_and_backward"] = time.monotonic()-split
     ce, contrast, maximum, saturated, targets = [a.item() for a in terms]
     if not (math.isfinite(loss.item()) and 0 < norm.item() < math.inf and math.isfinite(maximum)):
         raise ArithmeticError("invalid adapter objective or gradient")
@@ -110,16 +120,20 @@ def differentiate(base, adapter, data, depth):
                            max_change=maximum, saturated=saturated, targets=targets)
 
 
-def update(base, adapter, opt, data, index):
+def update(base, adapter, opt, data, index, *, profile=None):
     if opt.step.item() != index or not 0 <= index < 512:
         raise ValueError("wrong optimizer boundary")
     depth = candidate_depth(index)
-    gradients, row = differentiate(base, adapter, data, depth)
+    gradients, row = differentiate(base, adapter, data, depth, profile=profile)
+    if profile is not None:
+        start = time.monotonic()
     rate = .001*min(1., (index+1)/32)
     opt.learning_rate = rate
     opt.update(adapter, gradients)
     mx.eval(adapter.state, opt.state)
     check_finite(adapter, opt)
+    if profile is not None:
+        profile["optimizer"] = time.monotonic()-start
     if opt.step.item() != index+1:
         raise ArithmeticError("optimizer did not advance")
     return dict(**row, step=index+1, depth=depth, lr=rate)
