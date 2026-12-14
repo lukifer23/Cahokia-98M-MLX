@@ -123,7 +123,10 @@ def replace_pair(tok, engine, original, slot, kind, contexts, programs, forbidde
         for attempts in range(1,257):
             numbers = original
             if "protected" in rejected:
-                numbers = rng.choice(donors[kind,shape(original)])
+                pool = donors.get((kind,shape(original)))
+                if not pool:
+                    raise ValueError("no eligible same-stratum replacement")
+                numbers = rng.choice(pool)
             clock, = (c for c in readings(rng) if availability(c)==availability(original[0].case.clock))
             rows = tuple(serial.Presentation(serial.decomposition(int(r.case.answer),op,rng,clock),
                                              original[0].neutral) for r in numbers)
@@ -192,10 +195,18 @@ def build(tok, engine, check, expected):
             if row.neutral:
                 contexts.add(identities(tok,engine,row)[0])
         check()
+    # Keep the historical raw Clock key separate from the model-visible FP32 key.
+    def legacy_keys(row, keys):
+        context,tape = keys
+        return (context[0],row.case.clock,context[2]),tape
+
+    legacy = [set(),set()]
     for i in range(COUNT):
         for row in source.pairs(i,tok,blocked)[0]:
             seen.add(int(row.case.answer))
             a,b = identities(tok,engine,row)
+            for pool,key in zip(legacy,legacy_keys(row,(a,b)),strict=True):
+                pool.add(key)
             contexts.add(a)
             programs.add(b)
         if i%16==0:
@@ -235,6 +246,7 @@ def build(tok, engine, check, expected):
             check()
     counts = defaultdict(Counter)
     raw = [set(),set()]
+    nominal_keys = [set(),set()]
     digest = hashlib.sha256(VERSION.encode())
     values = set()
     batches = []
@@ -246,8 +258,15 @@ def build(tok, engine, check, expected):
         for j,kind in enumerate(source.KINDS):
             pair = nominal[2*j:2*j+2]
             for row in pair:
-                for k,(key,past) in enumerate(zip(identities(tok,engine,row),
-                                                 (prior_contexts,prior_programs),strict=True)):
+                keys = identities(tok,engine,row)
+                for k,key in enumerate(legacy_keys(row,keys)):
+                    label = ("context","computation")[k]
+                    if key in legacy[k]:
+                        counts["legacy_cross"][label]+=1
+                    elif key in nominal_keys[k]:
+                        counts["legacy_within_only"][label]+=1
+                    nominal_keys[k].add(key)
+                for k,(key,past) in enumerate(zip(keys,(prior_contexts,prior_programs),strict=True)):
                     label = ("context","computation")[k]
                     if key in past:
                         counts["prior_overlap"][label]+=1
@@ -280,6 +299,11 @@ def build(tok, engine, check, expected):
         check()
     if (len(contexts)-initial[0],len(programs)-initial[1])!=(8192,8192) or values & protected:
         raise ArithmeticError("nonunique or protected exposure")
+    for label,key in (("context","contexts"),("computation","computations")):
+        if counts["legacy_cross"][label]+counts["legacy_within_only"][label]!=16384-audit[1024][key]:
+            raise ValueError("cumulative overlap mismatch")
+    if counts["labels"]["B"]!=36123:
+        raise ValueError("signed length balance changed")
     fit = fit_indices(batches)
     public = dict(version=VERSION, counts=dict(counts), pairs_replaced=len(replaced),
                   contexts=8192, computations=8192, distinct=len(values),

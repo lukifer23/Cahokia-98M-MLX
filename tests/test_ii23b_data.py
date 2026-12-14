@@ -119,3 +119,18 @@ class Registered(unittest.TestCase):
         target.render_pair(self.targets,self.engine,changed,target.DIGITS)
         data=json.loads(canonical({"batches":[[stream.asdict(r) for r in changed]]}))
         self.assertEqual(stream.examples(data,0),changed)
+        # A new reservation can exclude one member. The donor must replace both numbers.
+        banned={int(pair[0].case.answer)}
+        with self.assertRaises(ValueError):
+            stream.replace_pair(tok,self.engine,pair,(0,0),"sign",set(),set(),set(),banned,{})
+        pool={}
+        for i in range(1024,1088):
+            donor=source.pairs(i,tok,banned)[0][:2]
+            if stream.shape(donor)==stream.shape(pair):
+                pool["sign",stream.shape(pair)]=[donor]
+                break
+        fresh,reasons,_=stream.replace_pair(tok,self.engine,pair,(0,0),"sign",set(),set(),set(),banned,pool)
+        self.assertEqual(reasons,{"protected"})
+        self.assertEqual([x.case.answer for x in fresh],[x.case.answer for x in donor])
+        self.assertEqual([x.neutral for x in fresh],[x.neutral for x in pair])
+        target.render_pair(self.targets,self.engine,fresh,target.BPE)
