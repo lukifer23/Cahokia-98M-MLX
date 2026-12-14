@@ -24,6 +24,14 @@ def main(argv=None):
     task.add_argument("--cycles", type=int, default=1)
     for name in ("status", "run-report", "pause", "inspect"):
         commands.add_parser(name)
+    for operation in ("repair", "pin"):
+        task = commands.add_parser(
+            operation,
+            help="verify and plan offline maintenance. Apply only with the matching digest",
+        )
+        if operation == "pin":
+            task.add_argument("name")
+        task.add_argument("--approve")
     for kind in ("qualify", "train", "review", "export"):
         task = commands.add_parser(
             "propose-" + kind, help="prepare a new bounded decision without starting compute"
@@ -104,6 +112,12 @@ def main(argv=None):
         if kind == "review":
             opts["review"] = {k: opts.pop(k) for k in ("split", "roots", "depth", "message")}
         result = register(config, kind, **opts)
+    elif args.command in ("repair", "pin"):
+        from .recovery import maintain
+
+        result = maintain(
+            config, args.command, name=getattr(args, "name", None), approve=args.approve
+        )
     elif args.command == "start":
         from .manager import launch
 

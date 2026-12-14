@@ -64,3 +64,9 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 ## Data approval audit
 
 - Publication through `494d1d7` verified on GitHub. The subsequent audit found that an independently packed directory could satisfy the format and checksum tests alone. Added a requirement for the exact completed preparation decision, release, charged ledger row and output artifact at both proposal and worker startup. Data builds and demos now respect the inherited III lock across qualification legs.
+
+## Interrupted publication and applied recovery
+
+- Verified the updated admission and real isolated CLI build on clean `3a8b125`, now on origin/main. Added released-worker repair and pin commands. Full logical state now verifies before rotating away a prior good roll. No existing private III, I or II state was changed.
+- One disposable CPU test used the complete 16-row, four-microbatch public opening at production geometry and one fresh FP32 optimizer application, verified changed model and optimizer digests, restored exactly in a fresh process, and recovered from a deliberately damaged child in disposable storage. It passed in 16.29 s. An independent missing-pointer case and export test passed in 12.30 s. No campaign qualification or retained training.
+- New operator addendum requires foundation calls, balanced transfer factors, acquisition and extrapolation measures, global holdouts, exact causal substitution gates, review tiers and performance instrumentation before protocol freeze. Reproduced initial counts on the public tokenizer. Continue implementing these changes.

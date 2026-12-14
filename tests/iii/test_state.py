@@ -141,7 +141,7 @@ def roundtrip(leg):
         m = CahokiaIII(c)
         optimizer = new_optimizer(m)
         stepper = Stepper(m, optimizer, dtype=mx.float32, compile=False)
-        storage = p / "rolls"
+        storage = p / "checkpoints"
         if leg == "save":
             state = Progress()
             probe = stepper.probe(d, engine, state, d.targets)
@@ -156,9 +156,16 @@ def roundtrip(leg):
                 decision=fingerprint(record),
                 ledger=record["ledger_row_id"],
                 reason="public-io",
-                chain=fingerprint([]),
+                chain=fingerprint([run["identity"], 0]),
             )
         else:
+            from cahokia.iii.recovery import recovery_plan, repair
+
+            (storage / "latest").unlink()
+            plan = recovery_plan(p, c, run)
+            if plan["update"] != 0 or plan["quarantine"]:
+                raise AssertionError("invalid interrupted publication plan")
+            repair(p, c, run, plan["identity"])
             path = head(storage)
             expected = read_json(p / "save.json")["identity"]
             # Equal initialization seeds must not let a no-op restore pass.

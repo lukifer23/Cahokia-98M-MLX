@@ -141,19 +141,6 @@ class Job:
         )
         self.last_save = time.monotonic()
         self.save_cost = max(self.save_cost, self.last_save - start)
-        write_json(
-            self.home / "publications" / (self.path.name + ".json"),
-            sign(
-                dict(
-                    generation=self.path.name,
-                    parent=parent,
-                    state=self.state["identity"],
-                    chain=self.state["chain"],
-                    ledger=self.row,
-                    seconds=self.last_save - start,
-                )
-            ),
-        )
         self.status(
             "active",
             operation="saved",

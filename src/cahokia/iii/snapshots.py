@@ -6,8 +6,9 @@ import math
 import mmap
 import re
 import struct
+from time import monotonic
 
-from .artifacts import read_json, sha, space
+from .artifacts import read_json, sha, space, sign, write_json
 from .config import canonical
 from .state import boundary, verify_boundary
 
@@ -98,17 +99,23 @@ def digests(model, opt):
 
 def head(directory):
     pointer = directory / "latest"
+    if directory.is_symlink() or pointer.is_symlink():
+        raise ValueError("redirected recovery storage")
     if not pointer.exists():
         if directory.exists() and any(GENERATION.fullmatch(f.name) for f in directory.iterdir()):
             raise ValueError("missing recovery pointer")
         return None
-    if pointer.is_symlink():
-        raise ValueError("redirected recovery pointer")
     name = pointer.read_text().strip()
     if not GENERATION.fullmatch(name) or (directory / name).is_symlink():
         raise ValueError("unsafe recovery pointer")
-    if any(p.name[:13] > name[:13] for p in directory.iterdir() if GENERATION.fullmatch(p.name)):
-        raise ValueError("unpublished newer generation, explicit recovery inspection required")
+    if not (directory / name).is_dir() or any(
+        p.name != name and p.name[:13] >= name[:13]
+        for p in directory.iterdir()
+        if GENERATION.fullmatch(p.name)
+    ):
+        raise ValueError(
+            "missing, ambiguous or unpublished generation, explicit inspection required"
+        )
     return directory / name
 
 
@@ -163,9 +170,10 @@ def restore(path, config, run, model, opt, expected):
 
 
 def publish(directory, run, model, opt, progress, **receipt):
-    from cahokia.training.checkpoint import save_checkpoint
+    from cahokia.training.checkpoint import save_checkpoint, prune
     from .training import finite_state, validate_optimizer
 
+    started = monotonic()
     config = model.config
     rates = validate_optimizer(config, opt, progress.update)
     if not finite_state(model, opt).item():
@@ -179,10 +187,26 @@ def publish(directory, run, model, opt, progress, **receipt):
             raise ValueError("checkpoint publication must advance the authenticated head")
     elif state["parent"] is not None:
         raise ValueError("missing recovery history")
-    path = save_checkpoint(directory, model, opt, state, retain=2)
+    # Keep both previous rolls until the new logical digests and counters have passed too.
+    path = save_checkpoint(directory, model, opt, state, retain=3)
     if path != head(directory):
         raise ValueError("incorrect recovery publication")
-    return path, inspect(path, config, run, expected=state["identity"])
+    verified = inspect(path, config, run, expected=state["identity"])
+    write_json(
+        directory.parent / "publications" / (path.name + ".json"),
+        sign(
+            dict(
+                generation=path.name,
+                parent=verified["parent"],
+                state=verified["identity"],
+                chain=verified["chain"],
+                ledger=verified["ledger"],
+                seconds=monotonic() - started,
+            )
+        ),
+    )
+    prune(directory, 2, published=path)
+    return path, verified
 
 
 def pin(run_path, name, config, run, expected):
@@ -192,7 +216,7 @@ def pin(run_path, name, config, run, expected):
     prior = head(directory)
     state = inspect(prior, config, run, expected=expected)
     destination = run_path / "pins"
-    if not re.fullmatch("[a-z][a-z0-9-]{0,62}", name):
+    if destination.is_symlink() or not re.fullmatch("[a-z][a-z0-9-]{0,62}", name):
         raise ValueError("invalid milestone")
     if not (destination / name).exists():
         # The roll may rotate, leaving one extra durable generation.

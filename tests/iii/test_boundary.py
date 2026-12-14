@@ -1,0 +1,158 @@
+"""A single ephemeral CPU update at production geometry, with no private inputs or retained state."""
+
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+from cahokia.campaign import artifact_home, compute_session
+from cahokia.iii.artifacts import root, space, read_json, write_json
+from cahokia.iii.config import Config, fingerprint
+
+
+@unittest.skipUnless(
+    os.getenv("CAHOKIA_III_BOUNDARY_CPU") == "1", "explicit short optimizer-boundary I/O check"
+)
+class AppliedBoundary(unittest.TestCase):
+    def test_rolls(self):
+        from cahokia.iii.checks import cpu_check
+
+        with cpu_check():
+            space(1600 * 1024**2)
+            scratch = root("scratch")
+            scratch.mkdir(exist_ok=True, parents=True)
+            with tempfile.TemporaryDirectory(dir=scratch, prefix="public-boundary-") as tmp:
+                for leg in ("apply", "restart", "damage"):
+                    subprocess.run(
+                        [sys.executable, "-m", "tests.iii.test_boundary", leg],
+                        env=dict(os.environ, CAHOKIA_HOME=tmp),
+                        check=True,
+                        timeout=26,
+                    )
+
+
+class Boundary(unittest.TestCase):
+    def public(self, leg):
+        home = artifact_home()
+        if not home.name.startswith("public-boundary-") or leg not in (
+            "apply",
+            "restart",
+            "damage",
+        ):
+            raise ValueError("public boundary directory required")
+        from cahokia.iii.corpus import Corpus, build
+        from cahokia.iii.provenance import lineage
+        from cahokia.iii.snapshots import head, inspect
+        from cahokia.iii.manager import verify_chain
+        from tests.iii.support import source_catalog
+
+        config = Config.load()
+        rolls = home / "checkpoints"
+        ledger = {}
+        with compute_session("public-boundary-" + leg, receipt=ledger):
+            if leg == "apply":
+                identity = source_catalog(home / "input", 409600, groups=24)
+                build(home / "input", home / "public", expected=identity)
+            data = Corpus(home / "public")
+            run = lineage(config, "public", data, data.targets)
+            if leg == "damage":
+                from cahokia.iii.recovery import recovery_plan, repair
+
+                newest = head(rolls)
+                self.assertEqual(inspect(newest, config, run)["update"], 1)
+                with (newest / "optimizer.safetensors").open("r+b") as f:
+                    f.seek(-1, 2)
+                    byte = f.read(1)
+                    f.seek(-1, 2)
+                    f.write(bytes([byte[0] ^ 1]))
+                with self.assertRaises(ValueError):
+                    inspect(newest, config, run)
+                plan = recovery_plan(home, config, run)
+                self.assertEqual(plan["uncovered_updates"], 1)
+                self.assertEqual(plan["update"], 0)
+                self.assertEqual(plan["quarantine"]["generation"], newest.name)
+                self.assertEqual(head(rolls), newest)
+                repair(home, config, run, plan["identity"])
+                self.assertTrue((home / "quarantine" / newest.name).is_dir())
+                self.assertEqual(inspect(head(rolls), config, run)["update"], 0)
+                return
+            import mlx.core as mx
+
+            mx.set_default_device(mx.cpu)
+            from dataclasses import replace
+            from cahokia.compute.decimal import DecimalEngine
+            from cahokia.iii.model import CahokiaIII
+            from cahokia.iii.training import Stepper, new_optimizer
+            from cahokia.iii.manager import Journal
+            from cahokia.iii.state import Progress, verify_boundary
+            from cahokia.iii.snapshots import publish, restore
+
+            engine = DecimalEngine()
+            model = CahokiaIII(config)
+            optimizer = new_optimizer(model)
+            stepper = Stepper(model, optimizer, dtype=mx.float32, compile=False)
+            if leg == "restart":
+                original = read_json(home / "saved.json")
+                resumed = restore(head(rolls), config, run, model, optimizer, original["identity"])
+                self.assertEqual(resumed, original)
+                verify_chain(home, resumed, run)
+                p = verify_boundary(config, run, resumed)
+                self.assertEqual(stepper.probe(data, engine, p, data.targets), resumed["next"])
+                self.assertEqual(p.opening, 1)
+                self.assertEqual(p.cursor.update, 0)
+                self.assertEqual(p.exposure["opening/rows"], 16)
+                self.assertGreater(mx.linalg.norm(model.reader.output.weight).item(), 0)
+                return
+            p = Progress()
+            initial = stepper.probe(data, engine, p, data.targets)
+            p = replace(p, initial_loss=initial["loss"])
+            decision = fingerprint(ledger)
+            row = ledger["ledger_row_id"]
+            journal = Journal(home, row, fingerprint([run["identity"], 0]), decision)
+            self.addCleanup(journal.close)
+            _, parent = publish(
+                rolls,
+                run,
+                model,
+                optimizer,
+                p,
+                parent=None,
+                probe=initial,
+                decision=decision,
+                ledger=row,
+                chain=journal.sync(),
+                reason="public-initialization",
+            )
+            p, metrics = stepper.advance(data, engine, p, data.targets)
+            self.assertEqual(metrics["work"], initial["work"])
+            self.assertAlmostEqual(metrics["loss"], initial["loss"], places=5)
+            journal.append(metrics)
+            probe = stepper.probe(data, engine, p, data.targets)
+            self.assertEqual(probe["schedule"], ["opening", 1, 2])
+            self.assertEqual(probe["work"], initial["work"])
+            _, updated = publish(
+                rolls,
+                run,
+                model,
+                optimizer,
+                p,
+                parent=parent["identity"],
+                probe=probe,
+                decision=decision,
+                ledger=row,
+                chain=journal.sync(),
+                reason="public-applied",
+            )
+            for name in ("model", "optimizer"):
+                self.assertNotEqual(updated["tensors"][name], parent["tensors"][name])
+            self.assertEqual(len(list(rolls.glob("u*-*"))), 2)
+            write_json(home / "saved.json", updated)
+
+
+if __name__ == "__main__":
+    check = Boundary()
+    try:
+        check.public(sys.argv[1])
+    finally:
+        check.doCleanups()
