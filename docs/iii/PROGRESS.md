@@ -21,3 +21,9 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 - Implemented the digit-aware and reference tokenizer, private immutable artifact contract, streaming JSONL and Parquet ingestion, pinned source approval, filtering, grouped splits, cross-source deduplication, target-weighted packing, deterministic cursor replay, per-source inflation and protected fingerprints. [Data operations](DATA.md) document admission.
 - Five new public tests passed. Two full 16,384-ID tokenizer fits matched byte for byte. Rebuilding 73,728 public shifted targets reproduced the whole manifest and verified non-overlapping groups. Changed inputs, outputs and unapproved licenses failed. The sample is solely a format test. No private corpus build or measured natural compression.
 - Next implement real matched event families, clock and execution truth, loss masks, counterbalanced schedules and deterministic replenishment.
+
+## Procedural and temporal foundation
+
+- Added versioned matched generators, independent reference solutions, real verified execution, role and field masks, causal signed progress, four stages and stage-local shuffled depths. Corrected a numeric delimiter rejected by the strict parser and replaced redundant operand reversal on comparison equality with an unequal contrast.
+- Six new public tests passed, including an audit of 1,024 rows at the production event shape. Each stage's 256 rows had 256 distinct inputs and exact family/depth proportions. The original cursor test revealed that changing the event count alone can describe the preceding valid update. Recovery also binds the optimizer step. A separate 768-root sweep checked every programmed member against Wasmtime.
+- Next implement differentiated objectives, optimizer, real accumulation and step accounting. No model update authorized.

@@ -19,6 +19,9 @@ def main(argv=None):
         if name == "build-data":
             task.add_argument("--approve", required=True, help="approved proposal identity")
     commands.add_parser("inspect-data").add_argument("name")
+    task = commands.add_parser("audit-events")
+    task.add_argument("name")
+    task.add_argument("--cycles", type=int, default=1)
     args = parser.parse_args(argv)
     config = Config.load(args.config)
     if args.command == "inventory":
@@ -27,6 +30,12 @@ def main(argv=None):
         from .checks import cpu_model
 
         result = cpu_model(config)
+    elif args.command == "audit-events":
+        from .batch import audit
+        from .corpus import Corpus
+        from .artifacts import root
+
+        result = audit(config, Corpus(root("data", args.name)).tokenizer, args.cycles)
     elif args.command == "inspect-data":
         from .artifacts import root
         from .corpus import Corpus
