@@ -428,7 +428,7 @@ At **21:39:28 UTC on December 14**, row 353 had applied update **11,275**. Its 5
 
 The continuation averaged **3,255 natural targets/s** over the first 5,802.83 elapsed seconds including startup, saves and checks. The synchronized rate including event work was 3,323/s. Both locks were held, peak MLX allocation was 2.41 GiB and swap remained at 211.56 MiB. The snapshot showed AC power, no thermal warning and 166.48 GiB of physical space free.
 
-These checks repeat the [same 14 documents and 12 procedural roots](#90-minute-health-update) at Standard depth. Each signed observation matches its applied journal entry. The first check inherited the previous validation timer. The first five checks took 28.95 seconds in total.
+These checks repeat the [same 14 documents and 12 procedural roots](#90-minute-health-update) at Standard depth. Each signed observation matches its applied journal entry. The first check inherited the previous validation timer. The first eight checks took 46.67 seconds in total.
 
 | Applied | Pooled BPB | Python BPB | Direct exact | Required calls | False calls | Right value | Joint | Supported joint | Roots with support | Supplied exact | Echo genuine / adjacent |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -437,6 +437,9 @@ These checks repeat the [same 14 documents and 12 procedural roots](#90-minute-h
 | 9,487 | 1.56636 | 1.49369 | 7/18 | 10/23 | 0/18 | 5/23 | 1/23 | 0/23 | 0 | 6/24 | 1 / 1 |
 | 11,075 | 1.54668 | 1.48534 | 8/18 | 10/23 | 0/18 | 6/23 | 5/23 | 5/23 | 2 | 11/24 | 0 / 0 |
 | 12,664 | 1.53273 | 1.49084 | 7/18 | 10/23 | 0/18 | 1/23 | 1/23 | 0/23 | 0 | 13/24 | 1 / 1 |
+| 14,241 | 1.53595 | 1.49076 | 9/18 | 10/23 | 0/18 | 6/23 | 5/23 | 4/23 | 1 | 14/24 | 1 / 1 |
+| 15,823 | 1.47485 | 1.38365 | 7/18 | 10/23 | 0/18 | 6/23 | 2/23 | 1/23 | 1 | 12/24 | 1 / 1 |
+| 17,413 | 1.52051 | 1.44451 | 8/18 | 10/23 | 0/18 | 6/23 | 2/23 | 1/23 | 1 | 13/24 | 1 / 1 |
 
 Direct requires an exact terminated reply without a call when none was needed. Joint requires the call, correct execution value and exact terminated reply on the same presentation. Support additionally checks the program against the reference or perturbations. Supplied exact uses genuine verified returns. The two echo columns score one paired root, one point per reply.
 
@@ -444,6 +447,17 @@ Direct requires an exact terminated reply without a call when none was needed. J
 - **Five supported joint replies came from two roots** at 11,075. One used the reference action program. Four used a structurally equivalent program on clock variations of one arithmetic problem. All five had two-digit targets. The one joint reply at each earlier check was accidental agreement on an edit.
 - Autonomous exact replies rose from 9/41 to 14/41. Binding was 3/4 at both ends. The model still missed 13/23 required calls at 11,075. Every required call ended after one instruction at the first five checks. Neither the complete matched action nor the true temporal transition succeeded at any check.
 - Copy succeeded each time. Both echo values were correct at 9,487 and 12,664. At 11,075, 13/24 genuine supplied replies had the right width, 23/24 the right sign and 21/24 a proper turn terminator. One three-digit supplied reply was exact. At 12,664 the genuine supplied count rose to 13/24 while supported autonomous joint success fell to zero. Keep the full foundation criteria unchanged.
+
+### Four hours into the continuation
+
+At 00:04:08 UTC on December 15 (18:04 Central on December 14), the worker had applied **18,810** and published **18,793**. The applied total was 70,565,888 natural targets and 25,056 fresh events. The journal through the saved generation matched its chain and cumulative counters for 70,504,448 natural targets, 25,024 fresh events, 92,782 assistant labels and 12,480 program fields. Its rolling identity was `ef1b0f9808b5068a7424d08dfef8b3b7dfe24a69176aff2e9419bb2c233def49`.
+
+Across the continuation the worker averaged 3,258 natural targets/s over 14,482.46 elapsed seconds and 3,323/s synchronized, including procedural work. Both locks were held. Peak MLX allocation was 2.41 GiB, swap was 211.56 MiB and physical space free was 169.60 GiB. No thermal warning was present.
+
+- All 14 documents improved at 17,413 relative to 6,318, despite a rise in both pooled and Python BPB since 15,823. The same neutral echo root passed both payloads four times in succession. At 15,823 a three-digit record update achieved a supported joint answer. The one supported joint success at 17,413 came from a different family. No complete matched action or genuine temporal transition succeeded on these checks.
+- The four clock variants of one addition distinguish two failure modes. At 12,664 the autonomous program returned the wrong value four times, while the supplied correct result produced four exact answers. At 15,823 and 17,413 all four autonomous programs returned the **right** value, but each reply had the wrong width even with the verified result supplied. Both paths produced identical output fingerprints on those later checks. These are repeated measurements of one problem.
+- Through the 18,793 save, 987/1,046 new event and 7,424/11,504 new text updates clipped. Median pre-clip norms were 4.728 and 1.066 respectively. Median event norms for reader, writer and bridge were 2.907, 0.979 and 0.0000214. Text gradients stayed zero in all three groups.
+- Split the last 512 event updates at the save into consecutive halves. On returned answers the label-weighted training loss dropped from 0.5646 to 0.4159 nats and the place loss from 0.4419 to 0.3279. Left and right address losses went from 0.7858 and 0.7864 to 0.7943 and 0.7943, on 520 then 504 labels per side. The scheduled mix can vary. The trend supports finishing the authorized exposure and reviewing address selection separately from numerical readout before any further decision.
 
 ## Why five computations reversed
 
