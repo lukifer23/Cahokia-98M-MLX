@@ -59,3 +59,88 @@ Pool takes all user tokens and trusted literal ends. No key parser, role annotat
 **Integrated tests.** Compare native, trained categorical and each qualifying auxiliary scorer in cached Standard autonomous and marker modes. Match clean direct retrieval of the left key to supported exact stopped computation. Use all 64 fresh groups in each arity, renamings and short two-record assignments. Use the first 16 groups for width and syntax companions, and the separate three-record addition and repeated-reference controls. Check verified and substituted returns on two fixed requests per fresh three-record group. Require +5 points and positive lower bound on complete pairs against both controls, strict gains in each direction for execution and pairs, gains on renamed complete pairs, no losses on short or fresh two-record joint answers, no extra false calls or clean retrieval, execution validity, support or termination losses. Verify all registered Standard development roots in a companion retention pass against the parent and report archived A separately. Require unchanged copy, echo, substitution, temporal transitions and missing controls, no losses in clean retrieval, supported executions or supported joint answers, pooled and Python BPB within 2% of parent and exact sampled unmarked logits. Require all stages of evidence for an integrated recommendation. These are research diagnostics. They cannot promote production or qualify a training stage.
 
 **Costs and boundaries.** The new manifest and secondary audits have a 360 s diagnostic ceiling. The complete sequential auxiliary job has a 1,600 s training ceiling under `iii-aux-train`. Conditional integrated and retention jobs have 2,600 and 960 s final ceilings. Reserve the remaining 40 s in the final pool. Retain compact readouts with exact parent, tensor inventory, training plan and hashes privately. No model checkpoint is duplicated.
+
+## What survived insertion
+
+The frozen tests use the exact normalized first-pass writer input, with no answer or result. Each cell counts joint ordered addresses on 2,304 distinct requests per checkpoint. Every row has 64 independent three-record groups.
+
+| Frozen state | Native | Linear first | Linear second | Marker × literal | Second × literal | Replicate fit | Scrambled fit | Renamed marker × literal |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Parent | 384 | 667 | 670 | 2,299 | 2,300 | 2,291 | 294 | 321 |
+| A | 384 | 638 | 654 | 2,208 | 2,262 | 2,298 | 276 | 313 |
+| Insertion | 238 | 524 | 545 | 2,226 | 2,202 | 2,160 | 312 | 360 |
+
+On the parent, the first selector improved by 83.12 points [82.86, 83.29] against native. It got 1,150 forward and 1,149 reverse decisions and made two duplicate choices. Shuffling candidate alignment at test reduced it to 344 correct. Fixed ordered predictions get 384, independent uniform legal-literal draws expect 256 including duplicates. The native writer used the second and third displayed operands in that order on every one of these cases. Both short and fresh two-record results improved (116→243 and 113→236 of 256), as did wider three-record subtraction (384→2,288). Changing the wording alone reduced it to 467/2,304. The vocabulary transfer failure is decisive despite the small primary interval.
+
+A linear classifier recovered both requested familiar names on 2,304/2,304 independent-fact requests from the parent marker. Its address counterpart managed 667, with zero perfect groups. The same name classifier fell to 54 under paraphrase. Frozen representations thus contain readily recoverable, format-dependent identity information. Neither reliable role selection across vocabulary nor productive syntax has been established. Reversing requests produced mean cosine 0.99995 and RMS change 0.0097 in the normalized marker. Small changes can be informative. The insertion endpoint's learned selector still recovered 32 complete groups. Its execution collapse does not imply that all binding information was erased.
+
+Delayed execution had inconsistent effects across states, smaller than the difference between some fit seeds. Parent synchronized medians for 16 prompts were 15.94 and 21.20 ms through the first and second writer locations, respectively. This measurement excludes the lazy suffix and decoder. Moving commitment later would also reduce the remaining passes available to process a return at fixed depth. There is no evidence here for changing production invocation order.
+
+## The address pathway
+
+Cahokia III models general text and program-mediated answers on an 18 GB M3 Pro. The experiment retains the existing 79,946,240-parameter model at 94,466,048 natural labels and 2,096 fresh event updates. All three diagnostic checkpoints restore complete FP32 weights and optimizer state. Only observations and auxiliary fits use the new code. [Model and training specification](MASTER_PLAN.md) and [earlier measured performance](PERFORMANCE.md) document the experiment's broader context.
+
+**Causal audit.** A digit-isolating byte BPE places user text between a user role and turn/assistant controls. The trusted integer grammar determines signed values and literal order. Every final decimal digit must align to exactly one vocabulary ID at its measured offset. Contextual tokens can span multiple bytes or include a leading space. Only the oracle audit looks up names. We replayed all original insertion work, placements and matched language batches and independently parsed the assignments, query roles, address fields, explicit HALT and answer masks for the diagnostic prompts. We found no label shift or off-by-one error explaining the reversal.
+
+The first CALL logit comes from the assistant state. At that point the learned router can still decline. After a call, five blocks mix the prefix using causal filters and local and global attention. The shared gated delta memory and global attention pair runs with clock availability, time and depth coordinates. The writer operates on the normalized 768-channel first-pass CALL state. Each of eight slots independently scores an opcode and two addresses. Only the visible literal range and eight initial or updated registers compete. HALT ends the tape. A correctly executed incorrect tape remains wrong. Structural equality or perturbation support separates accidental value agreement from compatible execution.
+
+The return enters at the marker. Later invocations combine the common anchor, temporal projection, gated movement scaled by anchor RMS, and verified result. The reader selects among occupied decimal places, sign and end using causal output progress. The tied 16,384-way vocabulary still has to generate each token and the turn terminator. Full-prefix features omit dispatch, reference fields, answers and payloads. Separate caches isolate invocations. The second-pass counterfactual explicitly omits the bridge. It does not test a revised executor. Native forward, cache and loss paths are [model](../../src/cahokia/iii/model.py), [inference](../../src/cahokia/iii/inference.py), [executor](../../src/cahokia/iii/execution.py) and [objectives](../../src/cahokia/iii/objectives.py).
+
+Training uses shifted next-token labels, genuine reference execution, a masked marker and no writer fields on supplied echo. Each procedural batch averages assistant and active field cross-entropies separately and gives mean numerical role loss weight 0.25. Execution is discrete. Answer and role losses can update the shared representation, bridge and reader but cannot differentiate through Wasmtime into the chosen address. Only explicit field supervision trains writer rows directly. Natural loss shares the tied embedding and backbone. The hybrid optimizer applies clipped Muon to internal matrices and AdamW to embeddings and auxiliary parameters. Autonomous decoding instead consumes the writer's actual result. These distinctions matter when the reader faithfully reports a wrong answer.
+
+## Auxiliary learning under identical exposure
+
+Row 393 sealed ordered manifest `dae2ecfcba6292abe6cca9388e4e3e808fc192cd83315986d2d9937c18467839` and schedule `4e47eba94afc43474a7807aac16f65acb088659f5a2960501ad69385b3b9fbb7` before training. Row 394 took 49.166 charged seconds and peaked at 1,838,252,080 MLX bytes. The compact private parameter file has 404,390 bytes, including fit statistics. Its manifest is `2d27e1ae49a596347f5bc303b508e3f062b16b30dad0001d2afa30b3f8fe42d1`. Restored leaves matched exactly. The frozen production model, its optimizer and next-work probe were verified at the same checkpoint.
+
+Ordered literal choices for three records on mixed training examples / 8,640 and independent validation subtractions / 576. These are teacher-supplied marker decisions with literal candidates, before native competition with constants. The validation sample did not choose an update.
+
+| Arm | 32 | 128 | 256 | 512 | Clipped /512 |
+|---|---:|---:|---:|---:|---:|
+| Categorical | 1,196 / 96 | 192 / 0 | 289 / 8 | 1,408 / 106 | 469 |
+| Marker | 3,332 / 276 | 6,752 / 501 | 7,850 / 544 | 8,255 / 538 | 490 |
+| Pool | 7,916 / 576 | 8,044 / 576 | 8,078 / 576 | 8,099 / 576 | 2 |
+
+Held-out first-instruction address choices after restoring constant competition. Subtraction requires exact order. Addition accepts commutation. The matched arms are distinct from the frozen diagnostic fixtures.
+
+| Condition | Requests | Native | Categorical | Marker | Pool |
+|---|---:|---:|---:|---:|---:|
+| Fresh three | 2,304 | 384 | 374 | 2,207 | 2,304 |
+| Unseen names | 2,304 | 384 | 385 | 545 | 2,184 |
+| Wider inputs | 2,304 | 384 | 390 | 2,189 | 2,304 |
+| Same order, paraphrase | 2,304 | 384 | 383 | 514 | 1,133 |
+| Reversed grammar | 2,304 | 384 | 384 | 322 | 0 |
+| Addition | 384 | 128 | 141 | 324 | 384 |
+| Legitimate repeated operand | 192 | 0 | 5 | 188 | 192 |
+| Fresh two | 256 | 111 | 106 | 250 | 256 |
+| Short two | 256 | 116 | 109 | 256 | 256 |
+| Unseen names, two | 256 | 128 | 117 | 88 | 252 |
+
+Pool improved over matched categorical by 83.77 points [82.68, 84.77] on fresh facts and 78.08 [73.96, 81.38] on new names, improving all 64 roots on each comparison. It solved every directed pair across all displays on 64 and 54 roots, respectively. Shuffling final candidate alignment reduced successes to 382 and 371. Duplicate outputs on these two panels were 0 and 60. Legitimate repetition remained possible. Marker passed the restricted screen but missed the renamed 10-point criterion (+6.94 [3.95, 10.50] versus categorical).
+
+**Counterexample.** Changing ordinary subtraction to a same-order paraphrase preserved 2,304 right roles but only 1,133 left roles. Reversing grammatical order left 161 correct left roles and zero correct right roles. No three-record group passed under either change. This supports learned content selection within a familiar relation format. It rules out a claim of general semantic role binding. It does not isolate a particular attention head. Distinct conditioning and effective optimizer scales confound an explanation based on representational capacity alone. In particular the categorical fit may suffer from poor conditioning even under matched examples and clipping.
+
+## Secondary evidence
+
+**Optimization.** In the archived continuations, 2,816/2,816 text steps per arm had zero measured writer gradient. Adam's moments continue to decay on such steps. For the auxiliary group with no decay the next zero-gradient numerator is 0.9 times the stored first moment, with the square root of 0.95 times the second moment plus epsilon in the denominator. At the preserved endpoints the norm of this quantity before multiplying by learning rate was 7.48 and 7.47 on A's first three left and right literal rows and 7.46 and 7.29 on insertion. This is an analytical estimate. We did not apply a step or attribute aggregate displacement to individual updates.
+
+| Archived measurement | Control A | Insertion |
+|---|---:|---:|
+| Relative stored displacement, left rows | 36.36% | 76.99% |
+| Relative stored displacement, right rows | 36.91% | 76.51% |
+| First opcode block | 14.59% | 18.26% |
+| Unused first-slot left literal rows | 0 | 0 |
+| Event steps clipped /256 | 197 | 206 |
+| Median multiplier | 0.416 | 0.292 |
+| Opcode / left / right NLL | 0.0375 / 0.7865 / 0.7879 | 0.0418 / 1.0397 / 1.0768 |
+| Text steps clipped /2,816 | 2,554 | 2,541 |
+| Natural NLL | 3.6456 | 3.6458 |
+
+The address rows moved substantially. Large movement did not deliver direction-sensitive selection. We have no randomized test of moment carryover or matched gradient cosines identifying destructive interference. A complete writer reset would confound opcode preservation. Training fresh auxiliary Adam over retained rows in this study is distinct from resetting existing optimizer slices.
+
+**Natural stream.** Shifted target intersections in the immutable index give 1,302,347 Python targets in the preceding 11,534,336-label window, 1,315,676 in the matched interval and 1,335,773 in the next equal interval. The matched halves had 657,880 and 657,796. There was no broad shortage in the second half. The 10 largest Python groups accounted for 23.5%, 27.9% and 26.8% respectively. The inverse sum of squared group shares fell from 95.7 to 74.2, then rose to 83.5. The longest matched gap was 382,290 targets, with 15,070 targets since the final Python sample. All-domain document boundaries counted 6,793, 7,590 and 7,403. Development has 24 groups per domain.
+
+Relative to the parent, A regressed 1.77% in Python BPB (17/24 worse, paired equal-group mean change +0.0239 BPB [0.0022, 0.0468]). Insertion regressed 2.31% (19/24), including +0.54% versus A. Concentration and ordinary shared-weight drift are plausible confounds. The identical text order excludes recency as the entire explanation for the arm difference. The proposed 240M-label ordering would give Python 38.41M instead of 28.60M while changing other domains. That is a feasible permutation with untested effects on Python retention. Do not change the registered stream on these data.
+
+**Routing.** The routing intervention raised the rate of ranking the computation's call margin above the direct request from 105/240 to 211/240, and correct ranking in both clause orders from 20/120 to 94/120. Median paired margin difference rose from −0.0469 to +0.8125. Yet the intervention called 228 times when required and 199 times unnecessarily. Only 29/240 pairs straddled the decision threshold correctly, against zero for A. Future calibration must protect ordinary direct and temporal cases while varying clause polarity, including irrelevant computational language in direct requests. The existing prospective split gave 480/960 for word bag, literals, token count and character baselines and 512/960 for grammar. These narrow baselines do not rule out other shortcuts.
+
+**Reader.** The [position audit](PERFORMANCE.md#where-the-parent-loses-digits) already found 21 premature turns and 26 first wrong digits, 23 of which repeated the previous digit. At the second digit of four-digit targets, correct role selection was 0/25 with a forced correct prefix. Early executed-answer success therefore provides little evidence about long answers. Foundation's 1,312 returns of at least three digits came from neutral echo. We regenerated the [existing prospective generator](../../scripts/iii_analysis/curriculum.py) through the actual tokenizer and executor and reproduced its signed manifest. The visible practice panel provides 960 presentations at each width one through four, 1,920 per sign, 448 carries, 1,602 borrows, 1,252 boundary, 1,760 repeated-digit and 756 internal-zero presentations. These overlap. Each target has independent addition and subtraction constructions and both displays. No such data was used to update the reader.

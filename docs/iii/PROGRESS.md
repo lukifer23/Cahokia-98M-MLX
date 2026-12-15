@@ -4,6 +4,10 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 
 ## Current handoff · December 15, 2026
 
+### Frozen and targeted operand investigation
+
+**Interim at row 394.** [Preregistrations and measured results](OPERAND.md) · The earlier marker pointer failed name transfer. Three auxiliary fits completed on the frozen parent under a separate authorization. Learned prefix attention recovered 2,304/2,304 joint addresses on independent familiar-format requests and 2,184 after renaming. It recovered none under reversed syntax. Count each panel as 64 groups, not 2,304 independent samples. Integrated results are pending. Do not use these findings as evidence of autonomous success. No promotion or production changes.
+
 ### Three-record study
 
 **Closed on row 388 · No-go.** [Results, intervals and digests](PERFORMANCE.md#three-record-binding-result) · [Exposure](DATA.md#three-record-action-exposure) · [Replay](OPERATIONS.md#three-record-replay) · [Checks](COVERAGE.md#three-record-verification--december-15-2026). One experimental run advanced from 25,175 to 28,247 on row 383. The endpoint is `a2fd027b67bb2f02aee3b8155c7b4c97b22646dc28df2f8a7457f68c4efefa62`. Two recovery rolls and the pin verified. No restart, replay or extra updates. All seven jobs completed once.
