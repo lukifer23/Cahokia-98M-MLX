@@ -15,6 +15,10 @@ from scripts.iii_foundation.scoring import measure
 
 
 def scope_for(job, cfg, corpus):
+    if job == "geometry":
+        from scripts.iii_analysis.geometry import scope as transfer_scope
+
+        return transfer_scope(cfg, corpus.tokenizer, DecimalEngine())
     if job == "pointer":
         from scripts.iii_analysis.pointer import scope as tangent
         from .window import outcome
@@ -144,6 +148,10 @@ def evaluate_job(plan, model, corpus, engine, context, guard):
             dict(binding=context, reviews=[review(i, 16, s) for i, s in enumerate(expected, 1)])
         )
     tok = corpus.tokenizer
+    if job == "geometry":
+        from scripts.iii_analysis.geometry import run
+
+        return run(model, tok, engine, context, expected, guard)
     if job == "pointer":
         from scripts.iii_analysis.pointer import probe
         from .window import outcome

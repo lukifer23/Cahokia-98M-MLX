@@ -83,6 +83,26 @@ def scope(cfg, tok, engine):
     )
 
 
+def cached_states(model, tok, event):
+    """Gather from the unmodified first invocation before supplying any result."""
+    import mlx.core as mx
+
+    prefix = prompt_ids(tok, event.text)
+    pos = ends(tok, event.text)
+    if len(pos) != 2:
+        raise ValueError("not the two-record contrast")
+    trace = []
+    cache = model.new_cache(2, len(prefix) + 1)
+    clock = mx.array([event.clock.features()])
+    model.forward(mx.array([prefix]), 2, cache=cache, clock=clock, trace=trace)
+    contextual = trace[0]["output"][:, mx.array(pos)]
+    trace = []
+    marker_inputs = dict(positions=mx.array([0]), returns=mx.zeros((1, 48)))
+    raw = model.forward(mx.array([[CALL]]), 2, cache=cache, trace=trace, **marker_inputs).writer
+    h = trace[0]["output"][:, 0]
+    return prefix, pos, clock, contextual, h, raw
+
+
 def probe(model, tok, engine, context, expected, guard):
     """Compare signed query contrasts under display reversal. Never apply a gradient."""
     import mlx.core as mx
@@ -106,21 +126,7 @@ def probe(model, tok, engine, context, expected, guard):
         for j in (1, 3, 5, 7):
             guard()
             event = p.events[j]
-            prefix = prompt_ids(tok, event.text)
-            pos = ends(tok, event.text)
-            if len(pos) != 2:
-                raise ValueError("not the two-record contrast")
-            trace = []
-            cache = model.new_cache(2, len(prefix) + 1)
-            clock = mx.array([event.clock.features()])
-            model.forward(mx.array([prefix]), 2, cache=cache, clock=clock, trace=trace)
-            contextual = trace[0]["output"][:, mx.array(pos)]
-            trace = []
-            marker_inputs = dict(positions=mx.array([0]), returns=mx.zeros((1, 48)))
-            raw = model.forward(
-                mx.array([[CALL]]), 2, cache=cache, trace=trace, **marker_inputs
-            ).writer
-            h = trace[0]["output"][:, 0]
+            prefix, pos, clock, contextual, h, raw = cached_states(model, tok, event)
             k = keys(parameters, contextual)
             counts = mx.array([2])
             revised = residual(parameters, k, h, raw, counts)

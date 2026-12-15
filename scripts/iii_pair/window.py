@@ -29,6 +29,7 @@ ALLOWED = {
     "confidence": 180,
     "context": 300,
     "pointer": 120,
+    "geometry": 180,
     "compare": 300,
     "audit": 480,
     "depth": 600,
