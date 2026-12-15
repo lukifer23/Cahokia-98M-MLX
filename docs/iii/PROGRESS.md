@@ -6,6 +6,34 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 
 ### Foundation continuation
 
+**Closed at update 25,175.** The worker completed ledger row 353 at 02:06:03 UTC on December 15 (20:06 Central on December 14). Both locks released. No automatic retry, further training, stage change or evaluation authorization remains. See [actual exposure and costs](PERFORMANCE.md#first-foundation-review-boundary) and [the isolated repair design](EVALUATION.md#matched-comparison-decision-rules).
+
+| Verified identity | SHA-256 |
+| --- | --- |
+| Head and immutable `foundation-band` | `f64a5434620e11fea73cc9c23779ea96e1134477c3d400f37c635c12ff06e9ec` |
+| Prior rolling generation at 25,086 | `4e7c93d2eb7de66f4de5b7e8df3962cff939b19ea6601a08fccf203ab55190d0` |
+| Model | `b92374c376c84b0ba5f8bcce913de7ce8a41a09fcdbc0ca41a25ef3cc9fc1448` |
+| Optimizer | `0d1c93c9496842ebd5da5e4fb0e908375ab906210b5aeaec9abc3ae83103cabc` |
+| Journal head | `683c568c9bb1e6ac05b3c45e17be3d0017f84fa2ff0029b1eb986c13745c23a7` |
+| Next batch | `86cce4d430c4dd7d1ff41c0cdfaee1f1f7a90773bbd267a6338f00d21b2180bc` |
+| Evaluator and environment | `f5fa82108b872b3f5827e3d5d2ec5e21c546369403644d43a579088e6e7e08d1` |
+
+The released `inspect` before and after pinning and `run-report` authenticated both rolls, all three III pins, corpus, tokenizer, qualification, tensor inventories, three group counters and rates. Zero uncovered or repeated updates, natural targets or procedural presentations. No source or configuration change. Next is Fast text index 23,063 at full rate, saved probe loss 3.851633, fresh event cursor 2,096. This is the worker's recorded next-batch witness. A new MLX restore has not been performed.
+
+**Resources.** 159.228 III hours remain, including 104.929 qualification/broad and 54.298 other. At the two-window average, the remaining 850,190,336 registered natural targets project to 72.46 training hours before future reviews and changes in event mix. Time remaining grants no authority. Peak MLX allocation was 2.41 GiB against 11 GiB. The final snapshot showed 211.56 MiB swap, 58% free memory, AC and no thermal warning. After pinning the project occupied 28.23 GiB of 38.97 GiB with about 167.46 GiB free on the volume. Allow 693,803,044 bytes for future rotation of the linked pin and reserve 2 GiB for temporary writes, leaving approximately 8.10 GiB under the project cap. Preserve 15 GiB system free.
+
+**Next decision.** Request one read-only native Standard development science review at this pin. Budget at most 600 charged seconds. The earlier Standard intermediate run took 68.78 seconds. Scaling by presentations suggests roughly 275 seconds, with different language and startup costs. No full-size review time has been observed. The verified input scope is 768 roots, 5,689 presentations and 209,164 shifted labels over 168 documents. Protocol `3ae47273fb633f15e20e4fdc9d3562154286a5afac6e69c7a42d61ed8e73df3f`, ordered panel `a32d15f998be48515a0c87ecc814febb124cfc5626f3eaaff45adbcf67aaf4ff`, documents `cd469c8a239e446b4b93391425b2c6f3d145761d6f19329d069bd04bffeb086a`. Prepare only on the intended clean revision.
+
+```sh
+uv run --frozen python -m cahokia.iii propose-review --tier science --depth 2 --split development --message native --seconds 600
+```
+
+Keep all existing predicates. Require copy ≥48/64, verified echo ≥16/64 and both payloads ≥4/64, taught copy ≥31/41 and echo ≥10/40, both signs for echo and substitution, at least three solved echo widths and two substitution widths, and at least 24 independent groups per domain. The 23,771 health sample is neither a full review nor a measurement of the pin. A pass never starts a worker. The proposed binding, position and matched training tests require separate decisions.
+
+Public CPU verification at `666c481` ran 70 tests with 52 passing and 18 explicit opt-in checks skipped. All 23 targeted tests passed. [Replay results](PERFORMANCE.md#offline-matched-exposure) include the registered tokenizer, consumed contexts, full action-label audit, executable arithmetic and both prospective schedules. Only the isolated scripts and tests changed. All 64 registered sources and dependencies match the worker.
+
+#### In-window record
+
 **Window started at 20:02:45 UTC on December 14. The single-use training ticket was consumed on ledger row 353.** The operator accepted the [two-hour recommendation](PERFORMANCE.md#cost-recovery-and-next-decision). The decision starts from the authenticated `broad-2h` state at update 6,243 and ledger boundary 352. Both locks were free at preflight. Both pins and recovery rolls verified, with no replay or uncovered work. Training code and configuration are unchanged from `ef82052`.
 
 - The [worker revision](https://github.com/lukifer23/Cahokia-98M-MLX/tree/13dc453ef2f6fded38d3e685b2b2b6b2b10515ac) is fixed in a clean, detached checkout. Decision `a3cbd742b141f622f84e69cffbc5eb1408f036dd8d483aed7a4ff36c58d8c42b` limits the worker to **18,932 additional updates or 23,400 seconds**, whichever comes first. The first eligible foundation review is at update 25,175 (23,063 natural and 2,096 event updates plus 16 opening updates). No stage change, automatic extension or retry.
@@ -15,9 +43,9 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 - **21:39 UTC snapshot.** Applied 11,275, durable 10,426. [Four scheduled checks](PERFORMANCE.md#foundation-health-checks) matched the same panel. At 11,075 pooled BPB was 1.54668 and Python BPB 1.48534. Five supported joint answers came from two roots. The single paired echo success at 9,487 did not repeat. Throughput averaged 3,255 natural targets/s including overhead. This is a running observation, with no review or extension authorized.
 - At 12,664 pooled BPB reached 1.53273 and Python 1.49084. Echo followed both payloads again. [All five earlier supported successes reversed](PERFORMANCE.md#why-five-computations-reversed) when the writer used the second literal twice. The checks found no incorrect action labels in the consumed prefix. The [repair comparison](PERFORMANCE.md#which-repair-to-test-first) favors testing operand binding with matched subtraction directions before considering an architecture change. The proposed tests and data changes are outside this window.
 - **00:04 UTC on December 15.** [Four-hour snapshot](PERFORMANCE.md#four-hours-into-the-continuation) at 18,810 applied and 18,793 durable, averaging 3,258 natural targets/s including overhead. At 17,413 all 14 health documents improved from 6,318. The same echo pair passed four consecutive checks. One of 23 required presentations achieved supported joint success. Address loss remained above the two-literal baseline even as returned-answer training loss fell.
-- [Supplementary preparation](EVALUATION.md#foundation-repair-preparation--supplementary-only) is isolated outside all 64 registered source and dependency files. Nine targeted CPU checks and 13 related regression checks passed. The binding panel, continuation diagnostics and action pairing remain offline. No trained model evaluation was run.
+- [Supplementary preparation](EVALUATION.md#foundation-repair-preparation--supplementary-only) is isolated outside all 64 registered source and dependency files. The first nine targeted CPU checks and 13 related regression checks passed. The binding panel, continuation diagnostics and action pairing remain offline. No trained model evaluation was run.
 - **01:24 UTC on December 15.** Applied 22,988, durable 22,986. [Three matched health observations](PERFORMANCE.md#writer-and-reader-diverge) separate correct execution with incorrect answer width at 20,592 from duplicate operand selection at 22,181. Exact supplied replies rose from 4/24 to 19/24. The last two checks yielded zero supported autonomous joint successes. Keep the [prospective pairing criteria](EVALUATION.md#matched-comparison-decision-rules) separate from the registered stage gates.
-- Check `uv run --frozen python -m cahokia.iii status` and `run-report` for current ownership and progress. A consumed ticket cannot be reused. Keep the training checkout fixed during execution. At release inspect both generations and reconcile the journal before any new decision.
+- Check `uv run --frozen python -m cahokia.iii status` and `run-report` for current ownership and progress. The release checks above supersede all running observations. A consumed ticket cannot be reused.
 
 ### First broad window and assessment · closed
 

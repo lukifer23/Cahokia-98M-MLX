@@ -428,7 +428,7 @@ At **21:39:28 UTC on December 14**, row 353 had applied update **11,275**. Its 5
 
 The continuation averaged **3,255 natural targets/s** over the first 5,802.83 elapsed seconds including startup, saves and checks. The synchronized rate including event work was 3,323/s. Both locks were held, peak MLX allocation was 2.41 GiB and swap remained at 211.56 MiB. The snapshot showed AC power, no thermal warning and 166.48 GiB of physical space free.
 
-These checks repeat the [same 14 documents and 12 procedural roots](#90-minute-health-update) at Standard depth. Each signed observation matches its applied journal entry. The first check inherited the previous validation timer. The 11 continuation checks took 63.70 seconds in total.
+These checks repeat the [same 14 documents and 12 procedural roots](#90-minute-health-update) at Standard depth. Each signed observation matches its applied journal entry. The first check inherited the previous validation timer. The 12 continuation checks took 69.35 seconds in total.
 
 | Applied | Pooled BPB | Python BPB | Direct exact | Required calls | False calls | Right value | Joint | Supported joint | Roots with support | Supplied exact | Echo genuine / adjacent |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -443,6 +443,7 @@ These checks repeat the [same 14 documents and 12 procedural roots](#90-minute-h
 | 19,003 | 1.48639 | 1.38684 | 9/18 | 10/23 | 0/18 | 6/23 | 5/23 | 4/23 | 1 | 12/24 | 1 / 1 |
 | 20,592 | 1.46600 | 1.38588 | 8/18 | 10/23 | 0/18 | 6/23 | 1/23 | 0/23 | 0 | 4/24 | 1 / 1 |
 | 22,181 | 1.37013 | 1.14607 | 10/18 | 10/23 | 0/18 | 1/23 | 1/23 | 0/23 | 0 | 19/24 | 1 / 1 |
+| 23,771 | 1.50218 | 1.49739 | 8/18 | 10/23 | 0/18 | 6/23 | 6/23 | 5/23 | 2 | 16/24 | 1 / 1 |
 
 Direct requires an exact terminated reply without a call when none was needed. Joint requires the call, correct execution value and exact terminated reply on the same presentation. Support additionally checks the program against the reference or perturbations. Supplied exact uses genuine verified returns. The two echo columns score one paired root, one point per reply.
 
@@ -557,3 +558,85 @@ Three consecutive Standard checks expose different failure locations on identica
 All 24 verified replies had the correct sign and terminated at each check. Each correctly sized reply was exact at these three checks. The receipts cannot establish whether the learned place selector or the vocabulary decoder selected the wrong continuation. All four clock settings share **one arithmetic root**. Matching bounded tapes to the recorded hashes and replaying them through the executor confirmed the repeated first address at 22,181. The same duplicate appeared on the called action example. The one autonomous joint hit at both 20,592 and 22,181 was accidental agreement under perturbation.
 
 At 22,181 pooled BPB was **1.37013** and Python BPB **1.14607**, with 13/14 documents improving since 6,318. The model retrieved 10/18 direct answers cleanly. All 41 call decisions agreed with the [word cue](#routing-and-competing-explanations) at each check from 7,898 through 22,181, including 13 missed calls each time. The same 12 roots recur. Neither the large supplied accuracy swing nor the two-document Python result establishes generalization. No additional model evaluation was run.
+
+## First foundation review boundary
+
+**Training stopped at update 25,175.** Ledger row 353 completed on December 15 at 02:06:03 UTC (20:06 Central on December 14). The 18,932-update ceiling arrived before the 23,400-second ceiling. The worker released both locks. No further training, stage change or separate assessment has occurred. This is the start of the eligible review band. The last scheduled health check was 1,404 updates earlier.
+
+| Applied exposure | In row 353 | Cumulative excluding opening |
+| --- | ---: | ---: |
+| Text updates | 17,354 | 23,063 |
+| Shifted natural targets | 71,081,984 | 94,466,048 |
+| Event updates | 1,578 | 2,096 |
+| Fresh presentations | 25,248 | 33,536 |
+| Assistant targets | 93,656 | 124,224 |
+| Program fields | 12,608 | 16,768 |
+
+The 16 repeated opening updates are additional. Cumulative natural targets comprise 57,816,257 educational, 16,813,540 encyclopedic, 10,278,424 Python, 4,155,431 math, 2,908,024 science, 1,664,193 records and 830,179 dialogue. The window delivered **3,261 natural targets/s charged** in 21,798.112 seconds and **3,325/s synchronized** including event steps. Its 12 periodic checks took 69.35 seconds, charged within training. Across both broad windows the charged rate was 3,259/s. Including qualification reduces that to 3,251/s.
+
+### Last scheduled evidence
+
+At **23,771**, Standard made six correct autonomous computations and returned six exact terminated joint answers out of 23 required presentations. Five had program support. Four came from one addition under different clocks, one from a three-digit record update. The remaining joint hit failed perturbation. The action subtraction again used the wrong order. Multiplication drew no call. The model made 10/23 required calls and 0/18 unnecessary ones, with 8/18 clean direct answers. No complete matched action or genuine temporal transition succeeded in any of the 12 checks.
+
+With verified returns supplied, 16/24 replies were exact, including 4/4 one-digit, 9/11 two-digit, 3/7 three-digit and 0/2 four-digit targets. Seventeen had correct width, all 24 had correct sign and all terminated. The single echo pair passed both payloads in the last eight checks. This is repeated success on one problem. The word-cue rule matched every greedy routing choice from the second check onward. At 23,771 pooled BPB rebounded from 1.37013 to 1.50218 and Python BPB from 1.14607 to 1.49739. Only 3/14 documents improved from 22,181, though 13/14 improved from 6,318. Two Python documents cannot establish retention. Keep the registered full review separate.
+
+### Reconstructing supervision
+
+Read the immutable endpoint and walk the applied journal, including opening repetitions. Reconstruct every procedural batch using the registered tokenizer and verified executor. Require the exact work digest and exposure counters, then [parse the rendered action labels independently](#checking-the-labels). Repeat from a clean checkout while this pin is the released head.
+
+```sh
+uv run --frozen python -m scripts.iii_foundation candidate --pin foundation-band
+```
+
+All 4,192 fresh action computations and 4,192 matched direct examples passed. Addition used the first displayed operand on the left 1,140 times and the second 956 times. Subtraction reversed these counts. Only **76 of 4,036** distinct combinations of ordered names, displayed values and operation included both left/right assignments even across different wordings or clocks. Each fresh root changed the operation together with order. The simple plus/minus cue predicted **20,960/20,960** fresh routing labels, including all 4,192 positives. This association is consistent with the [observed routing pattern](#routing-and-competing-explanations). It does not identify a causal route through the network.
+
+| Fresh verified returns | Echo | Action |
+| --- | ---: | ---: |
+| Total | 12,576 | 4,192 |
+| Positive / zero / negative | 5,970 / 318 / 6,288 | 2,147 / 0 / 2,045 |
+| One / two digits | 3,970 / 3,222 | 1,751 / 2,441 |
+| Three / four / five / six digits | 3,074 / 1,162 / 1,070 / 78 | 0 / 0 / 0 / 0 |
+| Repeated digit / internal zero | 3,548 / 1,600 | 366 / 0 |
+| Decimal boundary | 1,768 | 368 |
+| Magnitude carry / borrow | 791 / 6,997 | 1,061 / 522 |
+
+All **5,384** returns of three or more digits came from neutral echo. No other fresh family supplied a result at this stage. Echo decompositions are hidden. Their borrow frequency does not measure visible subtraction practice. A decimal boundary is a power of ten from ten upward or its immediate predecessor. These overlapping traits describe supervision. Establishing transfer to longer visible computations requires new evidence.
+
+### Optimization across the continuation
+
+Of 1,578 event updates, 1,415 clipped, including 1,070/1,160 writer-bearing updates. Of 17,354 text updates, 12,690 clipped. Median pre-clip norm and multiplier were 4.391 and 0.228 for events, 1.108 and 0.902 for text. The corresponding 10th to 90th percentiles of the multiplier were 0.078–1.000 and 0.652–1.000.
+
+| Component | Median event gradient norm including zeros | Text steps with nonzero gradient | Initial → final weight L2 | L2 of change / initial L2 |
+| --- | ---: | ---: | ---: | ---: |
+| Reader | 2.515 | 0 | 28.273 → 49.803 | 121.87% |
+| Writer | 0.878 | 0 | 27.190 → 28.215 | 20.36% |
+| Bridge | 0.0000195 | 0 | 16.138 → 32.597 | 144.97% |
+
+These are direct FP32 differences between the authenticated two-hour and foundation pins for 678,656 coordinates. They combine all updates. Only the [shorter matched observation and momentum calculation](#gradient-and-movement-evidence) isolate zero-gradient effects. Large cumulative changes do not measure accuracy or justify changing the optimizer.
+
+Across the final two consecutive blocks of 256 events, returned-token training loss fell from 0.3928 to 0.2812 nats, place loss from 0.2885 to 0.2232 and termination loss from 0.1530 to 0.0985. Left and right address losses improved from 0.8214 / 0.8224 to 0.7738 / 0.7750 on 512 labels per side per block. Opcode loss including HALT worsened from 0.0652 to 0.0770. Equal mass on just the two literal positions would cost 0.6931 nats per address. Training still permits other registers. These are teacher-forced objectives. No free-decoding claim follows.
+
+### Offline matched exposure
+
+The [prospective comparison](EVALUATION.md#matched-comparison-decision-rules) fits inside the foundation band from this pin. The production replay and offline candidate excluded all 33,552 distinct previously consumed contexts including the 16 opening rows, and neither overlaps the diagnostic prompts. Identity includes the prompt, clock and any hidden echo operands. Numerical values can recur. All 64 underlying diagnostic pairs and their 64 wider counterparts use reserved arithmetic decompositions. No protected material was opened.
+
+| Next 256 event batches per arm | Production | Paired |
+| --- | ---: | ---: |
+| Mixed / addition-only / subtraction-only roots | 256 / 0 / 0 | 128 / 64 / 64 |
+| Assistant / place labels | 14,985 / 7,465 | 14,992 / 7,472 |
+| Addition / subtraction | 256 / 256 | 256 / 256 |
+| Action results, positive one / two digits | 111 / 167 | 111 / 157 |
+| Action results, negative one / two digits | 100 / 134 | 103 / 141 |
+| Distinct results / exponential of entropy | 71 / 58.77 | 69 / 56.56 |
+| Most frequent result | 18/512 | 22/512 |
+
+Both variants retain 4,096 rows, 2,560 routing decisions, 512 calls and 2,048 fields. For **each** operation, 64, 128 and 64 calls occur at Fast, Standard and Deep. The template and clock totals match. Pairing changes one computation on each of 128 roots, including repeated addition answers. It leaves the wording shortcut and the long-answer gap intact. This experiment isolates a practical data change, with small residual changes to value concentration and label counts.
+
+| CPU audit identity | SHA-256 |
+| --- | --- |
+| Signed aggregate | `0d81d5dcd7ba33ccbdddf63a25f853e7ee7dd0959fe721efe4f816adf573f84b` |
+| Stream, absolute indices, depth and learning rate | `8953a197d782141395d1fe30dffa4d42665e20ab17dff7eb5fc37f8f37abfaa4` |
+| Production event order | `37bf427b7a6026077b96975fdf3360d9594cb201b1dfc72140238e74325fea33` |
+| Paired event order | `6034f8ae196c81fd3e8e8f8a96e2fbd8f5493b15c4b5b4e34ba05f5568c35179` |
+
+At current charged throughput, each arm would take about **59 minutes** for 11,534,336 natural targets plus the accompanying events, excluding separate reviews. Each would end at update 28,247 with 106,000,384 natural targets and 2,352 fresh event batches. Six additional full generations for two independent pairs of rolls and endpoints would need roughly 3.88 GiB before journal and assessment growth. Check real peak space again before any authorization. These are estimates. No branch was created.

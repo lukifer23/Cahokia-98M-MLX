@@ -9,6 +9,8 @@ Paths below are relative to `src/cahokia/iii` unless specified. Commands use `P=
 - [First broad window](PERFORMANCE.md#first-broad-endpoint--december-14-2026) passed operational checks on row 347. `P -m cahokia.iii run-report` showed no uncovered or repeated work. `P -m cahokia.iii inspect` authenticated the opening and endpoint pins, both rolls and their tensor inventories.
 - [Development review](PERFORMANCE.md#two-hour-development-assessment) completed on rows 348–352. The five `results` reports and four paired `compare` checks use the same endpoint, 192 roots and 84 documents. This tier cannot advance the curriculum. The protected and transfer evaluations remain unused. The [subsequent approval](MASTER_PLAN.md#foundation-continuation) covers one foundation training window.
 
+- [Foundation boundary](PERFORMANCE.md#first-foundation-review-boundary) verified at 25,175 on row 353. The released `inspect` checked both rolls, three pins, model and optimizer digests, counters and rates. All 12 continuation health records matched their journal positions. The pin and the head match. Restoring this endpoint in MLX and measuring its science panel remain separate operations.
+
 ### Engineering matrix at intake
 
 | Requirement | Source | Implementation | Verification command | Result | Hardware remaining | Approval remaining |
@@ -60,4 +62,4 @@ At `0c3c83e` the groups passed 14, 17, 21, 1 and 1 checks respectively with zero
 | --- | --- | --- | --- |
 | Matched subtraction and retrieval | `scripts/iii_foundation/binding.py` and `scoring.py` | [CPU panel and receipt commands](EVALUATION.md#foundation-repair-preparation--supplementary-only) verified 64 roots, 320 scenarios and 5,120 planned presentations | Trained scoring and its paired outcome comparison have not run |
 | Echo continuation | `scripts/iii_foundation/readout.py` | Verified the 64 registered pairs, including the 40 short genuine targets, role alignment and terminal labels | Selector and vocabulary ranks require separate inference authority |
-| Action pairing | `scripts/iii_foundation/curriculum.py` | Public CPU comparison over 256 event batches, deterministic random access, exposure checks and rejection of reused contexts | Offline only. No changes to registered source, optimizer or worker |
+| Action pairing | `scripts/iii_foundation/curriculum.py` | Replayed 2,096 consumed batches, independently checked 8,384 action rows and audited the next 256 event batches per variant with overlap rejection | Offline only. No changes to registered source, optimizer or worker |

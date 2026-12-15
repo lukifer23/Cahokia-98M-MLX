@@ -1,6 +1,6 @@
 # Cahokia III operating procedure
 
-**Current scope.** The [foundation continuation](MASTER_PLAN.md#foundation-continuation) permits one training ticket from the verified `broad-2h` state at ledger boundary 352. Check the [handoff](PROGRESS.md) and live status first. If consumed, do not repeat it.
+**Current scope.** The [foundation continuation](MASTER_PLAN.md#foundation-continuation) closed on row 353. The verified `foundation-band` pin is at 25,175. The [handoff](PROGRESS.md#foundation-continuation) describes the proposed science review and frozen controls. No new approval has been consumed. Do not restart training or launch a review without its own decision.
 
 **Production scope.** Follow the [operator authorization](MASTER_PLAN.md#production-authorization). Verify every digest, immutable input and remaining allowance on the actual Mac before consumption. Keep the same private home, ledger and locks. No reuse of historical approvals.
 

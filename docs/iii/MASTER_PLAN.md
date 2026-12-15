@@ -6,6 +6,8 @@ The operator approved active III development on December 14, 2026 and clarified 
 
 ## Foundation continuation
 
+**Closed at its update ceiling.** Row 353 ended at the [first review boundary](PERFORMANCE.md#first-foundation-review-boundary). The endpoint pin is `foundation-band`. [Matched practice](EVALUATION.md#matched-comparison-decision-rules) is a prospective control design. The next recommended operation is the existing full Standard development science review alone, subject to new approval.
+
 On December 14 the operator accepted the [post-review recommendation](PERFORMANCE.md#cost-recovery-and-next-decision). Use one fresh admission after ledger row 352 on the existing trajectory from update 6,243. Stop at the first of 18,932 more optimizer applications, 23,400 charged seconds or any applicable safety stop. The first eligible foundation review is at update 25,175, with 94,466,048 natural targets. A time stop can leave the model short of that point.
 
 Keep the qualified training code, scheduling, corpus and frozen evaluation criteria. Continue periodic health measurements. Stop before stage advancement. This decision grants no separate assessment, restart, migration, new lineage or extension.
