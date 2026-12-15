@@ -6,9 +6,9 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 
 ### Frozen and targeted operand investigation
 
-**Interim at row 394.** [Preregistrations and measured results](OPERAND.md) · The earlier marker pointer failed name transfer. Three auxiliary fits completed on the frozen parent under a separate authorization. Learned prefix attention recovered 2,304/2,304 joint addresses on independent familiar-format requests and 2,184 after renaming. It recovered none under reversed syntax. Count each panel as 64 groups, not 2,304 independent samples. Integrated results are pending. Do not use these findings as evidence of autonomous success. No promotion or production changes.
+**Auxiliary training through row 394.** [Preregistrations and measured results](OPERAND.md) · The earlier marker pointer failed name transfer. Three auxiliary fits completed on the frozen parent under a separate authorization. Learned prefix attention recovered 2,304/2,304 joint addresses on independent familiar-format requests and 2,184 after renaming. It recovered none under reversed syntax. Count each panel as 64 groups, not 2,304 independent samples. These address counts alone do not establish autonomous success.
 
-**Active review at 19:51 UTC.** Single-use row 395 began at 19:39:31 UTC from the immutable parent on pinned release `5894bb7`. The ledger had charged 735 s at this check. The full review ceiling is 2,600 active seconds. The two measured alternatives are compared with native decoding and matched trained categorical rows. Only closed rows count as completed results. Do not start a concurrent worker. Rows 389–394 used 214.383 diagnostic seconds and 49.166 auxiliary training seconds, with zero broad updates.
+**[Integrated review closed on row 395](OPERAND.md#autonomous-execution).** Learned prefix attention delivered 2,016 complete pairs versus 335 native on 2,304 familiar-format requests. All 64 independent fact groups improved. Neither paraphrase panel elicited any required calls. All work remains isolated from production. Rows 389–395 used 214.383 diagnostic, 49.166 auxiliary training and 2,451.721 assessment seconds with zero broad updates. The Standard development retention check on row 396 is still pending.
 
 ### Three-record study
 

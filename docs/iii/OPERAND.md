@@ -144,3 +144,30 @@ Relative to the parent, A regressed 1.77% in Python BPB (17/24 worse, paired equ
 **Routing.** The routing intervention raised the rate of ranking the computation's call margin above the direct request from 105/240 to 211/240, and correct ranking in both clause orders from 20/120 to 94/120. Median paired margin difference rose from −0.0469 to +0.8125. Yet the intervention called 228 times when required and 199 times unnecessarily. Only 29/240 pairs straddled the decision threshold correctly, against zero for A. Future calibration must protect ordinary direct and temporal cases while varying clause polarity, including irrelevant computational language in direct requests. The existing prospective split gave 480/960 for word bag, literals, token count and character baselines and 512/960 for grammar. These narrow baselines do not rule out other shortcuts.
 
 **Reader.** The [position audit](PERFORMANCE.md#where-the-parent-loses-digits) already found 21 premature turns and 26 first wrong digits, 23 of which repeated the previous digit. At the second digit of four-digit targets, correct role selection was 0/25 with a forced correct prefix. Early executed-answer success therefore provides little evidence about long answers. Foundation's 1,312 returns of at least three digits came from neutral echo. We regenerated the [existing prospective generator](../../scripts/iii_analysis/curriculum.py) through the actual tokenizer and executor and reproduced its signed manifest. The visible practice panel provides 960 presentations at each width one through four, 1,920 per sign, 448 carries, 1,602 borrows, 1,252 boundary, 1,760 repeated-digit and 756 internal-zero presentations. These overlap. Each target has independent addition and subtraction constructions and both displays. No such data was used to update the reader.
+
+## Autonomous execution
+
+Row 395 closed in 2,451.721 active seconds. Each measurement starts from the original parent. The categorical and marker arms here are the newly trained row and bilinear controls. The prefix arm is the compact learned attention treatment. Only the first pair of legal literal scores changes in the dispatch callback. The measured response must include an autonomous call, a supported WASM computation and an exact terminated answer. A complete pair also requires clean retrieval of the named left record in the same display. The same direct question can occur in more than one pair. We resample entire fact groups.
+
+| Fresh subtraction | Native | Trained rows | Marker | Prefix |
+|---|---:|---:|---:|---:|
+| Required calls /2,304 | 2,304 | 2,304 | 2,304 | 2,304 |
+| Correct opcode | 2,304 | 2,304 | 2,304 | 2,304 |
+| Duplicate addresses | 0 | 241 | 34 | 0 |
+| Supported executions | 384 | 377 | 2,207 | 2,304 |
+| Supported joint answers | 340 | 331 | 1,961 | 2,040 |
+| Complete pairs | 335 | 326 | 1,939 | 2,016 |
+| Forward pairs /1,152 | 335 | 269 | 965 | 1,007 |
+| Reverse pairs /1,152 | 0 | 57 | 974 | 1,009 |
+| All 36 pairs in a group /64 | 0 | 0 | 24 | 42 |
+| Renamed complete pairs /2,304 | 277 | 276 | 383 | 1,501 |
+| All 36 renamed pairs /64 | 0 | 0 | 0 | 9 |
+| Reused short pairs /256 | 116 | 108 | 255 | 255 |
+
+**Primary result.** Prefix gained 72.96 percentage points [68.92, 76.82] against native and 73.35 [69.23, 77.21] against trained categorical. All 64 independent groups improved on each comparison. Marker gained 69.62 [65.45, 73.65] against native while failing the earlier renamed address criterion. Native already chose two distinct addresses and got the opcode right on this panel. Duplicate suppression, better opcodes, supplied calls or a change in call rate therefore cannot explain the prefix gain.
+
+**Error accounting.** All 2,304 prefix executions on the primary panel were supported and all replies terminated. The decoder still lost 264 exact answers. The matched direct side lost another 24. On renamed examples, 120 failed execution, another 250 lost the exact answer and 433 otherwise successful cases lacked the clean retrieval. On wider three-record inputs, the prefix scorer executed 576/576 but produced only 424 supported exact replies and 408 complete pairs. On addition it chose both ordered addresses on 384/384 in the batched screen but executed only 373 correctly in generation. On repeated subtraction references it selected duplicates appropriately in 192/192 cases and delivered 190 complete pairs. Address identification, arithmetic execution, readout and clean retrieval have different denominators.
+
+All four arms gave 3,098 clean direct responses and zero false calls on the same 3,424 distinct direct controls. On 128 verified counterfactual contrasts per arm, genuine, swapped and both-exact counts were 116, 109 and 102. These are diagnostic interventions. Same-order and reversed-grammar companion tests each had 0/576 autonomous calls, despite 320/576 and 0/576 supported executions with a supplied marker. Forcing the call cannot resolve the second failure.
+
+**Implementation limits.** Full-prefix scoring and cached decoding are separate measurements. On the newly trained categorical control they gave 374 ordered addresses and 377 supported programs on the fresh panel. Small BF16 differences can affect a close decision. We did not attribute individual flips to rounding. The primary autonomous result comes from actual cached generation. Native, categorical, marker and prefix wall intervals were 613.11, 614.48, 605.57 and 615.69 seconds, respectively. These sequential intervals include different answer lengths and identity checks. The 2.58-second prefix minus native difference is descriptive. It is not an isolated kernel benchmark.
