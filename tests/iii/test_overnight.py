@@ -143,3 +143,51 @@ class Confidence(unittest.TestCase):
                 probabilities(raw, [1])
             with self.assertRaises(ArithmeticError):
                 probabilities(raw * float("nan"), [1, 2])
+
+    def test_literal_pointer(self):
+        import mlx.core as mx
+        from cahokia.iii.config import OPS, SLOTS, ADDRESSES, FIELDS
+        from cahokia.iii.checks import cpu_check
+        from cahokia.iii.objectives import field_losses
+        from cahokia.iii.batch import fields_for
+        from scripts.iii_analysis.pointer import initial, ends, keys, residual
+        from cahokia.iii.tokenizer import prompt_ids
+
+        text = "alpha=-100; beta=0; gamma=+77."
+        tok = tokenizer()
+        ids = prompt_ids(tok, text)
+        self.assertEqual([tok.decode([ids[i]]) for i in ends(tok, text)], list("007"))
+        with self.assertRaises(ValueError):
+            ends(tok, "value=02.")
+        with self.assertRaises(ValueError):
+            ends(tok, "a=1.3")
+        with cpu_check():
+            width = Config.load().model.width
+            params = initial(width, 817)
+            self.assertEqual(sum(a.size for a in params.values()), 74240)
+            h = mx.random.normal((1, width), key=mx.random.key(21))
+            states = mx.random.normal((1, 3, width), key=mx.random.key(25))
+            raw = mx.random.normal((1, SLOTS, FIELDS), key=mx.random.key(53))
+            count = mx.array([2])
+
+            def apply(p):
+                return residual(p, keys(p, states), h, raw, count)
+
+            self.assertTrue(mx.array_equal(raw, apply(params)).item())
+            labels = mx.array([fields_for(((3, 1, 0), (4, 32, 35)))])
+
+            def objective(p):
+                return sum(v[0] for v in field_losses(apply(p), labels, count))
+
+            g = mx.grad(objective)(params)
+            self.assertEqual(mx.linalg.norm(g["keys"]).item(), 0)
+            for k in ("roles", "slots"):
+                self.assertGreater(mx.linalg.norm(g[k]).item(), 0)
+            # A nonzero query exercises the structure, without an optimizer or fitted weights.
+            variant = dict(params, roles=mx.ones_like(params["roles"]))
+            delta = apply(variant) - raw
+            self.assertEqual(mx.linalg.norm(delta[:, :, :OPS]).item(), 0)
+            offset = delta[:, :, OPS:].reshape(1, SLOTS, 2, ADDRESSES)
+            self.assertEqual(mx.linalg.norm(offset[:, :, :, 2:]).item(), 0)
+            self.assertGreater(mx.linalg.norm(offset[:, :, :, :2]).item(), 0)
+            self.assertGreater(mx.linalg.norm(mx.grad(objective)(variant)["keys"]).item(), 0)

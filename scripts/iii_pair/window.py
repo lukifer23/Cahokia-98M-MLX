@@ -28,6 +28,7 @@ ALLOWED = {
     "echo": 180,
     "confidence": 180,
     "context": 300,
+    "pointer": 120,
     "compare": 300,
     "audit": 480,
     "depth": 600,

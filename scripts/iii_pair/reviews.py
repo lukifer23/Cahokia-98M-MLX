@@ -15,6 +15,14 @@ from scripts.iii_foundation.scoring import measure
 
 
 def scope_for(job, cfg, corpus):
+    if job == "pointer":
+        from scripts.iii_analysis.pointer import scope as tangent
+        from .window import outcome
+
+        return dict(
+            tangent(cfg, corpus.tokenizer, DecimalEngine()),
+            comparison=outcome("compare")["result"],
+        )
     if job in ("audit", "compare"):
         from scripts.iii_analysis.study import scope_for as analysis_scope
 
@@ -136,6 +144,14 @@ def evaluate_job(plan, model, corpus, engine, context, guard):
             dict(binding=context, reviews=[review(i, 16, s) for i, s in enumerate(expected, 1)])
         )
     tok = corpus.tokenizer
+    if job == "pointer":
+        from scripts.iii_analysis.pointer import probe
+        from .window import outcome
+
+        spec = dict(expected)
+        if spec.pop("comparison") != outcome("compare")["result"]:
+            raise ValueError("unverified pairing comparison")
+        return probe(model, tok, engine, context, spec, guard)
     if job == "context":
         from scripts.iii_analysis.context import evaluate as contexts
         from .window import outcome
