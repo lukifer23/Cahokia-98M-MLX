@@ -21,6 +21,7 @@ from scripts.iii_probe import study as previous
 from scripts.iii_route.study import PARENT
 
 VERSION = "iii-refine-v1"
+FAILED = {400: "3f2f7367c63490a44aacf93b908e53cecfe5d991ecde691cecad6a5f99c9f32c"}
 WINDOW = "506d0195eedefb6f1bcfdecb49c05202241dff40d2177dba5219d9897489cd66"
 PHASE = {
     "diagnostic": previous.DIAG,
@@ -150,6 +151,32 @@ def history(rows):
         ticket = check(read_json(home() / "tickets" / f"{i}.json"))
         plan = check(read_json(item(home() / "plans", ticket["decision"])), ticket["decision"])
         job = plan["job"]
+        if row["outcome"] == "failed":
+            # Only a reviewed, diagnostic-only failure may enter the new predecessor chain.
+            witness = check(read_json(home() / "failed" / f"{i}.json"), FAILED[i])
+            restored = check(read_json(home() / "restored" / f"{i}.json"))
+            if (
+                ticket["ledger"] != i
+                or witness["decision"] != plan["identity"]
+                or plan["prior"] != done
+                or plan["category"] != "diagnostic"
+                or row["phase"] != plan["phase"]
+                or plan["budget"] != budget([r for r in rows if r["id"] < i])
+                or plan["updates"]
+                or plan["scope"]["training"]
+                or plan["state"] != PARENT
+                or restored["state"] != PARENT
+                or restored["decision"] != plan["identity"]
+                or restored["ledger"] != i
+                or fingerprint(restored["probe"]) != plan["probe"]
+                or restored["tensors"] != plan["tensors"]
+                or row["finish_utc"] is None
+                or not 0 < row["seconds"] <= plan["seconds"]
+            ):
+                raise ValueError("unreviewed experimental interruption")
+            spent[plan["category"]] += row["seconds"]
+            done[f"failed-{i}"] = witness["identity"]
+            continue
         o, p, data = load(job)
         if (
             job in done

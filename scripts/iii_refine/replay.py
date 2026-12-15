@@ -29,7 +29,6 @@ def ask(model, tok, engine, event, guard, mode="autonomous", other=None, *, plac
         use, tok, engine, event, mode, depth=2, limit=TOKENS, guard=guard, other=other
     )
     row = grade(event, response, engine, expected=other.answer if other else None)
-    row.pop("seconds")
     return row, dict(
         program=response.execution.program if response.execution else None,
         value=response.execution.result.value if response.execution else None,

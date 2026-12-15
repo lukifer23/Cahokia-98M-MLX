@@ -87,3 +87,30 @@ class Reconciliation(unittest.TestCase):
                 limits(w, spent, 0, **args)
         with self.assertRaises(PermissionError):
             limits(w, spent, 513 << 20)
+
+    @unittest.skipUnless(os.getenv("CAHOKIA_III_MLX_CPU") == "1", "explicit CPU decoder")
+    def test_decoder_to_aggregate(self):
+        from cahokia.iii.checks import cpu_check
+        from cahokia.iii.config import Config
+        from tests.iii.support import tokenizer
+        from scripts.iii_refine.replay import ask
+
+        with cpu_check():
+            from cahokia.iii.model import CahokiaIII
+
+            e = Event("public", "action", "a", "12 minus 9", Clock(), "3", ((3, 0, 1),))
+            row, _ = ask(CahokiaIII(Config.load()), tokenizer(), DecimalEngine(), e, lambda: None)
+            self.assertGreater(row["seconds"], 0)
+            self.assertEqual(
+                population(
+                    [
+                        dict(
+                            scenario="s",
+                            family="action",
+                            requests=[["a", "autonomous", True]],
+                            rows=[row],
+                        )
+                    ]
+                )["total"]["required"],
+                1,
+            )
