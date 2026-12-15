@@ -4,7 +4,7 @@ from collections import Counter
 
 from cahokia.iii.artifacts import sign
 from cahokia.iii.batch import encode
-from cahokia.iii.config import END, SIGN
+from cahokia.iii.config import END, SIGN, fingerprint
 from cahokia.iii.protocol import ROOTS, TOKENS, Review, scenario_plan
 
 from .scoring import continuation
@@ -84,15 +84,41 @@ def measure_echo(model, tok, engine, *, guard, binding):
             a_rank = ranks(roles, expected)
             y_rank = ranks(logits, ex.y[pos : pos + n])
             forced = Counter()
-            for role, ar, yr in zip(expected, a_rank, y_rank, strict=True):
-                key = "sign" if role == SIGN else "turn" if role == END else f"remaining{role+1}"
+
+            def probabilities(scores, labels):
+                return (
+                    mx.take_along_axis(mx.softmax(scores), mx.array(labels)[:, None], axis=-1)
+                    .reshape(-1)
+                    .tolist()
+                )
+
+            role_p = probabilities(roles, expected)
+            token_p = probabilities(logits, ex.y[pos : pos + n])
+            decisions = []
+            for role, ar, yr, ap, yp in zip(
+                expected, a_rank, y_rank, role_p, token_p, strict=True
+            ):
+                key = (
+                    "sign" if role == SIGN else "turn" if role == END else f"remaining{role+1}"
+                )
                 forced[key] += 1
                 forced[key + "/role_top"] += ar == 1
                 forced[key + "/token_top"] += yr == 1
                 forced[key + "/role_only"] += ar == 1 and yr > 1
+                decisions.append(
+                    dict(
+                        role=key,
+                        role_rank=ar,
+                        token_rank=yr,
+                        role_probability=ap,
+                        token_probability=yp,
+                    )
+                )
             root[mode] = dict(
                 free=dict(continuation(ex.event.answer, response.text, response.stop)),
                 teacher=dict(forced),
+                decisions=decisions,
+                output=fingerprint([response.tokens, response.stop, response.control]),
             )
         rows.append(dict(scenario=plan.identity, **root))
     return sign(dict(protocol="iii-echo-position-v1", binding=binding, roots=rows))

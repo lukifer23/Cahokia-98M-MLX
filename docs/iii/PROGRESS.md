@@ -4,6 +4,10 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 
 ## Current handoff · December 14, 2026
 
+### Overnight experimental exception
+
+See the [time and custody limits](OPERATIONS.md#matched-foundation-window). Both arms must leave the reviewed production checkpoint unchanged. Check the private execution record, ledger and experiment status for live work. No automatic production continuation.
+
 ### Operand binding diagnostic
 
 **Complete, training stopped at update 25,175.** The operator authorized one [binding supplement](PERFORMANCE.md#operand-binding-at-25175) on the reviewed `foundation-band` pin. Row 355 charged 154.317 of a 600-second ceiling. The spent decision, report, outcome and exact source are recorded with the [measurement](PERFORMANCE.md#binding-receipts). Both locks released at completion. The ordinary supervisor still shows the row 354 science outcome. Use the [supplementary receipt](EVALUATION.md#binding-receipt-replay) for row 355.
@@ -12,7 +16,7 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 
 **Custody.** Fresh-process restore reproduced the next work, schedule, loss and both tensor digests. Both rolls, all three pins, the registered source set and the journal verified unchanged. No gaps or replay. At boundary 355 the III ledger has **159.125 hours left**, including 104.929 qualification/broad and 54.196 other. Project allocation is 28.24 GiB of 38.97 GiB. Both reserves remain intact.
 
-The [science pass](#foundation-science-review) stands. No further compute, pairing exception, training, promotion or retry is open. The proposed two-arm comparison requires a separate operator decision and isolated recovery for both arms. Leave the production head, numerical supplement and sealed evaluation untouched.
+The [science pass](#foundation-science-review) stands. The subsequent exception is limited to the isolated comparison and its research work. Leave the production head and sealed evaluation untouched.
 
 ### Foundation science review
 

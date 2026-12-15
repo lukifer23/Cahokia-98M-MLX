@@ -1,6 +1,14 @@
 # Cahokia III operating procedure
 
-**Current scope.** The [foundation continuation](MASTER_PLAN.md#foundation-continuation) closed on row 353. The verified `foundation-band` pin is at 25,175. The [science review](PROGRESS.md#foundation-science-review) passed and its ticket was spent on row 354. One separately authorized [binding diagnostic](EVALUATION.md#binding-receipt-replay) closed on row 355. It has its own outcome outside the science supervisor. Both locks released. The model remains at stage zero. Do not restart training or launch a review without its own decision.
+## Matched foundation window
+
+The operator authorized exactly two isolated, sequential successors from the same immutable foundation pin. The private signed window begins on December 15 at 03:32:08 UTC (December 14 at 21:32:08 Central), ledger boundary 355. Stop computation at 11:02:08 UTC and finish verification, publication and handoff by 11:32:08 UTC. No reset on recovery. Preserve the exact [paired criteria](EVALUATION.md#matched-comparison-decision-rules). Each arm has 3,072 updates and 5,400 charged seconds including at most one verified resumption. Assessment time is capped at 5,400 seconds in total. All operations together have at most 28,800 charged seconds.
+
+The isolated foreground entry is `uv run --frozen python -m scripts.iii_pair`. Use `status` for read-only monitoring. Every operation requires a new `propose` decision, inspection of the full digest-bound plan, and `run --approve` with that exact digest. The operator delegated approval within these limits. The experimental records live under the existing private III home in `matched-foundation`. No production supervisor changes. Training uses the recognized broad phase `iii-train`. Its time contributes to ledger-wide broad totals and the legacy throughput denominator while the production journal still counts only production updates. Use the arm journals and their own ledger rows to measure experimental rates.
+
+Keep a clean pinned checkout. Bind the original source inventory, all experimental scripts, the schedule, complete work order and admission row. Require the production pin as the external parent of each first experimental publication, followed by ordinary verified rotation. Refuse uncovered applied work. No outcome can promote an arm or resume production.
+
+**Previous scope.** The [foundation continuation](MASTER_PLAN.md#foundation-continuation) closed on row 353. The verified `foundation-band` pin is at 25,175. The [science review](PROGRESS.md#foundation-science-review) passed and its ticket was spent on row 354. One separately authorized [binding diagnostic](EVALUATION.md#binding-receipt-replay) closed on row 355. It has its own outcome outside the science supervisor. Both locks released. The model remains at stage zero. Do not restart training or launch a review without its own decision.
 
 **Production scope.** Follow the [operator authorization](MASTER_PLAN.md#production-authorization). Verify every digest, immutable input and remaining allowance on the actual Mac before consumption. Keep the same private home, ledger and locks. No reuse of historical approvals.
 
