@@ -2,14 +2,15 @@
 
 from collections import Counter, defaultdict
 import json
+from statistics import fmean, median
 
 from cahokia.iii.accounting import budget, entries, exclusive
-from cahokia.iii.admission import item, run_path
+from cahokia.iii.admission import item, run_path, stored_review
 from cahokia.iii.artifacts import check, read_json
 from cahokia.iii.config import Config, fingerprint
 from scripts.iii_pair.exposure import ARMS
 from scripts.iii_pair.window import (
-    ALLOWED, WINDOW, balances, directory, outcome, production, trial,
+    ALLOWED, SCIENCE, WINDOW, balances, directory, outcome, production, trial,
 )
 from .paired import check_pair, credentials, tests
 from .probes import record
@@ -34,6 +35,30 @@ def joint_overlap(left, right):
                 tape=int(x["tape"] != y["tape"]), output=int(x["output"] != y["output"]),
             )
     return groups
+
+
+def direct_routing(review):
+    groups = defaultdict(list)
+    for root in review["roots"]:
+        for row in root["rows"]:
+            if row["condition"] == "autonomous" and not row["required"]:
+                groups[root["family"]].append(row)
+    counts = {}
+    for family, rows in groups.items():
+        margins = [x["margin"] for x in rows]
+        counts[family] = dict(
+            n=len(rows), false=sum(x["called"] for x in rows),
+            valid=sum(x["valid"] for x in rows), clean=sum(x["clean"] for x in rows),
+            outputs=len({x["output"] for x in rows}),
+            programs=len({x["tape"] for x in rows if x["called"]}),
+            mean_call=fmean(x["marker"] for x in rows),
+            margin=[min(margins), median(margins), max(margins)],
+        )
+    score = review["summary"]["by_condition"]["all/autonomous"]["false_calls"]
+    if (sum(c["n"] for c in counts.values()) != score["total"]
+            or sum(c["false"] for c in counts.values()) != score["hits"]):
+        raise ValueError("direct routing replay mismatch")
+    return counts
 
 
 def verify():
@@ -77,7 +102,9 @@ def verify():
     if gates != comparison["criteria"] or all(gates.values()) != comparison["registered_pass"]:
         raise ValueError("decision replay mismatch")
     overlap = joint_overlap(*(a[2] for a in arms))
+    direct = {"parent": direct_routing(stored_review(production_run, SCIENCE))}
     for arm, change in zip(ARMS, ("lost", "gained"), strict=True):
+        direct[arm] = direct_routing(evidence["science-" + arm])
         science = comparison["science"][arm]
         if (sum(g["n"] for g in overlap.values()) != science["autonomous"]["call_recall"]["total"]
                 or sum(g["both"] + g[change] for g in overlap.values()) != science["joint"]):
@@ -89,7 +116,7 @@ def verify():
         comparison=comparison, continuation=study["continuation"], depth=study["depth"],
         context=study["context"], pointer=evidence["pointer"]["summary"],
         geometry=evidence["geometry"]["geometry"], practice=evidence["practice"]["counts"],
-        routing=evidence["audit"]["routing"], joint_overlap=overlap,
+        routing=evidence["audit"]["routing"], joint_overlap=overlap, direct=direct,
     )
 
 
