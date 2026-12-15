@@ -4,6 +4,10 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 
 ## Current handoff · December 15, 2026
 
+### Choice fit study
+
+The operator approved the [recommended check](#recommended-next-decision) after row 378 under [these limits](EVALUATION.md#choice-fit-and-transfer). Restore only the retained control and routing endpoints for inference. Keep production stopped.
+
 ### Semantic routing study
 
 **Closed on row 378. Keep production at 25,175.** The operator approved the [earlier proposal](#proposed-next-decision) after the overnight comparison. All seven jobs ran once on `6e23eb3` under the [frozen conditions](EVALUATION.md#semantic-routing-test). One new experimental model reached 28,247. We reused the archived control A and scored both on the second half of the choice panel. [Results and intervals](PERFORMANCE.md#semantic-routing-result) · [Data](DATA.md#routing-practice-at-28247) · [Receipt replay](OPERATIONS.md#routing-receipt-replay) · [Verification](COVERAGE.md#semantic-routing-verification--december-15-2026).

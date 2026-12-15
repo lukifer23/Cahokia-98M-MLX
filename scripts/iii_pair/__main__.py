@@ -28,7 +28,7 @@ def execute(plan, cfg, corpus, prod, parent, run, state, exposure, row, limits, 
     job = plan["job"]
     engine = DecimalEngine()
     limits.check(margin=15)
-    if study is not None and job in ("prepare-routing", "report-routing"):
+    if study is not None and job in ("prepare-routing", "report-routing", "prepare-fit"):
         return study.analyze(plan, cfg, corpus, prod, parent, run, state, exposure, row, limits)
     if job == "prepare":
         verify_chain(run_path(), parent, prod)
@@ -52,6 +52,8 @@ def execute(plan, cfg, corpus, prod, parent, run, state, exposure, row, limits, 
 
     arm = run.get("experiment", {}).get("arm")
     base = root / arm if arm else root
+    if study is not None and job.startswith("fit-"):
+        base = study.endpoint_path(arm)
     if study is not None and job == "choice-control":
         base = directory() / "control"
     initial = state["update"] == BASE
@@ -104,7 +106,7 @@ def execute(plan, cfg, corpus, prod, parent, run, state, exposure, row, limits, 
             verify_rolls(base, cfg, run, state)
         model.eval()
         context = dict(binding(run, state), decision=plan["identity"], ledger=row)
-        if study is not None and job.startswith("choice-"):
+        if study is not None and job.startswith(("choice-", "fit-")):
             result = study.evaluate_choice(plan, model, corpus, engine, context, guard)
         else:
             result = evaluate_job(plan, model, corpus, engine, context, guard)
