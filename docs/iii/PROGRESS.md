@@ -4,6 +4,22 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 
 ## Current handoff · December 14, 2026
 
+### Foundation science review
+
+**Passed, training stopped.** The operator authorized one read-only Standard native development science review at the immutable `foundation-band` checkpoint. It consumed 214.765 of 600 charged seconds on row 354 and completed on December 14 at 20:37:59 Central. Both compute locks released. No optimizer updates, cursor changes or stage transition occurred. No further compute, promotion or additional reviews are authorized.
+
+| Identity | SHA-256 or Git revision |
+| --- | --- |
+| [Source](https://github.com/lukifer23/Cahokia-98M-MLX/tree/6b0428230d6ca8f4b6b7c8ce6dd3bf6df3e1887f) | `6b0428230d6ca8f4b6b7c8ce6dd3bf6df3e1887f` |
+| Spent decision | `f91540610289d32ae302250defe6d92ea9fbf23aa8d721d21ccc562e34fc953c` |
+| Committed report | `8bd371873594ec870e25f752f208141303b05fa114036cd5d2f7956e5fddc717` |
+
+[All 10 criteria passed](PERFORMANCE.md#registered-checks), with 63/64 copies, 41/64 verified echoes and 40/64 exact pairs. The full 168-document pooled and Python BPB were 1.48521 and 1.33423. [Matched earlier examples](PERFORMANCE.md#same-examples-since-the-two-hour-review) show gains in reading numerical results and supported joint replies. On the full panel 208/1,408 required presentations had a supported computation and exact terminated answer. Every call choice agreed with the plus/minus cue. The [writer always subtracted in reverse display order](PERFORMANCE.md#subtraction-order-reversed) on the action panel. Only two roots had both operands within the usual foundation range.
+
+**Recovery and budget.** A fresh MLX process reproduced the checkpoint tensors and exact next-batch witness below. Post-review inspection confirmed the unchanged checkpoint inventory. The journal still has zero repeated or uncovered work. At ledger boundary 354, III has **159.168 active hours left**, including 104.929 qualification/broad and 54.239 other hours. Project allocation was 28.23 GiB with the 2 GiB transient and 15 GiB free-space reserves intact.
+
+**Next decision.** The science receipt makes this checkpoint eligible for the elementary stage. I recommend resolving whether the writer fails on familiar operands before deciding on a data intervention. The [offline matched diagnostic](EVALUATION.md#foundation-repair-preparation--supplementary-only) remains unscored and would need separate managed admission. Preserve the exact directional criteria. The current result does not trigger an automatic branch, architecture change or curriculum transition. Keep the transfer and protected panels closed.
+
 ### Foundation continuation
 
 **Closed at update 25,175.** The worker completed ledger row 353 at 02:06:03 UTC on December 15 (20:06 Central on December 14). Both locks released. No automatic retry, further training, stage change or evaluation authorization remains. See [actual exposure and costs](PERFORMANCE.md#first-foundation-review-boundary) and [the isolated repair design](EVALUATION.md#matched-comparison-decision-rules).
@@ -18,11 +34,11 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 | Next batch | `86cce4d430c4dd7d1ff41c0cdfaee1f1f7a90773bbd267a6338f00d21b2180bc` |
 | Evaluator and environment | `f5fa82108b872b3f5827e3d5d2ec5e21c546369403644d43a579088e6e7e08d1` |
 
-The released `inspect` before and after pinning and `run-report` authenticated both rolls, all three III pins, corpus, tokenizer, qualification, tensor inventories, three group counters and rates. Zero uncovered or repeated updates, natural targets or procedural presentations. No source or configuration change. Next is Fast text index 23,063 at full rate, saved probe loss 3.851633, fresh event cursor 2,096. This is the worker's recorded next-batch witness. A new MLX restore has not been performed.
+The released `inspect` before and after pinning and `run-report` authenticated both rolls, all three III pins, corpus, tokenizer, qualification, tensor inventories, three group counters and rates. Zero uncovered or repeated updates, natural targets or procedural presentations. No source or configuration change. Next is Fast text index 23,063 at full rate, saved probe loss 3.851633, fresh event cursor 2,096. The subsequent review on row 354 reproduced this witness in a fresh process.
 
-**Resources.** 159.228 III hours remain, including 104.929 qualification/broad and 54.298 other. At the two-window average, the remaining 850,190,336 registered natural targets project to 72.46 training hours before future reviews and changes in event mix. Time remaining grants no authority. Peak MLX allocation was 2.41 GiB against 11 GiB. The final snapshot showed 211.56 MiB swap, 58% free memory, AC and no thermal warning. After pinning the project occupied 28.23 GiB of 38.97 GiB with about 167.46 GiB free on the volume. Allow 693,803,044 bytes for future rotation of the linked pin and reserve 2 GiB for temporary writes, leaving approximately 8.10 GiB under the project cap. Preserve 15 GiB system free.
+**Resources before review (row 353).** 159.228 III hours remain, including 104.929 qualification/broad and 54.298 other. At the two-window average, the remaining 850,190,336 registered natural targets project to 72.46 training hours before future reviews and changes in event mix. Time remaining grants no authority. Peak MLX allocation was 2.41 GiB against 11 GiB. The final snapshot showed 211.56 MiB swap, 58% free memory, AC and no thermal warning. After pinning the project occupied 28.23 GiB of 38.97 GiB with about 167.46 GiB free on the volume. Allow 693,803,044 bytes for future rotation of the linked pin and reserve 2 GiB for temporary writes, leaving approximately 8.10 GiB under the project cap. Preserve 15 GiB system free.
 
-**Next decision.** Request one read-only native Standard development science review at this pin. Budget at most 600 charged seconds. The earlier Standard intermediate run took 68.78 seconds. Scaling by presentations suggests roughly 275 seconds, with different language and startup costs. No full-size review time has been observed. The verified input scope is 768 roots, 5,689 presentations and 209,164 shifted labels over 168 documents. Protocol `3ae47273fb633f15e20e4fdc9d3562154286a5afac6e69c7a42d61ed8e73df3f`, ordered panel `a32d15f998be48515a0c87ecc814febb124cfc5626f3eaaff45adbcf67aaf4ff`, documents `cd469c8a239e446b4b93391425b2c6f3d145761d6f19329d069bd04bffeb086a`. Prepare only on the intended clean revision.
+**Original review plan, now closed.** The read-only Standard native development science review at this pin had a ceiling of 600 charged seconds. Scaling the earlier 68.78-second intermediate run by presentations suggested roughly 275 seconds. The actual cost was 214.765 seconds. The verified input scope is 768 roots, 5,689 presentations and 209,164 shifted labels over 168 documents. Protocol `3ae47273fb633f15e20e4fdc9d3562154286a5afac6e69c7a42d61ed8e73df3f`, ordered panel `a32d15f998be48515a0c87ecc814febb124cfc5626f3eaaff45adbcf67aaf4ff`, documents `cd469c8a239e446b4b93391425b2c6f3d145761d6f19329d069bd04bffeb086a`. The following was the proposal command for that completed decision.
 
 ```sh
 uv run --frozen python -m cahokia.iii propose-review --tier science --depth 2 --split development --message native --seconds 600
@@ -45,7 +61,7 @@ Public CPU verification at `666c481` ran 70 tests with 52 passing and 18 explici
 - **00:04 UTC on December 15.** [Four-hour snapshot](PERFORMANCE.md#four-hours-into-the-continuation) at 18,810 applied and 18,793 durable, averaging 3,258 natural targets/s including overhead. At 17,413 all 14 health documents improved from 6,318. The same echo pair passed four consecutive checks. One of 23 required presentations achieved supported joint success. Address loss remained above the two-literal baseline even as returned-answer training loss fell.
 - [Supplementary preparation](EVALUATION.md#foundation-repair-preparation--supplementary-only) is isolated outside all 64 registered source and dependency files. The first nine targeted CPU checks and 13 related regression checks passed. The binding panel, continuation diagnostics and action pairing remain offline. No trained model evaluation was run.
 - **01:24 UTC on December 15.** Applied 22,988, durable 22,986. [Three matched health observations](PERFORMANCE.md#writer-and-reader-diverge) separate correct execution with incorrect answer width at 20,592 from duplicate operand selection at 22,181. Exact supplied replies rose from 4/24 to 19/24. The last two checks yielded zero supported autonomous joint successes. Keep the [prospective pairing criteria](EVALUATION.md#matched-comparison-decision-rules) separate from the registered stage gates.
-- Check `uv run --frozen python -m cahokia.iii status` and `run-report` for current ownership and progress. The release checks above supersede all running observations. A consumed ticket cannot be reused.
+- Check `uv run --frozen python -m cahokia.iii status` and `run-report` for current ownership and progress. The release checks and full science review above supersede all running observations. A consumed ticket cannot be reused.
 
 ### First broad window and assessment · closed
 

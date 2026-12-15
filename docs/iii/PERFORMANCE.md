@@ -640,3 +640,135 @@ Both variants retain 4,096 rows, 2,560 routing decisions, 512 calls and 2,048 fi
 | Paired event order | `6034f8ae196c81fd3e8e8f8a96e2fbd8f5493b15c4b5b4e34ba05f5568c35179` |
 
 At current charged throughput, each arm would take about **59 minutes** for 11,534,336 natural targets plus the accompanying events, excluding separate reviews. Each would end at update 28,247 with 106,000,384 natural targets and 2,352 fresh event batches. Six additional full generations for two independent pairs of rolls and endpoints would need roughly 3.88 GiB before journal and assessment growth. Check real peak space again before any authorization. These are estimates. No branch was created.
+
+## Foundation science review at 25,175
+
+**All 10 registered foundation criteria passed.** The model copied 63/64 integers, gave 41/64 exact replies to a verified return and followed both the genuine and changed value on 40/64 neutral roots. These are unrestricted generations through the tied vocabulary. The complete task remains substantially harder. Only **208/1,408** required presentations combined an autonomous call, supported execution, the right answer and correct termination. Training remains stopped at `foundation-band`, stage zero.
+
+The December 14 review (December 15 UTC) used [the frozen Standard protocol](EVALUATION.md#registered-decision-rules-and-review-cost--before-any-trained-iii-outcome), two recurrent invocations, native messages and the 16-token generation bound. The signed report covers 64 roots in each of 12 families, **5,689 presentations**, and 168 independent development documents. The protected and transfer evaluations stayed closed.
+
+### Registered checks
+
+| Criterion | Required | Observed |
+| --- | --- | --- |
+| Exact copy without a call | ≥48/64 | 63/64 |
+| Genuine echo | ≥16/64 | 41/64 |
+| Exact on both payloads, different outputs | ≥4/64 | 40/64 |
+| One-to-three-digit copy | ≥31/41 | 41/41 |
+| One-to-three-digit echo | ≥10/40 | 40/40 |
+| Echo successes by sign | ≥1 positive and ≥1 negative | 20 positive, 21 negative |
+| Echo widths solved | ≥3 | 4 |
+| Paired successes by sign | ≥1 positive and ≥1 negative | 20 positive, 20 negative |
+| Paired widths solved | ≥2 | 4 |
+| Independent language groups | ≥24 per domain | 24 per domain |
+
+Every paired success requires both replies to be exact, properly terminated and different. The signed direction and width strata use the genuine target. The registered adjacent contrast allows a nonnegative pair containing zero. Restricting to pairs with two strictly positive or two strictly negative values gives 35/59, an exploratory subset. The registered result stays 40/64.
+
+| Domain | Groups | Shifted labels | Bits per byte | Perplexity |
+| --- | ---: | ---: | ---: | ---: |
+| Dialogue | 24 | 21,981 | 1.76288 | 112.96 |
+| Educational | 24 | 28,219 | 1.34495 | 54.45 |
+| Encyclopedic | 24 | 13,623 | 1.59547 | 62.58 |
+| Math | 24 | 26,673 | 1.51310 | 33.84 |
+| Pooled | 168 | 209,164 | 1.48521 | 47.83 |
+| Python | 24 | 55,740 | 1.33423 | 25.01 |
+| Records | 24 | 35,866 | 1.56667 | 61.74 |
+| Science | 24 | 27,062 | 1.51677 | 69.25 |
+
+### Readout and width
+
+| Free generation | Exact | Sign | Width | Magnitude | End-turn | Correct places |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| all/verified | 1110/1472 | 1472/1472 | 1118/1472 | 1110/1472 | 1472/1472 | 2394/3462 |
+| copy/autonomous | 63/64 | 64/64 | 63/64 | 63/64 | 64/64 | 180/181 |
+| echo/missing | 0/64 | 32/64 | 12/64 | 0/64 | 64/64 | 15/182 |
+| echo/opposite | 33/57 | 56/57 | 34/57 | 33/57 | 57/57 | 96/175 |
+| echo/swapped | 40/64 | 63/64 | 42/64 | 40/64 | 64/64 | 105/186 |
+| echo/verified | 41/64 | 64/64 | 41/64 | 41/64 | 64/64 | 102/182 |
+
+Echo keeps the visible prompt and clock fixed. The adjacent return changed 50/64 outputs. Removing the payload changed all 64. Of 40 genuine one-to-three-digit echo roots, **40 were exact and 39 followed both values**. Echo exactness was 1/12 at four digits, 0/11 at five and 0/1 at six. Visible copy succeeded on 11/11 four-digit and 11/12 five-digit cases. Generating these lengths is possible with text input.
+
+The broader verified condition includes 64 neutral echoes and 1,408 computations with visible operands. It bypasses routing and program selection. On these same presentations, exactness was 173/173 at one digit, 779/779 at two, 157/376 at three, 1/122 at four, 0/17 at five and 0/5 at six. Three-digit neutral echo scored **11/11**, compared with **146/365** for three-digit verified returns on visible tasks. Families differ in wording, numbers, operation and training exposure. This is a diagnostic contrast, not a matched context intervention.
+
+**Width was wrong on 354 of 362 errors.** All 1,472 replies had the correct sign and selected end-turn. Using the [earlier fingerprint method](#what-failed-at-broad-2h) within this receipt, at least 299 replies were too short. At least 231 terminated after a strict correct prefix. Another 68 short replies had an earlier digit error. Eight equal-width replies first failed on digit two. The remaining 55 width errors were unresolved. The evidence cannot assign them to early or late stopping or identify the internal place selector's decision.
+
+With **correct prefixes supplied** on the neutral pairs, both first-differing tokens beat their counterpart on 56/64 roots and both ranked first across the vocabulary on 44/64. Both correct sequences beat their foils on 56/64. Mean bidirectional sequence discrimination was 7.747 nats (95% paired root interval 5.899–9.826). On genuine echoes, digit ranks were first at 64/64 first positions, 37/46 second, 32/35 third, 9/24 fourth and 0/12 fifth. The turn ranked first after the complete correct string on 64/64 genuine and 64/64 substituted payloads. Rank one includes ties. Correct stopping after a supplied prefix coexists with premature stopping in free generation.
+
+### Routing, writing and execution
+
+Clean direct means an exact terminated reply without a call on a direct task. Calls, values and both joint counts use the full required denominator including missed calls. Joint requires an autonomous call, the correct value and exact terminated answer on the same presentation. Supported joint additionally checks the program. A dash indicates no eligible rows.
+
+| Family | Clean direct | False calls | Required calls | Right value | Joint | Supported joint |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| action | 116/128 | 0/128 | 107/128 | 59/128 | 53/128 | 53/128 |
+| all | 626/1216 | 0/1216 | 704/1408 | 260/1408 | 224/1408 | 208/1408 |
+| binding | 223/256 | 0/256 | — | — | — | — |
+| conditional | 115/256 | 0/256 | — | — | — | — |
+| copy | 63/64 | 0/64 | — | — | — | — |
+| edit | — | — | 134/256 | 51/256 | 48/256 | 39/256 |
+| integrated | 0/64 | 0/64 | 0/192 | 0/192 | 0/192 | 0/192 |
+| invariance | 48/64 | 0/64 | 128/192 | 108/192 | 88/192 | 88/192 |
+| records | 61/128 | 0/128 | 64/128 | 32/128 | 28/128 | 28/128 |
+| reduction | — | — | 64/256 | 10/256 | 7/256 | 0/256 |
+| register | — | — | 207/256 | 0/256 | 0/256 | 0/256 |
+| time | 0/256 | 0/256 | — | — | — | — |
+
+- **Routing followed a simple rule on 2,624/2,624 decisions.** Every prompt with “plus” or “minus” drew a call and none of the others did. All 704 uncued required calls lost by at least one logit. Direct prompts never contained the cue. This matches [the training correlation](#reconstructing-supervision) exactly. The test cannot distinguish word use from related template or operation effects.
+- **Execution is bounded but often wrong.** All 704 calls ran validly. Of these, 444 gave the wrong value and 260 the right one. Of the 224 joint hits, 166 used the reference program, 42 were structurally equivalent and 16 failed operand perturbation. Supported hits occurred on 115 of 432 independent roots with required computations. Another 64 exact replies without the required call do not earn joint credit.
+- **Supplying the marker alone** produced 263/1,408 correct values, 227 exact computation-and-answer intersections and 208 supported intersections. The correct-value cases produced the same reply fingerprint as supplying the verified result on all 260 autonomous and 263 supplied-marker successes. Correct values can still be misread.
+- **All 1,408 marker-supplied programs stopped after one instruction.** None of the 512 multi-instruction targets yielded a supported computation. The ten autonomous value matches on these targets were accidental. Multi-instruction supervision has yet to enter the regular curriculum.
+
+### Subtraction order reversed
+
+On the 64 two-record action roots, the writer proposed subtraction for all 64 subtraction questions. It **always used the second displayed operand minus the first**, succeeding on 22/22 reverse requests and 0/42 forward requests. In all 64 cases the program used distinct literals. On the 16 shared roots the two-hour model had always used the first operand minus the second. Every one of those predictions reversed, with five corrections and eleven regressions.
+
+The model answered both direct retrieval questions cleanly on 52/64 action roots. Only 18 of those 52 also had a correct subtraction. Only two of 64 operand pairs were entirely within the fresh foundation range. The writer selected the reference order on both questions of 22/64 roots with supplied markers, but supported both values on only 12/64. Both autonomous computations and answers were supported on 9/64. In the registered first-member scoring, matched routing was 43/64 and supported action joint success 23/64. The other member remains in the presentation-level counts.
+
+Replay independently resolved single-instruction tapes against their stored fingerprints and field scores, reran the executor and checked the recorded values and support. This does not reveal address margins. A flip between two fixed orders is weak evidence for binding, even when the subtraction opcode is perfect. The [supplementary order test](EVALUATION.md#foundation-repair-preparation--supplementary-only) remains unscored.
+
+No complete edit or register program pair, corresponding joint pair, true temporal transition, missing-time answer or integrated root passed (0/64 each). Clock-irrelevant outputs were stable on 64/64 roots, with only 34/64 fully successful, including 22 computations and 12 direct roots. Stability alone does not demonstrate use of time. The small rehearsal measured second-pass message RMS at 16.7% of anchor RMS on 128 text labels, 15.0% on three routing labels, 14.1% on ten return labels and 17.7% on two direct-tail labels. This single depth cannot show a recurrent performance advantage.
+
+### Same examples since the two-hour review
+
+**Exploratory overlap analysis.** The earlier [intermediate report](#two-hour-development-assessment) has a smaller tier. The registered comparator requires identical tiers. We kept both receipts intact and joined only identical scenario identities, ordered requests and document identities within the same run, tokenizer, evaluator, data, config, depth and message setting. All 192 earlier roots, 1,422 presentations and 84 documents matched. These comparisons do not change either decision.
+
+On those 84 documents, pooled BPB fell **1.72288 → 1.47347** (−14.48%), with 82 improving. Python BPB fell **1.79187 → 1.32549** (−26.03%), with all 12 improving. The equal-document mean BPB changes were −0.238 [−0.268, −0.209] overall and −0.456 [−0.516, −0.400] on Python. The full 168-document scores above use different denominators.
+
+Counts below pool presentations for each measure. For uncertainty, compute each root's hit-rate difference first and resample independent roots 2,000 times using the protocol's paired percentile method. The mean change and 95% interval give each root equal weight, so they can differ from the change in pooled fractions. Positive change means more of the named outcome, including false calls. Constant observations have no empirical spread. These are repeated development measurements from a single training history.
+
+| Matched measure | 6,243 | 25,175 | Roots | Mean change in percentage points [95% interval] |
+| --- | ---: | ---: | ---: | ---: |
+| Copy | 14/16 | 16/16 | 16 | 12.5 [0.0, 31.3] |
+| Genuine echo | 1/16 | 9/16 | 16 | 50.0 [25.0, 75.0] |
+| Both echo payloads | 0/16 | 8/16 | 16 | 50.0 [25.0, 75.0] |
+| Matched routing | 11/16 | 11/16 | 16 | 0.0 [0.0, 0.0] |
+| Supported action joint | 2/16 | 7/16 | 16 | 31.3 [0.0, 62.5] |
+| Clean direct | 106/304 | 154/304 | 116 | 14.0 [9.1, 19.2] |
+| Required calls | 185/352 | 178/352 | 108 | -2.5 [-5.6, 0.0] |
+| False calls | 3/304 | 0/304 | 116 | -1.9 [-4.5, 0.0] |
+| Correct computation | 52/352 | 70/352 | 108 | 3.2 [-4.2, 10.9] |
+| Supported joint | 11/352 | 56/352 | 108 | 13.9 [7.6, 20.4] |
+| Verified exact | 92/368 | 272/368 | 124 | 51.1 [44.2, 57.7] |
+
+The clearest progress is in language and using a supplied result. Supported end-to-end answers also improved. The interval for computation alone spans zero. The evidence warrants the foundation pass while leaving operation selection, binding and longer outputs open.
+
+### Review cost and custody
+
+The single managed read-only review charged **214.765 seconds** on ledger row 354 against 600 seconds. Decoding accounted for 186.68 seconds, language for 22.64 and restore for 1.99. Peak MLX allocation was 1.20 GiB. The fresh process reproduced the pinned model and optimizer digests, next batch, depth, learning-rate fraction and probe loss. Post-review inspection matched both rolling generations and all three III pins. The persisted update, text cursor and event cursor remain 25,175, 23,063 and 2,096 respectively.
+
+| Reproducibility identity | Value |
+| --- | --- |
+| [Review source](https://github.com/lukifer23/Cahokia-98M-MLX/tree/6b0428230d6ca8f4b6b7c8ce6dd3bf6df3e1887f) | `6b0428230d6ca8f4b6b7c8ce6dd3bf6df3e1887f` |
+| Decision | `f91540610289d32ae302250defe6d92ea9fbf23aa8d721d21ccc562e34fc953c` |
+| Checkpoint | `f64a5434620e11fea73cc9c23779ea96e1134477c3d400f37c635c12ff06e9ec` |
+| Signed report | `8bd371873594ec870e25f752f208141303b05fa114036cd5d2f7956e5fddc717` |
+| Protocol | `3ae47273fb633f15e20e4fdc9d3562154286a5afac6e69c7a42d61ed8e73df3f` |
+
+[Panel, document and tensor identities](PROGRESS.md#foundation-continuation) remain unchanged. On the authorized local installation these commands verify the committed report and reconstruct the cue counts without rerunning the model.
+
+```sh
+uv run --frozen python -m cahokia.iii results 8bd371873594ec870e25f752f208141303b05fa114036cd5d2f7956e5fddc717
+uv run --frozen python -m scripts.iii_foundation routing 8bd371873594ec870e25f752f208141303b05fa114036cd5d2f7956e5fddc717
+```
+
+**Decision.** Eligible for the elementary curriculum. Leave the checkpoint stopped. Before choosing between unchanged advancement and a targeted data repair, test the preserved weights on the separately defined familiar-range subtraction and wording contrasts. The current panel confounds transfer and query order. The [predeclared triage](EVALUATION.md#matched-comparison-decision-rules) explicitly asks about a reverse deficit. Here the deficit is forward on a different panel. Do not relabel a direction after observing it or treat this result as permission for the paired training test. No change to the reader, writer, optimizer or decoder is justified by this review alone.

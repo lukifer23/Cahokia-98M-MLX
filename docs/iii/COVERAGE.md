@@ -9,7 +9,8 @@ Paths below are relative to `src/cahokia/iii` unless specified. Commands use `P=
 - [First broad window](PERFORMANCE.md#first-broad-endpoint--december-14-2026) passed operational checks on row 347. `P -m cahokia.iii run-report` showed no uncovered or repeated work. `P -m cahokia.iii inspect` authenticated the opening and endpoint pins, both rolls and their tensor inventories.
 - [Development review](PERFORMANCE.md#two-hour-development-assessment) completed on rows 348–352. The five `results` reports and four paired `compare` checks use the same endpoint, 192 roots and 84 documents. This tier cannot advance the curriculum. The protected and transfer evaluations remain unused. The [subsequent approval](MASTER_PLAN.md#foundation-continuation) covers one foundation training window.
 
-- [Foundation boundary](PERFORMANCE.md#first-foundation-review-boundary) verified at 25,175 on row 353. The released `inspect` checked both rolls, three pins, model and optimizer digests, counters and rates. All 12 continuation health records matched their journal positions. The pin and the head match. Restoring this endpoint in MLX and measuring its science panel remain separate operations.
+- [Foundation boundary](PERFORMANCE.md#first-foundation-review-boundary) verified at 25,175 on row 353. The released `inspect` checked both rolls, three pins, model and optimizer digests, counters and rates. All 12 continuation health records matched their journal positions. The pin and the head match. The subsequent review verified fresh-process restoration.
+- [Full Standard science review](PERFORMANCE.md#foundation-science-review-at-25175) completed on row 354 at update 25,175. All ten registered predicates passed across 768 roots and 168 documents. After review, both rolls, all pins, optimizer, cursor and ledger verified. Neither promotion nor any supplementary probe was run.
 
 ### Engineering matrix at intake
 
