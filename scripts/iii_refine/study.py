@@ -21,7 +21,10 @@ from scripts.iii_probe import study as previous
 from scripts.iii_route.study import PARENT
 
 VERSION = "iii-refine-v1"
-FAILED = {400: "3f2f7367c63490a44aacf93b908e53cecfe5d991ecde691cecad6a5f99c9f32c"}
+FAILED = {
+    402: "82a6a2327a277abb784f863d4c5dc9f27c57c6137474807d001d30d1f0927928",
+    400: "3f2f7367c63490a44aacf93b908e53cecfe5d991ecde691cecad6a5f99c9f32c",
+}
 WINDOW = "506d0195eedefb6f1bcfdecb49c05202241dff40d2177dba5219d9897489cd66"
 PHASE = {
     "diagnostic": previous.DIAG,

@@ -75,6 +75,7 @@ def render(r, s, form):
 
 
 def cases(groups, n, form, rename=False):
+    equal_seen = set()
     for spec in groups:
         if len(spec["values"]) != n:
             continue
@@ -83,7 +84,14 @@ def cases(groups, n, form, rename=False):
             yield from material.variants(s, "same")
         elif form == "equal":
             v = list(s["values"])
-            v[1] = v[0]
+            for value in v[:2]:
+                key = (s["style"], value, tuple(sorted(s["names"][:2])), tuple(v[2:]))
+                if key not in equal_seen:
+                    equal_seen.add(key)
+                    v[:2] = [value, value]
+                    break
+            else:
+                raise ValueError("exhausted unique equality controls")
             for row in rows(dict(s, values=v), controls=False):
                 if set(row.roles) == {0, 1}:
                     yield row

@@ -170,3 +170,11 @@ class Reconciliation(unittest.TestCase):
                 ).item()
             )
             self.assertEqual(grade(batch, y.tolist())["right_hits"], [6])
+
+    def test_equal_controls(self):
+        from scripts.iii_refine.panels import cases
+
+        s = dict(names=["oak", "fir"], values=[-5, 9], style=1, clock={}, root="first")
+        events = list(cases([s, dict(s, root="second", values=[-5, 7])], 2, "equal"))
+        self.assertEqual(len({e.event.text for e in events}), 8)
+        self.assertTrue(all(e.event.answer == "0" and e.labels[0] != e.labels[1] for e in events))
