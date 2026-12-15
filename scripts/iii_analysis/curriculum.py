@@ -234,7 +234,7 @@ def traits(e):
     return c
 
 
-def prepare(cfg, tok, engine, guard, practice=960, probe=240):
+def prepare(cfg, tok, engine, guard, practice=960, probe=240, *, collect=None):
     from .routing import Audit
 
     if min(probe, practice) <= 0 or practice % 240 or probe % 240:
@@ -272,6 +272,8 @@ def prepare(cfg, tok, engine, guard, practice=960, probe=240):
                     blocked=blocked,
                     seen=seen,
                 )
+                if split == "probe" and collect is not None:
+                    collect(family, i, rows)
                 rejected.update(retry)
                 events = [r.event for r in rows]
                 seen.update(fingerprint(e.text) for e in events)

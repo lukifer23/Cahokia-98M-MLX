@@ -15,6 +15,10 @@ from scripts.iii_foundation.scoring import measure
 
 
 def scope_for(job, cfg, corpus):
+    if job == "practice":
+        from scripts.iii_analysis.practice import scope as practice_scope
+
+        return practice_scope()
     if job == "geometry":
         from scripts.iii_analysis.geometry import scope as transfer_scope
 
@@ -148,6 +152,10 @@ def evaluate_job(plan, model, corpus, engine, context, guard):
             dict(binding=context, reviews=[review(i, 16, s) for i, s in enumerate(expected, 1)])
         )
     tok = corpus.tokenizer
+    if job == "practice":
+        from scripts.iii_analysis.practice import measure_dev
+
+        return measure_dev(model, tok, engine, context, expected, guard)
     if job == "geometry":
         from scripts.iii_analysis.geometry import run
 

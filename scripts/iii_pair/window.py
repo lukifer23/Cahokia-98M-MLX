@@ -30,6 +30,7 @@ ALLOWED = {
     "context": 300,
     "pointer": 120,
     "geometry": 180,
+    "practice": 300,
     "compare": 300,
     "audit": 480,
     "depth": 600,
