@@ -1,5 +1,98 @@
 # Cahokia III operating procedure
 
+## Three-record replay
+
+**Closed after row 388.** All seven single-use decisions are spent. The production checkpoint and all four experimental endpoints stay separate. The experimental pin and the 27,193 and 28,247 rolls are local under the `iii-three-record-v1` study. Never resume or promote this endpoint. With compute idle and the original private receipts, use these read-only commands.
+
+```sh
+uv run --frozen python -m scripts.iii_route --triple status
+uv run --frozen python -m scripts.iii_route --triple results
+uv run --frozen python -m cahokia.iii inspect
+uv run --frozen python -m cahokia.iii run-report
+```
+
+The signed report is `15feedf2c8e4ec5026f15a55dc04e3b222b88674cc7d221af7a6bab2a31d8368`. Results check the ordered tickets and charges through row 388. The training row includes periodic validation. The review ceiling also covers those seconds. Use the ledger total for campaign accounting. The status command shows the live budget while the report stops at its own boundary.
+
+### Supplementary display audit
+
+The following CPU replay checks the saved programs, display scores, output digests and familiar address margins. It uses the original registered tokenizer, deterministic panel generator and Wasmtime. It opens no model tensors. The generator places previously probed arithmetic pairs last. Only aggregate counts and median logits are printed. This replay is specific to these observed one-instruction subtraction programs.
+
+```sh
+uv run --frozen python - <<'PY'
+import json
+from collections import Counter
+from statistics import median
+from cahokia.iii.artifacts import check, read_json, root
+from cahokia.iii.admission import run_path, item
+from cahokia.iii.batch import operands
+from cahokia.iii.config import Config, fingerprint
+from cahokia.iii.corpus import Corpus
+from cahokia.iii.limits import Limits
+from cahokia.compute.decimal import DecimalEngine
+from scripts.iii_route.study import triple, window
+from scripts.iii_route.display import panel, score
+from scripts.iii_foundation.diagnostic import terminated
+from scripts.iii_pair.reviews import verify_margins
+from time import monotonic
+
+cfg = Config.load()
+prod = check(read_json(run_path() / "lineage.json"))
+tok = Corpus(root("data", prod["data_name"]), prod["data"]).tokenizer
+engine = DecimalEngine()
+groups, digest, shared = panel(cfg, tok, engine, Limits(monotonic() + 45).check)
+report = triple.evidence("report-triple")
+audit = {}
+for arm in ("control", "triple"):
+    ref = triple.evidence("display-" + arm)
+    assert ref["scope"]["panel"] == digest
+    observed = Counter()
+    by_set = [Counter(), Counter()]
+    for i, (g, r) in enumerate(zip(groups, ref["records"], strict=True)):
+        observed.update(score(r, g))
+        c = by_set[int(i >= 64 - shared)]
+        for j in range(12):
+            get, auto, marker = r["scores"][3 * j : 3 * j + 3]
+            e = g[2 * j + 1]
+            tape = tuple(map(tuple, marker["program"]))
+            assert auto["program"] == marker["program"]
+            op, x, y = tape[0]
+            assert len(tape) == 1 and op == 3 and x in range(3) and y in range(3)
+            args = operands(e)
+            v = engine.run(tape, args)
+            assert v.status == "ok" and v.value == args[x] - args[y]
+            assert marker["robust"] == auto["robust"] == (tape == e.program)
+            assert (str(v.value) == e.answer) == auto["computed"]
+            emitted = terminated(tok, v.value) == auto["output"]
+            c.update(
+                n=1,
+                emitted=int(emitted),
+                wrong=int(not auto["computed"]),
+                echoed_wrong=int(emitted and not auto["computed"]),
+                pairs=int(get["clean"] and tape == e.program and auto["exact"]),
+                supported=int(auto["robust"]),
+                duplicate=int(x == y),
+            )
+            if j % 2:
+                c["same_tape_on_query_reversal"] += (
+                    r["scores"][3 * j - 1]["tape"] == marker["tape"]
+                )
+    assert observed == report["choices"][arm]
+    if arm == "control":
+        key = window.outcome("binding-control")["result"]
+        data = check(read_json(item(window.directory() / "evidence", key)), key)
+    else:
+        data = triple.evidence("binding-triple")
+    verify_margins(data["report"], data["margins"])
+    signed = {
+        d + side: median(r[side] for r in data["margins"] if r["forward"] == f)
+        for d, f in (("forward_", True), ("reverse_", False))
+        for side in ("left", "right")
+    }
+    audit[arm] = dict(fresh=by_set[0], prior=by_set[1], medians=signed)
+print(json.dumps(audit))
+PY
+```
+
 ## Choice fit replay
 
 **Closed after row 381.** All three single-use tickets are spent. Both experimental inventories are read-only. With compute idle and the original private evidence available, use `uv run --frozen python -m scripts.iii_route.fit results`. This verifies receipts, signed inputs, restore witnesses and the ledger through row 381, then reproduces the paired summary without model inference. Compare the panel and result identities with [the measurements](PERFORMANCE.md#choice-fit-receipts). The diagnostic release is `b8acb28`. Production status still describes only the stopped production model.

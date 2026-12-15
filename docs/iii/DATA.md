@@ -247,3 +247,26 @@ See [outcomes by operation and wording](PERFORMANCE.md#held-out-choice).
 The 64 fresh roots use 64 different unordered pairs, disjoint from the practiced pairs. Both operand positions, addition and subtraction, cue presence and one- or two-digit signed answer shapes were crossed. Each availability state occurs on 16 roots. Both actions have the same answer sign and width, but different values. We checked the directives, labels, literal addresses, active masks and turn positions and ran each reference with the bounded executor. New contexts were checked against the opening and consumed stream and both endpoint schedules. Pair exclusions include the earlier choice sample, binding and registered action partitions. The same arithmetic could have occurred in an unrelated family.
 
 Each fresh root supplies four conditions, retaining values, program, clock and targets across changes. Rename changes the keys in records and requests together. Rephrasing replaces only the instruction verbs. The distractor appends a third unused key with a distinct value. Together with the practiced set there are 1,536 distinct prompts. The 384 root-condition entries represent 192 roots. Ordered panel SHA-256 `0283b06cf93907973f8cd4f3c6363e8a5abaa8745bf7c40068386ba86c161786`. Keep the prompts, answers and private receipts local. This is now used development material.
+
+## Three-record action exposure
+
+The [registered treatment](EVALUATION.md#three-record-binding-screen) tests selection in the presence of an irrelevant literal. `scripts/iii_route/three.py` replays the 2,096 earlier event batches, including their registered offsets, and checks the prior opening exposure. It verifies all 2,816 natural work digests and all 256 original event digests against A before admission. Among 16 action roots per period it selects 2 Fast, 4 Standard and 2 Deep roots. The selection balances the original direction of subtraction within each depth over 16 periods and favors balanced signs. Each selected root receives the same extra record across its two retrievals and two computations. Its key is distinct and its nonzero value differs from every target in the group. Both requested records keep their relative order.
+
+| Changed action rows | Count |
+| --- | ---: |
+| Roots / event batches touched | 128 / 108 |
+| Retrievals / computations | 256 / 256 |
+| Computations at Fast / Standard / Deep | 64 / 128 / 64 |
+| Positive / negative additions | 63 / 65 |
+| Positive / negative subtractions | 66 / 62 |
+
+For each operation, the one-based ordered pairs 1→3 and 3→1 occurred 22 times each. Each other distinct pair occurred 21 times. The other 128 action roots retained two records. A second parser checked the changed reference programs, routing labels, causal masks and termination. The bounded executor verified the arithmetic. Each row retained its answer and numerical payload. Only prompt length, literal positions and consequent hidden states or writer targets can change directly. The whole interval retained 4,096 rows, 2,560 routing decisions, 512 calls, 2,048 fields, 14,985 assistant labels and 7,465 supervised place roles.
+
+The matched display assessment uses the same short range and syntax. All 64 distinct operand pairs belong to the global arithmetic holdout. Sixteen pairs also occurred in the previous familiar binding assessment with different facts. The 1,536 display prompts are unique and absent from that assessment and the new practice stream. The 64 roots yield 768 retrieval/calculation pairs per endpoint. Each pair contributes three presentations including the supplied marker. No protected final material entered selection.
+
+| Ordered data | SHA-256 |
+| --- | --- |
+| Natural batches, both | `8755134a8348a07d3089b8223efb39cb8bbb1c0a4eae80c2656b275febe61d15` |
+| Event batches, insertion | `d2acf78346528ae2ad26b940facb499fa1e4300871155acc0ffd9c4775c3b516` |
+| Signed exposure | `efad8bdda1391da6f6ed2b8ba01ad764b6890f94fd30f7697d5ad240c247451b` |
+| Display panel | `be03a9ab0b1ea43396b308b282e357fb1c652330be41b5bc9aa99e805ca577cf` |

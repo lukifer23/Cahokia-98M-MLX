@@ -2,6 +2,15 @@
 
 Paths below are relative to `src/cahokia/iii` unless specified. Commands use `P=uv run --frozen python` as shorthand. In shell use `uv run --frozen python` directly. The production authorization in [the master plan](MASTER_PLAN.md#production-authorization) supersedes the approval column for data, qualification, two active hours of broad training and one hour of development assessment. Results below describe prior engineering checks unless explicitly dated. This matrix tracks implementation separately from empirical capability.
 
+### Three-record verification · December 15, 2026
+
+| Check | Implementation and command | Evidence | Limits |
+| --- | --- | --- | --- |
+| Intervention and holdout | `scripts/iii_route/three.py`, `display.py`, `P -m unittest tests.iii.test_triple` | Three tests passed. Real tokenizer audit on row 382 matched all text batches and active labels. | Same short templates and arithmetic range. |
+| Controlled continuation | `scripts/iii_route/study.py`, `scripts/iii_pair/worker.py`, `P -m scripts.iii_route --triple status` | 3,072 applied. First model and optimizer identical to A. Both rolls and endpoint verified. | One seed. No adoption. |
+| Evaluation and comparison | `scripts/iii_route/report.py`, `P -m scripts.iii_route --triple results` | The new endpoint completed 5,689 science and 5,120 binding presentations. Both endpoints completed 2,304 presentations each on the new display panel. Fresh-process restores and [independent replay](OPERATIONS.md#supplementary-display-audit) verified. | [Decision failed](PERFORMANCE.md#three-record-binding-result). |
+| Regression and preservation | `P -m unittest discover -s tests/iii`, also with `CAHOKIA_III_MLX_CPU=1` | 92 collected per run, 71 passed and 21 skipped by default, 85 passed and 7 skipped with MLX CPU. Matched, routing and fit receipts replayed. All five production generations unchanged. | Private checks depend on the local artifacts. |
+
 ### Fit and transfer verification · December 15, 2026
 
 | Check | Implementation and command | Actual evidence | Limits |
