@@ -96,3 +96,29 @@ Use the retained endpoint in this order, subject to the aggregate assessment lim
 Report the registered paired contrasts Fast → Standard → Deep, zero → native and permuted → native. Use the existing 2,000-draw paired intervals over groups or scenario roots. Report constant outcomes and raw denominators. Separate per-presentation execution from exact terminated generation and from same-example autonomous joint success. A call followed by valid execution alone earns no joint credit. Look for value following on both true and substituted payloads. Report whether sign, place or length performance transfers to exact strings. Treat clock invariance of the action or output separately from the stricter successful invariant answer. Do not infer time use just because a response was stable.
 
 At this early foundation exposure, the useful continuation signals are improving held-out language, stable recovery and evidence of learning the taught tasks. Keep missing integrated behavior visible, including tasks outside foundation. The complete science gates stay unchanged. No review authorizes more training.
+
+## Foundation repair preparation · supplementary only
+
+The [offline entry point](../../scripts/iii_foundation/__main__.py) imports the production tokenizer, generator, reference verification, scoring and schedule. The training process never imports these tools. They do not change the authenticated source set or the registered science review. Run the following from a clean checkout with the registered local data. These CPU commands have no model loader.
+
+```sh
+uv run --frozen python -m scripts.iii_foundation panel
+uv run --frozen python -m scripts.iii_foundation routing ca613652672e60f4a184062064a89f2c48082c177c7b49e64c6ca2835824deae
+uv run --frozen python -m unittest tests.iii.test_repair
+```
+
+**Binding.** `iii-binding-v1` panel SHA-256 `549b35763183997aa7aafa6c24f90e7fe783792259cda916389ff440b831df73` matched with the public test tokenizer and the registered tokenizer. Use 64 distinct underlying arithmetic pairs from the nontraining partitions, excluding all resolved arithmetic pairs in the full development and transfer panels. Both signed literal orders share one partition. The sealed set is never consulted. Within root, cross two display orders with the two directions of subtraction. For each display retrieve both keys as well. Parse the rendered records independently and check the original bounded executor, addresses, signed result, markers, shifted labels, decimal roles, turn and padding. There are 16 roots per availability state. Clocks stay fixed within a root.
+
+| Condition | Difference from familiar |
+| --- | --- |
+| Familiar | Foundation key vocabulary and wording, nonzero inputs with magnitude at most 19. The underlying calculation is held out. |
+| Names | Replace keys only. |
+| Wording | Replace the operation word with “reduced by”. Add an irrelevant mention of “minus” to retrieval. Analyze these changes separately. The direct probe also changes length. |
+| Range | Shift both values, preserving signed difference and direction. At least one magnitude exceeds 19, neither exceeds 83. Retrieval targets necessarily change. |
+| Distractor | Insert a third record in rotating positions without changing the two queried keys. |
+
+Each condition has 256 autonomous retrievals and 256 computations each under autonomous, supplied-marker and verified-result conditions. This gives 5,120 prospective generations. Score calls and clean retrieval, binary duplicate addresses conditional on a binary first operation, correct fields among invocations, valid execution, correct values, program support and correctly terminated answers. A supported autonomous joint requires these on the same presentation. Missing calls count against all-four root success. Compare candidates with the original paired root bootstrap, 2,000 draws within condition, retaining ties and regressions. Report constant observations explicitly. Five conditions on the same 64 roots do not yield 320 independent problems.
+
+**Numerical continuation.** `iii-echo-position-v1` reuses the 64 registered development echo pairs. The free decoder records sign, width, digit and stop errors, repeated preceding digits and survival by remaining digits. Count a decision only when the prefix up to it was correct. Score fixed decimal places separately. In a second, teacher-forced pass compare selector and tied-vocabulary ranks for each true sign, occupied place and turn on genuine and adjacent payloads. Count role-first but token-missed decisions separately. Rank one includes ties. Role selection is a soft mixture. A top-ranked place does not imply correct serialization.
+
+**Authority.** The prospective scoring functions require an already managed model and guard. They have no command to restore weights or run inference. CPU tests cover inputs, actual WASM, grading primitives and arithmetic. No trained checkpoint has run either supplement. A later approved evaluation needs a separately bound managed entry and receipts. Neither diagnostic is eligible for promotion.

@@ -53,3 +53,11 @@ CAHOKIA_III_CALIBRATION_CPU=1 uv run --frozen python -m unittest tests.iii.test_
 ```
 
 At `0c3c83e` the groups passed 14, 17, 21, 1 and 1 checks respectively with zero skips. Default discovery runs 36 and skips 18 opt-in tests. [Actual timings](PERFORMANCE.md) use the CPU unless explicitly identified otherwise.
+
+## Isolated foundation repair preparation
+
+| Work | Implementation | Verification | Boundary |
+| --- | --- | --- | --- |
+| Matched subtraction and retrieval | `scripts/iii_foundation/binding.py` and `scoring.py` | [CPU panel and receipt commands](EVALUATION.md#foundation-repair-preparation--supplementary-only) verified 64 roots, 320 scenarios and 5,120 planned presentations | Trained scoring and its paired outcome comparison have not run |
+| Echo continuation | `scripts/iii_foundation/readout.py` | Verified the 64 registered pairs, including the 40 short genuine targets, role alignment and terminal labels | Selector and vocabulary ranks require separate inference authority |
+| Action pairing | `scripts/iii_foundation/curriculum.py` | Public CPU comparison over 256 event batches, deterministic random access, exposure checks and rejection of reused contexts | Offline only. No changes to registered source, optimizer or worker |
