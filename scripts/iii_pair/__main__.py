@@ -28,7 +28,7 @@ def execute(plan, cfg, corpus, prod, parent, run, state, exposure, row, limits, 
     job = plan["job"]
     engine = DecimalEngine()
     limits.check(margin=15)
-    if study is not None and job in ("prepare-routing", "report-routing", "prepare-fit", "prepare-triple", "report-triple"):
+    if study is not None and job in ("prepare-routing", "report-routing", "prepare-fit", "prepare-triple", "report-triple", "prepare-probe"):
         return study.analyze(plan, cfg, corpus, prod, parent, run, state, exposure, row, limits)
     if job == "prepare":
         verify_chain(run_path(), parent, prod)
