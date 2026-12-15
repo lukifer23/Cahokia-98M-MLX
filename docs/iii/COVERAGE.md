@@ -2,6 +2,15 @@
 
 Paths below are relative to `src/cahokia/iii` unless specified. Commands use `P=uv run --frozen python` as shorthand. In shell use `uv run --frozen python` directly. The production authorization in [the master plan](MASTER_PLAN.md#production-authorization) supersedes the approval column for data, qualification, two active hours of broad training and one hour of development assessment. Results below describe prior engineering checks unless explicitly dated. This matrix tracks implementation separately from empirical capability.
 
+### Semantic routing verification · December 15, 2026
+
+| Check | Implementation and command | Actual evidence | Limits |
+|---|---|---|---|
+| Deterministic treatment and isolation | `scripts/iii_route/practice.py`, `P -m unittest tests.iii.test_routing` | Both tests passed. Real admission matched the 16 periods, 128 replacements, widths, clocks, label counts and all natural hashes. | Half the action roots changed. No production change. |
+| Metal, journal and recovery | `scripts/iii_pair/worker.py`, `scripts/iii_route/study.py`, `P -m scripts.iii_route status` | 3,072 applications. First tensors matched A. Both rolls and endpoint verified. Three fresh scoring processes restored identical tensors and next work. | No interruption recovery invoked. Production inventory unchanged. |
+| Matched inference and decision | `scripts/iii_route/report.py`, `P -m scripts.iii_route results` | New endpoint scored on 5,689 science and 5,120 binding presentations. Each endpoint scored on 960 choice presentations. [Decision failed](PERFORMANCE.md#semantic-routing-result). Original comparison replay also verified. | Private local evidence. All seven tickets spent. |
+| III regression at `6e23eb3` | `P -m unittest discover -s tests/iii`, repeat with `CAHOKIA_III_MLX_CPU=1` | 86 discovered. Default 66 passed and 20 skipped. Expanded 79 passed and 7 skipped. | Opt-in jobs excluded as in the prior study. |
+
 ### Matched study verification · December 15, 2026
 
 | Check | Implementation and command | Actual evidence | Limits |

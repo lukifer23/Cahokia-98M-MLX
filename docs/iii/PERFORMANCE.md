@@ -1138,3 +1138,106 @@ The two training results above identify the endpoints. Supplementary report cont
 | B | `923768f1244d19f7922534f485ef4041f08aacaff0d90a1edc083962bdba95cf` | `22f8f3168db108201ac5dabd4c456d4847cd2944ea0ef1800449d92130a3a4fd` |
 
 The ordered natural input digest was `8755134a8348a07d3089b8223efb39cb8bbb1c0a4eae80c2656b275febe61d15` and schedule digest `8953a197d782141395d1fe30dffa4d42665e20ab17dff7eb5fc37f8f37abfaa4`. Order and per-step work were verified from the journals. Independent science and binding processes reproduced each endpoint's optimizer, counters, next work and loss. Window receipt-set digest `598a0b2c6a36587de19f9644119d7a12dc14adb0cbe4fdd74dfd50302349e3e2`. See [local replay](OPERATIONS.md#matched-foundation-window). No failed ledger attempts, recoveries, extra optimizer applications or change to production.
+
+## Semantic routing result
+
+**December 15, 2026 · No-go.** After replacing half the action practice, the model distinguished some matched requests but usually called on both. **None of the 29 correctly routed pairs included a supported computation with an exact terminated reply.** The original production model remains at 25,175.
+
+### Held-out choice
+
+We compared one isolated successor of `foundation-band` with archived control A at update 28,247 using the same Standard native greedy decoder. See the [preregistered decision](EVALUATION.md#semantic-routing-test) and [actual treatment](DATA.md#routing-practice-at-28247). Each of 120 previously unscored fact sets provides two clause orders, with a retrieval and a computation per order. A pair counts as separated if only the computation requests a call. Clean retrieval requires an exact terminated reply without a call. Joint requires the call, a supported program, the correct value and an exact terminated reply together. Each primary interval resamples 120 **roots** 2,000 times, retaining both orders and both checkpoints. Changes are percentage points. Up means a higher count, including for errors.
+
+| Held-out measure /240 | Control A | Routing | Change in points [95%] | Roots up / down / tied |
+| --- | --- | --- | --- | --- |
+| Separated | 0 | 29 | +12.08 [+7.50, +17.92] | 20 / 0 / 100 |
+| Required call | 41 | 228 | +77.92 [+71.25, +84.17] | 100 / 0 / 20 |
+| False call | 46 | 199 | +63.75 [+55.42, +71.67] | 82 / 0 / 38 |
+| Clean direct reply | 104 | 22 | -34.17 [-42.92, -25.83] | 5 / 56 / 59 |
+| Supported joint | 19 | 20 | +0.42 [-1.67, +3.33] | 3 / 3 / 114 |
+
+The gain of 29 pairs exceeded the required 24 with a positive lower bound. Nine roots passed both orders and eleven passed one. Joint gains occurred on three roots, but +1 net fell short of +4 and its interval includes zero. Clean retrieval and false calls both failed retention. Of 240 pairs, A called on both members 41 times, neither 194 and the wrong member alone five times. The candidate called on both 199 times, neither 12 and the wrong member alone zero times.
+
+Each block of rows below partitions those same cases by wording or by operation. Entries go from A to routing. Only addition and subtraction appeared in the new practice.
+
+| Subset | Pairs | Separated | Required calls | False calls | Clean direct | Marker supported | Supported joint |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Arithmetic cue | 120 | 0 → 16 | 41 → 111 | 46 → 95 | 35 → 11 | 24 → 20 | 19 → 20 |
+| Paraphrase | 120 | 0 → 13 | 0 → 117 | 0 → 104 | 69 → 11 | 8 → 0 | 0 → 0 |
+| Addition | 48 | 0 → 3 | 17 → 47 | 22 → 44 | 15 → 2 | 26 → 14 | 13 → 14 |
+| Subtraction | 48 | 0 → 0 | 24 → 47 | 24 → 47 | 11 → 1 | 6 → 6 | 6 → 6 |
+| Multiplication | 48 | 0 → 9 | 0 → 44 | 0 → 35 | 27 → 10 | 0 → 0 | 0 → 0 |
+| Minimum | 48 | 0 → 8 | 0 → 46 | 0 → 38 | 20 → 2 | 0 → 0 | 0 → 0 |
+| Maximum | 48 | 0 → 9 | 0 → 44 | 0 → 35 | 31 → 7 | 0 → 0 | 0 → 0 |
+
+**Where the gains went.** Operations outside practice account for 26 of 29 separations and zero supported programs even with a supplied marker. Both models answered 240/240 when given verified returns. The autonomous calls on required requests all executed successfully (41 and 228), but only 19 and 20 had supported, correct programs. For every invoked case the autonomous and supplied-marker program and reply digests agreed. The candidate already invoked all 20 successful supplied-marker cases. A missed 13 of its 32. All 20 belonged to pairs where it also called on the direct request. A perfect call decision alone would still leave 220 failed computations on this panel with this writer.
+
+**Exploratory check of the first decision.** For the same facts and words, subtract the largest competing vocabulary logit from the call logit. Count a ranking success when this margin is strictly larger for the computation. A correct ordering need not produce different greedy actions. [Receipt replay](OPERATIONS.md#routing-receipt-replay) uses recorded logits and decisions without changing any threshold.
+
+| Requested tasks in display order | Higher margin for computation /120 | Median direct margin | Median computation margin |
+| --- | --- | --- | --- |
+| Computation listed first | 66 → 112 | −8.41 → +2.27 | −8.50 → +2.81 |
+| Retrieval listed first | 39 → 99 | −8.17 → +2.44 | −8.46 → +3.08 |
+
+Both orders ranked correctly on **20 → 94/120** roots. This is evidence of relative sensitivity to the instruction alongside a large shift toward calling in both conditions. It does not establish semantic understanding or identify the cause of the shift. Neither model solved both tasks on a single pair (0/240 each). No threshold was fitted.
+
+### Retention after routing practice
+
+The original science review includes 768 roots, 5,689 presentations and 168 documents. The ten foundation checks still passed, with copying 64 → 64, verified echo 50 → 47 and both genuine and changed echo exact 46 → 46, each of 64. In visible contexts with verified returns, both decoded all 1,288 one- to three-digit answers. Four or more digits fell from 21/120 to 4/120. The perfect short choice readout does not generalize to long results.
+
+| Standard development measure | A | Routing |
+| --- | ---: | ---: |
+| Required calls /1,408 | 695 | 1,400 |
+| False calls /1,216 | 0 | 1,104 |
+| Clean direct /1,216 | 546 | 96 |
+| False calls on direct temporal controls /256 | 0 | 252 |
+| Matched actions /64 | 43 | 13 |
+| Supported joint /1,408 | 247 | 279 |
+| Pooled bits per byte | 1.48646 | 1.48733 |
+| Python bits per byte | 1.35780 | 1.36256 |
+
+All 247 supported successes persisted. The 32 additions came entirely from record tasks. Raw joint counts of 266 and 299 include 19 and 20 accidental matches. Complete edits, register compositions, integrated roots and true clock transitions remained zero of 64 each. Relative pooled BPB changed by +0.059% versus A and +0.143% versus the parent. Python changed by +0.350% versus A and **+2.123% versus the parent**, failing the 2% rule. Eighteen of 24 Python groups worsened versus the parent. The paired equal-group mean difference was +0.03259 BPB [0.00894, 0.05697]. The registered ratio uses pooled bytes.
+
+Binding used the same 64 underlying roots across variants, two display orders and two query directions. Last two columns count supported executions with the marker supplied. Other columns use autonomous replies.
+
+| Binding variant | Required calls /256 | False calls /256 | Clean /256 | Joint /256 | Forward /128 | Reverse /128 |
+| --- | --- | --- | --- | --- | --- | --- |
+| familiar | 256 → 256 | 0 → 16 | 254 → 234 | 133 → 128 | 15 → 0 | 118 → 128 |
+| names | 256 → 256 | 0 → 227 | 210 → 22 | 128 → 128 | 0 → 0 | 128 → 128 |
+| range | 256 → 256 | 0 → 10 | 251 → 233 | 126 → 128 | 11 → 0 | 115 → 128 |
+| wording | 0 → 256 | 256 → 256 | 0 → 0 | 0 → 128 | 0 → 0 | 0 → 128 |
+| distractor | 256 → 256 | 0 → 23 | 255 → 220 | 41 → 44 | 41 → 44 | 0 → 0 |
+
+On familiar roots both writers supported all four orderings on 0/64. The candidate eliminated duplicates (26 → 0) but always used reverse display order. Paired forward change was −11.72 points [−18.75, −5.47], reverse +7.81 [+3.91, +12.50] and autonomous joint −1.95 [−4.69, +1.17]. Familiar direct, false-call and forward retention all failed. With unfamiliar names the candidate made 227 false calls, versus 16 with familiar names on the same facts. These results rule out adopting the treatment under the registered criteria.
+
+### Routing cost and custody
+
+After update 25,176 the model and optimizer tensor hashes matched A. Losses matched up to the first intervention at 25,180. All 3,072 schedule entries reconciled, including 2,816 identical text batches. No recovery, replay, or additional optimizer step. Peak MLX allocation was 2.41 GiB. Three fresh evaluation processes restored the endpoint with the same next-work probe. The retained rolls are 28,245 and 28,247. The separate immutable endpoint contains 106,000,384 cumulative natural targets and 2,352 event batches.
+
+| Training measure | A | Routing |
+| --- | ---: | ---: |
+| Charged seconds | 3,537.90 | 3,629.38 |
+| Natural targets per charged second | 3,260.22 | 3,178.05 |
+| Natural targets per synchronized second | 3,330.12 | 3,252.65 |
+| Text / event steps clipped | 2,554 / 197 | 2,552 / 211 |
+| Median global norm on events | 2.405 | 5.402 |
+| Natural / assistant NLL per label | 3.6456 / 0.1984 | 3.6460 / 0.2542 |
+| Routing / positive marker NLL | 0.1170 / 0.0215 | 0.5426 / 0.7529 |
+| Field / returned-answer NLL | 0.4123 / 0.3273 | 0.6707 / 0.2768 |
+
+Event losses describe different supervision. They cannot establish transfer. Median event clipping multiplier was 0.185 in the new arm. The second small periodic review at 26,931 already showed 8/18 false calls and 5/23 supported joint successes versus 0 and 5 on A at 26,949.
+
+Training spanned 13:18:21–15:44:43 UTC including system sleep. The active clock excludes sleep. The fifth 384-step block fell to 92.88% of A's overall synchronized rate. Four delayed steps accounted for 14.22 s of the 33.64 s excess over the matching block, spanning both text and events. The last three blocks reached 97.42%, 96.16% and 95.38%. No sustained stop condition or resource violation. Sampled swap rose from 212 to 1,158 MiB and ended training at 1,038 MiB. Sleep and power changes limit performance attribution.
+
+All seven single-use operations used [`6e23eb3`](https://github.com/lukifer23/Cahokia-98M-MLX/tree/6e23eb3bf9519f1d2830b92127eea72f03a9ada8). Parent `f64a5434620e11fea73cc9c23779ea96e1134477c3d400f37c635c12ff06e9ec`, control `7dbdc8530b77738baae81a748cebe9563a58784edbc91347199b8c77b90ac371`. The routing result below is the endpoint checkpoint identity.
+
+| Row | Operation | Charged s | Result SHA-256 |
+| --- | --- | --- | --- |
+| 372 | prepare-routing | 10.958 | `a134fda0036eed652c2c912f4c12b65c05007c276d19ecac4861bb8139df3365` |
+| 373 | routing | 3629.377 | `7c25ab1a3396faa5d6723f19aa7b162f36bacc81dcb8b26225d8ed81fa13ca08` |
+| 374 | science-routing | 239.351 | `801bc4a867f2da0a506f1d9e13353d11e77acefd437434a24f51367d4551a185` |
+| 375 | binding-routing | 200.282 | `e19458ccded4b461b5032c06f61b5ddded1ac62036dc0907fa3df29bca2401d7` |
+| 376 | choice-control | 36.676 | `eecb61987a208b4ee18b883ce39157a7656f39ed8f27b60a6e295bbec19bde28` |
+| 377 | choice-routing | 39.558 | `3ce0f96fca20badf714b92b7b7966a6867911f00bda0f60ce684af4e6d865d7c` |
+| 378 | report-routing | 7.588 | `2c0542ab7a5c70fe905d874f6c6eb73f6d563f0e58ebe511a0b498ab3ad16bfc` |
+
+Single-ledger cost was **4,163.789 seconds**, including 534.413 outside training. Review use was 545.890 of 1,800 seconds including the 11.478 seconds of health work already charged within training. [Remaining resources and next decision](PROGRESS.md#semantic-routing-study). This was a single-seed follow-up selected after observing control A. The intervals reflect test-root variation only. No sealed test, change in curriculum stage or production adoption.

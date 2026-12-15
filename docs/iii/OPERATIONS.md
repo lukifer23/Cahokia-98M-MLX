@@ -1,5 +1,44 @@
 # Cahokia III operating procedure
 
+## Routing receipt replay
+
+**Closed on row 378, no-go.** All seven decisions for `iii-routing-contrast-v1` are spent. Preserve the [routing endpoint, model and optimizer, recovery pair, journals and evaluation receipts](PERFORMANCE.md#routing-cost-and-custody) separately from both earlier arms and production. Only `foundation-band` at 25,175 remains the production head. Run these read-only commands on the original idle host with private evidence available. Keep raw output private.
+
+```sh
+uv run --frozen python -m scripts.iii_route status
+uv run --frozen python -m scripts.iii_route results
+```
+
+Confirm seven completed jobs. Compare `report.identity` and the failed gate set with the [record](PERFORMANCE.md#routing-cost-and-custody). The table lists each result hash, distinct from its enclosing receipt identity. The results command authenticates the ledger prefix, tickets and signed aggregate through row 378. It reads the comparison produced by the managed job. It does not repeat inference or reissue a proposal. The production and earlier comparison commands below remain valid.
+
+For the exploratory [margin analysis](PERFORMANCE.md#held-out-choice), replay the two signed choice receipts. The first line per arm counts roots with correct margin ordering in both clause orders, roots separated in both, separated pairs with a supported joint hit, pairs solving both tasks, and supported marker programs missed autonomously. The next lines give clause offset, median margins for retrieval and computation and count ranked correctly.
+
+```sh
+uv run --frozen python - <<'PY'
+from statistics import median
+from scripts.iii_route.study import evidence
+for arm in ("control", "routing"):
+    rows = [r["scores"] for r in evidence("choice-" + arm)["records"]]
+    assert len(rows) == 120 and all(len(r) == 8 for r in rows)
+    ranked = separated = together = solved = missed = 0
+    for r in rows:
+        pairs = [(r[i], r[i+1], r[i+2]) for i in (0, 4)]
+        ranked += all(b["margin"] > a["margin"] for a, b, m in pairs)
+        separated += all(b["called"] and not a["called"] for a, b, m in pairs)
+        for a, b, m in pairs:
+            if b["called"]:
+                assert all(b[k] == m[k] for k in ("tape", "output", "robust", "exact"))
+            joint = b["joint"] and b["robust"]
+            together += joint and not a["called"]
+            solved += joint and a["clean"]
+            missed += m["robust"] and not b["called"]
+    print(arm, ranked, separated, together, solved, missed)
+    for i in (0, 4):
+        x, y = zip(*[(r[i]["margin"], r[i+1]["margin"]) for r in rows])
+        print(i, median(x), median(y), sum(v > u for u, v in zip(x, y)))
+PY
+```
+
 ## Matched foundation window
 
 **Closed after row 371.** All sixteen operations completed. No authorization remains to retry, extend, promote or train. Retain the [experimental endpoints and results](PERFORMANCE.md#study-receipts), the signed window and all journals separately from the unmodified production head.

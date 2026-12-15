@@ -221,3 +221,21 @@ Each practice family has 240/480/240 roots at depths 1/2/3 and 240 each for the 
 | visible | probe | `094fc760eedf7a99280ef077d7d5d1b37de8082891c5679ac45de9e36941382f` |
 
 Retain the signed aggregate under the row 368 [study receipt](PERFORMANCE.md#study-receipts). Regeneration must match before use. No mixture change has been admitted.
+
+## Routing practice at 28247
+
+[One isolated follow-up](EVALUATION.md#semantic-routing-test) used the choice **generator** on fresh facts. It did not consume the probe or replace any production data. The [selector](../../scripts/iii_route/practice.py) replaced 128 of 256 action roots in 111 of the 256 procedural batches. It retained the other action roots and all other families. Each replacement used two distinct signed nonzero records in the foundation range, two clause orders and two instructions per order. A pair had the same facts, clock, word multiset, target sign and digit count, with distinct correct answers and the same first decision offset. Both addition and subtraction occurred with and without familiar operation cues at each depth.
+
+- Per period, two changed roots at Fast, four at Standard and two at Deep. All 16 periods matched the archived control's call, return, operation and field counts.
+- Both arms had 4,096 rows, 2,560 routing decisions, 512 supervised calls, 14,985 assistant labels, 7,465 place labels and 2,048 fields. Across the full action window each had 116/129 positive/negative single-digit and 136/131 positive/negative two-digit direct replies. Computed counts were 111/100 and 167/134 respectively. Distinct computed action values fell from 71 to 69 and peak frequency rose from 18 to 21. Wording, individual targets and batch-level loss denominators could differ.
+- Whole-root replenishment rejected 216 degeneracies, 813 unmatched response shapes, 902 shape or arithmetic exclusions and 36 overlaps. The selector checked prior context identities and rejected replacement collisions against reserved arithmetic, development, transfer, binding and choice exclusions. It does not guarantee globally novel arithmetic across all previous training.
+- Rebuilt all 240 probe roots in order. The initial exploratory assessment on row 371 used the first half. Rows 376–377 used the untouched second half, held-out names and directives, two or three records, a broader numerical range and five operations. These differences limit attribution of transfer errors to any single factor. All 240 choice roots now count as seen development evidence. The protected final set remains sealed.
+
+| Frozen input | SHA-256 |
+| --- | --- |
+| Ordered natural work, both arms | `8755134a8348a07d3089b8223efb39cb8bbb1c0a4eae80c2656b275febe61d15` |
+| Ordered event batches, routing | `27308ab85dd4ab04b85fef53319de0d3fe34970f5911eb8f8585615f205181df` |
+| Choice roots 120–239, zero-based | `cde14fee41ea4e9c71360f050fabe47fedb2d36e4240a145787cf4ef01a93a02` |
+| Full admitted schedule and policy | `a134fda0036eed652c2c912f4c12b65c05007c276d19ecac4861bb8139df3365` |
+
+See [outcomes by operation and wording](PERFORMANCE.md#held-out-choice).
