@@ -428,7 +428,7 @@ At **21:39:28 UTC on December 14**, row 353 had applied update **11,275**. Its 5
 
 The continuation averaged **3,255 natural targets/s** over the first 5,802.83 elapsed seconds including startup, saves and checks. The synchronized rate including event work was 3,323/s. Both locks were held, peak MLX allocation was 2.41 GiB and swap remained at 211.56 MiB. The snapshot showed AC power, no thermal warning and 166.48 GiB of physical space free.
 
-These checks repeat the [same 14 documents and 12 procedural roots](#90-minute-health-update) at Standard depth. Each signed observation matches its applied journal entry. The first check inherited the previous validation timer. The first eight checks took 46.67 seconds in total.
+These checks repeat the [same 14 documents and 12 procedural roots](#90-minute-health-update) at Standard depth. Each signed observation matches its applied journal entry. The first check inherited the previous validation timer. The 11 continuation checks took 63.70 seconds in total.
 
 | Applied | Pooled BPB | Python BPB | Direct exact | Required calls | False calls | Right value | Joint | Supported joint | Roots with support | Supplied exact | Echo genuine / adjacent |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -440,6 +440,9 @@ These checks repeat the [same 14 documents and 12 procedural roots](#90-minute-h
 | 14,241 | 1.53595 | 1.49076 | 9/18 | 10/23 | 0/18 | 6/23 | 5/23 | 4/23 | 1 | 14/24 | 1 / 1 |
 | 15,823 | 1.47485 | 1.38365 | 7/18 | 10/23 | 0/18 | 6/23 | 2/23 | 1/23 | 1 | 12/24 | 1 / 1 |
 | 17,413 | 1.52051 | 1.44451 | 8/18 | 10/23 | 0/18 | 6/23 | 2/23 | 1/23 | 1 | 13/24 | 1 / 1 |
+| 19,003 | 1.48639 | 1.38684 | 9/18 | 10/23 | 0/18 | 6/23 | 5/23 | 4/23 | 1 | 12/24 | 1 / 1 |
+| 20,592 | 1.46600 | 1.38588 | 8/18 | 10/23 | 0/18 | 6/23 | 1/23 | 0/23 | 0 | 4/24 | 1 / 1 |
+| 22,181 | 1.37013 | 1.14607 | 10/18 | 10/23 | 0/18 | 1/23 | 1/23 | 0/23 | 0 | 19/24 | 1 / 1 |
 
 Direct requires an exact terminated reply without a call when none was needed. Joint requires the call, correct execution value and exact terminated reply on the same presentation. Support additionally checks the program against the reference or perturbations. Supplied exact uses genuine verified returns. The two echo columns score one paired root, one point per reply.
 
@@ -538,3 +541,19 @@ Test the [paired-practice alternative](EVALUATION.md#matched-comparison-decision
 At rank 32, initialize the two role-query matrices and all slot offsets to zero, the key matrix to finite nonzero values. This makes the initial added logits exactly zero. Field cross-entropy can train the queries and offsets immediately. The key matrix gets no gradient from this term until queries move. Execution stays discrete. Test exact zero-step equivalence, gradient onset and full versus cached parity on duplicates, signed literals, distractors, constants and prior writes. Require a new authenticated source and optimizer inventory, zero moments only on the 74,240 new auxiliary coordinates, retained global steps and bit-identical inherited state. Preserve the previous generation for recovery.
 
 The two marker projections plus projected literal keys and 16 address scores cost about 49,152 + 25,088 × literal count multiply-accumulates per call, or 99,328 with two literals. The 2 KiB cache estimate assumes projected BF16 keys for at most 32 literals per sequence. Gathering from a full prefill needs the positions known in advance. Benchmark alignment, gathering, cache writes, memory and charged Metal throughput before adoption. Arithmetic cost alone says little about synchronization. A causally available key at a literal end can see the preceding name but cannot see a later query. Test whether changing only the query actually exchanges the two selected addresses. No pointer weights or optimizer state were added.
+
+### Writer and reader diverge
+
+At 01:24:09 UTC on December 15 (19:24 Central on December 14), the worker had applied 22,988 and published **22,986**. That roll `51a98c65c42e61c35a276bb3ba3691c7577dc417d616a4402dd3d9d35df61150` covers the [first 11 continuation checks](#foundation-health-checks). Its chain and counts agree with 86,245,376 cumulative natural targets, 30,624 fresh events, 113,445 assistant targets and 15,344 writer fields, excluding opening repetitions. The continuation averaged 3,260 natural targets/s with overhead and 3,325/s synchronized. Peak MLX allocation was 2.41 GiB. Swap stayed at 211.56 MiB and neither worker lock had been released.
+
+Three consecutive Standard checks expose different failure locations on identical inputs. Supplied counts require the exact terminated answer after a verified return. Right value requires an autonomous call and correct execution. Supported joint additionally requires a supported program and an exact terminated answer on the same presentation.
+
+| Update | Exact supplied by width, 1 / 2 / 3 / 4 digits | Correct width | Right value | Supported joint | Same addition, four clock settings |
+| ---: | --- | ---: | ---: | ---: | --- |
+| 19,003 | 4/4 · 8/11 · 0/7 · 0/2 | 12/24 | 6/23 | 4/23 | Both execution and answer succeeded |
+| 20,592 | 4/4 · 0/11 · 0/7 · 0/2 | 4/24 | 6/23 | 0/23 | Correct computation, wrong width even with a verified return |
+| 22,181 | 4/4 · 11/11 · 4/7 · 0/2 | 19/24 | 1/23 | 0/23 | First literal selected twice, exact answer only with a verified return |
+
+All 24 verified replies had the correct sign and terminated at each check. Each correctly sized reply was exact at these three checks. The receipts cannot establish whether the learned place selector or the vocabulary decoder selected the wrong continuation. All four clock settings share **one arithmetic root**. Matching bounded tapes to the recorded hashes and replaying them through the executor confirmed the repeated first address at 22,181. The same duplicate appeared on the called action example. The one autonomous joint hit at both 20,592 and 22,181 was accidental agreement under perturbation.
+
+At 22,181 pooled BPB was **1.37013** and Python BPB **1.14607**, with 13/14 documents improving since 6,318. The model retrieved 10/18 direct answers cleanly. All 41 call decisions agreed with the [word cue](#routing-and-competing-explanations) at each check from 7,898 through 22,181, including 13 missed calls each time. The same 12 roots recur. Neither the large supplied accuracy swing nor the two-document Python result establishes generalization. No additional model evaluation was run.
