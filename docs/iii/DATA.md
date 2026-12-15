@@ -270,3 +270,49 @@ The matched display assessment uses the same short range and syntax. All 64 dist
 | Event batches, insertion | `d2acf78346528ae2ad26b940facb499fa1e4300871155acc0ffd9c4775c3b516` |
 | Signed exposure | `efad8bdda1391da6f6ed2b8ba01ad764b6890f94fd30f7697d5ad240c247451b` |
 | Display panel | `be03a9ab0b1ea43396b308b282e357fb1c652330be41b5bc9aa99e805ca577cf` |
+
+## Operand diagnostic material
+
+These isolated datasets leave the registered curriculum, optimizer and natural stream untouched. The [protocol](OPERAND.md#frozen-protocol--december-15-2026) separates independent arithmetic from familiar short recombinations. The short inventory was exhausted. Each three-record primary assignment contains three globally held-out unordered arithmetic edges and all six ordered queries crossed with all six displays. Neither names nor displays multiply the number of independent facts. The 64 short two-record groups reuse prior edges intentionally.
+
+| Seal | Source | Verified material |
+|---|---|---|
+| 389 | [Crossed roles](../../scripts/iii_probe/data.py) | 28,366 presentations across fit, validation and controls, with 64 fresh groups per arity and separate wide inputs |
+| 393 | [Matched auxiliary exposure](../../scripts/iii_select/material.py) | 96 fit groups per arity, 1,536 two-record and 8,640 three-record contexts, fresh independent evaluation facts |
+| 397 | [Wording control](../../scripts/iii_roles.py) | Same 10,176 fit contexts except for distinct-operand subtraction wording, plus 18,432 tests on another 64 three-record groups |
+
+Fitting used 49,152 presentations per auxiliary arm, revisiting contexts under deterministic shuffles. Reference execution, independent text checks, labels and causal inputs were checked at each seal. Gold query positions were available only for validation and separate oracle analyses. No new corpus was acquired.
+
+### Exploratory check of cue distance
+
+This tokenizer-only replay uses the registered tokenizer and public construction definitions. It prints only histograms of the number of tokens between name mentions. Each of the six forms is checked with all 650 ordered distinct name pairs from the three inventories. This is a structural check, outside the preregistered model tests.
+
+```sh
+uv run --frozen python - <<'PY'
+from collections import Counter
+from itertools import permutations
+from cahokia.iii.artifacts import check, read_json, root, sha
+from cahokia.iii.admission import run_path
+from cahokia.iii.tokenizer import PRODUCTION, load
+from scripts.iii_roles import STEMS, NEW
+from scripts.iii_probe.data import FIT, NAMES
+
+prod = check(read_json(run_path() / "lineage.json"))
+path = root("data", prod["data_name"]) / PRODUCTION
+if sha(path) != prod["tokenizer"]:
+    raise ValueError("production tokenizer changed")
+tok = load(path)
+for number, template in enumerate(STEMS):
+    histogram = Counter()
+    for a, b in permutations((*NAMES["train"], *FIT, *NEW), 2):
+        text = " " + template.format(x=a, y=b) + "."
+        offsets = tok.encode(text, add_special_tokens=False).offsets
+        i, j = sorted(text.index(" " + k) + 1 for k in (a, b))
+        indices = [next(n for n, (_, end) in enumerate(offsets) if end == p)
+                   for p in (text.index(" ", i), j - 1)]
+        histogram[indices[1] - indices[0]] += 1
+    print(number, histogram)
+PY
+```
+
+The four training forms yielded distances 1, 1, 2 and 3. The held forms yielded 2 and 4. [Interpretation and limitations](OPERAND.md#where-the-improvement-stopped).

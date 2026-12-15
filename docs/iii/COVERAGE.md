@@ -2,6 +2,20 @@
 
 Paths below are relative to `src/cahokia/iii` unless specified. Commands use `P=uv run --frozen python` as shorthand. In shell use `uv run --frozen python` directly. The production authorization in [the master plan](MASTER_PLAN.md#production-authorization) supersedes the approval column for data, qualification, two active hours of broad training and one hour of development assessment. Results below describe prior engineering checks unless explicitly dated. This matrix tracks implementation separately from empirical capability.
 
+## Operand investigation
+
+All operations in [the research record](OPERAND.md) closed December 15, 2026. No base updates or protected evaluation. Standalone CPU checks use only public fixtures and released aggregates.
+
+| Requirement | Source and command | Actual verification | Remaining dependency |
+|---|---|---|---|
+| Arithmetic partition, counterfactual labels, causal states and cache | `scripts/iii_probe/`, `P -m unittest tests.iii.test_probe` | CPU checks, 28,366 real prompts and three restored Metal states. Name transfer failed. | Private receipts and weights for model reproduction |
+| Matched readout learning and integrated inference | `scripts/iii_select/`, `P -m unittest tests.iii.test_select` | CPU gradients, slot preservation and zero-gain parity. Rows 393–396 completed, broader retention failed. | Separate decision for any new fit |
+| Wording control | `scripts/iii_roles.py`, `P -m unittest tests.iii.test_roles` | 28,608 verified inputs and two real fits. Failure on whole groups and renamed retention excluded generation. | Conditional inference ineligible |
+| Figures and paired uncertainty | `P -m scripts.iii-operand-figure` with and without `--roles` | Aggregate checks, changed-order and denominator rejection, 2,000-draw intervals and both SVG files reproduced. Both matched private evidence. | Public replay needs no checkpoint |
+| Custody and campaign charges | [Read-only commands](OPERATIONS.md#operand-evidence-replay) | Ten ledger rows, five unchanged production generations, four separate research endpoints and both auxiliary hashes verified. | Local ledger and retained artifacts |
+
+The III suite ran with `P -m unittest discover -s tests/iii` (78 passed, 23 opt-in skips) and `CAHOKIA_III_MLX_CPU=1` (94 passed, 7 skips). The separate clean-checkout admission test also passed with `CAHOKIA_III_ADMISSION_CPU=1`. The optional full training-boundary, calibration, optimizer, profile and storage exercises were outside this readout check.
+
 ### Three-record verification · December 15, 2026
 
 | Check | Implementation and command | Evidence | Limits |

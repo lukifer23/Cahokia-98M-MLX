@@ -1,5 +1,9 @@
 # Where does operand binding fail?
 
+**Decision at row 398 · Keep the production model unchanged.** On independent facts with familiar syntax, a learned prefix selector raised [complete autonomous pairs](#autonomous-execution) from 335 to 2,016 of 2,304. It failed [development retention](#development-retention-veto). A [matched change in wording practice](#wording-transfer-result) taught the reversed construction but failed the new grammatical transfer test. We recommend [one isolated follow-up](#next-experiment) on how the writer assigns the right role. This work is closed. The prospective sections below preserve the original decision rules.
+
+[Source and evidence replay](OPERATIONS.md#operand-evidence-replay) · [Public comparison](../figures/iii-operand.json) · [Wording counts](../figures/iii-roles.json)
+
 ## Frozen protocol · December 15, 2026
 
 The question is whether a readout can recover the requested *ordered addresses* on independent assignments. A correct value can occur by accident. A writer can also identify a name without locating its value. We distinguish both from solving the complete request. [Previous interventions](PERFORMANCE.md#three-record-binding-result) and official gates remain unchanged.
@@ -70,11 +74,21 @@ The frozen tests use the exact normalized first-pass writer input, with no answe
 | A | 384 | 638 | 654 | 2,208 | 2,262 | 2,298 | 276 | 313 |
 | Insertion | 238 | 524 | 545 | 2,226 | 2,202 | 2,160 | 312 | 360 |
 
-On the parent, the first selector improved by 83.12 points [82.86, 83.29] against native. It got 1,150 forward and 1,149 reverse decisions and made two duplicate choices. Shuffling candidate alignment at test reduced it to 344 correct. Fixed ordered predictions get 384, independent uniform legal-literal draws expect 256 including duplicates. The native writer used the second and third displayed operands in that order on every one of these cases. Both short and fresh two-record results improved (116→243 and 113→236 of 256), as did wider three-record subtraction (384→2,288). Changing the wording alone reduced it to 467/2,304. The vocabulary transfer failure is decisive despite the small primary interval.
+On the parent, the first selector improved by 83.12 percentage points [82.86, 83.29] against native. It got 1,150 forward and 1,149 reverse decisions and made two duplicate choices. Shuffling candidate alignment at test reduced it to 344 correct. Fixed ordered predictions get 384, independent uniform legal-literal draws expect 256 including duplicates. The native writer used the second and third displayed operands in that order on every one of these cases. Both short and fresh two-record results improved (116→243 and 113→236 of 256), as did wider three-record subtraction (384→2,288). Changing the wording alone reduced it to 467/2,304. The vocabulary transfer failure is decisive despite the small primary interval.
 
 A linear classifier recovered both requested familiar names on 2,304/2,304 independent-fact requests from the parent marker. Its address counterpart managed 667, with zero perfect groups. The same name classifier fell to 54 under paraphrase. Frozen representations thus contain readily recoverable, format-dependent identity information. Neither reliable role selection across vocabulary nor productive syntax has been established. Reversing requests produced mean cosine 0.99995 and RMS change 0.0097 in the normalized marker. Small changes can be informative. The insertion endpoint's learned selector still recovered 32 complete groups. Its execution collapse does not imply that all binding information was erased.
 
 Delayed execution had inconsistent effects across states, smaller than the difference between some fit seeds. Parent synchronized medians for 16 prompts were 15.94 and 21.20 ms through the first and second writer locations, respectively. This measurement excludes the lazy suffix and decoder. Moving commitment later would also reduce the remaining passes available to process a return at fixed depth. There is no evidence here for changing production invocation order.
+
+### Additional checks on the frozen states
+
+On fresh three-record facts the identity probe recovered both requested familiar names in every case at the user end, assistant decision, pre-loop CALL anchor and both marker states. Linear ordered-address counts at these locations were 485, 421, 593, 667 and 670 of 2,304. A single address probe fitted to the assistant decision on direct retrieval then selected the left target 768 times and right target 768 times on calculation requests. This is one-third per role. Strong direct performance alone gives no reason to reuse that projection unconditionally.
+
+Mean first-pass RMS differences were 0.01448 changing only the left request, 0.01316 changing only the right, 0.01405 reversing display and 0.00585 changing only an irrelevant value. Clock changes gave 0.00115, wider values 0.01107, renaming 0.02198 and rephrasing 0.15621. The first two literal-end vectors differed by 0.96627. The marker selector got 317/318 on the irrelevant-value contrast across 53 groups. These changes measure sensitivity. Only the crossed accuracy tests measure whether the changes point to the right operands.
+
+The native single-instruction opcode and HALT were correct on all 2,304 parent requests at both commitment points. The unmodified projection stayed at 384 ordered pairs. Exploratory second minus first bilinear differences in points were +0.04 [0, 0.13] on the parent, +2.34 [0.65, 4.25] on A and −1.04 [−2.43, 0.35] on insertion. Recompute with `comparison(late, pointer, ["timing", checkpoint])` on the released test counts for `parent`, `control` and `triple`. The second fit seed changed the sign on A (2,237 versus 2,298). No consistent delayed benefit survives these checks. The 24 sampled cached prefixes across all three checkpoints had maximum first-state RMS discrepancy 0.00208, second 0.00171, literal 0.00567 and absolute logit discrepancy 0.157 rounded up. The logit check compared the detached writer path against an explicit zero-return forward. These tolerance checks do not establish bitwise equality.
+
+The historical insertion training mode tied between two ordered pairs at 22/128 each. The implemented frequency tie-break picked the first and third records. Either mode, display order, reverse order and each other fixed distinct pair all achieve 128/768 supported on that historical panel. Always-first, always-last and other duplicate choices score zero. Independent uniform draws with replacement expect 1/9 supported, distinct draws 1/6. On that same historical panel, A's 129 supported executions beat the fixed baseline by just one. Insertion's 75 fell 53 short. Both models called and chose subtraction in all 768 cases, and neither solved both directions on any display. The six accidental agreements per fixed program were excluded throughout. Comparing execution to a complete retrieval-and-answer pair would mix outcomes. The historical [matched comparison](PERFORMANCE.md#three-record-binding-result) remains the source for paired success.
 
 ## The address pathway
 
@@ -208,3 +222,73 @@ Select 64 more edge-disjoint three-record groups after removing all previous ari
 Require a gain of at least 10 points on the combined 72 decisions over each control including shuffled alignment, positive paired lower bounds (2,000 whole-root draws), strict improvement in both display directions and roles, four additional entirely correct groups and no loss over two points on ordinary or same-order transfer versus the original pool. Require both name sets and short two-record retention. If all checks pass, run the same four systems through cached generation on two directions, both held-out constructions and one cyclically selected display per root, with both name sets and 16 short controls. Require at least five points of complete pair improvement with positive lower bounds against every control, strict execution and complete-pair gains in each direction, preserved clean retrieval, false calls, support, joint answers, termination and the preceding full development retention safeguards. A failed role test closes the corresponding intervention. All preceding failures remain part of the decision.
 
 Admission is conditional on room for all phases. Ceilings are 180 diagnostic, 900 auxiliary training and 570 final seconds, inside the original three pools and deadline. Neither a syntax improvement nor an unchanged language score suffices to integrate a new writer.
+
+## Wording transfer result
+
+![Left, right and joint accuracy, plus duplicate choices, by construction and name set](../figures/iii-roles.svg)
+
+[Counts by anonymous fact group and learning curves](../figures/iii-roles.json) · [Decision replay](../../scripts/iii_roles.py)
+
+**Failed qualification.** At `0698565` row 397 verified 28,608 distinct training and test prompts, including 18,432 matched transfer decisions, with real tokenization and WASM. The ordered panel digest was `6176e26e0e9f339b9c787a52545666aa26060e440221f27a4f7e240430cf53fa`. Row 398 used exactly the preceding 512-step index schedule per arm with fresh initial states. The private 109,298-byte readout file is bound to manifest `91efb1b9e4828ea54bcd6753040eba9882696256b8600caf54ad2246df7d6369`. Only subtraction wording changed. The isolated categorical and prefix families each reached their cumulative limit of 1,024 auxiliary steps across the two studies. No base updates were applied.
+
+| Ordered three-record addresses, fit /8,640 and validation /576 | 32 | 128 | 256 | 512 | Clipped steps |
+|---|---:|---:|---:|---:|---:|
+| Categorical | 1,304 / 96 | 266 / 0 | 597 / 0 | 1,439 / 99 | 461/512 |
+| Prefix | 6,593 / 575 | 8,053 / 576 | 8,091 / 576 | 8,095 / 576 | 0/512 |
+
+Validation checks ordinary subtraction. Its near-ceiling performance by step 32 would have missed the failure entirely. The next table evaluates both ordered addresses. Each row uses the same 64 new fact groups, all six displays and all six directed distinct subtractions. The original pool is the row-394 fit evaluated here on the new facts. The categorical control received the same four constructions as the new pool.
+
+| Form and names, /2,304 | Native | Categorical | Original pool | Changed practice | Shuffled | All 36 /64 for changed practice |
+|---|---:|---:|---:|---:|---:|---:|
+| Taught ordinary | 384 | 378 | 2,304 | 2,304 | 400 | 64 |
+| Taught reverse | 384 | 443 | 0 | 2,304 | 380 | 64 |
+| Held same order | 384 | 417 | 1,689 | 2,304 | 371 | 64 |
+| Held reverse | 384 | 349 | 0 | 565 | 102 | 0 |
+| Taught ordinary, new names | 384 | 385 | 2,288 | 2,112 | 382 | 45 |
+| Taught reverse, new names | 384 | 367 | 0 | 2,168 | 352 | 44 |
+| Held same order, new names | 384 | 362 | 1,795 | 2,238 | 389 | 50 |
+| Held reverse, new names | 384 | 357 | 0 | 630 | 203 | 0 |
+
+**Registered comparison.** The two unseen constructions together scored 2,869/4,608 with familiar names and 2,868/4,608 with new names. Percentage point differences below use 2,000 paired resamples of the same 64 groups. The two rows reuse facts and are dependent. The order and label changes were controlled within each group.
+
+| Against | Familiar names, 95% interval | New names, 95% interval |
+|---|---:|---:|
+| Native | +45.59 [44.18, 47.05] | +45.57 [44.29, 46.77] |
+| Matched categorical | +45.64 [44.05, 47.14] | +46.64 [45.27, 47.94] |
+| Original pool | +25.61 [23.00, 28.19] | +23.29 [21.53, 25.07] |
+| Shuffled | +52.00 [50.46, 53.56] | +49.39 [48.07, 50.78] |
+
+Every mean comparison cleared its gate. **Zero of 64 groups achieved 72/72 with either name set.** The ordinary renamed form also fell 7.64 points against the original pool (exploratory interval −11.11 to −4.34, 2 groups improved and 16 worsened). Both pools retained all 256 short two-record choices. The two completeness checks and renamed retention failed. Admission correctly refused the conditional intervention. There are no autonomous results for this last refit.
+
+### Where the improvement stopped
+
+On the unseen reversed form with familiar names, the left address was correct on 2,304/2,304, the right on only 565. Among the 1,739 misses, 1,588 duplicated the left and 151 selected the distractor. Success divided almost evenly by display direction (282 and 283 of 1,152), but **only 8/1,152** same-display contrasts worked in both query directions. Across displays 78/384 directed requests worked every time. With new names, left and right scored 2,296 and 634, with 1,026 duplicates and 7/1,152 bidirectional successes. Banning duplicates would conceal a failure and break true repeated references.
+
+Post-prediction attention maxima for all three candidate keys aligned with the annotated name ends in every familiar-name case on the difficult construction. The two query maxima jointly matched the role-ordered mentions in zero cases, compared with 2,304/2,304 on the taught reversed form. These annotations never entered the scorer. Maxima are an incomplete description of the weighted similarity. They locate a potential problem in assigning the query roles even when the candidates can be identified.
+
+**Exploratory token geometry.** The [tokenizer replay](DATA.md#exploratory-check-of-cue-distance) tests 650 name pairs per form. The five-token convolution scores a token with two neighbors on each side. At the first name's final token, the end of the inter-name phrase lies 1, 1, 2 and 3 tokens ahead in the four practice forms, and 2 and 4 ahead in the held forms, respectively. The longer reverse construction places its final relation cue beyond this local window. The hidden states in the window are causal, but the global softmax, end-distance bias and later token representations can still carry information. This observation suggests a controlled test. It cannot isolate token distance from lexical novelty or establish a hard representational limit.
+
+## Which explanation fits the evidence?
+
+The strongest evidence concerns the interface between the request and the writer. The first-pass state is informative about familiar identity. It is much less useful for mapping both identities directly to displayed addresses with a linear head. Keeping access to the prefix let a small learned readout solve this mapping across changed facts, order and names. Neither the original address projection nor matched categorical training achieved that. A readout using token similarities also has a different inductive bias and optimization geometry, so we cannot credit additional parameters, pretraining, or the objective in isolation. The experiment did not identify a causal retrieval head.
+
+| Priority | Intervention | Evidence and limitation |
+|---|---|---|
+| 1 | Learned role and candidate attention over the prefix | Demonstrated usable gains at 20,991 parameters. Test the right-role context limit before making any permanent change. |
+| 2 | Preserve native addressing outside reliable contexts | Losses in records and edits veto global replacement. A future learned mixture needs explicit tests on repeated operands and register-dependent programs. |
+| 3 | Broader balanced supervision and categorical conditioning | Four-form training fixed a taught reversal but harmed renamed accuracy and left the categorical head near chance. Conditioning, clipping and data coverage remain confounded. |
+| 4 | Conditional right selection or joint ordered scoring | Plausible when the left role is reliable. Pairwise scoring considers up to 1,024 literal pairs and can learn a distinctness shortcut. A conditioned right head also propagates left errors. No such treatment ran. |
+| 5 | Delayed commitment, optimizer reset or reinitialization | Delay costs another pre-execution pass and its effects disagree across fits. Neither moment retention versus reset nor row reinitialization was randomized. The recovery of binding from the failed endpoint weakens the case for starting over. |
+
+The router failed before the writer on unfamiliar requests. The reader separately lost exact answers after correct arithmetic. These observations bound the utility of any address-only repair. The earlier [paired reversal](PERFORMANCE.md#matched-foundation-result), [semantic routing](PERFORMANCE.md#semantic-routing-result) and [insertion](PERFORMANCE.md#three-record-binding-result) results remain negative.
+
+## Next experiment
+
+**B · Keep the backbone and test a narrow augmentation of the writer.** Leave the production writer and its complete optimizer unchanged. The categorical control failed to learn the same material. The new attention path made a large difference in actual terminated answers, but globally replacing the literal scores damaged record updates and edits. The second-pass comparison does not warrant delaying execution. There is no measured case for a fresh initialization, optimizer reset or new backbone. An isolated conditioning control for the existing rows remains scientifically useful if the attention hypothesis fails.
+
+1. **Change one factor.** Test whether a wider view of the already observed user request helps the right-role query. Compare the five-token pool against the same pool with two extra learned taps at offsets +3 and +4 in the query path. Initialize the extra matrices to zero and verify initial logit equality. Share the original five taps, keep the candidate-key window fixed. The additional 2 × 64 × 64 weights give 29,183 trainable parameters and at most 524,288 extra multiply-adds per 64-token request. The architecture sees the pre-CALL prompt only. No semantic labels, hard address exclusions or additional recurrent pass at inference. Retain native and trained categorical references.
+2. **Matched budget.** On a separately admitted copy of the same frozen parent, use the original four-form fit material, seed 14927, 512 updates of 96 for each of categorical, original pool and extended pool. Reuse the exact row-398 indices, 49,152 requests and 98,304 labels per arm with fresh auxiliary Adam. Freeze before scoring a new panel of at least 64 arithmetic-disjoint groups per arity, new names and independently authored forward and reversed wording. Include held-out forms at both short and long cue distances in both directions. If fewer than 64 eligible triples remain, report the shortage and freeze a separately stratified wider range before any model test. Keep the old panels descriptive.
+3. **Decision.** Require at least ten points improvement in the difficult right role and ordered pairs over both fitted controls on unseen reverse constructions, positive paired lower bounds over 2,000 whole-root draws, at least four additional complete groups across both constructions, gains in both display directions, and at most two points lost on left, ordinary, renamed or two-record accuracy. Include shuffled alignment and genuine repeat controls. If it passes, require the existing autonomous pair and development retention gates above, including unchanged direct and temporal controls, no loss of supported exact answers on records or edits, and the same language and Python limits. A router that still declines every new construction defeats the integrated claim. Do not change routing in the same experiment.
+4. **Cost and stops.** Extrapolating from rows 393–398, expect roughly 1–3 active minutes through the address screen and 45–55 more minutes for a conditional cached and retention review. Propose ceilings of 180 seconds for sealing, 300 for compact training and 3,600 for all conditional reviews, entirely within a fresh non-broad decision. Expect under 3 GiB peak MLX allocation and under 16 MiB durable growth, with a proposed 64 MiB artifact stop, the existing 11 GiB guard and all stronger storage and system reserves. Require fresh source, exact parent, panel, decision, ledger and resource verification. Stop for changed inputs, nonfinite values, missing recovery evidence, resource violations, elapsed limits or failed gates. No new ticket, training or integration follows from this recommendation.
+
+The interval estimates condition on the particular corpus, constructions, checkpoint and fitting schedule. They quantify sampling variation across assignments. They do not quantify variation across independent model training runs or across all ways of asking for subtraction. Public counts permit statistical replay. Model reproduction requires the private frozen states and tokenizer.

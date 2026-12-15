@@ -1,5 +1,81 @@
 # Cahokia III operating procedure
 
+## Operand evidence replay
+
+**Closed at ledger row 398.** Stage zero and the original optimizer, corpus, tokenizer and all production generations remain at the preceding handoff. Preserve the ten decisions, receipts and their read-only restores, along with the two small parameter archives. The final wording gate failed. There is no eligible eleventh job. Do not rerun `propose`, `run`, release jobs or optimizer steps with the spent studies.
+
+Public replay checks the released hashes, rederives paired confidence intervals and validates the figures byte for byte. The second command also recomputes the wording decision. Neither requires campaign files.
+
+```sh
+uv run --frozen python -m scripts.iii-operand-figure
+uv run --frozen python -m scripts.iii-operand-figure --roles
+uv run --frozen python -m unittest tests.iii.test_probe tests.iii.test_select tests.iii.test_roles
+```
+
+On the original host, with both locks free and custody intact, compare against the private ticket and ledger chain. The first four jobs used `8d9100c`, the next four `5894bb7` and the final two `0698565`. Each stage pinned its own clean executable and verified the earlier sources. The figure replay selects the historical ledger prefixes. The combined results command expects the study to be the ledger tail.
+
+```sh
+uv run --frozen python -m cahokia.iii status
+uv run --frozen python -m cahokia.iii inspect
+uv run --frozen python -m cahokia.iii run-report
+uv run --frozen python -m cahokia.iii storage
+uv run --frozen python -m scripts.iii_roles results
+uv run --frozen python -m scripts.iii-operand-figure --verify-private
+uv run --frozen python -m scripts.iii-operand-figure --roles --verify-private
+```
+
+Both fitted artifacts live under the private `iii-operand-probe-v1` study in `parameters/<decision>`. Each manifest binds the exact production parent, tensor inventory, decision, schedule and scope. The archives are local research parameters, with no independent production checkpoint or optimizer. The following read-only audit checks hashes, compact parameter custody, production exposure, all archived endpoints and the failed conditional gate. It does not open an MLX session.
+
+```sh
+uv run --frozen python - <<'PY'
+from cahokia.iii.accounting import entries, exclusive, locked
+from cahokia.iii.admission import run_path
+from cahokia.iii.artifacts import check, read_json, sha
+from cahokia.iii.config import Config
+from cahokia.iii.manager import verify_chain
+from cahokia.campaign import artifact_home
+from scripts.iii_probe import study
+from scripts import iii_roles
+from scripts.iii_route.study import routing, triple, parent_and_control, credentials, window
+
+with exclusive(run_path() / "run.lock"):
+    if locked(artifact_home() / "compute.lock"):
+        raise RuntimeError("compute is busy")
+    cfg = Config.load()
+    prod, parent, control = parent_and_control(cfg)
+    verify_chain(run_path(), parent, prod)
+    print("parent", parent["identity"], "A", control[1]["identity"])
+    print("paired", credentials("paired", cfg, prod, parent, window.trial())[1]["identity"])
+    for exp in (routing, triple):
+        frozen = exp.evidence("prepare-" + exp.arm)
+        plan = exp.decision(exp.outcome(exp.arm)["ledger"])
+        run = exp.successor(prod, frozen, plan["scripts"])
+        print(exp.arm, exp.endpoint(cfg, prod, parent, run, frozen)["identity"])
+    chain = study.history([r for r in entries() if r["id"] <= 398], iii_roles.JOBS)
+    if len(chain) != 10:
+        raise ValueError("missing completed jobs")
+    for i in (5, 9):
+        obj, plan, body = chain[i]
+        m = check(body["parameters"])
+        folder = study.home() / "parameters" / plan["identity"]
+        check(read_json(folder / "manifest.json"), m["identity"])
+        if (m["binding"] != body["binding"] or m["binding"]["checkpoint"] != parent["identity"]
+                or sha(folder / "readouts.safetensors") != m["sha"]):
+            raise ValueError("wrong parent or changed readout")
+        print(obj["ledger"], m["identity"], m["sha"])
+    try:
+        iii_roles.release(chain, study.sources(), plan["scope"], plan["revision"], "fit-role-check")
+    except PermissionError as exc:
+        if str(exc) != "no transferable grammatical advantage":
+            raise
+        print("Conditional review ineligible")
+    else:
+        raise ValueError("unexpected eligibility")
+PY
+```
+
+[Research record](OPERAND.md) · [Measured costs](PERFORMANCE.md#operand-study-cost) · [Current handoff](PROGRESS.md#frozen-and-targeted-operand-investigation).
+
 ## Three-record replay
 
 **Closed after row 388.** All seven single-use decisions are spent. The production checkpoint and all four experimental endpoints stay separate. The experimental pin and the 27,193 and 28,247 rolls are local under the `iii-three-record-v1` study. Never resume or promote this endpoint. With compute idle and the original private receipts, use these read-only commands.

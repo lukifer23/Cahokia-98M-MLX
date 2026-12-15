@@ -1454,3 +1454,23 @@ Peak MLX allocation was 2.41 GiB. Final training swap was 918.31 MiB with no rep
 | 388 | report-triple | 9.126 | `15feedf2c8e4ec5026f15a55dc04e3b222b88674cc7d221af7a6bab2a31d8368` |
 
 Total new charge 4178.423 seconds. The preparation and review ceiling used 566.279/1,800 seconds including 11.974 seconds of health evaluations already charged in training. Count those seconds only once. [Private evidence replay](OPERATIONS.md#three-record-replay) · [Decision and remaining budget](PROGRESS.md#three-record-study).
+
+## Operand study cost
+
+The [operand investigation](OPERAND.md) used one Apple M3 Pro with 18 GB unified memory. All ten decisions completed once, without a failed campaign attempt or broad update. The CPU seal is included in diagnostics and counts against the nested preparation balance. Auxiliary optimizer work used its own training category. No charge appears twice.
+
+| Rows | Work | Active seconds |
+|---|---|---:|
+| 389 | CPU reconstruction, arithmetic and tokenizer seal | 29.040 |
+| 390–392 | Frozen features, paired probes and pre-execution recurrence | 171.502 |
+| 393 | Auxiliary seal and historical audits | 13.841 |
+| 394 | Categorical, marker and prefix fits | 49.166 |
+| 395 | Matched cached inference and interventions | 2,451.721 |
+| 396 | Standard development retention | 421.761 |
+| 397 | Wording-only seal | 8.272 |
+| 398 | Matched categorical and prefix refits | 59.066 |
+| **Total from unrounded ledger** | | **3,204.368** |
+
+Diagnostic charges totaled 222.655/7,200 seconds, targeted training 108.232/10,800 and final assessment 2,873.482/3,600. The three studies together used 53.41 active minutes. Repeated native generation and retention took 89.7% of the total. No later inference was eligible after the wording decision. The ten rows brought cumulative III usage to 51,977.380 seconds out of 604,800. The ledger digest after row 398 is `693e05470e56809e7182d9914ffad5d40f72fac612d93f1fd06e481e585469f8`.
+
+The highest reported MLX allocation was 1,840,977,968 bytes on row 398. Restored Metal jobs reported no thermal warning on completion, with endpoint swap readings from 894.31 down to 878.31 MiB. Each arm had 512 auxiliary steps. Including common extraction, scoring and verification, rows 394 and 398 processed roughly 2,999 and 1,664 training presentations per charged second respectively. These are end-to-end study costs and cannot predict backbone training speed. [Coverage and limitations](COVERAGE.md#operand-investigation) · [Full costs, custody and controls](OPERATIONS.md#operand-evidence-replay).

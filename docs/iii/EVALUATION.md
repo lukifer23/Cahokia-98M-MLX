@@ -216,3 +216,11 @@ Retain at least A's familiar two-record forward, reverse and all-four marker sup
 The single-use sequence starts after ledger row 381. Allow 5,400 training seconds and 1,800 cumulative preparation and assessment seconds including periodic health. Verify initial tensor equality, text work and active labels, rolling snapshots, immutable endpoint, fresh restore and untouched production head. Keep the existing throughput stop. No re-use of earlier decisions.
 
 **Closed on row 388.** [Matched measurements and retention failures](PERFORMANCE.md#three-record-binding-result) · [Authenticated replay](OPERATIONS.md#three-record-replay). The split by earlier binding exposure and arithmetic replay of emitted values are supplementary analyses. Neither changes the decision.
+
+## Operand diagnostics and retention
+
+[Prospective frozen criteria](OPERAND.md#frozen-protocol--december-15-2026) · [Auxiliary criteria](OPERAND.md#separate-auxiliary-preregistration) · [Wording criteria](OPERAND.md#preregistered-wording-only-control) · [Replay](OPERATIONS.md#operand-evidence-replay). These diagnostics cannot advance production. Keep the registered stage gates and the protected final evaluation unchanged.
+
+Report exact ordered addresses, both directions within a display, all display permutations of each query, and all distinct queries across all displays within the same independent root. Score true repeats separately. A commuted sum may be supported while failing ordered-address fidelity. Resample the entire assignment including its displays and directions in each of 2,000 paired draws. Reused direct questions and alternate wordings stay within their group.
+
+A complete autonomous pair combines clean direct retrieval with freely routed, supported execution and a correctly terminated exact answer on the matched computation. Supplied markers and verified or substituted payloads remain separate interventions. The prefix fit passed that focused screen on familiar constructions but failed Standard development retention. The final wording test required both unseen forms to be perfect on the same 72 decisions per root. It failed on both name sets. No conditional autonomous evaluation of that refit was eligible.
