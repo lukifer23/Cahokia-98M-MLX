@@ -171,3 +171,40 @@ Row 395 closed in 2,451.721 active seconds. Each measurement starts from the ori
 All four arms gave 3,098 clean direct responses and zero false calls on the same 3,424 distinct direct controls. On 128 verified counterfactual contrasts per arm, genuine, swapped and both-exact counts were 116, 109 and 102. These are diagnostic interventions. Same-order and reversed-grammar companion tests each had 0/576 autonomous calls, despite 320/576 and 0/576 supported executions with a supplied marker. Forcing the call cannot resolve the second failure.
 
 **Implementation limits.** Full-prefix scoring and cached decoding are separate measurements. On the newly trained categorical control they gave 374 ordered addresses and 377 supported programs on the fresh panel. Small BF16 differences can affect a close decision. We did not attribute individual flips to rounding. The primary autonomous result comes from actual cached generation. Native, categorical, marker and prefix wall intervals were 613.11, 614.48, 605.57 and 615.69 seconds, respectively. These sequential intervals include different answer lengths and identity checks. The 2.58-second prefix minus native difference is descriptive. It is not an isolated kernel benchmark.
+
+## Development retention veto
+
+![Ordered address and complete pair counts on fresh facts](../figures/iii-operand.svg)
+
+[Aggregate and root counts](../figures/iii-operand.json) · [Figure and interval replay](../../scripts/iii-operand-figure.py)
+
+Row 396 took 421.761 seconds. Native Standard development had 168 independent language groups and 1,408 required tool presentations. Archived A has a different training history and is included descriptively. The new arms used production's unchanged checkpoint with isolated address scoring.
+
+| Supported exact autonomous answers | Parent | A | Marker | Prefix |
+|---|---:|---:|---:|---:|
+| Action | 53 | 65 | 44 | 81 |
+| Program edits | 39 | 42 | 43 | 22 |
+| Invariance | 88 | 108 | 66 | 100 |
+| Record updates | 28 | 32 | 4 | 0 |
+| Registers | 0 | 0 | 0 | 1 |
+| Reduction and integrated | 0 | 0 | 0 | 0 |
+| **Total joint /1,408** | **208** | **247** | **157** | **204** |
+| Supported executions /1,408 | 241 | 247 | 174 | 236 |
+| Clean direct /1,216 | 690 | 618 | 690 | 690 |
+| False calls /1,216 | 0 | 0 | 0 | 0 |
+
+Both interventions failed the execution and joint retention floors. The frozen production embedding, optimizer, bridge, clock, reader, opcode scores and later slots remained intact. Inactive logits agreed exactly in all seven sampled domains. Pooled and Python BPB remained 1.485207 and 1.334233. Copying, echo, substitution, temporal transitions and missing controls were unchanged. The effect on records shows why unchanged later instruction slots cannot guarantee preserved multistep behavior. An initial address error can change every downstream register value.
+
+The focused and broad screens answer different questions. Within a fixed construction the learned prefix pools recover an address even when the particular names were never part of auxiliary fitting. The same change is unsafe as a universal replacement for the first two literal scores. **Keep the production writer unchanged.** No broad checkpoint was created or promoted.
+
+## Preregistered wording-only control
+
+The zero result on reversed syntax motivates one discriminating follow-up. Does the same frozen network support both grammatical directions when the fitting distribution no longer equates first mention with the left role? This study cannot repair the observed failure to call. Its purpose is to separate two explanations for address errors. If the learned pooling always uses mention order even with counterexamples, a different pathway may be needed. If changing the data teaches both directions, another architectural change is premature.
+
+**Protocol.** `iii-role-wording-v1`, source [scripts/iii_roles.py](../../scripts/iii_roles.py). Use the same original parent, two existing readout families (categorical and pool), same initial values, fresh auxiliary optimizer, exact row-394 batch index order, seed, exposure, repeated operands, additions, clock, literal addresses, operations, labels and answers. Only the text of distinct-operand subtraction requests may change. Four constructions balance the two possible mention orders by root, display and name assignment. An independent text parser and WASM validate the full material. Two fresh 512-update controls bring the cumulative total for each of these families to 1,024 auxiliary updates. Marker stays at 512. No optimization of the base or further trainable variants.
+
+Select 64 more edge-disjoint three-record groups after removing all previous arithmetic, except the separately reused short panel. Test both ordinary and directly taught reversed wording. The harder primary transfer test pairs two new participles with opposite role orders. Each root contributes 36 directed display-query decisions per participle. Test familiar and new names separately. Compare against original pool weights from row 394, native, and categorical trained on the same changed text. Report attention maxima relative to externally annotated final name tokens only as a post-prediction diagnostic. No such annotation enters a feature.
+
+Require a gain of at least 10 points on the combined 72 decisions over each control including shuffled alignment, positive paired lower bounds (2,000 whole-root draws), strict improvement in both display directions and roles, four additional entirely correct groups and no loss over two points on ordinary or same-order transfer versus the original pool. Require both name sets and short two-record retention. If all checks pass, run the same four systems through cached generation on two directions, both held-out constructions and one cyclically selected display per root, with both name sets and 16 short controls. Require at least five points of complete pair improvement with positive lower bounds against every control, strict execution and complete-pair gains in each direction, preserved clean retrieval, false calls, support, joint answers, termination and the preceding full development retention safeguards. A failed role test closes the corresponding intervention. All preceding failures remain part of the decision.
+
+Admission is conditional on room for all phases. Ceilings are 180 diagnostic, 900 auxiliary training and 570 final seconds, inside the original three pools and deadline. Neither a syntax improvement nor an unchanged language score suffices to integrate a new writer.

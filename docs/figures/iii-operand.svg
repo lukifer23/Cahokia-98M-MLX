@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="560" viewBox="0 0 1040 560" role="img">
+<title>Operand choice and complete answers on the same frozen backbone</title>
+<rect width="1040" height="560" fill="#faf9f6"/>
+<g font-family="system-ui,sans-serif" fill="#192d42">
+<text x="36" y="46" font-size="24" font-weight="650">Operand choice and complete answers on the same frozen backbone</text>
+<text x="36" y="79" font-size="16" font-weight="400">64 independent three-record groups · 36 requests per group · 2,304 decisions per cell</text>
+<text x="234" y="126" font-size="16" font-weight="650">Native writer</text>
+<text x="430" y="126" font-size="16" font-weight="650">Trained rows</text>
+<text x="626" y="126" font-size="16" font-weight="650">Marker pointer</text>
+<text x="822" y="126" font-size="16" font-weight="650">Prefix attention</text>
+<text x="36" y="169" font-size="16" font-weight="650">Familiar names</text>
+<rect x="234" y="154" width="112" height="17" fill="#e0e6e7"/>
+<rect x="234" y="154" width="18.667" height="17" fill="#687889"/>
+<text x="354" y="169" font-size="14" font-weight="650">384</text>
+<rect x="430" y="154" width="112" height="17" fill="#e0e6e7"/>
+<rect x="430" y="154" width="18.181" height="17" fill="#93633b"/>
+<text x="550" y="169" font-size="14" font-weight="650">374</text>
+<rect x="626" y="154" width="112" height="17" fill="#e0e6e7"/>
+<rect x="626" y="154" width="107.285" height="17" fill="#3971ad"/>
+<text x="746" y="169" font-size="14" font-weight="650">2,207</text>
+<rect x="822" y="154" width="112" height="17" fill="#e0e6e7"/>
+<rect x="822" y="154" width="112.000" height="17" fill="#007e77"/>
+<text x="942" y="169" font-size="14" font-weight="650">2,304</text>
+<text x="36" y="221" font-size="16" font-weight="650">Unseen names</text>
+<rect x="234" y="206" width="112" height="17" fill="#e0e6e7"/>
+<rect x="234" y="206" width="18.667" height="17" fill="#687889"/>
+<text x="354" y="221" font-size="14" font-weight="650">384</text>
+<rect x="430" y="206" width="112" height="17" fill="#e0e6e7"/>
+<rect x="430" y="206" width="18.715" height="17" fill="#93633b"/>
+<text x="550" y="221" font-size="14" font-weight="650">385</text>
+<rect x="626" y="206" width="112" height="17" fill="#e0e6e7"/>
+<rect x="626" y="206" width="26.493" height="17" fill="#3971ad"/>
+<text x="746" y="221" font-size="14" font-weight="650">545</text>
+<rect x="822" y="206" width="112" height="17" fill="#e0e6e7"/>
+<rect x="822" y="206" width="106.167" height="17" fill="#007e77"/>
+<text x="942" y="221" font-size="14" font-weight="650">2,184</text>
+<text x="36" y="273" font-size="16" font-weight="650">Wider inputs</text>
+<rect x="234" y="258" width="112" height="17" fill="#e0e6e7"/>
+<rect x="234" y="258" width="18.667" height="17" fill="#687889"/>
+<text x="354" y="273" font-size="14" font-weight="650">384</text>
+<rect x="430" y="258" width="112" height="17" fill="#e0e6e7"/>
+<rect x="430" y="258" width="18.958" height="17" fill="#93633b"/>
+<text x="550" y="273" font-size="14" font-weight="650">390</text>
+<rect x="626" y="258" width="112" height="17" fill="#e0e6e7"/>
+<rect x="626" y="258" width="106.410" height="17" fill="#3971ad"/>
+<text x="746" y="273" font-size="14" font-weight="650">2,189</text>
+<rect x="822" y="258" width="112" height="17" fill="#e0e6e7"/>
+<rect x="822" y="258" width="112.000" height="17" fill="#007e77"/>
+<text x="942" y="273" font-size="14" font-weight="650">2,304</text>
+<text x="36" y="325" font-size="16" font-weight="650">Paraphrase</text>
+<rect x="234" y="310" width="112" height="17" fill="#e0e6e7"/>
+<rect x="234" y="310" width="18.667" height="17" fill="#687889"/>
+<text x="354" y="325" font-size="14" font-weight="650">384</text>
+<rect x="430" y="310" width="112" height="17" fill="#e0e6e7"/>
+<rect x="430" y="310" width="18.618" height="17" fill="#93633b"/>
+<text x="550" y="325" font-size="14" font-weight="650">383</text>
+<rect x="626" y="310" width="112" height="17" fill="#e0e6e7"/>
+<rect x="626" y="310" width="24.986" height="17" fill="#3971ad"/>
+<text x="746" y="325" font-size="14" font-weight="650">514</text>
+<rect x="822" y="310" width="112" height="17" fill="#e0e6e7"/>
+<rect x="822" y="310" width="55.076" height="17" fill="#007e77"/>
+<text x="942" y="325" font-size="14" font-weight="650">1,133</text>
+<text x="36" y="377" font-size="16" font-weight="650">Reversed grammar</text>
+<rect x="234" y="362" width="112" height="17" fill="#e0e6e7"/>
+<rect x="234" y="362" width="18.667" height="17" fill="#687889"/>
+<text x="354" y="377" font-size="14" font-weight="650">384</text>
+<rect x="430" y="362" width="112" height="17" fill="#e0e6e7"/>
+<rect x="430" y="362" width="18.667" height="17" fill="#93633b"/>
+<text x="550" y="377" font-size="14" font-weight="650">384</text>
+<rect x="626" y="362" width="112" height="17" fill="#e0e6e7"/>
+<rect x="626" y="362" width="15.653" height="17" fill="#3971ad"/>
+<text x="746" y="377" font-size="14" font-weight="650">322</text>
+<rect x="822" y="362" width="112" height="17" fill="#e0e6e7"/>
+<rect x="822" y="362" width="0.000" height="17" fill="#007e77"/>
+<text x="942" y="377" font-size="14" font-weight="650">0</text>
+<path d="M36 414 H1000" stroke="#a4b4ba"/>
+<text x="36" y="449" font-size="16" font-weight="650">Complete pairs</text>
+<rect x="234" y="434" width="112" height="17" fill="#e0e6e7"/>
+<rect x="234" y="434" width="16.285" height="17" fill="#687889"/>
+<text x="354" y="449" font-size="14" font-weight="650">335</text>
+<rect x="430" y="434" width="112" height="17" fill="#e0e6e7"/>
+<rect x="430" y="434" width="15.847" height="17" fill="#93633b"/>
+<text x="550" y="449" font-size="14" font-weight="650">326</text>
+<rect x="626" y="434" width="112" height="17" fill="#e0e6e7"/>
+<rect x="626" y="434" width="94.257" height="17" fill="#3971ad"/>
+<text x="746" y="449" font-size="14" font-weight="650">1,939</text>
+<rect x="822" y="434" width="112" height="17" fill="#e0e6e7"/>
+<rect x="822" y="434" width="98.000" height="17" fill="#007e77"/>
+<text x="942" y="449" font-size="14" font-weight="650">2,016</text>
+<text x="36" y="504" font-size="15" font-weight="400">Upper rows measure both ordered addresses. Reversing the grammar reverses the expected role order.</text>
+<text x="36" y="531" font-size="14" font-weight="400">Last row uses familiar names and requires clean retrieval plus autonomous supported computation and exact termination.</text>
+</g></svg>
