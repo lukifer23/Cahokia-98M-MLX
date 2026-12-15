@@ -198,3 +198,7 @@ The additional within-pair logit ranks, clause-order checks, intersection of cle
 5. Use 2,000 paired bootstrap draws over whole roots for model differences within each condition and variant minus fresh within each model. Compare practiced and fresh levels descriptively because the roots differ. The three variant panels share the 64 fresh roots. Report intervals as exploratory, without multiplicity correction or inference across seeds. No new promotion gates.
 
 If both-order separation already fails on the practiced roots, examine the directive contrast before expanding it. If fit holds, use paired transfer differences to locate sensitivities. If separation succeeds but marker-supported programs fail, inspect operation and operand selection independently.
+
+### Fit diagnostic disposition
+
+Completed against both retained checkpoints on rows 379–381. [Results](PERFORMANCE.md#choice-fit-and-transfer-result) include the registered measures, the paired intervals and a separate exploratory tape and output audit. Whole roots stayed paired across models and across each single-factor change. All measured material now counts as seen. No stage decision or alteration of earlier criteria. The original foundation pass and both subsequent experimental no-go decisions stand.

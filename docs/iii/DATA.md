@@ -239,3 +239,11 @@ Retain the signed aggregate under the row 368 [study receipt](PERFORMANCE.md#stu
 | Full admitted schedule and policy | `a134fda0036eed652c2c912f4c12b65c05007c276d19ecac4861bb8139df3365` |
 
 See [outcomes by operation and wording](PERFORMANCE.md#held-out-choice).
+
+## Choice fit panel
+
+[Diagnostic only](EVALUATION.md#choice-fit-and-transfer) · [deterministic construction](../../scripts/iii_route/transfer.py). Row 379 reconstructed the 256 event batches with the registered tokenizer, checked both work streams against the earlier hashes, and recovered the 128 four-prompt replacement roots. They include 104 distinct unordered operand pairs. Use the roots as practiced observations only for routing. No additional data entered training.
+
+The 64 fresh roots use 64 different unordered pairs, disjoint from the practiced pairs. Both operand positions, addition and subtraction, cue presence and one- or two-digit signed answer shapes were crossed. Each availability state occurs on 16 roots. Both actions have the same answer sign and width, but different values. We checked the directives, labels, literal addresses, active masks and turn positions and ran each reference with the bounded executor. New contexts were checked against the opening and consumed stream and both endpoint schedules. Pair exclusions include the earlier choice sample, binding and registered action partitions. The same arithmetic could have occurred in an unrelated family.
+
+Each fresh root supplies four conditions, retaining values, program, clock and targets across changes. Rename changes the keys in records and requests together. Rephrasing replaces only the instruction verbs. The distractor appends a third unused key with a distinct value. Together with the practiced set there are 1,536 distinct prompts. The 384 root-condition entries represent 192 roots. Ordered panel SHA-256 `0283b06cf93907973f8cd4f3c6363e8a5abaa8745bf7c40068386ba86c161786`. Keep the prompts, answers and private receipts local. This is now used development material.

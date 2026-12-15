@@ -2,6 +2,14 @@
 
 Paths below are relative to `src/cahokia/iii` unless specified. Commands use `P=uv run --frozen python` as shorthand. In shell use `uv run --frozen python` directly. The production authorization in [the master plan](MASTER_PLAN.md#production-authorization) supersedes the approval column for data, qualification, two active hours of broad training and one hour of development assessment. Results below describe prior engineering checks unless explicitly dated. This matrix tracks implementation separately from empirical capability.
 
+### Fit and transfer verification · December 15, 2026
+
+| Check | Implementation and command | Actual evidence | Limits |
+| --- | --- | --- | --- |
+| Inputs, masks and joins | `scripts/iii_route/transfer.py`, `fit_scores.py`, `CAHOKIA_III_MLX_CPU=1 uv run --frozen python -m unittest tests.iii.test_fit` | Deterministic crossed roots, execution, alignment, changed-address rejection, reading order and real public CPU decoding passed. | Public untrained model used only for correctness. |
+| Managed comparison | `scripts/iii_route/fit.py`, `P -m scripts.iii_route.fit results` | 4,608 Metal presentations. Both endpoint rolls, journals, model and optimizer digests and next-work checks verified. [Aggregate replay](OPERATIONS.md#choice-fit-replay) matched. | 128 practiced and 64 fresh roots. No fitting or promotion. |
+| III regression at `b8acb28` | `P -m unittest discover -s tests/iii`, repeat with `CAHOKIA_III_MLX_CPU=1` | 89 discovered. Default 68 passed, 21 skipped. Expanded 82 passed, 7 skipped. Both earlier comparisons replayed unchanged. | The separate opt-in jobs listed below were excluded. |
+
 ### Semantic routing verification · December 15, 2026
 
 | Check | Implementation and command | Actual evidence | Limits |

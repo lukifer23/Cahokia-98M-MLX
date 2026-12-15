@@ -1,5 +1,48 @@
 # Cahokia III operating procedure
 
+## Choice fit replay
+
+**Closed after row 381.** All three single-use tickets are spent. Both experimental inventories are read-only. With compute idle and the original private evidence available, use `uv run --frozen python -m scripts.iii_route.fit results`. This verifies receipts, signed inputs, restore witnesses and the ledger through row 381, then reproduces the paired summary without model inference. Compare the panel and result identities with [the measurements](PERFORMANCE.md#choice-fit-receipts). The diagnostic release is `b8acb28`. Production status still describes only the stopped production model.
+
+For the separate [address and answer audit](PERFORMANCE.md#program-and-answer-audit), replay the signed records below on the original host. The tuple keys contain the condition and one-based displayed operand positions. The check requires a unique literal-only tape match for every supplied-marker response. It compares digests offline and prints only counts.
+
+```sh
+uv run --frozen python - <<'PY'
+from collections import Counter
+from scripts.iii_route.fit import receipt
+from scripts.iii_route.fit_scores import unpack
+from cahokia.iii.batch import operands
+from cahokia.iii.config import DIGITS, MINUS, TURN, fingerprint
+from cahokia.iii.events import reference
+
+panel = receipt("prepare-fit")[2]["panel"]
+for arm in ("control", "routing"):
+    positions, seen, wrong = Counter(), Counter(), Counter()
+    for r in receipt("fit-" + arm)[2]["rows"]:
+        k = r["group"]
+        group = panel[k][seen[k]]
+        assert fingerprint(group) == r["inputs"]
+        seen[k] += 1
+        xs = operands(unpack(group[0]))
+        for j in (2, 5):
+            m = r["scores"][j]
+            op = m["writer"][0]["chosen"]
+            assert 2 <= op <= 7
+            slots = range(len(xs))
+            (a, b), = [(a, b) for a in slots for b in slots
+                       if fingerprint([[op, a, b]]) == m["tape"]]
+            assert m["writer"][0]["left"] == (a == r["lhs"])
+            assert m["writer"][0]["right"] == (b == 1-r["lhs"])
+            positions[k, a+1, b+1] += 1
+            value = reference(op, xs[a], xs[b])
+            assert m["computed"] == (str(value) == group[1]["answer"])
+            ids = ([MINUS] if value < 0 else []) + [DIGITS[int(d)] for d in str(abs(value))]
+            assert m["output"] == fingerprint([ids, "turn", TURN])
+            wrong[k] += not m["computed"]
+    print(arm, positions, wrong)
+PY
+```
+
 ## Routing receipt replay
 
 **Closed on row 378, no-go.** All seven decisions for `iii-routing-contrast-v1` are spent. Preserve the [routing endpoint, model and optimizer, recovery pair, journals and evaluation receipts](PERFORMANCE.md#routing-cost-and-custody) separately from both earlier arms and production. Only `foundation-band` at 25,175 remains the production head. Run these read-only commands on the original idle host with private evidence available. Keep raw output private.

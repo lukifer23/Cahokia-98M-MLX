@@ -1241,3 +1241,78 @@ All seven single-use operations used [`6e23eb3`](https://github.com/lukifer23/Ca
 | 378 | report-routing | 7.588 | `2c0542ab7a5c70fe905d874f6c6eb73f6d563f0e58ebe511a0b498ab3ad16bfc` |
 
 Single-ledger cost was **4,163.789 seconds**, including 534.413 outside training. Review use was 545.890 of 1,800 seconds including the 11.478 seconds of health work already charged within training. [Remaining resources and next decision](PROGRESS.md#semantic-routing-study). This was a single-seed follow-up selected after observing control A. The intervals reflect test-root variation only. No sealed test, change in curriculum stage or production adoption.
+
+## Choice fit and transfer result
+
+**December 15, 2026.** The routing model learned part of the practiced task and transferred that skill to fresh two-record examples. It still chose operands by position. Changing only the directive verbs mainly damaged call selection. Adding an irrelevant record left call separation nearly unchanged but eliminated every supported calculation. Keep the original production head.
+
+### Same facts, two requests
+
+We compared archived control A and the routing successor at update 28,247 under the [prospective protocol](EVALUATION.md#choice-fit-and-transfer). Each pair asks for retrieval and calculation separately on the same facts and words. Each root has two such pairs with opposite clause orders. The 128 practiced roots were in the routing model's training stream. The remaining conditions use the same 64 fresh roots. [Sampling and exclusions](DATA.md#choice-fit-panel).
+
+All arrows go from A to routing. **Separated** requires a call only on the calculation. **Clean retrieval** requires an exact terminated direct answer without a call. **Marker supported** tests the writer with the marker supplied. **Joint** requires a self-initiated call, supported program, correct execution and exact terminated answer. **Both served** requires clean retrieval and joint success on the same pair.
+
+| Input | Pairs | Separated | False calls | Clean retrieval | Marker supported | Joint | Both served |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Practiced | 256 | 1 → 153 | 118 → 103 | 85 → 81 | 145 → 186 | 72 → 186 | 1 → 50 |
+| Fresh | 128 | 2 → 73 | 61 → 55 | 35 → 41 | 73 → 95 | 45 → 95 | 2 → 29 |
+| Rename | 128 | 0 → 72 | 64 → 56 | 35 → 38 | 67 → 94 | 44 → 94 | 0 → 26 |
+| Rephrase directives | 128 | 2 → 20 | 61 → 108 | 34 → 7 | 77 → 95 | 44 → 95 | 2 → 5 |
+| Append record | 128 | 2 → 74 | 62 → 54 | 29 → 25 | 0 → 0 | 0 → 0 | 0 → 0 |
+
+A made 110/256 required calls on the practiced set and 61, 60, 60 and 58 of 128 on the four fresh conditions in table order. Routing made every required call. On the fresh two-record set, 73 pairs passed routing, 43 of those also passed joint computation, and 29 passed both tasks. The latter gain over A occurred on 17 roots with two regressions and 45 ties.
+
+The next table counts **roots** that succeed in both clause orders. Ranking requires the marker margin over the best alternative token to be higher on the calculation. The final column instead estimates the change in **pair-level** success on both tasks, in percentage points. All intervals use 2,000 whole-root bootstrap draws.
+
+| Input | Roots | Ranked in both | Separated in both | Served in both | Δ both served per pair [95%] |
+| --- | --- | --- | --- | --- | --- |
+| Practiced | 128 | 19 → 124 | 0 → 74 | 0 → 21 | +19.1 [+12.9, +26.2] |
+| Fresh | 64 | 11 → 64 | 0 → 34 | 0 → 12 | +21.1 [+11.7, +31.3] |
+| Rename | 64 | 9 → 64 | 0 → 32 | 0 → 9 | +20.3 [+11.7, +29.7] |
+| Rephrase directives | 64 | 13 → 51 | 0 → 8 | 0 → 2 | +2.3 [−2.3, +7.8] |
+| Append record | 64 | 13 → 64 | 0 → 35 | 0 → 0 | 0.0 [0.0, 0.0] |
+
+Fit was incomplete even on practiced examples. The fresh gain was similar, contrary to a simple account based on memorizing individual questions. On fresh roots the model ranked both orders correctly 64/64 but separated both on 34/64 and served both tasks in both orders on 12/64. That leaves substantial uncertainty about broader instruction following. These short two-record contrasts differ from the [earlier five-operation test](#held-out-choice), where neither model served both tasks on any pair. The earlier no-go stands.
+
+### What changed the behavior
+
+Within the routing checkpoint, each row is variant minus the same fresh roots in percentage points [paired 95% interval].
+
+| Change | Δ separated | Δ joint | Δ both served |
+| --- | --- | --- | --- |
+| Rename | −0.8 [−3.9, +2.3] | −0.8 [−2.3, 0.0] | −2.3 [−7.8, +3.9] |
+| Rephrase directives | −41.4 [−53.9, −29.7] | 0.0 [0.0, 0.0] | −18.8 [−28.1, −10.2] |
+| Append record | +0.8 [−1.6, +3.9] | −74.2 [−84.4, −64.1] | −22.7 [−32.8, −13.3] |
+
+- **Names.** Small differences on this panel, with the interval for both tasks spanning zero. The [separate binding test](#retention-after-routing-practice) showed a larger name effect in a different template. Neither result establishes name invariance generally.
+- **Directive wording.** Changing only the verbs shifted the median direct call margin from −0.87 to +5.63. False calls rose from 55 to 108/128. Clean retrieval fell from 41 to 7. Supported computation stayed at 95/128. Separation declined on 31 roots and improved on none.
+- **Third record.** The distractor was appended, so neither correct address moved. The routing model selected the right opcode 126/128 times, yet got the right-hand address wrong 128/128 times. Both models lost every supported calculation. A had one accidental value match, excluded from the joint count. Unchanged outcomes give constant bootstrap samples and do not establish population equivalence.
+
+**Operation and cue splits.** On fresh examples, routing separated 16/64 addition and 57/64 subtraction pairs. All 64 additions had supported exact calculations. Subtraction succeeded on 31/32 reverse requests and 0/32 forward requests. Only 14 addition and 15 subtraction pairs passed both tasks. With familiar arithmetic keywords the model separated 25/64 pairs and served 7. Without them it separated 48/64 and served 22. These strata describe the same 64 roots.
+
+### Program and answer audit
+
+In a post hoc [CPU replay](OPERATIONS.md#choice-fit-replay), we matched each recorded marker program digest to a unique single-instruction tape with that opcode and legal literal positions. We checked its fields, evaluated the arithmetic independently and compared the resulting digit sequence and turn stop to the recorded output digest. No new model calls, changes to decoding or answer substitutions.
+
+- Across all **640** two-record calculations the routing writer chose the second record as its left operand and the first as its right. With the third record appended it chose the second and third on **128/128**. A also chose the third record on the right every time. The left address in A was first, second or third in 81, 34 and 13 cases respectively.
+- The routing model emitted the actual program value and terminated on **768/768**, including 298 incorrect computations. A did so on **768/768** marker-supplied cases, including 405 incorrect computations. These small signed values give strong evidence for short-result readout under these conditions. They do not cover longer outputs.
+- [Foundation actions](../../src/cahokia/iii/events.py) and [routing replacements](../../scripts/iii_route/practice.py) use two visible records. [Field loss](../../src/cahokia/iii/objectives.py) masks unavailable literal addresses. Three-record direct binding supplies no writer loss. Consequently the 4,704 fresh call examples per endpoint offered no competition from a third address. The repeated opening included broader programs. At inference [decoding](../../src/cahokia/compute/program.py) admits the third address when a third literal appears. A training coverage gap is plausible. Appending a record also changes context and length, so the mechanism is unresolved.
+
+These are descriptive development results from two checkpoints of a single lineage. The practiced set includes repeated operand pairs. The three variants share roots, and the intervals do not correct for multiple comparisons. No final panel was opened. [Decision and next experiment](PROGRESS.md#choice-fit-study).
+
+### Choice fit receipts
+
+Source [`b8acb28`](https://github.com/lukifer23/Cahokia-98M-MLX/tree/b8acb285f263995a4540bcd6ca810406006ac559), Standard native greedy, two recurrent invocations, limit 16, M3 Pro, MLX 0.32.5. [Prior study](#routing-cost-and-custody) retained both endpoint inventories.
+
+| Endpoint | Checkpoint SHA-256 |
+| --- | --- |
+| A | `7dbdc8530b77738baae81a748cebe9563a58784edbc91347199b8c77b90ac371` |
+| Routing | `7c25ab1a3396faa5d6723f19aa7b162f36bacc81dcb8b26225d8ed81fa13ca08` |
+
+| Ledger | Operation | Charged s | Result SHA-256 |
+| --- | --- | --- | --- |
+| 379 | prepare-fit | 10.861 | `b9ec1438682f9caa29bbd68bbd65a819c7a01f17187599707e2e19bb560a9c06` |
+| 380 | fit-control | 81.273 | `d2dd308bc444405796794b5a856ff09d8b62cd96fb8bb1e4cfde94ff1c75f326` |
+| 381 | fit-routing | 80.771 | `332bcde95424c469153f1d1d5d40d0262a8584882510320ad68c1c494b24abb4` |
+
+Total charged **172.904 of 600 s**, including CPU preparation and the two fresh-process reviews of 2,304 presentations each. Both restored their exact next-work probes and passed post-inference model and optimizer checks. Peak MLX allocation was 1.20 GiB per process. Both completion readings showed 958.31 MiB swap and no thermal warning. No failed attempts, optimizer applications or broad-time charges.

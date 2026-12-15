@@ -6,7 +6,23 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 
 ### Choice fit study
 
-The operator approved the [recommended check](#recommended-next-decision) after row 378 under [these limits](EVALUATION.md#choice-fit-and-transfer). Restore only the retained control and routing endpoints for inference. Keep production stopped.
+**Closed, December 15, 2026.** The operator approved the [previous recommendation](#recommended-next-decision). All three operations finished once, through row 381. [Results and intervals](PERFORMANCE.md#choice-fit-and-transfer-result) · [Sampling](DATA.md#choice-fit-panel) · [Private replay](OPERATIONS.md#choice-fit-replay) · [Verification](COVERAGE.md#fit-and-transfer-verification--december-15-2026).
+
+**Partial learning with two distinct failures.** On fresh two-record settings the routing successor served both requests on 29/128 pairs versus 2/128 for A. Renaming gave 26/128. Changing only the directive verbs gave 5/128, largely through unnecessary calls. Appending an irrelevant record gave zero. Both writers selected that record as the right operand on 128/128 supplied-marker computations. The routing reader correctly emitted the executed value on all 768 marker cases, including all 298 wrong results.
+
+**Preservation.** No training, no stage change and no experimental adoption. Production is still at `foundation-band` (25,175), stage zero, 23,063 text steps, 2,096 event steps and 94,466,048 natural targets. Five production generations matched the prior inventory. No uncovered or repeated work. The two assessed research pins at 28,247 and their independent recovery pairs verified. Locks released and the protected panel remains sealed.
+
+**Budget.** The diagnostic used 172.904 seconds including 10.861 of CPU preparation. III has 560,205.412 seconds (155.613 h) remaining, including 367,042.271 s broad, 193,163.140 s other and 26,562.020 s of the nested data allowance. Physical allocation 34,507,149,312 of 41,843,545,600 bytes leaves 5,188,912,640 after the 2 GiB allowance. Free space exceeded 162 GiB. No outstanding authorization.
+
+### Next experiment after fit
+
+**Test three-record operand binding in isolation before extended training.** Keep the production parent and the archived A benchmark. The routing model picked positions two and one on every two-record computation, then two and three whenever a third record appeared. Extra direct retrieval practice alone cannot supervise the writer on that third position. [Loss masking and limitations](PERFORMANCE.md#program-and-answer-audit) make missing supervised address competition a plausible, testable explanation.
+
+Propose one isolated successor from 25,175, subject to separate approval and a fresh exposure audit. Match A's 3,072 steps, 256 event batches and 2,816 text batches. Keep half the ordinary action roots. In the other half use the original short request templates with three displayed records, two relevant keys and one irrelevant key. Balance all six ordered address pairs, operation, depth and sign as closely as integer counts allow. Include retrieval on the same facts, so a third record cannot predict a call. Retain ordinary two-record rehearsal. Keep objectives, architecture, gains, optimizer and natural work fixed. Defer directive augmentation to a separate question.
+
+Before admission freeze a fresh panel crossing all six displays of the same facts with both subtraction directions and matched retrieval. Compare with A using whole-root uncertainty. Require gains in supported execution in both directions, stability under display changes, more pairs correctly served end to end and retention of two-record behavior, clean retrieval, false calls, time controls, foundation checks and language/Python. An opcode gain or a new fixed address rule is insufficient. If the writer still ignores the requested keys after controlled coverage, reassess a learned contextual operand selector.
+
+Planning only. Measured predecessors cost 3,538–3,629 active seconds of training. Allow at most 5,400 training and 1,800 preparation/review seconds and recheck space for the full successor, evidence and production rotation before requesting admission. Do not extend or promote automatically.
 
 ### Semantic routing study
 
@@ -20,7 +36,7 @@ The operator approved the [recommended check](#recommended-next-decision) after 
 
 ### Recommended next decision
 
-**Run one read-only fit and transfer check before changing training.** The candidate ranked the two actions correctly in both orders on 94/120 roots, yet only nine roots received both correct decisions. Supplying the marker recovered zero additional supported programs for this model, while supplying the verified result gave 240/240 exact replies. A global call threshold alone cannot address both failures.
+**Historical recommendation at row 378, now completed.** Run one read-only fit and transfer check before changing training. The candidate ranked the two actions correctly in both orders on 94/120 roots, yet only nine roots received both correct decisions. Supplying the marker recovered zero additional supported programs for this model, while supplying the verified result gave 240/240 exact replies. A global call threshold alone cannot address both failures.
 
 Under a separate decision, compare A and routing at Standard. Use the 128 actual practiced roots as an explicitly in-sample diagnostic for routing, then 64 fresh matched two-record roots with the same short ranges and operations. Hold facts and requested operation fixed while changing one factor at a time (new names, directive wording, an irrelevant third record). Counterbalance clause order. Report both-order call separation, clean retrieval, supplied-marker support and exact joint answers on the same pair. Resample whole roots. Keep the sealed tier untouched. With four autonomous and two marker presentations per root and two checkpoints, the design would take 4,608 presentations. At the observed 37–40 s per 960 choice presentations, allow roughly three to four active minutes plus preparation and verification, with a proposed 600 s total ceiling and zero optimizer steps.
 
