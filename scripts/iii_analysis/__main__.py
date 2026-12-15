@@ -1,0 +1,71 @@
+"""Verify the closed paired study locally and print aggregate measurements only."""
+
+import json
+
+from cahokia.iii.accounting import budget, entries, exclusive
+from cahokia.iii.admission import item, run_path
+from cahokia.iii.artifacts import check, read_json
+from cahokia.iii.config import Config, fingerprint
+from scripts.iii_pair.exposure import ARMS
+from scripts.iii_pair.window import (
+    ALLOWED, WINDOW, balances, directory, outcome, production, trial,
+)
+from .paired import check_pair, credentials, tests
+from .probes import record
+from .study import scope_for
+
+
+def verify():
+    root = directory()
+    window = check(read_json(root / "window.json"), WINDOW)
+    done = {j: outcome(j) for j in ALLOWED}
+    last = max(v["ledger"] for v in done.values())
+    rows = [r for r in entries() if r["id"] <= last]
+    used, attempts, _ = balances(window, rows)
+    if set(attempts) != set(done) or any(v != 1 for v in attempts.values()):
+        raise ValueError("unexpected history for closed comparison")
+    cfg = Config.load()
+    production_run, parent = production(cfg, window)
+    freeze = trial()
+    arms = [credentials(k, cfg, production_run, parent, freeze) for k in ARMS]
+    check_pair(*(a[0] for a in arms))
+    covers = [check(read_json(root / a / "first-movement.json")) for a in ARMS]
+    if covers[0]["tensors"] != covers[1]["tensors"] or covers[0]["data"] != covers[1]["data"]:
+        raise ValueError("different first applications")
+    evidence = {}
+    for job, receipt in done.items():
+        if job in ARMS or job == "prepare":
+            continue
+        if job in ("compare", "audit"):
+            key = receipt["result"]
+            result = check(read_json(item(root / "evidence", key)), key)
+            if (result["decision"] != receipt["decision"] or result["ledger"] != receipt["ledger"]
+                    or result["scope"] != scope_for(job)):
+                raise ValueError("study inputs differ")
+        else:
+            result, _ = record(job)
+        evidence[job] = result
+    study = evidence["compare"]
+    comparison = study["comparison"]
+    for arm, (_, state, review, diagnostic) in zip(ARMS, arms, strict=True):
+        s = comparison["science"][arm]
+        if (state["identity"] != s["snapshot"] or s["assessment"] != review["identity"]
+                or s["binding"] != diagnostic["report"]["identity"]):
+            raise ValueError("wrong comparison endpoint")
+    gates = tests(comparison["binding"], comparison["science"], comparison["changes"])
+    if gates != comparison["criteria"] or all(gates.values()) != comparison["registered_pass"]:
+        raise ValueError("decision replay mismatch")
+    return dict(
+        receipts=fingerprint({k: v["identity"] for k, v in done.items()}),
+        spent=used, budget=budget(rows), parent=parent["identity"],
+        results={k: v["result"] for k, v in done.items()},
+        comparison=comparison, continuation=study["continuation"], depth=study["depth"],
+        context=study["context"], pointer=evidence["pointer"]["summary"],
+        geometry=evidence["geometry"]["geometry"], practice=evidence["practice"]["counts"],
+        routing=evidence["audit"]["routing"],
+    )
+
+
+if __name__ == "__main__":
+    with exclusive(run_path() / "run.lock"):
+        print(json.dumps(verify(), indent=2, sort_keys=True, allow_nan=False))
