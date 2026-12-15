@@ -44,10 +44,13 @@ def training(arm):
     home = directory() / arm
     data = []
     ledger = 0.0
+    done = outcome(arm)
     from cahokia.iii.accounting import entries
 
     for r in entries():
-        if r["phase"] != "iii-train" or r["id"] <= 355 or decision(r["id"])["job"] != arm:
+        if not 355 < r["id"] <= done["ledger"] or r["phase"] != "iii-train":
+            continue
+        if decision(r["id"])["job"] != arm:
             continue
         if r["finish_utc"] is None:
             raise ValueError("arm still running")
@@ -55,7 +58,6 @@ def training(arm):
         p = home / "steps" / f'{r["id"]}.jsonl'
         if p.exists():
             data.extend(receipts(p))
-    done = outcome(arm)
     first = check(read_json(home / "first-movement.json"))
     if (
         first["step"] != data[0]["identity"]

@@ -4,6 +4,10 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 
 ## Current handoff · December 15, 2026
 
+### Semantic routing study
+
+The operator approved the [previous proposal](#proposed-next-decision) on December 15 after the overnight comparison. [Frozen conditions](EVALUATION.md#semantic-routing-test). Use a single new experimental trajectory, the archived control as a fixed reference and the untouched second half of the choice panel. Check `uv run --frozen python -m scripts.iii_route status` for real application and receipt state. Authority stops at the matched review.
+
 ### Overnight experimental exception
 
 **Closed, December 15, 2026.** [Matched result and uncertainty](PERFORMANCE.md#matched-foundation-result) · [Next decision](#proposed-next-decision) · [Verification](OPERATIONS.md#matched-foundation-window). All 16 jobs on rows 356–371 completed once without recovery. Start 03:32:08 UTC (December 14 at 21:32:08 Central). Last campaign charge closed 06:06:59 UTC. The original deadline was 11:32:08 UTC with the final half hour reserved. Unused window authority cannot be carried forward.

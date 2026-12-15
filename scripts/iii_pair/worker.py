@@ -16,21 +16,30 @@ from scripts.iii_foundation.curriculum import matched_batches
 from .exposure import ARMS, BASE, END, verify_step
 
 
-def work_for(stepper, data, engine, progress, arm):
+def work_for(stepper, data, engine, progress, arm, policy=None):
     from cahokia.iii.training import next_work
     from cahokia.iii.objectives import event_work
 
     cfg = stepper.model.config
     stream, index, _ = progress.cursor.next(cfg)
+    if arm == "routing" and stream == "event" and progress.update < END:
+        from cahokia.iii.batch import event_batch
+        from scripts.iii_route.practice import apply
+
+        if not policy:
+            raise ValueError("missing routing policy")
+        batch = event_batch(cfg, data.tokenizer, engine, 0, index)
+        batch = apply(cfg, data.tokenizer, engine, batch, policy.get(str(index), []))
+        return event_work(batch, cfg.training.event_microbatch)
     if arm == "paired" and stream == "event" and progress.update < END:
         batch = matched_batches(cfg, data.tokenizer, engine, index)[1]
         return event_work(batch, cfg.training.event_microbatch)
     return next_work(cfg, data, engine, progress)
 
 
-def next_probe(stepper, data, engine, progress, arm, total):
+def next_probe(stepper, data, engine, progress, arm, total, policy=None):
     cfg = stepper.model.config
-    work = work_for(stepper, data, engine, progress, arm)
+    work = work_for(stepper, data, engine, progress, arm, policy)
     return dict(
         work=work.identity,
         schedule=list(progress.scheduled(cfg, total)),
@@ -96,7 +105,11 @@ def train(home, plan, row, run, progress, state, stepper, data, engine, exposure
     from cahokia.iii.evaluation import evaluate
 
     arm = plan["job"]
-    if arm not in ARMS or plan["updates"] + progress.update != END:
+    policy = exposure.get("policy")
+    if arm == "routing":
+        if not policy or run["experiment"]["arm"] != arm or plan["exposure"] != exposure["identity"]:
+            raise ValueError("unbound routing data")
+    if arm not in (*ARMS, "routing") or plan["updates"] + progress.update != END:
         raise ValueError("invalid training authority")
     cfg = stepper.model.config
     total = run["targets"]
@@ -105,6 +118,8 @@ def train(home, plan, row, run, progress, state, stepper, data, engine, exposure
     else:
         write_json(home / "lineage.json", run)
     stop = False
+    block_seconds = 0.0
+    previous_rate = None
 
     def pause(*_):
         nonlocal stop
@@ -121,7 +136,7 @@ def train(home, plan, row, run, progress, state, stepper, data, engine, exposure
         if state["update"] == progress.update:
             return
         start = monotonic()
-        proof = next_probe(stepper, data, engine, progress, arm, total)
+        proof = next_probe(stepper, data, engine, progress, arm, total, policy)
         meta = dict(
             parent=state["identity"],
             decision=plan["identity"],
@@ -168,7 +183,7 @@ def train(home, plan, row, run, progress, state, stepper, data, engine, exposure
                 raise RuntimeError("arm paused, new decision required")
             guard()
             begin = monotonic()
-            work = work_for(stepper, data, engine, progress, arm)
+            work = work_for(stepper, data, engine, progress, arm, policy)
             fraction = progress.fraction(cfg, total)
             update = progress.update + 1
             verify_step(
@@ -195,6 +210,25 @@ def train(home, plan, row, run, progress, state, stepper, data, engine, exposure
             memory = guard()
             if update == plan["start"] + 1:
                 save("cover")
+                if arm == "routing" and state["tensors"] != plan["first_tensors"]:
+                    status("paused", reason="first tensor mismatch")
+                    raise ValueError("different first application from control")
+            if arm == "routing":
+                block_seconds += record["synchronized_seconds"]
+                if (update - BASE) % 384 == 0:
+                    # Two complete exposure periods per block. Avoid single-step noise.
+                    rate = 352 * cfg.training.text_targets / block_seconds
+                    block_seconds = 0.0
+                    ratio = rate / plan["control_rate"]
+                    write_json(home / "rates" / f"{update}.json", sign(dict(
+                        update=update, ratio=ratio, rate=rate, ledger=row,
+                        previous=previous_rate, investigate=ratio <= 0.95,
+                    )))
+                    if previous_rate is not None and max(previous_rate, ratio) <= 0.90:
+                        save("throughput-stop")
+                        status("paused", ratio=ratio)
+                        raise RuntimeError("sustained throughput regression")
+                    previous_rate = ratio
             if progress.validation_seconds >= cfg.training.validation_seconds:
                 status("validating", memory=memory)
                 started = monotonic()

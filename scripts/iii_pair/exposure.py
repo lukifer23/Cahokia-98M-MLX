@@ -147,7 +147,7 @@ def validate(plan):
 
 
 def verify_step(arm, order, row):
-    i = ARMS.index(arm)
+    i = 2 if arm == "routing" else ARMS.index(arm)
     at = row["update"] - BASE - 1
     if not 0 <= at < STEPS:
         raise ValueError("outside matched interval")

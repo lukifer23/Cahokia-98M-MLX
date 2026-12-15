@@ -196,16 +196,16 @@ def paired_rows(a, b, name):
     }
 
 
-def binding_summary(reports, cfg, tok, engine, guard):
+def binding_summary(reports, cfg, tok, engine, guard, *, arms=ARMS):
     replay = {
         arm: replay_presentations(cfg, tok, engine, report, guard=guard)
-        for arm, report in zip(ARMS, reports, strict=True)
+        for arm, report in zip(arms, reports, strict=True)
     }
     out = {}
     for j, name in enumerate(CONDITIONS):
         a, b = [rec["records"][j :: len(CONDITIONS)] for rec in reports]
         cell = dict(paired_changes=paired_rows(a, b, name))
-        for arm, rows in zip(ARMS, (a, b), strict=True):
+        for arm, rows in zip(arms, (a, b), strict=True):
             totals = {
                 mode: Counter() for mode in ("marker", "autonomous", "verified", "direct")
             }

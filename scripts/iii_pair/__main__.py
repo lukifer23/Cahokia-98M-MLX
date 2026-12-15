@@ -21,13 +21,15 @@ from .exposure import ARMS, BASE, freeze, reconcile
 from .window import ALLOWED, WINDOW, directory, proposal, production, source
 
 
-def execute(plan, cfg, corpus, prod, parent, run, state, exposure, row, limits):
+def execute(plan, cfg, corpus, prod, parent, run, state, exposure, row, limits, *, study=None):
     from .worker import train, next_probe, verify_rolls
 
-    root = directory()
+    root = directory() if study is None else study.home()
     job = plan["job"]
     engine = DecimalEngine()
     limits.check(margin=15)
+    if study is not None and job in ("prepare-routing", "report-routing"):
+        return study.analyze(plan, cfg, corpus, prod, parent, run, state, exposure, row, limits)
     if job == "prepare":
         verify_chain(run_path(), parent, prod)
         result = freeze(cfg, corpus, engine, run_path(), parent, prod, limits.check)
@@ -50,6 +52,8 @@ def execute(plan, cfg, corpus, prod, parent, run, state, exposure, row, limits):
 
     arm = run.get("experiment", {}).get("arm")
     base = root / arm if arm else root
+    if study is not None and job == "choice-control":
+        base = directory() / "control"
     initial = state["update"] == BASE
     lineage = prod if initial else run
     location = (
@@ -61,7 +65,8 @@ def execute(plan, cfg, corpus, prod, parent, run, state, exposure, row, limits):
         raise ValueError("wrong restored checkpoint")
     p = verify_boundary(cfg, lineage, state)
     stepper = Stepper(model, opt)
-    proof = next_probe(stepper, corpus, engine, p, arm, run["targets"])
+    policy = exposure.get("policy") if arm == "routing" else None
+    proof = next_probe(stepper, corpus, engine, p, arm, run["targets"], policy)
     if proof != state["next"]:
         raise ArithmeticError("fresh process next-work mismatch")
     write_json(
@@ -81,12 +86,13 @@ def execute(plan, cfg, corpus, prod, parent, run, state, exposure, row, limits):
         return check_memory(limits, 12)
 
     guard()
-    if job in ARMS:
+    if job in ARMS or (study is not None and job == "routing"):
         final = train(base, plan, row, run, p, state, stepper, corpus, engine, exposure, limits)
         from .window import decision
 
+        checked = decision if study is None else study.decision
         ids = {
-            int(f.stem): decision(int(f.stem))["identity"]
+            int(f.stem): checked(int(f.stem))["identity"]
             for f in (base / "steps").glob("*.jsonl")
         }
         reconcile(base, arm, exposure["order"], cfg, prod, parent, run, final, ids)
@@ -98,7 +104,10 @@ def execute(plan, cfg, corpus, prod, parent, run, state, exposure, row, limits):
             verify_rolls(base, cfg, run, state)
         model.eval()
         context = dict(binding(run, state), decision=plan["identity"], ledger=row)
-        result = evaluate_job(plan, model, corpus, engine, context, guard)
+        if study is not None and job.startswith("choice-"):
+            result = study.evaluate_choice(plan, model, corpus, engine, context, guard)
+        else:
+            result = evaluate_job(plan, model, corpus, engine, context, guard)
         if digests(model, opt) != state["tensors"]:
             raise ArithmeticError("evaluation mutated trained state")
         result_id = check(result)["identity"]
@@ -112,12 +121,14 @@ def execute(plan, cfg, corpus, prod, parent, run, state, exposure, row, limits):
     )
 
 
-def run(approved, plan, *args):
-    root = directory()
+def run(approved, plan, *args, study=None):
+    root = directory() if study is None else study.home()
     check(plan, approved)
     check(read_json(item(root / "plans", approved)), approved)
-    w = check(read_json(root / "window.json"), WINDOW)
-    deadline = min(w["reserve_at"] - time(), plan["seconds"])
+    w = check(read_json(directory() / "window.json"), WINDOW)
+    deadline = plan["seconds"]
+    if study is None:
+        deadline = min(w["reserve_at"] - time(), deadline)
     if deadline < plan["seconds"]:
         raise TimeoutError("insufficient active time")
     limits = Limits(monotonic() + deadline)
@@ -128,8 +139,9 @@ def run(approved, plan, *args):
             raise RuntimeError("campaign moved before admission")
         write_json(root / "tickets" / f"{row}.json", sign(dict(decision=approved, ledger=row)))
         try:
-            result = execute(plan, *args, row, limits)
-            if clean_revision() != plan["revision"] or source() != plan["scripts"]:
+            result = execute(plan, *args, row, limits, study=study)
+            current = source() if study is None else study.sources()
+            if clean_revision() != plan["revision"] or current != plan["scripts"]:
                 raise ValueError("executable source changed")
             production(args[0], w)
             limits.check(margin=2)
