@@ -16,7 +16,7 @@ from scripts.iii_analysis.scales import metrics
 from scripts.iii_pair import window
 from scripts.iii_pair.reviews import check_scope, verify_margins
 from .practice import held_out, VERSION
-from .study import decision, evidence, home, outcome, parent_and_control
+from .study import parent_and_control, routing
 
 
 def measure(plan, model, tok, engine, context, guard):
@@ -30,12 +30,22 @@ def measure(plan, model, tok, engine, context, guard):
         scores = []
         for ex in rows:
             event = ex.event
-            for mode in (("autonomous", "marker", "verified") if event.required else ("autonomous",)):
+            for mode in (
+                ("autonomous", "marker", "verified") if event.required else ("autonomous",)
+            ):
                 guard()
-                reply = intervention(model, tok, engine, event, mode, depth=2, limit=TOKENS, guard=guard)
+                reply = intervention(
+                    model, tok, engine, event, mode, depth=2, limit=TOKENS, guard=guard
+                )
                 scores.append(grade(event, reply, engine))
-        records.append(dict(root=rows[0].event.root, cue=bool(FIVE.search(rows[0].event.text)),
-                            opcode=rows[1].event.program[0][0], scores=scores))
+        records.append(
+            dict(
+                root=rows[0].event.root,
+                cue=bool(FIVE.search(rows[0].event.text)),
+                opcode=rows[1].event.program[0][0],
+                scores=scores,
+            )
+        )
     return sign(dict(binding=context, scope=plan["scope"], records=records))
 
 
@@ -44,20 +54,31 @@ def score(root):
     if len(root["scores"]) != 8:
         raise ValueError("missing choice presentation")
     for i in (0, 4):
-        get, use, marker, verified = root["scores"][i:i+4]
-        if ([(s["condition"], s["required"]) for s in (get, use, marker, verified)] !=
-                [("autonomous", False), ("autonomous", True), ("marker", True), ("verified", True)]
-                or [s["member"] for s in (get, use, marker, verified)] !=
-                [str(i//2), *[str(i//2+1)]*3]):
+        get, use, marker, verified = root["scores"][i : i + 4]
+        if [(s["condition"], s["required"]) for s in (get, use, marker, verified)] != [
+            ("autonomous", False),
+            ("autonomous", True),
+            ("marker", True),
+            ("verified", True),
+        ] or [s["member"] for s in (get, use, marker, verified)] != [
+            str(i // 2),
+            *[str(i // 2 + 1)] * 3,
+        ]:
             raise ValueError("wrong choice members or conditions")
         stats.update(
-            pairs=1, separated=int(not get["called"] and use["called"]),
+            pairs=1,
+            separated=int(not get["called"] and use["called"]),
             both_call=int(get["called"] and use["called"]),
             neither=int(not get["called"] and not use["called"]),
-            inverted=int(get["called"] and not use["called"]), clean=int(get["clean"]),
-            false=int(get["called"]), calls=int(use["called"]), valid=int(use["valid"]),
-            supported=int(use["robust"]), joint=int(use["robust"] and use["joint"]),
-            marker_supported=int(marker["robust"]), verified=int(verified["exact"]),
+            inverted=int(get["called"] and not use["called"]),
+            clean=int(get["clean"]),
+            false=int(get["called"]),
+            calls=int(use["called"]),
+            valid=int(use["valid"]),
+            supported=int(use["robust"]),
+            joint=int(use["robust"] and use["joint"]),
+            marker_supported=int(marker["robust"]),
+            verified=int(verified["exact"]),
         )
     return stats
 
@@ -84,23 +105,30 @@ def paired_choices(a, b):
                 c.update(p[side])
             stats[name] = c
         for term in ("separated", "joint", "clean", "false", "calls"):
-            diff = [(v[term]-u[term])/2 for u, v in pairs]
-            stats[term] = dict(intervals(diff, VERSION+"/"+k+"/"+term),
-                               improved=sum(x > 0 for x in diff), lost=sum(x < 0 for x in diff),
-                               tied=diff.count(0))
+            diff = [(v[term] - u[term]) / 2 for u, v in pairs]
+            stats[term] = dict(
+                intervals(diff, VERSION + "/" + k + "/" + term),
+                improved=sum(x > 0 for x in diff),
+                lost=sum(x < 0 for x in diff),
+                tied=diff.count(0),
+            )
         result[k] = stats
     return result
 
 
-def verified(job, run, state):
-    o = outcome(job)
-    p = decision(o["ledger"])
-    r = evidence(job)
-    witness = check(read_json(home() / "restored" / f'{o["ledger"]}.json'))
-    if (r["binding"] != dict(binding(run, state), ledger=o["ledger"], decision=p["identity"])
-            or witness["tensors"] != state["tensors"] or witness["probe"] != state["next"]
-            or witness["state"] != state["identity"] or witness["decision"] != p["identity"]
-            or fingerprint(witness["probe"]) != o["restore"]):
+def verified(job, run, state, study=routing):
+    o = study.outcome(job)
+    p = study.decision(o["ledger"])
+    r = study.evidence(job)
+    witness = check(read_json(study.home() / "restored" / f'{o["ledger"]}.json'))
+    if (
+        r["binding"] != dict(binding(run, state), ledger=o["ledger"], decision=p["identity"])
+        or witness["tensors"] != state["tensors"]
+        or witness["probe"] != state["next"]
+        or witness["state"] != state["identity"]
+        or witness["decision"] != p["identity"]
+        or fingerprint(witness["probe"]) != o["restore"]
+    ):
         raise ValueError("missing restore proof")
     if job.startswith("science"):
         validate(r)
@@ -115,20 +143,11 @@ def verified(job, run, state):
     return r
 
 
-def predicates(choices, bound, reviews, language):
-    group = choices["all"]
-    a, b = group["control"], group["routing"]
-    f, g = bound["familiar"]["control"], bound["familiar"]["routing"]
+def retention(bound, reviews, language, arm):
+    f, g = bound["familiar"]["control"], bound["familiar"][arm]
     left, right = [r["summary"]["by_condition"]["all/autonomous"] for r in reviews]
     direct = [direct_routing(r) for r in reviews]
     tests = dict(
-        separation=b["separated"]-a["separated"] >= 24,
-        uncertainty=group["separated"]["interval"][0] > 0,
-        cue=choices["cue"]["separated"]["delta"] > 0,
-        paraphrase=choices["paraphrase"]["separated"]["delta"] > 0,
-        clean=b["clean"] >= a["clean"], false=b["false"] <= a["false"],
-        calls=b["calls"] >= a["calls"], joint=b["joint"]-a["joint"] >= 4,
-        joint_roots=group["joint"]["improved"] >= 3,
         familiar_required=g["autonomous"]["calls"] >= f["autonomous"]["calls"],
         familiar_false=g["direct"]["calls"] <= f["direct"]["calls"],
         familiar_clean=g["direct"]["clean"] >= f["direct"]["clean"],
@@ -142,16 +161,41 @@ def predicates(choices, bound, reviews, language):
         tests[k] = g["marker"][k] >= f["marker"][k]
     for source, stats in language.items():
         for k in ("pooled", "python"):
-            tests[source+"_"+k] = stats["language"][k]["relative"] <= 0.02
+            tests[source + "_" + k] = stats["language"][k]["relative"] <= 0.02
+    if arm == "triple":
+        tests["familiar_joint"] = (
+            g["autonomous"]["supported_exact"] >= f["autonomous"]["supported_exact"]
+        )
     return tests
 
 
-def training(parent):
-    done = outcome("routing")
-    folder = home() / "routing"
-    proof = check(read_json(home() / "restored" / f'{done["ledger"]}.json'))
-    if (proof["state"] != parent["identity"] or proof["tensors"] != parent["tensors"]
-            or proof["probe"] != parent["next"] or fingerprint(proof["probe"]) != done["restore"]):
+def predicates(choices, bound, reviews, language):
+    group = choices["all"]
+    a, b = group["control"], group["routing"]
+    return dict(
+        separation=b["separated"] - a["separated"] >= 24,
+        uncertainty=group["separated"]["interval"][0] > 0,
+        cue=choices["cue"]["separated"]["delta"] > 0,
+        paraphrase=choices["paraphrase"]["separated"]["delta"] > 0,
+        clean=b["clean"] >= a["clean"],
+        false=b["false"] <= a["false"],
+        calls=b["calls"] >= a["calls"],
+        joint=b["joint"] - a["joint"] >= 4,
+        joint_roots=group["joint"]["improved"] >= 3,
+        **retention(bound, reviews, language, "routing"),
+    )
+
+
+def training(parent, study=routing):
+    done = study.outcome(study.arm)
+    folder = study.home() / study.arm
+    proof = check(read_json(study.home() / "restored" / f'{done["ledger"]}.json'))
+    if (
+        proof["state"] != parent["identity"]
+        or proof["tensors"] != parent["tensors"]
+        or proof["probe"] != parent["next"]
+        or fingerprint(proof["probe"]) != done["restore"]
+    ):
         raise ValueError("different starting optimizer or probe")
     rows = list(receipts(folder / "steps" / f'{done["ledger"]}.jsonl'))
     control = window.outcome("control")
@@ -166,32 +210,68 @@ def training(parent):
             changed.append(x["update"])
         elif not changed and x["losses"] != y["losses"]:
             raise ValueError("different losses before treatment")
-    by_stream = {s:metrics([r for r in rows if r["stream"] == s]) for s in ("text", "event")}
+    by_stream = {s: metrics([r for r in rows if r["stream"] == s]) for s in ("text", "event")}
     natural = sum(r["exposure"].get("natural", 0) for r in rows)
     if natural != 11534336 or len(rows) != 3072 or not changed:
         raise ValueError("wrong terminal exposure")
-    return dict(streams=by_stream, first_change=changed[0], changed_events=len(changed),
-                seconds=done["seconds"], charged=natural/done["seconds"],
-                synchronized=natural/sum(r["synchronized_seconds"] for r in rows),
-                memory=done["memory"])
+    return dict(
+        streams=by_stream,
+        first_change=changed[0],
+        changed_events=len(changed),
+        seconds=done["seconds"],
+        charged=natural / done["seconds"],
+        synchronized=natural / sum(r["synchronized_seconds"] for r in rows),
+        memory=done["memory"],
+    )
 
 
-def compare(cfg, prod, parent, run, state, tok, engine, plan, row, guard):
+def compare(study, cfg, prod, parent, run, state, tok, engine, plan, row, guard):
     _, _, (control_plan, other, baseline, old_binding) = parent_and_control(cfg)
     ref_run = check(read_json(window.directory() / "control" / "lineage.json"), control_plan["run"])
-    current = verified("science-routing", run, state)
-    diagnostic = verified("binding-routing", run, state)
-    choices = paired_choices(verified("choice-control", ref_run, other),
-                             verified("choice-routing", run, state))
-    bound = binding_summary([old_binding["report"], diagnostic["report"]], cfg, tok, engine,
-                            guard, arms=("control", "routing"))
-    language = dict(control=science_pair(baseline, current),
-                    parent=science_pair(stored_review(prod, window.SCIENCE), current))
-    checks = predicates(choices, bound, (baseline, current), language)
-    return sign(dict(decision=plan["identity"], ledger=row, baseline=other["identity"],
-                     checkpoint=state["identity"], choices=choices, binding=bound,
-                     changes=language, gates=checks, passed=all(checks.values()),
-                     training=training(parent), joint_overlap=joint_overlap(baseline, current),
-                     direct=direct_routing(current), primary=current["summary"]["primary"],
-                     foundation=gates(current, 0), language=current["summary"]["language"],
-                     numerical=numeric(current["roots"])))
+    arm = study.arm
+    current = verified("science-" + arm, run, state, study)
+    diagnostic = verified("binding-" + arm, run, state, study)
+    a = verified(study.test + "-control", ref_run, other, study)
+    b = verified(study.test + "-" + arm, run, state, study)
+    bound = binding_summary(
+        [old_binding["report"], diagnostic["report"]],
+        cfg,
+        tok,
+        engine,
+        guard,
+        arms=("control", arm),
+    )
+    language = dict(
+        control=science_pair(baseline, current),
+        parent=science_pair(stored_review(prod, window.SCIENCE), current),
+    )
+    if arm == "triple":
+        from . import display
+
+        choices = display.compare(a, b, cfg, tok, engine, guard)
+        checks = dict(
+            display.gates(choices), **retention(bound, (baseline, current), language, arm)
+        )
+    else:
+        choices = paired_choices(a, b)
+        checks = predicates(choices, bound, (baseline, current), language)
+    return sign(
+        dict(
+            decision=plan["identity"],
+            ledger=row,
+            baseline=other["identity"],
+            checkpoint=state["identity"],
+            choices=choices,
+            binding=bound,
+            changes=language,
+            gates=checks,
+            passed=all(checks.values()),
+            training=training(parent, study),
+            joint_overlap=joint_overlap(baseline, current),
+            direct=direct_routing(current),
+            primary=current["summary"]["primary"],
+            foundation=gates(current, 0),
+            language=current["summary"]["language"],
+            numerical=numeric(current["roots"]),
+        )
+    )

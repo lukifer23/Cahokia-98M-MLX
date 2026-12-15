@@ -4,6 +4,10 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 
 ## Current handoff · December 15, 2026
 
+### Three-record study
+
+Authorized after row 381. [Fixed design and decision rules](EVALUATION.md#three-record-binding-screen). One isolated successor, 3,072 updates. No automatic production transition. Read the study status and ledger before any further work.
+
 ### Choice fit study
 
 **Closed, December 15, 2026.** The operator approved the [previous recommendation](#recommended-next-decision). All three operations finished once, through row 381. [Results and intervals](PERFORMANCE.md#choice-fit-and-transfer-result) · [Sampling](DATA.md#choice-fit-panel) · [Private replay](OPERATIONS.md#choice-fit-replay) · [Verification](COVERAGE.md#fit-and-transfer-verification--december-15-2026).

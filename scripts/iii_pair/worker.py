@@ -22,9 +22,12 @@ def work_for(stepper, data, engine, progress, arm, policy=None):
 
     cfg = stepper.model.config
     stream, index, _ = progress.cursor.next(cfg)
-    if arm == "routing" and stream == "event" and progress.update < END:
+    if arm in ("routing", "triple") and stream == "event" and progress.update < END:
         from cahokia.iii.batch import event_batch
-        from scripts.iii_route.practice import apply
+        if arm == "triple":
+            from scripts.iii_route.three import apply
+        else:
+            from scripts.iii_route.practice import apply
 
         if not policy:
             raise ValueError("missing routing policy")
@@ -106,10 +109,10 @@ def train(home, plan, row, run, progress, state, stepper, data, engine, exposure
 
     arm = plan["job"]
     policy = exposure.get("policy")
-    if arm == "routing":
+    if arm in ("routing", "triple"):
         if not policy or run["experiment"]["arm"] != arm or plan["exposure"] != exposure["identity"]:
             raise ValueError("unbound routing data")
-    if arm not in (*ARMS, "routing") or plan["updates"] + progress.update != END:
+    if arm not in (*ARMS, "routing", "triple") or plan["updates"] + progress.update != END:
         raise ValueError("invalid training authority")
     cfg = stepper.model.config
     total = run["targets"]
@@ -210,10 +213,10 @@ def train(home, plan, row, run, progress, state, stepper, data, engine, exposure
             memory = guard()
             if update == plan["start"] + 1:
                 save("cover")
-                if arm == "routing" and state["tensors"] != plan["first_tensors"]:
+                if arm in ("routing", "triple") and state["tensors"] != plan["first_tensors"]:
                     status("paused", reason="first tensor mismatch")
                     raise ValueError("different first application from control")
-            if arm == "routing":
+            if arm in ("routing", "triple"):
                 block_seconds += record["synchronized_seconds"]
                 if (update - BASE) % 384 == 0:
                     # Two complete exposure periods per block. Avoid single-step noise.

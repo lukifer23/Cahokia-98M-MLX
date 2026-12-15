@@ -28,7 +28,7 @@ def execute(plan, cfg, corpus, prod, parent, run, state, exposure, row, limits, 
     job = plan["job"]
     engine = DecimalEngine()
     limits.check(margin=15)
-    if study is not None and job in ("prepare-routing", "report-routing", "prepare-fit"):
+    if study is not None and job in ("prepare-routing", "report-routing", "prepare-fit", "prepare-triple", "report-triple"):
         return study.analyze(plan, cfg, corpus, prod, parent, run, state, exposure, row, limits)
     if job == "prepare":
         verify_chain(run_path(), parent, prod)
@@ -54,7 +54,7 @@ def execute(plan, cfg, corpus, prod, parent, run, state, exposure, row, limits, 
     base = root / arm if arm else root
     if study is not None and job.startswith("fit-"):
         base = study.endpoint_path(arm)
-    if study is not None and job == "choice-control":
+    if study is not None and job in ("choice-control", "display-control"):
         base = directory() / "control"
     initial = state["update"] == BASE
     lineage = prod if initial else run
@@ -67,7 +67,7 @@ def execute(plan, cfg, corpus, prod, parent, run, state, exposure, row, limits, 
         raise ValueError("wrong restored checkpoint")
     p = verify_boundary(cfg, lineage, state)
     stepper = Stepper(model, opt)
-    policy = exposure.get("policy") if arm == "routing" else None
+    policy = exposure.get("policy") if arm in ("routing", "triple") else None
     proof = next_probe(stepper, corpus, engine, p, arm, run["targets"], policy)
     if proof != state["next"]:
         raise ArithmeticError("fresh process next-work mismatch")
@@ -88,7 +88,7 @@ def execute(plan, cfg, corpus, prod, parent, run, state, exposure, row, limits, 
         return check_memory(limits, 12)
 
     guard()
-    if job in ARMS or (study is not None and job == "routing"):
+    if job in ARMS or (study is not None and job in ("routing", "triple")):
         final = train(base, plan, row, run, p, state, stepper, corpus, engine, exposure, limits)
         from .window import decision
 
@@ -106,7 +106,7 @@ def execute(plan, cfg, corpus, prod, parent, run, state, exposure, row, limits, 
             verify_rolls(base, cfg, run, state)
         model.eval()
         context = dict(binding(run, state), decision=plan["identity"], ledger=row)
-        if study is not None and job.startswith(("choice-", "fit-")):
+        if study is not None and job.startswith(("choice-", "fit-", "display-")):
             result = study.evaluate_choice(plan, model, corpus, engine, context, guard)
         else:
             result = evaluate_job(plan, model, corpus, engine, context, guard)
