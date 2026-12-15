@@ -26,6 +26,10 @@ REVIEW = "iii-pair-evaluation"
 ALLOWED = {
     "prepare": 300,
     "echo": 180,
+    "confidence": 180,
+    "context": 300,
+    "compare": 300,
+    "audit": 480,
     "depth": 600,
     **{f"{kind}-{arm}": 600 for arm in ARMS for kind in ("science", "binding")},
     **{arm: 5400 for arm in ARMS},
@@ -42,14 +46,14 @@ def directory():
 def phase(job):
     if job not in ALLOWED:
         raise ValueError("unknown experiment")
-    return TRAIN if job in ARMS else CPU if job == "prepare" else REVIEW
+    return TRAIN if job in ARMS else CPU if job in ("prepare", "audit") else REVIEW
 
 
 def source():
     base = Path(__file__).resolve().parent.parent
     return {
         p.relative_to(base).as_posix(): sha(p)
-        for group in ("iii_foundation", "iii_pair")
+        for group in ("iii_foundation", "iii_pair", "iii_analysis")
         for p in sorted((base / group).glob("*.py"))
     }
 
@@ -188,7 +192,7 @@ def proposal(job):
     revision = clean_revision()
     used, attempts, ids = balances(w, entries())
     seconds = allowance(w, job, used, time())
-    current = admit_time(phase(job), seconds)
+    current = admit_time(phase(job).removeprefix("iii-"), seconds)
     if (
         job == "control"
         and current["broad_remaining_seconds"] < seconds + 5400

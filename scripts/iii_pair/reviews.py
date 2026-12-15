@@ -15,13 +15,27 @@ from scripts.iii_foundation.scoring import measure
 
 
 def scope_for(job, cfg, corpus):
+    if job in ("audit", "compare"):
+        from scripts.iii_analysis.study import scope_for as analysis_scope
+
+        return analysis_scope(job)
+    if job == "context":
+        from scripts.iii_analysis.context import scope as contexts
+        from .window import outcome
+
+        return dict(
+            contexts(cfg, corpus.tokenizer, DecimalEngine()),
+            neutral=outcome("confidence")["result"],
+        )
     if job.startswith("science-"):
         return scope(cfg, corpus, Review())
     if job.startswith("binding-"):
         return dict(panel=PANEL, roots=64, presentations=5120, depth=2, margins=256)
     if job == "depth":
         return [scope(cfg, corpus, Review(roots=16, depth=d)) for d in (1, 2, 3)]
-    if job == "echo":
+    if job in ("echo", "confidence"):
+        from .window import outcome
+
         plans = [p.identity for p, _, _ in pairs(cfg, corpus.tokenizer, DecimalEngine())]
         return dict(
             panel=fingerprint(plans),
@@ -31,6 +45,7 @@ def scope_for(job, cfg, corpus):
             depth=2,
             margin_panel=PANEL,
             margins=256,
+            compare_to=outcome("echo")["result"] if job == "confidence" else None,
         )
     return None
 
@@ -121,7 +136,15 @@ def evaluate_job(plan, model, corpus, engine, context, guard):
             dict(binding=context, reviews=[review(i, 16, s) for i, s in enumerate(expected, 1)])
         )
     tok = corpus.tokenizer
-    if job == "echo":
+    if job == "context":
+        from scripts.iii_analysis.context import evaluate as contexts
+        from .window import outcome
+
+        spec = dict(expected)
+        if spec.pop("neutral") != outcome("confidence")["result"]:
+            raise ValueError("unverified neutral comparison")
+        return contexts(model, tok, engine, context, spec, guard)
+    if job in ("echo", "confidence"):
         result = measure_echo(model, tok, engine, guard=guard, binding=context)
         if fingerprint([r["scenario"] for r in result["roots"]]) != expected["panel"]:
             raise ValueError("echo roots changed")
@@ -134,6 +157,26 @@ def evaluate_job(plan, model, corpus, engine, context, guard):
                 raise ValueError("free generation changed from science")
         folder = run_path() / "supplements" / "iii-binding-v1" / "foundation-band" / "reports"
         registered = check(read_json(item(folder, BINDING)), BINDING)
+        if job == "confidence":
+            from .window import directory, outcome
+
+            digest = outcome("echo")["result"]
+            if digest != expected["compare_to"]:
+                raise ValueError("wrong historical confidence receipt")
+            prior = check(read_json(item(directory() / "evidence", digest)), digest)
+            for before, after in zip(
+                check(prior["report"])["roots"], result["roots"], strict=True
+            ):
+                if before["scenario"] != after["scenario"]:
+                    raise ValueError("altered scenarios")
+                for mode in ("verified", "swapped"):
+                    old, new = before[mode], after[mode]
+                    if any(old[k] != new[k] for k in ("free", "teacher", "output")) or any(
+                        a[k] != b[k]
+                        for a, b in zip(old["decisions"], new["decisions"], strict=True)
+                        for k in ("role", "role_rank", "token_rank")
+                    ):
+                        raise ValueError("confidence recheck changed generation or ranks")
     elif job.startswith("binding-"):
         result = registered = measure(model, tok, engine, guard=guard, binding=context)
         check_scope(result)

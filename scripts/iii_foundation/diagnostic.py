@@ -208,8 +208,16 @@ def replay(report):
     if run["identity"] != report["binding"]["run"] or sha(path) != run["tokenizer"]:
         raise ValueError("wrong replay lineage")
     tok, engine = load(path), DecimalEngine()
+    return replay_presentations(cfg, tok, engine, report)
+
+
+def replay_presentations(cfg, tok, engine, report, *, guard=None):
+    """Replay only after the caller has verified the report against its lineage."""
+    check_scope(report)
     counts = {name: Counter() for name in CONDITIONS}
     for (name, plan), row in zip(panel(cfg, tok, engine), report["records"], strict=True):
+        if guard is not None:
+            guard()
         if (name, plan.identity) != (row["condition"], row["scenario"]):
             raise ValueError("binding inputs changed")
         c = counts[name]

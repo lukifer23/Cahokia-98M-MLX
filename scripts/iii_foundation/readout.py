@@ -4,7 +4,7 @@ from collections import Counter
 
 from cahokia.iii.artifacts import sign
 from cahokia.iii.batch import encode
-from cahokia.iii.config import END, SIGN, fingerprint
+from cahokia.iii.config import END, SIGN, TURN, fingerprint
 from cahokia.iii.protocol import ROOTS, TOKENS, Review, scenario_plan
 
 from .scoring import continuation
@@ -30,6 +30,18 @@ def pairs(config, tok, engine):
         ):
             raise ValueError("uncontrolled numerical substitution")
         yield plan, a, b
+
+
+def probabilities(scores, labels):
+    """Normalize independently within each position, even for tied decisions."""
+    import mlx.core as mx
+
+    if scores.ndim != 2 or len(labels) != scores.shape[0]:
+        raise ValueError("one label per position required")
+    p = mx.softmax(scores.astype(mx.float32), axis=-1)
+    if not mx.all(mx.abs(mx.sum(p, axis=-1) - 1.0) < 1e-5).item():
+        raise ArithmeticError("invalid per-position probability mass")
+    return mx.take_along_axis(p, mx.array(labels)[:, None], axis=-1).reshape(-1).tolist()
 
 
 def measure_echo(model, tok, engine, *, guard, binding):
@@ -85,15 +97,11 @@ def measure_echo(model, tok, engine, *, guard, binding):
             y_rank = ranks(logits, ex.y[pos : pos + n])
             forced = Counter()
 
-            def probabilities(scores, labels):
-                return (
-                    mx.take_along_axis(mx.softmax(scores), mx.array(labels)[:, None], axis=-1)
-                    .reshape(-1)
-                    .tolist()
-                )
-
             role_p = probabilities(roles, expected)
             token_p = probabilities(logits, ex.y[pos : pos + n])
+            selected = mx.argmax(roles, axis=-1).tolist()
+            stops = (mx.argmax(logits, axis=-1) == TURN).tolist()
+            stop_p = probabilities(logits, [TURN] * n)
             decisions = []
             for role, ar, yr, ap, yp in zip(
                 expected, a_rank, y_rank, role_p, token_p, strict=True
@@ -112,6 +120,9 @@ def measure_echo(model, tok, engine, *, guard, binding):
                         token_rank=yr,
                         role_probability=ap,
                         token_probability=yp,
+                        selected_role=selected[len(decisions)],
+                        wants_turn=stops[len(decisions)],
+                        turn_probability=stop_p[len(decisions)],
                     )
                 )
             root[mode] = dict(
@@ -121,4 +132,11 @@ def measure_echo(model, tok, engine, *, guard, binding):
                 output=fingerprint([response.tokens, response.stop, response.control]),
             )
         rows.append(dict(scenario=plan.identity, **root))
-    return sign(dict(protocol="iii-echo-position-v1", binding=binding, roots=rows))
+    return sign(
+        dict(
+            protocol="iii-echo-position-v1",
+            confidence="per-position-v2",
+            binding=binding,
+            roots=rows,
+        )
+    )

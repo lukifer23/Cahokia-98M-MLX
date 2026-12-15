@@ -38,6 +38,12 @@ def execute(plan, cfg, corpus, prod, parent, run, state, exposure, row, limits):
             cues=result["cues"],
             natural=result["natural"],
         )
+    if job in ("audit", "compare"):
+        from scripts.iii_analysis.study import analyze
+
+        result = analyze(plan, cfg, corpus, prod, parent, engine, exposure, row, limits)
+        write_json(item(root / "evidence", check(result)["identity"]), result)
+        return dict(result=result["identity"], resources=limits.last_reading)
     device = activate()
     from cahokia.iii.training import Stepper, new_optimizer
     from cahokia.iii.model import CahokiaIII
