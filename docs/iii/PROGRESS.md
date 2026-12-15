@@ -4,9 +4,19 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 
 ## Current handoff · December 14, 2026
 
+### Operand binding diagnostic
+
+**Complete, training stopped at update 25,175.** The operator authorized one [binding supplement](PERFORMANCE.md#operand-binding-at-25175) on the reviewed `foundation-band` pin. Row 355 charged 154.317 of a 600-second ceiling. The spent decision, report, outcome and exact source are recorded with the [measurement](PERFORMANCE.md#binding-receipts). Both locks released at completion. The ordinary supervisor still shows the row 354 science outcome. Use the [supplementary receipt](EVALUATION.md#binding-receipt-replay) for row 355.
+
+**Finding.** On 64 familiar-range roots, Standard answered all four retrievals cleanly on 63 roots but supported all four subtractions on none. The writer failed all 128 forward questions and succeeded on 114/128 reverse questions. The reader repeated all 142 wrong execution values exactly. Changing the wording reversed all routing decisions. The [duplicate criterion](PERFORMANCE.md#decision-after-binding) was just met at 26/256. Test the prepared data intervention against a matched control before considering a pointer or other architectural change. Preserve the frozen directional requirements.
+
+**Custody.** Fresh-process restore reproduced the next work, schedule, loss and both tensor digests. Both rolls, all three pins, the registered source set and the journal verified unchanged. No gaps or replay. At boundary 355 the III ledger has **159.125 hours left**, including 104.929 qualification/broad and 54.196 other. Project allocation is 28.24 GiB of 38.97 GiB. Both reserves remain intact.
+
+The [science pass](#foundation-science-review) stands. No further compute, pairing exception, training, promotion or retry is open. The proposed two-arm comparison requires a separate operator decision and isolated recovery for both arms. Leave the production head, numerical supplement and sealed evaluation untouched.
+
 ### Foundation science review
 
-**Passed, training stopped.** The operator authorized one read-only Standard native development science review at the immutable `foundation-band` checkpoint. It consumed 214.765 of 600 charged seconds on row 354 and completed on December 14 at 20:37:59 Central. Both compute locks released. No optimizer updates, cursor changes or stage transition occurred. No further compute, promotion or additional reviews are authorized.
+**Passed, training stopped.** The operator authorized one read-only Standard native development science review at the immutable `foundation-band` checkpoint. It consumed 214.765 of 600 charged seconds on row 354 and completed on December 14 at 20:37:59 Central. Both compute locks released. No optimizer updates, cursor changes or stage transition occurred. This decision granted no additional compute, promotion or reviews.
 
 | Identity | SHA-256 or Git revision |
 | --- | --- |
@@ -18,7 +28,7 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 
 **Recovery and budget.** A fresh MLX process reproduced the checkpoint tensors and exact next-batch witness below. Post-review inspection confirmed the unchanged checkpoint inventory. The journal still has zero repeated or uncovered work. At ledger boundary 354, III has **159.168 active hours left**, including 104.929 qualification/broad and 54.239 other hours. Project allocation was 28.23 GiB with the 2 GiB transient and 15 GiB free-space reserves intact.
 
-**Next decision.** The science receipt makes this checkpoint eligible for the elementary stage. I recommend resolving whether the writer fails on familiar operands before deciding on a data intervention. The [offline matched diagnostic](EVALUATION.md#foundation-repair-preparation--supplementary-only) remains unscored and would need separate managed admission. Preserve the exact directional criteria. The current result does not trigger an automatic branch, architecture change or curriculum transition. Keep the transfer and protected panels closed.
+**Decision at row 354.** The science receipt makes this checkpoint eligible for the elementary stage. The operator subsequently authorized [one familiar-range diagnostic](#operand-binding-diagnostic) to inform the next decision. Keep the transfer and protected panels closed.
 
 ### Foundation continuation
 
@@ -34,7 +44,7 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 | Next batch | `86cce4d430c4dd7d1ff41c0cdfaee1f1f7a90773bbd267a6338f00d21b2180bc` |
 | Evaluator and environment | `f5fa82108b872b3f5827e3d5d2ec5e21c546369403644d43a579088e6e7e08d1` |
 
-The released `inspect` before and after pinning and `run-report` authenticated both rolls, all three III pins, corpus, tokenizer, qualification, tensor inventories, three group counters and rates. Zero uncovered or repeated updates, natural targets or procedural presentations. No source or configuration change. Next is Fast text index 23,063 at full rate, saved probe loss 3.851633, fresh event cursor 2,096. The subsequent review on row 354 reproduced this witness in a fresh process.
+The released `inspect` before and after pinning and `run-report` authenticated both rolls, all three III pins, corpus, tokenizer, qualification, tensor inventories, three group counters and rates. Zero uncovered or repeated updates, natural targets or procedural presentations. No source or configuration change. Next is Fast text index 23,063 at full rate, saved probe loss 3.851633, fresh event cursor 2,096. Both the science review and the binding supplement reproduced this witness in fresh processes.
 
 **Resources before review (row 353).** 159.228 III hours remain, including 104.929 qualification/broad and 54.298 other. At the two-window average, the remaining 850,190,336 registered natural targets project to 72.46 training hours before future reviews and changes in event mix. Time remaining grants no authority. Peak MLX allocation was 2.41 GiB against 11 GiB. The final snapshot showed 211.56 MiB swap, 58% free memory, AC and no thermal warning. After pinning the project occupied 28.23 GiB of 38.97 GiB with about 167.46 GiB free on the volume. Allow 693,803,044 bytes for future rotation of the linked pin and reserve 2 GiB for temporary writes, leaving approximately 8.10 GiB under the project cap. Preserve 15 GiB system free.
 

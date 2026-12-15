@@ -588,6 +588,8 @@ Read the immutable endpoint and walk the applied journal, including opening repe
 uv run --frozen python -m scripts.iii_foundation candidate --pin foundation-band
 ```
 
+The aggregate below binds the helper scripts at [revision 9b6c113](https://github.com/lukifer23/Cahokia-98M-MLX/tree/9b6c113158ebdd6bb0a55b2db931c089b81881bf). Later diagnostic code changes that wrapper digest. The underlying candidate and production streams are unchanged.
+
 All 4,192 fresh action computations and 4,192 matched direct examples passed. Addition used the first displayed operand on the left 1,140 times and the second 956 times. Subtraction reversed these counts. Only **76 of 4,036** distinct combinations of ordered names, displayed values and operation included both left/right assignments even across different wordings or clocks. Each fresh root changed the operation together with order. The simple plus/minus cue predicted **20,960/20,960** fresh routing labels, including all 4,192 positives. This association is consistent with the [observed routing pattern](#routing-and-competing-explanations). It does not identify a causal route through the network.
 
 | Fresh verified returns | Echo | Action |
@@ -724,7 +726,7 @@ On the 64 two-record action roots, the writer proposed subtraction for all 64 su
 
 The model answered both direct retrieval questions cleanly on 52/64 action roots. Only 18 of those 52 also had a correct subtraction. Only two of 64 operand pairs were entirely within the fresh foundation range. The writer selected the reference order on both questions of 22/64 roots with supplied markers, but supported both values on only 12/64. Both autonomous computations and answers were supported on 9/64. In the registered first-member scoring, matched routing was 43/64 and supported action joint success 23/64. The other member remains in the presentation-level counts.
 
-Replay independently resolved single-instruction tapes against their stored fingerprints and field scores, reran the executor and checked the recorded values and support. This does not reveal address margins. A flip between two fixed orders is weak evidence for binding, even when the subtraction opcode is perfect. The [supplementary order test](EVALUATION.md#foundation-repair-preparation--supplementary-only) remains unscored.
+Replay independently resolved single-instruction tapes against their stored fingerprints and field scores, reran the executor and checked the recorded values and support. This does not reveal address margins. A flip between two fixed orders is weak evidence for binding, even when the subtraction opcode is perfect. The [subsequent supplementary test](#operand-binding-at-25175) used the same pin.
 
 No complete edit or register program pair, corresponding joint pair, true temporal transition, missing-time answer or integrated root passed (0/64 each). Clock-irrelevant outputs were stable on 64/64 roots, with only 34/64 fully successful, including 22 computations and 12 direct roots. Stability alone does not demonstrate use of time. The small rehearsal measured second-pass message RMS at 16.7% of anchor RMS on 128 text labels, 15.0% on three routing labels, 14.1% on ten return labels and 17.7% on two direct-tail labels. This single depth cannot show a recurrent performance advantage.
 
@@ -771,4 +773,60 @@ uv run --frozen python -m cahokia.iii results 8bd371873594ec870e25f752f208141303
 uv run --frozen python -m scripts.iii_foundation routing 8bd371873594ec870e25f752f208141303b05fa114036cd5d2f7956e5fddc717
 ```
 
-**Decision.** Eligible for the elementary curriculum. Leave the checkpoint stopped. Before choosing between unchanged advancement and a targeted data repair, test the preserved weights on the separately defined familiar-range subtraction and wording contrasts. The current panel confounds transfer and query order. The [predeclared triage](EVALUATION.md#matched-comparison-decision-rules) explicitly asks about a reverse deficit. Here the deficit is forward on a different panel. Do not relabel a direction after observing it or treat this result as permission for the paired training test. No change to the reader, writer, optimizer or decoder is justified by this review alone.
+**Decision at row 354.** Eligible for the elementary curriculum. Leave the checkpoint stopped. Before choosing between unchanged advancement and a targeted data repair, test the preserved weights on the separately defined familiar-range subtraction and wording contrasts. The current panel confounds transfer and query order. The [predeclared triage](EVALUATION.md#matched-comparison-decision-rules) explicitly asks about a reverse deficit. Here the deficit is forward on a different panel. Do not relabel a direction after observing it or treat this result as permission for the paired training test. No change to the reader, writer, optimizer or decoder is justified by this review alone.
+
+## Operand binding at 25,175
+
+**The writer failed even when every operand was small and the model could read the result.** On familiar inputs the model retrieved both keys in both displays without calling a tool on 63/64 roots. It executed all four requested subtractions correctly on **0/64**. It repeated the value its own program produced on **256/256** calls, including all **142** wrong values.
+
+The operator authorized one [supplementary test](EVALUATION.md#foundation-repair-preparation--supplementary-only) on the same `foundation-band` pin. Standard used two native recurrent invocations, the registered tokenizer and unrestricted greedy decoding with a 16-token limit. Each of 64 independent held-out arithmetic pairs furnished five conditions, two display orders per condition and both query orders per display. “Familiar” refers to names, wording and operand **range**. The underlying arithmetic pairs were withheld from training. Report 64 independent units throughout.
+
+### Where the calculation failed
+
+Each column counts successes out of 256 presentations per condition except the two directional columns, each out of 128. Required and false calls, clean retrieval and joint answers use autonomous decoding. A joint hit requires the call, supported correct computation and exact terminated reply together. The marker intervention supplies the call alone. Forward asks for the earlier displayed operand minus the later one. The verified intervention supplies the correct result, bypassing routing and writing.
+
+| Condition | Required calls | False calls | Clean retrieval | Joint | Marker forward | Marker reverse | Marker supported exact | Verified exact |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Familiar | 256 | 0 | 254 | 114 | 0 | 114 | 114 | 256 |
+| New names | 256 | 0 | 225 | 120 | 0 | 120 | 120 | 256 |
+| Changed wording | 0 | 256 | 0 | 0 | 128 | 0 | 127 | 255 |
+| Wider operands | 256 | 0 | 243 | 111 | 0 | 111 | 111 | 256 |
+| Third record | 256 | 0 | 252 | 44 | 44 | 0 | 44 | 256 |
+
+Every supplied-marker program was a valid, single subtraction followed by HALT. All supported hits matched the reference. Two additional third-record programs produced the correct number and reply but failed operand perturbation. No root in any condition had four supported calculations, even when the marker was supplied. All five sets of answers have the same signed differences, with 96 one-digit and 160 two-digit magnitudes apiece. These results cannot establish longer-number readout.
+
+**Address audit.** Number records from one in display order. Position counts are out of 256. “Unchanged” counts identical marker-supplied programs after reversing only the two requested keys within a fixed display. “Wrong value repeated” requires emitting the selected program’s wrong integer and then ending the turn. This retrospective check matches a digest of the exact emitted tokens and stop against the independently replayed result.
+
+| Condition | Predicted positions (count) | Left correct | Right correct | Both correct | Unchanged | Wrong value repeated |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Familiar | 2−1 (230), 2−2 (26) | 128 | 126 | 114 | 110/128 | 142/142 |
+| New names | 2−1 (235), 2−2 (21) | 128 | 133 | 120 | 119/128 | 136/136 |
+| Changed wording | 1−2 (256) | 128 | 128 | 128 | 128/128 | 127/128 |
+| Wider operands | 2−1 (222), 2−2 (34) | 128 | 128 | 111 | 106/128 | 145/145 |
+| Third record | 2−3 (256) | 86 | 86 | 44 | 128/128 | 210/210 |
+
+- **Familiar.** The left argument was always the second displayed record. Of 142 errors, 116 inverted the operands and 26 used the second record twice. The forward minus reverse support gap was −89.06 percentage points, with a 95% paired root bootstrap interval of −93.75 to −84.38. The 0/128 forward score was constant across roots. The same directional failure persisted with new names and wider operands.
+- **Wording.** Using “reduced by” for subtraction eliminated all 256 required calls. Adding a direction to ignore “minus” triggered all 256 unnecessary calls. Mean call margins moved from +24.85 to −19.88 logits on computations and from −23.63 to +26.32 on retrievals. Across all five conditions the plus/minus word rule matched 2,560/2,560 autonomous decisions. This is consistent with the [fresh training association](#reconstructing-supervision). The wording and prompt length both changed. An isolated causal effect of one token remains unproven. With the marker supplied in both conditions, the wording change flipped the writer’s position preference to first minus second on every prompt. Its 128/256 correct values mask a complete failure to follow reversals.
+- **Third record.** The writer always used the last two positions. Across rotations it supported 44/256 computations despite 252/256 clean direct retrievals. Autonomous joint performance fell 27.34 points from familiar, with a paired interval of −33.98 to −20.31. Seven roots improved, 42 regressed and 15 tied.
+- **Other transfer.** New names lowered clean retrieval by 11.33 points (−15.23 to −7.42). Wider operands changed marker support by −1.17 points (−2.73 to 0). These supplementary intervals resample 64 whole roots 2,000 times per contrast. Repeated conditions and multiple comparisons limit inference.
+
+### Decision after binding
+
+The [predeclared triage](EVALUATION.md#matched-comparison-decision-rules) specified a **reverse** deficit or at least 10% duplicate addresses on familiar marker-supplied binary operations. Forward was worse, so the directional condition failed. Duplicates occurred on **26/256 (10.16%)**, across 14/64 roots. This is the minimum qualifying count. The descriptive root interval of 5.47% to 15.63% spans 10%. The duplicate criterion supports **testing** matched reversals. It cannot establish the cause or justify promotion.
+
+I recommend the [bounded matched supervision comparison](#offline-matched-exposure) before changing the architecture. Keep the registered all-four, reverse-improvement, forward-retention, transfer, autonomous and language requirements unchanged. An increase in reverse hits alone could be another positional switch. Test routing with matched wording in a separate future experiment. The prepared reversal candidate leaves the lexical association intact. Neither experiment is authorized. Stage zero remains stopped.
+
+### Binding receipts
+
+Ledger row **355** charged **154.317 seconds** of a conservative 600-second diagnostic ceiling, including restore and verification. The measured panel loop took 151.928 seconds. Peak MLX allocation was 1.20 GiB on the M3 Pro with MLX 0.32.5. The process reproduced the next-work witness. Both trained-state digests and the [recovery inventory](PROGRESS.md#foundation-continuation) were unchanged. CPU replay verified all 2,560 dispatched programs, their execution status, values and support plus all 5,120 recorded exact-answer flags. The protected set remained sealed.
+
+| Identity | Digest or revision |
+| --- | --- |
+| [Metal scoring source](https://github.com/lukifer23/Cahokia-98M-MLX/tree/069d2b9774c9e2089df8985913fa78112dcec912) | `069d2b9774c9e2089df8985913fa78112dcec912` |
+| Panel | `549b35763183997aa7aafa6c24f90e7fe783792259cda916389ff440b831df73` |
+| Spent binding decision | `81049bf6c630e78545160d88a6e16e1bf268092b9d898e90be6885489464325b` |
+| Private report | `f39f587d4dae2629da6e8aca941ba6031480bcd649bd53577104cb98aa95f60d` |
+| Completed outcome | `355516125e66d0c57a689f4cc7e0018db7424b651ed3153f7d42732bd78e0344` |
+| [CPU replay](https://github.com/lukifer23/Cahokia-98M-MLX/commit/f834acf47c30c499a3c4ce2e6e0401165f06ad52) | `f834acf47c30c499a3c4ce2e6e0401165f06ad52` |
+
+The local [results command](EVALUATION.md#binding-receipt-replay) reads authenticated evidence and emits aggregate counts. Per-presentation evidence remains private.

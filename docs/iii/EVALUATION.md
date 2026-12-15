@@ -117,11 +117,23 @@ uv run --frozen python -m unittest tests.iii.test_repair
 | Range | Shift both values, preserving signed difference and direction. At least one magnitude exceeds 19, neither exceeds 83. Retrieval targets necessarily change. |
 | Distractor | Insert a third record in rotating positions without changing the two queried keys. |
 
-Each condition has 256 autonomous retrievals and 256 computations each under autonomous, supplied-marker and verified-result conditions. This gives 5,120 prospective generations. Score calls and clean retrieval, binary duplicate addresses conditional on a binary first operation, correct fields among invocations, valid execution, correct values, program support and correctly terminated answers. A supported autonomous joint requires these on the same presentation. Missing calls count against all-four root success. Compare candidates with the original paired root bootstrap, 2,000 draws within condition, retaining ties and regressions. Report constant observations explicitly. Five conditions on the same 64 roots do not yield 320 independent problems.
+Each condition has 256 autonomous retrievals and 256 computations each under autonomous, supplied-marker and verified-result conditions. This gives 5,120 generations. Score calls and clean retrieval, binary duplicate addresses conditional on a binary first operation, correct fields among invocations, valid execution, correct values, program support and correctly terminated answers. A supported autonomous joint requires these on the same presentation. Missing calls count against all-four root success. Compare candidates with the original paired root bootstrap, 2,000 draws within condition, retaining ties and regressions. Report constant observations explicitly. Five conditions on the same 64 roots do not yield 320 independent problems.
 
 **Numerical continuation.** `iii-echo-position-v1` reuses the 64 registered development echo pairs. The free decoder records sign, width, digit and stop errors, repeated preceding digits and survival by remaining digits. Count a decision only when the prefix up to it was correct. Score fixed decimal places separately. In a second, teacher-forced pass compare selector and tied-vocabulary ranks for each true sign, occupied place and turn on genuine and adjacent payloads. Count role-first but token-missed decisions separately. Rank one includes ties. Role selection is a soft mixture. A top-ranked place does not imply correct serialization.
 
-**Authority.** The prospective scoring functions require an already managed model and guard. They have no command to restore weights or run inference. CPU tests cover inputs, actual WASM, grading primitives and arithmetic. No trained checkpoint has run either supplement. A later approved evaluation needs a separately bound managed entry and receipts. Neither diagnostic is eligible for promotion.
+### Binding receipt replay
+
+The operator authorized only the [binding evaluation](PERFORMANCE.md#operand-binding-at-25175). The [foreground runner](../../scripts/iii_foundation/diagnostic.py) verified the head against the immutable pin and passing science receipt, bound the registered data, scripts, ordered panel and ledger tail, and consumed one immutable decision on row 355. It held both locks during inference, enforced the existing guards, restored the full optimizer and next-work witness, and checked both tensor digests afterward. The separate `iii-binding` phase draws from the other-work allowance. It cannot advance a stage or substitute for the science report. Its ticket remains spent.
+
+With local receipts and the registered tokenizer, verify the outcome on CPU without opening weights or issuing another decision.
+
+```sh
+uv run --frozen python -m scripts.iii_foundation.diagnostic results
+```
+
+The command checks identities, completion, presentation order and denominators. It rebuilds the prompts locally, replays each dispatched program and verifies the recorded execution status, writer fields, value matches and equivalence. It matches the generated token digest including stop and turn against the target and separately against the selected program’s return. This retrospective analysis cannot influence inference. The paired changes compare each variation with familiar conditions on the same roots. In `change_from_familiar` the metrics are clean retrieval, supported marker computation, autonomous supported joint and exact verified readout. The duplicate interval uses four binary marker calls per root only when every marker call is binary.
+
+The numerical continuation supplement remains unscored. No further evaluation, promotion or training follows from these results.
 
 ### Matched comparison decision rules
 

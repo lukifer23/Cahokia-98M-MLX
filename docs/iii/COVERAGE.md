@@ -10,7 +10,8 @@ Paths below are relative to `src/cahokia/iii` unless specified. Commands use `P=
 - [Development review](PERFORMANCE.md#two-hour-development-assessment) completed on rows 348–352. The five `results` reports and four paired `compare` checks use the same endpoint, 192 roots and 84 documents. This tier cannot advance the curriculum. The protected and transfer evaluations remain unused. The [subsequent approval](MASTER_PLAN.md#foundation-continuation) covers one foundation training window.
 
 - [Foundation boundary](PERFORMANCE.md#first-foundation-review-boundary) verified at 25,175 on row 353. The released `inspect` checked both rolls, three pins, model and optimizer digests, counters and rates. All 12 continuation health records matched their journal positions. The pin and the head match. The subsequent review verified fresh-process restoration.
-- [Full Standard science review](PERFORMANCE.md#foundation-science-review-at-25175) completed on row 354 at update 25,175. All ten registered predicates passed across 768 roots and 168 documents. After review, both rolls, all pins, optimizer, cursor and ledger verified. Neither promotion nor any supplementary probe was run.
+- [Full Standard science review](PERFORMANCE.md#foundation-science-review-at-25175) completed on row 354 at update 25,175. All ten registered predicates passed across 768 roots and 168 documents. After review, both rolls, all pins, optimizer, cursor and ledger verified. Stage zero remained in force.
+- [Binding diagnostic](PERFORMANCE.md#operand-binding-at-25175) completed on row 355 at the same pin. Full CPU replay verified all 2,560 selected programs and 5,120 answer flags. The III suite discovered 72 tests, with 54 passing and 18 explicit opt-ins skipped. Both rolls, all pins and the next-work witness remained unchanged.
 
 ### Engineering matrix at intake
 
@@ -61,6 +62,6 @@ At `0c3c83e` the groups passed 14, 17, 21, 1 and 1 checks respectively with zero
 
 | Work | Implementation | Verification | Boundary |
 | --- | --- | --- | --- |
-| Matched subtraction and retrieval | `scripts/iii_foundation/binding.py` and `scoring.py` | [CPU panel and receipt commands](EVALUATION.md#foundation-repair-preparation--supplementary-only) verified 64 roots, 320 scenarios and 5,120 planned presentations | Trained scoring and its paired outcome comparison have not run |
+| Matched subtraction and retrieval | `scripts/iii_foundation/binding.py`, `scoring.py` and `diagnostic.py` | [Metal measurement and CPU replay](EVALUATION.md#binding-receipt-replay) completed across 64 roots, 320 scenarios and 5,120 generations | One parent only. No matched training comparison or stage advancement |
 | Echo continuation | `scripts/iii_foundation/readout.py` | Verified the 64 registered pairs, including the 40 short genuine targets, role alignment and terminal labels | Selector and vocabulary ranks require separate inference authority |
 | Action pairing | `scripts/iii_foundation/curriculum.py` | Replayed 2,096 consumed batches, independently checked 8,384 action rows and audited the next 256 event batches per variant with overlap rejection | Offline only. No changes to registered source, optimizer or worker |
