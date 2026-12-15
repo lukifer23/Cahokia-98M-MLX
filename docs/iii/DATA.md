@@ -142,3 +142,82 @@ The independent index pass checked every training group and document against all
 | Elementary | 316 / 832 | 508 | 1,264 | 1,968 | 4,052 | 283 |
 | Composition | 460 / 896 | 588 | 3,409 | 2,370 | 4,267 | 350 |
 | Integrated | 492 / 896 | 620 | 2,703 | 2,481 | 4,337 | 349 |
+
+## Foundation corpus audit
+
+Row 368, December 15. Read-only verification of all 18 staged inputs (4,091,870,748 bytes) and 595,182 indexed training records. Count shifted labels including document boundaries. The parent used 94,466,048. Both experimental branches used the identical next 11,534,336. The forward-looking columns start at the production parent, so windows overlap. Percentages in each column sum to 100 before rounding.
+
+| Domain | Parent % | A or B % | Next 120M % | Next 240M % | After ramp % | Last 120M % | Overall % |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| educational | 61.20 | 55.79 | 51.68 | 50.84 | 50.00 | 50.00 | 51.33 |
+| encyclopedic | 17.80 | 16.47 | 15.42 | 15.21 | 15.00 | 15.00 | 15.33 |
+| python | 10.88 | 11.41 | 11.84 | 11.92 | 12.00 | 12.01 | 11.87 |
+| math | 4.40 | 7.10 | 9.16 | 9.58 | 10.00 | 10.00 | 9.33 |
+| science | 3.08 | 4.99 | 6.41 | 6.71 | 7.00 | 7.00 | 6.53 |
+| records | 1.76 | 2.82 | 3.66 | 3.83 | 4.00 | 4.00 | 3.73 |
+| dialogue | 0.88 | 1.43 | 1.83 | 1.92 | 2.00 | 2.00 | 1.87 |
+
+| Domain | Documents | Groups | Top ten group share % | Over 1,024 | Cross a block | Sample | Contain ? |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| educational | 170562 | 9570 | 2.11 | 92842 | 130808 | 705 | 233 |
+| encyclopedic | 179159 | 179159 | 0.40 | 36481 | 87160 | 720 | 31 |
+| python | 38518 | 15225 | 14.74 | 23097 | 32342 | 159 | 39 |
+| math | 96333 | 96333 | 0.29 | 28468 | 64584 | 389 | 362 |
+| science | 61071 | 61071 | 0.30 | 20677 | 42072 | 225 | 221 |
+| records | 30555 | 30555 | 0.54 | 11786 | 22336 | 118 | 112 |
+| dialogue | 18984 | 18984 | 0.63 | 5423 | 12388 | 68 | 67 |
+
+All packed spans were contiguous, began with the document marker, had valid source row ranges and matched per-source target totals. The last record is truncated to fill the registered stream. A crossing may split a short document depending on its starting position. This is a genuine limitation for long proofs and code. All indexed training digests were unique, with no development hash, group or configured exclusion match. Re-decoding 2,384 complete documents selected by a zero first digest byte passed length, digest, exclusion-anchor and near-duplicate checks against each other and the 168 development documents. A sample cannot certify all-pairs uniqueness or factual quality. Question marks are a format proxy only.
+
+Educational material dominates the opening. Books contributed 24,345,369 of those labels with no comparable book-specific development sample. One educational shard contributed all 10,371,135 of its labels before this checkpoint. Python is more concentrated in its largest source groups. The first-sixth ramp already raises mathematical, scientific and structured exposure later. The measured regression on Python is reason to check source recency and group coverage in future reviews. It does not establish a data deficit by itself.
+
+`iii-tail-index-v1` tested an alternative ordering of 527,098 complete documents starting at offset 106,001,114, beyond both experimental prefixes. Preserve the partial records at the edges. FIFO within each domain, largest current target shortfall first for 159,751 documents (240,000,054 labels), then preserve the relative order of the remainder. The proposed shares in table order are 40/15/16/13/7/6/3. A verified permutation needs 2,108,392 index bytes (little-endian u32 SHA-256 `a2758b87b8be2ca265b29cc2737db561ee46c7da177652fabbefe88463a21106`). No new data, downloads or duplicate token stream. Front-loading Python would leave 10.37% in the remainder. Keep the current stream until a source-specific benefit is demonstrated.
+
+## Surface cues in the future curriculum
+
+On the consumed 20,960 fresh routing labels, testing for either “plus” or “minus” correctly separated all 4,192 required calls and 16,768 direct decisions. Independently generated, encoded and verified the first 1,024 event batches per future stage. No model training. The five-word rule adds “times”, “minimum” and “maximum”. On the elementary prefix of 256 batches it predicted **3,328/3,328** compared with 2,804/3,328 for two words. Each of the following counts is per decision, excluding masked markers. The last four columns are lookup accuracy counts on the second half, using the first half's majority for unseen keys, ties direct.
+
+| Stage | Calls | Decisions | Two | Five | Test n | Token length | Anonymous shape | Last two words | Word bag |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 5056 | 13312 | 11310 | 13312 | 6656 | 5293 | 6656 | 6656 | 6608 |
+| 2 | 7500 | 14336 | 11011 | 13312 | 7168 | 4872 | 6912 | 7160 | 7050 |
+| 3 | 7964 | 14336 | 9171 | 10752 | 7168 | 5101 | 6528 | 6647 | 6558 |
+
+| Stage | First opcode counts (2 through 7) | Negative / zero / positive | Answer digits 1 through 6 |
+| --- | --- | --- | --- |
+| 1 | 1378 / 1352 / 1318 / 324 / 354 / 330 | 2418 / 111 / 2527 | 742 / 2650 / 921 / 743 / 0 / 0 |
+| 2 | 2365 / 2006 / 1071 / 180 / 1202 / 676 | 3497 / 78 / 3925 | 693 / 4481 / 1509 / 747 / 42 / 28 |
+| 3 | 1383 / 1410 / 3883 / 178 / 682 / 428 | 3776 / 79 / 4109 | 613 / 3468 / 3345 / 500 / 30 / 8 |
+
+Anonymous shape replaces words and digit runs, retaining punctuation, signs and spacing. A shorter dictionary of cue words is only one route to the label. The elementary sample had 60 shared unordered arithmetic pairs between action and edit, 22 between action and invariance, one between action and echo. These are within-training overlaps. Do not call a family-local holdout global.
+
+For the primary development action member the five-word rule separated 64/64 matched pairs, two words only 43/64. Even a writer given the correct opcode and always using display order gets **58/64** supported values before decoding. Of 22 subtractions only six ask for reversed order. The secondary member yields 48/64 with 16 reversed subtractions. This is why a balanced all-four test matters. None of these deterministic baselines measures model accuracy.
+
+## Prospective practice
+
+[Generator](../../scripts/iii_analysis/curriculum.py) `iii-semantic-practice-v1`, isolated from both experimental arms and production. Each family has 960 practice and 240 development roots with four prompts per root. Independently seed task cells, depth, clock and the joint fact/display sampler. Preserve the whole root across deterministic replacements, capped at 256 attempts. Verify arithmetic independently through reference labels, real tokenization, program validation and bounded execution. The audit admitted 14,400 distinct prompts. Development was reserved first. No overlap between the 4,114 practice and 1,161 probe unordered arithmetic pairs, or with 2,758 registered development and transfer pairs. This does not establish novelty against every historical training decomposition. The protected final set was untouched.
+
+- **Choice** swaps which of two directives is active on the same facts. Both clause orders, equal decision offset, word multiset, answer sign and length, optional third record, five operations, with and without cues. Compare call versus retrieval on each matched pair.
+- **Visible** repeats a verified signed result across two decompositions, addition and subtraction, both record orders and alternate wording. Balance one through four digits. Exclude literal result magnitudes. During engineering a narrow one-digit operand pool exhausted replenishment against the probe. Broadened the sampling span for short operands before admission, retaining all exclusions.
+- **Order** crosses display and query reversals with a third record. Half the roots use it in a second operation with a register reference. The others leave it irrelevant. This is an operand probe and is unsuitable alone as routing practice.
+
+Practice counts follow. Width, sign and digit traits refer to computations. Carries and borrows count arithmetic steps with at least one such boundary, so a composition can contribute twice. Decimal boundary means within one of a power from 10 through 10,000.
+
+| Family | Calls / rows | Widths 1–5 | Negative / zero / positive | Repeat | Internal zero | Boundary | Carry / borrow | Fields | Assistant | Retries |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| choice | 1920/3840 | 88 / 1832 / 0 / 0 / 0 | 928 / 8 / 984 | 214 | 0 | 52 | 162 / 152 | 7680 | 15120 | 2637 |
+| order | 3840/3840 | 272 / 2186 / 942 / 432 / 8 | 1906 / 10 / 1924 | 730 | 298 | 142 | 1696 / 1182 | 21120 | 18824 | 1135 |
+| visible | 3840/3840 | 960 / 960 / 960 / 960 / 0 | 1920 / 0 / 1920 | 1760 | 756 | 1252 | 448 / 1602 | 15360 | 19200 | 766 |
+
+Each practice family has 240/480/240 roots at depths 1/2/3 and 240 each for the four clock states. All four variants share one depth and clock. The two- and five-word rules each fell to 2,400/4,800 on the combined choice set. Token length, word bag and suffix scored 480/960 on the probe, anonymous shape 512/960. Word bag and suffix had zero seen keys, so the latter two chance scores are majority fallback. This does not rule out other shortcuts. The [first measured baseline](PERFORMANCE.md#routing-interventions-on-the-parent) scored only the registered exploratory prefix.
+
+| Family | Split | Ordered rows and depth SHA-256 |
+| --- | --- | --- |
+| choice | practice | `49cb31eda69db0a2858d4caad9b43e90987816dfa72fa4e6fd407bf7e310a355` |
+| order | practice | `7b890e751950cbdb9f59b8f8bd1fda213dd1ff7b97bdb06ac0c5cd0b5dbc44c0` |
+| visible | practice | `67cf02b11c26996c0db36e7d600ec9bf6802cc402fff64782ee00c298935314d` |
+| choice | probe | `828bf0218974a6d285f061076fa7651c75577baedf61f57f2817845953b4f07b` |
+| order | probe | `e4889dc102ba565afad62d7a94410f005fa04860d9d8d3599899836126a4fddc` |
+| visible | probe | `094fc760eedf7a99280ef077d7d5d1b37de8082891c5679ac45de9e36941382f` |
+
+Retain the signed aggregate under the row 368 [study receipt](PERFORMANCE.md#study-receipts). Regeneration must match before use. No mixture change has been admitted.

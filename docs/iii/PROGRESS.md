@@ -2,11 +2,28 @@
 
 Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.md) before continuing. Log genuine check results and clean Git milestones here. Historical decisions stay closed. Engineering readiness and hardware qualification are separate.
 
-## Current handoff · December 14, 2026
+## Current handoff · December 15, 2026
 
 ### Overnight experimental exception
 
-See the [time and custody limits](OPERATIONS.md#matched-foundation-window). Both arms must leave the reviewed production checkpoint unchanged. Check the private execution record, ledger and experiment status for live work. No automatic production continuation.
+**Closed, December 15, 2026.** [Matched result and uncertainty](PERFORMANCE.md#matched-foundation-result) · [Next decision](#proposed-next-decision) · [Verification](OPERATIONS.md#matched-foundation-window). All 16 jobs on rows 356–371 completed once without recovery. Start 03:32:08 UTC (December 14 at 21:32:08 Central). Last campaign charge closed 06:06:59 UTC. The original deadline was 11:32:08 UTC with the final half hour reserved. Unused window authority cannot be carried forward.
+
+**Production remains stopped at stage zero.** The immutable `foundation-band` pin and live head still match at 25,175. The production optimizer, source, cursors, opening and broad milestones, rolling pair and passing row 354 decision remain intact. Two isolated experimental endpoints reached 28,247. Each has its own pin, two rolls, complete journal and independent restore evidence. Neither replaces the production model. Keep every endpoint and its evidence. The protected tier remains sealed.
+
+**No-go for pairing.** Both arms scored zero of 64 all-four subtraction roots. The treatment removed duplicate addresses but always chose reverse display order. It missed the copying gate and Python retention relative to the parent. The arms solved exactly the same 247/1,408 required presentations. The candidate called unnecessarily on all 256 direct temporal questions, the control on none. [Routing](PERFORMANCE.md#routing-interventions-on-the-parent) and [long numerical readout](PERFORMANCE.md#where-the-parent-loses-digits) need separate interventions. The zero-residual pointer showed no alignment advantage across independent facts.
+
+**Budget at row 371.** Total charged 8,309.012 seconds since row 355, including 7,074.348 broad, 33.139 preparation and 1,201.525 other reviews and analysis. Evaluation ceiling usage includes another 22.940 seconds of periodic reviews already counted inside training, giving 1,224.465 of 5,400. Remaining III balance 564,542.105 seconds (156.817 hours), of which 370,671.648 broad and 193,870.457 other. The nested data allowance has 26,583.839 seconds left. Physical project allocation 33,123,672,064 of 41,843,545,600 bytes leaves 6,572,389,888 after the separate 2 GiB allowance. Free disk exceeded 164 GiB against the 15 GiB floor. Recheck before any new decision.
+
+### Proposed next decision
+
+**C. Run one isolated semantic routing test before extended training.** This is a proposal only. No new branches or evaluations are authorized. The five-word classifier already predicts every call label in 1,024 future elementary batches. The parent failed to distinguish a single pair in the new matched choice prefix despite perfect verified answers. Extra exposure to the unchanged elementary labels would not falsify that shortcut.
+
+1. Require a new exception for one successor from the production parent. Use the retained A as a fixed benchmark only if the starting tensors, original compiled training path, ordered natural batches, rate, depth, clocks, cadence and exposure can be matched and verified. This follow-up is selected after seeing A. It is a diagnostic comparison with an archived reference, weaker than a fresh preregistered replication. If matching fails, stop and redesign.
+2. Hold everything else fixed. In each period replace eight of the 16 action roots with [choice practice](DATA.md#prospective-practice) restricted to addition and subtraction. Match calls, direct decisions, operation totals, depth and short signed widths. Keep half the ordinary action rehearsal. Audit the actual selected roots, overlap and field counts before admission. No pointer, optimizer, new objective, natural stream change or wider arithmetic in this test.
+3. Repeat 256 events and 2,816 text steps, about 59 minutes at measured speed. Budget at most 5,400 training seconds and 1,800 review seconds, separately charged. Use the original native Standard science and binding reviews and the identical 120 untouched choice roots for A and the new successor. Do not tune on those roots. Allow about 4.01 GB of durable growth for three successor inventories, production rotation plus one pin, and 512 MiB of evidence. Keep both independent reserves.
+4. Freeze before admission. Require at least 24 net additional correctly separated pairs of 240, with the 2,000-draw paired 95% lower bound above zero over 120 roots. Require improvements on cue-present and paraphrased requests, no loss of clean retrieval, no increase in false calls (including the 256 direct temporal controls) and at least four additional supported joint answers across at least three roots. Preserve familiar all-four and both directions, required calls, original foundation gates, and pooled and Python BPB within 2% of both A and parent. Stop at any integrity or resource failure. Investigate a sustained 5% throughput loss and pause at 10%. Better routing alone cannot justify integration. No automatic adoption.
+
+**12–24 active hour outlook.** Retain the production head pending the test. A foundation-only extension cannot span that interval. Only 47,230,976 additional text targets fit under its 15% cap. In a separately approved elementary continuation use one event per nine text updates. At an assumed 2,800–3,200 charged natural targets/s, 12 training hours would yield 121–138M targets and about 52–60k event rows. Allow a separate science review at the first eligible 30% boundary, roughly 189M more targets or 16.4–18.7 training hours from the parent. Stop there for review. A hypothetical 24 training hours would yield 242–276M and 105–120k rows if permitted to continue, close to the 40% cap. Assessments and downtime consume additional wall time. At 3,260/s the 850,190,336 remaining natural targets alone would take 72.4 broad hours. Sustaining at least 2,294/s on average would fit the current broad balance before further experiments. These are estimates from foundation, with no measured elementary throughput or new authority.
 
 ### Operand binding diagnostic
 
@@ -16,7 +33,7 @@ See the [time and custody limits](OPERATIONS.md#matched-foundation-window). Both
 
 **Custody.** Fresh-process restore reproduced the next work, schedule, loss and both tensor digests. Both rolls, all three pins, the registered source set and the journal verified unchanged. No gaps or replay. At boundary 355 the III ledger has **159.125 hours left**, including 104.929 qualification/broad and 54.196 other. Project allocation is 28.24 GiB of 38.97 GiB. Both reserves remain intact.
 
-The [science pass](#foundation-science-review) stands. The subsequent exception is limited to the isolated comparison and its research work. Leave the production head and sealed evaluation untouched.
+The [science pass](#foundation-science-review) stands. The subsequent exception covered only the isolated comparison and its research work. Leave the production head and sealed evaluation untouched.
 
 ### Foundation science review
 

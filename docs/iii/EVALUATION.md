@@ -99,7 +99,7 @@ At this early foundation exposure, the useful continuation signals are improving
 
 ## Foundation repair preparation · supplementary only
 
-The [offline entry point](../../scripts/iii_foundation/__main__.py) imports the production tokenizer, generator, reference verification, scoring and schedule. The training process never imports these tools. They do not change the authenticated source set or the registered science review. Run the following from a clean checkout with the registered local data. These CPU commands have no model loader.
+The [offline entry point](../../scripts/iii_foundation/__main__.py) imports the production tokenizer, generator, reference verification, scoring and schedule. The production training process never imports these tools. They do not change the authenticated source set or the registered science review. Run the following from a clean checkout with the registered local data. These CPU commands have no model loader.
 
 ```sh
 uv run --frozen python -m scripts.iii_foundation panel
@@ -123,7 +123,7 @@ Each condition has 256 autonomous retrievals and 256 computations each under aut
 
 ### Binding receipt replay
 
-The operator authorized only the [binding evaluation](PERFORMANCE.md#operand-binding-at-25175). The [foreground runner](../../scripts/iii_foundation/diagnostic.py) verified the head against the immutable pin and passing science receipt, bound the registered data, scripts, ordered panel and ledger tail, and consumed one immutable decision on row 355. It held both locks during inference, enforced the existing guards, restored the full optimizer and next-work witness, and checked both tensor digests afterward. The separate `iii-binding` phase draws from the other-work allowance. It cannot advance a stage or substitute for the science report. Its ticket remains spent.
+The row 355 decision authorized only the [binding evaluation](PERFORMANCE.md#operand-binding-at-25175). The [foreground runner](../../scripts/iii_foundation/diagnostic.py) verified the head against the immutable pin and passing science receipt, bound the registered data, scripts, ordered panel and ledger tail, and consumed one immutable decision on row 355. It held both locks during inference, enforced the existing guards, restored the full optimizer and next-work witness, and checked both tensor digests afterward. The separate `iii-binding` phase draws from the other-work allowance. It cannot advance a stage or substitute for the science report. Its ticket remains spent.
 
 With local receipts and the registered tokenizer, verify the outcome on CPU without opening weights or issuing another decision.
 
@@ -133,7 +133,7 @@ uv run --frozen python -m scripts.iii_foundation.diagnostic results
 
 The command checks identities, completion, presentation order and denominators. It rebuilds the prompts locally, replays each dispatched program and verifies the recorded execution status, writer fields, value matches and equivalence. It matches the generated token digest including stop and turn against the target and separately against the selected program’s return. This retrospective analysis cannot influence inference. The paired changes compare each variation with familiar conditions on the same roots. In `change_from_familiar` the metrics are clean retrieval, supported marker computation, autonomous supported joint and exact verified readout. The duplicate interval uses four binary marker calls per root only when every marker call is binary.
 
-The numerical continuation supplement remains unscored. No further evaluation, promotion or training follows from these results.
+The numerical continuation supplement was unscored at that boundary. A separate decision later authorized the [completed position study](PERFORMANCE.md#where-the-parent-loses-digits).
 
 ### Matched comparison decision rules
 
@@ -149,7 +149,11 @@ From the same immutable foundation parent at the first review band, request exac
 
 **Use in generation.** Require at least four net additional autonomous supported exact replies out of 256 familiar computations with gains across at least three roots, no loss of required calls or clean retrieval and no increase in false calls on this condition. Report the paired intervals, all-four autonomous scores and the number of roots improving, regressing or unchanged. If only the writer improves, report a writer effect and stop short of claiming integration. Keep science copy, verified echo and paired substitution counts at least as high as control. Require pooled and Python BPB within 2% of both the parent and control on identical documents. Preserve all registered criteria independently. Any unexplained coverage, recovery or tensor mismatch, nonfinite state or resource trip stops the test. Investigate sustained 5% throughput loss and pause at 10%. Failure to complete either arm or an interval including zero on the primary contrast leaves the comparison inconclusive.
 
-**No branch is admitted.** A valid comparison requires a new operator exception for two sequential, individually charged successors and separately bound recovery and assessment decisions. The single production head must remain untouched. The existing managed worker cannot implement this by rewinding its cursor. Retain both records and the control result. No winner automatically replaces the head. If a second successor is declined, a single prospective change could show progress over time but cannot isolate pairing from additional exposure.
+**At preregistration no branch was admitted.** A valid comparison requires a new operator exception for two sequential, individually charged successors and separately bound recovery and assessment decisions. The single production head must remain untouched. The existing managed worker cannot implement this by rewinding its cursor. Retain both records and the control result. No winner automatically replaces the head. If a second successor is declined, a single prospective change could show progress over time but cannot isolate pairing from additional exposure.
+
+### Matched study disposition
+
+The subsequent exception and its two arms are [closed](OPERATIONS.md#matched-foundation-window). The [registered contrast](PERFORMANCE.md#binding-and-usable-answers) is inconclusive and multiple safeguards failed. The science reports used protocol `3ae47273fb633f15e20e4fdc9d3562154286a5afac6e69c7a42d61ed8e73df3f`, panel `a32d15f998be48515a0c87ecc814febb124cfc5626f3eaaff45adbcf67aaf4ff` and document order `cd469c8a239e446b4b93391425b2c6f3d145761d6f19329d069bd04bffeb086a`. Standard used 5,689 presentations on 768 development roots plus 168 language documents per arm. Each matched binding review used 5,120 presentations. The context tests, direction-neutral measures, same-presentation overlap, pointer and prospective data measurements are exploratory.
 
 ### Literal pointer diagnostic
 

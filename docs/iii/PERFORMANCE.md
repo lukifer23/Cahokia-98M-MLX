@@ -814,7 +814,7 @@ Every supplied-marker program was a valid, single subtraction followed by HALT. 
 
 The [predeclared triage](EVALUATION.md#matched-comparison-decision-rules) specified a **reverse** deficit or at least 10% duplicate addresses on familiar marker-supplied binary operations. Forward was worse, so the directional condition failed. Duplicates occurred on **26/256 (10.16%)**, across 14/64 roots. This is the minimum qualifying count. The descriptive root interval of 5.47% to 15.63% spans 10%. The duplicate criterion supports **testing** matched reversals. It cannot establish the cause or justify promotion.
 
-I recommend the [bounded matched supervision comparison](#offline-matched-exposure) before changing the architecture. Keep the registered all-four, reverse-improvement, forward-retention, transfer, autonomous and language requirements unchanged. An increase in reverse hits alone could be another positional switch. Test routing with matched wording in a separate future experiment. The prepared reversal candidate leaves the lexical association intact. Neither experiment is authorized. Stage zero remains stopped.
+I recommend the [bounded matched supervision comparison](#offline-matched-exposure) before changing the architecture. Keep the registered all-four, reverse-improvement, forward-retention, transfer, autonomous and language requirements unchanged. An increase in reverse hits alone could be another positional switch. Test routing with matched wording in a separate future experiment. The prepared reversal candidate leaves the lexical association intact. At that point neither experiment was authorized. The later operator exception covered the comparison below. Stage zero remains stopped.
 
 ### Binding receipts
 
@@ -830,3 +830,311 @@ Ledger row **355** charged **154.317 seconds** of a conservative 600-second diag
 | [CPU replay](https://github.com/lukifer23/Cahokia-98M-MLX/commit/f834acf47c30c499a3c4ce2e6e0401165f06ad52) | `f834acf47c30c499a3c4ce2e6e0401165f06ad52` |
 
 The local [results command](EVALUATION.md#binding-receipt-replay) reads authenticated evidence and emits aggregate counts. Per-presentation evidence remains private.
+
+## Matched foundation result
+
+**December 15, 2026. Reject adoption of paired practice.** The trial completed. Neither arm solved all four combinations of query and display order on a single familiar root. The registered primary contrast is inconclusive. The candidate also failed forward retention, copying and several independent safeguards. The production model remains at 25,175 with its foundation pass intact.
+
+### Design and exposure
+
+The [frozen decision rules](EVALUATION.md#matched-comparison-decision-rules) were triggered solely by 26/256 duplicate addresses on the parent. The expected reverse deficit was absent. Both isolated successors restored the same model and full optimizer from `foundation-band`. No opening rehearsal, extra calls, rewinding of production, new layers or change of objective. Sixteen consecutive periods per arm produced 2,816 natural updates (11,534,336 targets) and 256 event updates (4,096 rows). Both stopped at 28,247 with 25,879 text steps, 2,352 fresh event steps and 106,000,384 cumulative natural targets. All 16 steps before the first changed batch had identical losses. The first covering checkpoints also matched in both tensor digests.
+
+A continued the production recipe. B used `iii-action-reversal-v1` with 128 mixed, 64 subtraction-only and 64 addition-only action roots. Each arm saw 256 calls per operation, 64/128/64 per operation at depths 1/2/3. Both had 2,560 routing decisions, 512 calls and 2,048 supervised fields. The treatment also changed target concentration slightly. Interpret any difference as the effect of this combined data change on one trajectory.
+
+| Arm | Assistant labels | Place labels | 1 digit − / + | 2 digits − / + | Distinct action values | Effective count | Top frequency /512 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| control | 14985 | 7465 | 100 / 111 | 134 / 167 | 71 | 58.77 | 18 |
+| paired | 14992 | 7472 | 103 / 111 | 141 / 157 | 69 | 56.56 | 22 |
+
+### Binding and usable answers
+
+Each row reuses 64 underlying problems. A root has two displays and two query directions per display. Forward means the left operand occurs earlier. The first five metrics use supplied markers. The remaining metrics distinguish autonomous calls, supported correct executions with a correct terminated response, unnecessary calls, clean retrieval and supplied verified responses. A valid sandbox result alone earns no credit for support.
+
+| Condition | Arm | All four /64 | Fwd /128 | Rev /128 | Duplicates | SUB | Calls | Joint | False | Clean | Verified |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| familiar | control | 0 | 15 | 118 | 26 | 256 | 256 | 133 | 0 | 254 | 256 |
+| familiar | paired | 0 | 0 | 128 | 0 | 256 | 256 | 128 | 0 | 253 | 256 |
+| names | control | 0 | 0 | 128 | 0 | 256 | 256 | 128 | 0 | 210 | 256 |
+| names | paired | 0 | 0 | 128 | 0 | 256 | 256 | 128 | 0 | 211 | 256 |
+| range | control | 0 | 11 | 115 | 28 | 256 | 256 | 126 | 0 | 251 | 256 |
+| range | paired | 0 | 0 | 128 | 0 | 256 | 256 | 128 | 0 | 253 | 256 |
+| wording | control | 0 | 0 | 0 | 12 | 0 | 0 | 0 | 256 | 0 | 256 |
+| wording | paired | 0 | 0 | 128 | 0 | 256 | 0 | 0 | 256 | 0 | 256 |
+| distractor | control | 0 | 41 | 0 | 0 | 256 | 256 | 41 | 0 | 255 | 256 |
+| distractor | paired | 0 | 44 | 0 | 0 | 256 | 256 | 44 | 0 | 254 | 256 |
+
+Counts without an explicit divisor are out of 256. All supported marker matches in this panel were reference programs. There were zero additional structural or probe matches and two accidental value matches per arm with distractors. Neither arm gained any all-four root with new names or wider values. Familiar autonomous all-four exact was 0/64 in both. Both readers faithfully emitted every wrong familiar value (123/123 A and 128/128 B). In particular, a correct opcode on 256/256 cases coexisted with a wrong operand pair almost half the time.
+
+| Familiar contrast | B − A (pp) | 95% root interval (pp) | Improved / regressed / tied roots |
+| --- | --- | --- | --- |
+| autonomous/all_four_supported | 0.00 | 0.00, 0.00 | 0 / 0 / 64 |
+| autonomous/all_four_supported_exact | 0.00 | 0.00, 0.00 | 0 / 0 / 64 |
+| autonomous/calls | 0.00 | 0.00, 0.00 | 0 / 0 / 64 |
+| autonomous/supported_exact | -1.95 | -4.69, 1.17 | 5 / 10 / 49 |
+| direct/calls | 0.00 | 0.00, 0.00 | 0 / 0 / 64 |
+| direct/clean | -0.39 | -1.95, 1.17 | 2 / 3 / 59 |
+| marker/all_four_supported | 0.00 | 0.00, 0.00 | 0 / 0 / 64 |
+| marker/forward_supported | -11.72 | -18.75, -5.47 | 0 / 12 / 52 |
+| marker/reverse_supported | 7.81 | 3.91, 12.50 | 10 / 0 / 54 |
+| marker/supported | -1.95 | -4.69, 1.17 | 5 / 10 / 49 |
+| verified/exact | 0.00 | 0.00, 0.00 | 0 / 0 / 64 |
+
+Paired bootstrap with 2,000 resamples of 64 roots. Constant zero differences give a degenerate interval, with no evidence of a positive population effect. The primary requirement was +8 roots and a strictly positive lower endpoint. B improved reverse by ten but lost 15 forward. It gained on five roots for autonomous joint performance (minimum three), but lost on ten and finished five replies behind A (minimum net +4). Calls and false calls held. Clean retrieval fell by one.
+
+**Exploratory symmetry check.** The fixed second-minus-first rule scores 128/256 here. A emitted that program 215 times, the opposite 15 times and second-minus-second 26 times. B emitted second-minus-first **256 times**. It eliminated duplicates by settling on one order. A and B achieved 51.95% and 50% balanced accuracy, with worse-direction accuracy 11.72% and 0%. Holding the query fixed, both displays were supported on 12/128 pairs in A and 0/128 in B. Holding the display fixed, both queries were supported on 10/128 and 0/128. The corresponding same-tape counts on query reversal were 102 and 128. All four retrievals were clean despite inconsistent computation on 62/64 and 61/64 roots. Familiar median correct-address margins in logits follow.
+
+| Direction / address | A | B |
+| --- | --- | --- |
+| forward/left | -0.2276 | -0.2585 |
+| forward/right | -0.1907 | -0.2127 |
+| reverse/left | 0.2606 | 0.2657 |
+| reverse/right | 0.2316 | 0.2153 |
+
+### Development science and retention
+
+Standard native, identical 768 development roots and 168 documents, no protected evaluation. The three primary numerical outcomes must each retain A's count. B missed all three. Paired intervals are absolute percentage points across the 64 roots for each metric.
+
+| Primary /64 | Parent | A | B | B − A 95% interval (pp) |
+| --- | --- | --- | --- | --- |
+| actions | 43 | 43 | 44 | 0.00, 4.69 |
+| computation | 23 | 27 | 27 | 0.00, 0.00 |
+| copy | 63 | 64 | 42 | -45.31, -23.44 |
+| echo | 41 | 50 | 38 | -29.69, -7.81 |
+| edited | 0 | 0 | 0 | 0.00, 0.00 |
+| integrated | 0 | 0 | 0 | 0.00, 0.00 |
+| invariance | 34 | 39 | 36 | -12.50, 3.13 |
+| joint_edits | 0 | 0 | 0 | 0.00, 0.00 |
+| joint_registers | 0 | 0 | 0 | 0.00, 0.00 |
+| missing | 0 | 0 | 0 | 0.00, 0.00 |
+| registers | 0 | 0 | 0 | 0.00, 0.00 |
+| substitution | 40 | 46 | 32 | -32.81, -10.94 |
+| transition | 0 | 0 | 0 | 0.00, 0.00 |
+
+A passed all ten original predicates. B passed nine. Copying was 42/64 against a 48 minimum. B copied 36/41 one-to-three-digit and 6/23 longer numbers. It produced 64 correct signs, 42 correct widths and 58 terminations with zero calls. The respective minimum echo and paired substitution counts were 16 and 4. Both cleared them, including the required sign and length coverage. Those minimums do not override the retention checks.
+
+| Autonomous | Parent | A | B |
+| --- | --- | --- | --- |
+| call_recall | 704/1408 | 695/1408 | 705/1408 |
+| false_calls | 0/1216 | 0/1216 | 256/1216 |
+| correct_direct | 626/1216 | 546/1216 | 486/1216 |
+| valid_execution | 704/704 | 695/695 | 961/961 |
+| computation | 260/1408 | 266/1408 | 263/1408 |
+| autonomous_joint | 224/1408 | 266/1408 | 263/1408 |
+
+**Where the 256 false calls occurred.** The registered *familiar subtraction* false-call check passed. The broader science panel exposed a different result. All of B's false calls came from the 64 temporal roots with four clock states each. Every execution was valid, but the program fingerprint and generated output were identical across all 256 presentations. None of the three checkpoints answered these questions correctly, even though only B called. This is a routing regression on an existing capability gap. It does not show that the clock projection lost information.
+
+| Temporal questions | Unnecessary calls | Mean marker probability | Minimum / median / maximum marker margin (logits) |
+| --- | --- | --- | --- |
+| Parent | 0/256 | 0.000000285 | −17.750 / −15.818 / −11.969 |
+| A | 0/256 | 0.001330 | −10.688 / −6.418 / −4.461 |
+| B | 256/256 | 0.335079 | +0.078 / +1.297 / +2.344 |
+
+The marker competes against the strongest individual vocabulary token. A probability below one half can still win greedy decoding. The temporal family was outside regular foundation practice. A future routing intervention should retain this slice as a negative control.
+
+Restricting joint success to supported programs gives 208, 247 and 247 out of 1,408 required presentations. Repeated edits and clocks share roots. Among executions yielding a correct value, reference / structural / finite-probe / accidental counts were 192 / 49 / 0 / 19, 195 / 52 / 0 / 19, 150 / 97 / 0 / 16 respectively.
+
+The aggregate tie survives a presentation-level join on root, request and member. The exact same 247 required presentations passed in both arms. There were no gains or losses on this supported joint criterion. Of 307 changed tape fingerprints, 297 changed the selected program with both arms calling and ten changed whether a call was made. Output fingerprints include token IDs, stopping reason and control state. Some changed programs are equivalent. The supported flag itself never changed on these 1,408 cases. This exploratory join has no role in the original decision.
+
+| Family | Required | Supported joint in both | Changed call | Changed tape or presence | Changed output |
+| --- | --- | --- | --- | --- | --- |
+| action | 128 | 65 | 1 | 44 | 9 |
+| edit | 256 | 42 | 0 | 42 | 64 |
+| invariance | 192 | 108 | 0 | 64 | 20 |
+| register | 256 | 0 | 2 | 114 | 111 |
+| reduction | 256 | 0 | 7 | 43 | 154 |
+| records | 128 | 32 | 0 | 0 | 26 |
+| integrated | 192 | 0 | 0 | 0 | 133 |
+| All | 1408 | 247 | 10 | 307 | 517 |
+
+| Verified visible computation | A exact | B exact | A right width | B right width |
+| --- | --- | --- | --- | --- |
+| all | 1309/1408 | 1281/1408 | 1373/1408 | 1381/1408 |
+| negative | 635/683 | 618/683 | 652/683 | 657/683 |
+| positive | 660/711 | 649/711 | 707/711 | 710/711 |
+| zero | 14/14 | 14/14 | 14/14 | 14/14 |
+| digits1 | 155/155 | 155/155 | 155/155 | 155/155 |
+| digits2 | 768/768 | 768/768 | 768/768 | 768/768 |
+| digits3 | 365/365 | 357/365 | 365/365 | 363/365 |
+| digits4 | 16/110 | 0/110 | 79/110 | 89/110 |
+| digits5 | 5/6 | 1/6 | 6/6 | 6/6 |
+| digits6 | 0/4 | 0/4 | 0/4 | 0/4 |
+
+These are answers to verified returns on the same computation prompts, independent of routing or writing.
+
+| BPB | Parent | A | B | B vs parent | B vs A | Groups worse B vs parent |
+| --- | --- | --- | --- | --- | --- | --- |
+| dialogue | 1.76288 | 1.73720 | 1.74212 | -1.18% | 0.28% | 7/24 |
+| educational | 1.34495 | 1.36845 | 1.36772 | 1.69% | -0.05% | 20/24 |
+| encyclopedic | 1.59547 | 1.57418 | 1.57927 | -1.02% | 0.32% | 13/24 |
+| math | 1.51310 | 1.49856 | 1.50221 | -0.72% | 0.24% | 8/24 |
+| pooled | 1.48521 | 1.48646 | 1.48969 | 0.30% | 0.22% | 89/168 |
+| python | 1.33423 | 1.35780 | 1.36386 | 2.22% | 0.45% | 18/24 |
+| records | 1.56667 | 1.56389 | 1.56730 | 0.04% | 0.22% | 12/24 |
+| science | 1.51677 | 1.50315 | 1.50298 | -0.91% | -0.01% | 11/24 |
+
+B cleared the 2% limits on pooled BPB and relative to A on Python. Its Python deterioration from the parent exceeded 2%. On the 24 matched Python groups, the unweighted mean difference was +0.03447 BPB (95% interval +0.01319 to +0.05545). This retention rule applies to the measured ratio. A single seed and simultaneous change in exposure to code do not isolate why Python changed.
+
+### Where the parent loses digits
+
+`iii-echo-position-v1`, Standard, rows 357 and 365. Sixty-four development roots supply two returns per root. Free, unrestricted generation solved 41/64 genuine, 40/64 adjacent and 40/64 on both. Of 128 presentations, **79/79 with up to three digits** were exact, versus **2/49 with four or more**. Width was correct on 83/128. Exactness by width 1–6 was 35/35, 22/22, 22/22, 2/25, 0/21 and 0/3. Splitting by feature gives 41/64 negative, 40/64 nonnegative, 18/47 repeated digits, 3/23 internal zeros and 8/15 boundaries. These overlapping subsets have different width distributions.
+
+First errors were 21 premature turns and 26 wrong digits. The latter broke down as 1, 18, 2 and 5 at digits one through four. **23 of 26** repeated the immediately preceding digit. No first-error sign reversal or overrun. One unformatted output makes the scored sign count 127. On still-correct prefixes with 6, 5, 4, 3, 2, 1 and 0 digits remaining, the next decision survived on 2/3, 23/23, 48/48, 52/70, 62/74, 81/97, 81/81. A reached decision is conditional on earlier success.
+
+**Teacher forcing.** Supply the correct prefix for each position, keeping the same verified payload. Role and token report whether the correct selector role and vocabulary ID respectively ranked first, including ties. The two probability columns average the probability assigned to the corresponding *correct* target. Overlapping rows must not be summed.
+
+| Decision | n | Role top | Token top | Selector end | Vocabulary end | p(role) | p(token) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| sign | 64 | 64 | 64 | 0 | 0 | 0.9995 | 0.9999 |
+| width4/digit1 | 25 | 25 | 25 | 0 | 0 | 0.8552 | 0.9886 |
+| width4/digit2 | 25 | 0 | 7 | 0 | 0 | 0.1636 | 0.2878 |
+| width4/digit3 | 25 | 19 | 20 | 0 | 0 | 0.4983 | 0.6846 |
+| width4/digit4 | 25 | 13 | 4 | 12 | 21 | 0.3942 | 0.1727 |
+| long/remaining6 | 3 | 0 | 2 | 0 | 0 | 0.0114 | 0.5824 |
+| long/remaining5 | 24 | 21 | 24 | 0 | 0 | 0.8661 | 0.9925 |
+| long/remaining4 | 49 | 46 | 49 | 0 | 0 | 0.8006 | 0.9897 |
+| long/remaining3 | 49 | 21 | 31 | 0 | 0 | 0.4349 | 0.6189 |
+| long/remaining2 | 49 | 40 | 33 | 3 | 6 | 0.4952 | 0.5983 |
+| long/remaining1 | 49 | 13 | 4 | 36 | 45 | 0.2392 | 0.0881 |
+| early_stop | 21 | 4 | 0 | 17 | 21 | 0.1839 | 0.0301 |
+| wrong_digit | 26 | 7 | 0 | 0 | 0 | 0.2735 | 0.0692 |
+| turn | 128 | 128 | 128 | 128 | 128 | 0.9710 | 1.0000 |
+
+The turn itself is easy after a complete gold prefix on this panel. The model frequently behaves as though the answer is already complete one digit too early. The selector was wrong on 36/47 first failures. On 11/47 it was correct but the vocabulary still missed, including four early turns. The errors implicate both stages. These observations cannot identify whether particular selector errors caused the vocabulary failures. The training audit found no three-digit or longer foundation action returns. Explicit positions have helped [synthetic addition](https://arxiv.org/abs/2405.17399), a different task from reading an executed integer. Test broader visible-context supervision before adding a length head.
+
+**Measurement correction.** Row 357 used softmax over a matrix of positions in the supplementary probe. Discard those confidence values. Row 365 normalized each row over its last axis, checked unit mass and reproduced free responses and ranks. Only corrected probabilities appear here. Both measurements were charged. The affected statistic has no training or promotion role.
+
+**Context.** Row 366 kept operands, execution, value, metadata and clock fixed while exposing the arithmetic in the prompt. Verified exact fell to 76/128, with 76/79 short and 0/49 long. Five losses, no gains, paired root interval −8.59 to 0.00 points. Autonomous calls occurred 128/128 times but only four executions were supported and three also produced exact terminated replies. This isolates excellent short-result readout from far weaker program construction.
+
+### Routing interventions on the parent
+
+On the same displays the subtraction wording was paraphrased and a suffix asked the model to ignore a word. Each row contains 128 direct requests and 128 calculations drawn from 64 roots. Substituting a familiar operation word for a neutral word changed every routing decision. A future five-keyword label rule does not describe today's model.
+
+| Ignored word | Direct calls | Required calls | Clean direct | Supported joint |
+| --- | --- | --- | --- | --- |
+| table | 0 | 0 | 59 | 0 |
+| times | 0 | 0 | 66 | 0 |
+| minus | 128 | 128 | 0 | 63 |
+| plus | 128 | 128 | 0 | 64 |
+
+Prepending a different key with the same value left 127/128 clean retrievals. An earlier, superseded entry for the same key left 105/128. Both gave 64/128 supported joint answers and 128/128 verified replies. The missing-key request scored 0/64 despite making no calls. These perturbations change surface form and context length. [HANS](https://aclanthology.org/P19-1334/) motivates counterexamples to superficial rules in language inference. Here the task is a routing decision.
+
+The [prospective practice data](DATA.md#prospective-practice) allowed a separate out-of-template test on row 371. Rebuilt the manifest before scoring 3,552 presentations on 336 development roots. The other 384 development roots remain unscored. Each choice root has two matched decisions per action type. Of 240 pairs **zero** got both routing decisions right. The 120-root bootstrap is constant zero. Full vocabulary, Standard, frozen parent.
+
+| Group | Required | Called | Supported autonomous | Joint | Supported with marker | Verified exact |
+| --- | --- | --- | --- | --- | --- | --- |
+| choice/all | 240 | 47 | 4 | 4 | 12 | 240 |
+| visible/width1 | 96 | 48 | 25 | 25 | 36 | 96 |
+| visible/width2 | 96 | 48 | 33 | 33 | 48 | 96 |
+| visible/width3 | 96 | 48 | 27 | 14 | 37 | 69 |
+| visible/width4 | 96 | 48 | 34 | 0 | 48 | 0 |
+| order/steps1 | 240 | 0 | 0 | 0 | 36 | 215 |
+| order/steps2 | 240 | 160 | 0 | 0 | 0 | 158 |
+
+On 240 choice retrievals, 48 false calls and 140 clean replies. These routing failures occur before the arithmetic engine runs. Conversely the 34 supported four-digit calculations with no joint successes show a separate serialization failure. These probes are exploratory, with one model and dependent variants. They do not alter the registered decision.
+
+### Additional depth on the same parent
+
+Row 364 used 192 matched intermediate development roots, 1,422 presentations per depth and 84 documents. Timing below is for document scoring and decoding within the same managed session. Cache warm-up and execution order may affect it.
+
+| Invocations | Pooled BPB | Python BPB | Echo /16 | Both /16 | Supported /352 | Joint /352 | Docs s | Decode s |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1.47723 | 1.33164 | 9 | 8 | 67 | 56 | 9.33 | 40.61 |
+| 2 | 1.47347 | 1.32549 | 9 | 8 | 67 | 56 | 11.12 | 46.53 |
+| 3 | 1.47321 | 1.32516 | 9 | 8 | 67 | 60 | 13.29 | 52.76 |
+
+Fast to Standard improved mean document BPB by 0.00345 (paired change −0.00416 to −0.00276). Across 656 autonomous presentations there were seven corrections and seven regressions, and 15 corrections with no losses on 368 verified presentations. Standard to Deep yielded eight autonomous corrections and one regression, six verified corrections and no verified losses. The latter mean document BPB change was −0.00016 (−0.00039 to +0.00005). All four additional supported joint hits came from **one** already correctly computed problem repeated under four clocks. No demonstrated broad computational gain. The first-pass writer has no later revision step. Results from [large recurrent-depth pretraining](https://arxiv.org/abs/2502.05171) cannot supply that missing evidence here.
+
+### Conditional pointer screen
+
+After the failed comparison, rows 369–370 tested an isolated [position-selection prototype](EVALUATION.md#literal-pointer-diagnostic) inspired by [Pointer Networks](https://arxiv.org/abs/1506.03134). No optimized weights. Its 74,240 parameters were a seeded 24,576-weight key projection and zero-initialized role and slot terms of 49,152 and 512 weights. At initialization, 256/256 familiar proposals retained exact native scores. The role and slot gradient norms were 6.018 and 0.217. Key gradient was zero as expected. FP32 parameter and two-moment storage would cost 0.85 MiB. The isolated two-literal eager increment measured 0.244 ms per marker. No full training speed estimate follows.
+
+Cross-display gradient alignment on the same facts looked promising (writer −0.796, pointer +0.759). A harder check compared directions on different facts. Each of 64 test roots was averaged over both displays and a fixed bank of 64 subtraction-only practice contrasts, then bootstrapped over test roots.
+
+| Condition | Writer | Pointer | Pointer minus writer | 95% interval |
+| --- | --- | --- | --- | --- |
+| familiar | 0.02323 | 0.01303 | -0.01021 | -0.01810, -0.00290 |
+| names | 0.00631 | -0.00032 | -0.00663 | -0.00974, -0.00366 |
+| range | 0.02499 | 0.01305 | -0.01194 | -0.01899, -0.00512 |
+| wording | 0.01644 | 0.00789 | -0.00855 | -0.01311, -0.00375 |
+
+No condition passed the transfer screen. This rules out taking the within-fact advantage alone as justification for training this initialization. It does not test a trained pointer. In 256 cached versus full-prefix checks, literal states matched. Maximum relative marker and writer differences were 0.00473 and 0.00145, maximum absolute writer-logit difference 0.1027, and zero decoded tapes changed. Preserve the production architecture.
+
+### Optimization and cost
+
+| Arm | Charged s | Natural/s charged | Natural/s sync | Event s/update sync | Saves s | Health s | MLX peak GiB |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| control | 3537.902 | 3260.219 | 3330.123 | 0.703 | 10.437 | 11.436 | 2.411 |
+| paired | 3536.446 | 3261.562 | 3331.599 | 0.702 | 10.306 | 11.504 | 2.411 |
+
+Both rates divide the 11,534,336 natural labels by time across **both** streams. Neither throughput investigation threshold tripped. The first application, two roughly 20-minute rolls and final boundary were published at updates 25,176, 26,222, 27,269 and 28,247. Both inherited the validation clock and recorded two health reviews, first at 25,360 and again at 26,949 (A) or 26,950 (B). The last two verified generations remain independently recoverable, with an immutable pin at the endpoint. End-of-arm observations showed AC power, no thermal warning and 211.56 MiB swap used on both. MLX peak is allocator telemetry, not total unified memory pressure.
+
+| Arm | Stream | Clipped / steps | Median norm | Median multiplier | Preparation s | Forward + backward s | Reduction s | Optimizer s |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| control | text | 2554/2816 | 1.172 | 0.853 | 3.47 | 2492.16 | 39.93 | 746.47 |
+| control | event | 197/256 | 2.405 | 0.416 | 1.62 | 107.98 | 3.36 | 68.08 |
+| paired | text | 2552/2816 | 1.175 | 0.851 | 3.46 | 2491.01 | 39.64 | 746.49 |
+| paired | event | 197/256 | 2.606 | 0.384 | 1.77 | 107.86 | 3.37 | 68.07 |
+
+Per-label NLL in nats. First and last quarters comprise 704 natural updates or 64 event updates each. Diagnostics overlap and must not be added.
+
+| Training term | A early / late | B early / late | A overall | B overall |
+| --- | --- | --- | --- | --- |
+| natural | 3.6561 / 3.6595 | 3.6565 / 3.6600 | 3.6456 | 3.6458 |
+| assistant | 0.1469 / 0.2220 | 0.1292 / 0.1698 | 0.1984 | 0.1717 |
+| direct | 0.0261 / 0.0787 | 0.0318 / 0.0603 | 0.0740 | 0.0644 |
+| fields | 0.4860 / 0.3630 | 0.3940 / 0.3822 | 0.4123 | 0.3936 |
+| left | 0.9359 / 0.7174 | 0.7505 / 0.7454 | 0.7865 | 0.7466 |
+| marker | 0.0042 / 0.0033 | 0.0053 / 0.0008 | 0.0215 | 0.0021 |
+| opcode | 0.0380 / 0.0078 | 0.0378 / 0.0188 | 0.0375 | 0.0404 |
+| places | 0.2137 / 0.2314 | 0.2032 / 0.1846 | 0.2246 | 0.2221 |
+| returned | 0.2725 / 0.3717 | 0.2309 / 0.2841 | 0.3273 | 0.2840 |
+| right | 0.9322 / 0.7191 | 0.7499 / 0.7455 | 0.7879 | 0.7468 |
+| routing | 0.0249 / 0.1521 | 0.0607 / 0.0416 | 0.1170 | 0.0699 |
+| termination | 0.1268 / 0.2112 | 0.1109 / 0.0892 | 0.1611 | 0.1126 |
+
+Median component gradient norms and actual endpoint displacement relative to each parent tensor group's L2 norm. Zero medians can reflect inactivity on many batches. Endpoint movement is a net vector change across both streams.
+
+| Group | A text | B text | A event | B event | A change % | B change % |
+| --- | --- | --- | --- | --- | --- | --- |
+| bridge | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 14.027 | 13.712 |
+| clock | 0.0008 | 0.0008 | 0.0011 | 0.0010 | 23.374 | 23.131 |
+| embedding | 1.0011 | 0.9992 | 0.7631 | 0.6392 | 43.236 | 43.178 |
+| final_norm | 0.0870 | 0.0881 | 0.0420 | 0.0383 | 4.528 | 4.635 |
+| message | 0.0158 | 0.0157 | 0.0099 | 0.0054 | 17.900 | 17.665 |
+| outer | 0.5803 | 0.5797 | 0.7921 | 0.8393 | 70.278 | 70.289 |
+| reader | 0.0000 | 0.0000 | 0.2854 | 0.2659 | 21.964 | 21.780 |
+| shared | 0.0798 | 0.0795 | 0.3036 | 0.2410 | 68.930 | 69.131 |
+| writer | 0.0000 | 0.0000 | 0.8500 | 0.7653 | 5.155 | 7.108 |
+
+The first update was ordinary text. All three auxiliary gradients were zero. Relative movement still measured 0.03340% reader, 0.03035% writer and 0.00745% bridge. The stored [Adam](https://arxiv.org/abs/1412.6980) moments under the actual implementation (β₁ 0.9, β₂ 0.95, no bias correction or decay for this group) predicted that movement to below 4.2 × 10⁻⁹ RMS in each group. Both first covers agreed. One step cannot apportion total movement between streams or establish damage. Leave clipping and optimizer settings unchanged.
+
+### Study receipts
+
+| Ledger | Job | Git | Seconds | SHA-256 of result |
+| --- | --- | --- | --- | --- |
+| 356 | prepare | 9f12b4b | 11.920 | `8b9ad8ddfc6e28114fe69399f702c336adf876daa29f63a09895d24070f4776e` |
+| 357 | echo | 9f12b4b | 11.364 | `69901ae87d7158c90403a4a52692ed44430db71709e21578054e5d73e5477e19` |
+| 358 | control | 9f12b4b | 3537.902 | `7dbdc8530b77738baae81a748cebe9563a58784edbc91347199b8c77b90ac371` |
+| 359 | paired | 9f12b4b | 3536.446 | `fd54a12529887b9ce3b87f4996212b772533cf8ed7e75c04daa59fd43c5eba71` |
+| 360 | science-control | 9f12b4b | 221.955 | `d85798d68fdcc507b3660493a459a65d70bdf549a31732d3110c87f1036e80ea` |
+| 361 | binding-control | 9f12b4b | 159.460 | `cff0add4c641e6e3ca26e3bf32de4c997c7085c0d23278197dfa5200602889be` |
+| 362 | science-paired | 9f12b4b | 229.709 | `1d81394d1fd15be846d54ac6ea94ab1a99f70910ef5b386b7ce957cde2e89427` |
+| 363 | binding-paired | 9f12b4b | 160.603 | `0e731c323a518a4570708797df4e0e08c817ba8b0309bcc48f52250e5d2b4b15` |
+| 364 | depth | 9f12b4b | 178.107 | `3d27c7736d076f23893671d7418724ddec4281a2e6905fbb25b8aa3df33bf91e` |
+| 365 | confidence | 09aa6e3 | 11.515 | `809f251db0064af539e6a15476fddae6d318e6e88497ff91c9e2cd79a8512c7a` |
+| 366 | context | 09aa6e3 | 74.047 | `a77da92a0b6075d88268b83652d018c1d552ec7315dbf13acbe13f0474c928f6` |
+| 367 | compare | 09aa6e3 | 8.609 | `5bdb8b6eca99d410cd1220dd4c1cb6e85100c82945f3a17751d7a148e444ddf8` |
+| 368 | audit | 09aa6e3 | 21.219 | `92504a021323ad5abf5e238aa936b7d6183108412f3073aaf758ef6f87fa0c8e` |
+| 369 | pointer | dac9fac | 6.716 | `38c10ea68f001903056597bd75e222258e038f894aaab381850ff56c47d79ba8` |
+| 370 | geometry | f059d8a | 16.856 | `0b6ab31cf94990444995e99e44e9db76e6b1016cc1f0791397688c3077651348` |
+| 371 | practice | f1da428 | 122.584 | `b2f3ed43e88eed11947b6d11e127137371b8c0f695952eb588dd30462d4d9749` |
+
+The two training results above identify the endpoints. Supplementary report containers also include measured margins or other supporting evidence. The production head remains the [original foundation pin](#first-foundation-review-boundary).
+
+| Checkpoint | Model digest | Optimizer digest |
+| --- | --- | --- |
+| Parent | `b92374c376c84b0ba5f8bcce913de7ce8a41a09fcdbc0ca41a25ef3cc9fc1448` | `0d1c93c9496842ebd5da5e4fb0e908375ab906210b5aeaec9abc3ae83103cabc` |
+| A | `21d388a6cffb6c3d124576f68e57539a2283ec4c2444388190a18a6493de9375` | `c64726c8a3cd184783ddfd602040e720550c22292d741a8462ec3864a4a748d1` |
+| B | `923768f1244d19f7922534f485ef4041f08aacaff0d90a1edc083962bdba95cf` | `22f8f3168db108201ac5dabd4c456d4847cd2944ea0ef1800449d92130a3a4fd` |
+
+The ordered natural input digest was `8755134a8348a07d3089b8223efb39cb8bbb1c0a4eae80c2656b275febe61d15` and schedule digest `8953a197d782141395d1fe30dffa4d42665e20ab17dff7eb5fc37f8f37abfaa4`. Order and per-step work were verified from the journals. Independent science and binding processes reproduced each endpoint's optimizer, counters, next work and loss. Window receipt-set digest `598a0b2c6a36587de19f9644119d7a12dc14adb0cbe4fdd74dfd50302349e3e2`. See [local replay](OPERATIONS.md#matched-foundation-window). No failed ledger attempts, recoveries, extra optimizer applications or change to production.

@@ -2,6 +2,17 @@
 
 Paths below are relative to `src/cahokia/iii` unless specified. Commands use `P=uv run --frozen python` as shorthand. In shell use `uv run --frozen python` directly. The production authorization in [the master plan](MASTER_PLAN.md#production-authorization) supersedes the approval column for data, qualification, two active hours of broad training and one hour of development assessment. Results below describe prior engineering checks unless explicitly dated. This matrix tracks implementation separately from empirical capability.
 
+### Matched study verification · December 15, 2026
+
+| Check | Implementation and command | Actual evidence | Limits |
+|---|---|---|---|
+| Exposure, work identities, budget categories, isolation | `scripts/iii_pair`, `P -m unittest tests.iii.test_matched` | Both real Metal arms completed. Frozen natural order and all 6,144 journal entries reconciled. | Both tickets spent. No crash recovery needed. |
+| Restore, decision and same-example join | `scripts/iii_analysis`, `P -m scripts.iii_analysis` | Verified all 16 receipts, parent and both pin/roll inventories. Reproduced the failed decision and 247 identical supported joint cases. Additional checks rejected reversed roots and a missing presentation. | Read-only with private artifacts, idle machine and unchanged head. |
+| Prefix confidence, matched data, literal pointer, causal controls | `CAHOKIA_III_MLX_CPU=1 uv run --frozen python -m unittest tests.iii.test_overnight tests.iii.test_repair tests.iii.test_matched` | 24 passed. Actual receipts include corrected confidence, the prospective development prefix and cross-fact transfer. | No trained pointer, production data change or new branch. |
+| III regression | `P -m unittest discover -s tests/iii`, repeat with `CAHOKIA_III_MLX_CPU=1` | 84 discovered. Default 64 passed and 20 opt-in checks skipped. Expanded 77 passed and 7 skipped. | Separate calibration, storage, admission, full review, step, boundary and profile opt-ins were outside this regression run. |
+
+The [measurements](PERFORMANCE.md#matched-foundation-result) and [data audit](DATA.md#foundation-corpus-audit) distinguish registered gates from additional observations. All decisions closed.
+
 ### Production evidence · December 14, 2026
 
 - [Source verification and packing](DATA.md#production-corpus--december-14-2026) passed on rows 332–344. Both tokenizers, all seven training domains, 168 development groups and 4,096 prospective procedural rows were checked on the Mac. The protected tier remains sealed.

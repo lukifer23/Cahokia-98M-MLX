@@ -2,7 +2,23 @@
 
 ## Matched foundation window
 
-The operator authorized exactly two isolated, sequential successors from the same immutable foundation pin. The private signed window begins on December 15 at 03:32:08 UTC (December 14 at 21:32:08 Central), ledger boundary 355. Stop computation at 11:02:08 UTC and finish verification, publication and handoff by 11:32:08 UTC. No reset on recovery. Preserve the exact [paired criteria](EVALUATION.md#matched-comparison-decision-rules). Each arm has 3,072 updates and 5,400 charged seconds including at most one verified resumption. Assessment time is capped at 5,400 seconds in total. All operations together have at most 28,800 charged seconds.
+**Closed after row 371.** All sixteen operations completed. No authorization remains to retry, extend, promote or train. Retain the [experimental endpoints and results](PERFORMANCE.md#study-receipts), the signed window and all journals separately from the unmodified production head.
+
+Read-only verification on the original machine with the private artifacts present and compute idle follows. Run from the repository root. Keep the output local.
+
+```sh
+uv run --frozen python -m cahokia.iii status
+uv run --frozen python -m cahokia.iii run-report
+uv run --frozen python -m cahokia.iii inspect
+uv run --frozen python -m cahokia.iii storage
+uv run --frozen python -m scripts.iii_analysis
+```
+
+The last command checks the ledger prefix through the last outcome, the parent, arm ancestry, schedule, journals, both recovery pairs, immutable pins, next-work witnesses and review identities. It reapplies the registered predicates, joins actual required presentations, and reads aggregate results from authenticated records. Compare the printed `receipts` digest to the report. This requires the production head still to be at the parent. It does not repeat inference, update weights, or authorize recomputation. The first-step auxiliary observations were captured before rotation. Preserve those private receipts.
+
+**Implementation note.** The original experimental preflight passed an already prefixed phase to a helper that adds `iii-`. That redundant check consulted the other-work pool for training. Both pools had ample room. The explicit broad balance check, actual locked ledger admission and charging used the correct category. Broad availability fell from 377,745.996 to 374,208.093 to 370,671.648 seconds. Fixed the redundant check in `09aa6e3` after both arms and their common reviews. No ledger edits or change to the pinned training implementation.
+
+**Original exception, now spent.** The operator authorized exactly two isolated, sequential successors from the same immutable foundation pin. The private signed window begins on December 15 at 03:32:08 UTC (December 14 at 21:32:08 Central), ledger boundary 355. Stop computation at 11:02:08 UTC and finish verification, publication and handoff by 11:32:08 UTC. No reset on recovery. Preserve the exact [paired criteria](EVALUATION.md#matched-comparison-decision-rules). Each arm has 3,072 updates and 5,400 charged seconds including at most one verified resumption. Assessment time is capped at 5,400 seconds in total. All operations together have at most 28,800 charged seconds.
 
 The isolated foreground entry is `uv run --frozen python -m scripts.iii_pair`. Use `status` for read-only monitoring. Every operation requires a new `propose` decision, inspection of the full digest-bound plan, and `run --approve` with that exact digest. The operator delegated approval within these limits. The experimental records live under the existing private III home in `matched-foundation`. No production supervisor changes. Training uses the recognized broad phase `iii-train`. Its time contributes to ledger-wide broad totals and the legacy throughput denominator while the production journal still counts only production updates. Use the arm journals and their own ledger rows to measure experimental rates.
 
