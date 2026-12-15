@@ -88,7 +88,7 @@ def addresses(reference, program):
     )
 
 
-def root_metrics(plan, responses, engine):
+def root_metrics(plan, responses, engine, *, observations=None):
     """One root in one condition. Never mix routing, forced calls or forced results."""
     cells = defaultdict(Counter)
     margins = defaultdict(list)
@@ -99,6 +99,9 @@ def root_metrics(plan, responses, engine):
         score = grade(e, response, engine)
         if not (0 <= score["marker"] <= 1 and math.isfinite(score["margin"])):
             raise ValueError("invalid routing evidence")
+        if observations is not None:
+            program = response.execution.program if response.execution is not None else None
+            observations.append(dict(index=index, program=program, **score))
         name = mode if e.required else "direct"
         a = cells[name]
         a.update(continuation(e.answer, response.text, response.stop))
@@ -121,6 +124,7 @@ def root_metrics(plan, responses, engine):
             direction = "forward" if e.program[0][1] < e.program[0][2] else "reverse"
             a[direction] += 1
             a[direction + "_supported"] += score["robust"]
+            a[direction + "_joint"] += score["robust"] and score["exact"]
     if set(cells) != {"autonomous", "direct", "marker", "verified"} or any(
         s["n"] != 4 for s in cells.values()
     ):
@@ -137,7 +141,7 @@ def root_metrics(plan, responses, engine):
 
 
 def measure(model, tok, engine, *, guard, binding):
-    """Future managed worker integration point. No CLI, weight access or training path."""
+    """Keep individual decisions private for paired checks on the same prompt."""
     from cahokia.iii.inference import intervention
 
     if not callable(guard):
@@ -151,9 +155,16 @@ def measure(model, tok, engine, *, guard, binding):
             )
             for i, mode, _ in plan.requests
         )
-        scores = root_metrics(plan, responses, engine)
+        observations = []
+        scores = root_metrics(plan, responses, engine, observations=observations)
         records.append(
-            dict(condition=condition, index=plan.index, scenario=plan.identity, scores=scores)
+            dict(
+                condition=condition,
+                index=plan.index,
+                scenario=plan.identity,
+                scores=scores,
+                observations=observations,
+            )
         )
     return sign(dict(protocol=VERSION, binding=binding, records=records))
 

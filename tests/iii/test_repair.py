@@ -75,6 +75,22 @@ class Binding(unittest.TestCase):
             fingerprint([[n, p.identity] for n, p in panel(self.c, self.t, self.e)]),
         )
 
+    def test_supplement_scope(self):
+        from scripts.iii_foundation.__main__ import manifest
+        from scripts.iii_foundation.diagnostic import validate_panel, check_scope
+        from cahokia.iii.artifacts import sign
+        from scripts.iii_foundation.binding import VERSION
+
+        scope = manifest(self.c, self.t, self.e)
+        validate_panel(scope)
+        for key in ("roots", "scenarios", "presentations"):
+            with self.assertRaises(ValueError):
+                validate_panel(dict(scope, **{key: scope[key] - 1}))
+        rows = [dict(scenario=p.identity, condition=n, index=p.index) for n, p in self.plans]
+        for changed in (rows[:-1], rows[::-1], rows[1:] + rows[1:2]):
+            with self.assertRaisesRegex(ValueError, "ordered roots"):
+                check_scope(sign(dict(protocol=VERSION, records=changed)))
+
     def test_labels_disagree_with_display(self):
         event = self.plans[0][1].events[1]
         ex = encode(event, self.t, self.e, 128)
