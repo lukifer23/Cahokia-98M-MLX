@@ -17,20 +17,24 @@ from cahokia.iii.admission import (
     stored_review,
 )
 from cahokia.iii.artifacts import check, read_json, root, sha, sign, space, write_json
-from cahokia.iii.config import Config, fingerprint
+from cahokia.iii.batch import operands
+from cahokia.iii.config import Config, TURN, fingerprint
 from cahokia.iii.corpus import Corpus, preparation
 from cahokia.iii.custody import USE
 from cahokia.iii.device import activate, check_memory
+from cahokia.iii.execution import support
 from cahokia.iii.limits import Limits
 from cahokia.iii.manager import verify_chain
 from cahokia.iii.protocol import ROOTS, TOKENS, gates, intervals
 from cahokia.iii.provenance import binding, clean_revision, lineage, validate_run
+from cahokia.iii.scoring import VALID, writer_counts
 from cahokia.iii.snapshots import digests, head, inspect, restore
 from cahokia.iii.state import verify_boundary
+from cahokia.iii.tokenizer import answer_ids, load
 
-from .__main__ import manifest
-from .binding import CONDITIONS, VERSION
-from .scoring import measure
+from .__main__ import cue, manifest
+from .binding import CONDITIONS, VERSION, panel
+from .scoring import measure, paired_change
 
 PANEL = "549b35763183997aa7aafa6c24f90e7fe783792259cda916389ff440b831df73"
 SECONDS = 600
@@ -190,8 +194,78 @@ def run_once(home, directory, approved, plan, cfg, run, data):
     return outcome
 
 
+def terminated(tok, number):
+    """Offline comparison to the recorded token digest, including the stop reason."""
+    ids = answer_ids(tok, str(number))
+    return fingerprint([ids[:-1], "turn", TURN])
+
+
+def replay(report):
+    """Rebuild the panel and check all actual calls. Never load a model or decode."""
+    cfg = Config.load()
+    run = validate_run(cfg, read_json(run_path() / "lineage.json"))
+    path = root("data", run["data_name"]) / "tokenizer.json"
+    if run["identity"] != report["binding"]["run"] or sha(path) != run["tokenizer"]:
+        raise ValueError("wrong replay lineage")
+    tok, engine = load(path), DecimalEngine()
+    counts = {name: Counter() for name in CONDITIONS}
+    for (name, plan), row in zip(panel(cfg, tok, engine), report["records"], strict=True):
+        if (name, plan.identity) != (row["condition"], row["scenario"]):
+            raise ValueError("binding inputs changed")
+        c = counts[name]
+        calls = {}
+        for (i, mode, _), obs in zip(plan.requests, row["observations"], strict=True):
+            e = plan.events[i]
+            if (
+                (i, mode, e.member, e.required)
+                != (obs["index"], obs["condition"], obs["member"], obs["required"])
+                or (obs["output"] == terminated(tok, e.answer)) != obs["exact"]
+                or (obs["program"] is not None) != (mode == "marker" or obs["called"])
+            ):
+                raise ValueError("presentation or answer mismatch")
+            calls[i, mode] = obs
+            if mode == "autonomous":
+                c["cue_agreement"] += cue(e.text) == obs["called"]
+            if obs["program"] is None:
+                continue
+            tape = tuple(map(tuple, obs["program"]))
+            inputs = operands(e)
+            result = engine.run(tape, inputs)
+            correct = e.required and result.status == "ok" and str(result.value) == e.answer
+            kind = support(engine, e.program, tape, inputs) if correct else None
+            if (
+                fingerprint(tape) != obs["tape"]
+                or result.status != obs["status"]
+                or correct != obs["computed"]
+                or kind != obs["equivalent"]
+                or (kind in VALID) != obs["robust"]
+                or (e.required and writer_counts(e.program, tape) != obs["writer"])
+            ):
+                raise ValueError("execution replay disagrees")
+            c["replayed"] += 1
+            if mode == "marker":
+                echoed = result.status == "ok" and obs["output"] == terminated(
+                    tok, result.value
+                )
+                c["echoed"] += echoed
+                c["echoed_wrong_value"] += echoed and not correct
+                c["wrong_value"] += result.status == "ok" and not correct
+                if len(tape) == 1 and tape[0][0] == 3:
+                    _, a, b = tape[0]
+                    c[f"sub/{a+1}/{b+1}"] += 1
+        for i in (1, 5):
+            c["unchanged_on_reversal"] += (
+                calls[i, "marker"]["tape"] == calls[i + 2, "marker"]["tape"]
+            )
+        c["all_clean"] += row["scores"]["direct"]["clean"] == 4
+        c["duplicate_roots"] += row["scores"]["marker"].get("duplicate", 0) > 0
+    return counts
+
+
 def summarize(report):
     check_scope(report)
+    audit = replay(report)
+    reference = report["records"][:: len(CONDITIONS)]
     result = {}
     for j, condition in enumerate(CONDITIONS):
         rows = report["records"][j :: len(CONDITIONS)]
@@ -212,6 +286,23 @@ def summarize(report):
                     gaps, f"{VERSION}/{condition}/{mode}/gap"
                 )
             cells[mode] = dict(total)
+        if cells["marker"].get("binary") == 4 * ROOTS:
+            audit[condition]["duplicate_rate"] = intervals(
+                [r["scores"]["marker"]["duplicate"] / 4 for r in rows],
+                f"{VERSION}/{condition}/marker/duplicate",
+            )
+        cells["replay"] = dict(audit[condition])
+        if j:
+            paired = {}
+            for mode, field in (
+                ("direct", "clean"),
+                ("marker", "supported"),
+                ("autonomous", "supported_exact"),
+                ("verified", "exact"),
+            ):
+                x, y = ([r["scores"][mode] for r in group] for group in (reference, rows))
+                _, paired[mode] = paired_change(x, y, condition, mode, field)
+            cells["change_from_familiar"] = paired
         result[condition] = cells
     return result
 

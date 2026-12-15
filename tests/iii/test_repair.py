@@ -91,6 +91,17 @@ class Binding(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "ordered roots"):
                 check_scope(sign(dict(protocol=VERSION, records=changed)))
 
+    def test_result_fingerprint_requires_correct_termination(self):
+        from scripts.iii_foundation.diagnostic import terminated
+        from cahokia.iii.config import DIGITS, MINUS
+
+        for number in (0, -10, 20, 99, -1010):
+            ids = ([MINUS] if number < 0 else []) + [DIGITS[int(x)] for x in str(abs(number))]
+            digest = terminated(self.t, number)
+            self.assertEqual(digest, fingerprint([ids, "turn", TURN]))
+            self.assertNotEqual(digest, fingerprint([ids, "length", None]))
+            self.assertNotEqual(digest, terminated(self.t, number + 1))
+
     def test_labels_disagree_with_display(self):
         event = self.plans[0][1].events[1]
         ex = encode(event, self.t, self.e, 128)
