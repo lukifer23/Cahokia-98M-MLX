@@ -1,7 +1,7 @@
 """Read-only CPU preparation and reporting. No operation can start a model."""
 
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 import json
 from pathlib import Path
 import re
@@ -11,7 +11,7 @@ from cahokia.compute.decimal import DecimalEngine
 from cahokia.iii.accounting import exclusive
 from cahokia.iii.admission import run_path, stored_review
 from cahokia.iii.artifacts import read_json, root, sha, sign
-from cahokia.iii.batch import event_batch
+from cahokia.iii.batch import arithmetic, event_batch
 from cahokia.iii.config import Config, fingerprint
 from cahokia.iii.manager import history, receipts
 from cahokia.iii.protocol import Review, panel as registered, metadata
@@ -21,9 +21,12 @@ from cahokia.iii.snapshots import head, inspect
 from cahokia.iii.state import opening_batch
 from cahokia.iii.tokenizer import load
 
-from .binding import VERSION, panel
+from .binding import VERSION, panel, verify_action
 from .curriculum import audit, example_id
 from .scoring import routing
+
+
+BOUNDARIES = frozenset(x for i in range(1, 11) for x in (10**i - 1, 10**i))
 
 
 def manifest(config, tok, engine):
@@ -83,6 +86,29 @@ def route_audit(config, tok, engine, run, digest):
     return dict(report=digest, groups=groups, cues=dict(counts), strata=strata)
 
 
+def return_counts(event):
+    """Single-instruction foundation calls. Count carries/borrows on signed magnitudes."""
+    ((op, a, b),) = arithmetic(event)
+    if op not in (2, 3):
+        raise ValueError("unexpected foundation return")
+    digits = event.answer.lstrip("-")
+    n = int(event.answer)
+    counts = Counter(rows=1)
+    counts["negative" if n < 0 else "positive" if n > 0 else "zero"] += 1
+    counts[f"width{len(digits)}"] += 1
+    counts["repeated"] += len(set(digits)) < len(digits)
+    counts["internal"] += "0" in digits[1:-1]
+    counts["boundary"] += abs(n) in BOUNDARIES
+    if op == 3:
+        b = -b
+    x, y = sorted((abs(a), abs(b)), reverse=True)
+    if a * b >= 0:
+        counts["carry"] += any(x // 10**i % 10 + y // 10**i % 10 >= 10 for i in range(10))
+    else:
+        counts["borrow"] += any(x // 10**i % 10 < y // 10**i % 10 for i in range(10))
+    return counts
+
+
 def prospective(config, tok, engine, run, name):
     if not re.fullmatch("[a-z][a-z0-9-]{0,62}", name):
         raise ValueError("invalid pin label")
@@ -106,6 +132,9 @@ def prospective(config, tok, engine, run, name):
         }
         index = 0
         cues = Counter()
+        actions = Counter()
+        directions = defaultdict(set)
+        returns = defaultdict(Counter)
         for path in paths:
             for row in receipts(path):
                 if row["identity"] not in committed:
@@ -121,6 +150,16 @@ def prospective(config, tok, engine, run, name):
                     if fingerprint(x.event.text) in tests:
                         raise ValueError("binding panel prompt occurred in training")
                     seen.add(example_id(x))
+                    if fresh and x.event.family == "action":
+                        verify_action(x, tok)
+                        actions["checked"] += 1
+                        if x.event.required:
+                            ((op, left, right),) = x.event.program
+                            facts = tuple(re.findall(r"([a-z]+)=(-?[0-9]+)", x.event.text))
+                            directions[facts, op].add((left, right))
+                            actions[f"op{op}/first{left}"] += 1
+                    if fresh and x.position >= 0:
+                        returns[x.event.family].update(return_counts(x.event))
                     if fresh and x.decision >= 0:
                         cues["decisions"] += 1
                         cues["positive"] += x.event.required
@@ -141,6 +180,12 @@ def prospective(config, tok, engine, run, name):
             parent=state["identity"],
             tensors=state["tensors"],
             chain=state["chain"],
+            actions=dict(
+                actions,
+                unique=len(directions),
+                both=sum(len(v) == 2 for v in directions.values()),
+            ),
+            returns=returns,
             cues=dict(cues),
             prospective=result,
         )

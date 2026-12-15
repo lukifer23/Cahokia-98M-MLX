@@ -211,6 +211,33 @@ class Pairing(unittest.TestCase):
             if key.startswith(("depth", "style", "availability")):
                 self.assertEqual(a["actions"]["counts"][key], b["actions"]["counts"][key])
 
+    def test_signed_distribution_on_real_training_returns(self):
+        from scripts.iii_foundation.__main__ import return_counts
+
+        counts = Counter()
+        for i in range(16):
+            batch = event_batch(self.c, self.t, self.e, 0, i)
+            for ex in batch.examples:
+                if ex.position < 0:
+                    continue
+                row = return_counts(ex.event)
+                counts.update(row)
+                # Independent whole-prefix overflow and underflow test on decimal suffixes.
+                a, b = operands(ex.event)
+                if ex.event.program[0][0] == 3:
+                    b = -b
+                x, y = sorted((abs(a), abs(b)), reverse=True)
+                mods = [10**j for j in range(1, 11)]
+                self.assertEqual(
+                    row["carry"], a * b >= 0 and any(x % m + y % m >= m for m in mods)
+                )
+                self.assertEqual(row["borrow"], a * b < 0 and any(x % m < y % m for m in mods))
+                self.assertEqual(row["width" + str(len(str(abs(a + b))))], 1)
+        self.assertEqual(counts["rows"], 128)
+        self.assertGreater(
+            min(counts[k] for k in ("carry", "borrow", "negative", "positive")), 0
+        )
+
     def test_control_and_random_access(self):
         changed = 0
         for i in range(2096, 2112):
