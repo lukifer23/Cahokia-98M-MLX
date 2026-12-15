@@ -157,7 +157,7 @@ Relative to the parent, A regressed 1.77% in Python BPB (17/24 worse, paired equ
 
 **Routing.** The routing intervention raised the rate of ranking the computation's call margin above the direct request from 105/240 to 211/240, and correct ranking in both clause orders from 20/120 to 94/120. Median paired margin difference rose from −0.0469 to +0.8125. Yet the intervention called 228 times when required and 199 times unnecessarily. Only 29/240 pairs straddled the decision threshold correctly, against zero for A. Future calibration must protect ordinary direct and temporal cases while varying clause polarity, including irrelevant computational language in direct requests. The existing prospective split gave 480/960 for word bag, literals, token count and character baselines and 512/960 for grammar. These narrow baselines do not rule out other shortcuts.
 
-**Reader.** The [position audit](PERFORMANCE.md#where-the-parent-loses-digits) already found 21 premature turns and 26 first wrong digits, 23 of which repeated the previous digit. At the second digit of four-digit targets, correct role selection was 0/25 with a forced correct prefix. Early executed-answer success therefore provides little evidence about long answers. Foundation's 1,312 returns of at least three digits came from neutral echo. We regenerated the [existing prospective generator](../../scripts/iii_analysis/curriculum.py) through the actual tokenizer and executor and reproduced its signed manifest. The visible practice panel provides 960 presentations at each width one through four, 1,920 per sign, 448 carries, 1,602 borrows, 1,252 boundary, 1,760 repeated-digit and 756 internal-zero presentations. These overlap. Each target has independent addition and subtraction constructions and both displays. No such data was used to update the reader.
+**Reader.** The [position audit](PERFORMANCE.md#where-the-parent-loses-digits) already found 21 premature turns and 26 first wrong digits, 23 of which repeated the previous digit. At the second digit of four-digit targets, correct role selection was 0/25 with a forced correct prefix. Early executed-answer success therefore provides little evidence about long answers. At broad-2h, 1,312 returns of at least three digits came from neutral echo. By foundation-band the cumulative count was 5,384. We regenerated the [existing prospective generator](../../scripts/iii_analysis/curriculum.py) through the actual tokenizer and executor and reproduced its signed manifest. The visible practice panel provides 960 presentations at each width one through four, 1,920 per sign, 448 carries, 1,602 borrows, 1,252 boundary, 1,760 repeated-digit and 756 internal-zero presentations. These overlap. Each target has independent addition and subtraction constructions and both displays. No such data was used to update the reader.
 
 ## Autonomous execution
 
@@ -204,8 +204,10 @@ Row 396 took 421.761 seconds. Native Standard development had 168 independent la
 | Reduction and integrated | 0 | 0 | 0 | 0 |
 | **Total joint /1,408** | **208** | **247** | **157** | **204** |
 | Supported executions /1,408 | 241 | 247 | 174 | 236 |
-| Clean direct /1,216 | 690 | 618 | 690 | 690 |
+| Historical mixed numerator, superseded | 690 | 618 | 690 | 690 |
 | False calls /1,216 | 0 | 0 | 0 | 0 |
+
+**[Correction](REFINEMENT.md#scope-and-correction).** The mixed row included exact uncalled computations. The parent and A delivered 626 and 546 clean direct answers out of 1,216 respectively. The original signed records remain intact.
 
 Both interventions failed the execution and joint retention floors. The frozen production embedding, optimizer, bridge, clock, reader, opcode scores and later slots remained intact. Inactive logits agreed exactly in all seven sampled domains. Pooled and Python BPB remained 1.485207 and 1.334233. Copying, echo, substitution, temporal transitions and missing controls were unchanged. The effect on records shows why unchanged later instruction slots cannot guarantee preserved multistep behavior. An initial address error can change every downstream register value.
 
