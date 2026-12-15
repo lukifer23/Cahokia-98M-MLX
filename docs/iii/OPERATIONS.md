@@ -13,6 +13,8 @@ uv run --frozen python -m cahokia.iii run-report
 
 The signed report is `15feedf2c8e4ec5026f15a55dc04e3b222b88674cc7d221af7a6bab2a31d8368`. Results check the ordered tickets and charges through row 388. The training row includes periodic validation. The review ceiling also covers those seconds. Use the ledger total for campaign accounting. The status command shows the live budget while the report stops at its own boundary.
 
+Regenerate the [public figure](../figures/iii-three-record.svg) with `python3 scripts/iii-display-figure.py`. It verifies the public aggregate checksum and requires no private data. On the original host, `uv run --frozen python -m scripts.iii-display-figure --verify-private` additionally checks every plotted value against the signed report.
+
 ### Supplementary display audit
 
 The following CPU replay checks the saved programs, display scores, output digests and familiar address margins. It uses the original registered tokenizer, deterministic panel generator and Wasmtime. It opens no model tensors. The generator places previously probed arithmetic pairs last. Only aggregate counts and median logits are printed. This replay is specific to these observed one-instruction subtraction programs.

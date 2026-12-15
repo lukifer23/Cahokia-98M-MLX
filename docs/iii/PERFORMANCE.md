@@ -1321,6 +1321,10 @@ Total charged **172.904 of 600 s**, including CPU preparation and the two fresh-
 
 **December 15, 2026 · Reject the insertion treatment.** The writer changed its preferred addresses without learning to select both requested keys. Retain the original production pin at 25,175. This is a single paired continuation with one seed. The [decision rules](EVALUATION.md#three-record-binding-screen) and [data treatment](DATA.md#three-record-action-exposure) were frozen at `91427e4bd5611d897b053284b79bb3a753249ad3`. A is the preserved unmodified continuation. Both endpoints are at 28,247.
 
+![Control and candidate literal address heatmaps and matched execution rates](../figures/iii-three-record.svg)
+
+[Public aggregate](../figures/iii-three-record.json) · [Figure source](../../scripts/iii-display-figure.py) · [Regeneration and receipt checks](OPERATIONS.md#three-record-replay)
+
 ### Display permutations
 
 Each of 64 fact sets contributes six displays with two subtraction directions, each paired with a direct question. Counts below use native Standard decoding. Differences are insertion minus A in percentage points with 95% intervals from 2,000 paired whole-root resamples. Shared observations within a fact set do not increase its weight. Resampling seeds include the metric name, so identical paired observations can have slightly different interval endpoints. Dashes denote measures without a registered interval.
