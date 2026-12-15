@@ -12,7 +12,7 @@ from cahokia.iii.protocol import ROOTS
 from cahokia.iii.schedule import Cursor
 from scripts.iii_foundation.binding import CONDITIONS, panel, verify_action
 from scripts.iii_foundation.curriculum import audit, example_id, matched_batches
-from scripts.iii_foundation.scoring import addresses, continuation
+from scripts.iii_foundation.scoring import addresses, continuation, paired_change
 from tests.iii.support import tokenizer
 
 
@@ -50,7 +50,9 @@ class Binding(unittest.TestCase):
                         self.assertTrue(protected(event))
                         self.assertEqual(event.program[0][0], 3)
                         result = self.e.run(event.program, operands(event))
-                        self.assertEqual((result.status, str(result.value)), ("ok", event.answer))
+                        self.assertEqual(
+                            (result.status, str(result.value)), ("ok", event.answer)
+                        )
                 for a, b in ((1, 3), (5, 7)):
                     x, y = p.events[a], p.events[b]
                     self.assertEqual(x.program[0][1:], y.program[0][1:][::-1])
@@ -104,6 +106,40 @@ class Binding(unittest.TestCase):
             value = self.e.run(tape, inputs)
             self.assertEqual(value.status, "ok")
             self.assertNotEqual(str(value.value), event.answer)
+
+    def test_ordered_vs_display_only_execution(self):
+        # Exact executor baselines on the real roots. Neither uses or represents a model.
+        display, ordered = [], []
+        for condition, plan in self.plans:
+            if condition != "familiar":
+                continue
+            for arm, follow_query in ((display, False), (ordered, True)):
+                row = Counter()
+                for event in plan.events:
+                    if not event.required:
+                        continue
+                    tape = event.program if follow_query else ((3, 0, 1),)
+                    value = self.e.run(tape, operands(event))
+                    field = (
+                        "forward_supported" if event.program[0][1] == 0 else "reverse_supported"
+                    )
+                    row[field] += value.status == "ok" and str(value.value) == event.answer
+                row["all_four_supported"] = int(sum(row.values()) == 4)
+                arm.append(row)
+        for key, gain in (
+            ("forward_supported", 0),
+            ("reverse_supported", 1),
+            ("all_four_supported", 1),
+        ):
+            _, paired = paired_change(display, ordered, "familiar", "marker", key)
+            self.assertEqual(paired["n"], 64)
+            self.assertEqual(paired["improved"], 64 * gain)
+            self.assertEqual(paired["interval"], [gain, gain])
+            self.assertTrue(paired["constant_observations"])
+        with self.assertRaises(ValueError):
+            paired_change(display, ordered[:-1], "familiar", "marker", "reverse_supported")
+        with self.assertRaises(ValueError):
+            paired_change(display, ordered * 2, "familiar", "marker", "all_four_supported")
 
     def test_registered_echo_teacher_prefixes(self):
         from scripts.iii_foundation.readout import pairs
@@ -168,7 +204,9 @@ class Pairing(unittest.TestCase):
             )
             self.assertEqual(arm["actions"]["results"], 512)
         for d, n in ((1, 16), (2, 32), (3, 16)):
-            self.assertEqual([v["modes"][f"depth{d}/mode{k}"] for k in (0, 2, 3)], [2 * n, n, n])
+            self.assertEqual(
+                [v["modes"][f"depth{d}/mode{k}"] for k in (0, 2, 3)], [2 * n, n, n]
+            )
         for key in a["actions"]["counts"]:
             if key.startswith(("depth", "style", "availability")):
                 self.assertEqual(a["actions"]["counts"][key], b["actions"]["counts"][key])

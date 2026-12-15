@@ -19,7 +19,9 @@ def continuation(target, text, stop):
     got = text.removeprefix("-")
     minus = target.startswith("-")
     signed = minus == text.startswith("-")
-    boundary = (len(want) > 1 and set(want[1:]) == {"0"} and want[0] == "1") or set(want) == {"9"}
+    boundary = (len(want) > 1 and set(want[1:]) == {"0"} and want[0] == "1") or set(want) == {
+        "9"
+    }
     c = Counter(n=1, turn=int(stop == "turn"), exact=int(text == target and stop == "turn"))
     numeric = decimal_score(target, text)
     for key in ("formatted", "sign", "length", "magnitude"):
@@ -74,6 +76,8 @@ def addresses(reference, program):
     op, a, b = program[0] if program else (0, -1, -1)
     return dict(
         invoked=1,
+        empty=int(not program),
+        extra=int(len(program) > 1),
         opcode=int(op == 3),
         left=int(a == left),
         right=int(op > 1 and b == right),
@@ -109,6 +113,8 @@ def root_metrics(plan, responses, engine):
                 a.update(addresses(e.program, response.execution.program))
             a["valid"] += score["valid"]
             a["value"] += score["computed"]
+            if score["computed"]:
+                a["agreement/" + score["equivalent"]] += 1
             a["supported"] += score["robust"]
             a["value_exact"] += score["computed"] and score["exact"]
             a["supported_exact"] += score["robust"] and score["exact"]
@@ -152,6 +158,31 @@ def measure(model, tok, engine, *, guard, binding):
     return sign(dict(protocol=VERSION, binding=binding, records=records))
 
 
+def paired_change(before, after, name, mode, field):
+    """Each independent root contributes a proportion, including misses on uncalled rows."""
+    denom = (
+        1
+        if field.startswith("all_four_")
+        else 2 if field in ("forward_supported", "reverse_supported") else 4
+    )
+    if (
+        len(before) != ROOTS
+        or len(after) != ROOTS
+        or any(type(r[field]) is not int or not 0 <= r[field] <= denom for r in before + after)
+    ):
+        raise ValueError("bad paired numerator or sample size")
+    deltas = [(v[field] - u[field]) / denom for u, v in zip(before, after, strict=True)]
+    if field == "calls" and mode == "direct":
+        deltas = [-d for d in deltas]
+        field = "false_calls_avoided"
+    return field, dict(
+        intervals(deltas, f"{VERSION}/{name}/{mode}/{field}"),
+        improved=sum(d > 0 for d in deltas),
+        regressed=sum(d < 0 for d in deltas),
+        unchanged=sum(d == 0 for d in deltas),
+    )
+
+
 def compare(left, right):
     """Pair by semantic root within each condition. Return only aggregate counts and intervals."""
     for report in (left, right):
@@ -184,6 +215,8 @@ def compare(left, right):
                     if (
                         row["forward"] != 2
                         or row["reverse"] != 2
+                        or row["forward_supported"] + row["reverse_supported"]
+                        != row["supported"]
                         or not (
                             0
                             <= row["supported_exact"]
@@ -207,27 +240,20 @@ def compare(left, right):
                     counter["mean_margin"] /= ROOTS
                 return dict(counter)
 
+            program = [
+                "all_four_supported",
+                "all_four_supported_exact",
+                "supported_exact",
+                "forward_supported",
+                "reverse_supported",
+            ]
             fields = {
                 "direct": ["clean", "calls"],
                 "verified": ["exact"],
-                "marker": ["all_four_supported", "all_four_supported_exact"],
-                "autonomous": ["all_four_supported", "all_four_supported_exact", "calls"],
+                "marker": program,
+                "autonomous": [*program, "calls"],
             }[mode]
-            paired = {}
-            for key in fields:
-                denom = 1 if key.startswith("all_four") else 4
-                if any(not 0 <= r[key] <= denom for r in x + y):
-                    raise ValueError("bad numerator")
-                deltas = [(v[key] - u[key]) / denom for u, v in zip(x, y, strict=True)]
-                if key == "calls" and mode == "direct":
-                    deltas = [-value for value in deltas]
-                    key = "false_calls_avoided"
-                paired[key] = dict(
-                    intervals(deltas, f"{VERSION}/{name}/{mode}/{key}"),
-                    improved=sum(d > 0 for d in deltas),
-                    regressed=sum(d < 0 for d in deltas),
-                    unchanged=sum(d == 0 for d in deltas),
-                )
+            paired = dict(paired_change(x, y, name, mode, k) for k in fields)
             result[name][mode] = dict(before=totals(x), after=totals(y), paired=paired)
     return result
 

@@ -516,3 +516,25 @@ A future 16-period exposure would contain 64 matched subtraction roots, 256 even
 - **Avoid hard exclusions.** A program can legitimately use the same operand twice. Banning repeats cannot fix the five reversed subtractions at 6,243, where both inputs were already distinct. Extra recurrent passes cannot alter the first-pass proposal. The present evidence does not justify changing clipping or the optimizer.
 
 [Min et al.](https://aclanthology.org/2020.acl-main.212/) tested subject/object inversion on language inference. Their results motivate controlled reversals here. [Counterfactual augmentation experiments](https://aclanthology.org/2022.acl-long.256/) found narrow perturbations can preserve other shortcuts, motivating independent changes to names, values and display order. [Gur-Arieh et al.](https://arxiv.org/abs/2510.06182) distinguished positional and lexical retrieval in other models. [Kim et al.](https://aclanthology.org/2020.emnlp-main.308/) tested contextual operand pointers with pretrained encoders on algebra. These are precedents for the tests. None estimates the likely gain for Cahokia.
+
+## Foundation repair preparation
+
+### Routing and competing explanations
+
+At the two-hour Standard intermediate review, a rule requesting computation whenever the prompt contains a standalone “plus” or “minus” agreed with greedy routing on **644/656** decisions and on every decision within **170/176** roots that had autonomous trials. These are agreements with the model, not accuracy against the task. The [CPU replay](EVALUATION.md#foundation-repair-preparation--supplementary-only) verifies the development receipt and rejoins each observation to its generated prompt by scenario identity and request position.
+
+| Underlying requirement | Presentations | Calls | CALL at least one logit below best alternative |
+| --- | ---: | ---: | ---: |
+| Required, cue present | 178 | 177 | 0 |
+| Required, cue absent | 174 | 8 | 165 |
+| Direct, cue absent | 304 | 3 | 299 |
+
+All 178 cued cases required computation. No direct trial in this panel contained either cue. The 16 action roots had 27 calls on 32 required rows and none on 32 retrieval rows, of which 22 were answered correctly. The five missed action calls were multiplication. The taught operation and prompt surface are confounded. The cue might stand for familiar operations or templates. Attribution needs both the unseen paraphrase and the irrelevant mention on direct prompts. A small margin adjustment would leave at least 165 of the 167 missed calls unresolved. Do not add a routing threshold.
+
+### Conditional pointer design
+
+Test the [paired-practice alternative](EVALUATION.md#matched-comparison-decision-rules) first. Only consider changing the architecture if address errors also persist on familiar training contexts. A possible additive term on each **literal** logit is the dot product of its first-pass projected key with a marker query plus a slot-role offset, divided by the square root of rank. Derive character spans from the same strict integer scan that feeds execution. Map the end digit to the final token of the occurrence in the user segment, including control offsets. Repeated numbers must retain separate positions. Reject incompatible alignments. Leave the clock unchanged. Do not redirect constant or intermediate register logits, alter the legal-address mask or execute a partial program.
+
+At rank 32, initialize the two role-query matrices and all slot offsets to zero, the key matrix to finite nonzero values. This makes the initial added logits exactly zero. Field cross-entropy can train the queries and offsets immediately. The key matrix gets no gradient from this term until queries move. Execution stays discrete. Test exact zero-step equivalence, gradient onset and full versus cached parity on duplicates, signed literals, distractors, constants and prior writes. Require a new authenticated source and optimizer inventory, zero moments only on the 74,240 new auxiliary coordinates, retained global steps and bit-identical inherited state. Preserve the previous generation for recovery.
+
+The two marker projections plus projected literal keys and 16 address scores cost about 49,152 + 25,088 × literal count multiply-accumulates per call, or 99,328 with two literals. The 2 KiB cache estimate assumes projected BF16 keys for at most 32 literals per sequence. Gathering from a full prefill needs the positions known in advance. Benchmark alignment, gathering, cache writes, memory and charged Metal throughput before adoption. Arithmetic cost alone says little about synchronization. A causally available key at a literal end can see the preceding name but cannot see a later query. Test whether changing only the query actually exchanges the two selected addresses. No pointer weights or optimizer state were added.

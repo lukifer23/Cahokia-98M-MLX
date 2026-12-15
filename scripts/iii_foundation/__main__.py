@@ -46,25 +46,41 @@ def manifest(config, tok, engine):
     )
 
 
+def cue(text):
+    return bool(re.search(r"\b(plus|minus)\b", text))
+
+
 def route_audit(config, tok, engine, run, digest):
     # Only an existing, committed development assessment. Never construct a final panel.
     r = stored_review(run, digest)
     groups = routing(r)
     counts = Counter()
+    strata = {}
     plans = registered(config, tok, engine, Review(**r["settings"]))
     for plan, z in zip(plans, r["roots"], strict=True):
         if any(z[k] != v for k, v in metadata(plan).items()):
             raise ValueError("routing root changed")
+        agree = []
         for (j, mode, _), x in zip(plan.requests, z["rows"], strict=True):
             if mode != "autonomous":
                 continue
-            cue = bool(re.search(r"\b(plus|minus)\b", plan.events[j].text))
+            present = cue(plan.events[j].text)
+            agree.append(present == x["called"])
+            kind = "required" if x["required"] else "direct"
+            key = kind + ("/cued" if present else "/uncued")
+            cell = strata.setdefault(key, Counter())
+            cell["rows"] += 1
+            cell["calls"] += x["called"]
+            cell["deficit_at_least_one"] += x["margin"] <= -1
             counts["rows"] += 1
-            counts["cued"] += cue
-            counts["needed_with_cue"] += cue and x["required"]
-            counts["call_with_cue"] += cue and x["called"]
-            counts["agreement"] += cue == x["called"]
-    return dict(report=digest, groups=groups, cues=dict(counts))
+            counts["cued"] += present
+            counts["needed_with_cue"] += present and x["required"]
+            counts["call_with_cue"] += present and x["called"]
+            counts["agreement"] += agree[-1]
+        if agree:
+            counts["roots"] += 1
+            counts["all_decisions_match"] += all(agree)
+    return dict(report=digest, groups=groups, cues=dict(counts), strata=strata)
 
 
 def prospective(config, tok, engine, run, name):
@@ -106,10 +122,9 @@ def prospective(config, tok, engine, run, name):
                         raise ValueError("binding panel prompt occurred in training")
                     seen.add(example_id(x))
                     if fresh and x.decision >= 0:
-                        cue = bool(re.search(r"\b(plus|minus)\b", x.event.text))
                         cues["decisions"] += 1
                         cues["positive"] += x.event.required
-                        cues["matches"] += cue == x.event.required
+                        cues["matches"] += cue(x.event.text) == x.event.required
         if index != cursor.event_steps:
             raise ValueError("missing exposure")
         result = audit(
@@ -156,7 +171,10 @@ def main():
         json.dumps(
             sign(
                 dict(
-                    run=run["identity"], tokenizer=run["tokenizer"], scripts=sources, result=result
+                    run=run["identity"],
+                    tokenizer=run["tokenizer"],
+                    scripts=sources,
+                    result=result,
                 )
             ),
             sort_keys=True,
