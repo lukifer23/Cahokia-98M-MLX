@@ -62,3 +62,35 @@ class Roles(unittest.TestCase):
                 role.verify(r, cfg, tok, engine)
             with self.assertRaises((ValueError, ArithmeticError)):
                 role.verify(replace(left[0], roles=left[0].roles[::-1]), cfg, tok, engine)
+
+    def test_release_recomputes_actual_paired_decision(self):
+        from copy import deepcopy
+        from importlib import import_module
+        import json
+        from xml.etree import ElementTree
+        from cahokia.iii.artifacts import sign
+
+        release = import_module("scripts.iii-operand-figure")
+        base = release.BASE.with_name("iii-roles")
+        data = release.verify_wording(json.loads(base.with_suffix(".json").read_text()))
+        self.assertFalse(data["decision"]["passed"])
+        self.assertTrue(data["decision"]["checks"]["directions"])
+        self.assertFalse(data["decision"]["checks"]["complete"])
+        self.assertEqual(release.wording_chart(data), base.with_suffix(".svg").read_text())
+        ElementTree.fromstring(release.wording_chart(data))
+        for case in ("order", "hits", "gate", "retention", "interval"):
+            changed = deepcopy(data)
+            del changed["identity"]
+            item = changed["results"]["deducted"]["pool"]
+            if case == "order":
+                item["order"] = changed["results"]["short"]["pool"]["order"]
+            elif case == "hits":
+                item["hits"].pop()
+            elif case == "gate":
+                changed["decision"]["passed"] = True
+            elif case == "retention":
+                changed["retention"]["pool"]["total"]["joint"] += 1
+            else:
+                changed["decision"]["comparisons"]["decreased"]["native"]["interval"].reverse()
+            with self.subTest(case=case), self.assertRaises(ValueError):
+                release.verify_wording(sign(changed))

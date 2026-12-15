@@ -12,15 +12,21 @@ from scripts.iii_probe.metrics import comparison
 BASE = Path(__file__).resolve().parents[1] / "docs" / "figures" / "iii-operand"
 
 
-def extract():
+def extract(syntax=False):
     from cahokia.iii.accounting import entries, exclusive
     from cahokia.iii.admission import run_path
     from scripts.iii_probe.study import history
     from scripts.iii_select.__main__ import JOBS
 
+    jobs = JOBS
+    if syntax:
+        from scripts import iii_roles
+
+        jobs = {k: v for k, v in iii_roles.JOBS.items() if k != "fit-role-check"}
+
     with exclusive(run_path() / "run.lock"):
-        records = history([r for r in entries() if r["id"] <= 388 + len(JOBS)], JOBS)
-        if len(records) != len(JOBS):
+        records = history([r for r in entries() if r["id"] <= 388 + len(jobs)], jobs)
+        if len(records) != len(jobs):
             raise ValueError("missing investigation receipts")
     receipts = {
         p["job"]: dict(
@@ -34,6 +40,9 @@ def extract():
         for o, p, _ in records
     }
     reports = {p["job"]: body for _, p, body in records}
+
+    if syntax:
+        return wording(reports, receipts)
 
     def numeric(t):
         return {
@@ -239,25 +248,189 @@ def figure(data):
     return "\n".join(output) + "\n"
 
 
+def wording(reports, receipts):
+    from scripts import iii_roles as roles
+
+    study = reports["fit-roles"]
+    fields = (
+        "roots",
+        "width",
+        "order",
+        "hits",
+        "total",
+        "both",
+        "left",
+        "right",
+        "complete",
+        "duplicate",
+        "forward",
+        "reverse",
+        "bidirectional",
+        "equivariant",
+        "accuracy",
+    )
+    counts = {
+        name: {k: {field: s[field] for field in fields} for k, s in group.items()}
+        for name, group in study["results"].items()
+    }
+    retention = {
+        k: dict(total=r["total"], family={name: f["joint"] for name, f in r["family"].items()})
+        for k, r in reports["fit-retention"]["retention"].items()
+    }
+    return sign(
+        dict(
+            protocol=roles.VERSION,
+            panel=reports["fit-role-seal"]["panel"]["digest"],
+            receipts={k: v for k, v in receipts.items() if v["row"] > 396},
+            parameters=study["parameters"]["identity"],
+            results=counts,
+            decision=study["decision"],
+            learning={k: v["learning"] for k, v in study["arms"].items()},
+            attention=study["attention"],
+            retention=retention,
+            exploratory={
+                tag: comparison(row["pool"], row["original_pool"], ["wording", tag])
+                for tag, row in counts.items()
+            },
+        )
+    )
+
+
+def verify_wording(data):
+    from scripts import iii_roles as roles
+
+    check(data)
+    groups = data["results"]
+    tags = {k + s for k in roles.TESTS for s in ("", "_names")} | {"short"}
+    if data["protocol"] != roles.VERSION or set(groups) != tags:
+        raise ValueError("wrong wording panel")
+    for name, group in groups.items():
+        if set(group) != {
+            "pool",
+            "native",
+            "categorical",
+            "original_pool",
+            "original_categorical",
+            "shuffled",
+        }:
+            raise ValueError("missing comparison")
+        for v in group.values():
+            width = 4 if name == "short" else 36
+            if (
+                v["roots"] != 64
+                or v["width"] != width
+                or v["total"] != 64 * width
+                or len(v["hits"]) != 64
+                or any(type(i) != int or not 0 <= i <= width for i in v["hits"])
+                or sum(v["hits"]) != v["both"]
+                or v["complete"] != v["hits"].count(width)
+                or v["accuracy"] != v["both"] / v["total"]
+                or v["forward"] + v["reverse"] != v["both"]
+                or not v["both"]
+                <= min(v["left"], v["right"])
+                <= max(v["left"], v["right"])
+                <= v["total"]
+                or v["duplicate"] + v["both"] > v["total"]
+                or v["order"] != groups["short" if width == 4 else "ordinary"]["native"]["order"]
+            ):
+                raise ValueError("invalid ordered counts")
+        delta = comparison(group["pool"], group["original_pool"], ["wording", name])
+        if data["exploratory"][name] != delta:
+            raise ValueError("invalid wording comparison")
+    if roles.decision(groups) != data["decision"]:
+        raise ValueError("wording decision mismatch")
+    for r in data["retention"].values():
+        if sum(r["family"].values()) != r["total"]["joint"] or r["total"]["required"] != 1408:
+            raise ValueError("retention denominator mismatch")
+    return data
+
+
+def wording_chart(data):
+    out = [
+        '<svg xmlns="http://www.w3.org/2000/svg" width="980" height="550" viewBox="0 0 980 550" role="img">',
+        "<title>Which operand fails when phrasing changes?</title>",
+        '<rect width="980" height="550" fill="#faf9f6"/>',
+        '<g font-family="system-ui,sans-serif" fill="#192d42">',
+    ]
+
+    def label(x, y, text, size=15, bold=False):
+        out.append(
+            f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{650 if bold else 400}">{text}</text>'
+        )
+
+    label(30, 42, "Binding after practice in both word orders", 24, True)
+    label(
+        30,
+        72,
+        "Ordered subtraction addresses · 64 fact groups × 36 requests · each column counts decisions out of 2,304",
+    )
+    fields = [
+        ("left", "Left correct", "#3971ad"),
+        ("right", "Right correct", "#007e77"),
+        ("both", "Both correct", "#27455f"),
+        ("duplicate", "Duplicates", "#b24927"),
+    ]
+    for i, (_, title, _) in enumerate(fields):
+        label(245 + i * 179, 115, title, 15, True)
+    for offset, suffix in enumerate(("", "_names")):
+        y = 147 + 185 * offset
+        label(30, y, "New names" if offset else "Familiar names", 16, True)
+        for j, (k, title) in enumerate(
+            (
+                ("ordinary", "Taught order"),
+                ("subtract", "Taught reverse"),
+                ("decreased", "New wording"),
+                ("deducted", "New reverse"),
+            )
+        ):
+            row = data["results"][k + suffix]["pool"]
+            cy = y + 32 + 35 * j
+            label(30, cy, title)
+            for i, (field, _, color) in enumerate(fields):
+                x = 245 + i * 179
+                value = row[field]
+                out.append(f'<rect x="{x}" y="{cy-13}" width="99" height="14" fill="#dfe5e8"/>')
+                out.append(
+                    f'<rect x="{x}" y="{cy-13}" width="{99*value/row["total"]:.3f}" height="14" fill="{color}"/>'
+                )
+                label(x + 105, cy, f"{value:,}", 14, True)
+    label(
+        30,
+        516,
+        "Reverse forms mention the right operand first. Each row reuses the same facts and displays.",
+    )
+    label(
+        30,
+        538,
+        "All target addresses are distinct. This test measures the isolated selector before execution and generation.",
+        14,
+    )
+    out.append("</g></svg>")
+    return "\n".join(out) + "\n"
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--verify-private", action="store_true")
     cli.add_argument("--release", action="store_true")
+    cli.add_argument("--roles", action="store_true")
     args = cli.parse_args()
-    path = BASE.with_suffix(".json")
-    svg = BASE.with_suffix(".svg")
+    base = BASE.with_name("iii-roles") if args.roles else BASE
+    validate, draw = (verify_wording, wording_chart) if args.roles else (verify, figure)
+    path = base.with_suffix(".json")
+    svg = base.with_suffix(".svg")
     if args.release:
-        data = verify(extract())
-        xml = figure(data)
+        data = validate(extract(args.roles))
+        xml = draw(data)
         with path.open("x") as stream:
             json.dump(data, stream, sort_keys=True, separators=(",", ":"), allow_nan=False)
             stream.write("\n")
         with svg.open("x") as stream:
             stream.write(xml)
-    data = verify(json.loads(path.read_text()))
-    if svg.read_text() != figure(data):
+    data = validate(json.loads(path.read_text()))
+    if svg.read_text() != draw(data):
         raise ValueError("chart diverges from evidence")
-    if args.verify_private and data != extract():
+    if args.verify_private and data != extract(args.roles):
         raise ValueError("mismatched private receipt")
     print(data["identity"])
 

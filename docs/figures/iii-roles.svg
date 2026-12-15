@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="550" viewBox="0 0 980 550" role="img">
+<title>Which operand fails when phrasing changes?</title>
+<rect width="980" height="550" fill="#faf9f6"/>
+<g font-family="system-ui,sans-serif" fill="#192d42">
+<text x="30" y="42" font-size="24" font-weight="650">Binding after practice in both word orders</text>
+<text x="30" y="72" font-size="15" font-weight="400">Ordered subtraction addresses · 64 fact groups × 36 requests · each column counts decisions out of 2,304</text>
+<text x="245" y="115" font-size="15" font-weight="650">Left correct</text>
+<text x="424" y="115" font-size="15" font-weight="650">Right correct</text>
+<text x="603" y="115" font-size="15" font-weight="650">Both correct</text>
+<text x="782" y="115" font-size="15" font-weight="650">Duplicates</text>
+<text x="30" y="147" font-size="16" font-weight="650">Familiar names</text>
+<text x="30" y="179" font-size="15" font-weight="400">Taught order</text>
+<rect x="245" y="166" width="99" height="14" fill="#dfe5e8"/>
+<rect x="245" y="166" width="99.000" height="14" fill="#3971ad"/>
+<text x="350" y="179" font-size="14" font-weight="650">2,304</text>
+<rect x="424" y="166" width="99" height="14" fill="#dfe5e8"/>
+<rect x="424" y="166" width="99.000" height="14" fill="#007e77"/>
+<text x="529" y="179" font-size="14" font-weight="650">2,304</text>
+<rect x="603" y="166" width="99" height="14" fill="#dfe5e8"/>
+<rect x="603" y="166" width="99.000" height="14" fill="#27455f"/>
+<text x="708" y="179" font-size="14" font-weight="650">2,304</text>
+<rect x="782" y="166" width="99" height="14" fill="#dfe5e8"/>
+<rect x="782" y="166" width="0.000" height="14" fill="#b24927"/>
+<text x="887" y="179" font-size="14" font-weight="650">0</text>
+<text x="30" y="214" font-size="15" font-weight="400">Taught reverse</text>
+<rect x="245" y="201" width="99" height="14" fill="#dfe5e8"/>
+<rect x="245" y="201" width="99.000" height="14" fill="#3971ad"/>
+<text x="350" y="214" font-size="14" font-weight="650">2,304</text>
+<rect x="424" y="201" width="99" height="14" fill="#dfe5e8"/>
+<rect x="424" y="201" width="99.000" height="14" fill="#007e77"/>
+<text x="529" y="214" font-size="14" font-weight="650">2,304</text>
+<rect x="603" y="201" width="99" height="14" fill="#dfe5e8"/>
+<rect x="603" y="201" width="99.000" height="14" fill="#27455f"/>
+<text x="708" y="214" font-size="14" font-weight="650">2,304</text>
+<rect x="782" y="201" width="99" height="14" fill="#dfe5e8"/>
+<rect x="782" y="201" width="0.000" height="14" fill="#b24927"/>
+<text x="887" y="214" font-size="14" font-weight="650">0</text>
+<text x="30" y="249" font-size="15" font-weight="400">New wording</text>
+<rect x="245" y="236" width="99" height="14" fill="#dfe5e8"/>
+<rect x="245" y="236" width="99.000" height="14" fill="#3971ad"/>
+<text x="350" y="249" font-size="14" font-weight="650">2,304</text>
+<rect x="424" y="236" width="99" height="14" fill="#dfe5e8"/>
+<rect x="424" y="236" width="99.000" height="14" fill="#007e77"/>
+<text x="529" y="249" font-size="14" font-weight="650">2,304</text>
+<rect x="603" y="236" width="99" height="14" fill="#dfe5e8"/>
+<rect x="603" y="236" width="99.000" height="14" fill="#27455f"/>
+<text x="708" y="249" font-size="14" font-weight="650">2,304</text>
+<rect x="782" y="236" width="99" height="14" fill="#dfe5e8"/>
+<rect x="782" y="236" width="0.000" height="14" fill="#b24927"/>
+<text x="887" y="249" font-size="14" font-weight="650">0</text>
+<text x="30" y="284" font-size="15" font-weight="400">New reverse</text>
+<rect x="245" y="271" width="99" height="14" fill="#dfe5e8"/>
+<rect x="245" y="271" width="99.000" height="14" fill="#3971ad"/>
+<text x="350" y="284" font-size="14" font-weight="650">2,304</text>
+<rect x="424" y="271" width="99" height="14" fill="#dfe5e8"/>
+<rect x="424" y="271" width="24.277" height="14" fill="#007e77"/>
+<text x="529" y="284" font-size="14" font-weight="650">565</text>
+<rect x="603" y="271" width="99" height="14" fill="#dfe5e8"/>
+<rect x="603" y="271" width="24.277" height="14" fill="#27455f"/>
+<text x="708" y="284" font-size="14" font-weight="650">565</text>
+<rect x="782" y="271" width="99" height="14" fill="#dfe5e8"/>
+<rect x="782" y="271" width="68.234" height="14" fill="#b24927"/>
+<text x="887" y="284" font-size="14" font-weight="650">1,588</text>
+<text x="30" y="332" font-size="16" font-weight="650">New names</text>
+<text x="30" y="364" font-size="15" font-weight="400">Taught order</text>
+<rect x="245" y="351" width="99" height="14" fill="#dfe5e8"/>
+<rect x="245" y="351" width="96.895" height="14" fill="#3971ad"/>
+<text x="350" y="364" font-size="14" font-weight="650">2,255</text>
+<rect x="424" y="351" width="99" height="14" fill="#dfe5e8"/>
+<rect x="424" y="351" width="91.008" height="14" fill="#007e77"/>
+<text x="529" y="364" font-size="14" font-weight="650">2,118</text>
+<rect x="603" y="351" width="99" height="14" fill="#dfe5e8"/>
+<rect x="603" y="351" width="90.750" height="14" fill="#27455f"/>
+<text x="708" y="364" font-size="14" font-weight="650">2,112</text>
+<rect x="782" y="351" width="99" height="14" fill="#dfe5e8"/>
+<rect x="782" y="351" width="4.039" height="14" fill="#b24927"/>
+<text x="887" y="364" font-size="14" font-weight="650">94</text>
+<text x="30" y="399" font-size="15" font-weight="400">Taught reverse</text>
+<rect x="245" y="386" width="99" height="14" fill="#dfe5e8"/>
+<rect x="245" y="386" width="98.656" height="14" fill="#3971ad"/>
+<text x="350" y="399" font-size="14" font-weight="650">2,296</text>
+<rect x="424" y="386" width="99" height="14" fill="#dfe5e8"/>
+<rect x="424" y="386" width="93.500" height="14" fill="#007e77"/>
+<text x="529" y="399" font-size="14" font-weight="650">2,176</text>
+<rect x="603" y="386" width="99" height="14" fill="#dfe5e8"/>
+<rect x="603" y="386" width="93.156" height="14" fill="#27455f"/>
+<text x="708" y="399" font-size="14" font-weight="650">2,168</text>
+<rect x="782" y="386" width="99" height="14" fill="#dfe5e8"/>
+<rect x="782" y="386" width="3.867" height="14" fill="#b24927"/>
+<text x="887" y="399" font-size="14" font-weight="650">90</text>
+<text x="30" y="434" font-size="15" font-weight="400">New wording</text>
+<rect x="245" y="421" width="99" height="14" fill="#dfe5e8"/>
+<rect x="245" y="421" width="98.742" height="14" fill="#3971ad"/>
+<text x="350" y="434" font-size="14" font-weight="650">2,298</text>
+<rect x="424" y="421" width="99" height="14" fill="#dfe5e8"/>
+<rect x="424" y="421" width="96.422" height="14" fill="#007e77"/>
+<text x="529" y="434" font-size="14" font-weight="650">2,244</text>
+<rect x="603" y="421" width="99" height="14" fill="#dfe5e8"/>
+<rect x="603" y="421" width="96.164" height="14" fill="#27455f"/>
+<text x="708" y="434" font-size="14" font-weight="650">2,238</text>
+<rect x="782" y="421" width="99" height="14" fill="#dfe5e8"/>
+<rect x="782" y="421" width="1.461" height="14" fill="#b24927"/>
+<text x="887" y="434" font-size="14" font-weight="650">34</text>
+<text x="30" y="469" font-size="15" font-weight="400">New reverse</text>
+<rect x="245" y="456" width="99" height="14" fill="#dfe5e8"/>
+<rect x="245" y="456" width="98.656" height="14" fill="#3971ad"/>
+<text x="350" y="469" font-size="14" font-weight="650">2,296</text>
+<rect x="424" y="456" width="99" height="14" fill="#dfe5e8"/>
+<rect x="424" y="456" width="27.242" height="14" fill="#007e77"/>
+<text x="529" y="469" font-size="14" font-weight="650">634</text>
+<rect x="603" y="456" width="99" height="14" fill="#dfe5e8"/>
+<rect x="603" y="456" width="27.070" height="14" fill="#27455f"/>
+<text x="708" y="469" font-size="14" font-weight="650">630</text>
+<rect x="782" y="456" width="99" height="14" fill="#dfe5e8"/>
+<rect x="782" y="456" width="44.086" height="14" fill="#b24927"/>
+<text x="887" y="469" font-size="14" font-weight="650">1,026</text>
+<text x="30" y="516" font-size="15" font-weight="400">Reverse forms mention the right operand first. Each row reuses the same facts and displays.</text>
+<text x="30" y="538" font-size="14" font-weight="400">All target addresses are distinct. This test measures the isolated selector before execution and generation.</text>
+</g></svg>
