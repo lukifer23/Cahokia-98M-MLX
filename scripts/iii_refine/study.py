@@ -32,6 +32,8 @@ PHASE = {
 JOBS = {
     "fit-audit": ("diagnostic", 300, ()),
     "fit-replay": ("diagnostic", 1050, ("fit-audit",)),
+    "fit-grammar": ("diagnostic", 300, ("fit-replay",)),
+    "fit-context": ("train", 900, ("fit-grammar",)),
 }
 
 
@@ -206,6 +208,31 @@ def register(job, old):
             reviews=["native", "marker", "pool"],
             standard="development",
         )
+    if job in ("fit-grammar", "fit-context"):
+        from .panels import VERSION as protocol
+
+        scope = dict(
+            protocol=protocol,
+            training=0,
+            parent_material=old["fit-role-seal"]["panel"]["digest"],
+            order=old["fit-seal"]["material"]["order"],
+            inventory=result("fit-audit")["inventory"]["digest"],
+            groups=[32, 64],
+        )
+        if job == "fit-context":
+            _, p, d = load("fit-grammar")
+            if p["revision"] != clean_revision() or p["scripts"] != sources():
+                raise ValueError("unmatched release")
+            scope.update(
+                training=512,
+                arms=["categorical", "normalized", "pool", "reach"],
+                batch=96,
+                seed=14927,
+                labels=98304,
+                panel=d["digest"],
+                lr=0.002,
+            )
+        return scope
     raise ValueError("no registered scope")
 
 
@@ -273,6 +300,29 @@ def evaluate_choice(plan, model, corpus, engine, context, guard):
         from .replay import replay
 
         data = replay(model, corpus, engine, old, guard)
+    elif job == "fit-grammar":
+        from .panels import seal
+
+        data = seal(
+            model.config,
+            corpus.tokenizer,
+            engine,
+            old["fit-seal"]["material"],
+            result("fit-audit")["inventory"],
+            guard,
+        )
+    elif job == "fit-context":
+        from .context import run as fit_context
+
+        data = fit_context(
+            model,
+            corpus.tokenizer,
+            old["fit-seal"]["material"],
+            result("fit-grammar"),
+            plan["scope"],
+            context,
+            guard,
+        )
     else:
         raise PermissionError("unregistered")
     guard()

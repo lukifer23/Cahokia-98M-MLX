@@ -114,3 +114,59 @@ class Reconciliation(unittest.TestCase):
                 )["total"]["required"],
                 1,
             )
+
+    def test_grammar(self):
+        from scripts.iii_refine.panels import cases, verify, FORMS
+        from tests.iii.support import tokenizer
+        from cahokia.iii.config import Config
+        from dataclasses import replace
+
+        cfg, tok, engine = Config.load(), tokenizer(), DecimalEngine()
+        s = dict(names=["oak", "bay", "fir"], root="public", values=[3, -5, 18], style=0, clock={})
+        for style in (0, 1):
+            s["style"] = style
+            for form in (*FORMS, "repeat", "equal"):
+                batch = list(cases([s], 3, form))
+                for r in batch:
+                    verify(r, tok, cfg, engine)
+                if form in FORMS:
+                    self.assertEqual(len(batch), 36)
+                    with self.assertRaises(ValueError):
+                        verify(replace(r, roles=r.roles[::-1]), tok, cfg, engine)
+
+    @unittest.skipUnless(os.getenv("CAHOKIA_III_MLX_CPU") == "1", "explicit CPU")
+    def test_taps(self):
+        from cahokia.iii.checks import cpu_check
+        from cahokia.iii.config import Config
+        from tests.iii.support import tokenizer
+        from scripts.iii_refine.panels import cases
+
+        with cpu_check():
+            import mlx.core as mx
+            import mlx.nn as nn
+            from cahokia.iii.model import CahokiaIII
+            from scripts.iii_select.model import capture, raw
+            from scripts.iii_refine.selectors import init, pool, attention
+            from scripts.iii_refine.context import grade
+
+            model = CahokiaIII(Config.load())
+            s = dict(
+                names=["oak", "bay", "fir"], root="public", values=[3, -5, 18], style=1, clock={}
+            )
+            batch = list(cases([s], 3, "deducted"))[:6]
+            y = mx.array([list(r.labels) for r in batch])
+            f = capture(model, tokenizer(), batch)
+            p = init(model, "reach")
+            self.assertEqual(sum(v.size for v in p.values()), 29183)
+            self.assertTrue(
+                mx.array_equal(raw("pool", init(model, "pool"), f, {}), pool(p, f)).item()
+            )
+            g = mx.grad(lambda z: nn.losses.cross_entropy(pool(z, f), y, reduction="mean"))(p)
+            for i in (0, 1):
+                self.assertGreater(mx.linalg.norm(g["extra"][:, i]).item(), 0)
+            self.assertTrue(
+                mx.array_equal(
+                    attention(p, f)[1], attention(dict(p, extra=g["extra"]), f)[1]
+                ).item()
+            )
+            self.assertEqual(grade(batch, y.tolist())["right_hits"], [6])
