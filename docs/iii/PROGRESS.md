@@ -6,7 +6,11 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 
 ### Three-record study
 
-Authorized after row 381. [Fixed design and decision rules](EVALUATION.md#three-record-binding-screen). One isolated successor, 3,072 updates. No automatic production transition. Read the study status and ledger before any further work.
+**Interim snapshot at 17:28 UTC.** The operator authorized one isolated successor after row 381. The [fixed design and decision rules](EVALUATION.md#three-record-binding-screen) are in `91427e4bd5611d897b053284b79bb3a753249ad3`. Preparation on row 382 took 11.253 seconds. Training on row 383 applied through 26,328 of 28,247, with recovery generations at 25,176 and 26,155. The first model and optimizer digests matched A. The first changed event was 25,192. Rates over the first three 384-update blocks were 93.89%, 93.66% and 93.74% of A's reference, below the investigation threshold. Unchanged text batches also slowed. No thermal warning at this observation.
+
+**Exposure audit.** The full schedule matches A's 11,534,336 natural targets, 4,096 procedural rows, 14,985 assistant labels, 512 required calls, 2,048 writer fields and 7,465 place labels. Each ordered distinct address pair has 21 or 22 training targets for each operation. The panel has 64 held-out arithmetic pairs, including 16 previously tested with different facts. Signed schedule `efad8bdda1391da6f6ed2b8ba01ad764b6890f94fd30f7697d5ad240c247451b`, panel `be03a9ab0b1ea43396b308b282e357fb1c652330be41b5bc9aa99e805ca577cf`.
+
+**Custody.** Production stays at 25,175. Use `uv run --frozen python -m scripts.iii_route --triple status` for current applied and durable boundaries. Never start a second worker or retry spent decisions. All state and private evaluation material stay local. Endpoint checks and reviews remain pending at this snapshot.
 
 ### Choice fit study
 
