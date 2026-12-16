@@ -1,0 +1,3694 @@
+{
+  "accepted": "8ef07dbade15880d58cb2d8054f4549d69397b738c6882aafd7edfdff24baafd",
+  "control": "1fb1ad2bc7a4946391317efe8345f9747c8ca53fef4fce65ff03af12bee22ac4",
+  "cursor": {
+    "event_steps": 3605,
+    "stage": 1,
+    "start_event": 2352,
+    "start_text": 25879,
+    "text_steps": 37162
+  },
+  "decision": "a15f23bf07a639d316d53e05387f42a54748c375341f6f5e8e0149db38199fb7",
+  "domains": {
+    "dev": 168,
+    "documents": 595182,
+    "domains": {
+      "dialogue": 17632405,
+      "educational": 484921043,
+      "encyclopedic": 144847831,
+      "math": 88166740,
+      "python": 112108750,
+      "records": 35264640,
+      "science": 61714975
+    },
+    "remaining": 792440832,
+    "targets": 944656384,
+    "windows": {
+      "before": {
+        "dialogue": {
+          "documents": 618,
+          "effective_groups": 382.3093707411304,
+          "end_gap": 38908,
+          "groups": 618,
+          "longest_gap": 657404,
+          "max_document": 5711,
+          "max_group": 5711,
+          "targets": 574168,
+          "top5": 23484
+        },
+        "educational": {
+          "documents": 11947,
+          "effective_groups": 149.45826865369906,
+          "end_gap": 880,
+          "groups": 1777,
+          "longest_gap": 49035,
+          "max_document": 59388,
+          "max_group": 619000,
+          "targets": 26609677,
+          "top5": 2621241
+        },
+        "encyclopedic": {
+          "documents": 9560,
+          "effective_groups": 2776.258314499588,
+          "end_gap": 5734,
+          "groups": 9560,
+          "longest_gap": 122568,
+          "max_document": 25292,
+          "max_group": 25292,
+          "targets": 7809364,
+          "top5": 98854
+        },
+        "math": {
+          "documents": 2555,
+          "effective_groups": 1346.0909098473708,
+          "end_gap": 0,
+          "groups": 2555,
+          "longest_gap": 349513,
+          "max_document": 19599,
+          "max_group": 19599,
+          "targets": 2871698,
+          "top5": 56746
+        },
+        "python": {
+          "documents": 1827,
+          "effective_groups": 168.35435294863035,
+          "end_gap": 15070,
+          "groups": 1269,
+          "longest_gap": 382290,
+          "max_document": 48580,
+          "max_group": 160651,
+          "targets": 5194419,
+          "top5": 633619
+        },
+        "records": {
+          "documents": 1201,
+          "effective_groups": 543.9365580900599,
+          "end_gap": 32037,
+          "groups": 1201,
+          "longest_gap": 529592,
+          "max_document": 13305,
+          "max_group": 13305,
+          "targets": 1144951,
+          "top5": 49284
+        },
+        "science": {
+          "documents": 1520,
+          "effective_groups": 817.9395097881733,
+          "end_gap": 8575,
+          "groups": 1520,
+          "longest_gap": 383177,
+          "max_document": 16442,
+          "max_group": 16442,
+          "targets": 2010891,
+          "top5": 62174
+        }
+      },
+      "matched": {
+        "dialogue": {
+          "documents": 872,
+          "effective_groups": 463.9980929456164,
+          "end_gap": 12588,
+          "groups": 872,
+          "longest_gap": 421988,
+          "max_document": 7078,
+          "max_group": 7078,
+          "targets": 791211,
+          "top5": 32904
+        },
+        "educational": {
+          "documents": 10017,
+          "effective_groups": 115.11154101642138,
+          "end_gap": 665,
+          "groups": 317,
+          "longest_gap": 67144,
+          "max_document": 56635,
+          "max_group": 784206,
+          "targets": 24438847,
+          "top5": 2990780
+        },
+        "encyclopedic": {
+          "documents": 8883,
+          "effective_groups": 2280.7751719039975,
+          "end_gap": 0,
+          "groups": 8883,
+          "longest_gap": 216777,
+          "max_document": 41700,
+          "max_group": 41700,
+          "targets": 7263955,
+          "top5": 145842
+        },
+        "math": {
+          "documents": 3735,
+          "effective_groups": 2008.5585107565578,
+          "end_gap": 4928,
+          "groups": 3735,
+          "longest_gap": 173717,
+          "max_document": 16881,
+          "max_group": 16881,
+          "targets": 3956180,
+          "top5": 60671
+        },
+        "python": {
+          "documents": 1787,
+          "effective_groups": 148.24721843131698,
+          "end_gap": 3056,
+          "groups": 1230,
+          "longest_gap": 484458,
+          "max_document": 64367,
+          "max_group": 212663,
+          "targets": 5413362,
+          "top5": 690988
+        },
+        "records": {
+          "documents": 1585,
+          "effective_groups": 692.7739180818332,
+          "end_gap": 11447,
+          "groups": 1585,
+          "longest_gap": 555796,
+          "max_document": 19657,
+          "max_group": 19657,
+          "targets": 1583330,
+          "top5": 59028
+        },
+        "science": {
+          "documents": 2347,
+          "effective_groups": 1240.2629328554915,
+          "end_gap": 10387,
+          "groups": 2347,
+          "longest_gap": 177879,
+          "max_document": 13072,
+          "max_group": 13072,
+          "targets": 2768283,
+          "top5": 50061
+        }
+      },
+      "next": {
+        "dialogue": {
+          "documents": 1035,
+          "effective_groups": 515.7335782853104,
+          "end_gap": 26508,
+          "groups": 1035,
+          "longest_gap": 681299,
+          "max_document": 14845,
+          "max_group": 14845,
+          "targets": 923565,
+          "top5": 40011
+        },
+        "educational": {
+          "documents": 8086,
+          "effective_groups": 106.31521959973153,
+          "end_gap": 348,
+          "groups": 244,
+          "longest_gap": 96162,
+          "max_document": 67245,
+          "max_group": 773003,
+          "targets": 23122352,
+          "top5": 2944940
+        },
+        "encyclopedic": {
+          "documents": 9088,
+          "effective_groups": 2245.4780520552204,
+          "end_gap": 0,
+          "groups": 9088,
+          "longest_gap": 289289,
+          "max_document": 51348,
+          "max_group": 51348,
+          "targets": 6934030,
+          "top5": 138046
+        },
+        "math": {
+          "documents": 4098,
+          "effective_groups": 2106.370358832965,
+          "end_gap": 21436,
+          "groups": 4098,
+          "longest_gap": 245797,
+          "max_document": 24202,
+          "max_group": 24202,
+          "targets": 4615628,
+          "top5": 84873
+        },
+        "python": {
+          "documents": 1845,
+          "effective_groups": 175.4253200514745,
+          "end_gap": 6555,
+          "groups": 1283,
+          "longest_gap": 632667,
+          "max_document": 86398,
+          "max_group": 171241,
+          "targets": 5545391,
+          "top5": 647462
+        },
+        "records": {
+          "documents": 1698,
+          "effective_groups": 796.0893421033167,
+          "end_gap": 11351,
+          "groups": 1698,
+          "longest_gap": 399862,
+          "max_document": 14939,
+          "max_group": 14939,
+          "targets": 1844927,
+          "top5": 65720
+        },
+        "science": {
+          "documents": 2903,
+          "effective_groups": 1516.1149645442224,
+          "end_gap": 10707,
+          "groups": 2903,
+          "longest_gap": 211053,
+          "max_document": 15690,
+          "max_group": 15690,
+          "targets": 3229275,
+          "top5": 57333
+        }
+      },
+      "remaining": {
+        "dialogue": {
+          "documents": 17068,
+          "effective_groups": 8640.399835518718,
+          "end_gap": 223333,
+          "groups": 17068,
+          "longest_gap": 771990,
+          "max_document": 15749,
+          "max_group": 15749,
+          "targets": 15846212,
+          "top5": 63069
+        },
+        "educational": {
+          "documents": 130502,
+          "effective_groups": 1593.883587673,
+          "end_gap": 0,
+          "groups": 3678,
+          "longest_gap": 103269,
+          "max_document": 80463,
+          "max_group": 1643354,
+          "targets": 396231407,
+          "top5": 5653833
+        },
+        "encyclopedic": {
+          "documents": 145975,
+          "effective_groups": 30871.30403171075,
+          "end_gap": 83676,
+          "groups": 145975,
+          "longest_gap": 380967,
+          "max_document": 69029,
+          "max_group": 69029,
+          "targets": 118870400,
+          "top5": 323948
+        },
+        "math": {
+          "documents": 88394,
+          "effective_groups": 47121.57487670946,
+          "end_gap": 4655,
+          "groups": 88394,
+          "longest_gap": 617979,
+          "max_document": 70134,
+          "max_group": 70134,
+          "targets": 79236055,
+          "top5": 163655
+        },
+        "python": {
+          "documents": 32620,
+          "effective_groups": 290.583827490958,
+          "end_gap": 20718,
+          "groups": 13533,
+          "longest_gap": 632667,
+          "max_document": 86398,
+          "max_group": 2695439,
+          "targets": 95101288,
+          "top5": 9565963
+        },
+        "records": {
+          "documents": 26936,
+          "effective_groups": 13028.5472359381,
+          "end_gap": 2363,
+          "groups": 26936,
+          "longest_gap": 688974,
+          "max_document": 26436,
+          "max_group": 26436,
+          "targets": 31692045,
+          "top5": 105749
+        },
+        "science": {
+          "documents": 56380,
+          "effective_groups": 30201.02640437134,
+          "end_gap": 1179,
+          "groups": 56380,
+          "longest_gap": 295558,
+          "max_document": 22120,
+          "max_group": 22120,
+          "targets": 55463425,
+          "top5": 98622
+        }
+      }
+    }
+  },
+  "event_work": "1a1af56ea988e01998bb5428f4b9ac4edb62866ce9047c9a5ed25eb3f29689d5",
+  "exposure": {
+    "association": {
+      "clock_family": {
+        "bits": 0.00893965824275739,
+        "conditional": 2416,
+        "majority": 2416,
+        "n": 20048
+      },
+      "clock_route": {
+        "bits": 0.00047009077554093425,
+        "conditional": 10667,
+        "majority": 10667,
+        "n": 20048
+      },
+      "cue_Find": {
+        "bits": 1.3234467931566856e-06,
+        "conditional": 10667,
+        "majority": 10667,
+        "n": 17632
+      },
+      "cue_Give": {
+        "bits": 2.515966635378104e-05,
+        "conditional": 10667,
+        "majority": 10667,
+        "n": 17632
+      },
+      "cue_current": {
+        "bits": 0.0017673283579355391,
+        "conditional": 10667,
+        "majority": 10667,
+        "n": 17632
+      },
+      "cue_from": {
+        "bits": 0.0056234443531667285,
+        "conditional": 10782,
+        "majority": 10667,
+        "n": 17632
+      },
+      "cue_minus": {
+        "bits": 0.17235813956817947,
+        "conditional": 13004,
+        "majority": 10667,
+        "n": 17632
+      },
+      "cue_plus": {
+        "bits": 0.08807948684310828,
+        "conditional": 12077,
+        "majority": 10667,
+        "n": 17632
+      },
+      "cue_subtract": {
+        "bits": 0.004649169183597078,
+        "conditional": 10728,
+        "majority": 10667,
+        "n": 17632
+      },
+      "depth_op": {
+        "bits": 0.001579615181338,
+        "conditional": 2729,
+        "majority": 2729,
+        "n": 6965
+      },
+      "event_quartile_family": {
+        "bits": 0.0,
+        "conditional": 2416,
+        "majority": 2416,
+        "n": 20048
+      },
+      "family_direction": {
+        "bits": 0.27799322229064777,
+        "conditional": 5275,
+        "majority": 5186,
+        "n": 6965
+      },
+      "family_width": {
+        "bits": 0.28321171126502653,
+        "conditional": 3410,
+        "majority": 3310,
+        "n": 6965
+      },
+      "length_route": {
+        "bits": 0.13742230918487086,
+        "conditional": 12362,
+        "majority": 10667,
+        "n": 17632
+      },
+      "name_role": {
+        "bits": 0.0004250554910256138,
+        "conditional": 1110,
+        "majority": 1104,
+        "n": 2208
+      },
+      "operation_sign/action": {
+        "bits": 0.004619190512265376,
+        "conditional": 464,
+        "majority": 464,
+        "n": 952
+      },
+      "operation_sign/all_supplied": {
+        "bits": 0.0005864615105716257,
+        "conditional": 1170,
+        "majority": 1170,
+        "n": 2416
+      },
+      "operation_sign/all_writer": {
+        "bits": 0.0003880687285180664,
+        "conditional": 2525,
+        "majority": 2511,
+        "n": 5046
+      },
+      "operation_sign/contrast": {
+        "bits": 0.0018146774383679225,
+        "conditional": 92,
+        "majority": 91,
+        "n": 176
+      },
+      "operation_sign/echo": {
+        "bits": 0.0005864615105716257,
+        "conditional": 1170,
+        "majority": 1170,
+        "n": 2416
+      },
+      "operation_sign/edit": {
+        "bits": 0.003909429885734131,
+        "conditional": 276,
+        "majority": 276,
+        "n": 526
+      },
+      "operation_sign/invariance": {
+        "bits": 0.01077902425861682,
+        "conditional": 284,
+        "majority": 268,
+        "n": 536
+      },
+      "operation_sign/other_writer": {
+        "bits": 0.0008978978198408995,
+        "conditional": 2149,
+        "majority": 2135,
+        "n": 4246
+      },
+      "operation_sign/records": {
+        "bits": 0.0020287410482612467,
+        "conditional": 504,
+        "majority": 504,
+        "n": 1000
+      },
+      "operation_sign/register": {
+        "bits": 0.007818331996923281,
+        "conditional": 552,
+        "majority": 552,
+        "n": 1056
+      },
+      "operation_sign/visible": {
+        "bits": 0.0,
+        "conditional": 376,
+        "majority": 376,
+        "n": 800
+      },
+      "position_width": {
+        "bits": 0.19039183678534355,
+        "conditional": 3348,
+        "majority": 3310,
+        "n": 6965
+      },
+      "template_direction": {
+        "bits": 0.014352859218152712,
+        "conditional": 568,
+        "majority": 549,
+        "n": 1104
+      }
+    },
+    "associations": {
+      "batch_position_op": {
+        "bits": 0.00905737700760599,
+        "conditional": 2729,
+        "majority": 2729,
+        "n": 6965
+      },
+      "frame_op": {
+        "bits": 0.4516532781162999,
+        "conditional": 3164,
+        "majority": 2729,
+        "n": 6965
+      },
+      "frame_sign": {
+        "bits": 0.015100196888267541,
+        "conditional": 3522,
+        "majority": 3466,
+        "n": 6965
+      },
+      "record_op_revision": {
+        "bits": 0.00036959227632714234,
+        "conditional": 505,
+        "majority": 505,
+        "n": 1000
+      },
+      "sign_by_width": {
+        "bits": 0.06444503890106622,
+        "conditional": 4696,
+        "majority": 4636,
+        "n": 9381
+      }
+    },
+    "cells": {
+      "distractors": {
+        "0": 304,
+        "1": 250,
+        "2": 280
+      },
+      "final/action/2": {
+        "neg": 76,
+        "pos": 71,
+        "zero": 1
+      },
+      "final/action/3": {
+        "neg": 388,
+        "pos": 383,
+        "zero": 33
+      },
+      "final/action/4": {
+        "neg": 82,
+        "pos": 69,
+        "zero": 1
+      },
+      "final/contrast/2": {
+        "neg": 50,
+        "pos": 49
+      },
+      "final/contrast/3": {
+        "neg": 35,
+        "pos": 42
+      },
+      "final/contrast/4": {
+        "neg": 38,
+        "pos": 35
+      },
+      "final/echo/2": {
+        "neg": 582,
+        "pos": 582,
+        "zero": 44
+      },
+      "final/echo/3": {
+        "neg": 588,
+        "pos": 588,
+        "zero": 32
+      },
+      "final/edit/2": {
+        "neg": 141,
+        "pos": 123,
+        "zero": 2
+      },
+      "final/edit/3": {
+        "neg": 135,
+        "pos": 125
+      },
+      "final/edit/4": {
+        "neg": 340,
+        "pos": 320,
+        "zero": 10
+      },
+      "final/edit/5": {
+        "neg": 137,
+        "pos": 131
+      },
+      "final/edit/6": {
+        "neg": 185,
+        "pos": 57,
+        "zero": 4
+      },
+      "final/edit/7": {
+        "neg": 52,
+        "pos": 242
+      },
+      "final/invariance/2": {
+        "neg": 140,
+        "pos": 124,
+        "zero": 4
+      },
+      "final/invariance/3": {
+        "neg": 124,
+        "pos": 144
+      },
+      "final/invariance/4": {
+        "neg": 128,
+        "pos": 136
+      },
+      "final/records/2": {
+        "neg": 248,
+        "pos": 250,
+        "zero": 2
+      },
+      "final/records/3": {
+        "neg": 246,
+        "pos": 254
+      },
+      "final/register/2": {
+        "neg": 90,
+        "pos": 60
+      },
+      "final/register/3": {
+        "neg": 74,
+        "pos": 76
+      },
+      "final/register/4": {
+        "neg": 221,
+        "pos": 183,
+        "zero": 1
+      },
+      "final/register/6": {
+        "neg": 109,
+        "pos": 38,
+        "zero": 3
+      },
+      "final/register/7": {
+        "neg": 51,
+        "pos": 99,
+        "zero": 3
+      },
+      "final/visible/2": {
+        "neg": 188,
+        "pos": 188,
+        "zero": 24
+      },
+      "final/visible/3": {
+        "neg": 188,
+        "pos": 188,
+        "zero": 24
+      },
+      "instructions/supplied/echo/2": {
+        "neg": 582,
+        "pos": 582,
+        "zero": 44
+      },
+      "instructions/supplied/echo/3": {
+        "neg": 588,
+        "pos": 588,
+        "zero": 32
+      },
+      "instructions/writer/action/2": {
+        "neg": 76,
+        "pos": 71,
+        "zero": 1
+      },
+      "instructions/writer/action/3": {
+        "neg": 388,
+        "pos": 383,
+        "zero": 33
+      },
+      "instructions/writer/action/4": {
+        "neg": 82,
+        "pos": 69,
+        "zero": 1
+      },
+      "instructions/writer/contrast/2": {
+        "neg": 50,
+        "pos": 49
+      },
+      "instructions/writer/contrast/3": {
+        "neg": 35,
+        "pos": 42
+      },
+      "instructions/writer/contrast/4": {
+        "neg": 38,
+        "pos": 35
+      },
+      "instructions/writer/edit/2": {
+        "neg": 141,
+        "pos": 123,
+        "zero": 2
+      },
+      "instructions/writer/edit/3": {
+        "neg": 135,
+        "pos": 125
+      },
+      "instructions/writer/edit/4": {
+        "neg": 340,
+        "pos": 320,
+        "zero": 10
+      },
+      "instructions/writer/edit/5": {
+        "neg": 137,
+        "pos": 131
+      },
+      "instructions/writer/edit/6": {
+        "neg": 185,
+        "pos": 57,
+        "zero": 4
+      },
+      "instructions/writer/edit/7": {
+        "neg": 52,
+        "pos": 242
+      },
+      "instructions/writer/invariance/2": {
+        "neg": 140,
+        "pos": 124,
+        "zero": 4
+      },
+      "instructions/writer/invariance/3": {
+        "neg": 124,
+        "pos": 144
+      },
+      "instructions/writer/invariance/4": {
+        "neg": 128,
+        "pos": 136
+      },
+      "instructions/writer/records/2": {
+        "neg": 248,
+        "pos": 250,
+        "zero": 2
+      },
+      "instructions/writer/records/3": {
+        "neg": 246,
+        "pos": 254
+      },
+      "instructions/writer/register/2": {
+        "neg": 264,
+        "pos": 216,
+        "zero": 6
+      },
+      "instructions/writer/register/3": {
+        "neg": 288,
+        "pos": 282
+      },
+      "instructions/writer/register/4": {
+        "neg": 353,
+        "pos": 303,
+        "zero": 1
+      },
+      "instructions/writer/register/6": {
+        "neg": 109,
+        "pos": 38,
+        "zero": 3
+      },
+      "instructions/writer/register/7": {
+        "neg": 51,
+        "pos": 99,
+        "zero": 3
+      },
+      "instructions/writer/visible/2": {
+        "neg": 188,
+        "pos": 188,
+        "zero": 24
+      },
+      "instructions/writer/visible/3": {
+        "neg": 188,
+        "pos": 188,
+        "zero": 24
+      },
+      "operands/action/2/neg/neg": {
+        "neg": 44
+      },
+      "operands/action/2/neg/pos": {
+        "neg": 16,
+        "pos": 17,
+        "zero": 1
+      },
+      "operands/action/2/pos/neg": {
+        "neg": 16,
+        "pos": 18
+      },
+      "operands/action/2/pos/pos": {
+        "pos": 35
+      },
+      "operands/action/2/zero/pos": {
+        "pos": 1
+      },
+      "operands/action/3/neg/neg": {
+        "neg": 91,
+        "pos": 98,
+        "zero": 16
+      },
+      "operands/action/3/neg/pos": {
+        "neg": 206
+      },
+      "operands/action/3/pos/neg": {
+        "pos": 193
+      },
+      "operands/action/3/pos/pos": {
+        "neg": 91,
+        "pos": 90,
+        "zero": 17
+      },
+      "operands/action/3/pos/zero": {
+        "pos": 1
+      },
+      "operands/action/3/zero/neg": {
+        "pos": 1
+      },
+      "operands/contrast/2/neg/neg": {
+        "neg": 26
+      },
+      "operands/contrast/2/neg/pos": {
+        "neg": 12,
+        "pos": 15
+      },
+      "operands/contrast/2/pos/neg": {
+        "neg": 12,
+        "pos": 14
+      },
+      "operands/contrast/2/pos/pos": {
+        "pos": 20
+      },
+      "operands/contrast/3/neg/neg": {
+        "neg": 9,
+        "pos": 12
+      },
+      "operands/contrast/3/neg/pos": {
+        "neg": 17
+      },
+      "operands/contrast/3/neg/zero": {
+        "neg": 1
+      },
+      "operands/contrast/3/pos/neg": {
+        "pos": 18
+      },
+      "operands/contrast/3/pos/pos": {
+        "neg": 8,
+        "pos": 10
+      },
+      "operands/contrast/3/pos/zero": {
+        "pos": 2
+      },
+      "operands/echo/2/neg/neg": {
+        "neg": 165
+      },
+      "operands/echo/2/neg/pos": {
+        "neg": 117,
+        "pos": 281,
+        "zero": 25
+      },
+      "operands/echo/2/pos/neg": {
+        "neg": 300,
+        "pos": 119,
+        "zero": 19
+      },
+      "operands/echo/2/pos/pos": {
+        "pos": 182
+      },
+      "operands/echo/3/neg/neg": {
+        "neg": 115,
+        "pos": 299,
+        "zero": 19
+      },
+      "operands/echo/3/neg/pos": {
+        "neg": 180
+      },
+      "operands/echo/3/pos/neg": {
+        "pos": 166
+      },
+      "operands/echo/3/pos/pos": {
+        "neg": 293,
+        "pos": 123,
+        "zero": 13
+      },
+      "operands/edit/2/neg/neg": {
+        "neg": 67
+      },
+      "operands/edit/2/neg/pos": {
+        "neg": 34,
+        "pos": 31,
+        "zero": 1
+      },
+      "operands/edit/2/neg/zero": {
+        "neg": 3
+      },
+      "operands/edit/2/pos/neg": {
+        "neg": 35,
+        "pos": 27,
+        "zero": 1
+      },
+      "operands/edit/2/pos/pos": {
+        "pos": 63
+      },
+      "operands/edit/2/pos/zero": {
+        "pos": 2
+      },
+      "operands/edit/2/zero/neg": {
+        "neg": 2
+      },
+      "operands/edit/3/neg/neg": {
+        "neg": 31,
+        "pos": 34
+      },
+      "operands/edit/3/neg/pos": {
+        "neg": 61
+      },
+      "operands/edit/3/pos/neg": {
+        "pos": 56
+      },
+      "operands/edit/3/pos/pos": {
+        "neg": 42,
+        "pos": 34
+      },
+      "operands/edit/3/pos/zero": {
+        "pos": 1
+      },
+      "operands/edit/3/zero/pos": {
+        "neg": 1
+      },
+      "operands/invariance/2/neg/neg": {
+        "neg": 68
+      },
+      "operands/invariance/2/neg/pos": {
+        "neg": 44,
+        "pos": 36
+      },
+      "operands/invariance/2/pos/neg": {
+        "neg": 28,
+        "pos": 36,
+        "zero": 4
+      },
+      "operands/invariance/2/pos/pos": {
+        "pos": 52
+      },
+      "operands/invariance/3/neg/neg": {
+        "neg": 36,
+        "pos": 32
+      },
+      "operands/invariance/3/neg/pos": {
+        "neg": 64
+      },
+      "operands/invariance/3/pos/neg": {
+        "pos": 88
+      },
+      "operands/invariance/3/pos/pos": {
+        "neg": 24,
+        "pos": 20
+      },
+      "operands/invariance/3/zero/neg": {
+        "pos": 4
+      },
+      "operands/records/2/neg/neg": {
+        "neg": 131
+      },
+      "operands/records/2/neg/pos": {
+        "neg": 55,
+        "pos": 62,
+        "zero": 1
+      },
+      "operands/records/2/neg/zero": {
+        "neg": 1
+      },
+      "operands/records/2/pos/neg": {
+        "neg": 58,
+        "pos": 72,
+        "zero": 1
+      },
+      "operands/records/2/pos/pos": {
+        "pos": 110
+      },
+      "operands/records/2/pos/zero": {
+        "pos": 1
+      },
+      "operands/records/2/zero/neg": {
+        "neg": 3
+      },
+      "operands/records/2/zero/pos": {
+        "pos": 5
+      },
+      "operands/records/3/neg/neg": {
+        "neg": 69,
+        "pos": 80
+      },
+      "operands/records/3/neg/pos": {
+        "neg": 116
+      },
+      "operands/records/3/neg/zero": {
+        "neg": 2
+      },
+      "operands/records/3/pos/neg": {
+        "pos": 107
+      },
+      "operands/records/3/pos/pos": {
+        "neg": 55,
+        "pos": 62
+      },
+      "operands/records/3/pos/zero": {
+        "pos": 2
+      },
+      "operands/records/3/zero/neg": {
+        "pos": 3
+      },
+      "operands/records/3/zero/pos": {
+        "neg": 4
+      },
+      "operands/register/2/neg/neg": {
+        "neg": 130
+      },
+      "operands/register/2/neg/pos": {
+        "neg": 85,
+        "pos": 37,
+        "zero": 4
+      },
+      "operands/register/2/neg/zero": {
+        "neg": 2
+      },
+      "operands/register/2/pos/neg": {
+        "neg": 46,
+        "pos": 52,
+        "zero": 2
+      },
+      "operands/register/2/pos/pos": {
+        "pos": 124
+      },
+      "operands/register/2/pos/zero": {
+        "pos": 1
+      },
+      "operands/register/2/zero/neg": {
+        "neg": 1
+      },
+      "operands/register/2/zero/pos": {
+        "pos": 2
+      },
+      "operands/register/3/neg/neg": {
+        "neg": 69,
+        "pos": 58
+      },
+      "operands/register/3/neg/pos": {
+        "neg": 160
+      },
+      "operands/register/3/neg/zero": {
+        "neg": 1
+      },
+      "operands/register/3/pos/neg": {
+        "pos": 152
+      },
+      "operands/register/3/pos/pos": {
+        "neg": 57,
+        "pos": 72
+      },
+      "operands/register/3/zero/pos": {
+        "neg": 1
+      },
+      "operands/visible/2/neg/neg": {
+        "neg": 87
+      },
+      "operands/visible/2/neg/pos": {
+        "neg": 50,
+        "pos": 49,
+        "zero": 12
+      },
+      "operands/visible/2/pos/neg": {
+        "neg": 49,
+        "pos": 50,
+        "zero": 12
+      },
+      "operands/visible/2/pos/pos": {
+        "pos": 87
+      },
+      "operands/visible/2/zero/neg": {
+        "neg": 2
+      },
+      "operands/visible/2/zero/pos": {
+        "pos": 2
+      },
+      "operands/visible/3/neg/neg": {
+        "neg": 50,
+        "pos": 49,
+        "zero": 12
+      },
+      "operands/visible/3/neg/pos": {
+        "neg": 87
+      },
+      "operands/visible/3/pos/neg": {
+        "pos": 87
+      },
+      "operands/visible/3/pos/pos": {
+        "neg": 49,
+        "pos": 50,
+        "zero": 12
+      },
+      "operands/visible/3/zero/neg": {
+        "pos": 2
+      },
+      "operands/visible/3/zero/pos": {
+        "neg": 2
+      },
+      "routes/action": {
+        "direct": 1104,
+        "required": 1104
+      },
+      "routes/binding": {
+        "direct": 2404
+      },
+      "routes/conditional": {
+        "direct": 2000
+      },
+      "routes/contrast": {
+        "direct": 747,
+        "required": 249
+      },
+      "routes/copy": {
+        "direct": 1408
+      },
+      "routes/echo": {
+        "supplied": 2416
+      },
+      "routes/edit": {
+        "required": 2004
+      },
+      "routes/invariance": {
+        "direct": 804,
+        "required": 800
+      },
+      "routes/records": {
+        "direct": 1000,
+        "required": 1000
+      },
+      "routes/register": {
+        "required": 1008
+      },
+      "routes/time": {
+        "direct": 1200
+      },
+      "routes/visible": {
+        "required": 800
+      },
+      "traits/action/2/borrow": {
+        "neg": 14,
+        "pos": 14
+      },
+      "traits/action/2/carry": {
+        "neg": 26,
+        "pos": 25
+      },
+      "traits/action/2/grow": {
+        "neg": 23,
+        "pos": 12
+      },
+      "traits/action/2/none": {
+        "neg": 36,
+        "pos": 32,
+        "zero": 1
+      },
+      "traits/action/2/same": {
+        "neg": 48,
+        "pos": 55
+      },
+      "traits/action/2/shrink": {
+        "neg": 5,
+        "pos": 4,
+        "zero": 1
+      },
+      "traits/action/3/borrow": {
+        "neg": 87,
+        "pos": 78
+      },
+      "traits/action/3/carry": {
+        "neg": 137,
+        "pos": 130
+      },
+      "traits/action/3/grow": {
+        "neg": 85,
+        "pos": 77
+      },
+      "traits/action/3/none": {
+        "neg": 164,
+        "pos": 175,
+        "zero": 33
+      },
+      "traits/action/3/same": {
+        "neg": 259,
+        "pos": 272
+      },
+      "traits/action/3/shrink": {
+        "neg": 44,
+        "pos": 34,
+        "zero": 33
+      },
+      "traits/contrast/2/borrow": {
+        "neg": 14,
+        "pos": 11
+      },
+      "traits/contrast/2/carry": {
+        "neg": 18,
+        "pos": 10
+      },
+      "traits/contrast/2/grow": {
+        "neg": 11,
+        "pos": 4
+      },
+      "traits/contrast/2/none": {
+        "neg": 18,
+        "pos": 28
+      },
+      "traits/contrast/2/same": {
+        "neg": 33,
+        "pos": 39
+      },
+      "traits/contrast/2/shrink": {
+        "neg": 6,
+        "pos": 6
+      },
+      "traits/contrast/3/borrow": {
+        "neg": 11,
+        "pos": 10
+      },
+      "traits/contrast/3/carry": {
+        "neg": 11,
+        "pos": 11
+      },
+      "traits/contrast/3/grow": {
+        "neg": 9,
+        "pos": 7
+      },
+      "traits/contrast/3/none": {
+        "neg": 13,
+        "pos": 21
+      },
+      "traits/contrast/3/same": {
+        "neg": 23,
+        "pos": 29
+      },
+      "traits/contrast/3/shrink": {
+        "neg": 3,
+        "pos": 6
+      },
+      "traits/echo/2/borrow": {
+        "neg": 343,
+        "pos": 305
+      },
+      "traits/echo/2/carry": {
+        "neg": 114,
+        "pos": 137
+      },
+      "traits/echo/2/grow": {
+        "neg": 8,
+        "pos": 6
+      },
+      "traits/echo/2/none": {
+        "neg": 125,
+        "pos": 140,
+        "zero": 44
+      },
+      "traits/echo/2/same": {
+        "neg": 327,
+        "pos": 321
+      },
+      "traits/echo/2/shrink": {
+        "neg": 247,
+        "pos": 255,
+        "zero": 44
+      },
+      "traits/echo/3/borrow": {
+        "neg": 316,
+        "pos": 330
+      },
+      "traits/echo/3/carry": {
+        "neg": 136,
+        "pos": 123
+      },
+      "traits/echo/3/grow": {
+        "neg": 7,
+        "pos": 5
+      },
+      "traits/echo/3/none": {
+        "neg": 136,
+        "pos": 135,
+        "zero": 32
+      },
+      "traits/echo/3/same": {
+        "neg": 320,
+        "pos": 321
+      },
+      "traits/echo/3/shrink": {
+        "neg": 261,
+        "pos": 262,
+        "zero": 32
+      },
+      "traits/edit/2/borrow": {
+        "neg": 28,
+        "pos": 28
+      },
+      "traits/edit/2/carry": {
+        "neg": 40,
+        "pos": 30
+      },
+      "traits/edit/2/grow": {
+        "neg": 20,
+        "pos": 20
+      },
+      "traits/edit/2/none": {
+        "neg": 73,
+        "pos": 65,
+        "zero": 2
+      },
+      "traits/edit/2/same": {
+        "neg": 112,
+        "pos": 92
+      },
+      "traits/edit/2/shrink": {
+        "neg": 9,
+        "pos": 11,
+        "zero": 2
+      },
+      "traits/edit/3/borrow": {
+        "neg": 27,
+        "pos": 20
+      },
+      "traits/edit/3/carry": {
+        "neg": 38,
+        "pos": 39
+      },
+      "traits/edit/3/grow": {
+        "neg": 21,
+        "pos": 26
+      },
+      "traits/edit/3/none": {
+        "neg": 70,
+        "pos": 66
+      },
+      "traits/edit/3/same": {
+        "neg": 95,
+        "pos": 80
+      },
+      "traits/edit/3/shrink": {
+        "neg": 19,
+        "pos": 19
+      },
+      "traits/invariance/2/borrow": {
+        "neg": 40,
+        "pos": 32
+      },
+      "traits/invariance/2/carry": {
+        "neg": 44,
+        "pos": 32
+      },
+      "traits/invariance/2/grow": {
+        "neg": 24,
+        "pos": 16
+      },
+      "traits/invariance/2/none": {
+        "neg": 56,
+        "pos": 60,
+        "zero": 4
+      },
+      "traits/invariance/2/same": {
+        "neg": 104,
+        "pos": 104
+      },
+      "traits/invariance/2/shrink": {
+        "neg": 12,
+        "pos": 4,
+        "zero": 4
+      },
+      "traits/invariance/3/borrow": {
+        "neg": 36,
+        "pos": 32
+      },
+      "traits/invariance/3/carry": {
+        "neg": 28,
+        "pos": 60
+      },
+      "traits/invariance/3/grow": {
+        "neg": 24,
+        "pos": 32
+      },
+      "traits/invariance/3/none": {
+        "neg": 60,
+        "pos": 52
+      },
+      "traits/invariance/3/same": {
+        "neg": 80,
+        "pos": 96
+      },
+      "traits/invariance/3/shrink": {
+        "neg": 20,
+        "pos": 16
+      },
+      "traits/records/2/borrow": {
+        "neg": 53,
+        "pos": 54
+      },
+      "traits/records/2/carry": {
+        "neg": 77,
+        "pos": 69
+      },
+      "traits/records/2/grow": {
+        "neg": 36,
+        "pos": 35
+      },
+      "traits/records/2/none": {
+        "neg": 118,
+        "pos": 127,
+        "zero": 2
+      },
+      "traits/records/2/same": {
+        "neg": 189,
+        "pos": 183
+      },
+      "traits/records/2/shrink": {
+        "neg": 23,
+        "pos": 32,
+        "zero": 2
+      },
+      "traits/records/3/borrow": {
+        "neg": 51,
+        "pos": 59
+      },
+      "traits/records/3/carry": {
+        "neg": 73,
+        "pos": 66
+      },
+      "traits/records/3/grow": {
+        "neg": 40,
+        "pos": 42
+      },
+      "traits/records/3/none": {
+        "neg": 122,
+        "pos": 129
+      },
+      "traits/records/3/same": {
+        "neg": 187,
+        "pos": 186
+      },
+      "traits/records/3/shrink": {
+        "neg": 19,
+        "pos": 26
+      },
+      "traits/register/2/borrow": {
+        "neg": 68,
+        "pos": 54
+      },
+      "traits/register/2/carry": {
+        "neg": 89,
+        "pos": 82
+      },
+      "traits/register/2/grow": {
+        "neg": 63,
+        "pos": 46
+      },
+      "traits/register/2/none": {
+        "neg": 107,
+        "pos": 80,
+        "zero": 6
+      },
+      "traits/register/2/same": {
+        "neg": 167,
+        "pos": 147,
+        "zero": 1
+      },
+      "traits/register/2/shrink": {
+        "neg": 34,
+        "pos": 23,
+        "zero": 5
+      },
+      "traits/register/3/borrow": {
+        "neg": 59,
+        "pos": 67
+      },
+      "traits/register/3/carry": {
+        "neg": 117,
+        "pos": 111
+      },
+      "traits/register/3/grow": {
+        "neg": 68,
+        "pos": 65
+      },
+      "traits/register/3/none": {
+        "neg": 112,
+        "pos": 104
+      },
+      "traits/register/3/same": {
+        "neg": 205,
+        "pos": 193
+      },
+      "traits/register/3/shrink": {
+        "neg": 15,
+        "pos": 24
+      },
+      "traits/visible/2/borrow": {
+        "neg": 87,
+        "pos": 87
+      },
+      "traits/visible/2/carry": {
+        "neg": 69,
+        "pos": 69
+      },
+      "traits/visible/2/grow": {
+        "neg": 45,
+        "pos": 45
+      },
+      "traits/visible/2/none": {
+        "neg": 32,
+        "pos": 32,
+        "zero": 24
+      },
+      "traits/visible/2/same": {
+        "neg": 69,
+        "pos": 69
+      },
+      "traits/visible/2/shrink": {
+        "neg": 74,
+        "pos": 74,
+        "zero": 24
+      },
+      "traits/visible/3/borrow": {
+        "neg": 87,
+        "pos": 87
+      },
+      "traits/visible/3/carry": {
+        "neg": 69,
+        "pos": 69
+      },
+      "traits/visible/3/grow": {
+        "neg": 45,
+        "pos": 45
+      },
+      "traits/visible/3/none": {
+        "neg": 32,
+        "pos": 32,
+        "zero": 24
+      },
+      "traits/visible/3/same": {
+        "neg": 69,
+        "pos": 69
+      },
+      "traits/visible/3/shrink": {
+        "neg": 74,
+        "pos": 74,
+        "zero": 24
+      },
+      "width/action/2/1": {
+        "neg": 7,
+        "pos": 6,
+        "zero": 1
+      },
+      "width/action/2/2": {
+        "neg": 47,
+        "pos": 53
+      },
+      "width/action/2/3": {
+        "neg": 22,
+        "pos": 12
+      },
+      "width/action/3/1": {
+        "neg": 45,
+        "pos": 38,
+        "zero": 33
+      },
+      "width/action/3/2": {
+        "neg": 258,
+        "pos": 271
+      },
+      "width/action/3/3": {
+        "neg": 85,
+        "pos": 74
+      },
+      "width/contrast/2/1": {
+        "neg": 6,
+        "pos": 7
+      },
+      "width/contrast/2/2": {
+        "neg": 33,
+        "pos": 38
+      },
+      "width/contrast/2/3": {
+        "neg": 11,
+        "pos": 4
+      },
+      "width/contrast/3/1": {
+        "neg": 3,
+        "pos": 9
+      },
+      "width/contrast/3/2": {
+        "neg": 23,
+        "pos": 26
+      },
+      "width/contrast/3/3": {
+        "neg": 9,
+        "pos": 7
+      },
+      "width/echo/2/1": {
+        "neg": 54,
+        "pos": 54,
+        "zero": 44
+      },
+      "width/echo/2/2": {
+        "neg": 76,
+        "pos": 76
+      },
+      "width/echo/2/3": {
+        "neg": 75,
+        "pos": 75
+      },
+      "width/echo/2/4": {
+        "neg": 76,
+        "pos": 76
+      },
+      "width/echo/2/5": {
+        "neg": 151,
+        "pos": 151
+      },
+      "width/echo/2/6": {
+        "neg": 150,
+        "pos": 150
+      },
+      "width/echo/3/1": {
+        "neg": 60,
+        "pos": 60,
+        "zero": 32
+      },
+      "width/echo/3/2": {
+        "neg": 76,
+        "pos": 76
+      },
+      "width/echo/3/3": {
+        "neg": 75,
+        "pos": 75
+      },
+      "width/echo/3/4": {
+        "neg": 76,
+        "pos": 76
+      },
+      "width/echo/3/5": {
+        "neg": 151,
+        "pos": 151
+      },
+      "width/echo/3/6": {
+        "neg": 150,
+        "pos": 150
+      },
+      "width/edit/2/1": {
+        "neg": 11,
+        "pos": 13,
+        "zero": 2
+      },
+      "width/edit/2/2": {
+        "neg": 110,
+        "pos": 91
+      },
+      "width/edit/2/3": {
+        "neg": 20,
+        "pos": 19
+      },
+      "width/edit/3/1": {
+        "neg": 21,
+        "pos": 21
+      },
+      "width/edit/3/2": {
+        "neg": 93,
+        "pos": 80
+      },
+      "width/edit/3/3": {
+        "neg": 21,
+        "pos": 24
+      },
+      "width/invariance/2/1": {
+        "neg": 12,
+        "pos": 4,
+        "zero": 4
+      },
+      "width/invariance/2/2": {
+        "neg": 104,
+        "pos": 108
+      },
+      "width/invariance/2/3": {
+        "neg": 24,
+        "pos": 12
+      },
+      "width/invariance/3/1": {
+        "neg": 24,
+        "pos": 16
+      },
+      "width/invariance/3/2": {
+        "neg": 76,
+        "pos": 96
+      },
+      "width/invariance/3/3": {
+        "neg": 24,
+        "pos": 32
+      },
+      "width/records/2/1": {
+        "neg": 24,
+        "pos": 37,
+        "zero": 2
+      },
+      "width/records/2/2": {
+        "neg": 188,
+        "pos": 180
+      },
+      "width/records/2/3": {
+        "neg": 36,
+        "pos": 33
+      },
+      "width/records/3/1": {
+        "neg": 23,
+        "pos": 27
+      },
+      "width/records/3/2": {
+        "neg": 183,
+        "pos": 186
+      },
+      "width/records/3/3": {
+        "neg": 40,
+        "pos": 41
+      },
+      "width/register/2/1": {
+        "neg": 17,
+        "pos": 16,
+        "zero": 6
+      },
+      "width/register/2/2": {
+        "neg": 157,
+        "pos": 126
+      },
+      "width/register/2/3": {
+        "neg": 76,
+        "pos": 66
+      },
+      "width/register/2/4": {
+        "neg": 14,
+        "pos": 8
+      },
+      "width/register/3/1": {
+        "neg": 15,
+        "pos": 20
+      },
+      "width/register/3/2": {
+        "neg": 177,
+        "pos": 168
+      },
+      "width/register/3/3": {
+        "neg": 80,
+        "pos": 82
+      },
+      "width/register/3/4": {
+        "neg": 16,
+        "pos": 12
+      },
+      "width/visible/2/1": {
+        "neg": 13,
+        "pos": 13,
+        "zero": 24
+      },
+      "width/visible/2/2": {
+        "neg": 25,
+        "pos": 25
+      },
+      "width/visible/2/3": {
+        "neg": 26,
+        "pos": 26
+      },
+      "width/visible/2/4": {
+        "neg": 25,
+        "pos": 25
+      },
+      "width/visible/2/5": {
+        "neg": 50,
+        "pos": 50
+      },
+      "width/visible/2/6": {
+        "neg": 49,
+        "pos": 49
+      },
+      "width/visible/3/1": {
+        "neg": 13,
+        "pos": 13,
+        "zero": 24
+      },
+      "width/visible/3/2": {
+        "neg": 25,
+        "pos": 25
+      },
+      "width/visible/3/3": {
+        "neg": 26,
+        "pos": 26
+      },
+      "width/visible/3/4": {
+        "neg": 25,
+        "pos": 25
+      },
+      "width/visible/3/5": {
+        "neg": 50,
+        "pos": 50
+      },
+      "width/visible/3/6": {
+        "neg": 49,
+        "pos": 49
+      }
+    },
+    "clock_distance": [
+      0.10468314469506713,
+      0.1059052250291401
+    ],
+    "edges": 6613,
+    "exposure": {
+      "address/0/a/literal": 6965,
+      "address/0/b/literal": 6965,
+      "address/1/a/intermediate": 1008,
+      "address/1/b/constant": 252,
+      "address/1/b/literal": 756,
+      "assistant": 86247,
+      "calls": 6965,
+      "clock/0": 4874,
+      "clock/1": 5152,
+      "clock/2": 4872,
+      "clock/3": 5150,
+      "depth/1/action": 552,
+      "depth/1/binding": 600,
+      "depth/1/conditional": 500,
+      "depth/1/contrast": 248,
+      "depth/1/copy": 352,
+      "depth/1/echo": 604,
+      "depth/1/edit": 500,
+      "depth/1/invariance": 400,
+      "depth/1/records": 500,
+      "depth/1/register": 252,
+      "depth/1/time": 300,
+      "depth/1/visible": 200,
+      "depth/2/action": 1104,
+      "depth/2/binding": 1204,
+      "depth/2/conditional": 1000,
+      "depth/2/contrast": 500,
+      "depth/2/copy": 704,
+      "depth/2/echo": 1208,
+      "depth/2/edit": 1004,
+      "depth/2/invariance": 804,
+      "depth/2/records": 1000,
+      "depth/2/register": 504,
+      "depth/2/time": 600,
+      "depth/2/visible": 400,
+      "depth/3/action": 552,
+      "depth/3/binding": 600,
+      "depth/3/conditional": 500,
+      "depth/3/contrast": 248,
+      "depth/3/copy": 352,
+      "depth/3/echo": 604,
+      "depth/3/edit": 500,
+      "depth/3/invariance": 400,
+      "depth/3/records": 500,
+      "depth/3/register": 252,
+      "depth/3/time": 300,
+      "depth/3/visible": 200,
+      "digit/0/0": 1495,
+      "digit/0/1": 1153,
+      "digit/0/2": 899,
+      "digit/0/3": 751,
+      "digit/0/4": 867,
+      "digit/0/5": 707,
+      "digit/0/6": 826,
+      "digit/0/7": 671,
+      "digit/0/8": 1009,
+      "digit/0/9": 1003,
+      "digit/1/0": 852,
+      "digit/1/1": 962,
+      "digit/1/2": 920,
+      "digit/1/3": 925,
+      "digit/1/4": 874,
+      "digit/1/5": 698,
+      "digit/1/6": 696,
+      "digit/1/7": 674,
+      "digit/1/8": 686,
+      "digit/1/9": 913,
+      "digit/2/0": 253,
+      "digit/2/1": 1127,
+      "digit/2/2": 433,
+      "digit/2/3": 388,
+      "digit/2/4": 389,
+      "digit/2/5": 344,
+      "digit/2/6": 345,
+      "digit/2/7": 328,
+      "digit/2/8": 328,
+      "digit/2/9": 651,
+      "digit/3/0": 112,
+      "digit/3/1": 541,
+      "digit/3/2": 421,
+      "digit/3/3": 343,
+      "digit/3/4": 287,
+      "digit/3/5": 280,
+      "digit/3/6": 189,
+      "digit/3/7": 205,
+      "digit/3/8": 144,
+      "digit/3/9": 450,
+      "digit/4/0": 78,
+      "digit/4/1": 256,
+      "digit/4/2": 148,
+      "digit/4/3": 158,
+      "digit/4/4": 158,
+      "digit/4/5": 130,
+      "digit/4/6": 144,
+      "digit/4/7": 72,
+      "digit/4/8": 102,
+      "digit/4/9": 388,
+      "digit/5/1": 122,
+      "digit/5/2": 60,
+      "digit/5/3": 64,
+      "digit/5/4": 84,
+      "digit/5/5": 52,
+      "digit/5/6": 104,
+      "digit/5/7": 84,
+      "digit/5/8": 52,
+      "digit/5/9": 184,
+      "fields": 30884,
+      "length/1": 1181,
+      "length/2": 3614,
+      "length/3": 1614,
+      "length/4": 1338,
+      "length/5": 828,
+      "length/6": 806,
+      "op/0/2": 2017,
+      "op/0/3": 2729,
+      "op/0/4": 1411,
+      "op/0/5": 268,
+      "op/0/6": 246,
+      "op/0/7": 294,
+      "op/1/0": 5957,
+      "op/1/2": 150,
+      "op/1/3": 150,
+      "op/1/4": 405,
+      "op/1/6": 150,
+      "op/1/7": 153,
+      "op/2/0": 1008,
+      "places": 41596,
+      "position/1": 10573,
+      "position/2": 20593,
+      "position/3": 10430,
+      "replaced/action/reserved": 997,
+      "replaced/contrast/reserved": 123,
+      "replaced/copy/reserved": 14,
+      "replaced/echo/reserved": 173,
+      "replaced/edit/reserved": 565,
+      "replaced/invariance/reserved": 73,
+      "replaced/records/reserved": 550,
+      "replaced/register/reserved": 966,
+      "replaced/visible/operand-width": 3,
+      "replaced/visible/reserved": 62,
+      "result/1/negative": 1180,
+      "result/1/positive": 1134,
+      "result/1/zero": 50,
+      "result/2/negative": 2281,
+      "result/2/positive": 2279,
+      "result/2/zero": 93,
+      "result/3/negative": 1175,
+      "result/3/positive": 1144,
+      "result/3/zero": 45,
+      "returns": 9381,
+      "route/1/call": 1760,
+      "route/1/direct": 2644,
+      "route/2/call": 3445,
+      "route/2/direct": 5379,
+      "route/3/call": 1760,
+      "route/3/direct": 2644,
+      "routing": 17632,
+      "rows": 20048,
+      "sign/negative": 4636,
+      "sign/positive": 4557,
+      "sign/zero": 188,
+      "tape/1": 8373,
+      "tape/2": 1008,
+      "writer/1/0": 1760,
+      "writer/1/2": 553,
+      "writer/1/3": 756,
+      "writer/1/4": 454,
+      "writer/1/5": 60,
+      "writer/1/6": 81,
+      "writer/1/7": 108,
+      "writer/2/0": 3445,
+      "writer/2/2": 1069,
+      "writer/2/3": 1418,
+      "writer/2/4": 909,
+      "writer/2/5": 148,
+      "writer/2/6": 207,
+      "writer/2/7": 198,
+      "writer/3/0": 1760,
+      "writer/3/2": 545,
+      "writer/3/3": 705,
+      "writer/3/4": 453,
+      "writer/3/5": 60,
+      "writer/3/6": 108,
+      "writer/3/7": 141
+    },
+    "gaps": {
+      "action": 12,
+      "binding": 8,
+      "conditional": 12,
+      "contrast": 28,
+      "copy": 12,
+      "echo": 8,
+      "edit": 8,
+      "invariance": 12,
+      "records": 8,
+      "register": 24,
+      "time": 16,
+      "visible": 28
+    },
+    "groups": 5012,
+    "identifiers": {
+      "action/direct": {
+        "1": 810,
+        "2": 1416,
+        "3": 736,
+        "4": 74
+      },
+      "action/required": {
+        "1": 810,
+        "2": 1416,
+        "3": 736,
+        "4": 74
+      },
+      "binding/direct": {
+        "1": 1584,
+        "2": 2844,
+        "3": 1496,
+        "4": 88
+      },
+      "conditional/direct": {
+        "1": 1644,
+        "2": 2724,
+        "3": 1524,
+        "4": 108
+      },
+      "contrast/direct": {
+        "1": 411,
+        "2": 651,
+        "3": 396,
+        "4": 36
+      },
+      "contrast/required": {
+        "1": 137,
+        "2": 217,
+        "3": 132,
+        "4": 12
+      },
+      "invariance/direct": {
+        "1": 440,
+        "2": 712,
+        "3": 432,
+        "4": 24
+      },
+      "invariance/required": {
+        "1": 408,
+        "2": 736,
+        "3": 428,
+        "4": 28
+      },
+      "records/direct": {
+        "1": 608,
+        "2": 1024,
+        "3": 540,
+        "4": 28
+      },
+      "records/required": {
+        "1": 608,
+        "2": 1024,
+        "3": 540,
+        "4": 28
+      }
+    },
+    "labels": {
+      "action": {
+        "assistant": 9045,
+        "calls": 1104,
+        "fields": 4416,
+        "ordinary": 7941,
+        "places": 4159,
+        "returns": 1104,
+        "routing": 2208,
+        "rows": 2208
+      },
+      "binding": {
+        "assistant": 8140,
+        "calls": 0,
+        "fields": 0,
+        "ordinary": 8140,
+        "places": 0,
+        "returns": 0,
+        "routing": 2404,
+        "rows": 2404
+      },
+      "conditional": {
+        "assistant": 6800,
+        "calls": 0,
+        "fields": 0,
+        "ordinary": 6800,
+        "places": 0,
+        "returns": 0,
+        "routing": 2000,
+        "rows": 2000
+      },
+      "contrast": {
+        "assistant": 3719,
+        "calls": 249,
+        "fields": 996,
+        "ordinary": 3470,
+        "places": 993,
+        "returns": 249,
+        "routing": 996,
+        "rows": 996
+      },
+      "copy": {
+        "assistant": 7722,
+        "calls": 0,
+        "fields": 0,
+        "ordinary": 7722,
+        "places": 0,
+        "returns": 0,
+        "routing": 1408,
+        "rows": 1408
+      },
+      "echo": {
+        "assistant": 13234,
+        "calls": 0,
+        "fields": 0,
+        "ordinary": 13234,
+        "places": 13234,
+        "returns": 2416,
+        "routing": 0,
+        "rows": 2416
+      },
+      "edit": {
+        "assistant": 9738,
+        "calls": 2004,
+        "fields": 8016,
+        "ordinary": 7734,
+        "places": 7734,
+        "returns": 2004,
+        "routing": 2004,
+        "rows": 2004
+      },
+      "invariance": {
+        "assistant": 6692,
+        "calls": 800,
+        "fields": 3200,
+        "ordinary": 5892,
+        "places": 3208,
+        "returns": 800,
+        "routing": 1604,
+        "rows": 1604
+      },
+      "records": {
+        "assistant": 7936,
+        "calls": 1000,
+        "fields": 4000,
+        "ordinary": 6936,
+        "places": 3531,
+        "returns": 1000,
+        "routing": 2000,
+        "rows": 2000
+      },
+      "register": {
+        "assistant": 5381,
+        "calls": 1008,
+        "fields": 7056,
+        "ordinary": 4373,
+        "places": 4373,
+        "returns": 1008,
+        "routing": 1008,
+        "rows": 1008
+      },
+      "time": {
+        "assistant": 2676,
+        "calls": 0,
+        "fields": 0,
+        "ordinary": 2676,
+        "places": 0,
+        "returns": 0,
+        "routing": 1200,
+        "rows": 1200
+      },
+      "visible": {
+        "assistant": 5164,
+        "calls": 800,
+        "fields": 3200,
+        "ordinary": 4364,
+        "places": 4364,
+        "returns": 800,
+        "routing": 800,
+        "rows": 800
+      }
+    },
+    "opcodes": {
+      "2": 2017,
+      "3": 2729,
+      "4": 1411,
+      "5": 268,
+      "6": 246,
+      "7": 294
+    },
+    "patterns": {
+      "boundary": 256,
+      "internal": 1167,
+      "repeated": 892,
+      "trailing": 1307
+    },
+    "quarters": {
+      "0": {
+        "executed/1": 224,
+        "executed/2": 849,
+        "executed/3": 327,
+        "executed/4": 231,
+        "executed/5": 59,
+        "executed/6": 54,
+        "supplied/1": 80,
+        "supplied/2": 76,
+        "supplied/3": 76,
+        "supplied/4": 76,
+        "supplied/5": 152,
+        "supplied/6": 148
+      },
+      "1": {
+        "executed/1": 222,
+        "executed/2": 812,
+        "executed/3": 321,
+        "executed/4": 286,
+        "executed/5": 53,
+        "executed/6": 54,
+        "supplied/1": 72,
+        "supplied/2": 76,
+        "supplied/3": 76,
+        "supplied/4": 76,
+        "supplied/5": 148,
+        "supplied/6": 156
+      },
+      "2": {
+        "executed/1": 205,
+        "executed/2": 836,
+        "executed/3": 330,
+        "executed/4": 256,
+        "executed/5": 61,
+        "executed/6": 48,
+        "supplied/1": 72,
+        "supplied/2": 76,
+        "supplied/3": 76,
+        "supplied/4": 72,
+        "supplied/5": 152,
+        "supplied/6": 148
+      },
+      "3": {
+        "executed/1": 226,
+        "executed/2": 813,
+        "executed/3": 336,
+        "executed/4": 261,
+        "executed/5": 51,
+        "executed/6": 50,
+        "supplied/1": 80,
+        "supplied/2": 76,
+        "supplied/3": 72,
+        "supplied/4": 80,
+        "supplied/5": 152,
+        "supplied/6": 148
+      }
+    },
+    "remaining": {
+      "address/0/a/literal": 29,
+      "address/0/b/literal": 29,
+      "address/1/a/intermediate": 16,
+      "address/1/b/constant": 4,
+      "address/1/b/literal": 12,
+      "assistant": 387,
+      "calls": 29,
+      "clock/0": 21,
+      "clock/1": 25,
+      "clock/2": 17,
+      "clock/3": 17,
+      "depth/1/action": 4,
+      "depth/1/copy": 4,
+      "depth/1/echo": 4,
+      "depth/1/register": 4,
+      "depth/2/action": 8,
+      "depth/2/binding": 4,
+      "depth/2/contrast": 4,
+      "depth/2/copy": 8,
+      "depth/2/echo": 8,
+      "depth/2/edit": 4,
+      "depth/2/invariance": 4,
+      "depth/2/register": 8,
+      "depth/3/action": 4,
+      "depth/3/copy": 4,
+      "depth/3/echo": 4,
+      "depth/3/register": 4,
+      "digit/0/0": 14,
+      "digit/0/1": 4,
+      "digit/0/2": 2,
+      "digit/0/3": 4,
+      "digit/0/4": 1,
+      "digit/0/5": 1,
+      "digit/0/6": 3,
+      "digit/0/7": 4,
+      "digit/0/8": 6,
+      "digit/0/9": 6,
+      "digit/1/0": 7,
+      "digit/1/1": 1,
+      "digit/1/2": 5,
+      "digit/1/3": 2,
+      "digit/1/4": 4,
+      "digit/1/5": 4,
+      "digit/1/6": 2,
+      "digit/1/7": 2,
+      "digit/1/8": 3,
+      "digit/1/9": 4,
+      "digit/2/1": 5,
+      "digit/2/3": 3,
+      "digit/2/4": 6,
+      "digit/2/6": 5,
+      "digit/2/7": 2,
+      "digit/2/9": 4,
+      "digit/3/1": 2,
+      "digit/3/6": 3,
+      "digit/3/7": 2,
+      "digit/3/9": 8,
+      "digit/4/8": 2,
+      "digit/4/9": 4,
+      "digit/5/1": 2,
+      "fields": 164,
+      "length/1": 11,
+      "length/2": 9,
+      "length/3": 10,
+      "length/4": 9,
+      "length/5": 4,
+      "length/6": 2,
+      "op/0/2": 5,
+      "op/0/3": 14,
+      "op/0/4": 8,
+      "op/0/6": 2,
+      "op/1/0": 13,
+      "op/1/2": 3,
+      "op/1/4": 10,
+      "op/1/7": 3,
+      "op/2/0": 16,
+      "places": 192,
+      "position/1": 46,
+      "position/2": 114,
+      "position/3": 32,
+      "replaced/action/reserved": 1,
+      "replaced/edit/reserved": 3,
+      "replaced/register/reserved": 13,
+      "result/1/negative": 6,
+      "result/1/positive": 4,
+      "result/2/negative": 8,
+      "result/2/positive": 17,
+      "result/3/negative": 6,
+      "result/3/positive": 2,
+      "result/3/zero": 2,
+      "returns": 45,
+      "route/1/call": 6,
+      "route/1/direct": 6,
+      "route/2/call": 17,
+      "route/2/direct": 23,
+      "route/3/call": 6,
+      "route/3/direct": 6,
+      "routing": 64,
+      "rows": 80,
+      "sign/negative": 20,
+      "sign/positive": 23,
+      "sign/zero": 2,
+      "tape/1": 29,
+      "tape/2": 16,
+      "writer/1/0": 6,
+      "writer/1/2": 3,
+      "writer/1/3": 3,
+      "writer/1/4": 4,
+      "writer/2/0": 17,
+      "writer/2/2": 2,
+      "writer/2/3": 8,
+      "writer/2/4": 13,
+      "writer/2/6": 2,
+      "writer/3/0": 6,
+      "writer/3/2": 3,
+      "writer/3/3": 3,
+      "writer/3/4": 1,
+      "writer/3/7": 3
+    },
+    "replenished": {
+      "action/reserved": 997,
+      "contrast/reserved": 123,
+      "copy/reserved": 14,
+      "echo/reserved": 173,
+      "edit/reserved": 565,
+      "invariance/reserved": 73,
+      "records/reserved": 550,
+      "register/reserved": 966,
+      "visible/operand-width": 3,
+      "visible/reserved": 62
+    },
+    "roots": {
+      "action": 552,
+      "binding": 601,
+      "conditional": 500,
+      "contrast": 249,
+      "copy": 352,
+      "echo": 604,
+      "edit": 501,
+      "invariance": 401,
+      "records": 500,
+      "register": 252,
+      "time": 300,
+      "visible": 200
+    },
+    "sections": {
+      "0": {
+        "executed/1": 76,
+        "executed/2": 259,
+        "executed/3": 121,
+        "executed/4": 68,
+        "executed/5": 16,
+        "executed/6": 16,
+        "supplied/1": 24,
+        "supplied/2": 24,
+        "supplied/3": 24,
+        "supplied/4": 24,
+        "supplied/5": 48,
+        "supplied/6": 48
+      },
+      "1": {
+        "executed/1": 76,
+        "executed/2": 265,
+        "executed/3": 112,
+        "executed/4": 71,
+        "executed/5": 18,
+        "executed/6": 18,
+        "supplied/1": 24,
+        "supplied/2": 24,
+        "supplied/3": 24,
+        "supplied/4": 24,
+        "supplied/5": 48,
+        "supplied/6": 48
+      },
+      "10": {
+        "executed/1": 82,
+        "executed/2": 264,
+        "executed/3": 109,
+        "executed/4": 65,
+        "executed/5": 18,
+        "executed/6": 18,
+        "supplied/1": 24,
+        "supplied/2": 24,
+        "supplied/3": 24,
+        "supplied/4": 24,
+        "supplied/5": 48,
+        "supplied/6": 48
+      },
+      "11": {
+        "executed/1": 66,
+        "executed/2": 272,
+        "executed/3": 95,
+        "executed/4": 88,
+        "executed/5": 17,
+        "executed/6": 18,
+        "supplied/1": 24,
+        "supplied/2": 24,
+        "supplied/3": 24,
+        "supplied/4": 24,
+        "supplied/5": 48,
+        "supplied/6": 48
+      },
+      "12": {
+        "executed/1": 34,
+        "executed/2": 129,
+        "executed/3": 67,
+        "executed/4": 49,
+        "executed/5": 8,
+        "executed/6": 6,
+        "supplied/1": 16,
+        "supplied/2": 16,
+        "supplied/3": 12,
+        "supplied/4": 16,
+        "supplied/5": 28,
+        "supplied/6": 24
+      },
+      "2": {
+        "executed/1": 64,
+        "executed/2": 287,
+        "executed/3": 80,
+        "executed/4": 88,
+        "executed/5": 17,
+        "executed/6": 16,
+        "supplied/1": 24,
+        "supplied/2": 24,
+        "supplied/3": 24,
+        "supplied/4": 24,
+        "supplied/5": 48,
+        "supplied/6": 48
+      },
+      "3": {
+        "executed/1": 70,
+        "executed/2": 272,
+        "executed/3": 104,
+        "executed/4": 78,
+        "executed/5": 18,
+        "executed/6": 18,
+        "supplied/1": 24,
+        "supplied/2": 24,
+        "supplied/3": 24,
+        "supplied/4": 24,
+        "supplied/5": 48,
+        "supplied/6": 48
+      },
+      "4": {
+        "executed/1": 76,
+        "executed/2": 246,
+        "executed/3": 99,
+        "executed/4": 96,
+        "executed/5": 19,
+        "executed/6": 16,
+        "supplied/1": 24,
+        "supplied/2": 24,
+        "supplied/3": 24,
+        "supplied/4": 24,
+        "supplied/5": 48,
+        "supplied/6": 48
+      },
+      "5": {
+        "executed/1": 71,
+        "executed/2": 261,
+        "executed/3": 92,
+        "executed/4": 98,
+        "executed/5": 18,
+        "executed/6": 16,
+        "supplied/1": 24,
+        "supplied/2": 24,
+        "supplied/3": 24,
+        "supplied/4": 24,
+        "supplied/5": 48,
+        "supplied/6": 48
+      },
+      "6": {
+        "executed/1": 68,
+        "executed/2": 267,
+        "executed/3": 113,
+        "executed/4": 74,
+        "executed/5": 18,
+        "executed/6": 16,
+        "supplied/1": 24,
+        "supplied/2": 24,
+        "supplied/3": 24,
+        "supplied/4": 24,
+        "supplied/5": 48,
+        "supplied/6": 48
+      },
+      "7": {
+        "executed/1": 61,
+        "executed/2": 267,
+        "executed/3": 112,
+        "executed/4": 82,
+        "executed/5": 18,
+        "executed/6": 16,
+        "supplied/1": 24,
+        "supplied/2": 24,
+        "supplied/3": 24,
+        "supplied/4": 24,
+        "supplied/5": 48,
+        "supplied/6": 48
+      },
+      "8": {
+        "executed/1": 63,
+        "executed/2": 272,
+        "executed/3": 105,
+        "executed/4": 79,
+        "executed/5": 21,
+        "executed/6": 16,
+        "supplied/1": 24,
+        "supplied/2": 24,
+        "supplied/3": 24,
+        "supplied/4": 24,
+        "supplied/5": 48,
+        "supplied/6": 48
+      },
+      "9": {
+        "executed/1": 70,
+        "executed/2": 249,
+        "executed/3": 105,
+        "executed/4": 98,
+        "executed/5": 18,
+        "executed/6": 16,
+        "supplied/1": 24,
+        "supplied/2": 24,
+        "supplied/3": 24,
+        "supplied/4": 24,
+        "supplied/5": 48,
+        "supplied/6": 48
+      }
+    },
+    "shortcuts": {
+      "changed_key": 1342,
+      "distinct_equal": 69,
+      "dominant_opcode": 2729,
+      "dominant_time": 462,
+      "first": 975,
+      "forward": 5186,
+      "last": 1395,
+      "n": 3404,
+      "newest": 1162,
+      "reverse": 1773,
+      "revised": 2684,
+      "same": 6
+    },
+    "slots": {
+      "binding/current/changed": 662,
+      "binding/current/other": 662,
+      "binding/initial/0": 249,
+      "binding/initial/1": 238,
+      "binding/initial/2": 233,
+      "binding/original/changed": 180,
+      "binding/original/other": 180,
+      "binding/position/0": 721,
+      "binding/position/1": 707,
+      "binding/position/2": 794,
+      "binding/position/3": 182,
+      "records/current/changed": 500,
+      "records/current/other": 500,
+      "records/position/0": 254,
+      "records/position/1": 212,
+      "records/position/2": 434,
+      "records/position/3": 100,
+      "records/writer/irrelevant": 50,
+      "records/writer/left": 505,
+      "records/writer/right": 445
+    },
+    "tables": {
+      "batch_position_op": {
+        "0": {
+          "2": 140,
+          "3": 175,
+          "4": 90,
+          "5": 20,
+          "6": 15,
+          "7": 21
+        },
+        "1": {
+          "2": 115,
+          "3": 161,
+          "4": 83,
+          "5": 15,
+          "6": 30,
+          "7": 23
+        },
+        "10": {
+          "2": 119,
+          "3": 175,
+          "4": 75,
+          "5": 22,
+          "6": 25,
+          "7": 24
+        },
+        "11": {
+          "2": 134,
+          "3": 148,
+          "4": 92,
+          "5": 14,
+          "6": 13,
+          "7": 14
+        },
+        "12": {
+          "2": 136,
+          "3": 177,
+          "4": 81,
+          "5": 11,
+          "6": 12,
+          "7": 20
+        },
+        "13": {
+          "2": 108,
+          "3": 184,
+          "4": 74,
+          "5": 11,
+          "6": 16,
+          "7": 16
+        },
+        "14": {
+          "2": 113,
+          "3": 173,
+          "4": 86,
+          "5": 15,
+          "6": 12,
+          "7": 22
+        },
+        "15": {
+          "2": 116,
+          "3": 173,
+          "4": 78,
+          "5": 19,
+          "6": 15,
+          "7": 13
+        },
+        "2": {
+          "2": 133,
+          "3": 163,
+          "4": 98,
+          "5": 13,
+          "6": 12,
+          "7": 25
+        },
+        "3": {
+          "2": 117,
+          "3": 164,
+          "4": 102,
+          "5": 21,
+          "6": 15,
+          "7": 13
+        },
+        "4": {
+          "2": 143,
+          "3": 162,
+          "4": 91,
+          "5": 19,
+          "6": 17,
+          "7": 27
+        },
+        "5": {
+          "2": 119,
+          "3": 173,
+          "4": 113,
+          "5": 19,
+          "6": 15,
+          "7": 14
+        },
+        "6": {
+          "2": 136,
+          "3": 168,
+          "4": 77,
+          "5": 20,
+          "6": 16,
+          "7": 15
+        },
+        "7": {
+          "2": 136,
+          "3": 179,
+          "4": 91,
+          "5": 14,
+          "6": 11,
+          "7": 11
+        },
+        "8": {
+          "2": 135,
+          "3": 172,
+          "4": 90,
+          "5": 17,
+          "6": 12,
+          "7": 17
+        },
+        "9": {
+          "2": 117,
+          "3": 182,
+          "4": 90,
+          "5": 18,
+          "6": 10,
+          "7": 19
+        }
+      },
+      "frame_op": {
+        "action/facts/2": {
+          "2": 17,
+          "3": 120,
+          "4": 23
+        },
+        "action/facts/3": {
+          "2": 65,
+          "3": 333,
+          "4": 66
+        },
+        "action/front/2": {
+          "2": 23,
+          "3": 78,
+          "4": 15
+        },
+        "action/front/3": {
+          "2": 43,
+          "3": 273,
+          "4": 48
+        },
+        "contrast/facts/2": {
+          "2": 53,
+          "3": 50,
+          "4": 40
+        },
+        "contrast/front/2": {
+          "2": 46,
+          "3": 27,
+          "4": 33
+        },
+        "edit/front/0": {
+          "2": 266,
+          "3": 260,
+          "4": 670,
+          "5": 268,
+          "6": 246,
+          "7": 294
+        },
+        "invariance/facts/2": {
+          "2": 268,
+          "3": 268,
+          "4": 264
+        },
+        "records/facts/2": {
+          "2": 204,
+          "3": 204
+        },
+        "records/facts/3": {
+          "2": 242,
+          "3": 242
+        },
+        "records/facts/4": {
+          "2": 54,
+          "3": 54
+        },
+        "register/front/0": {
+          "2": 336,
+          "3": 420,
+          "4": 252
+        },
+        "visible/facts/0": {
+          "2": 96,
+          "3": 99
+        },
+        "visible/front/0": {
+          "2": 304,
+          "3": 301
+        }
+      },
+      "frame_sign": {
+        "action/facts/2": {
+          "neg": 80,
+          "pos": 77,
+          "zero": 3
+        },
+        "action/facts/3": {
+          "neg": 231,
+          "pos": 222,
+          "zero": 11
+        },
+        "action/front/2": {
+          "neg": 63,
+          "pos": 52,
+          "zero": 1
+        },
+        "action/front/3": {
+          "neg": 172,
+          "pos": 172,
+          "zero": 20
+        },
+        "contrast/facts/2": {
+          "neg": 73,
+          "pos": 70
+        },
+        "contrast/front/2": {
+          "neg": 50,
+          "pos": 56
+        },
+        "edit/front/0": {
+          "neg": 990,
+          "pos": 998,
+          "zero": 16
+        },
+        "invariance/facts/2": {
+          "neg": 392,
+          "pos": 404,
+          "zero": 4
+        },
+        "records/facts/2": {
+          "neg": 195,
+          "pos": 212,
+          "zero": 1
+        },
+        "records/facts/3": {
+          "neg": 247,
+          "pos": 236,
+          "zero": 1
+        },
+        "records/facts/4": {
+          "neg": 52,
+          "pos": 56
+        },
+        "register/front/0": {
+          "neg": 545,
+          "pos": 456,
+          "zero": 7
+        },
+        "visible/facts/0": {
+          "neg": 87,
+          "pos": 96,
+          "zero": 12
+        },
+        "visible/front/0": {
+          "neg": 289,
+          "pos": 280,
+          "zero": 36
+        }
+      },
+      "record_op_revision": {
+        "2": {
+          "irrelevant": 26,
+          "left": 257,
+          "right": 217
+        },
+        "3": {
+          "irrelevant": 24,
+          "left": 248,
+          "right": 228
+        }
+      },
+      "sign_by_width": {
+        "executed/1": {
+          "neg": 386,
+          "pos": 379,
+          "zero": 112
+        },
+        "executed/2": {
+          "neg": 1626,
+          "pos": 1684
+        },
+        "executed/3": {
+          "neg": 684,
+          "pos": 630
+        },
+        "executed/4": {
+          "neg": 552,
+          "pos": 482
+        },
+        "executed/5": {
+          "neg": 116,
+          "pos": 108
+        },
+        "executed/6": {
+          "neg": 102,
+          "pos": 104
+        },
+        "supplied/1": {
+          "neg": 114,
+          "pos": 114,
+          "zero": 76
+        },
+        "supplied/2": {
+          "neg": 152,
+          "pos": 152
+        },
+        "supplied/3": {
+          "neg": 150,
+          "pos": 150
+        },
+        "supplied/4": {
+          "neg": 152,
+          "pos": 152
+        },
+        "supplied/5": {
+          "neg": 302,
+          "pos": 302
+        },
+        "supplied/6": {
+          "neg": 300,
+          "pos": 300
+        }
+      }
+    },
+    "tables_by_family": {
+      "clock_family": {
+        "0": {
+          "action": 552,
+          "binding": 604,
+          "conditional": 500,
+          "contrast": 248,
+          "copy": 352,
+          "echo": 604,
+          "edit": 500,
+          "invariance": 401,
+          "records": 500,
+          "register": 252,
+          "time": 161,
+          "visible": 200
+        },
+        "1": {
+          "action": 552,
+          "binding": 600,
+          "conditional": 500,
+          "contrast": 252,
+          "copy": 352,
+          "echo": 604,
+          "edit": 504,
+          "invariance": 401,
+          "records": 500,
+          "register": 252,
+          "time": 435,
+          "visible": 200
+        },
+        "2": {
+          "action": 552,
+          "binding": 600,
+          "conditional": 500,
+          "contrast": 248,
+          "copy": 352,
+          "echo": 604,
+          "edit": 500,
+          "invariance": 401,
+          "records": 500,
+          "register": 252,
+          "time": 163,
+          "visible": 200
+        },
+        "3": {
+          "action": 552,
+          "binding": 600,
+          "conditional": 500,
+          "contrast": 248,
+          "copy": 352,
+          "echo": 604,
+          "edit": 500,
+          "invariance": 401,
+          "records": 500,
+          "register": 252,
+          "time": 441,
+          "visible": 200
+        }
+      },
+      "clock_route": {
+        "0": {
+          "direct": 2530,
+          "required": 1740,
+          "supplied": 604
+        },
+        "1": {
+          "direct": 2803,
+          "required": 1745,
+          "supplied": 604
+        },
+        "2": {
+          "direct": 2528,
+          "required": 1740,
+          "supplied": 604
+        },
+        "3": {
+          "direct": 2806,
+          "required": 1740,
+          "supplied": 604
+        }
+      },
+      "cue_Find": {
+        "0": {
+          "direct": 5493,
+          "required": 3577
+        },
+        "1": {
+          "direct": 5174,
+          "required": 3388
+        }
+      },
+      "cue_Give": {
+        "0": {
+          "direct": 5423,
+          "required": 3583
+        },
+        "1": {
+          "direct": 5244,
+          "required": 3382
+        }
+      },
+      "cue_current": {
+        "0": {
+          "direct": 9493,
+          "required": 5965
+        },
+        "1": {
+          "direct": 1174,
+          "required": 1000
+        }
+      },
+      "cue_from": {
+        "0": {
+          "direct": 9975,
+          "required": 6158
+        },
+        "1": {
+          "direct": 692,
+          "required": 807
+        }
+      },
+      "cue_minus": {
+        "0": {
+          "direct": 10513,
+          "required": 4474
+        },
+        "1": {
+          "direct": 154,
+          "required": 2491
+        }
+      },
+      "cue_plus": {
+        "0": {
+          "direct": 10469,
+          "required": 5357
+        },
+        "1": {
+          "direct": 198,
+          "required": 1608
+        }
+      },
+      "cue_subtract": {
+        "0": {
+          "direct": 10667,
+          "required": 6904
+        },
+        "1": {
+          "required": 61
+        }
+      },
+      "depth_op": {
+        "1": {
+          "2": 505,
+          "3": 720,
+          "4": 337,
+          "5": 60,
+          "6": 60,
+          "7": 78
+        },
+        "2": {
+          "2": 1006,
+          "3": 1340,
+          "4": 711,
+          "5": 148,
+          "6": 108,
+          "7": 132
+        },
+        "3": {
+          "2": 506,
+          "3": 669,
+          "4": 363,
+          "5": 60,
+          "6": 78,
+          "7": 84
+        }
+      },
+      "event_quartile_family": {
+        "0": {
+          "action": 2208,
+          "binding": 2404,
+          "conditional": 2000,
+          "contrast": 996,
+          "copy": 1408,
+          "echo": 2416,
+          "edit": 2004,
+          "invariance": 1604,
+          "records": 2000,
+          "register": 1008,
+          "time": 1200,
+          "visible": 800
+        }
+      },
+      "family_direction": {
+        "action": {
+          "forward": 549,
+          "reverse": 549,
+          "same": 6
+        },
+        "contrast": {
+          "forward": 113,
+          "reverse": 136
+        },
+        "edit": {
+          "forward": 2004
+        },
+        "invariance": {
+          "forward": 440,
+          "reverse": 360
+        },
+        "records": {
+          "forward": 467,
+          "reverse": 533
+        },
+        "register": {
+          "forward": 1008
+        },
+        "visible": {
+          "forward": 605,
+          "reverse": 195
+        }
+      },
+      "family_width": {
+        "action": {
+          "1": 131,
+          "2": 637,
+          "3": 240,
+          "4": 96
+        },
+        "contrast": {
+          "1": 25,
+          "2": 122,
+          "3": 56,
+          "4": 46
+        },
+        "edit": {
+          "1": 393,
+          "2": 902,
+          "3": 293,
+          "4": 416
+        },
+        "invariance": {
+          "1": 60,
+          "2": 412,
+          "3": 180,
+          "4": 148
+        },
+        "records": {
+          "1": 113,
+          "2": 737,
+          "3": 150
+        },
+        "register": {
+          "1": 55,
+          "2": 400,
+          "3": 291,
+          "4": 228,
+          "5": 24,
+          "6": 10
+        },
+        "visible": {
+          "1": 100,
+          "2": 100,
+          "3": 104,
+          "4": 100,
+          "5": 200,
+          "6": 196
+        }
+      },
+      "length_route": {
+        "10": {
+          "direct": 210,
+          "required": 96
+        },
+        "11": {
+          "required": 21
+        },
+        "12": {
+          "required": 2
+        },
+        "2": {
+          "required": 189
+        },
+        "3": {
+          "direct": 306,
+          "required": 1789
+        },
+        "4": {
+          "direct": 1608,
+          "required": 1053
+        },
+        "5": {
+          "direct": 1732,
+          "required": 1621
+        },
+        "6": {
+          "direct": 2494,
+          "required": 902
+        },
+        "7": {
+          "direct": 2177,
+          "required": 630
+        },
+        "8": {
+          "direct": 1231,
+          "required": 450
+        },
+        "9": {
+          "direct": 909,
+          "required": 212
+        }
+      },
+      "operation_sign/action": {
+        "2": {
+          "neg": 76,
+          "pos": 71,
+          "zero": 1
+        },
+        "3": {
+          "neg": 388,
+          "pos": 383,
+          "zero": 33
+        }
+      },
+      "operation_sign/all_supplied": {
+        "2": {
+          "neg": 582,
+          "pos": 582,
+          "zero": 44
+        },
+        "3": {
+          "neg": 588,
+          "pos": 588,
+          "zero": 32
+        }
+      },
+      "operation_sign/all_writer": {
+        "2": {
+          "neg": 1107,
+          "pos": 1021,
+          "zero": 39
+        },
+        "3": {
+          "neg": 1404,
+          "pos": 1418,
+          "zero": 57
+        }
+      },
+      "operation_sign/contrast": {
+        "2": {
+          "neg": 50,
+          "pos": 49
+        },
+        "3": {
+          "neg": 35,
+          "pos": 42
+        }
+      },
+      "operation_sign/echo": {
+        "2": {
+          "neg": 582,
+          "pos": 582,
+          "zero": 44
+        },
+        "3": {
+          "neg": 588,
+          "pos": 588,
+          "zero": 32
+        }
+      },
+      "operation_sign/edit": {
+        "2": {
+          "neg": 141,
+          "pos": 123,
+          "zero": 2
+        },
+        "3": {
+          "neg": 135,
+          "pos": 125
+        }
+      },
+      "operation_sign/invariance": {
+        "2": {
+          "neg": 140,
+          "pos": 124,
+          "zero": 4
+        },
+        "3": {
+          "neg": 124,
+          "pos": 144
+        }
+      },
+      "operation_sign/other_writer": {
+        "2": {
+          "neg": 919,
+          "pos": 833,
+          "zero": 15
+        },
+        "3": {
+          "neg": 1216,
+          "pos": 1230,
+          "zero": 33
+        }
+      },
+      "operation_sign/records": {
+        "2": {
+          "neg": 248,
+          "pos": 250,
+          "zero": 2
+        },
+        "3": {
+          "neg": 246,
+          "pos": 254
+        }
+      },
+      "operation_sign/register": {
+        "2": {
+          "neg": 264,
+          "pos": 216,
+          "zero": 6
+        },
+        "3": {
+          "neg": 288,
+          "pos": 282
+        }
+      },
+      "operation_sign/visible": {
+        "2": {
+          "neg": 188,
+          "pos": 188,
+          "zero": 24
+        },
+        "3": {
+          "neg": 188,
+          "pos": 188,
+          "zero": 24
+        }
+      },
+      "position_width": {
+        "10": {
+          "1": 15,
+          "2": 58,
+          "3": 22,
+          "4": 1
+        },
+        "11": {
+          "2": 17,
+          "3": 4
+        },
+        "12": {
+          "2": 2
+        },
+        "2": {
+          "1": 53,
+          "2": 78,
+          "3": 58
+        },
+        "3": {
+          "1": 124,
+          "2": 919,
+          "3": 281,
+          "4": 465
+        },
+        "4": {
+          "1": 69,
+          "2": 276,
+          "3": 314,
+          "4": 216,
+          "5": 108,
+          "6": 70
+        },
+        "5": {
+          "1": 368,
+          "2": 579,
+          "3": 225,
+          "4": 197,
+          "5": 116,
+          "6": 136
+        },
+        "6": {
+          "1": 91,
+          "2": 543,
+          "3": 179,
+          "4": 89
+        },
+        "7": {
+          "1": 72,
+          "2": 396,
+          "3": 123,
+          "4": 39
+        },
+        "8": {
+          "1": 57,
+          "2": 290,
+          "3": 80,
+          "4": 23
+        },
+        "9": {
+          "1": 28,
+          "2": 152,
+          "3": 28,
+          "4": 4
+        }
+      },
+      "template_direction": {
+        "after subtracting": {
+          "forward": 25,
+          "reverse": 21
+        },
+        "less": {
+          "forward": 23,
+          "reverse": 23
+        },
+        "minus": {
+          "forward": 224,
+          "reverse": 227,
+          "same": 3
+        },
+        "other": {
+          "forward": 144,
+          "reverse": 139
+        },
+        "plus": {
+          "forward": 50,
+          "reverse": 47
+        },
+        "taking": {
+          "forward": 23,
+          "reverse": 16
+        },
+        "the difference": {
+          "forward": 13,
+          "reverse": 21,
+          "same": 3
+        },
+        "times": {
+          "forward": 47,
+          "reverse": 55
+        }
+      }
+    },
+    "temporal": {
+      "no": 462,
+      "unknown": 276,
+      "yes": 462
+    },
+    "timing": {
+      "0": {
+        "distinct": 184,
+        "linear_saturated": 0,
+        "log_equal": 0,
+        "n": 46,
+        "utc": 19
+      },
+      "30": {
+        "distinct": 184,
+        "linear_saturated": 0,
+        "log_equal": 0,
+        "n": 46,
+        "utc": 26
+      },
+      "3600": {
+        "distinct": 184,
+        "linear_saturated": 40,
+        "log_equal": 0,
+        "n": 46,
+        "utc": 21
+      },
+      "43200": {
+        "distinct": 184,
+        "linear_saturated": 46,
+        "log_equal": 0,
+        "n": 46,
+        "utc": 25
+      },
+      "60": {
+        "distinct": 184,
+        "linear_saturated": 0,
+        "log_equal": 0,
+        "n": 46,
+        "utc": 21
+      },
+      "600": {
+        "distinct": 184,
+        "linear_saturated": 0,
+        "log_equal": 0,
+        "n": 46,
+        "utc": 27
+      },
+      "elapsed": {
+        "n": 12
+      },
+      "utc": {
+        "n": 12
+      }
+    },
+    "unique_prompts": 15591,
+    "widths": {
+      "executed": {
+        "1": 877,
+        "2": 3310,
+        "3": 1314,
+        "4": 1034,
+        "5": 224,
+        "6": 206
+      },
+      "supplied": {
+        "1": 304,
+        "2": 304,
+        "3": 300,
+        "4": 304,
+        "5": 604,
+        "6": 600
+      }
+    }
+  },
+  "identity": "c47553286eddcc119721f65c6f8874846d60e41452375afd001629301bc775a4",
+  "inputs": {
+    "config": "da74dcc2141801d10d48f5301dfeab57c0890dc122656659cdbe87d2e9806e1f",
+    "corrected": {
+      "chain": "b3f9cea37e7963fc8106d35d62d3e05bc20301866d62aa8337fcbf8645b6b0cb",
+      "checkpoint": "921fcf3d77ae73eae30c6ba57dfdf27b63432f4c45f505684aa2ede47876aec4",
+      "lineage": "f940ff32819340269d6bb8e8b1a5c22c894c127875eb0266d1e317400db90aa3",
+      "review": "7321e7ff526e1db21be2b59dfaac8997093b88adb52c9892cf7f291902c0dafa",
+      "tensors": {
+        "model": "9183092b93576e39667572e1f1a1dcf3fd3f0b5f0f4d412fe8710c8066079002",
+        "optimizer": "7d41e2ef4ba0ab40fed9df99e0126108e7e3ed1e0dafe44a3c24c3ae27bc0284"
+      },
+      "update": 28247
+    },
+    "data": "986ded17035af0535ea1689a684917651d5bb3b413614adbe2c482e5aa1cc298",
+    "elementary": {
+      "chain": "922d1b069a9cd1f6164e5bc31023cebab8d14bcd2c9063bf9dd9a5c2da2328ab",
+      "checkpoint": "d86e281ddfab4332655e39f3f555f8da8a1072d63625ab2ba32d3960d0a74177",
+      "lineage": "f940ff32819340269d6bb8e8b1a5c22c894c127875eb0266d1e317400db90aa3",
+      "review": "cd0c4a63930fc2e275eef39ef1237943e6464c050fc6e8e0ff5b3e85bbf299e9",
+      "tensors": {
+        "model": "6782c59495f673636c39b833a65b67e3316c64404226eed9c6eed79e4a9be5ee",
+        "optimizer": "e451401c596eb8b37a8687fa3c44e10b6a576dc97aa2caaff53cd38214a25363"
+      },
+      "update": 40783
+    },
+    "first": {
+      "fraction": 1.0,
+      "loss": 2.790921926498413,
+      "schedule": [
+        "text",
+        0,
+        2
+      ],
+      "work": "531b8033dc1104f9de93cf6831deecb06e1b2a59fcee0add211f1d3708741b1e"
+    },
+    "inventory": {
+      "groups": {
+        "auxiliary": 735039,
+        "embedding": 12582912,
+        "muon": 66650112
+      },
+      "leaves": 126,
+      "parameters": 79968063,
+      "reader": 101824,
+      "state_bytes": 693016344
+    },
+    "selector": "2d27e1ae49a596347f5bc303b508e3f062b16b30dad0001d2afa30b3f8fe42d1",
+    "targets": 944656384,
+    "tokenizer": "5f5903727a74ecf0d006186282d552b265258c9c29863efda75f48131eae935e"
+  },
+  "ledger": 430,
+  "lineage": "67ff2e60c64606fe1f0e3e22b840c9ffdad4f2aad67224674dd0b0eefc8a1f4b",
+  "manifest": "8f9e3cc04192fd0dfc5afa60f629ca95acd4789d2176dded15afb425ef6eeab5",
+  "natural": "40422f2acd1a254d741d3864f825e27b18c9ceef9b3cef6892e6465a6eb68b82",
+  "order": "74685e9e7c294fa48c54f5e1f109792162e1281edae6672d5854c4f375111f4c",
+  "protocol": "601be787b9f1b32e23d948ec742b5c911defa43808d6460f527c03ee2dd1e41e",
+  "release": {
+    "after": 429,
+    "control": "d86e281ddfab4332655e39f3f555f8da8a1072d63625ab2ba32d3960d0a74177",
+    "deadline": 1797473900,
+    "end": 40783,
+    "identity": "ce6984ee774df1b50bd0aa9219c479448709b71eaf07115fd2b8fd60c653a426",
+    "ledger": "9a574bf4ad0e395880f926d6f75c4c52271dcb257faed8f2c5637b587c41721e",
+    "limit": 21600,
+    "origin": "3a06cf54300806dc48d7b526b4d96b4eeb772959",
+    "parent": "921fcf3d77ae73eae30c6ba57dfdf27b63432f4c45f505684aa2ede47876aec4",
+    "project_max": 48285996544,
+    "start": 1797445100,
+    "version": "elementary-retention-v1"
+  },
+  "reserved_edges": 3942,
+  "reserved_prompts": 57586,
+  "schedule": "d20db7dde22527a9d1f4b0cd7de5b6dc1bf498aa69f131e57123eec7ddee5355",
+  "source": "aa235b91cb6971020e8d2a079d33cf1e52909198",
+  "storage": {
+    "active_growth": 0,
+    "additional_forecast": 4066377728,
+    "base": 41843545600,
+    "evidence": 134217728,
+    "future_pin": 2082194760,
+    "physical_floor": 16106127360,
+    "production": 1387606088,
+    "project_cap": 42439136768,
+    "reserved_ceiling": 45909923328,
+    "temporary": 2147483648
+  },
+  "version": "iii-retention-material",
+  "work": "73d491577aa529c6e3b05946d3d46a6e8de56cc8d2e7fb93f154abdbae8cd00c"
+}

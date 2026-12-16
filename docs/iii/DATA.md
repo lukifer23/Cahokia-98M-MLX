@@ -1,5 +1,52 @@
 # III data contract
 
+## Matched retention material
+
+[Row 430](../figures/iii-retention-material.json) sealed the complete proposed intervention in 30.044 charged seconds before the first candidate update. The production tokenizer, bounded WASM engine, resolved prompt and edge checks and native 16-batch supervision checks accepted 5,012 complete groups. There were 3,526 rejected group attempts. The largest retry counts were 997 in named actions, 966 in registers and 565 in program edits. No family gap exceeded 28 intervening event batches. Training excludes 57,586 prompt digests and 3,942 reserved arithmetic edges in addition to the original hash partition and withheld magnitudes. The protected tier stayed closed.
+
+The new lineage is `67ff2e60c64606fe1f0e3e22b840c9ffdad4f2aad67224674dd0b0eefc8a1f4b`. Its manifest is `8f9e3cc04192fd0dfc5afa60f629ca95acd4789d2176dded15afb425ef6eeab5`. The 11,283 natural identities match the executed elementary control in order, with digest `40422f2acd1a254d741d3864f825e27b18c9ceef9b3cef6892e6465a6eb68b82`. Each of the 1,253 event identities differs. This table describes the sealed input. [Endpoint replay](RETENTION.md#fixed-comparison) separately checks what was consumed.
+
+![Elementary control and revised numerical return counts by width](../figures/iii-retention-material.svg)
+
+| Family | Presentations | Direct | Required | Supplied | Assistant | Writer fields | Numerical places |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Named action | 2,208 | 1,104 | 1,104 | 0 | 9,045 | 4,416 | 4,159 |
+| Signed arithmetic | 800 | 0 | 800 | 0 | 5,164 | 3,200 | 4,364 |
+| Binding | 2,404 | 2,404 | 0 | 0 | 8,140 | 0 | 0 |
+| Conditional | 2,000 | 2,000 | 0 | 0 | 6,800 | 0 | 0 |
+| Edit | 2,004 | 0 | 2,004 | 0 | 9,738 | 8,016 | 7,734 |
+| Copy | 1,408 | 1,408 | 0 | 0 | 7,722 | 0 | 0 |
+| Echo | 2,416 | 0 | 0 | 2,416 | 13,234 | 0 | 13,234 |
+| Invariance | 1,604 | 804 | 800 | 0 | 6,692 | 3,200 | 3,208 |
+| Records | 2,000 | 1,000 | 1,000 | 0 | 7,936 | 4,000 | 3,531 |
+| Time | 1,200 | 1,200 | 0 | 0 | 2,676 | 0 | 0 |
+| Register | 1,008 | 0 | 1,008 | 0 | 5,381 | 7,056 | 4,373 |
+| Inactive arithmetic contrasts | 996 | 747 | 249 | 0 | 3,719 | 996 | 993 |
+| **Total** | **20,048** | **10,667** | **6,965** | **2,416** | **86,247** | **30,884** | **41,596** |
+
+The 17,632 first decisions are included in assistant supervision. Of those, 39.50% require dispatch versus 38.12% in the control. There are 68,615 assistant labels beyond these first decisions. Register examples include 1,008 second instructions with a live intermediate source and 252 constant arguments. The first instruction counts for opcodes 2 through 7 are 2,017, 2,729, 1,411, 268, 246 and 294. There are 4,557 positive, 4,636 negative and 188 zero returns. Visible addition and subtraction each contribute exactly 188 positive, 188 negative and 24 zero results. Across all writer instructions the addition counts are 1,021/1,107/39 and subtraction 1,418/1,404/57 in the same order. Balance is exact in the dedicated contrasts only.
+
+### State and shortcut checks
+
+Of 2,684 revised direct requests, 1,342 concern the changed key. Each key condition includes 1,162 current and 180 historical questions. Always selecting the newest value answers 1,162 correctly. Across all 3,404 binding and record retrievals, selecting the first value succeeds 975 times and the last succeeds 1,395 times. In the 500 sums the revision supplies the left, right or neither input 257/217/26 times. In the 500 differences those counts are 248/228/24.
+
+Among 1,104 named instructions, 549 use each display direction. Only six use the same address twice after filtering. Across the full stream 69 first instructions name distinct addresses holding equal values. Distractors in named actions occupy the three positions 304/250/280 times. Identifiers span one to four tokens, with the same token-length histogram on both sides of the paired action requests. The separate held repetition and equal-value panels remain important because of the small repeated-address exposure.
+
+Always predicting the dominant opcode fits 2,729/6,965 first instructions. A majority rule within family, frame and number of assignment signs fits 3,164. The same frame information raises modal sign accuracy from 3,466 to 3,522. Four-token prompt length bins raise in-sample route fits from 10,667 to 12,362 of 17,632. Marker position bins raise width fits from 3,310 to 3,348 of 6,965. These are descriptive shortcut opportunities. They do not establish that the trained model uses them.
+
+The most common time answer fits 462/1,200 examples. The 276 threshold groups have 46 roots in each of six magnitude bands, alongside 12 UTC and 12 elapsed availability groups. In 86/276 comparisons the linear elapsed channel saturates across the boundary. No before/equal pair collides on the log channel at float32 precision. All four full feature vectors are distinct within every threshold root. Adjacent present-clock Euclidean distances range from 0.10468 to 0.10591. The [evaluation](RETENTION.md#decision) checks whether actual outputs use these differences.
+
+### Matched natural targets
+
+The packed-index audit reproduced the control's seven-domain window, document grouping and gaps exactly. The 46,215,168 shifted labels include 24,438,847 educational, 7,263,955 encyclopedic, 5,413,362 Python, 3,956,180 math, 2,768,283 science, 1,583,330 record and 791,211 dialogue targets. Python spans 1,787 documents in 1,230 groups, with 690,988 targets in the five largest groups and a longest gap of 484,458 targets. The corpus and tokenizer remain unchanged.
+
+```sh
+uv run --frozen python -m scripts.retention.report | cmp - docs/figures/iii-retention-material.json
+uv run --frozen python -m scripts.retention.figures | cmp - docs/figures/iii-retention-material.svg
+```
+
+The public commands validate the aggregate and regenerate the graph. With the original private campaign available, `python -m scripts.retention.report --seal 430` also reconstructs the aggregate from the immutable seal.
+
 ## Actual elementary exposure
 
 Row 429 independently regenerated the consumed prefix of the original stage-one schedule, including the next batch. The identity of the 12,536 applied work items is `1fb1ad2bc7a4946391317efe8345f9747c8ca53fef4fce65ff03af12bee22ac4`. The event exposure digest is `5df6648c2ff26c1c0a6352115d2cb263ee111960a6db5dc9bfa63f941f97796b`. Text depths one, two and three occurred 2,821, 5,642 and 2,820 times. Event depths occurred 313, 627 and 313 times. Whole-group retries accumulated 1,993 excluded prompt digests across batches. The unconsumed part of the ceiling does not enter any count.

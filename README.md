@@ -1,6 +1,6 @@
 # Cahokia · Recurrent language modeling on Apple Silicon
 
-**New matched curriculum experiment.** The [elementary retention protocol](docs/iii/RETENTION.md) fixes the architecture, corrected foundation and all 11,283 natural batches. A separate trajectory tests overlapping practice for retrieval, updated records, clocks, registers and long numerical results. [Execution record](docs/iii/PROGRESS.md)
+**New matched curriculum experiment.** The [elementary retention protocol](docs/iii/RETENTION.md) fixes the architecture, corrected foundation and all 11,283 natural batches. A separate trajectory tests overlapping practice for retrieval, updated records, clocks, registers and long numerical results. [Sealed exposure and shortcut checks](docs/iii/DATA.md#matched-retention-material) · [Execution record](docs/iii/PROGRESS.md)
 
 **Cahokia III.1 completed elementary training through update 40,783.** The [closing review](docs/iii/ELEMENTARY_REVIEW.md) passed all 14 native elementary checks. Two retention checks failed. Clean direct answers fell from 739 to 524 of 1,216 and supported exact record updates fell from 66 to 3 of 128. Program edits improved from 208 to 256 of 256. No false calls occurred. The model remains at stage one after 152,215,552 natural targets, 16.11% of its schedule.
 
