@@ -303,26 +303,34 @@ def verify(report):
         if name == "confluence":
             continue
         pair = report["paired"][name]
-        if pair["before"] != arm["identity"] or pair["after"] != trial["identity"]:
-            raise ValueError("wrong paired references")
-        for domain, stat in pair["language"].items():
-            if not isclose(
-                stat["pooled_relative"],
-                trial["language"][domain]["bpb"] / arm["language"][domain]["bpb"] - 1,
-            ):
-                raise ValueError("different language comparison")
-        for measure, k, n in (
-            ("required/supported_exact", "joint", 1408),
-            ("required/robust", "supported", 1408),
-            ("direct/clean", "clean", 1216),
-            ("direct/called", "false", 1216),
+        verify_pair(arm, trial, pair)
+    verify_companion(trial, report)
+
+
+def verify_pair(arm, trial, pair):
+    if pair["before"] != arm["identity"] or pair["after"] != trial["identity"]:
+        raise ValueError("wrong paired references")
+    for domain, stat in pair["language"].items():
+        if not isclose(
+            stat["pooled_relative"],
+            trial["language"][domain]["bpb"] / arm["language"][domain]["bpb"] - 1,
         ):
-            v = pair["rates"][measure]
-            if v["presentations"] != n or not isclose(
-                v["delta"],
-                (trial["counts"]["total"][k] - arm["counts"]["total"][k]) / n,
-            ):
-                raise ValueError("different root-weighted change")
+            raise ValueError("different language comparison")
+    for measure, k, n in (
+        ("required/supported_exact", "joint", 1408),
+        ("required/robust", "supported", 1408),
+        ("direct/clean", "clean", 1216),
+        ("direct/called", "false", 1216),
+    ):
+        v = pair["rates"][measure]
+        if v["presentations"] != n or not isclose(
+            v["delta"],
+            (trial["counts"]["total"][k] - arm["counts"]["total"][k]) / n,
+        ):
+            raise ValueError("different root-weighted change")
+
+
+def verify_companion(trial, report):
     c = trial["counts"]["total"]
     family = trial["counts"]["family"]
     f = report["focus"]

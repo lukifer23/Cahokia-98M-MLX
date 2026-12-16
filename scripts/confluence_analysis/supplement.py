@@ -118,6 +118,10 @@ def public(row, challenge, expected, record):
         or "verified" not in status["completed"]
     ):
         raise ValueError("inconsistent measured endpoint")
+    return aggregate(record, source, plan, row, completed, proof, name)
+
+
+def aggregate(record, source, plan, row, completed, proof, name):
     if crossed.summarize(record["observations"]) != record["arithmetic"]:
         raise ValueError("different signed aggregates")
     for key, rows in record["roles"]["observations"].items():

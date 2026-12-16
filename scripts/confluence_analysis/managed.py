@@ -32,7 +32,17 @@ class Job:
     needs: tuple = ()
 
 
+STUDIES = {
+    "diagnose-corrected": Job("iii-confluence-analysis", 1500, ("verify-repair",)),
+    "transfer-parent": Job("iii-confluence-analysis", 1200, ("verify-repair",)),
+    "transfer-control": Job("iii-confluence-analysis", 1200, ("transfer-parent",)),
+    "transfer-confluence": Job("iii-confluence-analysis", 1200, ("transfer-control",)),
+    "transfer-corrected": Job(
+        "iii-confluence-analysis", 1200, ("transfer-confluence",)
+    ),
+}
 JOBS = {
+    **STUDIES,
     "seal-repair": Job("iii-audit", 600, ("inspect-retention",)),
     "qualify-repair": Job("iii-qualify", 600, ("seal-repair",)),
     "train-repair": Job("iii-train", 5100, ("qualify-repair",)),
@@ -203,6 +213,12 @@ def proposal(name, *, recover=False):
         extra, allocation = admit.parameters(
             name, refs["parent"], corpus, archive, done
         )
+    elif name in STUDIES:
+        from . import transfer
+
+        extra, allocation = transfer.prepare(
+            name, refs, corpus, DecimalEngine(), archive, done
+        )
     else:
         allocation = reserves.reserve()
     room = release.measure(w, rows[:-1] if proof else rows, time(), seconds, margin)
@@ -252,6 +268,13 @@ def perform(plan, refs, corpus, archive, done, i, guard, limits):
 
         return admit.perform(
             plan, refs, corpus, DecimalEngine(), archive, done, i, limits, guard
+        )
+
+    if plan["job"] in STUDIES:
+        from . import transfer
+
+        return transfer.run(
+            plan, refs, corpus, DecimalEngine(), archive, done, i, guard
         )
 
     from .audit import audit
@@ -330,8 +353,10 @@ def execute(identity):
             ):
                 raise TimeoutError("insufficient authorized time")
             device = None
-            if plan["job"].startswith("inspect-") or (
-                plan["job"].endswith("-repair") and plan["job"] != "seal-repair"
+            if (
+                plan["job"] in STUDIES
+                or plan["job"].startswith("inspect-")
+                or (plan["job"].endswith("-repair") and plan["job"] != "seal-repair")
             ):
                 from cahokia.iii.device import activate
 

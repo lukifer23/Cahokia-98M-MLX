@@ -103,6 +103,23 @@ def summarize(record):
     summary = validate(record)
     if record["protocol"] != Review().identity:
         raise ValueError("expected native Standard development")
+    return _summary(record, summary, gates(record, 0))
+
+
+def transfer(record):
+    """Keep transfer results separate from all eligible development records."""
+    summary = validate(record)
+    if (
+        record["protocol"] != Review(split="transfer").identity
+        or record["gate_protocol"]
+    ):
+        raise ValueError("expected native transfer")
+    out = _summary(record, summary, None)
+    del out["official"]
+    return out
+
+
+def _summary(record, summary, official):
     result = population(record["roots"])
     if (result["total"]["direct"], result["total"]["required"]) != (1216, 1408):
         raise ValueError("changed autonomous denominators")
@@ -138,7 +155,7 @@ def summarize(record):
         checkpoint=record["binding"]["checkpoint"],
         update=record["binding"]["update"],
         primary=summary["primary"],
-        official=gates(record, 0),
+        official=official,
         counts=result,
         action_pairs=dict(action),
         temporal_and_state=dict(temporal),
@@ -158,14 +175,18 @@ def aligned(before, after):
         validate(record)
         if record["protocol"] != Review().identity:
             raise ValueError("ineligible development protocol")
+    if before["rehearsal"]["inputs"] != after["rehearsal"]["inputs"]:
+        raise ValueError("changed rehearsal")
+    _match(before, after)
+
+
+def _match(before, after):
     for key in ("panel", "documents_id", "settings", "protocol", "tier"):
         if before[key] != after[key]:
             raise ValueError("unmatched " + key)
     for key in ("data", "tokenizer", "evaluator"):
         if before["binding"][key] != after["binding"][key]:
             raise ValueError("incompatible " + key)
-    if before["rehearsal"]["inputs"] != after["rehearsal"]["inputs"]:
-        raise ValueError("changed rehearsal")
     for a, b in zip(before["roots"], after["roots"], strict=True):
         if any(a[k] != b[k] for k in ("family", "index", "scenario", "requests")):
             raise ValueError("changed requests")
@@ -235,6 +256,17 @@ def clustered(cells, key):
 def paired(before, after):
     """Compare distinct authenticated lineages, never rewrite the production bindings."""
     aligned(before, after)
+    return _paired(before, after)
+
+
+def paired_transfer(before, after):
+    for record in (before, after):
+        transfer(record)
+    _match(before, after)
+    return _paired(before, after)
+
+
+def _paired(before, after):
     by_flag = defaultdict(list)
     clusters = defaultdict(list)
     changes_by_family = defaultdict(Counter)

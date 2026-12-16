@@ -52,8 +52,6 @@ def restore_endpoint(source, corpus, engine, archive, guard):
 
 
 def measure(plan, refs, corpus, engine, archive, audit, path, i, guard):
-    from scripts.confluence.review import focused
-
     name = plan["job"].removeprefix("inspect-")
     source = refs[name]
     expected = plan["references"][name]
@@ -90,7 +88,6 @@ def measure(plan, refs, corpus, engine, archive, audit, path, i, guard):
         source, corpus, engine, archive, guard
     )
     net = stepper.model
-    tok = corpus.tokenizer
     write_json(
         path / "restored" / f"{i}.json",
         sign(
@@ -104,6 +101,42 @@ def measure(plan, refs, corpus, engine, archive, audit, path, i, guard):
         ),
     )
     progress("restore")
+    return observe(
+        name,
+        source,
+        stepper,
+        selector,
+        refs["parent"],
+        corpus,
+        engine,
+        audit,
+        guard,
+        progress,
+        costs,
+    )
+
+
+def observe(
+    name,
+    source,
+    stepper,
+    selector,
+    parent,
+    corpus,
+    engine,
+    audit,
+    guard,
+    progress,
+    costs,
+    *,
+    focus=None,
+):
+    """Apply the common diagnostics after the lineage-specific proof succeeds."""
+    from scripts.confluence.review import focused
+
+    net = stepper.model
+    tok = corpus.tokenizer
+    expected = source.describe()
     blocked = set(map(tuple, audit["excluded"]))
     scope = crossed.seal(source.config, tok, engine, blocked, guard)
     if fingerprint(scope) != fingerprint(audit["crossed"]):
@@ -137,7 +170,7 @@ def measure(plan, refs, corpus, engine, archive, audit, path, i, guard):
     comparison = (
         extra.get("focus")
         if name == "control"
-        else audit["focus"] if name == "confluence" else None
+        else audit["focus"] if name == "confluence" else focus
     )
     if comparison:
         for key in ("deducted", "away"):
@@ -151,7 +184,7 @@ def measure(plan, refs, corpus, engine, archive, audit, path, i, guard):
                 raise ValueError("reversed replay differs")
     if name != "parent":
         extra["displacement"] = gradients.displacement(
-            net, stepper.opt, refs["parent"], selector, guard
+            net, stepper.opt, parent, selector, guard
         )
         progress("movement")
     derivatives = gradients.probes(stepper, corpus, engine, guard)

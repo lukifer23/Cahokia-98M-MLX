@@ -1,5 +1,7 @@
 # III development review
 
+The [additional evaluation protocol](TRANSFER.md) fixes the corrective endpoint diagnostics, native transfer panel and short natural continuations before the corrective Standard result. Each uses development or transfer material only. No additional measure enters eligibility.
+
 ## Retention results
 
 **Changing the names had the largest measured effect.** Row 415 ran the [registered interventions](#retention-diagnostic-protocol) at all three checkpoints. These are separate diagnostic results. The original Standard scores and eligibility stand. The [aggregate](../figures/iii-confluence-retention.json) contains the receipt, source, panel and reference identities.
