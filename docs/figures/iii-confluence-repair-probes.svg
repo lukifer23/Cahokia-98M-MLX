@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 892" role="img" aria-labelledby="title desc">
+<title id="title">Decimal reading and first-instruction role accuracy across the four endpoints</title>
+<desc id="desc">The first panel compares exact terminated answers by verified result width. The second compares both ordered addresses after supplying a marker for the diagnostic cases.</desc>
+<rect width="1140" height="892" rx="14" fill="#f6f8fa"/>
+<g font-family="-apple-system,BlinkMacSystemFont,DejaVu Sans,sans-serif">
+<text x="32" y="38" font-size="15" font-weight="650" fill="#45617b">CAHOKIA    /    III.1      •      DEVELOPMENT DIAGNOSTICS</text>
+<text x="32" y="78" font-size="32" font-weight="700" fill="#173150">Where generation and operand selection break down</text>
+<text x="32" y="133" font-size="25" font-weight="700" fill="#173150">Exact terminated answer after a verified return</text>
+<text x="32" y="233" font-size="17" font-weight="650" fill="#536783">III  25,175</text>
+<text x="32" y="290" font-size="17" font-weight="650" fill="#167268">A  28,247</text>
+<text x="32" y="347" font-size="17" font-weight="650" fill="#b05a26">III.1  28,247</text>
+<text x="32" y="404" font-size="17" font-weight="650" fill="#6a46b1">Correction</text>
+<text x="194" y="170" font-size="16" font-weight="650" fill="#173150">1 digit</text>
+<text x="194" y="192" font-size="15" font-weight="450" fill="#536783">of 128</text>
+<text x="194" y="227" font-size="16" font-weight="600" fill="#536783">128   ·   100%</text>
+<rect x="194" y="235" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="194" y="235" width="130.00" height="10" rx="3" fill="#536783"/>
+<text x="194" y="284" font-size="16" font-weight="600" fill="#167268">128   ·   100%</text>
+<rect x="194" y="292" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="194" y="292" width="130.00" height="10" rx="3" fill="#167268"/>
+<text x="194" y="341" font-size="16" font-weight="600" fill="#b05a26">128   ·   100%</text>
+<rect x="194" y="349" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="194" y="349" width="130.00" height="10" rx="3" fill="#b05a26"/>
+<text x="194" y="398" font-size="16" font-weight="600" fill="#6a46b1">128   ·   100%</text>
+<rect x="194" y="406" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="194" y="406" width="130.00" height="10" rx="3" fill="#6a46b1"/>
+<text x="348" y="170" font-size="16" font-weight="650" fill="#173150">2 digits</text>
+<text x="348" y="192" font-size="15" font-weight="450" fill="#536783">of 64</text>
+<text x="348" y="227" font-size="16" font-weight="600" fill="#536783">64   ·   100%</text>
+<rect x="348" y="235" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="348" y="235" width="130.00" height="10" rx="3" fill="#536783"/>
+<text x="348" y="284" font-size="16" font-weight="600" fill="#167268">64   ·   100%</text>
+<rect x="348" y="292" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="348" y="292" width="130.00" height="10" rx="3" fill="#167268"/>
+<text x="348" y="341" font-size="16" font-weight="600" fill="#b05a26">64   ·   100%</text>
+<rect x="348" y="349" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="348" y="349" width="130.00" height="10" rx="3" fill="#b05a26"/>
+<text x="348" y="398" font-size="16" font-weight="600" fill="#6a46b1">64   ·   100%</text>
+<rect x="348" y="406" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="348" y="406" width="130.00" height="10" rx="3" fill="#6a46b1"/>
+<text x="502" y="170" font-size="16" font-weight="650" fill="#173150">3 digits</text>
+<text x="502" y="192" font-size="15" font-weight="450" fill="#536783">of 160</text>
+<text x="502" y="227" font-size="16" font-weight="600" fill="#536783">111   ·   69%</text>
+<rect x="502" y="235" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="502" y="235" width="90.19" height="10" rx="3" fill="#536783"/>
+<text x="502" y="284" font-size="16" font-weight="600" fill="#167268">160   ·   100%</text>
+<rect x="502" y="292" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="502" y="292" width="130.00" height="10" rx="3" fill="#167268"/>
+<text x="502" y="341" font-size="16" font-weight="600" fill="#b05a26">160   ·   100%</text>
+<rect x="502" y="349" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="502" y="349" width="130.00" height="10" rx="3" fill="#b05a26"/>
+<text x="502" y="398" font-size="16" font-weight="600" fill="#6a46b1">160   ·   100%</text>
+<rect x="502" y="406" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="502" y="406" width="130.00" height="10" rx="3" fill="#6a46b1"/>
+<text x="656" y="170" font-size="16" font-weight="650" fill="#173150">4 digits</text>
+<text x="656" y="192" font-size="15" font-weight="450" fill="#536783">of 144</text>
+<text x="656" y="227" font-size="16" font-weight="600" fill="#536783">0   ·   0%</text>
+<rect x="656" y="235" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<text x="656" y="284" font-size="16" font-weight="600" fill="#167268">32   ·   22%</text>
+<rect x="656" y="292" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="656" y="292" width="28.89" height="10" rx="3" fill="#167268"/>
+<text x="656" y="341" font-size="16" font-weight="600" fill="#b05a26">144   ·   100%</text>
+<rect x="656" y="349" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="656" y="349" width="130.00" height="10" rx="3" fill="#b05a26"/>
+<text x="656" y="398" font-size="16" font-weight="600" fill="#6a46b1">144   ·   100%</text>
+<rect x="656" y="406" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="656" y="406" width="130.00" height="10" rx="3" fill="#6a46b1"/>
+<text x="810" y="170" font-size="16" font-weight="650" fill="#173150">5 digits</text>
+<text x="810" y="192" font-size="15" font-weight="450" fill="#536783">of 128</text>
+<text x="810" y="227" font-size="16" font-weight="600" fill="#536783">0   ·   0%</text>
+<rect x="810" y="235" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<text x="810" y="284" font-size="16" font-weight="600" fill="#167268">87   ·   68%</text>
+<rect x="810" y="292" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="810" y="292" width="88.36" height="10" rx="3" fill="#167268"/>
+<text x="810" y="341" font-size="16" font-weight="600" fill="#b05a26">0   ·   0%</text>
+<rect x="810" y="349" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<text x="810" y="398" font-size="16" font-weight="600" fill="#6a46b1">100   ·   78%</text>
+<rect x="810" y="406" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="810" y="406" width="101.56" height="10" rx="3" fill="#6a46b1"/>
+<text x="964" y="170" font-size="16" font-weight="650" fill="#173150">6 digits</text>
+<text x="964" y="192" font-size="15" font-weight="450" fill="#536783">of 272</text>
+<text x="964" y="227" font-size="16" font-weight="600" fill="#536783">0   ·   0%</text>
+<rect x="964" y="235" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<text x="964" y="284" font-size="16" font-weight="600" fill="#167268">0   ·   0%</text>
+<rect x="964" y="292" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<text x="964" y="341" font-size="16" font-weight="600" fill="#b05a26">0   ·   0%</text>
+<rect x="964" y="349" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<text x="964" y="398" font-size="16" font-weight="600" fill="#6a46b1">228   ·   84%</text>
+<rect x="964" y="406" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="964" y="406" width="108.97" height="10" rx="3" fill="#6a46b1"/>
+<text x="32" y="456" font-size="16" font-weight="450" fill="#43566a">All 896 requests come from 64 magnitude groups. The decoder can emit any token in its vocabulary.</text>
+<path d="M32 481H1108" stroke="#bbcbd9"/>
+<text x="32" y="525" font-size="25" font-weight="700" fill="#173150">Both first-instruction addresses correct with a supplied marker</text>
+<text x="32" y="625" font-size="17" font-weight="650" fill="#536783">III  25,175</text>
+<text x="32" y="682" font-size="17" font-weight="650" fill="#167268">A  28,247</text>
+<text x="32" y="739" font-size="17" font-weight="650" fill="#b05a26">III.1  28,247</text>
+<text x="32" y="796" font-size="17" font-weight="650" fill="#6a46b1">Correction</text>
+<text x="194" y="562" font-size="16" font-weight="650" fill="#173150">Ordinary</text>
+<text x="194" y="584" font-size="15" font-weight="450" fill="#536783">of 384</text>
+<text x="194" y="619" font-size="16" font-weight="600" fill="#536783">64   ·   17%</text>
+<rect x="194" y="627" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="194" y="627" width="21.67" height="10" rx="3" fill="#536783"/>
+<text x="194" y="676" font-size="16" font-weight="600" fill="#167268">57   ·   15%</text>
+<rect x="194" y="684" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="194" y="684" width="19.30" height="10" rx="3" fill="#167268"/>
+<text x="194" y="733" font-size="16" font-weight="600" fill="#b05a26">384   ·   100%</text>
+<rect x="194" y="741" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="194" y="741" width="130.00" height="10" rx="3" fill="#b05a26"/>
+<text x="194" y="790" font-size="16" font-weight="600" fill="#6a46b1">384   ·   100%</text>
+<rect x="194" y="798" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="194" y="798" width="130.00" height="10" rx="3" fill="#6a46b1"/>
+<text x="348" y="562" font-size="16" font-weight="650" fill="#173150">Renamed</text>
+<text x="348" y="584" font-size="15" font-weight="450" fill="#536783">of 384</text>
+<text x="348" y="619" font-size="16" font-weight="600" fill="#536783">64   ·   17%</text>
+<rect x="348" y="627" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="348" y="627" width="21.67" height="10" rx="3" fill="#536783"/>
+<text x="348" y="676" font-size="16" font-weight="600" fill="#167268">64   ·   17%</text>
+<rect x="348" y="684" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="348" y="684" width="21.67" height="10" rx="3" fill="#167268"/>
+<text x="348" y="733" font-size="16" font-weight="600" fill="#b05a26">195   ·   51%</text>
+<rect x="348" y="741" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="348" y="741" width="66.02" height="10" rx="3" fill="#b05a26"/>
+<text x="348" y="790" font-size="16" font-weight="600" fill="#6a46b1">350   ·   91%</text>
+<rect x="348" y="798" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="348" y="798" width="118.49" height="10" rx="3" fill="#6a46b1"/>
+<text x="502" y="562" font-size="16" font-weight="650" fill="#173150">Deducted</text>
+<text x="502" y="584" font-size="15" font-weight="450" fill="#536783">of 384</text>
+<text x="502" y="619" font-size="16" font-weight="600" fill="#536783">64   ·   17%</text>
+<rect x="502" y="627" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="502" y="627" width="21.67" height="10" rx="3" fill="#536783"/>
+<text x="502" y="676" font-size="16" font-weight="600" fill="#167268">64   ·   17%</text>
+<rect x="502" y="684" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="502" y="684" width="21.67" height="10" rx="3" fill="#167268"/>
+<text x="502" y="733" font-size="16" font-weight="600" fill="#b05a26">112   ·   29%</text>
+<rect x="502" y="741" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="502" y="741" width="37.92" height="10" rx="3" fill="#b05a26"/>
+<text x="502" y="790" font-size="16" font-weight="600" fill="#6a46b1">128   ·   33%</text>
+<rect x="502" y="798" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="502" y="798" width="43.33" height="10" rx="3" fill="#6a46b1"/>
+<text x="656" y="562" font-size="16" font-weight="650" fill="#173150">Deducted + IDs</text>
+<text x="656" y="584" font-size="15" font-weight="450" fill="#536783">of 384</text>
+<text x="656" y="619" font-size="16" font-weight="600" fill="#536783">64   ·   17%</text>
+<rect x="656" y="627" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="656" y="627" width="21.67" height="10" rx="3" fill="#536783"/>
+<text x="656" y="676" font-size="16" font-weight="600" fill="#167268">52   ·   14%</text>
+<rect x="656" y="684" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="656" y="684" width="17.60" height="10" rx="3" fill="#167268"/>
+<text x="656" y="733" font-size="16" font-weight="600" fill="#b05a26">88   ·   23%</text>
+<rect x="656" y="741" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="656" y="741" width="29.79" height="10" rx="3" fill="#b05a26"/>
+<text x="656" y="790" font-size="16" font-weight="600" fill="#6a46b1">119   ·   31%</text>
+<rect x="656" y="798" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="656" y="798" width="40.29" height="10" rx="3" fill="#6a46b1"/>
+<text x="810" y="562" font-size="16" font-weight="650" fill="#173150">Away</text>
+<text x="810" y="584" font-size="15" font-weight="450" fill="#536783">of 384</text>
+<text x="810" y="619" font-size="16" font-weight="600" fill="#536783">64   ·   17%</text>
+<rect x="810" y="627" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="810" y="627" width="21.67" height="10" rx="3" fill="#536783"/>
+<text x="810" y="676" font-size="16" font-weight="600" fill="#167268">62   ·   16%</text>
+<rect x="810" y="684" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="810" y="684" width="20.99" height="10" rx="3" fill="#167268"/>
+<text x="810" y="733" font-size="16" font-weight="600" fill="#b05a26">114   ·   30%</text>
+<rect x="810" y="741" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="810" y="741" width="38.59" height="10" rx="3" fill="#b05a26"/>
+<text x="810" y="790" font-size="16" font-weight="600" fill="#6a46b1">120   ·   31%</text>
+<rect x="810" y="798" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="810" y="798" width="40.62" height="10" rx="3" fill="#6a46b1"/>
+<text x="964" y="562" font-size="16" font-weight="650" fill="#173150">Equal values</text>
+<text x="964" y="584" font-size="15" font-weight="450" fill="#536783">of 128</text>
+<text x="964" y="619" font-size="16" font-weight="600" fill="#536783">32   ·   25%</text>
+<rect x="964" y="627" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="964" y="627" width="32.50" height="10" rx="3" fill="#536783"/>
+<text x="964" y="676" font-size="16" font-weight="600" fill="#167268">29   ·   23%</text>
+<rect x="964" y="684" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="964" y="684" width="29.45" height="10" rx="3" fill="#167268"/>
+<text x="964" y="733" font-size="16" font-weight="600" fill="#b05a26">128   ·   100%</text>
+<rect x="964" y="741" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="964" y="741" width="130.00" height="10" rx="3" fill="#b05a26"/>
+<text x="964" y="790" font-size="16" font-weight="600" fill="#6a46b1">128   ·   100%</text>
+<rect x="964" y="798" width="130.00" height="10" rx="3" fill="#dce5ef"/>
+<rect x="964" y="798" width="130.00" height="10" rx="3" fill="#6a46b1"/>
+<text x="32" y="848" font-size="16" font-weight="450" fill="#43566a">Each column uses 32 fact groups. “Deducted + IDs” changes both wording and identifiers. Equal values use distinct keys.</text>
+</g>
+</svg>

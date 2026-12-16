@@ -1,5 +1,32 @@
 # Cahokia III engineering measurements
 
+## Corrected gradient and parameter measurements
+
+Row 422 restored the immutable 28,247 correction under `e9f005b44887c133cb4c5c130f0aa0c0e1c27934`, reproduced loss 2.790708303451538, completed in 569.990 seconds and peaked at 2,908,758,403 bytes in MLX. Endpoint probes did not step the optimizer. Row 421 had a separate [pairing failure](OPERATIONS.md#diagnostic-observation-recovery) and charged 570.205 seconds. Both are included in [accounting](../figures/iii-confluence-accounting.json).
+
+| Change norm divided by starting norm | A | III.1 | Correction |
+| --- | ---: | ---: | ---: |
+| Shared pair | 0.6893 | 0.6899 | 0.4232 |
+| Outer blocks | 0.7028 | 0.7027 | 0.4292 |
+| Embedding | 0.4323 | 0.4345 | 0.3037 |
+| Clock | 0.2337 | 0.2610 | 0.1260 |
+| Native writer | 0.0516 | 0.2768 | 0.1949 |
+| Reader excluding new width projection | 0.2196 | 0.2322 | 0.1240 |
+| Selector | — | 0.5045 | 0.2738 |
+| Final normalization | 0.0453 | 0.0452 | 0.1912 |
+
+The blend and remaining-width matrices started at zero. Their final norms were 0.5762 and 4.4976 for the first III.1 and 0.5768 and 3.3411 for the correction. Both acquired nonzero optimizer moments. Shared and embedding movement decreased while the final normalization moved further. These are net displacements over 3,072 applications, distinct from the [within-step measurements](../figures/iii-confluence-repair-training.json).
+
+The [same six event positions](../figures/iii-confluence-repair-probes.json) cover early and late batches at all three depths. Each row averages six probes. The last two rows share the same natural gradient in each pair. For each objective the projection is its gradient dotted with the total event gradient divided by the squared total norm. Small decomposition residuals remain.
+
+| Weights and event material | Text norm | Event norm | Event–text cosine | Routing | Reply | Fields | Places |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| First III.1 on original | 1.188 | 1.849 | −0.0149 | 34.6% | 27.7% | 34.2% | 3.5% |
+| Correction on original | 1.274 | 2.067 | −0.0022 | 51.8% | 38.1% | 9.4% | 0.7% |
+| Correction on corrected | 1.274 | 1.869 | +0.0054 | 31.1% | 60.4% | 5.1% | 3.3% |
+
+On corrected material the event norm divided by the sum of objective norms averaged 0.653. Individual event–text cosines ranged from −0.0079 to +0.0189. The observed event signal came mainly from reply and routing. The small sample cannot establish global gradient compatibility, isolate rate effects from curriculum or show that frequent clipping impeded learning. Preserve the registered unit clip.
+
 ## Corrective Metal window
 
 Eight disjoint blocks cover the [verified endpoint](CONFLUENCE.md#corrected-endpoint). Row 417 charged 87.239 seconds and row 418 charged 3,531.766 seconds. Together they took 3,619.006 seconds for 11,534,336 natural targets. Synchronized application time was 3,525.696 seconds. This gives **3,271.5 synchronized and 3,187.2 charged targets/s**. Every block sustained between 3,247 and 3,291 targets/s. All exceeded the 95% investigation threshold relative to A. Mean loss over the matched natural training targets was 3.48682 nats. Development bits per byte provide the independent language check.

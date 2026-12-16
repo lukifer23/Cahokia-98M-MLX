@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1190 762" role="img" aria-labelledby="title desc">
+<title id="title">How wording and clock inputs affect routing and exact answers on III.1 CORRECTION</title>
+<desc id="desc">Paired percentage point changes from five input interventions, with 95 percent intervals resampling whole scenarios by family. Positive false call changes are worse.</desc>
+<rect width="1190" height="762" rx="18" fill="#f6f8fa"/>
+<g font-family="-apple-system,BlinkMacSystemFont,DejaVu Sans,sans-serif">
+<text x="32" y="38" text-anchor="start" fill="#24415e" font-size="15" font-weight="650">CAHOKIA   /   III.1 CORRECTION      •      INPUT SENSITIVITY     /     28,247</text>
+<text x="32" y="82" text-anchor="start" fill="#24415e" font-size="32" font-weight="750">Which changes affect the decision to compute?</text>
+<text x="32" y="115" text-anchor="start" fill="#24415e" font-size="17" font-weight="450">Each dot shows a paired change in percentage points. Lines show 95% intervals from 2,000 resamples of whole scenarios.</text>
+<text x="32" y="173" text-anchor="start" fill="#24415e" font-size="21" font-weight="700">False calls · 768 direct requests</text>
+<path d="M182.0 212v170" stroke="#d4dfe7" stroke-width="1.5"/>
+<text x="182.0" y="204" text-anchor="middle" fill="#24415e" font-size="14" font-weight="450">-20</text>
+<path d="M336.0 212v170" stroke="#8d9eaf" stroke-width="1.5"/>
+<text x="336.0" y="204" text-anchor="middle" fill="#24415e" font-size="14" font-weight="450">0</text>
+<path d="M490.0 212v170" stroke="#d4dfe7" stroke-width="1.5"/>
+<text x="490.0" y="204" text-anchor="middle" fill="#24415e" font-size="14" font-weight="450">20</text>
+<text x="32" y="235" text-anchor="start" fill="#24415e" font-size="16" font-weight="450">Training verb</text>
+<path d="M336.00 230H336.00" stroke="#b24925" stroke-width="4" stroke-linecap="round"/>
+<circle cx="336.00" cy="230" r="6" fill="#b24925" stroke="white" stroke-width="1.3"/>
+<text x="572" y="235" text-anchor="end" fill="#b24925" font-size="16" font-weight="650">+0.00</text>
+<text x="32" y="269" text-anchor="start" fill="#24415e" font-size="16" font-weight="450">Training names</text>
+<path d="M336.00 264H336.00" stroke="#b24925" stroke-width="4" stroke-linecap="round"/>
+<circle cx="336.00" cy="264" r="6" fill="#b24925" stroke="white" stroke-width="1.3"/>
+<text x="572" y="269" text-anchor="end" fill="#b24925" font-size="16" font-weight="650">+0.00</text>
+<text x="32" y="303" text-anchor="start" fill="#24415e" font-size="16" font-weight="450">Both changes</text>
+<path d="M336.00 298H336.00" stroke="#b24925" stroke-width="4" stroke-linecap="round"/>
+<circle cx="336.00" cy="298" r="6" fill="#b24925" stroke="white" stroke-width="1.3"/>
+<text x="572" y="303" text-anchor="end" fill="#b24925" font-size="16" font-weight="650">+0.00</text>
+<text x="32" y="337" text-anchor="start" fill="#24415e" font-size="16" font-weight="450">UTC present</text>
+<path d="M336.00 332H336.00" stroke="#b24925" stroke-width="4" stroke-linecap="round"/>
+<circle cx="336.00" cy="332" r="6" fill="#b24925" stroke="white" stroke-width="1.3"/>
+<text x="572" y="337" text-anchor="end" fill="#b24925" font-size="16" font-weight="650">+0.00</text>
+<text x="32" y="371" text-anchor="start" fill="#24415e" font-size="16" font-weight="450">Elapsed present</text>
+<path d="M336.00 366H336.00" stroke="#b24925" stroke-width="4" stroke-linecap="round"/>
+<circle cx="336.00" cy="366" r="6" fill="#b24925" stroke="white" stroke-width="1.3"/>
+<text x="572" y="371" text-anchor="end" fill="#b24925" font-size="16" font-weight="650">+0.00</text>
+<text x="614" y="173" text-anchor="start" fill="#24415e" font-size="21" font-weight="700">Clean answers · 768 direct requests</text>
+<path d="M764.0 212v170" stroke="#d4dfe7" stroke-width="1.5"/>
+<text x="764.0" y="204" text-anchor="middle" fill="#24415e" font-size="14" font-weight="450">-20</text>
+<path d="M918.0 212v170" stroke="#8d9eaf" stroke-width="1.5"/>
+<text x="918.0" y="204" text-anchor="middle" fill="#24415e" font-size="14" font-weight="450">0</text>
+<path d="M1072.0 212v170" stroke="#d4dfe7" stroke-width="1.5"/>
+<text x="1072.0" y="204" text-anchor="middle" fill="#24415e" font-size="14" font-weight="450">20</text>
+<text x="614" y="235" text-anchor="start" fill="#24415e" font-size="16" font-weight="450">Training verb</text>
+<path d="M899.95 230H920.01" stroke="#006f63" stroke-width="4" stroke-linecap="round"/>
+<circle cx="909.98" cy="230" r="6" fill="#006f63" stroke="white" stroke-width="1.3"/>
+<text x="1154" y="235" text-anchor="end" fill="#006f63" font-size="16" font-weight="650">-1.04</text>
+<text x="614" y="269" text-anchor="start" fill="#24415e" font-size="16" font-weight="450">Training names</text>
+<path d="M963.12 264H1004.22" stroke="#006f63" stroke-width="4" stroke-linecap="round"/>
+<circle cx="983.17" cy="264" r="6" fill="#006f63" stroke="white" stroke-width="1.3"/>
+<text x="1154" y="269" text-anchor="end" fill="#006f63" font-size="16" font-weight="650">+8.46</text>
+<text x="614" y="303" text-anchor="start" fill="#24415e" font-size="16" font-weight="450">Both changes</text>
+<path d="M963.12 298H1003.22" stroke="#006f63" stroke-width="4" stroke-linecap="round"/>
+<circle cx="983.17" cy="298" r="6" fill="#006f63" stroke="white" stroke-width="1.3"/>
+<text x="1154" y="303" text-anchor="end" fill="#006f63" font-size="16" font-weight="650">+8.46</text>
+<text x="614" y="337" text-anchor="start" fill="#24415e" font-size="16" font-weight="450">UTC present</text>
+<path d="M914.99 332H925.02" stroke="#006f63" stroke-width="4" stroke-linecap="round"/>
+<circle cx="920.01" cy="332" r="6" fill="#006f63" stroke="white" stroke-width="1.3"/>
+<text x="1154" y="337" text-anchor="end" fill="#006f63" font-size="16" font-weight="650">+0.26</text>
+<text x="614" y="371" text-anchor="start" fill="#24415e" font-size="16" font-weight="450">Elapsed present</text>
+<path d="M915.99 366H927.02" stroke="#006f63" stroke-width="4" stroke-linecap="round"/>
+<circle cx="921.01" cy="366" r="6" fill="#006f63" stroke="white" stroke-width="1.3"/>
+<text x="1154" y="371" text-anchor="end" fill="#006f63" font-size="16" font-weight="650">+0.39</text>
+<text x="32" y="433" text-anchor="start" fill="#24415e" font-size="21" font-weight="700">Calls · 256 required requests</text>
+<path d="M182.0 472v170" stroke="#d4dfe7" stroke-width="1.5"/>
+<text x="182.0" y="464" text-anchor="middle" fill="#24415e" font-size="14" font-weight="450">-20</text>
+<path d="M336.0 472v170" stroke="#8d9eaf" stroke-width="1.5"/>
+<text x="336.0" y="464" text-anchor="middle" fill="#24415e" font-size="14" font-weight="450">0</text>
+<path d="M490.0 472v170" stroke="#d4dfe7" stroke-width="1.5"/>
+<text x="490.0" y="464" text-anchor="middle" fill="#24415e" font-size="14" font-weight="450">20</text>
+<text x="32" y="495" text-anchor="start" fill="#24415e" font-size="16" font-weight="450">Training verb</text>
+<path d="M326.98 490H336.00" stroke="#235ca6" stroke-width="4" stroke-linecap="round"/>
+<circle cx="332.99" cy="490" r="6" fill="#235ca6" stroke="white" stroke-width="1.3"/>
+<text x="572" y="495" text-anchor="end" fill="#235ca6" font-size="16" font-weight="650">-0.39</text>
+<text x="32" y="529" text-anchor="start" fill="#24415e" font-size="16" font-weight="450">Training names</text>
+<path d="M269.83 524H308.93" stroke="#235ca6" stroke-width="4" stroke-linecap="round"/>
+<circle cx="290.88" cy="524" r="6" fill="#235ca6" stroke="white" stroke-width="1.3"/>
+<text x="572" y="529" text-anchor="end" fill="#235ca6" font-size="16" font-weight="650">-5.86</text>
+<text x="32" y="563" text-anchor="start" fill="#24415e" font-size="16" font-weight="450">Both changes</text>
+<path d="M266.82 558H308.93" stroke="#235ca6" stroke-width="4" stroke-linecap="round"/>
+<circle cx="287.88" cy="558" r="6" fill="#235ca6" stroke="white" stroke-width="1.3"/>
+<text x="572" y="563" text-anchor="end" fill="#235ca6" font-size="16" font-weight="650">-6.25</text>
+<text x="32" y="597" text-anchor="start" fill="#24415e" font-size="16" font-weight="450">UTC present</text>
+<path d="M326.98 592H336.00" stroke="#235ca6" stroke-width="4" stroke-linecap="round"/>
+<circle cx="332.99" cy="592" r="6" fill="#235ca6" stroke="white" stroke-width="1.3"/>
+<text x="572" y="597" text-anchor="end" fill="#235ca6" font-size="16" font-weight="650">-0.39</text>
+<text x="32" y="631" text-anchor="start" fill="#24415e" font-size="16" font-weight="450">Elapsed present</text>
+<path d="M336.00 626H336.00" stroke="#235ca6" stroke-width="4" stroke-linecap="round"/>
+<circle cx="336.00" cy="626" r="6" fill="#235ca6" stroke="white" stroke-width="1.3"/>
+<text x="572" y="631" text-anchor="end" fill="#235ca6" font-size="16" font-weight="650">+0.00</text>
+<text x="614" y="433" text-anchor="start" fill="#24415e" font-size="21" font-weight="700">Supported exact · 256 required requests</text>
+<path d="M764.0 472v170" stroke="#d4dfe7" stroke-width="1.5"/>
+<text x="764.0" y="464" text-anchor="middle" fill="#24415e" font-size="14" font-weight="450">-20</text>
+<path d="M918.0 472v170" stroke="#8d9eaf" stroke-width="1.5"/>
+<text x="918.0" y="464" text-anchor="middle" fill="#24415e" font-size="14" font-weight="450">0</text>
+<path d="M1072.0 472v170" stroke="#d4dfe7" stroke-width="1.5"/>
+<text x="1072.0" y="464" text-anchor="middle" fill="#24415e" font-size="14" font-weight="450">20</text>
+<text x="614" y="495" text-anchor="start" fill="#24415e" font-size="16" font-weight="450">Training verb</text>
+<path d="M878.90 490H921.01" stroke="#006f63" stroke-width="4" stroke-linecap="round"/>
+<circle cx="899.95" cy="490" r="6" fill="#006f63" stroke="white" stroke-width="1.3"/>
+<text x="1154" y="495" text-anchor="end" fill="#006f63" font-size="16" font-weight="650">-2.34</text>
+<text x="614" y="529" text-anchor="start" fill="#24415e" font-size="16" font-weight="450">Training names</text>
+<path d="M767.61 524H863.86" stroke="#006f63" stroke-width="4" stroke-linecap="round"/>
+<circle cx="815.73" cy="524" r="6" fill="#006f63" stroke="white" stroke-width="1.3"/>
+<text x="1154" y="529" text-anchor="end" fill="#006f63" font-size="16" font-weight="650">-13.28</text>
+<text x="614" y="563" text-anchor="start" fill="#24415e" font-size="16" font-weight="450">Both changes</text>
+<path d="M767.61 558H863.86" stroke="#006f63" stroke-width="4" stroke-linecap="round"/>
+<circle cx="815.73" cy="558" r="6" fill="#006f63" stroke="white" stroke-width="1.3"/>
+<text x="1154" y="563" text-anchor="end" fill="#006f63" font-size="16" font-weight="650">-13.28</text>
+<text x="614" y="597" text-anchor="start" fill="#24415e" font-size="16" font-weight="450">UTC present</text>
+<path d="M918.00 592H933.04" stroke="#006f63" stroke-width="4" stroke-linecap="round"/>
+<circle cx="924.02" cy="592" r="6" fill="#006f63" stroke="white" stroke-width="1.3"/>
+<text x="1154" y="597" text-anchor="end" fill="#006f63" font-size="16" font-weight="650">+0.78</text>
+<text x="614" y="631" text-anchor="start" fill="#24415e" font-size="16" font-weight="450">Elapsed present</text>
+<path d="M918.00 626H933.04" stroke="#006f63" stroke-width="4" stroke-linecap="round"/>
+<circle cx="924.02" cy="626" r="6" fill="#006f63" stroke="white" stroke-width="1.3"/>
+<text x="1154" y="631" text-anchor="end" fill="#006f63" font-size="16" font-weight="650">+0.78</text>
+<text x="32" y="692" text-anchor="start" fill="#24415e" font-size="17" font-weight="450">Verbs and names are compared with the original requests. Each clock contrast compares presence with absence.</text>
+<text x="32" y="726" text-anchor="start" fill="#24415e" font-size="16" font-weight="450">The same 256 scenarios supply the direct requests. Of these, 128 also supply required requests. More false calls are worse.</text>
+</g>
+</svg>

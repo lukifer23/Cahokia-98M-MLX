@@ -7,14 +7,22 @@ from . import report, supplement
 from .figures import COLORS
 
 
-def chart(data):
+def chart(data, *, corrected=None):
     arms = [data["arms"][k] for k in ("parent", "control", "confluence")]
     labels = ("III  25,175", "A  28,247", "III.1  28,247")
+    shift = 0
+    count = "three"
+    if corrected is not None:
+        arms.append(corrected)
+        labels += ("Correction",)
+        shift = 57
+        count = "four"
+    height = 778 + 2 * shift
     svg = [
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 778" role="img" aria-labelledby="title desc">',
-        '<title id="title">Decimal reading and first-instruction role accuracy across the three endpoints</title>',
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 {height}" role="img" aria-labelledby="title desc">',
+        f'<title id="title">Decimal reading and first-instruction role accuracy across the {count} endpoints</title>',
         '<desc id="desc">The first panel compares exact terminated answers by verified result width. The second compares both ordered addresses after supplying a marker for the diagnostic cases.</desc>',
-        '<rect width="1140" height="778" rx="14" fill="#f6f8fa"/>',
+        f'<rect width="1140" height="{height}" rx="14" fill="#f6f8fa"/>',
         '<g font-family="-apple-system,BlinkMacSystemFont,DejaVu Sans,sans-serif">',
     ]
 
@@ -69,12 +77,12 @@ def chart(data):
     )
     label(
         32,
-        399,
+        399 + shift,
         "All 896 requests come from 64 magnitude groups. The decoder can emit any token in its vocabulary.",
         16,
         "#43566a",
     )
-    svg.append('<path d="M32 424H1108" stroke="#bbcbd9"/>')
+    svg.append(f'<path d="M32 {424+shift}H1108" stroke="#bbcbd9"/>')
 
     def roles(k):
         def cell(a):
@@ -92,13 +100,13 @@ def chart(data):
         ("Equal values", "equal"),
     )
     panel(
-        468,
+        468 + shift,
         "Both first-instruction addresses correct with a supplied marker",
         [(label, roles(key)) for label, key in names],
     )
     label(
         32,
-        734,
+        734 + 2 * shift,
         "Each column uses 32 fact groups. “Deducted + IDs” changes both wording and identifiers. Equal values use distinct keys.",
         16,
         "#43566a",

@@ -1,5 +1,35 @@
 # III development review
 
+## What changed after correction
+
+The [registered diagnostic](TRANSFER.md) on row 422 used the same held requests as the prior endpoint probes. The four models occupy two different natural cursors. Only A and the first III.1 match the correction's exposure. [Verified aggregate](../figures/iii-confluence-repair-probes.json) · [Derivative measurements](PERFORMANCE.md#corrected-gradient-and-parameter-measurements)
+
+![Corrected and previous magnitude and address behavior](../figures/iii-confluence-repair-probes.svg)
+
+**Crossed arithmetic.** All 896 corrected calls had the intended opcode and both operands. All were valid and supported. Supported exact answers were 97 for III, 235 for A, 496 for the first III.1 and **824** for the correction. Counting answers without checking program support would raise the first two counts to 129 and 267. Weighting each of 64 magnitude groups equally, the corrected gain over the first III.1 was 37.99 percentage points [29.88, 47.07] with 41 improved groups, none worse and 23 tied. Against A it was 66.31 [60.94, 71.39], with 63 improved and one worse. Groups have unequal sizes, so these differences need not equal the differences of the pooled proportions.
+
+| Answer sign | Addition exact | Subtraction exact |
+| --- | ---: | ---: |
+| Positive | 192/208 | 191/208 |
+| Negative | 190/208 | 187/208 |
+| Zero | 32/32 | 32/32 |
+
+For two negative, negative then positive, positive then negative and two positive inputs, addition solved 100, 108, 108 and 98 of 112 per cell. Subtraction solved 107, 99, 98 and 106. The smaller magnitude first yielded 347/384, larger first 352/384 and equal magnitudes 125/128. Exact results were 120/120 where width grew, 353/408 where it stayed the same and 351/368 where it shrank. The carry and borrow subsets scored 359/412 and 337/352. These strata overlap.
+
+The corrected model solved 379/416 nonzero requests aligned to the old operation and sign association and 381/416 opposed. The mean within-group difference was −0.98 points [−3.12, +0.78]. The tested model followed both signs under all 832 paired verified and inverted returns. It wrote the inverted value exactly 761 times and both values exactly 729 times. This supports sensitivity to the sign of the returned value. It cannot isolate the contribution of the data change or establish historical exploitation of the association.
+
+**Magnitude and termination.** All 496 one- through four-digit results were exact. The first III.1 missed all 400 longer answers. The correction solved 100/128 five-digit and 228/272 six-digit results. All 896 replies were canonical and terminated. There were nine extra-width replies and no shortened replies. In 64 of the 72 remaining errors the selected place was still correct up to and including the first wrong token. All 44 six-digit errors had this pattern. Only eight errors had a wrong selection at that token. Separately, 27 exact replies had at least one nonideal selection. Width prediction alone cannot explain the residual failures.
+
+**Address selection and dispatch.** Renaming ordinary instructions gave 350/384 supported exact calculations, up from 195/384. On 32 paired groups this was +40.36 points [32.81, 47.40], 30 improved and two tied. Marker replay selected both addresses on 168/192 forward and 182/192 reverse displays. Distinct references with equal values scored 128/128 and deliberate repetition 96/96. The panels here use a subset of displays. The [complete-pair comparison](COMPARISON.md) also requires retrieval.
+
+The correction called on zero of 384 deducted requests and on 39 of 384 taken-away requests. It solved zero and two respectively. With dispatch supplied, left operands and operations were correct throughout both panels, but the right operand was correct only 128 and 120 times. The model duplicated an address 129 and 144 times. Both display directions had the same correct totals. For every one of the 256 and 264 incorrect values it wrote the wrong result faithfully. Changing recurrent depth on eight groups per construction gave 96/96 ordinary and 0/96 deducted at every depth. Taken-away solved 0, 2 and 2 of 96 at depths one through three. The number of independent groups is small.
+
+**Standard replay.** Of 1,149 actual calls, 501 gave the wrong numerical value, 499 of which were then read faithfully. Another 37 exact answers lacked program support. In record computations 103 of 128 retained the updated operand, with 25 missed updates. These traces point to program construction and dispatch as continuing limitations despite substantial gains in reading.
+
+![Paired routing interventions at the corrected checkpoint](../figures/iii-confluence-repair-retention.svg)
+
+**Identifiers still matter.** On 256 scenarios with 768 direct requests, no intervention produced a false call. Replacing identifiers with training names raised clean replies from 531 to 596, +8.46 points [5.86, 11.20]. Of the 256 groups, 81 improved and 22 worsened. On the 128 scenarios that also had 256 required calls, the same substitution reduced calls from 256 to 241 and supported exact results from 178 to 144, −13.28 points [−19.53, −7.03]. Sixteen groups improved and 46 worsened. Original conditional retrieval remained at 119/256, with 119 wrong-branch responses. The intervention shifts both decision and content quality in a task-dependent way.
+
 ## Corrective comparison
 
 **The correction passed all [registered checks](CONFLUENCE.md#correction-decision).** All four native Standard reviews used 768 independent development roots, 5,689 presentations, 168 language groups and depth two. The [tables](COMPARISON.md) separate routing, program validity, operand and operation choices, joint answers, changes across roots and supplied-value interventions. Row 420 checked the complete order against all three references, replayed the gate arithmetic and reconstructed the accepted events and natural blocks.

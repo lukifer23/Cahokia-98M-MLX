@@ -9,8 +9,12 @@ from cahokia.iii.artifacts import read_json
 from . import report, retention, retention_report
 
 
-def graph(data):
+def graph(data, *, corrected=None):
     cells = data["arms"]["confluence"]["routing"]["paired"]
+    name = "III.1"
+    if corrected is not None:
+        cells = corrected["paired"]
+        name = "III.1 CORRECTION"
     modes = retention.MODES[1:]
     changes = (
         "Training verb",
@@ -29,7 +33,7 @@ def graph(data):
     )
     svg = [
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1190 762" role="img" aria-labelledby="title desc">',
-        '<title id="title">How wording and clock inputs affect routing and exact answers on III.1</title>',
+        f'<title id="title">How wording and clock inputs affect routing and exact answers on {name}</title>',
         '<desc id="desc">Paired percentage point changes from five input interventions, with 95 percent intervals resampling whole scenarios by family. Positive false call changes are worse.</desc>',
         '<rect width="1190" height="762" rx="18" fill="#f6f8fa"/>',
         '<g font-family="-apple-system,BlinkMacSystemFont,DejaVu Sans,sans-serif">',
@@ -43,7 +47,7 @@ def graph(data):
     label(
         32,
         38,
-        "CAHOKIA   /   III.1      •      INPUT SENSITIVITY     /     28,247",
+        f"CAHOKIA   /   {name}      •      INPUT SENSITIVITY     /     28,247",
         15,
         weight=650,
     )
