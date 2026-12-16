@@ -2,6 +2,8 @@
 
 **Cahokia III.1** · [Confluence training and health aggregates](iii-confluence.json) · [Measured exposure, limitations and reproduction](../iii/PERFORMANCE.md#confluence-at-the-system-update-pause). Partial window through update 26,344. The [early health chart](iii-confluence-health.svg) shows the sample at 25,351. Rebuild from the public aggregate with `uv run --frozen python -m scripts.iii_confluence_figure`. The [first new save](../iii/PERFORMANCE.md#post-reboot-recovery) covers 26,345. The [first complete resumed block](iii-confluence-resume.json) ends at 26,728 and includes cold calls.
 
+The [updated health comparison](iii-confluence-trajectory.svg) includes observations through 26,881. Rebuild with `uv run --frozen python -m scripts.confluence_analysis.figures` from the public [two checks](iii-confluence-health.json) and pause aggregate. With private receipts, `uv run --frozen python -m scripts.confluence_analysis.health` reproduces the new JSON.
+
 **Cahokia III** · [Operand selection](iii-operand.svg) and [wording transfer](iii-roles.svg) · [Anonymous root counts](iii-operand.json) · [Paired wording results](iii-roles.json) · [Public replay and private verification](../iii/OPERATIONS.md#operand-evidence-replay). These comparisons keep the production model frozen. The earlier [three-record comparison](iii-three-record.svg) used two separate training successors.
 
 **Cahokia II** · [II.3b results and reproduction](#ii3b-aggregates) · [Matched table](ii23b-aggregate.json) · [Figure](ii23b-aggregate.svg)

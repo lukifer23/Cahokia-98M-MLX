@@ -26,6 +26,18 @@ Six stream and depth combinations ran for the first time in this process. Their 
 
 Clipping applied on 332/352 text steps and 25/32 event steps. Every event step carried nonzero gradients in the selector, blend, reader, writer, bridge, clock and shared pair. [Aggregate](../figures/iii-confluence-resume.json) · [Reproduction](OPERATIONS.md#confluence-throughput-replay). This sample describes applied steps. Check the live status for the durable generation.
 
+### Second resumed throughput block
+
+At 27,112 the next 384 applications completed in 436.070 synchronized seconds. The measured **3,306.33 targets/s** reached 99.29% of control A. All six combinations were warm. Text steps clipped 336/352 times, events 28/32. All 32 events retained nonzero gradients in the selector, blend, reader, writer, clock and shared pair. The slowdown seen in the first block did not persist.
+
+## Health at 26,881
+
+The [two signed health observations](../figures/iii-confluence-health.json) share the exact ordered scenario and document identities. Both times, 18 of 23 required requests triggered valid execution. At 26,881 the number with supporting programs increased from two to eleven, and ten gave the exact terminated reply. Seven returned incorrect values. The earlier accidental agreement disappeared. Clean direct answers rose from four to nine of 18. None of the four time presentations triggered a call this time. That is one scenario, and says little about general temporal sensitivity.
+
+![Small health comparison with development reference subsets](../figures/iii-confluence-trajectory.svg)
+
+Verified-return exact answers fell from 22 to 20 of 24. Pooled BPB moved from 1.48167 to 1.47765 and Python from 1.45137 to 1.44197. Only 14 document groups contribute, including two Python repositories. These observations cannot establish a retention or advancement decision. They refer to the applied boundary sampled during training. Full journal reconciliation follows the closing save.
+
 ## Confluence at the system update pause
 
 Rows 406 and 407 cover updates 25,176 through 26,344. All 1,169 journal entries matched the sealed work in order and the last receipt matched the durable checkpoint chain. The 1,071 natural batches contained **4,386,816 targets**. Across both streams, synchronized steps took 1,357.58 seconds, or 3,231 natural targets/s. Including qualification and training overhead gives **3,117 targets/s** over 1,407.23 charged seconds. The separate seal cost 7.76 seconds.

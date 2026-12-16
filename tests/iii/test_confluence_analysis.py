@@ -189,3 +189,64 @@ class Training(TestCase):
         rows[0]["gradient_norm"] += 1
         with self.assertRaises(ValueError):
             gradients(rows)
+
+
+class Crossed(TestCase):
+    def test_crossed_generation(self):
+        from scripts.confluence_analysis.crossed import generate
+        from scripts.confluence_analysis.material import sign, width
+        from cahokia.iii.batch import operands
+        from cahokia.iii.events import reference, withheld
+        from scripts.iii_probe.data import edge
+        from collections import Counter
+
+        panel = generate(set())
+        observed, seen = Counter(), set()
+        for i, group in enumerate(panel):
+            self.assertEqual(len(group), 16 if i < 48 else 8)
+            links = set()
+            for event in group:
+                a, b = operands(event)
+                op = event.program[0][0]
+                v = int(event.answer)
+                self.assertEqual(v, reference(op, a, b))
+                self.assertFalse(any(map(withheld, (a, b, v))))
+                observed[op, sign(v), width(v)] += 1
+                links.add(edge(a, b))
+            self.assertTrue(links.isdisjoint(seen))
+            seen.update(links)
+        for op in (2, 3):
+            self.assertEqual(observed[op, "zero", 1], 32)
+            for polarity in ("pos", "neg"):
+                for w in range(1, 7):
+                    self.assertGreater(observed[op, polarity, w], 0)
+        blocked = generate(seen)
+        self.assertTrue(
+            all(edge(*operands(e)) not in seen for root in blocked for e in root)
+        )
+
+    def test_accepted_cells_and_opposite_returns(self):
+        from scripts.confluence import spec
+        from scripts.confluence_analysis.crossed import seal
+        from tests.iii.support import tokenizer
+        from cahokia.compute.decimal import DecimalEngine
+
+        panel = seal(spec.config(), tokenizer(), DecimalEngine(), set(), lambda: None)
+        self.assertEqual((panel["n"], panel["groups"]), (896, 64))
+        self.assertEqual(len(panel["edges"]), 48 * 4 + 16 * 3)
+        self.assertEqual(panel["cells"]["2/zero/1"], 32)
+        self.assertEqual(panel["cells"]["3/zero/1"], 32)
+
+    def test_health_chart(self):
+        from scripts.confluence_analysis.health import verify, PATH
+        from scripts.confluence_analysis.figures import health_chart
+        from cahokia.iii.artifacts import read_json
+
+        report = read_json(PATH)
+        verify(report)
+        self.assertEqual(
+            health_chart(), PATH.with_name("iii-confluence-trajectory.svg").read_text()
+        )
+        report["samples"][1]["counts"]["valid"] -= 1
+        with self.assertRaises(ValueError):
+            verify(report)
