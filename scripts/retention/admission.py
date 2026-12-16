@@ -246,16 +246,9 @@ def proposal(job, seconds=None, recover=False):
             evaluation=material["evaluation"],
             control_rate=material["control_rate"],
         )
-        # Historical manifests remain immutable. A new evaluation-only module may
-        # consume the sealed experiment, but the training implementation must match.
-        frozen = x.run["experiment"]["scripts"]
-        for k, v in frozen.items():
-            if k not in (
-                "retention/report.py",
-                "retention/figures.py",
-            ):
-                if scripts.get(k) != v:
-                    raise ValueError("changed admitted experiment source: " + k)
+        from .amendment import verify_transition
+
+        extras["transition"] = verify_transition(x.run["experiment"], scripts, h.chain)
         if (
             schedule["work"][0] != refs.first["work"]
             or schedule["next"] != refs.control.state["next"]["work"]

@@ -101,6 +101,13 @@ def restored(plan, i, b, x, practice, guard):
     stepper = Stepper(net, opt)
     p = verify_boundary(cfg, run, state)
     proof = practice.proof(stepper, p)
+    # Use the control's probe order before capturing the restored tensor digests.
+    advanced = None
+    if p.update == BASE:
+        p = x.initial or b.initial
+        advanced = practice.proof(stepper, p)
+        if advanced != plan["inputs"]["first"]:
+            raise ArithmeticError("wrong first stage-one application")
     tensors = digests(net, opt)
     if (
         proof != state["next"]
@@ -109,12 +116,6 @@ def restored(plan, i, b, x, practice, guard):
         or tensors != approved["tensors"]
     ):
         raise ArithmeticError("loss or optimizer restoration mismatch")
-    advanced = None
-    if p.update == BASE:
-        p = x.initial or b.initial
-        advanced = practice.proof(stepper, p)
-        if advanced != plan["inputs"]["first"]:
-            raise ArithmeticError("wrong first stage-one application")
     receipt = sign(
         dict(
             ledger=i,
@@ -158,7 +159,7 @@ def fork(plan, i, b, x, practice, stepper, p, state, proof, guard, progress):
     )
 
 
-def first_cover(b, stepper, practice, p):
+def first_cover(b, stepper, practice, p, plan, i):
     """Test today's tensors against the historical signed hash, even after rotation."""
     row = b.rows[0]
     original = recovery.advance(
@@ -170,6 +171,16 @@ def first_cover(b, stepper, practice, p):
         base=BASE,
     )
     expected = check(read_json(sorted((elementary.folder() / "publications").glob("*.json"))[0]))
+    # Match stage_storage.publish's evaluation order and retain the exact inputs
+    # even if equality fails. The witness is private and never a candidate pin.
+    from cahokia.iii.training import finite_state
+
+    probe = practice.proof(stepper, p)
+    if (
+        probe != practice.proof(stepper, original)
+        or not finite_state(stepper.model, stepper.opt).item()
+    ):
+        raise ArithmeticError("nonfinite first application or different next work")
     proposal = boundary(
         practice.cfg,
         b.source.run,
@@ -179,9 +190,14 @@ def first_cover(b, stepper, practice, p):
         decision=row["decision"],
         digests=digests(stepper.model, stepper.opt),
         rates=validate_optimizer(practice.cfg, stepper.opt, BASE + 1),
-        probe=practice.proof(stepper, p),
+        probe=probe,
         chain=row["identity"],
         reason="cover",
+    )
+    verify_boundary(practice.cfg, b.source.run, proposal)
+    write_json(
+        c.home() / "control-cover" / f"{i}.json",
+        sign(dict(ledger=i, decision=plan["identity"], comparison=proposal, publication=expected)),
     )
     if (
         expected["state"] != proposal["identity"]
@@ -309,7 +325,7 @@ def train(plan, i, b, x, practice, stepper, p, state, guard, limits, progress):
                     raise ArithmeticError("wrong first intervention")
                 p = advance(rec)
                 if offset == 0:
-                    rec["matched_cover"] = first_cover(b, stepper, practice, p)
+                    rec["matched_cover"] = first_cover(b, stepper, practice, p, plan, i)
                 if offset in (0, 8, 9):
                     rec["opening_digests"] = digests(net, stepper.opt)
                 journal.append(rec)
