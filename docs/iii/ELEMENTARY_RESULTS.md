@@ -1,8 +1,8 @@
 # III.1 elementary training record
 
-Through update **35,580** the corrected model completed 7,333 elementary updates, adding 27,033,600 natural targets and 11,728 procedural presentations. The absolute cursor reached 133,033,984 natural targets. [Transition](CONFLUENCE.md#elementary-transition) · [Measurements](../figures/iii-confluence-elementary-progress.json) · [Verified handoff](PROGRESS.md)
+Through update **36,626** the corrected model completed 8,379 elementary updates, adding 30,892,032 natural targets and 13,392 procedural presentations. The absolute cursor reached 136,892,416 natural targets. [Transition](CONFLUENCE.md#elementary-transition) · [Measurements](../figures/iii-confluence-elementary-progress.json) · [Verified handoff](PROGRESS.md)
 
-The chain starts at `921fcf3d77ae73eae30c6ba57dfdf27b63432f4c45f505684aa2ede47876aec4` and reaches `246e25334273d380ba08d4dbcf318eddb6c819cc90c77e7792a2a732e27f1c23` on row 428. Counts cover all published applications, including the trailing 133 outside the full blocks. See [operations](OPERATIONS.md#elementary-admission-and-recovery) for live ownership and the latest durable head.
+The chain starts at `921fcf3d77ae73eae30c6ba57dfdf27b63432f4c45f505684aa2ede47876aec4` and reaches `6c89d681f6e3d8566877d3ecdfb0d95a4605ab1b0b17d8594b468df9bb50015a` on row 428. Counts cover all published applications, including the trailing 379 outside the full blocks. See [operations](OPERATIONS.md#elementary-admission-and-recovery) for live ownership and the latest durable head.
 
 ## Fixed health requests
 
@@ -18,6 +18,7 @@ The first row restricts the corrected foundation review to the same requests and
 | 31,656 | 17 / 17 | 12 / 12 | 5 / 0 | 8 / 0 | 24 | 1.37335 | 1.24537 |
 | 33,248 | 17 / 17 | 11 / 11 | 6 / 0 | 6 / 0 | 24 | 1.36794 | 1.27344 |
 | 34,839 | 16 / 16 | 11 / 11 | 5 / 0 | 8 / 0 | 24 | 1.37592 | 1.25897 |
+| 36,429 | 19 / 19 | 12 / 12 | 7 / 0 | 7 / 0 | 24 | 1.37720 | 1.26837 |
 
 ### False calls by family
 
@@ -30,6 +31,7 @@ Each column gives the number of false calls among the indicated direct requests.
 | 31,656 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 33,248 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 34,839 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 36,429 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 ### Changes on identical requests
 
@@ -41,10 +43,11 @@ Each row compares two consecutive scheduled checks. The first three counts track
 | 30,065 → 31,656 | 0 | 0 | 0 | 0 | 5 / 5 | 1 / 1 |
 | 31,656 → 33,248 | 0 | 0 | 0 | 0 | 2 / 4 | 0 / 1 |
 | 33,248 → 34,839 | 0 | 0 | 0 | 0 | 3 / 1 | 0 / 0 |
+| 34,839 → 36,429 | 0 | 0 | 0 | 0 | 1 / 2 | 1 / 0 |
 
 ## Disjoint training blocks
 
-Each block contains 360 text updates and 40 event updates. Across all 18 complete blocks the synchronized rate was **3,273.7 natural targets/s**. This includes cold starts. Training rate relative to the original control is a hardware check. The stage changed the task mix. The [control trajectory](PERFORMANCE.md#aligned-training-blocks) ended at 28,247.
+Each block contains 360 text updates and 40 event updates. Across all 20 complete blocks the synchronized rate was **3,274.0 natural targets/s**. This includes cold starts. Training rate relative to the original control is a hardware check. The stage changed the task mix. The [control trajectory](PERFORMANCE.md#aligned-training-blocks) ended at 28,247.
 
 ![Natural and procedural training losses, throughput and clipping](../figures/iii-confluence-elementary-blocks.svg)
 
@@ -70,6 +73,8 @@ Text loss is mean negative log likelihood in nats per target. Event loss is the 
 | 16 | 34,647 | 3,279.0 | 98.47% | 3.3407 | 0.1043 | 2.26 | 266.9 | — |
 | 17 | 35,047 | 3,278.8 | 98.46% | 3.3432 | 0.0948 | 2.37 | 266.9 | — |
 | 18 | 35,447 | 3,273.9 | 98.31% | 3.3098 | 0.1107 | 2.24 | 267.2 | — |
+| 19 | 35,847 | 3,278.4 | 98.45% | 3.2587 | 0.0958 | 2.48 | 267.0 | — |
+| 20 | 36,247 | 3,275.0 | 98.34% | 3.4798 | 0.1927 | 2.18 | 266.8 | — |
 
 ## Gradient activity
 
@@ -95,6 +100,8 @@ Clipping applies to the full gradient at unit norm. Each pair of columns gives t
 | 16 | 360 | 1.475 | 22 | 1.306 | 39 | 39 | 39 | 39 |
 | 17 | 360 | 1.515 | 20 | 0.799 | 34 | 34 | 34 | 34 |
 | 18 | 360 | 1.558 | 29 | 1.693 | 36 | 36 | 31 | 31 |
+| 19 | 360 | 1.550 | 23 | 1.382 | 32 | 32 | 27 | 27 |
+| 20 | 360 | 1.569 | 21 | 1.262 | 40 | 40 | 30 | 33 |
 
 ## Reproduction
 

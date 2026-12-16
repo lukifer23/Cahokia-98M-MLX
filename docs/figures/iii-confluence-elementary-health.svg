@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 736" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 812" role="img" aria-labelledby="title desc">
 <title id="title">Elementary health on the same 41 requests</title>
 <desc id="desc">The first row uses the corresponding subset of the qualified foundation. Each later row is a scheduled observation. Each family has one scenario. Several requests share the same facts. Only a full development review checks eligibility.</desc>
-<rect width="1140" height="736" fill="#f6f8fa" rx="14"/>
+<rect width="1140" height="812" fill="#f6f8fa" rx="14"/>
 <g font-family="-apple-system,BlinkMacSystemFont,DejaVu Sans,sans-serif" fill="#132944">
 <text x="32" y="37" font-weight="650" font-size="15" fill="#45617b">CAHOKIA    /    III.1      •      ELEMENTARY   /   HEALTH</text>
 <text x="32" y="82" font-weight="700" font-size="32" fill="#132944">Elementary health on the same 41 requests</text>
@@ -33,6 +33,10 @@
 <text x="205" y="607" font-weight="650" font-size="18" fill="#167268">16</text>
 <rect x="205" y="619" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
 <rect x="205" y="619" width="77.91" height="11" rx="3" fill="#167268"/>
+<text x="32" y="693" font-weight="650" font-size="17" fill="#167268">36,429</text>
+<text x="205" y="683" font-weight="650" font-size="18" fill="#167268">19</text>
+<rect x="205" y="695" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<rect x="205" y="695" width="92.52" height="11" rx="3" fill="#167268"/>
 <text x="337" y="167" font-weight="650" font-size="16" fill="#132944">Valid</text>
 <text x="337" y="191" font-weight="450" font-size="15" fill="#51647b">of 23</text>
 <text x="337" y="227" font-weight="650" font-size="18" fill="#6a46b1">19</text>
@@ -53,6 +57,9 @@
 <text x="337" y="607" font-weight="650" font-size="18" fill="#167268">16</text>
 <rect x="337" y="619" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
 <rect x="337" y="619" width="77.91" height="11" rx="3" fill="#167268"/>
+<text x="337" y="683" font-weight="650" font-size="18" fill="#167268">19</text>
+<rect x="337" y="695" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<rect x="337" y="695" width="92.52" height="11" rx="3" fill="#167268"/>
 <text x="469" y="167" font-weight="650" font-size="16" fill="#132944">Supported</text>
 <text x="469" y="191" font-weight="450" font-size="15" fill="#51647b">of 23</text>
 <text x="469" y="227" font-weight="650" font-size="18" fill="#6a46b1">11</text>
@@ -73,6 +80,9 @@
 <text x="469" y="607" font-weight="650" font-size="18" fill="#167268">11</text>
 <rect x="469" y="619" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
 <rect x="469" y="619" width="53.57" height="11" rx="3" fill="#167268"/>
+<text x="469" y="683" font-weight="650" font-size="18" fill="#167268">12</text>
+<rect x="469" y="695" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<rect x="469" y="695" width="58.43" height="11" rx="3" fill="#167268"/>
 <text x="601" y="167" font-weight="650" font-size="16" fill="#132944">Joint exact</text>
 <text x="601" y="191" font-weight="450" font-size="15" fill="#51647b">of 23</text>
 <text x="601" y="227" font-weight="650" font-size="18" fill="#6a46b1">11</text>
@@ -93,6 +103,9 @@
 <text x="601" y="607" font-weight="650" font-size="18" fill="#167268">11</text>
 <rect x="601" y="619" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
 <rect x="601" y="619" width="53.57" height="11" rx="3" fill="#167268"/>
+<text x="601" y="683" font-weight="650" font-size="18" fill="#167268">12</text>
+<rect x="601" y="695" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<rect x="601" y="695" width="58.43" height="11" rx="3" fill="#167268"/>
 <text x="733" y="167" font-weight="650" font-size="16" fill="#132944">Clean direct</text>
 <text x="733" y="191" font-weight="450" font-size="15" fill="#51647b">of 18</text>
 <text x="733" y="227" font-weight="650" font-size="18" fill="#6a46b1">11</text>
@@ -113,6 +126,9 @@
 <text x="733" y="607" font-weight="650" font-size="18" fill="#167268">8</text>
 <rect x="733" y="619" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
 <rect x="733" y="619" width="49.78" height="11" rx="3" fill="#167268"/>
+<text x="733" y="683" font-weight="650" font-size="18" fill="#167268">7</text>
+<rect x="733" y="695" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<rect x="733" y="695" width="43.56" height="11" rx="3" fill="#167268"/>
 <text x="865" y="167" font-weight="650" font-size="16" fill="#132944">False calls</text>
 <text x="865" y="191" font-weight="450" font-size="15" fill="#51647b">of 18</text>
 <text x="865" y="227" font-weight="650" font-size="18" fill="#6a46b1">0</text>
@@ -128,6 +144,8 @@
 <rect x="865" y="543" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
 <text x="865" y="607" font-weight="650" font-size="18" fill="#167268">0</text>
 <rect x="865" y="619" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<text x="865" y="683" font-weight="650" font-size="18" fill="#167268">0</text>
+<rect x="865" y="695" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
 <text x="997" y="167" font-weight="650" font-size="16" fill="#132944">Verified exact</text>
 <text x="997" y="191" font-weight="450" font-size="15" fill="#51647b">of 24</text>
 <text x="997" y="227" font-weight="650" font-size="18" fill="#6a46b1">24</text>
@@ -148,9 +166,12 @@
 <text x="997" y="607" font-weight="650" font-size="18" fill="#167268">24</text>
 <rect x="997" y="619" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
 <rect x="997" y="619" width="112.00" height="11" rx="3" fill="#167268"/>
-<path d="M717 146V637" stroke="#bbcbd9"/>
-<path d="M981 146V637" stroke="#bbcbd9"/>
-<text x="32" y="680" font-weight="450" font-size="16" fill="#132944">Joint exact requires a supported computation and an exact terminated answer. Verified uses a supplied return.</text>
-<text x="32" y="711" font-weight="450" font-size="16" fill="#43566a">Each family has one scenario. Several requests share the same facts. Only a full development review checks eligibility.</text>
+<text x="997" y="683" font-weight="650" font-size="18" fill="#167268">24</text>
+<rect x="997" y="695" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<rect x="997" y="695" width="112.00" height="11" rx="3" fill="#167268"/>
+<path d="M717 146V713" stroke="#bbcbd9"/>
+<path d="M981 146V713" stroke="#bbcbd9"/>
+<text x="32" y="756" font-weight="450" font-size="16" fill="#132944">Joint exact requires a supported computation and an exact terminated answer. Verified uses a supplied return.</text>
+<text x="32" y="787" font-weight="450" font-size="16" fill="#43566a">Each family has one scenario. Several requests share the same facts. Only a full development review checks eligibility.</text>
 </g>
 </svg>

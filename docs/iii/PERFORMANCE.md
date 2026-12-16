@@ -1,5 +1,20 @@
 # Cahokia III engineering measurements
 
+## Gradient concentration through 36,247
+
+Across [20 complete elementary blocks](ELEMENTARY_RESULTS.md#disjoint-training-blocks), 7,193 of 7,200 text updates and 436 of 800 event updates were clipped. Ranking each stream by norm as in the [matched analysis](../../scripts/confluence_analysis/concentration.py) identifies how much squared gradient norm the largest eighth contributed before and after global clipping.
+
+| Stream | Largest eighth | Before clipping | After clipping | Mean loss in that eighth | Mean loss elsewhere |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Natural | 900 | 32.58% | 12.50% | 3.15391 | 3.43604 |
+| Event | 100 | 87.76% | 20.73% | 0.37620 | 0.07422 |
+
+The numerical reader accounted for 59.0% of the squared gradient norm in the top 100 events before clipping. It was the largest component on 29 of them. The outer blocks led on 44, embeddings on 26 and the writer on one. The maximum event norm was 48.896 at 32,857. Its multiplier was 0.0205 and the reader contributed 85.35% of the squared norm. Its loss was only 0.1134. The highest text norm was 25.805 at 30,511. The outer blocks accounted for 90.81% there. These measurements describe global clipping before optimization. Muon and AdamW then transform the updates.
+
+Block 20 had the highest mean event loss so far, 0.19273, with a median of 0.01809. One event batch at 35,907 contributed 53.16% of the summed event loss and 97.76% of the summed program field loss. Opcode labels contributed 98.318 of 98.331 nats across its 24 field targets, including the supervised stop codes. Its norm was 13.736 and its multiplier 0.0728. The journal does not identify which of the twelve opcode targets drove this batch. Program construction errors and reader gradient spikes require separate interpretation.
+
+This is a descriptive prefix, fixed at 8,000 updates after the transition. It ends 379 applications before the save at 36,626. No update was removed from the rate, gradient or loss summaries.
+
 ## Selector activity through 32,247
 
 The [first ten elementary blocks](ELEMENTARY_RESULTS.md#gradient-activity) cover 400 event batches. Among 354 batches with call supervision the writer and blend had nonzero recorded gradients on all 354 and the selector on 351. All 388 batches containing a return had a nonzero reader norm. The other 12 had no return supervision and zero recorded reader norm.
