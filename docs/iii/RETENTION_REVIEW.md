@@ -311,6 +311,8 @@ Pairs require both members, a clean direct answer and a supported exact computat
 | Deducted | 376 | 0 | 75 | 28 | 12 / 15 | 75 / 28 | 22 | 119 |
 | Taken away | 376 | 0 | 377 | 111 | 54 / 56 | 357 / 126 | 143 | 114 |
 
+![Paired document differences and pooled BPB changes](../figures/iii-retention-language.svg)
+
 ## Natural text at depth two
 
 All checkpoints used the same 209,164 labels in 168 development groups, with 24 groups per domain. Each pooled score is the ratio of the summed negative log likelihood in bits to the summed byte count. Lower bits per byte are better.
@@ -355,4 +357,4 @@ The first row per domain shows relative pooled change in percent. The second giv
 | Group mean | -0.0988 [-0.1130, -0.0860] | -0.0932 [-0.1095, -0.0800] | -0.0915 [-0.1061, -0.0795] | -0.0201 [-0.0331, -0.0084] | +0.0009 [-0.0043, +0.0066] |
 | Better / worse / tied | 24 / 0 / 0 | 24 / 0 / 0 | 24 / 0 / 0 | 18 / 6 / 0 | 13 / 11 / 0 |
 
-Rebuild this report and both figures with `uv run --frozen python -m scripts.retention.review_tables`.
+Rebuild this report and its three figures with `uv run --frozen python -m scripts.retention.review_tables`.

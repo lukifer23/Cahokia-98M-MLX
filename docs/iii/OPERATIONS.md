@@ -1,5 +1,16 @@
 # Cahokia III operating procedure
 
+## Diagnostic receipt checks
+
+Use the [panel reader](../../scripts/retention/panels.py) to validate the two independent [candidate diagnostics](EVALUATION.md#retention-diagnostics-at-40783). Omit `--ledger` to replay from Git alone. Private reconstruction checks the recorded transfer scope, ordered state layouts, derivative identities and restored endpoint. It never generates new model outputs.
+
+```sh
+uv run --frozen python -m scripts.retention.panels probe candidate --ledger 438 | cmp - docs/figures/iii-retention-probe-candidate.json
+uv run --frozen python -m scripts.retention.panels transfer candidate --ledger 439 | cmp - docs/figures/iii-retention-transfer-candidate.json
+```
+
+Admission compares the exact disk projection again under the run lock. Saving the first control proposal raised the rounded active ceiling by 1 MiB. That stale proposal was refused before a compute session opened. The reserve for future rotations stayed at 45,951,866,368 bytes. A newly inspected decision with the recomputed storage bound admitted row 440. Keep the rejected plan and never force the earlier identity.
+
 ## Retention review replay
 
 Rebuild the [development counts and predicates](RETENTION_REVIEW.md) using the frozen Python environment. The public route reads only Git files. The private command checks the signed review and its references without reopening tensors. The full private checkpoint replay requires both locks.

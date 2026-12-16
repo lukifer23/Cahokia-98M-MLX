@@ -109,6 +109,51 @@ def effects(x):
     )
 
 
+def language_chart(x):
+    c = Chart(
+        "LANGUAGE    /    NATIVE DEPTH TWO",
+        "Held-out language after the curriculum change",
+        "Left is better. Dots show the mean paired change in bits per byte per document group, with 95% intervals.",
+        699,
+    )
+    c.legend(34, 158, "Revised minus corrected foundation", SUPPLIED)
+    c.legend(414, 158, "Revised minus old elementary", CONTROL)
+    c.label(1103, 158, "Byte-weighted change", 16, MUTED, 600, "end")
+    comparisons = [x["paired"][k]["language"] for k in ("corrected", "elementary")]
+    names = ["pooled"] + sorted(set(comparisons[0]) - {"pooled"})
+    largest = max(
+        abs(t)
+        for panel in comparisons
+        for r in panel.values()
+        for t in (*r["group_mean"]["interval"], r["group_mean"]["delta"])
+    )
+    scale = ceil(largest * 100) / 100
+
+    def axis(v):
+        return 530 + v * 295 / scale
+
+    for t in (-scale, -scale / 2, 0, scale / 2, scale):
+        c.label(axis(t), 202, f"{t:+.3f}" if t else "0", 15, MUTED, 550, "middle")
+        c.bar(axis(t), 214, 1.5, 410, GRID if t else MUTED, 0)
+    for j, (color, label) in enumerate(((SUPPLIED, "vs base"), (CONTROL, "vs old"))):
+        c.label(976 + 124 * j, 202, label, 15, color, 650, "end")
+    for j, name in enumerate(names):
+        y = 239 + 51 * j
+        c.label(34, y + 6, name.capitalize(), 16, INK, 640)
+        c.label(204, y + 6, comparisons[0][name]["group_mean"]["n"], 15, MUTED, 510, "end")
+        for h, color in enumerate((SUPPLIED, CONTROL)):
+            r = comparisons[h][name]
+            z = r["group_mean"]
+            lo, hi = z["interval"]
+            yy = y - 8 + 16 * h
+            c.bar(axis(lo), yy - 2, axis(hi) - axis(lo), 4, color, 2)
+            c.out.append(f'<circle cx="{axis(z["delta"]):.2f}" cy="{yy}" r="5" fill="{color}"/>')
+            c.label(976 + 124 * h, y + 5, f'{r["pooled_relative"]:+.3%}', 16, color, 610, "end")
+    return c.finish(
+        "168 groups across seven domains. The two right columns pool tokens before dividing by bytes. Group sizes differ."
+    )
+
+
 def decisions(x):
     native = x["standard"]["official"]["criteria"]
     stage = x["longitudinal"]["criteria"]
@@ -385,8 +430,10 @@ def render(x):
         *tables.changes(patterns, "Development", **ARGS),
         *format_errors(arms),
         *focus(x),
+        "![Paired document differences and pooled BPB changes](../figures/iii-retention-language.svg)",
+        "",
         *tables.language(arms, x["paired"], **ARGS),
-        "Rebuild this report and both figures with `uv run --frozen python -m scripts.retention.review_tables`.",
+        "Rebuild this report and its three figures with `uv run --frozen python -m scripts.retention.review_tables`.",
         "",
     ]
     return {
@@ -397,6 +444,7 @@ def render(x):
         ),
         dev.FIGURES / "iii-retention-standard.svg": standard_chart(arms),
         dev.FIGURES / "iii-retention-effects.svg": effects(x),
+        dev.FIGURES / "iii-retention-language.svg": language_chart(x),
     }
 
 
