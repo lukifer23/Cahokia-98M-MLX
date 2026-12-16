@@ -1,5 +1,17 @@
 # III development review
 
+## Matched numerical and state controls
+
+Row 440 restored the [old elementary endpoint](../figures/iii-retention-probe-elementary.json). Both models executed all 896 requests with the correct operator and addresses. Both got 496/496 one- through four-digit results correct. The decisive gap was in reading long results.
+
+![Autonomous arithmetic by width and sign](../figures/iii-retention-widths.svg)
+
+The old model answered 18/128 five-digit and 8/272 six-digit requests. All 400 verified long replies started at the wrong decimal place. Each of the 374 failures had a wrong role at its first error. All 26 exact replies succeeded despite an incorrect role sequence. Among the 400, 44 were malformed and 78 were short canonical numbers. The model terminated every reply, so termination alone cannot establish successful numerical reading. The revised model matched all 400 role sequences and answered 396 requests correctly. All four remaining misses occurred on negative six-digit sums.
+
+The separate historical-value questions improved from 23 to 76 of 128 in development and 60 to 83 of 128 on transfer. All four current and historical answers were clean on only 8/64 and 3/64 candidate roots respectively, versus zero on both panels for the old model. On the Standard conditional requests the revised model answered 126 correctly, selected the wrong branch 126 times and emitted four numbers outside the displayed values. The model still struggles to select the current value and follow a condition.
+
+![Sensitivity and invariance on Standard roots](../figures/iii-retention-clocks.svg)
+
 ## Retention diagnostics at 40,783
 
 Row 438 restored the [retention endpoint](PROGRESS.md#matched-elementary-retention--december-16) and ran the [crossed, state, role and gradient panels](../figures/iii-retention-probe-candidate.json) with no optimizer application. The model invoked the tool, chose the operation and both operands, and supported the computation in all 896 crossed requests. It answered 892 exactly, including 128/128 five-digit and 268/272 six-digit results. All 896 verified answers had a canonical integer, correct sign, correct width and a stop. Replay recovered the entire reference decimal selection sequence on all 896. All four errors therefore first diverged in digit output while the correct place was selected. These measurements separate emitted digits from place selection. They do not identify an individual defective weight.

@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 747" role="img" aria-labelledby="title desc">
+<title id="title">Where do the long numbers fail?</title><desc id="desc">Correct program execution and exact autonomous answer together. Each track spans zero to 100%.</desc>
+<rect width="1140" height="747" fill="#f6f8fa" rx="14"/>
+<g font-family="-apple-system,BlinkMacSystemFont,DejaVu Sans,sans-serif" fill="#132944">
+<text x="34.00" y="36.00" font-weight="650" font-size="15" fill="#435b72" text-anchor="start">CAHOKIA  /  III.1      •      CROSSED ARITHMETIC   /   SIGN AND WIDTH</text>
+<text x="34.00" y="80.00" font-weight="700" font-size="31" fill="#132944" text-anchor="start">Where do the long numbers fail?</text>
+<text x="34.00" y="114.00" font-weight="450" font-size="17" fill="#435b72" text-anchor="start">Correct program execution and exact autonomous answer together. Each track spans zero to 100%.</text>
+<rect x="35.00" y="143.00" width="14.00" height="14.00" rx="3" fill="#7043b7"/>
+<text x="56.00" y="156.00" font-weight="600" font-size="16" fill="#7043b7" text-anchor="start">Corrected foundation</text>
+<text x="891.00" y="200.00" font-weight="610" font-size="15" fill="#435b72" text-anchor="end">Base</text>
+<rect x="335.00" y="143.00" width="14.00" height="14.00" rx="3" fill="#3d5d84"/>
+<text x="356.00" y="156.00" font-weight="600" font-size="16" fill="#3d5d84" text-anchor="start">Old elementary</text>
+<text x="996.00" y="200.00" font-weight="610" font-size="15" fill="#435b72" text-anchor="end">Old</text>
+<rect x="635.00" y="143.00" width="14.00" height="14.00" rx="3" fill="#007565"/>
+<text x="656.00" y="156.00" font-weight="600" font-size="16" fill="#007565" text-anchor="start">Retention</text>
+<text x="1101.00" y="200.00" font-weight="610" font-size="15" fill="#435b72" text-anchor="end">Revised</text>
+<text x="34.00" y="238.00" font-weight="600" font-size="17" fill="#132944" text-anchor="start">1 digit</text>
+<text x="286.00" y="238.00" font-weight="550" font-size="15" fill="#435b72" text-anchor="end">/128</text>
+<rect x="310.00" y="216.00" width="468.00" height="9.00" rx="3" fill="#dbe4ec"/>
+<rect x="310.00" y="216.00" width="468.00" height="9.00" rx="3" fill="#7043b7"/>
+<text x="891.00" y="238.00" font-weight="630" font-size="18" fill="#7043b7" text-anchor="end">128</text>
+<rect x="310.00" y="229.00" width="468.00" height="9.00" rx="3" fill="#dbe4ec"/>
+<rect x="310.00" y="229.00" width="468.00" height="9.00" rx="3" fill="#3d5d84"/>
+<text x="996.00" y="238.00" font-weight="630" font-size="18" fill="#3d5d84" text-anchor="end">128</text>
+<rect x="310.00" y="242.00" width="468.00" height="9.00" rx="3" fill="#dbe4ec"/>
+<rect x="310.00" y="242.00" width="468.00" height="9.00" rx="3" fill="#007565"/>
+<text x="1101.00" y="238.00" font-weight="630" font-size="18" fill="#007565" text-anchor="end">128</text>
+<text x="34.00" y="299.00" font-weight="600" font-size="17" fill="#132944" text-anchor="start">2 digits</text>
+<text x="286.00" y="299.00" font-weight="550" font-size="15" fill="#435b72" text-anchor="end">/64</text>
+<rect x="310.00" y="277.00" width="468.00" height="9.00" rx="3" fill="#dbe4ec"/>
+<rect x="310.00" y="277.00" width="468.00" height="9.00" rx="3" fill="#7043b7"/>
+<text x="891.00" y="299.00" font-weight="630" font-size="18" fill="#7043b7" text-anchor="end">64</text>
+<rect x="310.00" y="290.00" width="468.00" height="9.00" rx="3" fill="#dbe4ec"/>
+<rect x="310.00" y="290.00" width="468.00" height="9.00" rx="3" fill="#3d5d84"/>
+<text x="996.00" y="299.00" font-weight="630" font-size="18" fill="#3d5d84" text-anchor="end">64</text>
+<rect x="310.00" y="303.00" width="468.00" height="9.00" rx="3" fill="#dbe4ec"/>
+<rect x="310.00" y="303.00" width="468.00" height="9.00" rx="3" fill="#007565"/>
+<text x="1101.00" y="299.00" font-weight="630" font-size="18" fill="#007565" text-anchor="end">64</text>
+<text x="34.00" y="360.00" font-weight="600" font-size="17" fill="#132944" text-anchor="start">3 digits</text>
+<text x="286.00" y="360.00" font-weight="550" font-size="15" fill="#435b72" text-anchor="end">/160</text>
+<rect x="310.00" y="338.00" width="468.00" height="9.00" rx="3" fill="#dbe4ec"/>
+<rect x="310.00" y="338.00" width="468.00" height="9.00" rx="3" fill="#7043b7"/>
+<text x="891.00" y="360.00" font-weight="630" font-size="18" fill="#7043b7" text-anchor="end">160</text>
+<rect x="310.00" y="351.00" width="468.00" height="9.00" rx="3" fill="#dbe4ec"/>
+<rect x="310.00" y="351.00" width="468.00" height="9.00" rx="3" fill="#3d5d84"/>
+<text x="996.00" y="360.00" font-weight="630" font-size="18" fill="#3d5d84" text-anchor="end">160</text>
+<rect x="310.00" y="364.00" width="468.00" height="9.00" rx="3" fill="#dbe4ec"/>
+<rect x="310.00" y="364.00" width="468.00" height="9.00" rx="3" fill="#007565"/>
+<text x="1101.00" y="360.00" font-weight="630" font-size="18" fill="#007565" text-anchor="end">160</text>
+<text x="34.00" y="421.00" font-weight="600" font-size="17" fill="#132944" text-anchor="start">4 digits</text>
+<text x="286.00" y="421.00" font-weight="550" font-size="15" fill="#435b72" text-anchor="end">/144</text>
+<rect x="310.00" y="399.00" width="468.00" height="9.00" rx="3" fill="#dbe4ec"/>
+<rect x="310.00" y="399.00" width="468.00" height="9.00" rx="3" fill="#7043b7"/>
+<text x="891.00" y="421.00" font-weight="630" font-size="18" fill="#7043b7" text-anchor="end">144</text>
+<rect x="310.00" y="412.00" width="468.00" height="9.00" rx="3" fill="#dbe4ec"/>
+<rect x="310.00" y="412.00" width="468.00" height="9.00" rx="3" fill="#3d5d84"/>
+<text x="996.00" y="421.00" font-weight="630" font-size="18" fill="#3d5d84" text-anchor="end">144</text>
+<rect x="310.00" y="425.00" width="468.00" height="9.00" rx="3" fill="#dbe4ec"/>
+<rect x="310.00" y="425.00" width="468.00" height="9.00" rx="3" fill="#007565"/>
+<text x="1101.00" y="421.00" font-weight="630" font-size="18" fill="#007565" text-anchor="end">144</text>
+<text x="34.00" y="482.00" font-weight="600" font-size="17" fill="#132944" text-anchor="start">5 digits</text>
+<text x="286.00" y="482.00" font-weight="550" font-size="15" fill="#435b72" text-anchor="end">/128</text>
+<rect x="310.00" y="460.00" width="468.00" height="9.00" rx="3" fill="#dbe4ec"/>
+<rect x="310.00" y="460.00" width="365.62" height="9.00" rx="3" fill="#7043b7"/>
+<text x="891.00" y="482.00" font-weight="630" font-size="18" fill="#7043b7" text-anchor="end">100</text>
+<rect x="310.00" y="473.00" width="468.00" height="9.00" rx="3" fill="#dbe4ec"/>
+<rect x="310.00" y="473.00" width="65.81" height="9.00" rx="3" fill="#3d5d84"/>
+<text x="996.00" y="482.00" font-weight="630" font-size="18" fill="#3d5d84" text-anchor="end">18</text>
+<rect x="310.00" y="486.00" width="468.00" height="9.00" rx="3" fill="#dbe4ec"/>
+<rect x="310.00" y="486.00" width="468.00" height="9.00" rx="3" fill="#007565"/>
+<text x="1101.00" y="482.00" font-weight="630" font-size="18" fill="#007565" text-anchor="end">128</text>
+<text x="34.00" y="543.00" font-weight="600" font-size="17" fill="#132944" text-anchor="start">6 digits</text>
+<text x="286.00" y="543.00" font-weight="550" font-size="15" fill="#435b72" text-anchor="end">/272</text>
+<rect x="310.00" y="521.00" width="468.00" height="9.00" rx="3" fill="#dbe4ec"/>
+<rect x="310.00" y="521.00" width="392.29" height="9.00" rx="3" fill="#7043b7"/>
+<text x="891.00" y="543.00" font-weight="630" font-size="18" fill="#7043b7" text-anchor="end">228</text>
+<rect x="310.00" y="534.00" width="468.00" height="9.00" rx="3" fill="#dbe4ec"/>
+<rect x="310.00" y="534.00" width="13.76" height="9.00" rx="3" fill="#3d5d84"/>
+<text x="996.00" y="543.00" font-weight="630" font-size="18" fill="#3d5d84" text-anchor="end">8</text>
+<rect x="310.00" y="547.00" width="468.00" height="9.00" rx="3" fill="#dbe4ec"/>
+<rect x="310.00" y="547.00" width="461.12" height="9.00" rx="3" fill="#007565"/>
+<text x="1101.00" y="543.00" font-weight="630" font-size="18" fill="#007565" text-anchor="end">268</text>
+<text x="34.00" y="604.00" font-weight="600" font-size="17" fill="#132944" text-anchor="start">Positive</text>
+<text x="286.00" y="604.00" font-weight="550" font-size="15" fill="#435b72" text-anchor="end">/416</text>
+<rect x="310.00" y="582.00" width="468.00" height="9.00" rx="3" fill="#dbe4ec"/>
+<rect x="310.00" y="582.00" width="430.88" height="9.00" rx="3" fill="#7043b7"/>
+<text x="891.00" y="604.00" font-weight="630" font-size="18" fill="#7043b7" text-anchor="end">383</text>
+<rect x="310.00" y="595.00" width="468.00" height="9.00" rx="3" fill="#dbe4ec"/>
+<rect x="310.00" y="595.00" width="263.25" height="9.00" rx="3" fill="#3d5d84"/>
+<text x="996.00" y="604.00" font-weight="630" font-size="18" fill="#3d5d84" text-anchor="end">234</text>
+<rect x="310.00" y="608.00" width="468.00" height="9.00" rx="3" fill="#dbe4ec"/>
+<rect x="310.00" y="608.00" width="468.00" height="9.00" rx="3" fill="#007565"/>
+<text x="1101.00" y="604.00" font-weight="630" font-size="18" fill="#007565" text-anchor="end">416</text>
+<text x="34.00" y="665.00" font-weight="600" font-size="17" fill="#132944" text-anchor="start">Negative</text>
+<text x="286.00" y="665.00" font-weight="550" font-size="15" fill="#435b72" text-anchor="end">/416</text>
+<rect x="310.00" y="643.00" width="468.00" height="9.00" rx="3" fill="#dbe4ec"/>
+<rect x="310.00" y="643.00" width="424.12" height="9.00" rx="3" fill="#7043b7"/>
+<text x="891.00" y="665.00" font-weight="630" font-size="18" fill="#7043b7" text-anchor="end">377</text>
+<rect x="310.00" y="656.00" width="468.00" height="9.00" rx="3" fill="#dbe4ec"/>
+<rect x="310.00" y="656.00" width="252.00" height="9.00" rx="3" fill="#3d5d84"/>
+<text x="996.00" y="665.00" font-weight="630" font-size="18" fill="#3d5d84" text-anchor="end">224</text>
+<rect x="310.00" y="669.00" width="468.00" height="9.00" rx="3" fill="#dbe4ec"/>
+<rect x="310.00" y="669.00" width="463.50" height="9.00" rx="3" fill="#007565"/>
+<text x="1101.00" y="665.00" font-weight="630" font-size="18" fill="#007565" text-anchor="end">412</text>
+<rect x="34.00" y="566.00" width="1066.00" height="1.00" rx="3" fill="#dbe4ec"/>
+<text x="34.00" y="722.00" font-weight="450" font-size="15" fill="#435b72" text-anchor="start">64 independent roots, 896 requests. The width rows include 64 zero results. The two sign rows exclude them.</text>
+</g>
+</svg>

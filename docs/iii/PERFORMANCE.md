@@ -1,5 +1,20 @@
 # Cahokia III engineering measurements
 
+## Comparing gradients on the two elementary recipes
+
+The [old control](../figures/iii-retention-probe-elementary.json) and [candidate](../figures/iii-retention-probe-candidate.json) probes replayed both recipes at both endpoints without applying an update. At each recurrent depth they used the first and last event and the closest natural update at the same depth. The matching training identities were checked against the applied histories. Values below are medians across six event batches per cell. The field projection is the dot product of the program-field gradient with the full gradient divided by the full squared norm.
+
+| Weights at 40,783 | Event inputs | Norm before clipping | Text norm | Event–text cosine | Field projection | Reply projection |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Old | Old | 0.597 | 1.614 | +0.00481 | 0.00012 | 0.99790 |
+| Old | Revised | 18.156 | 1.614 | −0.00518 | 0.87306 | 0.05863 |
+| Revised | Old | 0.660 | 1.589 | −0.00446 | 0.01900 | 0.96492 |
+| Revised | Revised | 1.394 | 1.589 | +0.00014 | 0.04984 | 0.92636 |
+
+The field objective contributed most of the projected gradient when the old model encountered the revised inputs. After training on those inputs the revised model had far smaller field projections. Natural and event gradients were nearly orthogonal at the median. This small endpoint sample cannot establish the direction of interference over training or the counterfactual effect of a different clip threshold. The [complete training counts](RETENTION_TRAINING.md#matched-blocks) show the higher field loss and more frequent event clipping with the revised recipe. The result gives no clear reason to change the optimizer.
+
+The residual blend moved by 0.645 times its incoming norm in the candidate versus 3.070 in the old control. The corresponding remaining-width changes were 2.805 versus 2.114. Both models moved roughly 0.744 times the initial shared-block norm. These are endpoint displacements from the corrected foundation. Net movement alone does not determine whether the representation improved.
+
 ## Matched retention training through 40,783
 
 The [final application journal](RETENTION_TRAINING.md) covers 46,215,168 natural targets. Both trajectories started with the same optimizer state and ran 12,536 applications. All 31 complete 400-step blocks cleared the warning threshold. The remaining 136 steps count toward every full-run total. The M3 Pro ran MLX 0.32.5. Peak MLX allocation was 2.618 GiB in qualification and 2.412 GiB in continuation.

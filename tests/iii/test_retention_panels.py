@@ -4,7 +4,7 @@ from copy import deepcopy
 from unittest import TestCase
 
 from cahokia.iii.artifacts import sign
-from scripts.retention import development as dev, panels
+from scripts.retention import development as dev, figures, panels
 
 
 class MeasuredPanels(TestCase):
@@ -31,6 +31,23 @@ class MeasuredPanels(TestCase):
             self.assertCountEqual(
                 [r["depth"] for r in x["local"] if r["arm"] == arm], [1, 1, 2, 2, 3, 3]
             )
+
+    def test_equal_arithmetic_and_clock_support(self):
+        key = panels.name("probe", "elementary")
+        control = panels.verify(dev.publication(key), "probe", "elementary", self.dev)
+        self.assertEqual(control["scope"], self.probe["scope"])
+        self.assertNotEqual(control["source"]["checkpoint"], self.probe["source"]["checkpoint"])
+        pair = dict(elementary=control, candidate=self.probe)
+        for x in pair.values():
+            for w in "123456":
+                cell = x["summary"]["arithmetic"]["counts"]["verified/width/" + w]
+                self.assertEqual(cell["n"], x["numerical"][w]["n"])
+                self.assertEqual(cell["exact"], x["numerical"][w]["exact"])
+            self.assertEqual(
+                sum(r["parameters"] for r in x["summary"]["displacement"].values()), 79_968_063
+            )
+        for name, chart in figures.diagnostic_figures(self.dev, pair).items():
+            self.assertEqual((dev.FIGURES / f"iii-retention-{name}.svg").read_text(), chart)
 
     def test_transfer_is_separate(self):
         x = self.held

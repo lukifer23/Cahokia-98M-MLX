@@ -1,5 +1,6 @@
 """Rebuild the retention figures using only checked public tables."""
 
+from argparse import ArgumentParser
 from html import escape
 from xml.etree import ElementTree
 from scripts.confluence_analysis.repair_result import aggregate
@@ -103,8 +104,122 @@ def material(data):
     )
 
 
+COLORS = (SUPPLIED, CONTROL, CALLED)
+LABELS = ("Corrected foundation", "Old elementary", "Retention")
+LAST = ("corrected", "elementary", "candidate")
+
+
+def triple(chart, measures):
+    for j, color in enumerate(COLORS):
+        chart.legend(35 + 300 * j, 156, LABELS[j], color)
+        chart.label(891 + 105 * j, 200, ("Base", "Old", "Revised")[j], 15, MUTED, 610, "end")
+    for n, (title, denom, scores) in enumerate(measures):
+        y = 234 + n * 61
+        chart.label(34, y + 4, title, 17, INK, 600)
+        chart.label(286, y + 4, "/" + str(denom), 15, MUTED, 550, "end")
+        for j, (score, color) in enumerate(zip(scores, COLORS, strict=True)):
+            h = y - 18 + j * 13
+            if not 0 <= score <= denom:
+                raise ValueError("invalid denominator")
+            chart.bar(310, h, 468, 9, GRID)
+            chart.bar(310, h, 468 * score / denom, 9, color)
+            chart.label(891 + 105 * j, y + 4, score, 18, color, 630, "end")
+
+
+def widths(summary):
+    plot = Chart(
+        "CROSSED ARITHMETIC   /   SIGN AND WIDTH",
+        "Where do the long numbers fail?",
+        "Correct program execution and exact autonomous answer together. Each track spans zero to 100%.",
+        747,
+    )
+    groups = []
+    for i in range(1, 7):
+        rows = [summary[k]["arithmetic"]["counts"]["autonomous/width/" + str(i)] for k in LAST]
+        groups.append(
+            (
+                f"{i} digit" + ("s" if i > 1 else ""),
+                rows[0]["n"],
+                [r["supported_exact"] for r in rows],
+            )
+        )
+    for name, sign in (("Positive", "pos"), ("Negative", "neg")):
+        counts = [summary[k]["arithmetic"]["counts"] for k in LAST]
+        groups.append(
+            (
+                name,
+                416,
+                [
+                    sum(v[f"autonomous/op/{op}/{sign}"]["supported_exact"] for op in (2, 3))
+                    for v in counts
+                ],
+            )
+        )
+    triple(plot, groups)
+    plot.bar(34, 566, 1066, 1, GRID)
+    return plot.finish(
+        "64 independent roots, 896 requests. The width rows include 64 zero results. The two sign rows exclude them."
+    )
+
+
+def clocks(d):
+    patterns = dict(
+        aggregate("repair-result")["patterns"],
+        elementary=aggregate("elementary-result")["patterns"],
+        candidate=d["patterns"],
+    )
+    plot = Chart(
+        "STANDARD   /   TEMPORAL CONTROLS",
+        "The clock reaches the model. Do answers change?",
+        "Each row counts roots out of 64. A change in the call score alone earns no credit for a correct answer.",
+        747,
+    )
+    cells = []
+    for label, key in (
+        ("Call margin changed", "changed_margin"),
+        ("Boundary reply changed", "boundary_change"),
+        ("Both sides correct", "boundary_both"),
+        ("All present correct", "all_present"),
+        ("Missing time correct", "missing_correct"),
+        ("All four correct", "correct"),
+    ):
+        cells.append((label, 64, [patterns[a]["time"][key] for a in LAST]))
+    for label, key in (("Irrelevant clock stable", "identical"), ("Stable and correct", "both")):
+        cells.append((label, 64, [patterns[a]["invariance"][key] for a in LAST]))
+    triple(plot, cells)
+    plot.bar(34, 566, 1066, 1, GRID)
+    return plot.finish(
+        "Rows 1–6 require sensitivity to elapsed time. Rows 7–8 use a separate family where the answer should remain constant."
+    )
+
+
+def diagnostic_figures(d, probes):
+    return {
+        "widths": widths(
+            dict(
+                corrected=aggregate("repair-probes")["arm"],
+                **{k: x["summary"] for k, x in probes.items()},
+            )
+        ),
+        "clocks": clocks(d),
+    }
+
+
 def main():
-    print(material(read_json(report.FIGURES / (report.NAME + ".json"))), end="")
+    cli = ArgumentParser()
+    cli.add_argument("--panel", choices=("material", "widths", "clocks"), default="material")
+    mode = cli.parse_args().panel
+    if mode == "material":
+        print(material(read_json(report.FIGURES / (report.NAME + ".json"))), end="")
+        return
+    from . import development as dev, panels
+
+    d = dev.verify(dev.publication(dev.NAME))
+    probes = {
+        a: panels.verify(dev.publication(panels.name("probe", a)), "probe", a, d)
+        for a in panels.ARMS
+    }
+    print(diagnostic_figures(d, probes)[mode], end="")
 
 
 if __name__ == "__main__":
