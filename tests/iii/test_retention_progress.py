@@ -4,7 +4,7 @@ from copy import deepcopy
 from unittest import TestCase
 
 from cahokia.iii.artifacts import read_json, sign
-from scripts.retention import progress, report
+from scripts.retention import progress, report, trajectory
 
 
 class PublishedPrefix(TestCase):
@@ -30,6 +30,20 @@ class PublishedPrefix(TestCase):
             self.assertEqual(len(data["intermediate"]), 3)
             self.assertEqual(data["counts"]["natural"], 46215168)
             self.assertEqual(data["counts"]["length/6"], 806)
+
+    def test_trajectory_uses_the_matched_block_boundaries(self):
+        data = progress.verify(self.record)
+        self.assertEqual(
+            trajectory.markdown(data),
+            (report.FIGURES.parent / "iii" / "RETENTION_TRAINING.md").read_text(),
+        )
+        self.assertEqual(
+            trajectory.blocks(data), (report.FIGURES / "iii-retention-blocks.svg").read_text()
+        )
+        changed = deepcopy(data)
+        changed["blocks"][0]["start"] += 1
+        with self.assertRaisesRegex(ValueError, "different progress intervals"):
+            trajectory.blocks(changed)
 
     def test_signed_but_inconsistent_aggregate(self):
         for path in (

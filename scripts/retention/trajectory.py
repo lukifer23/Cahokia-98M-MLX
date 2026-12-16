@@ -1,0 +1,336 @@
+"""Render the last reported training prefix from the public journal aggregates."""
+
+import argparse
+from math import ceil, floor
+from cahokia.iii.artifacts import read_json
+from scripts.confluence_analysis.repair_result import aggregate
+from . import progress, report
+from .figures import Chart, GRID, INK, MUTED, CALLED, CONTROL
+from .material import BASE, END
+
+
+def blocks(x):
+    """The control and candidate curves line up on identical text update boundaries."""
+    a = x["blocks"]
+    n = len(a)
+    b = aggregate("elementary-progress")["blocks"][:n]
+    if not n or any(
+        any(v[k] != u[k] for k in ("start", "end", "streams", "control"))
+        for v, u in zip(a, b, strict=True)
+    ):
+        raise ValueError("different progress intervals")
+    c = Chart(
+        "ELEMENTARY RETENTION   /   TRAINING",
+        f"{n*400:,} updates on the same natural schedule",
+        "Each point covers 360 text batches and 40 event batches. The two recipes have different procedural examples.",
+        810,
+    )
+    c.legend(35, 151, "Retention curriculum", CALLED)
+    c.legend(278, 151, "Original elementary", CONTROL)
+    c.label(1103, 151, f'Through update {a[-1]["end"]:,}', 16, MUTED, 550, "end")
+
+    def panel(col, row, title, subtitle, get, unit, fmt, ref=False):
+        x0 = 34 + 553 * col
+        y0 = 202 + 282 * row
+        c.label(x0, y0, title, 21, INK, 680)
+        c.label(x0, y0 + 28, subtitle, 15, MUTED)
+        left = x0 + 65
+        width = 434
+        top = y0 + 59
+        height = 145
+        lines = [([get(p) for p in v], color) for v, color in ((b, CONTROL), (a, CALLED))]
+        vals = lines[0][0] + lines[1][0]
+        rules = [a[0]["control"] * t for t in (0.95, 0.90)] if ref else []
+        lo = max(0, floor(min(vals + rules) / unit) * unit)
+        hi = ceil(max(vals + rules) / unit) * unit
+        if hi - lo < unit * 2:
+            lo = max(0, lo - unit)
+            hi += unit
+
+        def tx(i):
+            return left + width * (i / (n - 1) if n > 1 else 0.5)
+
+        def ty(v):
+            return top + height * (hi - v) / (hi - lo)
+
+        for value in [lo, (lo + hi) / 2, hi]:
+            c.bar(left, ty(value), width, 1, GRID, 0)
+            c.label(left - 10, ty(value) + 5, format(value, fmt), 14, MUTED, 450, "end")
+        for rule in rules:
+            c.out.append(
+                f'<path d="M{left} {ty(rule):.2f}h{width}" stroke="{MUTED}" stroke-width="1.4" stroke-dasharray="6 5"/>'
+            )
+        for i in sorted({round(z * (n - 1) / 4) for z in range(5)}):
+            c.label(tx(i), top + height + 24, i + 1, 14, MUTED, 450, "middle")
+        for values, tint in lines:
+            pts = " ".join(f"{tx(i):.1f},{ty(v):.1f}" for i, v in enumerate(values))
+            c.out.append(
+                f'<polyline points="{pts}" stroke="{tint}" stroke-width="2.4" stroke-linejoin="round" fill="none"/>'
+            )
+            for i, val in enumerate(values):
+                c.out.append(f'<circle cx="{tx(i):.1f}" cy="{ty(val):.1f}" r="3.6" fill="{tint}"/>')
+
+    panel(
+        0,
+        0,
+        "Natural text loss",
+        "Mean negative log likelihood in nats per target",
+        lambda z: z["nll"],
+        0.02,
+        ".3f",
+    )
+    panel(
+        1,
+        0,
+        "Procedural loss",
+        "Mean objective per event update in its own mixture",
+        lambda z: z["event_loss"],
+        0.05,
+        ".3f",
+    )
+    panel(
+        0,
+        1,
+        "Synchronized natural targets per second",
+        "Dashed rules mark 95% and 90% of control A speed",
+        lambda z: z["rate"],
+        50,
+        ",.0f",
+        True,
+    )
+    panel(
+        1,
+        1,
+        "Event gradient norm",
+        "Median per block before clipping at 1.0",
+        lambda z: z["gradients"]["event"]["pre"],
+        0.5,
+        ".2f",
+    )
+    return c.finish(
+        f'Horizontal axes show 400-update blocks. The remaining {x["tail"]} applications through {x["update"]:,} count toward exposure.'
+    )
+
+
+def table(header, rows):
+    def line(row):
+        if len(row) != len(header):
+            raise ValueError("invalid report table")
+        return "| " + " | ".join(map(str, row)) + " |"
+
+    return [line(header), line(["---"] + ["---:"] * (len(header) - 1)), *map(line, rows), ""]
+
+
+def scores(name, arm):
+    v = arm["counts"]
+    f = arm["families"]
+
+    def hits(k, stat="joint"):
+        row = f[k]
+        denominator = "required" if stat == "joint" else "direct"
+        return f"{row[stat]}/{row[denominator]}"
+
+    return (
+        name,
+        f'{v["clean"]}/{v["direct"]}',
+        v["false"],
+        f'{v["joint"]}/{v["required"]}',
+        hits("records", "clean"),
+        hits("records"),
+        hits("time", "clean"),
+        hits("edit"),
+        f'{arm["language"]["pooled"]["bpb"]:.4f}',
+        f'{arm["language"]["python"]["bpb"]:.4f}',
+    )
+
+
+def observations(x, fixed):
+    checks = x["intermediate" if fixed else "timed"]
+    if not checks:
+        return []
+    base = checks[0]["groups"]
+    lines = ["## Fixed quarter checks" if fixed else "## Timed health checks", ""]
+    roots = 8 if fixed else 1
+    groups = base["candidate"]["language"]
+    lines += [
+        f'Each row uses {12*roots} development roots, {groups["pooled"]["groups"]} document groups and {groups["python"]["groups"]} Python groups. Independent scenarios per family are limited to {roots}. A single root can account for several requests. Both references use this same subset of their completed reviews.',
+        "",
+    ]
+    rows = [scores("Corrected", base["corrected"]), scores("Old elementary", base["elementary"])]
+    for check in checks:
+        current = check["groups"]
+        if any(current[k] != base[k] for k in ("corrected", "elementary")):
+            raise ValueError("unpaired interim panel")
+        u = current["candidate"]
+        rows.append(scores(f'{u["update"]:,}', u))
+    lines += table(
+        [
+            "Arm or update",
+            "Clean",
+            "False calls",
+            "Joint",
+            "Record direct",
+            "Record joint",
+            "Time direct",
+            "Edit joint",
+            "Pooled BPB",
+            "Python BPB",
+        ],
+        rows,
+    )
+    if fixed:
+        long = []
+        for check in checks:
+            r = check["long_results"]
+            u = check["groups"]["candidate"]["update"]
+            long.append((f"{u:,}", f'{r["joint"]}/{r["n"]}', f'{r["verified"]}/{r["n"]}'))
+        lines += [
+            "The extra 16 independent crossed roots alternate five and six digits. The verified condition supplies the correct result. Neither panel controls the stopping point.",
+            "",
+        ]
+        lines += table(["Update", "Autonomous supported exact", "Verified exact"], long)
+    return lines
+
+
+def markdown(x):
+    n = x["update"] - BASE
+    t = x["streams"]
+    v = x["counts"]
+    w = x["proof"]
+    prior = aggregate("elementary-progress")["blocks"][: len(x["blocks"])]
+    gaps = [abs(u["nll"] - v["nll"]) for u, v in zip(x["blocks"], prior, strict=True)]
+    lines = [
+        "# Matched elementary training record",
+        "",
+        f'**{n:,} of {END-BASE:,} applications** through update **{x["update"]:,}**. The [registered comparison](RETENTION.md) keeps the corrected parent, all natural batches and the optimizer fixed. Only the event curriculum changes. The [previous elementary run](ELEMENTARY_RESULTS.md) is the equal-exposure control.',
+        "",
+        f'This publication accounts for {v["natural"]:,} new natural targets and {v["rows"]:,} event presentations. Cumulative natural exposure is {106000384+v["natural"]:,} of 944,656,384. The last included checkpoint is `{x["checkpoint"]}`. Its [public record](../figures/iii-retention-progress.json) includes every preceding publication hash.',
+        "",
+        "## Performance and losses",
+        "",
+        "![Matched elementary training blocks](../figures/iii-retention-blocks.svg)",
+        "",
+        f"The largest absolute gap between matched natural loss averages is {max(gaps):.6f} nats per target. The two curves can overlap at this scale. Event loss is sensitive to the different requests and label counts. Only the common evaluation can measure retention.",
+        "",
+        f'The synchronized rate is **{x["synchronized_rate"]:,.2f} natural targets/s**, including cold kernels and the first-step comparison. Of {len(x["blocks"])} complete blocks, {sum(z["diagnostic"] for z in x["blocks"])} reached the slowdown warning threshold and {sum(z["slow"] for z in x["blocks"])} fell to 90% of control A speed or lower. The registered stop requires two such blocks in succession.',
+        "",
+    ]
+    if x["charged"]:
+        lines += [
+            f'Including failed qualifications, training cost {x["charged"]:,.3f} seconds or **{x["charged_rate"]:,.2f} natural targets/s**. Preparation, the pre-training review and the separate diagnostic are additional campaign charges.',
+            "",
+        ]
+    else:
+        lines += [
+            "The continuation had no closing receipt at this publication. Its final charge includes restoration, health checks and checkpoint serialization.",
+            "",
+        ]
+    lines += table(
+        [
+            "Stream",
+            "Updates",
+            "Clipped",
+            "Median norm",
+            "After clipping",
+            "Median multiplier",
+            "Mean loss",
+            "Work prep (s)",
+        ],
+        [
+            (
+                k,
+                f'{r["n"]:,}',
+                f'{r["clipped"]:,}',
+                *(f'{r[z]["median"]:.4f}' for z in ("pre", "post", "multiplier")),
+                f'{r["mean_loss"]:.4f}',
+                f'{r["times"]["preparation_seconds"]:.3f}',
+            )
+            for k, r in t.items()
+        ],
+    )
+    lines += [
+        "Mean event objective contributions include the registered normalization and 0.25 place weight. The routing term is separated from the rest of the assistant objective.",
+        "",
+    ]
+    parts = t["event"]["objective"]
+    lines += table(
+        ["Reply", "Routing", "Fields", "Places"],
+        [tuple(f"{parts[k]:.5f}" for k in ("reply", "routing", "fields", "places"))],
+    )
+    lines += [
+        "## Delivered supervision",
+        "",
+        f'Of {v["routing"]:,} routing labels, {v["calls"]:,} ({v["calls"]/v["routing"]:.2%}) require computation. The stream also supplied {v["returns"]-v["calls"]:,} results. Totals were {v["assistant"]:,} assistant labels, {v["fields"]:,} writer fields and {v["places"]:,} numerical labels.',
+        "",
+    ]
+    labels = read_json(report.FIGURES / (report.NAME + ".json"))["exposure"]["labels"]
+    families = []
+    for k, d in labels.items():
+        by = [v.get(f"depth/{j}/{k}", 0) for j in (1, 2, 3)]
+        families.append((k, f'{d["rows"]:,}', f"{sum(by):,}", *by))
+    lines += table(["Family", "Plan", "Applied", "Depth 1", "Depth 2", "Depth 3"], families)
+    lines += table(
+        ["Width", "One", "Two", "Three", "Four", "Five", "Six"],
+        [("Results", *[f'{v.get("length/"+str(j),0):,}' for j in range(1, 7)])],
+    )
+    lines += [
+        "## Pathway activity",
+        "",
+        "The table gives the number of event updates with a nonzero component norm and its average fraction of the squared global norm. Each update has equal weight. The after-clipping fraction is unchanged because clipping applies one scalar.",
+        "",
+    ]
+    lines += table(
+        ["Group", "Active", "Mean share"],
+        [
+            (k, f'{z["nonzero"]:,}', f'{100*z["mean_squared_share"]:.5g}%')
+            for k, z in t["event"]["components"].items()
+        ],
+    )
+    movement = x["movement"]
+    if movement["observations"]:
+        lines += [
+            f'For {movement["observations"]} sampled event steps the worker measured the L2 norm of the actual parameter change divided by the pre-step weight norm. Each sample includes optimizer momentum. Net displacement over the window is a separate quantity.',
+            "",
+        ]
+        lines += table(
+            ["Tensor", "P10", "Median", "P90"],
+            [
+                (f"`{name}`", *(f"{r[q]:.5%}" for q in ("p10", "median", "p90")))
+                for name, r in movement["relative"].items()
+            ],
+        )
+    if x["timed"] or x["intermediate"]:
+        lines += [
+            "Clean means a correct direct answer without a call. Joint means the autonomous model called, executed a supported computation and generated the exact terminated answer. These small samples only track health.",
+            "",
+        ]
+    lines += observations(x, True) + observations(x, False)
+    lines += [
+        "## Opening and provenance",
+        "",
+        f'The [first state](PERFORMANCE.md#retention-qualification-on-metal) matched the original control checkpoint at {w["update"]:,} after {w["projections"]} native gradient projections. The next eight steps also matched the control’s recorded scientific fields. The control retained no tensor image at step nine. The first different event arrived at {w["first_changed"]:,}.',
+        "",
+        "The [reader](../../scripts/retention/progress.py) checks the recorded work and publication chain. Reproduce this page and plot with `uv run --frozen python -m scripts.retention.trajectory`. See [private verification](OPERATIONS.md#retention-training-evidence) for custody requirements.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def main():
+    cli = argparse.ArgumentParser()
+    cli.add_argument("--write", action="store_true")
+    a = cli.parse_args()
+    x = progress.verify(read_json(report.FIGURES / (progress.NAME + ".json")))
+    for path, value in (
+        (report.FIGURES / "iii-retention-blocks.svg", blocks(x)),
+        (report.FIGURES.parent / "iii" / "RETENTION_TRAINING.md", markdown(x)),
+    ):
+        if a.write:
+            path.write_text(value)
+        if path.read_text() != value:
+            raise ValueError("inconsistent " + path.name)
+        print(path.name)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 810" role="img" aria-labelledby="title desc">
+<title id="title">800 updates on the same natural schedule</title><desc id="desc">Each point covers 360 text batches and 40 event batches. The two recipes have different procedural examples.</desc>
+<rect width="1140" height="810" fill="#f6f8fa" rx="14"/>
+<g font-family="-apple-system,BlinkMacSystemFont,DejaVu Sans,sans-serif" fill="#132944">
+<text x="34.00" y="36.00" font-weight="650" font-size="15" fill="#435b72" text-anchor="start">CAHOKIA  /  III.1      •      ELEMENTARY RETENTION   /   TRAINING</text>
+<text x="34.00" y="80.00" font-weight="700" font-size="31" fill="#132944" text-anchor="start">800 updates on the same natural schedule</text>
+<text x="34.00" y="114.00" font-weight="450" font-size="17" fill="#435b72" text-anchor="start">Each point covers 360 text batches and 40 event batches. The two recipes have different procedural examples.</text>
+<rect x="35.00" y="138.00" width="14.00" height="14.00" rx="3" fill="#007565"/>
+<text x="56.00" y="151.00" font-weight="600" font-size="16" fill="#007565" text-anchor="start">Retention curriculum</text>
+<rect x="278.00" y="138.00" width="14.00" height="14.00" rx="3" fill="#3d5d84"/>
+<text x="299.00" y="151.00" font-weight="600" font-size="16" fill="#3d5d84" text-anchor="start">Original elementary</text>
+<text x="1103.00" y="151.00" font-weight="550" font-size="16" fill="#435b72" text-anchor="end">Through update 29,047</text>
+<text x="34.00" y="202.00" font-weight="680" font-size="21" fill="#132944" text-anchor="start">Natural text loss</text>
+<text x="34.00" y="230.00" font-weight="450" font-size="15" fill="#435b72" text-anchor="start">Mean negative log likelihood in nats per target</text>
+<rect x="99.00" y="406.00" width="434.00" height="1.00" rx="0" fill="#dbe4ec"/>
+<text x="89.00" y="411.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="end">3.340</text>
+<rect x="99.00" y="333.50" width="434.00" height="1.00" rx="0" fill="#dbe4ec"/>
+<text x="89.00" y="338.50" font-weight="450" font-size="14" fill="#435b72" text-anchor="end">3.420</text>
+<rect x="99.00" y="261.00" width="434.00" height="1.00" rx="0" fill="#dbe4ec"/>
+<text x="89.00" y="266.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="end">3.500</text>
+<text x="99.00" y="430.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="middle">1</text>
+<text x="533.00" y="430.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="middle">2</text>
+<polyline points="99.0,274.2 533.0,390.1" stroke="#3d5d84" stroke-width="2.4" stroke-linejoin="round" fill="none"/>
+<circle cx="99.0" cy="274.2" r="3.6" fill="#3d5d84"/>
+<circle cx="533.0" cy="390.1" r="3.6" fill="#3d5d84"/>
+<polyline points="99.0,274.0 533.0,389.2" stroke="#007565" stroke-width="2.4" stroke-linejoin="round" fill="none"/>
+<circle cx="99.0" cy="274.0" r="3.6" fill="#007565"/>
+<circle cx="533.0" cy="389.2" r="3.6" fill="#007565"/>
+<text x="587.00" y="202.00" font-weight="680" font-size="21" fill="#132944" text-anchor="start">Procedural loss</text>
+<text x="587.00" y="230.00" font-weight="450" font-size="15" fill="#435b72" text-anchor="start">Mean objective per event update in its own mixture</text>
+<rect x="652.00" y="406.00" width="434.00" height="1.00" rx="0" fill="#dbe4ec"/>
+<text x="642.00" y="411.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="end">0.100</text>
+<rect x="652.00" y="333.50" width="434.00" height="1.00" rx="0" fill="#dbe4ec"/>
+<text x="642.00" y="338.50" font-weight="450" font-size="14" fill="#435b72" text-anchor="end">0.375</text>
+<rect x="652.00" y="261.00" width="434.00" height="1.00" rx="0" fill="#dbe4ec"/>
+<text x="642.00" y="266.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="end">0.650</text>
+<text x="652.00" y="430.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="middle">1</text>
+<text x="1086.00" y="430.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="middle">2</text>
+<polyline points="652.0,395.9 1086.0,393.0" stroke="#3d5d84" stroke-width="2.4" stroke-linejoin="round" fill="none"/>
+<circle cx="652.0" cy="395.9" r="3.6" fill="#3d5d84"/>
+<circle cx="1086.0" cy="393.0" r="3.6" fill="#3d5d84"/>
+<polyline points="652.0,263.9 1086.0,296.6" stroke="#007565" stroke-width="2.4" stroke-linejoin="round" fill="none"/>
+<circle cx="652.0" cy="263.9" r="3.6" fill="#007565"/>
+<circle cx="1086.0" cy="296.6" r="3.6" fill="#007565"/>
+<text x="34.00" y="484.00" font-weight="680" font-size="21" fill="#132944" text-anchor="start">Synchronized natural targets per second</text>
+<text x="34.00" y="512.00" font-weight="450" font-size="15" fill="#435b72" text-anchor="start">Dashed rules mark 95% and 90% of control A speed</text>
+<rect x="99.00" y="688.00" width="434.00" height="1.00" rx="0" fill="#dbe4ec"/>
+<text x="89.00" y="693.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="end">2,950</text>
+<rect x="99.00" y="615.50" width="434.00" height="1.00" rx="0" fill="#dbe4ec"/>
+<text x="89.00" y="620.50" font-weight="450" font-size="14" fill="#435b72" text-anchor="end">3,125</text>
+<rect x="99.00" y="543.00" width="434.00" height="1.00" rx="0" fill="#dbe4ec"/>
+<text x="89.00" y="548.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="end">3,300</text>
+<path d="M99 599.50h434" stroke="#435b72" stroke-width="1.4" stroke-dasharray="6 5"/>
+<path d="M99 668.48h434" stroke="#435b72" stroke-width="1.4" stroke-dasharray="6 5"/>
+<text x="99.00" y="712.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="middle">1</text>
+<text x="533.00" y="712.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="middle">2</text>
+<polyline points="99.0,586.2 533.0,553.5" stroke="#3d5d84" stroke-width="2.4" stroke-linejoin="round" fill="none"/>
+<circle cx="99.0" cy="586.2" r="3.6" fill="#3d5d84"/>
+<circle cx="533.0" cy="553.5" r="3.6" fill="#3d5d84"/>
+<polyline points="99.0,571.9 533.0,547.9" stroke="#007565" stroke-width="2.4" stroke-linejoin="round" fill="none"/>
+<circle cx="99.0" cy="571.9" r="3.6" fill="#007565"/>
+<circle cx="533.0" cy="547.9" r="3.6" fill="#007565"/>
+<text x="587.00" y="484.00" font-weight="680" font-size="21" fill="#132944" text-anchor="start">Event gradient norm</text>
+<text x="587.00" y="512.00" font-weight="450" font-size="15" fill="#435b72" text-anchor="start">Median per block before clipping at 1.0</text>
+<rect x="652.00" y="688.00" width="434.00" height="1.00" rx="0" fill="#dbe4ec"/>
+<text x="642.00" y="693.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="end">1.00</text>
+<rect x="652.00" y="615.50" width="434.00" height="1.00" rx="0" fill="#dbe4ec"/>
+<text x="642.00" y="620.50" font-weight="450" font-size="14" fill="#435b72" text-anchor="end">2.75</text>
+<rect x="652.00" y="543.00" width="434.00" height="1.00" rx="0" fill="#dbe4ec"/>
+<text x="642.00" y="548.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="end">4.50</text>
+<text x="652.00" y="712.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="middle">1</text>
+<text x="1086.00" y="712.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="middle">2</text>
+<polyline points="652.0,646.5 1086.0,670.6" stroke="#3d5d84" stroke-width="2.4" stroke-linejoin="round" fill="none"/>
+<circle cx="652.0" cy="646.5" r="3.6" fill="#3d5d84"/>
+<circle cx="1086.0" cy="670.6" r="3.6" fill="#3d5d84"/>
+<polyline points="652.0,547.4 1086.0,576.3" stroke="#007565" stroke-width="2.4" stroke-linejoin="round" fill="none"/>
+<circle cx="652.0" cy="547.4" r="3.6" fill="#007565"/>
+<circle cx="1086.0" cy="576.3" r="3.6" fill="#007565"/>
+<text x="34.00" y="785.00" font-weight="450" font-size="15" fill="#435b72" text-anchor="start">Horizontal axes show 400-update blocks. The remaining 317 applications through 29,364 count toward exposure.</text>
+</g>
+</svg>
