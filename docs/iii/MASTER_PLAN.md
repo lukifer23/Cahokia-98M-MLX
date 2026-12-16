@@ -1,5 +1,7 @@
 # Cahokia III master plan
 
+**III.1 release.** The new [Confluence protocol](CONFLUENCE.md) supersedes earlier execution limits only for this integrated successor. Keep III at 25,175. Preserve the original stage bands, tied vocabulary, clock, shared computation and training schedule. The first 64 qualification updates belong to the matched comparison.
+
 ## Authority and sources
 
 The operator approved active III development on December 14, 2026 and clarified the implementation scope in a ten-part addendum. The later production authorization below governs execution. This document preserves the available requirements, together with the [published successor design](../training-plan.md#candidate-single-model-design), [calendar and storage estimates](../cahokia-ii.md#fixed-calendar-time-after-ii3b), [source eligibility rules](../data.md#candidate-data-for-a-clean-start) and [historical evidence](../research-report.md#ii3b-prefix-and-position-study). The visible history and checkouts contained no separate verbatim III master document at intake. Distinguish the following engineering choices from operator requirements. Record changes and verification in [PROGRESS.md](PROGRESS.md).

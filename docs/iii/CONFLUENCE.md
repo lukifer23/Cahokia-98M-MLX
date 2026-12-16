@@ -1,5 +1,17 @@
 # Cahokia III.1 Confluence
 
+## System update handoff · December 16, 2026 at 03:02:52 UTC
+
+**Paused cleanly at 26,344.** No running worker, uncovered updates or open compute session. Both locks released. The integrated release at `89b0975bd001bd60e27ba84a6678586cbdd537ce` completed material admission on 405, 64 qualification updates on 406, then a fresh-process restore and 1,105 further steps on 407. The managed signal wrote the closing boundary before exit. The ledger marks the attempt completed, while the work is paused. Both rolls, tensor inventories and the journal through the saved chain have been verified. Keep the local private campaign home intact across the OS update. Git contains no checkpoint.
+
+- Successor lineage `dd5cf7ae1235dfbabb59d0aeb6121bcae59525a6063c38fbeae90a987bd3cc08`.
+- Current checkpoint `b8ff51c9892a9e92689c34dae0c8d666c36494c900b1a85e3b66b46caa4e4ff4`. Previous roll at 26,260 is `a54397dc8880e4af01a8cf6080ddec488c428bf8b2fe3ab3676f59d492f7753b`.
+- 1,169 of 3,072 updates applied, 1,071 natural batches and 98 event batches. Stage zero, 98,852,864 natural targets, 24,134 text steps and 2,194 event steps. Resume at update 26,345 with text index 24,134, depth 3, LR fraction 1.0 and loss 3.244277238845825. Only 1,903 updates remain to 28,247.
+- Synchronized blocks ran at 3,234 and 3,246 targets/s. The first small health sample included four false calls. Full Standard review remains pending. No promotion.
+- 1,414.991 active seconds spent, 27,385.009 left inside the original deadline of December 16 at 12:30:03 UTC. 362,010.926 broad and 189,030.189 other seconds remained. Project allocation 37,303,209,984 bytes.
+
+After reboot reconnect AC, keep the lid open and use the existing checkout and campaign home. Run `uv run --frozen python -m scripts.confluence status`, `uv run --frozen python -m cahokia.iii storage` and `uv run --frozen cahokia campaign-report`. Expect paused 407, matching applied and durable steps and no compute owner. The ordinary III command reports the rollback at 25,175. **Never resume that run, restart qualification or reuse ticket 407.** Use only a new successor continuation decision after the saved tensor digests, both rolls, source, journal, exact next work, time and resources verify. The original training ticket is single use. If the wall deadline has elapsed a fresh operator window is required.
+
 The operator opened a new ten-hour release at 02:30:03 UTC on December 16, 2026. Deadline 12:30:03 UTC (06:30:03 Central). All work after row 404 shares a 28,800-second active ceiling. The existing ledger had 363,418.153 broad and 189,037.954 other seconds left. Keep both pools unchanged and charge qualification and training as broad. At 3,180 targets/s the roughly 850M remaining natural targets would take 74.3 hours, leaving room inside the existing broad pool. The conditional additional eight hours are unnecessary. Project allocation 35,914,354,688 bytes leaves room for two separate rolls and a pin with the 2 GiB working reserve. No increase requested for that design.
 
 1. Authenticate the original foundation and data, all predecessor studies and applied work. Preserve III, the four experimental endpoints and their original sources.

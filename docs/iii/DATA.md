@@ -1,5 +1,7 @@
 # III data contract
 
+**III.1.** [Confluence](CONFLUENCE.md) reuses the same corpus, byte tokenizer and ordered natural batches. The release audit counted 595,182 unique indexed training documents and 168 independent validation documents, with no training document hash or group matching validation. This checks stored identities, not semantic equivalence. Development token inflation was 1.779%. Python has 1,315,676 of the next 11,534,336 targets across 367 groups versus 1,302,347 across 380 in the preceding equal window. Its largest group grows from 66,890 to 83,847 labels. Education has 6,434,532 across just 93 groups. Preserve order for matched attribution. Keep all remaining diagnostic edges out of practice.
+
 Run commands from the checkout with `uv run --frozen python -m cahokia.iii`. All campaign artifacts live in a separate `$CAHOKIA_HOME/iii`. No historical shard, tokenizer, evaluation artifact or native executable supplied in data is loaded. `tests/iii/support.py` creates a complete small public catalog from authored ASCII word combinations and Python definitions, with a real JSONL file, Parquet file, attribution and reserved splits. It exercises the wire format. It is unsuitable as a language quality corpus.
 
 ## Approved local sources

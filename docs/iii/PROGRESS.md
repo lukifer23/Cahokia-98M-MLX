@@ -1,5 +1,7 @@
 # Cahokia III engineering record
 
+**Paused for system update on row 407 at 26,344.** [Verified state and restart instructions](CONFLUENCE.md#system-update-handoff--december-16-2026-at-030252-utc). Keep the III rollback at 25,175 untouched.
+
 Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.md) before continuing. Log genuine check results and clean Git milestones here. Historical decisions stay closed. Engineering readiness and hardware qualification are separate.
 
 ## Current handoff · Confluence

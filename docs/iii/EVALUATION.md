@@ -1,5 +1,7 @@
 # III development review
 
+**III.1 preregistration.** Use the [Confluence companion thresholds](CONFLUENCE.md#preregistration) in addition to the unchanged Standard requirements below. The [row-396 correction](REFINEMENT.md) applies to the earlier experimental direct-answer numerator. Production already filtered direct rows. Count supported autonomous joints on the very same request and report accidental numerical agreement separately. Direct counts repeated in paired comparisons are pair-weighted. Only underlying facts are resampled.
+
 `protocol.py` registers a Standard (two-pass) development review of 64 independent generated roots per family. Each root retains all its dependent observations. Source, config, corpus, tokenizer, ordered scenarios, presentation conditions, language groups and checkpoint identities travel with each private receipt. Only a full native Standard receipt can support advancement. A smaller engineering pass exercises the same generation and scoring code. It is ineligible for a decision. The transfer namespace uses other names and layouts, domains and reserved values. Neither namespace accesses a historical or sealed set.
 
 ## Generation and evidence

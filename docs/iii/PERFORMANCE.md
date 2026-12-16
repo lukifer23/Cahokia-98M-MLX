@@ -1,5 +1,7 @@
 # Cahokia III engineering measurements
 
+**Confluence migration.** The [integrated successor](CONFLUENCE.md) preserves all 119 compatible weight tensors and all 160 optimizer entries. Fourteen new Adam slots start at zero. Qualification consumed 90.575 active seconds on Metal including restores, checks and two saves. Its peak MLX allocation was 2,595,841,753 bytes. The largest writer discrepancy in the post-qualification cached event check was 0.00562 rounded up. These are engineering measurements.
+
 ## Public CPU profile · December 14, 2026
 
 M3 Pro, MLX 0.32.5, production parameterization, public inputs, random initialization. All times below are milliseconds. Each column reports medians over three independent fresh processes with a single precision setting. The profile synchronizes each component. It includes no campaign step and checks both state digests. Repeat the following commands sequentially three times.

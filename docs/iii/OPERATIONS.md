@@ -1,5 +1,9 @@
 # Cahokia III operating procedure
 
+**Paused for system update on row 407 at 26,344.** [Verified state and restart instructions](CONFLUENCE.md#system-update-handoff--december-16-2026-at-030252-utc). Keep the III rollback at 25,175 untouched.
+
+**Confluence.** Use `uv run --frozen python -m scripts.confluence status` for the successor. The original III status remains the rollback record. Use the exact detached source recorded with each ticket. The successor shares the original global compute and III run locks. Proposals bind the complete release source, historical parent, auxiliary archive, ledger tail, remaining allowance, checkpoint, data and operation. Each run recomputes its signed proposal before use. Preserve both rolls and do not replay a completed or uncovered application. See the [release](CONFLUENCE.md) for current scope.
+
 ## Operand evidence replay
 
 **Closed at ledger row 398.** Stage zero and the original optimizer, corpus, tokenizer and all production generations remain at the preceding handoff. Preserve the ten decisions, receipts and their read-only restores, along with the two small parameter archives. The final wording gate failed. There is no eligible eleventh job. Do not rerun `propose`, `run`, release jobs or optimizer steps with the spent studies.
