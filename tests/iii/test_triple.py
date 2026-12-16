@@ -15,7 +15,7 @@ from scripts.iii_route.display import panel, score
 from scripts.iii_route.practice import FIRST
 from scripts.iii_route.three import apply, placements
 from scripts.iii_route.study import triple, routing
-from tests.iii.support import tokenizer
+from tests.iii.support import public_home, tokenizer
 
 
 class Three(unittest.TestCase):
@@ -62,9 +62,10 @@ class Three(unittest.TestCase):
 
     def test_panel(self):
         cfg, tok, engine = Config.load(), tokenizer(), DecimalEngine()
-        guard = Limits(monotonic() + 60).check
-        groups, digest, shared = panel(cfg, tok, engine, guard)
-        self.assertEqual(digest, panel(cfg, tok, engine, guard)[1])
+        with public_home():
+            guard = Limits(monotonic() + 60).check
+            groups, digest, shared = panel(cfg, tok, engine, guard)
+            self.assertEqual(digest, panel(cfg, tok, engine, guard)[1])
         self.assertEqual(len({g[0].root for g in groups}), 64)
         self.assertEqual(len({e.text for g in groups for e in g}), 1536)
         self.assertEqual(

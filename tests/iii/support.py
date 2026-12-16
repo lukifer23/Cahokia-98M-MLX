@@ -1,10 +1,30 @@
 """Public, deterministic byte-BPE training input. No private artifacts required."""
 
-from itertools import product
-from string import ascii_lowercase
+from contextlib import contextmanager
 from functools import lru_cache
+from itertools import product
+import os
+from pathlib import Path
+from string import ascii_lowercase
+import tempfile
 
 from cahokia.iii.tokenizer import fit
+
+
+@contextmanager
+def public_home():
+    """Run public fixture guards against their own files. Acquire any CPU lock first."""
+    previous = os.environ.get("CAHOKIA_HOME")
+    with tempfile.TemporaryDirectory(prefix="public-fixture-") as tmp:
+        folder = Path(tmp).resolve()
+        os.environ["CAHOKIA_HOME"] = str(folder)
+        try:
+            yield folder
+        finally:
+            if previous is None:
+                os.environ.pop("CAHOKIA_HOME", None)
+            else:
+                os.environ["CAHOKIA_HOME"] = previous
 
 
 def vocabulary_documents():

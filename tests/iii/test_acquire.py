@@ -1,12 +1,11 @@
 import re
-import tempfile
-from pathlib import Path
 import time
 import unittest
 
 from cahokia.iii.acquire import acquire, download, locations, resolve
 from cahokia.iii.artifacts import sha, sign
 from cahokia.iii.limits import Limits
+from tests.iii.support import public_home
 
 
 class Acquisitions(unittest.TestCase):
@@ -23,9 +22,27 @@ class Acquisitions(unittest.TestCase):
             with self.assertRaises(ValueError):
                 resolve(sequence)
 
+    def test_fixture_storage(self):
+        from cahokia.campaign import artifact_home
+        from cahokia.iii.artifacts import PROJECT_BYTES, RESERVE, space
+
+        original = artifact_home()
+        with self.assertRaisesRegex(RuntimeError, "insufficient storage"):
+            with public_home() as home:
+                self.assertEqual(artifact_home(), home)
+                self.assertNotEqual(home, original)
+                payload = home / "retained"
+                payload.write_bytes(b"test" * 4096)
+                usage = space()
+                self.assertEqual(usage["project_allocated_bytes"], payload.stat().st_blocks * 512)
+                self.assertEqual(usage["project_cap_bytes"], PROJECT_BYTES)
+                self.assertEqual(usage["additional_peak_bytes"], RESERVE)
+                space(PROJECT_BYTES)
+        self.assertEqual(artifact_home(), original)
+        self.assertFalse(home.exists())
+
     def test_retained_input_and_decision(self):
-        with tempfile.TemporaryDirectory() as directory:
-            folder = Path(directory)
+        with public_home() as folder:
             path = folder / "retained"
             path.write_bytes(b"abc")
             spec = dict(local=path.name, sha256=sha(path))

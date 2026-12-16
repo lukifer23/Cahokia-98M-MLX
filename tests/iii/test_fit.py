@@ -14,7 +14,7 @@ from time import monotonic
 from scripts.iii_route.fit import JOBS, check_prefix, endpoint_path, phase
 from scripts.iii_route.fit_scores import counts, differences, unpack
 from scripts.iii_route.transfer import fresh, shape, validate
-from tests.iii.support import tokenizer
+from tests.iii.support import public_home, tokenizer
 
 
 def public_panel():
@@ -27,8 +27,9 @@ def public_panel():
 
 class Fit(unittest.TestCase):
     def test_single_changes(self):
-        groups = list(public_panel())
-        self.assertEqual(groups, list(public_panel()))
+        with public_home():
+            groups = list(public_panel())
+            self.assertEqual(groups, list(public_panel()))
         self.assertEqual(len(groups), 64)
         cells, times = Counter(), Counter()
         pairs = set()
@@ -86,7 +87,8 @@ class Fit(unittest.TestCase):
 
             model, tok, engine = CahokiaIII(Config.load()), tokenizer(), DecimalEngine()
             model.eval()
-            rows = next(public_panel())["fresh"]
+            with public_home():
+                rows = next(public_panel())["fresh"]
             scores = []
             for q in rows:
                 event = q.event
