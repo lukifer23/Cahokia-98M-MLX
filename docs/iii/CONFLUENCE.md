@@ -1,5 +1,9 @@
 # Cahokia III.1 Confluence
 
+## Single correction
+
+The [preregistered matched fork](REPAIR.md) draws on the retention measurements below. Keep v1 at 28,247 and III at 25,175. Use [corrected fork admission and recovery](OPERATIONS.md#corrected-fork-admission-and-recovery) for the new lineage. The original review and all earlier decisions are spent.
+
 ## Diagnostic results
 
 [Row 415](EVALUATION.md#retention-results) isolated a strong dependence on the identifiers. Switching names while keeping the instructions fixed changed clean answers from 306 to 489 of 768 and false calls from 82 to zero. The separate conditional loss persisted. The long reader often overran. Neither embedding replacement repaired language.

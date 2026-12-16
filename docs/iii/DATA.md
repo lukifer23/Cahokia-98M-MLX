@@ -50,6 +50,8 @@ The [proposed successor mix](../../scripts/confluence_next/rehearsal.py) keeps 1
 | Time | 64 | 0 | 0 |
 | Total | 2,144 | 1,312 | 640 |
 
+Following [row 415](EVALUATION.md#retention-results), the registered rehearsal v3 adds [identifier variation](../../scripts/confluence_next/identifiers.py). Within groups of four, randomly assign one group each to the familiar vocabulary, mixed training identifiers, 48 common words and 96 constructed names. Each two-record action draws from the names used by its associated triple. Use the same mapping for the facts and their references. Preserve the ordered operands and all labels. Track unique identifiers, dictionary class and token lengths for direct and required requests after filtering. No development or diagnostic name list supplies the training vocabulary.
+
 The 1,312 positive labels are 37.96% of 3,456 routing decisions. III.1 used 1,848/3,584 (51.56%) and matched control A used 512/2,560 (20%). A supplied echo has no routing or program-field target. The underlying rolling order, depth, natural labels and optimizer update count remain matched. Public tests resolve the full matrix through a public tokenizer and the bounded runtime. The [private seal](../../scripts/confluence_next/material.py) must recheck all 3,072 ordered work identities against the actual tokenizer and reserve the development, transfer, role, crossed arithmetic and retention cases. It compares the natural work to both A and III.1. The protected panel is never materialized.
 
 ### Other possible shortcuts

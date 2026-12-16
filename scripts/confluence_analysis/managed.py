@@ -33,6 +33,11 @@ class Job:
 
 
 JOBS = {
+    "seal-repair": Job("iii-audit", 600, ("inspect-retention",)),
+    "qualify-repair": Job("iii-qualify", 600, ("seal-repair",)),
+    "train-repair": Job("iii-train", 5100, ("qualify-repair",)),
+    "review-repair": Job("iii-confluence-review", 2100, ("train-repair",)),
+    "verify-repair": Job("iii-confluence-verify", 660, ("review-repair",)),
     "inspect-retention": Job(
         "iii-confluence-analysis",
         1800,
@@ -55,7 +60,11 @@ def home():
 
 def sources():
     base = Path(__file__).resolve().parents[1]
-    files = [base / "iii_confluence_report.py", *Path(__file__).parent.glob("*.py")]
+    files = [
+        base / "iii_confluence_report.py",
+        *Path(__file__).parent.glob("*.py"),
+        *(base / "confluence_next").glob("*.py"),
+    ]
     return {
         **release.sources(),
         **{p.relative_to(base).as_posix(): sha(p) for p in sorted(files)},
@@ -146,6 +155,16 @@ def followups(rows, w, stop, original, *, recover=False):
         elif r["outcome"] == "completed":
             result = evidence(i)
             chain[str(i)] = result["identity"]
+            if name in ("qualify-repair", "train-repair"):
+                fields = result["data"]
+                if (
+                    type(fields["paused"]) is not bool
+                    or not p["start"] <= fields["applied"] <= p["end"]
+                    or (not fields["paused"] and fields["applied"] != p["end"])
+                ):
+                    raise ValueError("invalid training closure")
+                if fields["paused"]:
+                    continue
             done[name] = i
         else:
             raise PermissionError("interruption requires authenticated recovery")
@@ -174,12 +193,25 @@ def proposal(name, *, recover=False):
         proof = interruption.witness(home(), rows[-1], ticket(rows[-1]["id"]))
         if proof["job"] != name:
             raise PermissionError("must reconcile the interrupted operation first")
-    room = release.measure(w, rows[:-1] if proof else rows, time(), seconds, 90)
-    if proof and room["remaining"] < seconds + proof["charge"]:
-        raise TimeoutError("interruption exceeds remaining release balance")
-    allocation = reserves.reserve()
-    reserve = allocation["production"] + allocation["evidence"]
+    repair = name.endswith("-repair")
     extra = {}
+    margin = 90
+    if repair:
+        from scripts.confluence_next import admit
+
+        margin = admit.RESERVE[name]
+        extra, allocation = admit.parameters(
+            name, refs["parent"], corpus, archive, done
+        )
+    else:
+        allocation = reserves.reserve()
+    room = release.measure(w, rows[:-1] if proof else rows, time(), seconds, margin)
+    future = margin if repair else 0
+    if room["remaining"] < seconds + future + (proof["charge"] if proof else 0):
+        raise TimeoutError("insufficient release balance for the operation and review")
+    reserve = (
+        allocation["production"] + allocation["evidence"] + allocation["active_growth"]
+    )
     if name == "inspect-retention":
         from .retention import inputs
 
@@ -214,7 +246,14 @@ def proposal(name, *, recover=False):
     return p, refs, corpus, archive, done
 
 
-def perform(plan, refs, corpus, archive, done, i, guard):
+def perform(plan, refs, corpus, archive, done, i, guard, limits):
+    if plan["job"].endswith("-repair"):
+        from scripts.confluence_next import admit
+
+        return admit.perform(
+            plan, refs, corpus, DecimalEngine(), archive, done, i, limits, guard
+        )
+
     from .audit import audit
 
     if plan["job"] == "inspect-retention":
@@ -291,15 +330,22 @@ def execute(identity):
             ):
                 raise TimeoutError("insufficient authorized time")
             device = None
-            if plan["job"].startswith("inspect-"):
+            if plan["job"].startswith("inspect-") or (
+                plan["job"].endswith("-repair") and plan["job"] != "seal-repair"
+            ):
                 from cahokia.iii.device import activate
 
                 device = activate()
             guard()
-            data = perform(plan, refs, corpus, archive, done, i, guard)
+            data = perform(plan, refs, corpus, archive, done, i, guard, limits)
             if (
                 clean_revision() != plan["revision"]
                 or sources() != plan["scripts"]
+                or (
+                    plan["job"].endswith("-repair")
+                    and sha(Path(__file__).resolve().parents[2] / "docs/iii/REPAIR.md")
+                    != plan["protocol"]
+                )
                 or release.production() != (refs["parent"].run, refs["parent"].state)
             ):
                 raise ValueError("source or rollback changed")
@@ -362,6 +408,9 @@ def main():
         out = release.status(
             check(read_json(release.home() / "window.json"), release.WINDOW)
         )
+        from scripts.confluence_next import admit
+
+        out["repair"] = admit.status()
         out["followup_rows"] = sorted(
             int(p.stem) for p in (home() / "receipts").glob("*.json")
         )

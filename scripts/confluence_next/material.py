@@ -14,7 +14,7 @@ from scripts.iii_pair import window
 from scripts.iii_probe.data import edge
 from scripts.iii_refine import study, panels
 from scripts.iii_select.material import variants
-from . import rehearsal, visible
+from . import identifiers, rehearsal, visible
 
 
 def reservations(cfg, tok, engine, arithmetic_audit, diagnostic, guard):
@@ -65,6 +65,7 @@ class EventAudit:
     def __init__(self):
         self.distribution = Distribution()
         self.visible = visible.Coverage()
+        self.identifiers = identifiers.Coverage()
         self.period = Counter()
         self.totals = Counter()
         self.annotations = Counter()
@@ -86,6 +87,7 @@ class EventAudit:
         actions = []
         for ex in batch.examples:
             e = ex.event
+            self.identifiers.add(tok, e)
             if not practice.safe(e, blocked):
                 raise ValueError("reserved arithmetic in accepted material")
             if e.family == "visible":
@@ -149,6 +151,7 @@ class EventAudit:
             training=dict(self.totals),
             events=self.exposures,
             visible=self.visible.verify(),
+            identifiers=self.identifiers.report(),
             stats=dict(self.annotations),
         )
 

@@ -1,5 +1,35 @@
 # Cahokia III operating procedure
 
+## Corrected fork admission and recovery
+
+The [registered comparison](REPAIR.md) is separate from the spent v1 manager. Use the existing private home. First run `git status --short --branch`, `git rev-parse HEAD`, `date -u`, `pmset -g batt`, `uv run --frozen python -m scripts.confluence_analysis status`, `uv run --frozen python -m cahokia.iii storage` and `uv run --frozen cahokia campaign-report`. The top-level published and worker fields describe v1. Use `repair.published`, `repair.worker`, the two lock flags and the actual open rows for this fork. No second job while an owner is active. Keep the worker checkout at its exact admitted clean revision through receipt closure. Use an isolated worktree for publication.
+
+| Job in order | Maximum active seconds | Remaining time reserved | Boundary |
+|---|---:|---:|---|
+| seal-repair | 600 | 8,700 | New material only |
+| qualify-repair | 600 | 8,100 | Through 25,239 |
+| train-repair | 5,100 | 3,000 | Through 28,247 |
+| review-repair | 2,100 | 780 | Native Standard and companion |
+| verify-repair | 660 | 90 | Fresh restore, applied material and paired audit |
+
+Within the original December 16 release ending at 12:30:03 UTC, select the first incomplete job. Save the fresh decision outside Git. Compare its entire identity, ancestry, revision, panel scope where applicable, actual latest checkpoint, applied and durable cursors, material, optimizer, initialized tensors, budget and storage against the recorded status. Apply only that inspected digest on AC. For example, for the initial admission use the following commands in the clean worker checkout. Later jobs require their own new files and approvals.
+
+```sh
+JOB=seal-repair
+PLAN="$(mktemp)"
+uv run --frozen python -m scripts.confluence_analysis propose "$JOB" > "$PLAN"
+uv run --frozen python -m json.tool "$PLAN"
+# After inspecting the full proposal
+DECISION="$(uv run --frozen python -c 'from cahokia.iii.artifacts import check,read_json; from pathlib import Path; import sys; print(check(read_json(Path(sys.argv[1])))["identity"])' "$PLAN")"
+caffeinate -i uv run --frozen python -m scripts.confluence_analysis run --approve "$DECISION"
+```
+
+An orderly bounded stop spends the ticket and preserves the latest checkpoint. Request the same unfinished job with a new proposal. A handled failure stays charged and its witness remains in the chain. For a genuine abandoned last heartbeat, first establish both locks are free and no owner remains. Inspect the partial evidence and the open row. Add `--recover` to the new proposal for that same job. The supervisor binds the abandoned proof and the ledger settles the heartbeat with the original 15-second surcharge. Never edit a ledger row or a partial journal.
+
+Each attempt binds all prior tickets and the physical head. The journal may extend beyond the verified checkpoint after an abrupt interruption. Only a proven interrupted or failed attempt can contribute such a tail. Reconstruct its exact scientific updates, comparing every loss, work ID, exposure, depth, learning fraction, gradient and multiplier before extending. Keep the original charges and row hashes. Authenticate a torn final line separately. Save the first new application, then at most 1,200 active seconds between ordinary saves, with two generations and a hard-linked endpoint. Fail closed on missing publications, mismatched rolls, changed tensors, resource failure or throughput stop. A fresh decision is required for every attempt.
+
+Storage accounting keeps the 41,843,545,600-byte project cap for actual writes, including the 2 GiB transient allowance and 128 MiB evidence provision. The signed plan shows any additional headroom needed to forecast a simultaneous full rotation of the frozen parent. Only that shortfall, rounded up to a MiB, may use the previously delegated contingency of at most four GiB. It does not accumulate. Keep the 15 GiB physical reserve including the projection. No cleanup of protected evidence.
+
 **Post-reboot training is complete.** Row 409 used the original review approval. Never replay the approval or re-enter the 26,344 restart path. [Evidence](PERFORMANCE.md#post-reboot-recovery) · [Status and next operation](CONFLUENCE.md). The 407 restart procedure is spent. Preserve III at 25,175.
 
 **Confluence.** Use `uv run --frozen python -m scripts.confluence status` for the successor. The original III status remains the rollback record. Use the exact detached source recorded with each ticket. The successor shares the original global compute and III run locks. Proposals bind the complete release source, historical parent, auxiliary archive, ledger tail, remaining allowance, checkpoint, data and operation. Each run recomputes its signed proposal before use. Preserve both rolls and do not replay a completed or uncovered application. See the [release](CONFLUENCE.md) for current scope.

@@ -5,10 +5,10 @@ from cahokia.iii.batch import Batch, encode, group, RejectGroup
 from cahokia.iii.events import Event, NAMES, reference
 from cahokia.iii.config import fingerprint
 from cahokia.iii.schedule import rng
-from scripts.confluence.practice import LEXICON, RELATIONS, safe
-from . import visible
+from scripts.confluence.practice import RELATIONS, safe
+from . import identifiers, visible
 
-VERSION = "confluence-rehearsal-v2"
+VERSION = "confluence-rehearsal-v3"
 
 
 def named(seed, j, retry):
@@ -17,9 +17,8 @@ def named(seed, j, retry):
     n = 2 if part == 3 else 3
     r = rng(seed, VERSION, "named", group_id, n, retry)
     root = fingerprint([seed, VERSION, "named", group_id, n, retry])
-    lex = LEXICON if group_id // 2 % 2 else NAMES["train"]
-    keys = r.sample(lex, n)
-    values = r.sample(range(-83, 84), n)
+    keys = identifiers.roles(seed, group_id)[:n]
+    values = r.sample(range(-99, 100), n)
     if n == 3 and group_id % 16 == 5:
         values[1] = values[0]
     order = r.sample(range(n), n)
@@ -83,7 +82,7 @@ def conditioned(seed, j, retry):
     """Counterfactual branch retrieval. Changing the sign or the test changes the active record."""
     r = rng(seed, VERSION, "conditional", j, retry)
     root = fingerprint([seed, VERSION, "conditional", j, retry])
-    x, y, z = r.sample(NAMES["train"], 3)
+    x, y, z = r.sample(identifiers.vocabulary(seed, "branch", j), 3)
     a, b = r.sample([v for v in range(-83, 84) if abs(v) > 1], 2)
     facts = [f"{x}={a}", f"{y}={b}"]
     r.shuffle(facts)
@@ -117,7 +116,7 @@ def conditioned(seed, j, retry):
 def distractors(seed, j, retry):
     """The quoted operation is inactive. Each request retrieves one of the two values."""
     r = rng(seed, VERSION, "unused", j, retry)
-    keys = r.sample(LEXICON, 2)
+    keys = r.sample(identifiers.vocabulary(seed, "contrast", j // 16 * 4 + j % 4), 2)
     values = r.sample(range(-83, 84), 2)
     root = fingerprint([seed, VERSION, "unused", j, retry])
     order = r.sample(range(2), 2)
@@ -216,6 +215,18 @@ def examples(cfg, tok, engine, index, blocked, forbidden):
                 forbidden=forbidden,
             )
             retries.update(replaced)
+            if family in ("records", "binding", "conditional"):
+                events = tuple(
+                    identifiers.rename(cfg.seed, family, j, [ex.event for ex in chosen])
+                )
+                try:
+                    chosen = tuple(
+                        encode(e, tok, engine, cfg.training.event_length)
+                        for e in events
+                    )
+                except RejectGroup as exc:
+                    retries[str(exc)] += 1
+                    continue
             if all(admit(ex.event) for ex in chosen):
                 return chosen
             retries["reserved"] += 1
