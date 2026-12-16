@@ -1,5 +1,7 @@
 # Cahokia · Recurrent language modeling on Apple Silicon
 
+[Matched diagnostics](docs/iii/EVALUATION.md#crossed-arithmetic-and-operand-roles) · On 896 crossed arithmetic requests, III.1 executed all programs correctly and gave 496 exact answers. Every five- and six-digit result failed. [Reading and role comparison](docs/figures/iii-confluence-probes.svg)
+
 **[III.1 Confluence](docs/iii/CONFLUENCE.md) · Matched training complete.** The integrated candidate reached **28,247** on the same natural work as control A. The [registered review](docs/iii/CONFLUENCE.md#registered-decision--december-16) found 412 supported exact computations, up from 208. **Promotion failed** on clean retrieval, false calls and Python retention. The original III remains the rollback. [Paired evaluation](docs/iii/EVALUATION.md#confluence-matched-results) · [Training measurements](docs/iii/PERFORMANCE.md#matched-metal-window) · [Current handoff](docs/iii/PROGRESS.md).
 
 ![Native development including matched control A](docs/figures/iii-confluence-standard.svg)

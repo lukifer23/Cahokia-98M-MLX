@@ -110,6 +110,11 @@ def followups(rows, w, stop, original, *, recover=False):
         i = r["id"]
         if i <= stop:
             continue
+        if not r["phase"].startswith("iii-"):
+            from .custody import public_test
+
+            chain[str(i)] = public_test(home(), rows, r, chain)
+            continue
         p = ticket(i)
         name = p["job"]
         if (

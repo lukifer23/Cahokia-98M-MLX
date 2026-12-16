@@ -14,6 +14,14 @@ After a successful audit the same entry point accepts separate `inspect-parent`,
 
 After the three separate inspections close, `propose inspect-retention` binds their identities, the earlier arithmetic challenge and the [frozen perturbation panel](EVALUATION.md#retention-diagnostic-protocol). Check 256 roots, 1,024 requests with six modes, a cap of 1,800 seconds, all three pins, the ledger tail and source. Use the fresh decision in the same supervisor. A single owner restores the three models sequentially. The diagnostic never writes a checkpoint or advances a cursor.
 
+### Public test accounting
+
+While the campaign was idle, the full repository test suite on `1ee749e` ran its untrained public GPU model tests. Their own manager wrote `model-correctness` row 414 for 1.754277458 seconds. The [custody check](../../scripts/confluence_analysis/custody.py) verifies the complete signed private test record, including the original process ID, SQL row, test file, output, prior receipt chain and exact ledger prefix. The release charges all seconds after 404. The campaign keeps this entry in its legacy pool. No approval is attributed to it. A changed or additional entry fails closed. Keep that private witness and all earlier receipts.
+
+Use the III-specific suite for current development. For repository-wide public checks use a separate disposable test home on an idle machine. Preserve historical private checks on their own sources. The generic GPU suite must never run alongside the campaign.
+
+Check the public supplementary aggregate with `uv run --frozen python -m scripts.confluence_analysis.supplement` and the chart with `uv run --frozen python -m scripts.confluence_analysis.probe_figure`. Private replay of the first command with `--private` requires both locks free.
+
 ### Abandoned diagnostic heartbeat
 
 First check local ownership with `uv run --frozen python -m scripts.confluence_analysis status`. If a followup process was lost, both locks must be free. Inspect the sole unfinished ledger tail and corresponding ticket, then propose the same diagnostic again with `--recover`. The [recovery check](../../scripts/confluence_analysis/interruption.py) binds the open ledger row, original job and decision, any restore or progress witnesses, prior receipts and the cost of one unobserved heartbeat. Verify the new proposal and use only its new identity. The existing compute manager closes the lost attempt as interrupted on the new admission. Replay checks the exact 15-second charge and matching settlement timestamp. A cleanly failed attempt instead keeps its failure witness and requires a new ordinary proposal. Neither path alters a past receipt.

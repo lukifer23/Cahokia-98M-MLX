@@ -1,5 +1,7 @@
 # Cahokia model card
 
+[Matched diagnostics](docs/iii/EVALUATION.md#crossed-arithmetic-and-operand-roles) · On 896 crossed arithmetic requests, III.1 executed all programs correctly and gave 496 exact answers. Every five- and six-digit result failed. [Reading and role comparison](docs/figures/iii-confluence-probes.svg)
+
 ## Cahokia III.1 · Confluence candidate
 
 The [integrated successor](docs/iii/CONFLUENCE.md) adds a learned operand selector with a signed residual gate and a learned remaining-width projection to the original foundation. Its 79,968,063 parameters include 21,823 additional trainable values. The original III checkpoint and optimizer remain available for rollback.

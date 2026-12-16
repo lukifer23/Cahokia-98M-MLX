@@ -1,5 +1,43 @@
 # Cahokia III engineering measurements
 
+## Restored endpoint gradients and movement
+
+[Private measurements, public aggregates](../figures/iii-confluence-probes.json). The first and last III.1 event at each depth and the nearest same-depth natural batch were identical across endpoints. This measures the gradient of the new material at the three endpoints, distinct from the historical [training comparison](#matched-gradient-comparison). Differentiate the answer loss on the first routing token and the remaining positions separately. Use the original full-batch denominators and weights for those parts, the writer fields and the decimal positions. No update. The projection of each part is its inner product with the total gradient divided by the total squared norm. Negative projections indicate opposition. BF16 arithmetic can leave small residuals.
+
+| Endpoint | Ledger | Charged seconds | Peak GiB | Event norm range | Event/text cosine range | Largest relative residual |
+|---|---:|---:|---:|---:|---:|---:|
+| III | 413 | 304.231 | 2.708 | 7.3236 to 11.6652 | -0.0277 to 0.0214 | 0.5659% |
+| A | 412 | 667.163 | 2.708 | 8.4789 to 10.5358 | -0.0175 to 0.0162 | 0.5707% |
+| III.1 | 411 | 345.216 | 2.709 | 0.6007 to 5.1728 | -0.0458 to 0.0066 | 0.5126% |
+
+| III.1 event index | Depth | Norm | Reply | Route | Program | Place | Total norm / sum of part norms |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2098 | 1 | 1.331 | 0.003 | 0.032 | 0.964 | 0.001 | 0.812 |
+| 2350 | 1 | 1.484 | 0.624 | 0.376 | 0.000 | 0.000 | 0.797 |
+| 2097 | 2 | 5.173 | 0.657 | 0.000 | 0.143 | 0.200 | 0.723 |
+| 2351 | 2 | 0.601 | 0.027 | 0.972 | 0.001 | 0.001 | 0.845 |
+| 2096 | 3 | 1.295 | 0.001 | 0.052 | 0.943 | 0.004 | 0.776 |
+| 2348 | 3 | 1.207 | 0.349 | 0.641 | 0.001 | 0.007 | 0.672 |
+
+The largest of these six event derivatives came from a mixture led by the reply term. On other batches the writer or routing dominated. The small cross-stream cosines and the stable natural clipping rate do not establish systematic destructive interference. Six probes cannot identify interference over the entire training trajectory. Keep the unit clipping rule and the loss normalizations unchanged.
+
+| Group | Parameters | A relative movement | III.1 relative movement | III.1 absolute movement |
+|---|---:|---:|---:|---:|
+| embedding | 12,582,912 | 0.4323 | 0.4345 | 190.6754 |
+| shared | 10,619,904 | 0.6893 | 0.6899 | 239.4826 |
+| outer | 56,048,640 | 0.7028 | 0.7027 | 534.9870 |
+| clock | 14,592 | 0.2337 | 0.2610 | 5.5250 |
+| message | 768 | 0.1790 | 0.1747 | 0.7507 |
+| bridge | 36,864 | 0.1403 | 0.1888 | 6.1546 |
+| writer | 540,672 | 0.0516 | 0.2768 | 7.8088 |
+| reader | 101,120 | 0.2196 | 0.2322 | 11.5646 |
+| selector | 20,991 | — | 0.5045 | 5.9045 |
+| blend | 128 | — | — | 0.5762 |
+| remaining | 704 | — | — | 4.4976 |
+| final norm | 768 | 0.0453 | 0.0452 | 1.4158 |
+
+Movement uses Euclidean distance from the actual initialization, divided by initial norm for the relative column. A dash marks an absent group or zero initialization. The selector starts from its own pretrained archive. Absolute movement of the initially zero blend and remaining-width projection confirms that both changed. The [aggregate](../figures/iii-confluence-probes.json) includes optimizer moment RMS by group. A and III.1 moved similar relative distances in the shared and outer blocks. Their writer displacement differed substantially. These cumulative displacements cannot establish a per-update learning rate or causal influence.
+
 ## Matched gradient comparison
 
 The [audit](../figures/iii-confluence-matched.json) checked every global norm against the sum of squared group norms and verified the multiplier against the fixed unit limit. Compare the last 3,072 updates of III to the two equal-exposure successors. The III interval precedes the comparison and uses different natural documents.

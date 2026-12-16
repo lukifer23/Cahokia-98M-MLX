@@ -1,5 +1,99 @@
 # III development review
 
+## Crossed arithmetic and operand roles
+
+[Three endpoint inspections](../figures/iii-confluence-probes.json) used the identical crossed arithmetic panel and two extreme display orders of the role panel. A new process reproduced each authenticated optimizer, model and next-work proof before collecting observations. Tensor digests were identical after measurement. The same scenario or magnitude remains a single unit under every sign, order, name and operation change. No optimizer updates or protected examples.
+
+![Verified reading by width and ordered operand selection across three checkpoints](../figures/iii-confluence-probes.svg)
+
+### Crossed arithmetic
+
+The 64 independent magnitude groups include 48 unequal pairs and 16 equal pairs. The unequal groups use both display orders. Each placement crosses four input-sign combinations with both operations. An equal pair has one order. This produces 896 requests. The opposite-sign return is independently executed using the same operation on both negated operands. It is injected into the original prompt and excludes 64 zero results. Aligned means addition with a positive target or subtraction with a negative target.
+
+| Crossing | III | A | III.1 |
+|---|---:|---:|---:|
+| Calls /896 | 896 | 896 | 896 |
+| Valid program /896 | 896 | 896 | 896 |
+| Operation /896 | 583 | 896 | 896 |
+| Ordered addresses /896 | 448 | 448 | 896 |
+| Supported execution /896 | 135 | 448 | 896 |
+| Accidental agreement /896 | 32 | 32 | 0 |
+| Exact alone /896 | 129 | 267 | 496 |
+| Supported exact /896 | 97 | 235 | 496 |
+| Supplied marker, supported exact /896 | 97 | 235 | 496 |
+| Verified exact /896 | 303 | 471 | 496 |
+| Verified wrong width or malformed /896 | 593 | 340 | 281 |
+| Verified correct polarity /896 | 884 | 880 | 890 |
+| Verified noncanonical /896 | 12 | 16 | 6 |
+| Verified terminated /896 | 896 | 896 | 893 |
+| Sign inversion exact /832 | 241 | 403 | 432 |
+| Both return polarities correct /832 | 816 | 816 | 820 |
+| Both returns exact /832 | 228 | 354 | 432 |
+
+III.1 executed every requested operation with the intended operands. It solved **496/496** outputs of one through four digits and **0/400** longer outputs. A still got 87/128 five-digit verified answers right. The addition/sign training association is real. In III.1, the within-group difference in exact accuracy between aligned and opposed nonzero targets was zero for every group. The polarity difference was +1.17 percentage points [0.00, +2.73]. Under return inversion it emitted the appropriate polarity on both versions of 820/832 nonzero inputs. These results argue against a simple operation-to-sign rule on these prompts. They cannot establish immunity to other cues or transfer to new phrasing.
+
+| Verified exact | n | III | A | III.1 |
+|---|---:|---:|---:|---:|
+| 1 digit | 128 | 128 | 128 | 128 |
+| 2 digits | 64 | 64 | 64 | 64 |
+| 3 digits | 160 | 111 | 160 | 160 |
+| 4 digits | 144 | 0 | 32 | 144 |
+| 5 digits | 128 | 0 | 87 | 0 |
+| 6 digits | 272 | 0 | 0 | 0 |
+| Addition, positive | 208 | 60 | 93 | 108 |
+| Addition, negative | 208 | 62 | 110 | 108 |
+| Addition, zero | 32 | 32 | 32 | 32 |
+| Subtraction, positive | 208 | 53 | 94 | 108 |
+| Subtraction, negative | 208 | 64 | 110 | 108 |
+| Subtraction, zero | 32 | 32 | 32 | 32 |
+| Carry | 412 | 40 | 148 | 152 |
+| Borrow | 352 | 157 | 207 | 232 |
+| Width grows | 120 | 21 | 56 | 72 |
+| Width shrinks | 368 | 237 | 291 | 304 |
+| Smaller magnitude first | 384 | 119 | 200 | 216 |
+| Larger magnitude first | 384 | 120 | 201 | 216 |
+| Equal magnitudes | 128 | 64 | 70 | 64 |
+
+Carry and borrow refer to decimal magnitude arithmetic after resolving the signs. Width changes compare the result with the longer input. These overlapping slices do not form a single partition. The aggregate also includes the four sign combinations separately for each opcode. A separate paired estimate gives each magnitude group equal weight, including the smaller equal-magnitude groups. Intervals are descriptive 95% intervals from 2,000 resamples of whole groups.
+
+| III.1 change in percentage points | Against III | Against A |
+|---|---:|---:|
+| Autonomous supported exact | +45.21 [+37.79, +52.54] | +28.32 [+21.48, +35.16] |
+| Verified exact | +18.85 [+12.89, +25.20] | +1.86 [-4.20, +7.81] |
+| Opposite return exact | +18.65 [+12.89, +25.39] | +1.37 [-5.08, +8.01] |
+| Verified polarity | +1.17 [-0.59, +3.32] | +1.76 [-0.59, +4.49] |
+
+### Matched control on the original focused panel
+
+A complete pair requires both clean direct retrieval and a supported, exactly terminated autonomous calculation on the same facts. The original native focused comparison has no complete-pair measurement on the two later reversed constructions. The III.1 minus A interval resamples the same independent fact groups in both arms.
+
+| Complete pairs | Groups | Requests | III | A | III.1 | III.1 minus A, pp [95% CI] | Groups up / down / tied |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Ordinary | 64 | 2304 | 335 | 389 | 2188 | +78.08 [+75.61, +80.21] | 64 / 0 / 0 |
+| Renamed | 64 | 2304 | 277 | 356 | 988 | +27.43 [+22.48, +32.25] | 61 / 3 / 0 |
+| Repeated | 64 | 192 | 0 | 0 | 185 | +96.35 [+93.75, +98.96] | 64 / 0 / 0 |
+| Two records | 64 | 256 | 116 | 125 | 245 | +46.88 [+42.97, +50.78] | 62 / 0 / 2 |
+| Deducted | 32 | 384 | — | 0 | 11 | +2.86 [+1.30, +4.69] | 9 / 0 / 23 |
+| Away | 32 | 384 | — | 0 | 111 | +28.91 [+26.30, +31.25] | 32 / 0 / 0 |
+
+### Where operand selection fails
+
+A separate matrix uses 32 fact groups. Each cell below shows autonomous calls, autonomous supported exact answers, then both ordered addresses correct with a supplied call marker. Marker results include the equivalent native dispatch when the model already called. A repeated address is correct only when both references name the same entity. Equal values use distinct addresses. The repeated-reference condition uses one display per group.
+
+| Form | n | III | A | III.1 | III.1 marker duplicates | III.1 ordered by display, forward / reverse |
+|---|---:|---:|---:|---:|---:|---:|
+| Ordinary | 384 | 384 / 50 / 64 | 384 / 57 / 57 | 384 / 384 / 384 | 0 | 192 / 192 |
+| Renamed | 384 | 384 / 53 / 64 | 384 / 64 / 64 | 384 / 195 / 195 | 39 | 97 / 98 |
+| Deducted | 384 | 0 / 0 / 64 | 0 / 0 / 64 | 47 / 11 / 112 | 161 | 54 / 58 |
+| Deducted and renamed | 384 | 0 / 0 / 64 | 0 / 0 / 52 | 366 / 86 / 88 | 41 | 45 / 43 |
+| Away | 384 | 0 / 0 / 64 | 0 / 0 / 62 | 384 / 114 / 114 | 105 | 57 / 57 |
+| Distinct, equal values | 128 | 128 / 32 / 32 | 128 / 29 / 29 | 128 / 128 / 128 | 0 | 64 / 64 |
+| Repeated | 96 | 96 / 0 / 0 | 96 / 0 / 0 | 96 / 96 / 96 | 96 | 96 / — |
+
+For III.1 on the deducted wording, all 384 supplied-marker left operands were correct. The right operand was correct just 112 times and duplicated the left 161 times. The median call margin was −2.83 logits and the correct right address trailed its strongest competitor by a median 0.23 logits. The learned median right gate was +0.991. Both the call decision and the second program argument contribute to failure. On eight whole groups at depths one, two and three, ordinary computations scored 96/96 at every depth, away scored 28 at every depth, and deducted scored 5, 2 and 2. Increasing depth alone did not solve this role error.
+
+On Standard development, III.1 read 1,147 of 1,148 actual returned values exactly, including **708 of 709 wrong values**. Among the 128 record computations all operations were correct, but 42 programs omitted the new literal and only 34 used the right ordered pair. Only one autonomous register trace referenced the intermediate register in a later instruction. For each address role, compare the native scores immediately before the residual with the resulting scores in the same trained model. First-left accuracy changed from 945 to 975 of 1,148 calls and first-right from 892 to 1,034. This local comparison cannot isolate the effect of training the architecture.
+
 ## Retention diagnostic protocol
 
 **Registered before the followup measurement.** The original decision on row 409 is final. The following development measurements test specific explanations for lost retrieval and language retention. Use the three authenticated endpoints at native depth two, each separately restored with its optimizer, with no updates and no protected examples.

@@ -1,5 +1,9 @@
 # Cahokia III.1 Confluence
 
+## Diagnostic results
+
+[Rows 411–413](EVALUATION.md#crossed-arithmetic-and-operand-roles) completed the paired diagnostics. On 896 crossed requests, supported exact totals were 97 for III, 235 for A and 496 for III.1. The latter executed every task correctly but failed all 400 verified five- and six-digit outputs. The exact result did not depend on agreement with the sign shortcut within these groups. The [corrected signed curriculum](DATA.md#independent-signed-arithmetic-for-subsequent-training) is separate from v1. The original result remains ineligible.
+
 ## Registered decision · December 16
 
 **Hold at stage zero.** Row 409 completed the full native Standard development review and the companion comparison on the preserved III.1 endpoint. The [foundation gate](EVALUATION.md) passed all ten conditions. Three of 13 companion checks failed. The candidate raised supported exact computations from 208 to 412, but lost 134 clean direct responses. The original III foundation remains the rollback. Neither promotion nor additional unmodified training follows from this result.
