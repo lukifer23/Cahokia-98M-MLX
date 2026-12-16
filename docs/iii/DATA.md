@@ -1,5 +1,13 @@
 # III data contract
 
+## Actual elementary exposure
+
+Row 429 independently regenerated the consumed prefix of the original stage-one schedule, including the next batch. The identity of the 12,536 applied work items is `1fb1ad2bc7a4946391317efe8345f9747c8ca53fef4fce65ff03af12bee22ac4`. The event exposure digest is `5df6648c2ff26c1c0a6352115d2cb263ee111960a6db5dc9bfa63f941f97796b`. Text depths one, two and three occurred 2,821, 5,642 and 2,820 times. Event depths occurred 313, 627 and 313 times. Whole-group retries accumulated 1,993 excluded prompt digests across batches. The unconsumed part of the ceiling does not enter any count.
+
+The [event prefix](ELEMENTARY_REVIEW.md#signed-arithmetic-exposure) comprised 3,776 action, 3,752 echo, 2,512 copy, 2,512 invariance, 2,500 binding, 2,500 conditional and 2,496 edit presentations. Training included single-key revisions but no separate records, elapsed-time transition, register or integrated family. The 9,964 numerically supervised returns included 4,829 positive, 4,888 negative and 247 zero values. By width from one to six digits the counts were 2,067, 4,179, 1,941, 1,735, 42 and zero. Both positive and negative outcomes occurred for each addition and subtraction family. Lower long-number coverage and the absence of record contrasts are plausible contributors to the [retention losses](EVALUATION.md#elementary-retention). The trajectory provides no causal decomposition.
+
+The [seven-domain interval](ELEMENTARY_REVIEW.md#consumed-training-material) included 5,413,362 Python targets. Its 1,230 groups had an effective count of 148.25 by inverse squared target share. The top five groups supplied 690,988 targets. The longest Python gap was 484,458. A total of 792,440,832 natural targets remain, including 95,101,288 Python targets. Replaying the packed index found continuous offsets, no repeated training digest and no overlap with development groups or document digests. This audit cannot exclude near duplicates. Neither the accepted corpus nor the tokenizer changed.
+
 ## First elementary natural window
 
 The 31,385 publication reached 117,571,584 natural targets. It covered the full 11,534,336-target [next interval](#natural-exposure-after-28247) plus nine more text batches. The first 2,816 elementary text updates included 1,335,773 Python targets from 427 documents in 368 groups. The top five groups contributed 216,131 targets (16.2%). One run of 418,732 labels contained no Python. These are counts from the authenticated packed index. They describe what was consumed and cannot establish the effect of a particular document on development loss.

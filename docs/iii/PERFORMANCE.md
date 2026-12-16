@@ -1,5 +1,11 @@
 # Cahokia III engineering measurements
 
+## Closing assessment and compute
+
+The [full elementary journal](ELEMENTARY_REVIEW.md#optimization-on-the-consumed-prefix) gives 3,274.56 synchronized and 3,204.68 charged natural targets/s across all 12,536 applications. The largest 156 of 1,253 event updates by pre-clip gradient norm accounted for 89.76% of squared norm before clipping and 20.78% after. Natural updates clipped 11,276/11,283 times. The writer was active on all 1,145 program-supervised batches. Of those, 77 reported zero selector norm and zero loss for both operand fields. The relative change in each sampled parameter is compared with its preceding norm in the [movement table](ELEMENTARY_REVIEW.md#relative-movement-on-sampled-event-updates). Global norms and sampled movement alone cannot identify interference between training objectives.
+
+The fresh-process assessment charged 568.141 seconds on row 429 with 1.262 GiB peak MLX allocation. The [ledger](../figures/iii-confluence-accounting.json) includes 28,159.404 charged seconds after row 404. The original campaign has 524,298.457 seconds remaining. Its broad and other balances are separate from the closed overnight allowance. The original 168-hour allocation is unchanged.
+
 ## Completed elementary training window
 
 Row 428 on `c1850afe9275ba1501b1f600ca2123f5be5ff56e` took 14,421.160 seconds including all saves and health checks. It completed 11,283 text and 1,253 procedural steps. Throughput was **3,204.68 natural targets/s charged**. The [31 full blocks](ELEMENTARY_RESULTS.md#disjoint-training-blocks) averaged 3,274.42 synchronized targets/s including cold paths. None reached the 95% warning threshold. The final 136 applications contribute to the charged rate. Peak MLX allocation was 2,589,356,764 bytes (2.412 GiB). The final live status recorded AC power, no thermal warning and 0.25 MiB swap used.

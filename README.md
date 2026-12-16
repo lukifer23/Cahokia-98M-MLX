@@ -1,8 +1,14 @@
 # Cahokia · Recurrent language modeling on Apple Silicon
 
-**[Elementary training](docs/iii/ELEMENTARY_RESULTS.md) is underway on the corrected III.1.** The first scheduled check found six false calls in 18 direct requests. At the second check, two of those six answers were correct and four were still wrong without calling. The [full transfer comparison](docs/iii/COMPARISON.md#transfer) below covers the preceding foundation. On [768 fresh scenarios](docs/iii/EVALUATION.md#transfer-after-correction) the correction gave 577/1,408 supported exact computations, 760/1,216 clean direct replies and zero false calls. It still failed every complete clock transition and register contrast. [Natural text and Python](docs/iii/EVALUATION.md#natural-continuation-and-recurrent-depth) · [Four-way tables](docs/iii/COMPARISON.md#transfer) · [Stage transition](docs/iii/CONFLUENCE.md#elementary-transition)
+**Cahokia III.1 completed elementary training through update 40,783.** The [closing review](docs/iii/ELEMENTARY_REVIEW.md) passed all 14 native elementary checks. Two retention checks failed. Clean direct answers fell from 739 to 524 of 1,216 and supported exact record updates fell from 66 to 3 of 128. Program edits improved from 208 to 256 of 256. No false calls occurred. The model remains at stage one after 152,215,552 natural targets, 16.11% of its schedule.
 
-![Results on fresh procedural scenarios](docs/figures/iii-confluence-transfer-standard.svg)
+![Five checkpoints on identical development requests](docs/figures/iii-confluence-elementary-standard.svg)
+
+[Training record and graphs](docs/iii/ELEMENTARY_RESULTS.md) · [Paired changes](docs/iii/ELEMENTARY_REVIEW.md#standard-development-paired-effects) · [Record failures](docs/iii/ELEMENTARY_REVIEW.md#updating-a-record) · [Verified checkpoint and next step](docs/iii/PROGRESS.md)
+
+## Matched foundation results
+
+The single correction remains the strongest checkpoint across the registered criteria. On [768 separate transfer scenarios](docs/iii/EVALUATION.md#transfer-after-correction) at 28,247 it gave 577/1,408 supported exact computations, 760/1,216 clean direct replies and zero false calls. It failed every complete clock transition and register contrast. [Natural text and Python](docs/iii/EVALUATION.md#natural-continuation-and-recurrent-depth) · [Four-way transfer comparison](docs/iii/COMPARISON.md#transfer) · [Stage transition](docs/iii/CONFLUENCE.md#elementary-transition)
 
 **[Cahokia III.1 Confluence](docs/iii/CONFLUENCE.md) qualified for elementary training.** The 79,968,063-parameter correction passed all ten foundation conditions and all 13 [release checks](docs/iii/CONFLUENCE.md#correction-decision) at 28,247. It produced 610 supported exact answers on 1,408 computational requests and 739 clean replies on 1,216 direct requests, with zero false calls. Pooled and Python bits per byte improved by 5.60% and 5.95% over the original III foundation. [Paired results](docs/iii/COMPARISON.md) · [Training measurements](docs/iii/PERFORMANCE.md#corrective-metal-window) · [Current handoff](docs/iii/PROGRESS.md)
 

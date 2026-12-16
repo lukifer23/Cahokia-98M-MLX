@@ -88,47 +88,60 @@ def verify(data, base, corrected):
         for stream, pair in arm.items():
             high, low = pair["upper"], pair["rest"]
             ref = reference[stream]
-            if (
-                set(pair) != {"upper", "rest"}
-                or high["n"] * 8 != ref["n"]
-                or high["n"] * 7 != low["n"]
-                or high["low"] < low["high"]
-                or high["clipped"] + low["clipped"] != ref["clipped"]
-            ):
-                raise ValueError("inconsistent gradient quantile")
-            for v in (high, low):
-                pre, post = v["pre"], v["post"]
-                n = v["n"]
-                fields = (
-                    {"natural"}
-                    if stream == "text"
-                    else {"reply", "routing", "fields", "places"}
-                )
-                if (
-                    not 0 < v["low"] <= v["high"] < float("inf")
-                    or not set(pre)
-                    == set(post)
-                    == set(v["mean_share"])
-                    == set(ref["components"])
-                    or not set(v["largest"]) <= set(pre)
-                    or any(sum(v[k].values()) != n for k in ("depth", "largest"))
-                    or set(v["objective"]) != fields
-                    or not isclose(
-                        sum(v["objective"].values()),
-                        v["loss"],
-                        abs_tol=1e-6,
-                        rel_tol=2e-6,
-                    )
-                    or any(not 0 <= post[k] <= pre[k] for k in pre)
-                    or not v["low"] ** 2 * n * 0.99997
-                    <= sum(pre.values())
-                    <= v["high"] ** 2 * n * 1.00003
-                    or not v["clipped"] * 0.99997 <= sum(post.values()) <= n * 1.00003
-                ):
-                    raise ValueError("inconsistent normalized loss or clipping")
-            for k, c in ref["components"].items():
-                avg = (high["mean_share"][k] + 7 * low["mean_share"][k]) / 8
-                if not isclose(
-                    avg, c["mean_squared_share"], rel_tol=1e-8, abs_tol=1e-12
-                ):
-                    raise ValueError("unmatched recorded gradient shares")
+            if high["n"] * 8 != ref["n"] or high["n"] * 7 != low["n"]:
+                raise ValueError("inconsistent matched gradient quantile")
+            verify_stream(stream, pair, ref)
+
+
+def verify_stream(stream, pair, ref, loss=None):
+    """Recompose a stream, weighting by actual counts at a partial stage boundary."""
+    high, low = pair["upper"], pair["rest"]
+    if (
+        set(pair) != {"upper", "rest"}
+        or not high["n"] == ref["n"] // 8 > 0
+        or high["n"] + low["n"] != ref["n"]
+        or high["low"] < low["high"]
+        or high["clipped"] + low["clipped"] != ref["clipped"]
+    ):
+        raise ValueError("inconsistent gradient quantile")
+    if loss is not None and not isclose(
+        sum(v["loss"] * v["n"] for v in (high, low)) / ref["n"],
+        loss,
+        rel_tol=2e-6,
+        abs_tol=1e-6,
+    ):
+        raise ValueError("loss differs across gradient partitions")
+    for v in (high, low):
+        pre, post = v["pre"], v["post"]
+        n = v["n"]
+        fields = (
+            {"natural"}
+            if stream == "text"
+            else {"reply", "routing", "fields", "places"}
+        )
+        if (
+            not 0 < v["low"] <= v["high"] < float("inf")
+            or not set(pre)
+            == set(post)
+            == set(v["mean_share"])
+            == set(ref["components"])
+            or not set(v["largest"]) <= set(pre)
+            or any(sum(v[k].values()) != n for k in ("depth", "largest"))
+            or set(v["objective"]) != fields
+            or not isclose(
+                sum(v["objective"].values()),
+                v["loss"],
+                abs_tol=1e-6,
+                rel_tol=2e-6,
+            )
+            or any(not 0 <= post[k] <= pre[k] for k in pre)
+            or not v["low"] ** 2 * n * 0.99997
+            <= sum(pre.values())
+            <= v["high"] ** 2 * n * 1.00003
+            or not v["clipped"] * 0.99997 <= sum(post.values()) <= n * 1.00003
+        ):
+            raise ValueError("inconsistent normalized loss or clipping")
+    for k, c in ref["components"].items():
+        avg = sum(v["mean_share"][k] * v["n"] for v in (high, low)) / ref["n"]
+        if not isclose(avg, c["mean_squared_share"], rel_tol=1e-8, abs_tol=1e-12):
+            raise ValueError("unmatched recorded gradient shares")

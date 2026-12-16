@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 1000" role="img" aria-labelledby="title desc">
+<title id="title">Change in development results from 28,247 to 40,783</title>
+<desc id="desc">Comparison with the corrected foundation. Points give percentage-point changes, lines show paired 95% intervals, and counts give the number of independent groups with higher or lower scores. More false calls are worse.</desc>
+<rect width="1260" height="1000" rx="16" fill="#f6f8fa"/>
+<g font-family="-apple-system,BlinkMacSystemFont,DejaVu Sans,sans-serif">
+<text x="30" y="38" text-anchor="start" fill="#173150" font-size="15" font-weight="700">CAHOKIA    /    III.1     •     ELEMENTARY REVIEW</text>
+<text x="30" y="82" text-anchor="start" fill="#173150" font-size="33" font-weight="750">How did results change from 28,247 to 40,783?</text>
+<text x="30" y="120" text-anchor="start" fill="#173150" font-size="17" font-weight="450">Each row compares the same requests with the corrected foundation. Intervals resample whole scenarios or fact groups.</text>
+<text x="30" y="168" text-anchor="start" fill="#173150" font-size="17" font-weight="680">Outcome</text>
+<text x="600" y="168" text-anchor="middle" fill="#173150" font-size="17" font-weight="680">Percentage-point change</text>
+<text x="935" y="168" text-anchor="middle" fill="#173150" font-size="17" font-weight="680">Estimate and 95% interval</text>
+<text x="1150" y="168" text-anchor="middle" fill="#173150" font-size="17" font-weight="680">Group counts</text>
+<text x="1150" y="192" text-anchor="middle" fill="#173150" font-size="14" font-weight="450">Higher / lower / tied</text>
+<text x="408.0" y="193" text-anchor="middle" fill="#173150" font-size="15" font-weight="450">-25</text>
+<text x="600.0" y="193" text-anchor="middle" fill="#173150" font-size="15" font-weight="450">0</text>
+<text x="792.0" y="193" text-anchor="middle" fill="#173150" font-size="15" font-weight="450">25</text>
+<rect x="16" y="206" width="1228" height="45" rx="8" fill="#eaf0f5"/>
+<text x="30" y="234" text-anchor="start" fill="#173150" font-size="16" font-weight="600">Required calls</text>
+<text x="363" y="234" text-anchor="end" fill="#405a75" font-size="14" font-weight="450">432 groups</text>
+<path d="M408.00 228.00L792.00 228.00" stroke="#cbdae8" stroke-width="1" stroke-linecap="round"/>
+<path d="M600.00 205.00L600.00 251.00" stroke="#94aabe" stroke-width="1" stroke-linecap="round"/>
+<path d="M512.83 228.00L529.01 228.00" stroke="#175c97" stroke-width="3" stroke-linecap="round"/>
+<path d="M512.83 223.00L512.83 233.00" stroke="#175c97" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M529.01 223.00L529.01 233.00" stroke="#175c97" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="520.36" cy="228" r="6" stroke="white" stroke-width="1.5" fill="#175c97"/>
+<text x="935" y="234" text-anchor="middle" fill="#175c97" font-size="16" font-weight="650">-10.4 [-11.4, -9.2]</text>
+<text x="1150" y="234" text-anchor="middle" fill="#173150" font-size="16" font-weight="600">3 / 120 / 309</text>
+<text x="30" y="281" text-anchor="start" fill="#173150" font-size="16" font-weight="600">Supported execution</text>
+<text x="363" y="281" text-anchor="end" fill="#405a75" font-size="14" font-weight="450">432 groups</text>
+<path d="M408.00 275.00L792.00 275.00" stroke="#cbdae8" stroke-width="1" stroke-linecap="round"/>
+<path d="M600.00 252.00L600.00 298.00" stroke="#94aabe" stroke-width="1" stroke-linecap="round"/>
+<path d="M543.82 275.00L584.14 275.00" stroke="#175c97" stroke-width="3" stroke-linecap="round"/>
+<path d="M543.82 270.00L543.82 280.00" stroke="#175c97" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M584.14 270.00L584.14 280.00" stroke="#175c97" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="564.00" cy="275" r="6" stroke="white" stroke-width="1.5" fill="#175c97"/>
+<text x="935" y="281" text-anchor="middle" fill="#175c97" font-size="16" font-weight="650">-4.7 [-7.3, -2.1]</text>
+<text x="1150" y="281" text-anchor="middle" fill="#173150" font-size="16" font-weight="600">52 / 96 / 284</text>
+<rect x="16" y="300" width="1228" height="45" rx="8" fill="#eaf0f5"/>
+<text x="30" y="328" text-anchor="start" fill="#173150" font-size="16" font-weight="600">Supported exact</text>
+<text x="363" y="328" text-anchor="end" fill="#405a75" font-size="14" font-weight="450">432 groups</text>
+<path d="M408.00 322.00L792.00 322.00" stroke="#cbdae8" stroke-width="1" stroke-linecap="round"/>
+<path d="M600.00 299.00L600.00 345.00" stroke="#94aabe" stroke-width="1" stroke-linecap="round"/>
+<path d="M544.59 322.00L583.09 322.00" stroke="#175c97" stroke-width="3" stroke-linecap="round"/>
+<path d="M544.59 317.00L544.59 327.00" stroke="#175c97" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M583.09 317.00L583.09 327.00" stroke="#175c97" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="564.55" cy="322" r="6" stroke="white" stroke-width="1.5" fill="#175c97"/>
+<text x="935" y="328" text-anchor="middle" fill="#175c97" font-size="16" font-weight="650">-4.6 [-7.2, -2.2]</text>
+<text x="1150" y="328" text-anchor="middle" fill="#173150" font-size="16" font-weight="600">52 / 96 / 284</text>
+<text x="30" y="375" text-anchor="start" fill="#173150" font-size="16" font-weight="600">Clean direct</text>
+<text x="363" y="375" text-anchor="end" fill="#405a75" font-size="14" font-weight="450">464 groups</text>
+<path d="M408.00 369.00L792.00 369.00" stroke="#cbdae8" stroke-width="1" stroke-linecap="round"/>
+<path d="M600.00 346.00L600.00 392.00" stroke="#94aabe" stroke-width="1" stroke-linecap="round"/>
+<path d="M444.36 369.00L484.28 369.00" stroke="#175c97" stroke-width="3" stroke-linecap="round"/>
+<path d="M444.36 364.00L444.36 374.00" stroke="#175c97" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M484.28 364.00L484.28 374.00" stroke="#175c97" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="464.21" cy="369" r="6" stroke="white" stroke-width="1.5" fill="#175c97"/>
+<text x="935" y="375" text-anchor="middle" fill="#175c97" font-size="16" font-weight="650">-17.7 [-20.3, -15.1]</text>
+<text x="1150" y="375" text-anchor="middle" fill="#173150" font-size="16" font-weight="600">25 / 178 / 261</text>
+<rect x="16" y="394" width="1228" height="45" rx="8" fill="#eaf0f5"/>
+<text x="30" y="422" text-anchor="start" fill="#173150" font-size="16" font-weight="600">False calls</text>
+<text x="363" y="422" text-anchor="end" fill="#405a75" font-size="14" font-weight="450">464 groups</text>
+<path d="M408.00 416.00L792.00 416.00" stroke="#cbdae8" stroke-width="1" stroke-linecap="round"/>
+<path d="M600.00 393.00L600.00 439.00" stroke="#94aabe" stroke-width="1" stroke-linecap="round"/>
+<path d="M600.00 416.00L600.00 416.00" stroke="#175c97" stroke-width="3" stroke-linecap="round"/>
+<path d="M600.00 411.00L600.00 421.00" stroke="#175c97" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M600.00 411.00L600.00 421.00" stroke="#175c97" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="600.00" cy="416" r="6" stroke="white" stroke-width="1.5" fill="#175c97"/>
+<text x="935" y="422" text-anchor="middle" fill="#175c97" font-size="16" font-weight="650">+0.0 [+0.0, +0.0]</text>
+<text x="1150" y="422" text-anchor="middle" fill="#173150" font-size="16" font-weight="600">0 / 0 / 464</text>
+<text x="30" y="469" text-anchor="start" fill="#173150" font-size="16" font-weight="600">Marker supported exact</text>
+<text x="363" y="469" text-anchor="end" fill="#405a75" font-size="14" font-weight="450">432 groups</text>
+<path d="M408.00 463.00L792.00 463.00" stroke="#cbdae8" stroke-width="1" stroke-linecap="round"/>
+<path d="M600.00 440.00L600.00 486.00" stroke="#94aabe" stroke-width="1" stroke-linecap="round"/>
+<path d="M556.44 463.00L594.58 463.00" stroke="#175c97" stroke-width="3" stroke-linecap="round"/>
+<path d="M556.44 458.00L556.44 468.00" stroke="#175c97" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M594.58 458.00L594.58 468.00" stroke="#175c97" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="575.45" cy="463" r="6" stroke="white" stroke-width="1.5" fill="#175c97"/>
+<text x="935" y="469" text-anchor="middle" fill="#175c97" font-size="16" font-weight="650">-3.2 [-5.7, -0.7]</text>
+<text x="1150" y="469" text-anchor="middle" fill="#173150" font-size="16" font-weight="600">68 / 89 / 275</text>
+<rect x="16" y="488" width="1228" height="45" rx="8" fill="#eaf0f5"/>
+<text x="30" y="516" text-anchor="start" fill="#173150" font-size="16" font-weight="600">Verified return</text>
+<text x="363" y="516" text-anchor="end" fill="#405a75" font-size="14" font-weight="450">496 groups</text>
+<path d="M408.00 510.00L792.00 510.00" stroke="#cbdae8" stroke-width="1" stroke-linecap="round"/>
+<path d="M600.00 487.00L600.00 533.00" stroke="#94aabe" stroke-width="1" stroke-linecap="round"/>
+<path d="M585.39 510.00L595.29 510.00" stroke="#175c97" stroke-width="3" stroke-linecap="round"/>
+<path d="M585.39 505.00L585.39 515.00" stroke="#175c97" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M595.29 505.00L595.29 515.00" stroke="#175c97" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="590.61" cy="510" r="6" stroke="white" stroke-width="1.5" fill="#175c97"/>
+<text x="935" y="516" text-anchor="middle" fill="#175c97" font-size="16" font-weight="650">-1.2 [-1.9, -0.6]</text>
+<text x="1150" y="516" text-anchor="middle" fill="#173150" font-size="16" font-weight="600">0 / 14 / 482</text>
+<text x="30" y="563" text-anchor="start" fill="#173150" font-size="16" font-weight="600">Same-sign swap</text>
+<text x="363" y="563" text-anchor="end" fill="#405a75" font-size="14" font-weight="450">64 groups</text>
+<path d="M408.00 557.00L792.00 557.00" stroke="#cbdae8" stroke-width="1" stroke-linecap="round"/>
+<path d="M600.00 534.00L600.00 580.00" stroke="#94aabe" stroke-width="1" stroke-linecap="round"/>
+<path d="M444.00 557.00L564.00 557.00" stroke="#175c97" stroke-width="3" stroke-linecap="round"/>
+<path d="M444.00 552.00L444.00 562.00" stroke="#175c97" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M564.00 552.00L564.00 562.00" stroke="#175c97" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="504.00" cy="557" r="6" stroke="white" stroke-width="1.5" fill="#175c97"/>
+<text x="935" y="563" text-anchor="middle" fill="#175c97" font-size="16" font-weight="650">-12.5 [-20.3, -4.7]</text>
+<text x="1150" y="563" text-anchor="middle" fill="#173150" font-size="16" font-weight="600">0 / 8 / 56</text>
+<rect x="16" y="582" width="1228" height="45" rx="8" fill="#eaf0f5"/>
+<text x="30" y="610" text-anchor="start" fill="#173150" font-size="16" font-weight="600">Opposite sign</text>
+<text x="363" y="610" text-anchor="end" fill="#405a75" font-size="14" font-weight="450">57 groups</text>
+<path d="M408.00 604.00L792.00 604.00" stroke="#cbdae8" stroke-width="1" stroke-linecap="round"/>
+<path d="M600.00 581.00L600.00 627.00" stroke="#94aabe" stroke-width="1" stroke-linecap="round"/>
+<path d="M437.54 604.00L571.02 604.00" stroke="#175c97" stroke-width="3" stroke-linecap="round"/>
+<path d="M437.54 599.00L437.54 609.00" stroke="#175c97" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M571.02 599.00L571.02 609.00" stroke="#175c97" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="505.68" cy="604" r="6" stroke="white" stroke-width="1.5" fill="#175c97"/>
+<text x="935" y="610" text-anchor="middle" fill="#175c97" font-size="16" font-weight="650">-12.3 [-21.2, -3.8]</text>
+<text x="1150" y="610" text-anchor="middle" fill="#173150" font-size="16" font-weight="600">0 / 7 / 50</text>
+<path d="M20.00 627.00L1240.00 627.00" stroke="#8299b0" stroke-width="1.5" stroke-linecap="round"/>
+<text x="30" y="657" text-anchor="start" fill="#173150" font-size="16" font-weight="600">Ordinary pairs</text>
+<text x="363" y="657" text-anchor="end" fill="#405a75" font-size="14" font-weight="450">64 groups</text>
+<path d="M408.00 651.00L792.00 651.00" stroke="#cbdae8" stroke-width="1" stroke-linecap="round"/>
+<path d="M600.00 628.00L600.00 674.00" stroke="#94aabe" stroke-width="1" stroke-linecap="round"/>
+<path d="M526.00 651.00L576.00 651.00" stroke="#6847b2" stroke-width="3" stroke-linecap="round"/>
+<path d="M526.00 646.00L526.00 656.00" stroke="#6847b2" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M576.00 646.00L576.00 656.00" stroke="#6847b2" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="551.33" cy="651" r="6" stroke="white" stroke-width="1.5" fill="#6847b2"/>
+<text x="935" y="657" text-anchor="middle" fill="#6847b2" font-size="16" font-weight="650">-6.3 [-9.6, -3.1]</text>
+<text x="1150" y="657" text-anchor="middle" fill="#173150" font-size="16" font-weight="600">2 / 19 / 43</text>
+<rect x="16" y="676" width="1228" height="45" rx="8" fill="#eaf0f5"/>
+<text x="30" y="704" text-anchor="start" fill="#173150" font-size="16" font-weight="600">Renamed pairs</text>
+<text x="363" y="704" text-anchor="end" fill="#405a75" font-size="14" font-weight="450">64 groups</text>
+<path d="M408.00 698.00L792.00 698.00" stroke="#cbdae8" stroke-width="1" stroke-linecap="round"/>
+<path d="M600.00 675.00L600.00 721.00" stroke="#94aabe" stroke-width="1" stroke-linecap="round"/>
+<path d="M434.00 698.00L508.00 698.00" stroke="#6847b2" stroke-width="3" stroke-linecap="round"/>
+<path d="M434.00 693.00L434.00 703.00" stroke="#6847b2" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M508.00 693.00L508.00 703.00" stroke="#6847b2" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="469.67" cy="698" r="6" stroke="white" stroke-width="1.5" fill="#6847b2"/>
+<text x="935" y="704" text-anchor="middle" fill="#6847b2" font-size="16" font-weight="650">-17.0 [-21.6, -12.0]</text>
+<text x="1150" y="704" text-anchor="middle" fill="#173150" font-size="16" font-weight="600">11 / 48 / 5</text>
+<text x="30" y="751" text-anchor="start" fill="#173150" font-size="16" font-weight="600">Repeated pairs</text>
+<text x="363" y="751" text-anchor="end" fill="#405a75" font-size="14" font-weight="450">64 groups</text>
+<path d="M408.00 745.00L792.00 745.00" stroke="#cbdae8" stroke-width="1" stroke-linecap="round"/>
+<path d="M600.00 722.00L600.00 768.00" stroke="#94aabe" stroke-width="1" stroke-linecap="round"/>
+<path d="M512.00 745.00L572.00 745.00" stroke="#6847b2" stroke-width="3" stroke-linecap="round"/>
+<path d="M512.00 740.00L512.00 750.00" stroke="#6847b2" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M572.00 740.00L572.00 750.00" stroke="#6847b2" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="544.00" cy="745" r="6" stroke="white" stroke-width="1.5" fill="#6847b2"/>
+<text x="935" y="751" text-anchor="middle" fill="#6847b2" font-size="16" font-weight="650">-7.3 [-11.5, -3.6]</text>
+<text x="1150" y="751" text-anchor="middle" fill="#173150" font-size="16" font-weight="600">1 / 14 / 49</text>
+<rect x="16" y="770" width="1228" height="45" rx="8" fill="#eaf0f5"/>
+<text x="30" y="798" text-anchor="start" fill="#173150" font-size="16" font-weight="600">Two-record pairs</text>
+<text x="363" y="798" text-anchor="end" fill="#405a75" font-size="14" font-weight="450">64 groups</text>
+<path d="M408.00 792.00L792.00 792.00" stroke="#cbdae8" stroke-width="1" stroke-linecap="round"/>
+<path d="M600.00 769.00L600.00 815.00" stroke="#94aabe" stroke-width="1" stroke-linecap="round"/>
+<path d="M552.00 792.00L612.00 792.00" stroke="#6847b2" stroke-width="3" stroke-linecap="round"/>
+<path d="M552.00 787.00L552.00 797.00" stroke="#6847b2" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M612.00 787.00L612.00 797.00" stroke="#6847b2" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="585.00" cy="792" r="6" stroke="white" stroke-width="1.5" fill="#6847b2"/>
+<text x="935" y="798" text-anchor="middle" fill="#6847b2" font-size="16" font-weight="650">-2.0 [-6.2, +1.6]</text>
+<text x="1150" y="798" text-anchor="middle" fill="#173150" font-size="16" font-weight="600">5 / 7 / 52</text>
+<text x="30" y="845" text-anchor="start" fill="#173150" font-size="16" font-weight="600">Deducted pairs</text>
+<text x="363" y="845" text-anchor="end" fill="#405a75" font-size="14" font-weight="450">32 groups</text>
+<path d="M408.00 839.00L792.00 839.00" stroke="#cbdae8" stroke-width="1" stroke-linecap="round"/>
+<path d="M600.00 816.00L600.00 862.00" stroke="#94aabe" stroke-width="1" stroke-linecap="round"/>
+<path d="M600.00 839.00L600.00 839.00" stroke="#6847b2" stroke-width="3" stroke-linecap="round"/>
+<path d="M600.00 834.00L600.00 844.00" stroke="#6847b2" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M600.00 834.00L600.00 844.00" stroke="#6847b2" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="600.00" cy="839" r="6" stroke="white" stroke-width="1.5" fill="#6847b2"/>
+<text x="935" y="845" text-anchor="middle" fill="#6847b2" font-size="16" font-weight="650">+0.0 [+0.0, +0.0]</text>
+<text x="1150" y="845" text-anchor="middle" fill="#173150" font-size="16" font-weight="600">0 / 0 / 32</text>
+<rect x="16" y="864" width="1228" height="45" rx="8" fill="#eaf0f5"/>
+<text x="30" y="892" text-anchor="start" fill="#173150" font-size="16" font-weight="600">Taken away pairs</text>
+<text x="363" y="892" text-anchor="end" fill="#405a75" font-size="14" font-weight="450">32 groups</text>
+<path d="M408.00 886.00L792.00 886.00" stroke="#cbdae8" stroke-width="1" stroke-linecap="round"/>
+<path d="M600.00 863.00L600.00 909.00" stroke="#94aabe" stroke-width="1" stroke-linecap="round"/>
+<path d="M588.00 886.00L600.00 886.00" stroke="#6847b2" stroke-width="3" stroke-linecap="round"/>
+<path d="M588.00 881.00L588.00 891.00" stroke="#6847b2" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M600.00 881.00L600.00 891.00" stroke="#6847b2" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="596.00" cy="886" r="6" stroke="white" stroke-width="1.5" fill="#6847b2"/>
+<text x="935" y="892" text-anchor="middle" fill="#6847b2" font-size="16" font-weight="650">-0.5 [-1.6, +0.0]</text>
+<text x="1150" y="892" text-anchor="middle" fill="#173150" font-size="16" font-weight="600">0 / 1 / 31</text>
+<text x="30" y="943" text-anchor="start" fill="#173150" font-size="16" font-weight="450">Higher false-call rates are worse. A higher required-call rate alone does not show that the program produced a supported answer.</text>
+<text x="30" y="973" text-anchor="start" fill="#173150" font-size="16" font-weight="450">The lower rows require both a clean direct reply and a supported exact computation. One training trajectory per checkpoint.</text>
+</g>
+</svg>

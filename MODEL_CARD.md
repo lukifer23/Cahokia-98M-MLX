@@ -1,5 +1,15 @@
 # Cahokia model card
 
+## Elementary checkpoint at 40,783
+
+The corrected model trained on 46,215,168 additional natural targets and 20,048 elementary presentations. The [development comparison](docs/iii/ELEMENTARY_REVIEW.md) passed 14/14 elementary criteria and 11/13 companion requirements. Keep the qualified foundation for comparison. **Hold the elementary checkpoint at stage one.** It missed both the clean direct and record update requirements. It has seen 16.11% of the planned natural targets. This is an experimental model with no deployment or final evaluation claim.
+
+On 1,408 required requests the model made 1,003 valid calls. Only 545 had a supported result and exact terminated answer. Another 435 yielded wrong values and 23 matched accidentally. Clean direct answers fell to 524 of 1,216 with zero false calls. Edited programs reached 256/256, while current record computations fell to 3/128. The model gave the newly displayed value on both direct record questions in 48/64 scenarios, including when the other key changed. Direct time accuracy fell from 96/256 to zero and no complete temporal transition was correct. With a verified value supplied it answered 1,452/1,472 correctly. With the payload missing it hit the generation limit on all 64 trials.
+
+The full language review measured 1.394477 pooled and 1.254954 Python bits per byte. Relative to the preceding correction, pooled loss fell 0.536% and Python loss rose 0.013%. Python is a text likelihood measurement. No code execution score is implied. The later checkpoint has extra training and no equal-duration control. [Paired estimates](docs/iii/ELEMENTARY_REVIEW.md#natural-text-at-depth-two) · [Recovery](docs/iii/OPERATIONS.md#verifying-the-overnight-head)
+
+## Corrected foundation and transfer at 28,247
+
 **Stage-one training started from the qualified correction.** The [transfer review](docs/iii/EVALUATION.md#transfer-after-correction) of the 28,247 foundation found 577 supported exact responses on 1,408 required computations, 760 clean responses on 1,216 direct requests, and no false calls. All 1,150 invoked programs ran, but 527 returned a wrong value. Forcing dispatch exposed a decline in matching both operands of the first instruction. Clock transitions and complete register contrasts remained unsolved.
 
 The [greedy continuation study](docs/iii/EVALUATION.md#natural-continuation-and-recurrent-depth) reused the development documents. The correction matched all 16 target tokens on only one of 659 cuts. Python source was scored as text. The protected final evaluation remains sealed. These figures describe the checkpoint **before** elementary updates.

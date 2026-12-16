@@ -1,5 +1,40 @@
 # Cahokia III operating procedure
 
+## Verifying the overnight head
+
+The [elementary assessment](ELEMENTARY_REVIEW.md) closes the original Confluence window. Ledger rows 405–429 are accounted for, including the failed diagnostic at 421. Training row 428 stopped at its time bound with the paused flag true. Its signed completion is preserved. The immutable overnight pin and completed review close this stage to further admissions under that release, regardless of the remaining budget.
+
+Use the corrected lineage `f940ff32819340269d6bb8e8b1a5c22c894c127875eb0266d1e317400db90aa3`. The pinned overnight state at 40,783 is `d86e281ddfab4332655e39f3f555f8da8a1072d63625ab2ba32d3960d0a74177`. The previous generation at 39,770 is `daf9663b8c1746eff36f3f34f7e4271ee6b22e03f702fca69a18ea695e1b807c`. Keep both, the initial corrected foundation and its rolls, the immutable III rollback and all prior research evidence. The older `cahokia.iii` and `scripts.confluence` heads have separate identities.
+
+From a clean checkout on the original machine, inspect ownership, power, accounting and disk first.
+
+```sh
+git status --short --branch
+git rev-parse HEAD
+git worktree list
+date -u
+pmset -g batt
+uv run --frozen python -m scripts.confluence_analysis status
+uv run --frozen cahokia campaign-report
+uv run --frozen python -m scripts.confluence_analysis storage
+```
+
+The base projection includes temporary working room. It now exceeds the original cap. Inspect both the measured allocation and the separate signed forecast for the additional rolls, metadata, future rotation and the 15 GiB physical reserve. Recompute from actual occupied inodes on any future admission. The one contingency is at most 4 GiB above the base in total.
+
+With both locks released, no open row and the original private home available, compare the verified aggregate against its publication. This uses the original receipts, manifests, tensor and optimizer digests, journal, schedule, groups and decisions. It performs no model evaluation and spends no ticket.
+
+```sh
+uv run --frozen python -m scripts.confluence_analysis.elementary_result --private | cmp - docs/figures/iii-confluence-elementary-result.json
+```
+
+For public replay use `uv run --frozen python -m scripts.confluence_analysis.elementary_result` and `uv run --frozen python -m scripts.confluence_analysis.elementary_review`. These reconcile the counts, decision, paired effects and generated Markdown and SVG files. The [training record](ELEMENTARY_RESULTS.md) and [accounting](../figures/iii-confluence-accounting.json) can be checked independently.
+
+### Boundary for a future authorization
+
+A future release must authenticate the current ledger tail, training and review receipts, promotion, pins and the latest eligible generation before proposing work. Preserve the closed window. Bind new limits and a fresh single-use decision to the verified ancestry, actual source, remaining corpus, accepted event identities and stage-local work. For a continuation of this head, preserve all optimizer entries and clocks, the partial supervision period, the validation timer and stage one. Carry forward the unused sealed work without counting it as consumed. Extending past 44,247 requires committing the additional material identities.
+
+For this head, the next optimizer application is 40,784. The text cursor is 37,162, the event cursor is 3,605, and the first natural offset is 152,215,552. Reproduce local text index 11,283 at depth three, fraction 1.0, work `5276b53819f9352c0835885f61fbb47f9f513b6877ab30c548e53e3259eb67b1` and loss 3.7927980422973633 in a fresh process before applying it. Require the first covering publication and follow the [interruption procedure](#elementary-admission-and-recovery) on a later interruption. That procedure derives the next proof from the actual latest state. The figures here describe this handoff alone. Never remove the overnight pin, recycle an approval or rewind the existing lineage.
+
 ## Reading the elementary record
 
 Check [the most recent published aggregate](ELEMENTARY_RESULTS.md) against the live supervisor. A newer applied step may still be awaiting a save. A full 400-update block may end before the last durable application. Neither value changes the ledger charge. The signed worker status and training ledger are authoritative for live progress and elapsed compute.

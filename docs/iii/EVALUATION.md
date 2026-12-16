@@ -1,5 +1,35 @@
 # III development review
 
+## Elementary retention
+
+Row 429 reviewed the elementary model at 40,783 on the same 768 independent Standard scenarios and 168 document groups as the corrected foundation. The [full results](ELEMENTARY_REVIEW.md) include the comparisons against III, A, original III.1 and the correction. The [closing decision](CONFLUENCE.md#closing-decision-at-40783) preserves the native science pass, the exposure limit and both failed companion criteria separately.
+
+### Where success was lost
+
+Of 739 previously clean direct replies, 381 remained clean and 358 were lost. A further 143 became clean. The net change was −17.68 percentage points, paired 95% interval [−20.27, −15.07]. The corresponding independent groups improved on 25 roots, worsened on 178 and tied on 261. Neither model made a false call. Of 610 previously supported exact computations, 456 were retained. Of the 154 losses, the model declined 34 calls and made 120 unsupported calls. It gained 89. The net change was −4.62 points [−7.21, −2.20], with 52 improved, 96 worse and 284 tied groups. See [transitions on the same inputs](ELEMENTARY_REVIEW.md#changes-on-identical-autonomous-requests).
+
+| Family | Supported exact at 28,247 | At 40,783 | Change |
+| --- | ---: | ---: | ---: |
+| Edited programs | 208 | 256 | +48 |
+| Record updates | 66 | 3 | −63 |
+| Clock invariance | 168 | 142 | −26 |
+| Registers | 38 | 20 | −18 |
+| Actions | 112 | 109 | −3 |
+| Reduction | 18 | 15 | −3 |
+| Timed computation | 0 | 0 | 0 |
+
+The edited and record tasks test different behavior. The first changes an explicit operation or argument. The second requires selecting the current fact after one of two keys changes. The [program comparison](ELEMENTARY_REVIEW.md#updating-a-record) found that calls for current sums fell from 64 to one. Even forced dispatch gave zero supported sums. It chose multiplication 61 times and used the changed literal only once. On differences the model always called and chose subtraction, but only four programs used the changed literal and three bound both roles correctly. With the correct return supplied it read 61/64 sums and 64/64 differences exactly. These failures involve routing, operation selection and state tracking. A reader-only change would leave the incorrect programs intact.
+
+On paired direct retrievals the model repeated the newly displayed literal on both requests in 48/64 scenarios, up from eight. The request that changed the other key still required the original value. No scenario retained both correct answers, down from 25. [Native elementary exposure](DATA.md#actual-elementary-exposure) includes binding revisions and edited programs but omits this full contrast. The change of mixture, extra training and individual update order are confounded. The measurements cannot identify which caused the regression.
+
+### Clock, magnitude and language
+
+Direct time accuracy fell from 96/256 to zero. At 28,247 each scenario had the same output at every time setting and no correct transition. At 40,783 the call margin changed on all 64 scenarios, but only three responses changed across the threshold and none solved the transition. Correct clock invariance fell from 54 to 44 roots. Twenty-one time replies and one copy reply reached the length limit. With no supplied payload all 64 missing-payload controls reached that limit. None was exact at either checkpoint.
+
+The supplied-return decline of 18 replies comprises three two-digit, ten five-digit and five six-digit losses. Every verified sign was correct. All 264 registered three-digit cases remained exact. Five- and six-digit Standard results have only 17 and five presentations. On the larger focused panel, ordinary computations still gave 2,304 supported exact results, but only 2,136 clean direct and computational pairs. Renaming reduced complete pairs to 1,396. Both reversed phrasings elicited zero calls, and imposing a marker recovered no exact supported answers. The [paired comparison](ELEMENTARY_REVIEW.md#focused-operand-contrasts) resamples fact groups.
+
+The late [small health sample](ELEMENTARY_RESULTS.md#fixed-health-requests) overstated final Python degradation. On all 24 Python groups the relative pooled change was +0.013% from the correction, with nine groups improving and 15 worsening. The unweighted mean BPB difference was −0.0043 [−0.0290, +0.0167]. Across all 168 groups pooled BPB improved by 0.536%. The byte-weighted and group-weighted statistics answer different questions. These are development observations on the trained trajectory. The protected final evaluation remains sealed.
+
 ## Transfer after correction
 
 On 768 new scenarios the correction produced **577 supported exact responses in 1,408 computational requests**. The III foundation gave 215, A gave 246 and the first III.1 gave 367. The [registered transfer protocol](TRANSFER.md) changed the scenarios, vocabulary and arithmetic partition. All four checkpoints ran under the same native evaluator at depth two. These 5,696 presentations are separate from qualification and from the sealed final panel.

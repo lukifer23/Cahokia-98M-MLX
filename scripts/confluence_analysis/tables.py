@@ -25,13 +25,13 @@ def interval(r, factor=100, precision=2):
     return f"{mean} [{lo}, {hi}]"
 
 
-def native(arms, pairs, title):
+def native(arms, pairs, title, *, order=ARMS, columns=COLUMNS, subject="correction"):
     lines = ["## " + title, ""]
 
     def table(name, measures):
-        lines.extend(headers(name))
+        lines.extend(headers(name, columns))
         for label, metric in measures:
-            lines.append(row(label, *(metric(arms[k]) for k in ARMS)))
+            lines.append(row(label, *(metric(arms[k]) for k in order)))
         lines.append("")
 
     lines.append(
@@ -211,10 +211,10 @@ def native(arms, pairs, title):
         [
             "### " + title + " paired effects",
             "",
-            "Each cell gives the correction minus the named reference in percentage points, with the 95% paired interval. The second row for each measure gives groups with higher, lower and tied counts. Higher false calls are worse. Whole scenarios are sampled within family.\n",
+            f"Each cell gives the {subject} minus the named reference in percentage points, with the 95% paired interval. The second row for each measure gives groups with higher, lower and tied counts. Higher false calls are worse. Whole scenarios are sampled within family.\n",
         ]
     )
-    lines.extend(headers("Change, then higher / lower / tied", COLUMNS[:-1]))
+    lines.extend(headers("Change, then higher / lower / tied", columns[:-1]))
     for key, label in [
         ("required/called", "Required calls"),
         ("required/robust", "Supported"),
@@ -227,7 +227,7 @@ def native(arms, pairs, title):
         ("swapped/exact", "Same-sign swap"),
         ("opposite/exact", "Opposite sign"),
     ]:
-        stats = [pairs[k]["rates"][key] for k in ARMS[:-1]]
+        stats = [pairs[k]["rates"][key] for k in order[:-1]]
         lines.append(row(label, *(interval(v) for v in stats)))
         lines.append(
             row(
@@ -243,26 +243,26 @@ def row_reply(v):
     return f"{v['exact']} / {v['n']-v['terminated']}"
 
 
-def language(arms, pairs):
+def language(arms, pairs, *, order=ARMS, columns=COLUMNS):
     out = [
         "## Natural text at depth two",
         "",
         "All checkpoints used the same 209,164 labels in 168 development groups, with 24 groups per domain. Each pooled score is the ratio of the summed negative log likelihood in bits to the summed byte count. Lower bits per byte are better.\n",
-        *headers("Bits per byte"),
+        *headers("Bits per byte", columns),
     ]
     for k in sorted(arms["parent"]["language"]):
         out.append(
-            row(k.title(), *(f'{arms[arm]["language"][k]["bpb"]:.6f}' for arm in ARMS))
+            row(k.title(), *(f'{arms[arm]["language"][k]["bpb"]:.6f}' for arm in order))
         )
     out.extend(
         [
             "",
             "The first row per domain shows relative pooled change in percent. The second gives the absolute BPB change averaged over groups and its paired 95% interval. The last gives counts of improved, worse and tied groups. These estimates use different weighting.\n",
-            *headers("Correction vs reference", COLUMNS[:-1]),
+            *headers(columns[-1] + " vs reference", columns[:-1]),
         ]
     )
     for k in sorted(arms["parent"]["language"]):
-        stats = [pairs[arm]["language"][k] for arm in ARMS[:-1]]
+        stats = [pairs[arm]["language"][k] for arm in order[:-1]]
         out.append(row(k.title(), *(f'{v["pooled_relative"]:+.3%}' for v in stats)))
         out.append(row("Group mean", *(interval(v["group_mean"], 1, 4) for v in stats)))
         out.append(
@@ -355,13 +355,13 @@ def focused(base, prior, observed):
     return lines + [""]
 
 
-def changes(table, title):
+def changes(table, title, *, order=ARMS, columns=COLUMNS):
     lines = [
         "### " + title + " response changes",
         "",
         "This post hoc analysis compares generated token sequences including stopping behavior inside each root. Each cell gives counts of 64 roots. The equality pattern tests which answers match one another, regardless of correctness. Different tokenizations of the same text can count as a change. The last measure requires correct direct answers or supported exact computations on every listed request.",
         "",
-        *headers("Constant / expected equality pattern / all correct"),
+        *headers("Constant / expected equality pattern / all correct", columns),
     ]
     for k, label in [
         ("time", "Elapsed time"),
@@ -373,7 +373,7 @@ def changes(table, title):
         lines.append(
             row(
                 label,
-                *(cell(table[a][k], "identical", "pattern", "correct") for a in ARMS),
+                *(cell(table[a][k], "identical", "pattern", "correct") for a in order),
             )
         )
     lines.extend(
@@ -381,7 +381,7 @@ def changes(table, title):
             "",
             "Time and timed computation use the same prompt before, at and after a threshold, then with missing elapsed time. The first contrast requires a change and the second requires stability. Missing time requires a direct unknown response. Conditional choice has two pairs of matching targets. Record retrieval uses just its two direct members.",
             "",
-            *headers("Change at threshold / both correct / change after"),
+            *headers("Change at threshold / both correct / change after", columns),
         ]
     )
     for k, label in [("time", "Elapsed time"), ("integrated", "Timed computation")]:
@@ -395,7 +395,7 @@ def changes(table, title):
                         "boundary_both",
                         "wrong_extra_change",
                     )
-                    for a in ARMS
+                    for a in order
                 ),
             )
         )
@@ -404,7 +404,7 @@ def changes(table, title):
             "",
             "The next table contrasts any change in the first-token call margin, any switch between a call and a direct reply, and correct routing throughout. A margin change can be too small to affect the generated output.",
             "",
-            *headers("Margin changed / call changed / routing correct"),
+            *headers("Margin changed / call changed / routing correct", columns),
         ]
     )
     for k, label in [
@@ -417,7 +417,7 @@ def changes(table, title):
                 label,
                 *(
                     cell(table[a][k], "changed_margin", "changed_action", "routed")
-                    for a in ARMS
+                    for a in order
                 ),
             )
         )

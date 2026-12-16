@@ -1,12 +1,31 @@
 # Cahokia III.1 Confluence
 
+## Closing decision at 40,783
+
+**Retain the original III and repair III.1.** Preserve the [qualified correction at 28,247](#correction-decision) as the strongest reference under the full registered criteria. Preserve the [later elementary state](OPERATIONS.md#verifying-the-overnight-head) with its actual applied cursor. Row 429 closed the release. No further training or stage advancement occurred.
+
+| Decision | Observed | Result |
+| --- | --- | --- |
+| Elementary science | 14/14, including 64/64 action roots and 56/64 computation roots | Pass |
+| Original foundation checks | 10/10 | Pass |
+| Companion retrieval | 524/1,216 clean direct, minimum 626 | Fail |
+| Companion records | 3/128 supported exact, minimum 28 | Fail |
+| Remaining companion checks | 11/11, including zero false calls | Pass |
+| Natural exposure | 152,215,552/944,656,384, below the 30% minimum | Outside transition band |
+
+The [five-way review](ELEMENTARY_REVIEW.md) pairs all development requests. The 28,247 comparisons held natural exposure constant. Changes since then include both the stage transition and additional training. The [record analysis](ELEMENTARY_REVIEW.md#updating-a-record) identifies routing, operation choice and use of the latest value as distinct failures. Correct autonomous edits rose to 256/256. These results were retained without changing any threshold.
+
+![Paired elementary changes relative to the correction](../figures/iii-confluence-elementary-paired.svg)
+
+[Closed accounting](../figures/iii-confluence-accounting.json) · [Training record](ELEMENTARY_RESULTS.md) · [Public aggregate](../figures/iii-confluence-elementary-result.json) · [Evaluation and limitations](EVALUATION.md#elementary-retention)
+
 ## Elementary transition
 
-The corrected III.1 is the qualified successor. Its original III parent, matched A, failed first III.1 and corrected foundation remain immutable. The [transfer results](EVALUATION.md#transfer-after-correction) are diagnostic. Qualification rests on the [registered decision](#correction-decision) and its independent replay.
+The correction qualified as the successor at 28,247. Its original III parent, matched A, failed first III.1 and corrected foundation remain immutable. The [transfer results](EVALUATION.md#transfer-after-correction) are diagnostic. Qualification rests on the [registered decision](#correction-decision) and its independent replay.
 
 On December 16, row 427 sealed the [native schedule](ELEMENTARY.md) and advanced the cursor at update 28,247. Row 428 started [actual elementary training](PERFORMANCE.md#elementary-activation) from that state. The [rolling record](ELEMENTARY_RESULTS.md) covers complete throughput blocks, current exposure and signed health checks. Keep lineage `f940ff32819340269d6bb8e8b1a5c22c894c127875eb0266d1e317400db90aa3`. The [promotion evidence](../figures/iii-confluence-promotion.json) binds the first depth-two work and all planned identities. The [operating procedure](OPERATIONS.md#elementary-admission-and-recovery) governs live ownership, later saves and the independent closing review. No composition transition is possible in this window.
 
-**Eligible continuation.** The [elementary protocol](ELEMENTARY.md) binds the corrected endpoint, the independent verification and the original curriculum percentages. The stage transition and the first applied update have separate approvals. Use [current progress](PROGRESS.md) and the [stage recovery procedure](OPERATIONS.md#elementary-admission-and-recovery) for execution status.
+**Admission history.** The [elementary protocol](ELEMENTARY.md) binds the corrected endpoint, the independent verification and the original curriculum percentages. The stage transition and the first applied update have separate approvals. Use [current progress](PROGRESS.md) and the [stage recovery procedure](OPERATIONS.md#elementary-admission-and-recovery) for execution status.
 
 ## Correction decision
 

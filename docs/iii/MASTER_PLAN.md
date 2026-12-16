@@ -1,14 +1,8 @@
 # Cahokia III master plan
 
-**Stage one entered.** [Transfer evidence](EVALUATION.md#transfer-after-correction) and [promotion proofs](../figures/iii-confluence-promotion.json) are available. The qualified corrected lineage began native elementary training on row 428 at 106,000,384 consumed natural targets. The [following transition](ELEMENTARY.md#end-of-window-evaluation) requires both the authentic elementary gates and at least 30% exposure. This release ends with assessment before that band.
+**Stage one held at update 40,783.** The [registered correction](REPAIR.md) qualified at 28,247 after the original III.1 failed. The corrected model then trained for 12,536 elementary updates. The [closing review](ELEMENTARY_REVIEW.md) passed the native score thresholds but lost direct retrieval and record retention. Exposure reached 16.11%, below the 30–40% band for entry into composition. Row 429 closes the [overnight protocol](ELEMENTARY.md).
 
-**Elementary protocol registered.** The [transition](ELEMENTARY.md) keeps the qualified correction on its existing lineage. The original 30–40% band for entry into composition is beyond this overnight exposure ceiling. Use the [stage procedure](OPERATIONS.md#elementary-admission-and-recovery) and [live handoff](PROGRESS.md).
-
-**Corrected Confluence is qualified for elementary training.** The [registered correction](REPAIR.md) completed and passed on rows 419–420. Preserve the [immutable endpoint](CONFLUENCE.md#corrected-endpoint). Start the eligible continuation at the same optimizer clock, data cursor and natural schedule. The time and storage limits carry over. [Independent evidence](COMPARISON.md) · [Recovery](OPERATIONS.md#corrected-fork-admission-and-recovery)
-
-**Hold after the [matched review](CONFLUENCE.md#registered-decision--december-16).** At 28,247 the integrated candidate cleared the focused operand and three-digit thresholds but failed direct retrieval, unnecessary calls and Python retention. The complete comparison used 11,534,336 new natural targets. Its next cursor has 838,656,000 targets left on the registered stream. Preserve the parent at 25,175 and both 28,247 references. Any corrective comparison starting at the parent keeps this consumed work and its time on the record. Apply the same gates to each candidate.
-
-**III.1 release.** The new [Confluence protocol](CONFLUENCE.md) supersedes earlier execution limits only for this integrated successor. Keep III at 25,175. Preserve the original stage bands, tied vocabulary, clock, shared computation and training schedule. The first 64 qualification updates belong to the matched comparison.
+Preserve the [corrected foundation](CONFLUENCE.md#corrected-endpoint) for comparison and the original III rollback. The [overnight head](OPERATIONS.md#verifying-the-overnight-head) holds the actual cursor. The next scientific question is how to retain state-dependent answers during the native elementary mixture. Keep the tokenizer, clock, shared computation, bounded execution, hybrid optimizer and registered evaluation intact. [Progress](PROGRESS.md) · [Measured failure modes](EVALUATION.md#elementary-retention)
 
 ## Authority and sources
 
@@ -16,7 +10,7 @@ The operator approved active III development on December 14, 2026 and clarified 
 
 ## Current decision
 
-Both the [integrated comparison](CONFLUENCE.md#matched-endpoint--december-16) and [single correction](CONFLUENCE.md#corrected-endpoint) reached 28,247 at stage zero. Preserve both endpoints and control A. The correction requires the identical native Standard gates, all companion conditions and a separate verification before any stage decision. The operand study below is closed.
+The [matched comparison](CONFLUENCE.md#matched-endpoint--december-16), the [correction](CONFLUENCE.md#correction-decision) and its [independent verification](PROGRESS.md) are complete. Only the corrected fork advanced into elementary training. Preserve stage one and the verified record until a future release. The earlier operand studies below are closed.
 
 ## Earlier decision
 

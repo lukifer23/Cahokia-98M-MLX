@@ -1,5 +1,15 @@
 # Cahokia III engineering record
 
+## Overnight handoff · December 16
+
+**Hold at elementary update 40,783. Retain the original III and repair III.1.** The [full native review](ELEMENTARY_REVIEW.md) passed all 14 elementary criteria and all ten foundation checks. Two of the 13 companion checks failed. Clean retrieval scored 524 against a minimum of 626. Current record calculations scored 3 against a minimum of 28. The [qualified 28,247 correction](CONFLUENCE.md#correction-decision) remains the strongest registered reference. The [overnight head](OPERATIONS.md#verifying-the-overnight-head) is the latest recoverable state. Preserve both and the original III rollback.
+
+Row 429 closed at 11:27:44 UTC, with a verified fresh restore and all 12,536 applications reconciled. No worker or compute lock remained held. The pinned review is `cd0c4a63930fc2e275eef39ef1237943e6464c050fc6e8e0ff5b3e85bbf299e9`. Active compute across rows 405–429 totaled 28,159.404 of 28,800 seconds. The review closed the window with 640.596 seconds unspent. The original deadline was 12:30:03 UTC. Campaign balances stand at 341,713.756 broad and 182,584.701 other seconds. No additional campaign hours were applied. [All charges](../figures/iii-confluence-accounting.json)
+
+Further training requires a new release. The next investigation should compare retention of updated values, temporal controls and long returns at equal exposure. Use the [identified failures](EVALUATION.md#elementary-retention) and [exact recovery procedure](OPERATIONS.md#boundary-for-a-future-authorization). Do not advance into composition, recycle a decision, or train an unchanged recipe merely to spend time.
+
+## Elementary execution record
+
 **Training closed at 40,783.** Row 428 stopped at its active-time bound on December 16 at 11:17:25 UTC. The [journal and publication chain](ELEMENTARY_RESULTS.md) agree on all 12,536 elementary updates. No applied tail needed reconstruction. The approved schedule ceiling of 44,247 was a limit on material, with the time limit binding first. Row 429 then restored the published state and pinned the endpoint in its own process. Keep the 39,770 roll, both matched branches and the III rollback. The [review protocol](ELEMENTARY.md#end-of-window-evaluation) uses all 768 Standard scenarios. No further stage transition is available under this release.
 
 **Midway through the elementary run.** At 09:18 UTC the worker on row 428 had verified publication metadata through 34,533 at `047f66fadeb83c0fbf1f3934b8cfdf9ef2799b9497847239faa0d5cbe5748d51`. It linked to the 33,480 roll and covered 5,658 text and 628 event steps beyond the correction. The following application matched the saved work for local text index 5,658 at depth three. The [first fifteen blocks](ELEMENTARY_RESULTS.md#disjoint-training-blocks) averaged 3,273 synchronized natural targets/s. Three consecutive [health observations](ELEMENTARY_RESULTS.md#fixed-health-requests) had no false calls. The most recent of the three had just six clean direct answers, versus eleven on the same requests at the corrected foundation. Full review and independent material reconstruction remain necessary. Check [live ownership](OPERATIONS.md#elementary-admission-and-recovery) for any later progress.
@@ -26,7 +36,7 @@
 
 Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.md) before continuing. Log genuine check results and clean Git milestones here. Historical decisions stay closed. Engineering readiness and hardware qualification are separate.
 
-## Current handoff · Confluence
+## Matched window handoff · Confluence
 
 Rows 411–413 completed [all three inspections](EVALUATION.md#crossed-arithmetic-and-operand-roles) on the same revision. The [derivative comparison](PERFORMANCE.md#restored-endpoint-gradients-and-movement) and [public test accounting](OPERATIONS.md#public-test-accounting) cover the charged work through 414. Row 415 completed the [preregistered diagnostic](EVALUATION.md#retention-results). Training names removed every false call within the four-family subset. Conditional retrieval still failed. The long reader overran and neither alternative embedding improved Python. All prior pins are retained.
 
