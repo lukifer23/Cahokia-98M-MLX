@@ -117,6 +117,10 @@ def validate_journal(trail, schedule, h, origin):
     for offset, row in enumerate(trail.rows):
         i = row["ledger"]
         steps[i] = row
+        if offset == 0:
+            from .reproducibility import validate_opening
+
+            validate_opening(row, h.attempts[i])
         if row["stream"] == "event":
             if fingerprint(row["exposure"]) != schedule["events"][offset // 10]:
                 raise ValueError("changed labels")
@@ -269,6 +273,10 @@ def proposal(job, seconds=None, recover=False):
                 extras["diagnostic"] = prior(h, t)
                 end = start
             elif job in book.TRAIN:
+                from .reproducibility import opening
+
+                if t.state["update"] == BASE:
+                    extras["opening"] = opening(h)
                 end = QUALIFIED if job == "qualify" else END
                 if start > end or (c.folder() / "pins" / "endpoint").exists():
                     raise PermissionError("closed or exceeded candidate")

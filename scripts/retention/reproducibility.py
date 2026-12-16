@@ -93,3 +93,60 @@ def observe(plan, b, stepper, practice, p, guard):
         updates=0,
         diagnostic=plan["diagnostic"],
     )
+
+
+DIAGNOSTIC = "7cc3b0fd7cffae8656ba3174611736a7134402ee447a93111866633555950cec"
+
+
+def opening(history):
+    from . import book
+
+    if history.done.get("diagnose-cover") != 434 or history.chain.get("434") != DIAGNOSTIC:
+        raise ValueError("missing gradient evidence")
+    d = book.evidence(434)["data"]
+    checks = d["checks"]
+    if (
+        d["updates"] != 0
+        or d["unchanged"] != c.TENSORS
+        or len(checks) != REPEATS
+        or any(not all(z["matches_record"].values()) for z in checks)
+        or any(set(z["differences"]) != {"embedding"} for z in checks[1:])
+    ):
+        raise ValueError("different source of variation")
+    return dict(
+        diagnostic=DIAGNOSTIC,
+        maximum=128,
+        witness=d["diagnostic"]["witness"],
+        expected=d["diagnostic"]["expected"],
+    )
+
+
+def validate_opening(row, p):
+    """Verify the successful preview and the independently checked live result."""
+    i = row["ledger"]
+    spec = p["opening"]
+    w = check(read_json(c.home() / "opening" / f"{i}.json"), row["opening_proof"])
+    first = check(read_json(c.home() / "control-cover" / f"{i}.json"))
+    observed = w["observed"]
+    expected = spec["expected"]
+    if (
+        spec["diagnostic"] != DIAGNOSTIC
+        or w["diagnostic"] != DIAGNOSTIC
+        or not 1 <= len(observed) <= spec["maximum"]
+        or not w["matched"]
+        or any(r["state"] == expected for r in observed[:-1])
+        or w["work"] != row["work"]
+        or observed[-1]["state"] != expected
+        or observed[-1]["tensors"] != row["opening_digests"]
+        or first["ledger"] != i
+        or w["ledger"] != i
+        or first["decision"] != p["identity"]
+        or w["decision"] != p["identity"]
+        or w["expected"] != expected
+        or check(first["publication"])["state"] != expected
+        or check(first["comparison"])["identity"] != expected
+        or first["comparison"]["tensors"] != row["opening_digests"]
+        or row["matched_cover"] != expected
+    ):
+        raise ArithmeticError("unverified historical cover")
+    return w

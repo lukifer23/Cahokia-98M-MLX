@@ -98,7 +98,12 @@ def restored(plan, i, b, x, practice, guard):
     opt = new_optimizer(net)
     if restore(path, cfg, run, net, opt, state["identity"]) != state:
         raise ValueError("different restored branch")
-    stepper = Stepper(net, opt)
+    if plan["job"] in book.TRAIN and state["update"] == BASE:
+        from .opening import MatchedOpening
+
+        stepper = MatchedOpening(net, opt, plan, i, b.rows[0], guard)
+    else:
+        stepper = Stepper(net, opt)
     p = verify_boundary(cfg, run, state)
     proof = practice.proof(stepper, p)
     # Use the control's probe order before capturing the restored tensor digests.
@@ -273,6 +278,8 @@ def train(plan, i, b, x, practice, stepper, p, state, guard, limits, progress):
                 raise InterruptedError("recovery paused")
             rec = native.apply(practice, stepper, p)
             recovery.verify_rebuilt(old, rec)
+            if "opening_digests" in old and digests(net, stepper.opt) != old["opening_digests"]:
+                raise ArithmeticError("reconstructed opening tensor mismatch")
             p = advance(old)
             replayed += 1
             if (
@@ -326,6 +333,7 @@ def train(plan, i, b, x, practice, stepper, p, state, guard, limits, progress):
                 p = advance(rec)
                 if offset == 0:
                     rec["matched_cover"] = first_cover(b, stepper, practice, p, plan, i)
+                    rec["opening_proof"] = stepper.witness["identity"]
                 if offset in (0, 8, 9):
                     rec["opening_digests"] = digests(net, stepper.opt)
                 journal.append(rec)

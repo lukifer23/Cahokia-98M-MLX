@@ -1,5 +1,13 @@
 # Cahokia III operating procedure
 
+## Exact reproduction of the first elementary update
+
+The new run starts at the corrected 28,247 pin. Two attempts on rows 432 and 433 restored both incoming proofs and passed the first recorded gradient checks. Both stopped in memory at the stricter, reconstructed control hash. Neither appended an application. Keep their empty journals and failure evidence. The publication for 28,248 survived the control's normal rotation. Its old tensor files did not.
+
+With the optimizer held fixed, [four backward passes](../../scripts/retention/reproducibility.py) on row 434 returned four different gradient digests. Compared with the first pass, 6, 7 and 5 values differed. Every difference involved the embedding, in two rows with within-microbatch token multiplicities of 9 and 30. Maximum absolute difference was 1.1642 × 10⁻¹⁰. All recorded losses, norms, clipping multipliers and group statistics agreed exactly. This is consistent with order-sensitive accumulation. The trace does not identify a specific Metal kernel.
+
+Before observing any changed training batch, [the admission amendment](../../scripts/retention/amendment.py) binds the failure receipts, diagnosis, original code and replacement hashes. The [opening check](../../scripts/retention/opening.py) permits up to 128 native backward evaluations of only this first natural batch. For each complete unaltered gradient, project the native optimizer result on detached state. Accept only the first whose tensor digests reproduce the **exact** historical signed publication, including its original metadata. Recheck the live inputs before the single application and independently verify the actual resulting tensors and next loss against that same publication. No tolerance, per-entry mixing, endpoint selection or optimizer update during projection. All time counts, including mismatches. No change to training data, optimizer, model, later steps, gates or scope. The existing recovery checks on subsequent applications remain strict.
+
 ## Matched retention operations
 
 The [registered comparison](RETENTION.md) owns an independent private tree named `elementary-retention-v1` under III runs. The old followup manager has closed. Its ledger history is authenticated with a boundary at row 429. Run status and storage on the original machine with the frozen environment. Replay requires exclusive access. The archive command reproduces the historical elementary report without applying later decisions to the historical manager.

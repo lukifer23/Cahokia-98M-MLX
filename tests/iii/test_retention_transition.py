@@ -13,10 +13,14 @@ class Transition(TestCase):
         registered = dict(
             source=change.ORIGINAL, scripts=frozen, protocol=custody.protocol(), manifest="a" * 64
         )
-        chain = {"432": change.FAILURE, "433": change.reproducibility.FAILED}
+        chain = {
+            "432": change.FAILURE,
+            "433": change.reproducibility.FAILED,
+            "434": change.reproducibility.DIAGNOSTIC,
+        }
         obj = check(change.verify_transition(registered, current, chain))
         self.assertEqual(obj["manifest"], registered["manifest"])
-        for k in frozen:
+        for k in (*frozen, *change.OPENING):
             with self.assertRaises(ValueError):
                 change.verify_transition(registered, {**current, k: "0" * 64}, chain)
         with self.assertRaises(ValueError):
