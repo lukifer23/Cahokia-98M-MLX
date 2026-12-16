@@ -1,5 +1,11 @@
 # Cahokia III engineering measurements
 
+## Completed elementary training window
+
+Row 428 on `c1850afe9275ba1501b1f600ca2123f5be5ff56e` took 14,421.160 seconds including all saves and health checks. It completed 11,283 text and 1,253 procedural steps. Throughput was **3,204.68 natural targets/s charged**. The [31 full blocks](ELEMENTARY_RESULTS.md#disjoint-training-blocks) averaged 3,274.42 synchronized targets/s including cold paths. None reached the 95% warning threshold. The final 136 applications contribute to the charged rate. Peak MLX allocation was 2,589,356,764 bytes (2.412 GiB). The final live status recorded AC power, no thermal warning and 0.25 MiB swap used.
+
+Thirteen save operations took 49.967 seconds in the training loop. Eight health evaluations took 46.589 seconds. These times are included in the ledger charge. The final state is `d86e281ddfab4332655e39f3f555f8da8a1072d63625ab2ba32d3960d0a74177`. It links to `daf9663b8c1746eff36f3f34f7e4271ee6b22e03f702fca69a18ea695e1b807c` at 39,770. Row 429 reproduced the final tensor identities, local text index 11,283, depth three and loss 3.7927980422973633 before assessing it. The cumulative text count is 37,162 and the event count is 3,605. [Recovery and ownership](OPERATIONS.md#elementary-admission-and-recovery)
+
 ## Elementary losses by training depth through 39,770
 
 The 39,770 save covered 1,152 elementary event updates. The [eighth health observation](ELEMENTARY_RESULTS.md#fixed-health-requests) at 39,608 scored 1.41139 pooled and 1.35627 Python BPB. Both exceed the corresponding values of 1.36603 and 1.24577 at the correction. These are 14 and two repeated document groups respectively. Use the full development comparison to judge language retention.
