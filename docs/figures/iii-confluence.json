@@ -1,0 +1,438 @@
+{
+  "attempts": {
+    "406": {
+      "peak": 2595841753,
+      "restore_seconds": 1.8469593329937197,
+      "save_seconds": 5.828791624982841,
+      "saves": 2,
+      "seconds": 90.57546187500702
+    },
+    "407": {
+      "peak": 2596384285,
+      "restore_seconds": 2.220958709018305,
+      "save_seconds": 13.382801750965882,
+      "saves": 3,
+      "seconds": 1316.6508006249787
+    }
+  },
+  "charged_rate": 3117.3494390352485,
+  "checkpoint": "b8ff51c9892a9e92689c34dae0c8d666c36494c900b1a85e3b66b46caa4e4ff4",
+  "complete": false,
+  "counts": {
+    "assistant": 6194,
+    "calls": 709,
+    "fields": 2908,
+    "natural": 4386816,
+    "places": 3216,
+    "returns": 905,
+    "routing": 1372,
+    "rows": 1568
+  },
+  "health": [
+    {
+      "candidate": {
+        "counts": {
+          "accidental": 1,
+          "accidental_joint": 1,
+          "called": 18,
+          "clean": 4,
+          "declined_exact": 1,
+          "declined_wrong": 4,
+          "direct": 18,
+          "false": 4,
+          "false_valid": 4,
+          "historical_invariance": 0,
+          "joint": 2,
+          "miss": 10,
+          "required": 23,
+          "supported": 2,
+          "supported_invariance": 0,
+          "untested": 0,
+          "valid": 18,
+          "wrong_value": 15
+        },
+        "language": {
+          "pooled": {
+            "bpb": 1.4816737360340797,
+            "groups": 14
+          },
+          "python": {
+            "bpb": 1.4513692767884923,
+            "groups": 2
+          }
+        },
+        "temporal_false": 4,
+        "update": 25351,
+        "verified": {
+          "exact": 22,
+          "total": 24
+        }
+      },
+      "control": {
+        "counts": {
+          "accidental": 1,
+          "accidental_joint": 1,
+          "called": 10,
+          "clean": 9,
+          "declined_exact": 1,
+          "declined_wrong": 12,
+          "direct": 18,
+          "false": 0,
+          "false_valid": 0,
+          "historical_invariance": 1,
+          "joint": 5,
+          "miss": 9,
+          "required": 23,
+          "supported": 5,
+          "supported_invariance": 1,
+          "untested": 0,
+          "valid": 10,
+          "wrong_value": 4
+        },
+        "language": {
+          "pooled": {
+            "bpb": 1.4522784768953394,
+            "groups": 14
+          },
+          "python": {
+            "bpb": 1.3663485798277124,
+            "groups": 2
+          }
+        },
+        "temporal_false": 0,
+        "update": 28247,
+        "verified": {
+          "exact": 22,
+          "total": 24
+        }
+      },
+      "parent": {
+        "counts": {
+          "accidental": 1,
+          "accidental_joint": 1,
+          "called": 10,
+          "clean": 8,
+          "declined_exact": 0,
+          "declined_wrong": 13,
+          "direct": 18,
+          "false": 0,
+          "false_valid": 0,
+          "historical_invariance": 1,
+          "joint": 4,
+          "miss": 10,
+          "required": 23,
+          "supported": 5,
+          "supported_invariance": 1,
+          "untested": 0,
+          "valid": 10,
+          "wrong_value": 4
+        },
+        "language": {
+          "pooled": {
+            "bpb": 1.4310626611300294,
+            "groups": 14
+          },
+          "python": {
+            "bpb": 1.3173742115526752,
+            "groups": 2
+          }
+        },
+        "temporal_false": 0,
+        "update": 25175,
+        "verified": {
+          "exact": 20,
+          "total": 24
+        }
+      }
+    }
+  ],
+  "relative_event_movement": {
+    "blend": {
+      "median": 0.030788608733417384,
+      "n": 7
+    },
+    "blocks.0.q.weight": {
+      "median": 0.0027121024853908834,
+      "n": 8
+    },
+    "blocks.5.q.weight": {
+      "median": 0.003200607798336025,
+      "n": 8
+    },
+    "clock.weight": {
+      "median": 0.0012857431115084442,
+      "n": 8
+    },
+    "reader.output.weight": {
+      "median": 0.0017037588747235229,
+      "n": 8
+    },
+    "reader.progress.remaining": {
+      "median": 0.022662487547796744,
+      "n": 7
+    },
+    "selector.conv": {
+      "median": 0.0038035224640488065,
+      "n": 8
+    },
+    "writer.weight": {
+      "median": 0.0009528068477646717,
+      "n": 8
+    }
+  },
+  "seconds": 1407.2262624999858,
+  "signs": {
+    "negative": 427,
+    "positive": 421,
+    "zero": 57
+  },
+  "streams": {
+    "event": {
+      "clipped": 92,
+      "components": {
+        "blend": {
+          "median": 0.14461811631917953,
+          "n": 98,
+          "p10": 0.019586530700325965,
+          "p90": 1.1193987607955933
+        },
+        "bridge": {
+          "median": 1.6592627616773825e-05,
+          "n": 98,
+          "p10": 1.546795397189271e-06,
+          "p90": 0.0005510936840437353
+        },
+        "clock": {
+          "median": 0.0020379971247166395,
+          "n": 98,
+          "p10": 0.0007717828149907291,
+          "p90": 0.004441499011591077
+        },
+        "embedding": {
+          "median": 1.3617303967475891,
+          "n": 98,
+          "p10": 0.5662175953388214,
+          "p90": 2.3413281202316285
+        },
+        "final_norm": {
+          "median": 0.09294121712446213,
+          "n": 98,
+          "p10": 0.01401971634477377,
+          "p90": 0.6898797392845154
+        },
+        "message": {
+          "median": 0.04486923851072788,
+          "n": 98,
+          "p10": 0.0,
+          "p90": 0.3731754422187805
+        },
+        "outer": {
+          "median": 1.611911654472351,
+          "n": 98,
+          "p10": 0.5855639517307282,
+          "p90": 3.905048370361328
+        },
+        "reader": {
+          "median": 0.39010193943977356,
+          "n": 98,
+          "p10": 0.05068353973329067,
+          "p90": 7.278133058547974
+        },
+        "selector": {
+          "median": 0.08957413211464882,
+          "n": 98,
+          "p10": 0.023093384876847266,
+          "p90": 0.3464689999818802
+        },
+        "shared": {
+          "median": 0.4698411077260971,
+          "n": 98,
+          "p10": 0.13833169788122177,
+          "p90": 1.820899784564972
+        },
+        "writer": {
+          "median": 0.9265260100364685,
+          "n": 98,
+          "p10": 0.026816453132778407,
+          "p90": 2.2435558080673217
+        }
+      },
+      "global_norm": {
+        "median": 3.3363736867904663,
+        "n": 98,
+        "p10": 1.4169550895690919,
+        "p90": 9.463582038879395
+      },
+      "losses": {
+        "assistant": {
+          "count": 6194,
+          "nll": 0.23143719650340688
+        },
+        "direct": {
+          "count": 2269,
+          "nll": 0.3407226688437469
+        },
+        "fields": {
+          "count": 2908,
+          "nll": 0.44398923698899834
+        },
+        "left": {
+          "count": 733,
+          "nll": 0.2603832841069421
+        },
+        "marker": {
+          "count": 709,
+          "nll": 0.21737345091320331
+        },
+        "opcode": {
+          "count": 1442,
+          "nll": 0.5960748042523722
+        },
+        "places": {
+          "count": 3216,
+          "nll": 0.11497115489299321
+        },
+        "returned": {
+          "count": 3216,
+          "nll": 0.15743298757825955
+        },
+        "right": {
+          "count": 733,
+          "nll": 0.3284036701743327
+        },
+        "routing": {
+          "count": 1372,
+          "nll": 0.5037599917380383
+        },
+        "termination": {
+          "count": 1568,
+          "nll": 0.11482536088195568
+        }
+      },
+      "multiplier": {
+        "median": 0.2997313939766895,
+        "n": 98,
+        "p10": 0.10616219579061503,
+        "p90": 0.7088014820809997
+      },
+      "steps": 98,
+      "times": {
+        "forward_backward_seconds": 48.188224871992134,
+        "optimizer_seconds": 26.86064908700064,
+        "preparation_seconds": 0.8801796698826365,
+        "reduction_seconds": 1.287688253680244,
+        "synchronized_seconds": 76.54324600513792
+      }
+    },
+    "text": {
+      "clipped": 964,
+      "components": {
+        "blend": {
+          "median": 0.0,
+          "n": 1071,
+          "p10": 0.0,
+          "p90": 0.0
+        },
+        "bridge": {
+          "median": 0.0,
+          "n": 1071,
+          "p10": 0.0,
+          "p90": 0.0
+        },
+        "clock": {
+          "median": 0.0007820148020982742,
+          "n": 1071,
+          "p10": 0.0005689825629815459,
+          "p90": 0.0011760387569665909
+        },
+        "embedding": {
+          "median": 1.0001360177993774,
+          "n": 1071,
+          "p10": 0.8454020023345947,
+          "p90": 1.3316993713378906
+        },
+        "final_norm": {
+          "median": 0.08423471450805664,
+          "n": 1071,
+          "p10": 0.04786526411771774,
+          "p90": 0.16380511224269867
+        },
+        "message": {
+          "median": 0.016120726242661476,
+          "n": 1071,
+          "p10": 0.0,
+          "p90": 0.02355501800775528
+        },
+        "outer": {
+          "median": 0.5841156244277954,
+          "n": 1071,
+          "p10": 0.49960970878601074,
+          "p90": 0.763556718826294
+        },
+        "reader": {
+          "median": 0.0,
+          "n": 1071,
+          "p10": 0.0,
+          "p90": 0.0
+        },
+        "selector": {
+          "median": 0.0,
+          "n": 1071,
+          "p10": 0.0,
+          "p90": 0.0
+        },
+        "shared": {
+          "median": 0.08103755116462708,
+          "n": 1071,
+          "p10": 0.06935077160596848,
+          "p90": 0.10988128930330276
+        },
+        "writer": {
+          "median": 0.0,
+          "n": 1071,
+          "p10": 0.0,
+          "p90": 0.0
+        }
+      },
+      "global_norm": {
+        "median": 1.1685353517532349,
+        "n": 1071,
+        "p10": 1.0003643035888672,
+        "p90": 1.533694863319397
+      },
+      "losses": {
+        "natural": {
+          "count": 4386816,
+          "nll": 3.6434503822656126
+        }
+      },
+      "multiplier": {
+        "median": 0.8557721411676852,
+        "n": 1071,
+        "p10": 0.6520201794480072,
+        "p90": 0.999635829079906
+      },
+      "steps": 1071,
+      "times": {
+        "forward_backward_seconds": 969.3660220804159,
+        "optimizer_seconds": 293.8703604947077,
+        "preparation_seconds": 1.4728775679250248,
+        "reduction_seconds": 15.629627681395505,
+        "synchronized_seconds": 1281.0340210016002
+      }
+    }
+  },
+  "synchronized_rate": 3231.356407191685,
+  "synchronized_seconds": 1357.577267006738,
+  "update": 26344,
+  "updates": 1169,
+  "version": "confluence-v1",
+  "widths": [
+    243,
+    422,
+    183,
+    38,
+    18,
+    1
+  ]
+}

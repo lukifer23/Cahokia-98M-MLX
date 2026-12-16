@@ -13,6 +13,26 @@ from scripts.confluence import practice, spec
 
 
 class Release(unittest.TestCase):
+    def test_training_report(self):
+        from copy import deepcopy
+        import json
+        from pathlib import Path
+        from scripts.iii_confluence_report import verify
+
+        path = Path(__file__).resolve().parents[2] / "docs/figures/iii-confluence.json"
+        data = json.loads(path.read_text())
+        verify(data)
+        for key in ("clean", "joint", "required"):
+            altered = deepcopy(data)
+            altered["health"][0]["candidate"]["counts"][key] += 1
+            with self.assertRaises(ValueError):
+                verify(altered)
+        for key in ("charged_rate", "updates", "seconds"):
+            with self.assertRaises(ValueError):
+                verify(dict(data, **{key: data[key] + 1}))
+        with self.assertRaises(ValueError):
+            verify(dict(data, health=[]))
+
     def test_schedule(self):
         cfg, tok, engine = spec.config(), tokenizer(), DecimalEngine()
         total = Counter()

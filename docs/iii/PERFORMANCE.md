@@ -15,6 +15,18 @@ The 1,568 procedural presentations supplied 6,194 assistant labels, 2,908 progra
 
 At 25,351 the small health sample contained 41 autonomous requests. Of 18 direct requests, four were clean and four triggered unnecessary calls. Of 23 requiring computation, 18 triggered a call and two combined supported execution with an exact terminated answer. One required request was exact without calling and earned neither direct nor joint credit. This sample predates the pause by 993 steps. The registered full Standard assessment remains pending.
 
+**Exploratory comparison on identical inputs.** We joined the health sample to the two stored Standard reviews by scenario, member, intervention and document identity. These checkpoints have different training exposures. The sample includes one scenario per family, with 14 language groups including only two Python groups. It cannot establish a retention verdict.
+
+| Checkpoint | Required calls /23 | Supported exact /23 | Verified return exact /24 | Clean direct /18 | False calls /18 | Pooled BPB | Python BPB |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| III parent 25,175 | 10 | 4 | 20 | 8 | 0 | 1.4311 | 1.3174 |
+| Control A 28,247 | 10 | 5 | 22 | 9 | 0 | 1.4523 | 1.3663 |
+| III.1 health 25,351 | 18 | 2 | 22 | 4 | 4 | 1.4817 | 1.4514 |
+
+All four false calls occurred on one temporal question under four clock settings. All 18 required calls executed successfully in the sandbox, yet 15 gave the wrong value and one matched accidentally. Accurate responses when supplied a verified result coexist with poor autonomous computation. Check whether this pattern persists across independent roots in the full review.
+
+[Aggregate data](../figures/iii-confluence.json) include timing, losses, clipping and sampled relative parameter changes. The movement statistic divides each measured event update norm by the preceding weight norm and omits zero denominators. Reproduce from the matching private checkpoint with both locks free using `uv run --frozen python -m scripts.iii_confluence_report`. Run `uv run --frozen python -m unittest tests.iii.test_confluence.Release.test_training_report` anywhere with the public dependencies to check the released arithmetic and rejection cases.
+
 ## Public CPU profile · December 14, 2026
 
 M3 Pro, MLX 0.32.5, production parameterization, public inputs, random initialization. All times below are milliseconds. Each column reports medians over three independent fresh processes with a single precision setting. The profile synchronizes each component. It includes no campaign step and checks both state digests. Repeat the following commands sequentially three times.
