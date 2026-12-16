@@ -12,6 +12,10 @@ At 34,515 the same requests produced 86/152 clean direct replies, zero false cal
 
 On the extra long results all signs, widths and terminations were correct under supplied returns, with 9/16 exact magnitudes. The time score of 8/32 came entirely from missing-clock answers. The model still gave the same response on all three present clocks within each root. Reusing this panel tracks change over time without increasing its independent sample size.
 
+At 37,649 the [same eight roots per family](RETENTION_TRAINING.md#fixed-quarter-checks) gave 86/152 clean direct answers, zero false calls and 93/176 supported exact computations. All 16 long results and 184 Standard verified returns were exact. Complete direct record pairs fell to 2/8. Four sums used the correct operands in exchanged order. The [reference generator](../../src/cahokia/iii/events.py) puts the revision first for addition. The unchanged evaluator accepts the structural equivalence and awards four joint successes even though none matched both addresses in reference order. Four differences also succeeded. No time root had a correct transition or missing-clock answer in this check.
+
+![Fixed retention measurements](../figures/iii-retention-checks.svg)
+
 ## Elementary retention
 
 Row 429 reviewed the elementary model at 40,783 on the same 768 independent Standard scenarios and 168 document groups as the corrected foundation. The [full results](ELEMENTARY_REVIEW.md) include the comparisons against III, A, original III.1 and the correction. The [closing decision](CONFLUENCE.md#closing-decision-at-40783) preserves the native science pass, the exposure limit and both failed companion criteria separately.

@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 768" role="img" aria-labelledby="title desc">
+<title id="title">How the same 96 scenarios changed during training</title><desc id="desc">Eight roots per family. Each column uses the same requests. The last three show the revised curriculum.</desc>
+<rect width="1140" height="768" fill="#f6f8fa" rx="14"/>
+<g font-family="-apple-system,BlinkMacSystemFont,DejaVu Sans,sans-serif" fill="#132944">
+<text x="34.00" y="36.00" font-weight="650" font-size="15" fill="#435b72" text-anchor="start">CAHOKIA  /  III.1      •      RETENTION    /    FIXED DEVELOPMENT SAMPLE</text>
+<text x="34.00" y="80.00" font-weight="700" font-size="31" fill="#132944" text-anchor="start">How the same 96 scenarios changed during training</text>
+<text x="34.00" y="114.00" font-weight="450" font-size="17" fill="#435b72" text-anchor="start">Eight roots per family. Each column uses the same requests. The last three show the revised curriculum.</text>
+<text x="341.00" y="165.00" font-weight="650" font-size="17" fill="#7043b7" text-anchor="middle">Correction</text>
+<text x="341.00" y="188.00" font-weight="500" font-size="14" fill="#435b72" text-anchor="middle">28,247</text>
+<text x="505.00" y="165.00" font-weight="650" font-size="17" fill="#3d5d84" text-anchor="middle">Old endpoint</text>
+<text x="505.00" y="188.00" font-weight="500" font-size="14" fill="#435b72" text-anchor="middle">40,783</text>
+<text x="669.00" y="165.00" font-weight="650" font-size="17" fill="#007565" text-anchor="middle">25%</text>
+<text x="669.00" y="188.00" font-weight="500" font-size="14" fill="#435b72" text-anchor="middle">31,381</text>
+<text x="833.00" y="165.00" font-weight="650" font-size="17" fill="#007565" text-anchor="middle">50%</text>
+<text x="833.00" y="188.00" font-weight="500" font-size="14" fill="#435b72" text-anchor="middle">34,515</text>
+<text x="997.00" y="165.00" font-weight="650" font-size="17" fill="#007565" text-anchor="middle">75%</text>
+<text x="997.00" y="188.00" font-weight="500" font-size="14" fill="#435b72" text-anchor="middle">37,649</text>
+<text x="34.00" y="236.00" font-weight="600" font-size="17" fill="#132944" text-anchor="start">Clean direct</text>
+<text x="341.00" y="228.00" font-weight="620" font-size="16" fill="#7043b7" text-anchor="middle">92/152</text>
+<rect x="282.00" y="237.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<rect x="282.00" y="237.00" width="71.42" height="8.00" rx="3" fill="#7043b7"/>
+<text x="505.00" y="228.00" font-weight="620" font-size="16" fill="#3d5d84" text-anchor="middle">61/152</text>
+<rect x="446.00" y="237.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<rect x="446.00" y="237.00" width="47.36" height="8.00" rx="3" fill="#3d5d84"/>
+<text x="669.00" y="228.00" font-weight="620" font-size="16" fill="#007565" text-anchor="middle">88/152</text>
+<rect x="610.00" y="237.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<rect x="610.00" y="237.00" width="68.32" height="8.00" rx="3" fill="#007565"/>
+<text x="833.00" y="228.00" font-weight="620" font-size="16" fill="#007565" text-anchor="middle">86/152</text>
+<rect x="774.00" y="237.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<rect x="774.00" y="237.00" width="66.76" height="8.00" rx="3" fill="#007565"/>
+<text x="997.00" y="228.00" font-weight="620" font-size="16" fill="#007565" text-anchor="middle">86/152</text>
+<rect x="938.00" y="237.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<rect x="938.00" y="237.00" width="66.76" height="8.00" rx="3" fill="#007565"/>
+<text x="34.00" y="292.00" font-weight="600" font-size="17" fill="#132944" text-anchor="start">Joint computation</text>
+<text x="341.00" y="284.00" font-weight="620" font-size="16" fill="#7043b7" text-anchor="middle">77/176</text>
+<rect x="282.00" y="293.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<rect x="282.00" y="293.00" width="51.62" height="8.00" rx="3" fill="#7043b7"/>
+<text x="505.00" y="284.00" font-weight="620" font-size="16" fill="#3d5d84" text-anchor="middle">63/176</text>
+<rect x="446.00" y="293.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<rect x="446.00" y="293.00" width="42.24" height="8.00" rx="3" fill="#3d5d84"/>
+<text x="669.00" y="284.00" font-weight="620" font-size="16" fill="#007565" text-anchor="middle">87/176</text>
+<rect x="610.00" y="293.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<rect x="610.00" y="293.00" width="58.33" height="8.00" rx="3" fill="#007565"/>
+<text x="833.00" y="284.00" font-weight="620" font-size="16" fill="#007565" text-anchor="middle">105/176</text>
+<rect x="774.00" y="293.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<rect x="774.00" y="293.00" width="70.40" height="8.00" rx="3" fill="#007565"/>
+<text x="997.00" y="284.00" font-weight="620" font-size="16" fill="#007565" text-anchor="middle">93/176</text>
+<rect x="938.00" y="293.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<rect x="938.00" y="293.00" width="62.35" height="8.00" rx="3" fill="#007565"/>
+<text x="34.00" y="348.00" font-weight="600" font-size="17" fill="#132944" text-anchor="start">Both record replies</text>
+<text x="341.00" y="340.00" font-weight="620" font-size="16" fill="#7043b7" text-anchor="middle">4/8</text>
+<rect x="282.00" y="349.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<rect x="282.00" y="349.00" width="59.00" height="8.00" rx="3" fill="#7043b7"/>
+<text x="505.00" y="340.00" font-weight="620" font-size="16" fill="#3d5d84" text-anchor="middle">0/8</text>
+<rect x="446.00" y="349.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<text x="669.00" y="340.00" font-weight="620" font-size="16" fill="#007565" text-anchor="middle">8/8</text>
+<rect x="610.00" y="349.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<rect x="610.00" y="349.00" width="118.00" height="8.00" rx="3" fill="#007565"/>
+<text x="833.00" y="340.00" font-weight="620" font-size="16" fill="#007565" text-anchor="middle">6/8</text>
+<rect x="774.00" y="349.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<rect x="774.00" y="349.00" width="88.50" height="8.00" rx="3" fill="#007565"/>
+<text x="997.00" y="340.00" font-weight="620" font-size="16" fill="#007565" text-anchor="middle">2/8</text>
+<rect x="938.00" y="349.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<rect x="938.00" y="349.00" width="29.50" height="8.00" rx="3" fill="#007565"/>
+<text x="34.00" y="404.00" font-weight="600" font-size="17" fill="#132944" text-anchor="start">Record computation</text>
+<text x="341.00" y="396.00" font-weight="620" font-size="16" fill="#7043b7" text-anchor="middle">9/16</text>
+<rect x="282.00" y="405.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<rect x="282.00" y="405.00" width="66.38" height="8.00" rx="3" fill="#7043b7"/>
+<text x="505.00" y="396.00" font-weight="620" font-size="16" fill="#3d5d84" text-anchor="middle">0/16</text>
+<rect x="446.00" y="405.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<text x="669.00" y="396.00" font-weight="620" font-size="16" fill="#007565" text-anchor="middle">4/16</text>
+<rect x="610.00" y="405.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<rect x="610.00" y="405.00" width="29.50" height="8.00" rx="3" fill="#007565"/>
+<text x="833.00" y="396.00" font-weight="620" font-size="16" fill="#007565" text-anchor="middle">5/16</text>
+<rect x="774.00" y="405.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<rect x="774.00" y="405.00" width="36.88" height="8.00" rx="3" fill="#007565"/>
+<text x="997.00" y="396.00" font-weight="620" font-size="16" fill="#007565" text-anchor="middle">8/16</text>
+<rect x="938.00" y="405.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<rect x="938.00" y="405.00" width="59.00" height="8.00" rx="3" fill="#007565"/>
+<text x="34.00" y="460.00" font-weight="600" font-size="17" fill="#132944" text-anchor="start">Register computation</text>
+<text x="341.00" y="452.00" font-weight="620" font-size="16" fill="#7043b7" text-anchor="middle">5/32</text>
+<rect x="282.00" y="461.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<rect x="282.00" y="461.00" width="18.44" height="8.00" rx="3" fill="#7043b7"/>
+<text x="505.00" y="452.00" font-weight="620" font-size="16" fill="#3d5d84" text-anchor="middle">2/32</text>
+<rect x="446.00" y="461.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<rect x="446.00" y="461.00" width="7.38" height="8.00" rx="3" fill="#3d5d84"/>
+<text x="669.00" y="452.00" font-weight="620" font-size="16" fill="#007565" text-anchor="middle">23/32</text>
+<rect x="610.00" y="461.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<rect x="610.00" y="461.00" width="84.81" height="8.00" rx="3" fill="#007565"/>
+<text x="833.00" y="452.00" font-weight="620" font-size="16" fill="#007565" text-anchor="middle">32/32</text>
+<rect x="774.00" y="461.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<rect x="774.00" y="461.00" width="118.00" height="8.00" rx="3" fill="#007565"/>
+<text x="997.00" y="452.00" font-weight="620" font-size="16" fill="#007565" text-anchor="middle">27/32</text>
+<rect x="938.00" y="461.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<rect x="938.00" y="461.00" width="99.56" height="8.00" rx="3" fill="#007565"/>
+<text x="34.00" y="516.00" font-weight="600" font-size="17" fill="#132944" text-anchor="start">Program edits</text>
+<text x="341.00" y="508.00" font-weight="620" font-size="16" fill="#7043b7" text-anchor="middle">26/32</text>
+<rect x="282.00" y="517.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<rect x="282.00" y="517.00" width="95.88" height="8.00" rx="3" fill="#7043b7"/>
+<text x="505.00" y="508.00" font-weight="620" font-size="16" fill="#3d5d84" text-anchor="middle">32/32</text>
+<rect x="446.00" y="517.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<rect x="446.00" y="517.00" width="118.00" height="8.00" rx="3" fill="#3d5d84"/>
+<text x="669.00" y="508.00" font-weight="620" font-size="16" fill="#007565" text-anchor="middle">30/32</text>
+<rect x="610.00" y="517.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<rect x="610.00" y="517.00" width="110.62" height="8.00" rx="3" fill="#007565"/>
+<text x="833.00" y="508.00" font-weight="620" font-size="16" fill="#007565" text-anchor="middle">32/32</text>
+<rect x="774.00" y="517.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<rect x="774.00" y="517.00" width="118.00" height="8.00" rx="3" fill="#007565"/>
+<text x="997.00" y="508.00" font-weight="620" font-size="16" fill="#007565" text-anchor="middle">32/32</text>
+<rect x="938.00" y="517.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<rect x="938.00" y="517.00" width="118.00" height="8.00" rx="3" fill="#007565"/>
+<text x="34.00" y="572.00" font-weight="600" font-size="17" fill="#132944" text-anchor="start">Clock transitions</text>
+<text x="341.00" y="564.00" font-weight="620" font-size="16" fill="#7043b7" text-anchor="middle">0/8</text>
+<rect x="282.00" y="573.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<text x="505.00" y="564.00" font-weight="620" font-size="16" fill="#3d5d84" text-anchor="middle">0/8</text>
+<rect x="446.00" y="573.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<text x="669.00" y="564.00" font-weight="620" font-size="16" fill="#007565" text-anchor="middle">0/8</text>
+<rect x="610.00" y="573.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<text x="833.00" y="564.00" font-weight="620" font-size="16" fill="#007565" text-anchor="middle">0/8</text>
+<rect x="774.00" y="573.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<text x="997.00" y="564.00" font-weight="620" font-size="16" fill="#007565" text-anchor="middle">0/8</text>
+<rect x="938.00" y="573.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<text x="34.00" y="628.00" font-weight="600" font-size="17" fill="#132944" text-anchor="start">Missing clock correct</text>
+<text x="341.00" y="620.00" font-weight="620" font-size="16" fill="#7043b7" text-anchor="middle">0/8</text>
+<rect x="282.00" y="629.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<text x="505.00" y="620.00" font-weight="620" font-size="16" fill="#3d5d84" text-anchor="middle">0/8</text>
+<rect x="446.00" y="629.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<text x="669.00" y="620.00" font-weight="620" font-size="16" fill="#007565" text-anchor="middle">0/8</text>
+<rect x="610.00" y="629.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<text x="833.00" y="620.00" font-weight="620" font-size="16" fill="#007565" text-anchor="middle">8/8</text>
+<rect x="774.00" y="629.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<rect x="774.00" y="629.00" width="118.00" height="8.00" rx="3" fill="#007565"/>
+<text x="997.00" y="620.00" font-weight="620" font-size="16" fill="#007565" text-anchor="middle">0/8</text>
+<rect x="938.00" y="629.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<text x="34.00" y="684.00" font-weight="600" font-size="17" fill="#132944" text-anchor="start">False calls</text>
+<text x="341.00" y="676.00" font-weight="620" font-size="16" fill="#7043b7" text-anchor="middle">0/152</text>
+<rect x="282.00" y="685.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<text x="505.00" y="676.00" font-weight="620" font-size="16" fill="#3d5d84" text-anchor="middle">0/152</text>
+<rect x="446.00" y="685.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<text x="669.00" y="676.00" font-weight="620" font-size="16" fill="#ae4d23" text-anchor="middle">5/152</text>
+<rect x="610.00" y="685.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<rect x="610.00" y="685.00" width="3.88" height="8.00" rx="3" fill="#ae4d23"/>
+<text x="833.00" y="676.00" font-weight="620" font-size="16" fill="#007565" text-anchor="middle">0/152</text>
+<rect x="774.00" y="685.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<text x="997.00" y="676.00" font-weight="620" font-size="16" fill="#007565" text-anchor="middle">0/152</text>
+<rect x="938.00" y="685.00" width="118.00" height="8.00" rx="3" fill="#dbe4ec"/>
+<text x="34.00" y="716.00" font-weight="450" font-size="15" fill="#435b72" text-anchor="start">Transition requires correct replies before, at and after the threshold. Fewer false calls are better.</text>
+<text x="34.00" y="743.00" font-weight="450" font-size="15" fill="#435b72" text-anchor="start">The historical endpoint uses more training than any quarter check. Only the comparison at 40,783 matches exposure.</text>
+</g>
+</svg>

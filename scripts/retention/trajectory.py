@@ -8,7 +8,7 @@ from cahokia.iii.schedule import BANDS, Cursor
 from scripts.confluence_next import recipe
 from scripts.confluence_analysis.repair_result import aggregate
 from . import progress, report
-from .figures import Chart, GRID, INK, MUTED, CALLED, CONTROL
+from .figures import Chart, GRID, INK, MUTED, CALLED, CONTROL, SUPPLIED, RUST
 from .material import BASE, END
 
 
@@ -147,12 +147,70 @@ def scores(name, arm):
     )
 
 
+def checks(x):
+    steps = x["intermediate"]
+    if len(steps) != 3:
+        raise ValueError("need all three registered checks")
+    base = steps[0]["groups"]
+    arms = [
+        ("Correction", base["corrected"], SUPPLIED),
+        ("Old endpoint", base["elementary"], CONTROL),
+    ]
+    arms.extend((f"{25*j}%", g["groups"]["candidate"], CALLED) for j, g in enumerate(steps, 1))
+    c = Chart(
+        "RETENTION    /    FIXED DEVELOPMENT SAMPLE",
+        "How the same 96 scenarios changed during training",
+        "Eight roots per family. Each column uses the same requests. The last three show the revised curriculum.",
+        768,
+    )
+    for j, (title, g, tint) in enumerate(arms):
+        x0 = 341 + 164 * j
+        c.label(x0, 165, title, 17, tint, 650, "middle")
+        c.label(x0, 188, f'{g["update"]:,}', 14, MUTED, 500, "middle")
+    measures = [
+        ("Clean direct", 152, lambda g: g["counts"]["clean"]),
+        ("Joint computation", 176, lambda g: g["counts"]["joint"]),
+        ("Both record replies", 8, lambda g: g["records"]["both"]),
+        ("Record computation", 16, lambda g: g["families"]["records"]["joint"]),
+        ("Register computation", 32, lambda g: g["families"]["register"]["joint"]),
+        ("Program edits", 32, lambda g: g["families"]["edit"]["joint"]),
+        ("Clock transitions", 8, lambda g: g["clock"]["transition"]),
+        ("Missing clock correct", 8, lambda g: g["clock"]["missing"]),
+        ("False calls", 152, lambda g: g["counts"]["false"]),
+    ]
+    for j, (title, n, get) in enumerate(measures):
+        y = 228 + 56 * j
+        c.label(34, y + 8, title, 17, INK, 600)
+        for i, (_, a, tint) in enumerate(arms):
+            left = 282 + 164 * i
+            v = get(a)
+            color = RUST if title == "False calls" and v else tint
+            c.label(left + 59, y, f"{v}/{n}", 16, color, 620, "middle")
+            c.bar(left, y + 9, 118, 8, GRID)
+            c.bar(left, y + 9, 118 * v / n, 8, color)
+    c.label(
+        34,
+        716,
+        "Transition requires correct replies before, at and after the threshold. Fewer false calls are better.",
+        15,
+        MUTED,
+    )
+    return c.finish(
+        "The historical endpoint uses more training than any quarter check. Only the comparison at 40,783 matches exposure."
+    )
+
+
 def observations(x, fixed):
     checks = x["intermediate" if fixed else "timed"]
     if not checks:
         return []
     base = checks[0]["groups"]
     lines = ["## Fixed quarter checks" if fixed else "## Timed health checks", ""]
+    if fixed and len(checks) == 3:
+        lines += [
+            "![Measurements on the same fixed sample](../figures/iii-retention-checks.svg)",
+            "",
+        ]
     roots = 8 if fixed else 1
     groups = base["candidate"]["language"]
     lines += [
@@ -263,7 +321,7 @@ def observations(x, fixed):
                 raise ValueError("different numerical reference")
             widths.append((label, check["long_widths"]["candidate"]))
         lines += [
-            "The two direct requests ask for the same key. One revision changes that key and the other changes its neighbor. Each scenario also tests two calculations. The operation and address columns score the first instruction among autonomous calls. The marker column supplies dispatch. The verified column supplies the answer payload.",
+            "The two direct requests ask for the same key. One revision changes that key and the other changes its neighbor. Each scenario also tests two calculations. The operation and address columns score the first instruction among autonomous calls. Structurally equivalent programs are a subset of joint successes, including sums with exchanged operand order. The marker column supplies dispatch. The verified column supplies the answer payload.",
             "",
         ]
         lines += table(
@@ -284,6 +342,7 @@ def observations(x, fixed):
                 "Right opcode",
                 "Ordered addresses",
                 "Joint",
+                "Of which structurally equivalent",
                 "Marker joint",
                 "Verified exact",
             ],
@@ -292,7 +351,17 @@ def observations(x, fixed):
                     name,
                     k,
                     f'{r["called"]}/8',
-                    *(r[z] for z in ("opcode", "ordered", "joint", "marker", "verified")),
+                    *(
+                        r[z]
+                        for z in (
+                            "opcode",
+                            "ordered",
+                            "joint",
+                            "structurally_equivalent",
+                            "marker",
+                            "verified",
+                        )
+                    ),
                 )
                 for name, g in comparisons
                 for k in ("sum", "difference")
@@ -597,7 +666,7 @@ def markdown(x):
         "",
         f'The [first state](PERFORMANCE.md#retention-qualification-on-metal) matched the original control checkpoint at {w["update"]:,} after {w["projections"]} native gradient projections. The next eight steps also matched the control’s recorded scientific fields. The control retained no tensor image at step nine. The first different event arrived at {w["first_changed"]:,}.',
         "",
-        "The [reader](../../scripts/retention/progress.py) checks the recorded work and publication chain. Reproduce this page and plot with `uv run --frozen python -m scripts.retention.trajectory`. See [private verification](OPERATIONS.md#retention-training-evidence) for custody requirements.",
+        "The [reader](../../scripts/retention/progress.py) checks the recorded work and publication chain. Reproduce this page and both plots with `uv run --frozen python -m scripts.retention.trajectory`. See [private verification](OPERATIONS.md#retention-training-evidence) for custody requirements.",
         "",
     ]
     return "\n".join(lines)
@@ -610,6 +679,7 @@ def main():
     x = progress.verify(read_json(report.FIGURES / (progress.NAME + ".json")))
     for path, value in (
         (report.FIGURES / "iii-retention-blocks.svg", blocks(x)),
+        (report.FIGURES / "iii-retention-checks.svg", checks(x)),
         (report.FIGURES.parent / "iii" / "RETENTION_TRAINING.md", markdown(x)),
     ):
         if a.write:

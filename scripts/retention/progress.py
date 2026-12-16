@@ -168,6 +168,13 @@ def record_activity(roots):
             opcode=a.get("opcode", 0),
             ordered=a.get("operands", 0),
             joint=a["supported_exact"],
+            structurally_equivalent=sum(
+                r["condition"] == "autonomous"
+                and r["member"] == k
+                and r["equivalent"] == "structural"
+                and r["exact"]
+                for r in rows
+            ),
             marker=marker["supported_exact"],
             verified=selected("verified")["exact"],
         )
@@ -490,7 +497,11 @@ def check_health(x):
                 records = group["records"]
                 totals = f["records"]
                 if (
-                    records["n"] != group["clock"]["n"]
+                    any(
+                        not 0 <= records[k]["structurally_equivalent"] <= records[k]["joint"]
+                        for k in ("sum", "difference")
+                    )
+                    or records["n"] != group["clock"]["n"]
                     or records["changed"] + records["other"] != totals["clean"]
                     or not max(0, totals["clean"] - records["n"])
                     <= records["both"]

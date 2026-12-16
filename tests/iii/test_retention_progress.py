@@ -40,6 +40,15 @@ class PublishedPrefix(TestCase):
         self.assertEqual(
             trajectory.blocks(data), (report.FIGURES / "iii-retention-blocks.svg").read_text()
         )
+        self.assertEqual(
+            trajectory.checks(data), (report.FIGURES / "iii-retention-checks.svg").read_text()
+        )
+        self.assertEqual(
+            data["intermediate"][2]["groups"]["candidate"]["records"]["sum"][
+                "structurally_equivalent"
+            ],
+            4,
+        )
         changed = deepcopy(data)
         changed["blocks"][0]["start"] += 1
         with self.assertRaisesRegex(ValueError, "different progress intervals"):
