@@ -2,7 +2,7 @@
 
 ## Corrected results replay
 
-The [immutable correction](CONFLUENCE.md#corrected-endpoint) and its review are complete. No ticket through 420 is reusable. Check actual status before any new admission. The [public release accounting](../figures/iii-confluence-accounting.json) preserves the original window and every metered row through the stated cutoff. The optional Git check requires a full clone. It compares the historical commit blobs with the hashes from the decisions and original lineage, including the 130 dependencies for row 408. Each original worker stayed at its approved revision until closure while publications used a separate worktree.
+The [immutable correction](CONFLUENCE.md#corrected-endpoint) and its review are complete. No ticket through 421 is reusable. Check actual status before any new admission. The [public release accounting](../figures/iii-confluence-accounting.json) preserves the original window and every metered row through the stated cutoff. The optional Git check requires a full clone. It compares the historical commit blobs with the hashes from the decisions and original lineage, including the 130 dependencies for row 408. Each original worker stayed at its approved revision until closure while publications used a separate worktree.
 
 Run these public checks from the repository root.
 
@@ -14,7 +14,7 @@ uv run --frozen python -m scripts.confluence_analysis.repair_figure
 uv run --frozen python -m scripts.confluence_analysis.tables
 ```
 
-For private replay on the original machine with both locks free, use `--private` on the first three modules individually. Omit `--git` on private ledger replay because the blob check is automatic. Use `--through 420` to reproduce the verification boundary. Keep intermediate files outside the repository. Compare each export to its corresponding public JSON. Only the public renderer and tables commands support `--write` for regeneration from verified counts.
+For private replay on the original machine with both locks free, use `--private` on the first three modules individually. Omit `--git` on private ledger replay because the blob check is automatic. Use `--through 420` to reproduce the verification boundary, or the last published row to reproduce the full accounting. Keep intermediate files outside the repository. Compare each export to its corresponding public JSON. Only the public renderer and tables commands support `--write` for regeneration from verified counts.
 
 ## Corrected fork admission and recovery
 
@@ -463,3 +463,10 @@ A new, empty run reserves two rolling generations plus the opening pin. Later de
 ## Initial calibration identity
 
 The worker hashes the initialized model and complete optimizer before and after the read-only preflight. Production requires compiled BF16 Metal observations from both streams, registered microbatch shapes and all three depths. The initial decision, ledger row, geometry, pre-update opening loss, checks and tensor digests are bound in a private calibration receipt. Its digest travels through every managed boundary. Recheck it before continuing, inspecting or certifying. An interrupted preflight cannot qualify an opening. A CPU rehearsal has no authority over this path.
+
+
+## Diagnostic observation recovery
+
+Row 421 spent 570.205 seconds on the corrected checkpoint. Restoration succeeded. Pairing raised `changed role request` after the last derivative calculation. Both locks released. The signed failure, restoration and progress are retained. No candidate or optimizer changed. The in-memory observations had no durable copy, so the failed attempt provides no new scores.
+
+Reconstruction of all 2,144 request keys against each of the three historical arms gave identical canonical bytes. In every request, order and operand roles were tuples before serialization and arrays in the receipts. All group identifiers matched directly. The evaluator now writes an immutable signed private measurement before pairing, verifies it and reads it back. The existing comparison still rejects any change to the group, display or roles. This also protects completed measurements if later aggregation fails. Use a fresh exact decision for the full diagnostic and retain both charges.

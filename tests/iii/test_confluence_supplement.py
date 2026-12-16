@@ -2,8 +2,11 @@
 
 import unittest
 from copy import deepcopy
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from cahokia.iii.artifacts import sign, check
 from cahokia.iii.artifacts import read_json
-from scripts.confluence_analysis import probe_figure, report, supplement
+from scripts.confluence_analysis import probe_figure, report, supplement, transfer
 
 
 class Measurements(unittest.TestCase):
@@ -63,3 +66,37 @@ class Measurements(unittest.TestCase):
             part[chain[-1]] += 9999
             with self.subTest(field=chain), self.assertRaises(ValueError):
                 supplement.verify(data, self.base)
+
+
+class PersistedRequests(unittest.TestCase):
+    def test_mixed_tuple_and_saved_request(self):
+        plan = sign(dict(budget=dict(tail=8)))
+        item = dict(order=(0, 1, 2), roles=(2, 0), group="test")
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            result = transfer.preserve(path, plan, dict(rows=[item]))
+            row = result["rows"][0]
+            self.assertEqual(row, dict(order=[0, 1, 2], roles=[2, 0], group="test"))
+            recorded = check(
+                read_json(path / "measured" / "9.json"), result["measured"]
+            )
+            self.assertEqual(recorded["decision"], plan["identity"])
+            self.assertEqual(recorded["ledger"], 9)
+            self.assertEqual(recorded["data"]["rows"], [row])
+            with self.assertRaises(FileExistsError):
+                transfer.preserve(path, plan, dict(rows=[]))
+
+    def test_reordered_roles_still_fail(self):
+        request = dict(group="test", order=[0, 1, 2], roles=[1, 2])
+        key = next(iter(supplement.SIZES))
+        data = dict(
+            roles=dict(
+                summary={key: dict(group_order="test", groups=32)},
+                observations={key: [request]},
+            )
+        )
+        for field in ("group", "order", "roles"):
+            changed = deepcopy(data)
+            changed["roles"]["observations"][key][0][field] = request[field][::-1]
+            with self.assertRaisesRegex(ValueError, "changed role request"):
+                supplement.paired(data, changed)

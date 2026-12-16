@@ -149,6 +149,16 @@ def depth_effects(depth, roles):
     return out
 
 
+def preserve(path, plan, observations):
+    """Pair persisted JSON on both sides and retain measurements if aggregation fails."""
+    row = plan["budget"]["tail"] + 1
+    record = sign(dict(ledger=row, decision=plan["identity"], data=observations))
+    target = path / "measured" / f"{row}.json"
+    write_json(target, record)
+    loaded = check(read_json(target), record["identity"])
+    return dict(loaded["data"], measured=loaded["identity"])
+
+
 def diagnose(
     plan,
     source,
@@ -220,6 +230,7 @@ def diagnose(
     progress("corrected-derivatives")
     from . import supplement
 
+    out = preserve(managed.home(), plan, out)
     out["paired"] = {}
     out["depth_effects"] = {
         "corrected": depth_effects(out["depth"], out["roles"]["summary"])
@@ -431,6 +442,7 @@ def run(plan, refs, corpus, engine, archive, done, i, guard):
         )
     else:
         out = evaluate_transfer(plan, i, source, stepper.model, corpus, guard, progress)
+        out = preserve(managed.home(), plan, out)
         if arm == "corrected":
             out.update(contrasts(plan, i, source, refs, out, done, guard))
             progress("paired")
