@@ -1,5 +1,9 @@
 # Cahokia III engineering measurements
 
+## Retention diagnostic cost
+
+Row 415 closed at 05:03:22 UTC with 852.935 charged seconds and 1.201 GiB peak MLX. Three fresh restores verified model, optimizer and next loss. The three language passes per network together took 69.48, 70.02 and 70.36 seconds in III, A, III.1 order. Each network also ran 896 verified numerical traces and 6,144 autonomous routing requests. [Results](EVALUATION.md#retention-results) · [Aggregate](../figures/iii-confluence-retention.json).
+
 ## Restored endpoint gradients and movement
 
 [Private measurements, public aggregates](../figures/iii-confluence-probes.json). The first and last III.1 event at each depth and the nearest same-depth natural batch were identical across endpoints. This measures the gradient of the new material at the three endpoints, distinct from the historical [training comparison](#matched-gradient-comparison). Differentiate the answer loss on the first routing token and the remaining positions separately. Use the original full-batch denominators and weights for those parts, the writer fields and the decimal positions. No update. The projection of each part is its inner product with the total gradient divided by the total squared norm. Negative projections indicate opposition. BF16 arithmetic can leave small residuals.

@@ -1,5 +1,51 @@
 # III development review
 
+## Retention results
+
+**Changing the names had the largest measured effect.** Row 415 ran the [registered interventions](#retention-diagnostic-protocol) at all three checkpoints. These are separate diagnostic results. The original Standard scores and eligibility stand. The [aggregate](../figures/iii-confluence-retention.json) contains the receipt, source, panel and reference identities.
+
+![Paired changes to III.1 routing under wording, name and clock interventions](../figures/iii-confluence-retention.svg)
+
+| Four families | Clean /768 | False /768 | Required calls /256 | Supported exact /256 |
+|---|---:|---:|---:|---:|
+| III original | 515 | 0 | 171 | 81 |
+| III training names | 535 | 0 | 171 | 80 |
+| A original | 434 | 0 | 171 | 97 |
+| A training names | 492 | 0 | 171 | 102 |
+| III.1 original | 306 | 82 | 256 | 130 |
+| III.1 training verb | 308 | 67 | 256 | 126 |
+| III.1 training names | 489 | 0 | 256 | 206 |
+| III.1 both | 490 | 0 | 256 | 204 |
+
+On III.1 the training names raised clean retrieval by 23.83 points [20.70, 26.95] with gains on 138 roots and losses on 12. They removed false calls on 66 roots and introduced none. Supported exact rose by 29.69 points [24.22, 35.16] with 75 gains and six losses across 128 applicable roots. The average direct call margin fell from −4.05 to −8.80. Identifier substitutions can change segmentation and length. The result shows sensitivity to the names used here. It does not isolate token frequency, segmentation or familiarity. Twelve other Standard false calls were outside these four families. No credit for renaming enters the gate.
+
+Clean answers with the original and substituted names were 150 → 243 on binding, 74 → 123 on action, 66 → 112 on records and **16 → 11** on conditional retrieval. The last family has its own failure. There were zero false calls and all outputs were canonical integers. With original names, 116 of 256 responses gave an incorrect visible number, including 102 that matched the flag, and 124 gave an absent value. Some flags can coincide with an alternative. The parent had 115 clean, 22 wrong flag matches and four absent values. The intervention supports separate supervision of the branch choice.
+
+On these clock-independent tasks, the UTC presence contrast changed the clean rate by +0.13 points [0.00, 0.39] and elapsed presence by −0.26 [−0.91, 0.39]. Both left required calls unchanged. The verb alone changed clean retrieval by +0.26 [−1.17, 1.69]. The clock-dependent [Standard controls](#confluence-matched-results) remain a separate test.
+
+### Where the long reader fails
+
+| III.1 verified | Correct first place | Complete selector sequence | Wrong place at first error | Too long | Terminated | Exact |
+|---|---:|---:|---:|---:|---:|---:|
+| Five positive /64 | 32 | 0 | 58 | 58 | 64 | 0 |
+| Five negative /64 | 64 | 0 | 52 | 64 | 64 | 0 |
+| Six positive /136 | 136 | 0 | 118 | 122 | 136 | 0 |
+| Six negative /136 | 0 | 0 | 135 | 31 | 133 | 0 |
+
+All 400 cases used the verified return. Of these, 275 emitted too many digits, none emitted a shorter canonical number and six were malformed. The selector never chose END at the first wrong token. The first magnitude position was correct on every positive six-digit case and wrong on every negative one. The selector disagreed with the intended role at 363 first errors. This is different from the earlier shortened three-digit answers. The decoder can still emit a correct token from a wrong place choice, as A did on some five-digit answers. Longer signed examples and full place sequences are the relevant corrective signal.
+
+### Language under tied embedding replacement
+
+Rows identify the network, columns identify the donor for the single tied input and output matrix. Each cell shows pooled and Python BPB. All diagonal losses reproduced exactly on every individual document.
+
+| Network | III matrix | A matrix | III.1 matrix |
+|---|---:|---:|---:|
+| III | **1.48521 / 1.33423** | 2.15310 / 2.35925 | 2.16602 / 2.37336 |
+| A | 4.35345 / 4.93247 | **1.48646 / 1.35780** | 1.49077 / 1.37088 |
+| III.1 | 4.26973 / 4.84366 | 1.49354 / 1.37472 | **1.48881 / 1.36714** |
+
+Replacing III.1's matrix with A's increased mean per-group loss by 0.0049 [0.0030, 0.0068] BPB pooled and 0.0104 [0.0048, 0.0159] on Python. Python worsened in 20/24 groups. The reciprocal swap also hurt, by 0.0041 [0.0021, 0.0062] and 0.0179 [0.0123, 0.0242]. Every swap across the parent boundary hurt every group. These are paired means across groups. The table weights by bytes. Neither donor repaired the Python regression. The evidence favors preserving co-adapted components together. It cannot establish which training gradients caused the regression. No mixed checkpoint was saved.
+
 ## Crossed arithmetic and operand roles
 
 [Three endpoint inspections](../figures/iii-confluence-probes.json) used the identical crossed arithmetic panel and two extreme display orders of the role panel. A new process reproduced each authenticated optimizer, model and next-work proof before collecting observations. Tensor digests were identical after measurement. The same scenario or magnitude remains a single unit under every sign, order, name and operation change. No optimizer updates or protected examples.

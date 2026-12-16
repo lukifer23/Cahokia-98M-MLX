@@ -2,6 +2,8 @@
 
 ## Diagnostic results
 
+[Row 415](EVALUATION.md#retention-results) isolated a strong dependence on the identifiers. Switching names while keeping the instructions fixed changed clean answers from 306 to 489 of 768 and false calls from 82 to zero. The separate conditional loss persisted. The long reader often overran. Neither embedding replacement repaired language.
+
 [Rows 411–413](EVALUATION.md#crossed-arithmetic-and-operand-roles) completed the paired diagnostics. On 896 crossed requests, supported exact totals were 97 for III, 235 for A and 496 for III.1. The latter executed every task correctly but failed all 400 verified five- and six-digit outputs. The exact result did not depend on agreement with the sign shortcut within these groups. The [corrected signed curriculum](DATA.md#independent-signed-arithmetic-for-subsequent-training) is separate from v1. The original result remains ineligible.
 
 ## Registered decision · December 16
