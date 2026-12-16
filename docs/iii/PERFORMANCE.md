@@ -1,5 +1,11 @@
 # Cahokia III engineering measurements
 
+## Second elementary observation
+
+At 30,065, 20/23 required calls produced 12 supported exact answers. All 24 supplied returns were exact. There were zero false calls and eight clean replies among the 18 direct requests. [Pairing the same requests](ELEMENTARY_RESULTS.md#changes-on-identical-requests) shows that of the six earlier false calls, two became clean responses while four remained incorrect. Four other direct misses became clean and two clean responses became misses. Among the 23 computations there were two gains and three losses in supported exact answers. These small changes concern repeated inputs.
+
+Across five full blocks through 30,247 the model sustained 3,261.2 synchronized natural targets/s. The writer, selector and blend showed nonzero gradients on all 178 program-supervised batches out of 200 event batches. The unit guard clipped 1,794/1,800 natural and 117/200 event updates. [Training and health record](ELEMENTARY_RESULTS.md)
+
 ## First elementary observation
 
 At 28,479, the native health check called on all 23 required requests, up from 19 on the same requests at 28,247. Supported exact answers rose from 11 to 13. **Clean direct replies fell from 11/18 to 4/18 and false calls rose from zero to six.** Three false calls came from a single binding scenario, one from action, one from records and one from the integrated scenario. None came from the clock-only questions. Verified-return exact fell from 24/24 to 22/24. These inputs represent one scenario per family, so reserve the scientific judgment for the full review.

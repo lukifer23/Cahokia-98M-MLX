@@ -53,6 +53,24 @@ class Applied(unittest.TestCase):
                 svg,
             )
 
+    def test_request_transitions(self):
+        first, second = self.data["checks"][:2]
+        before = first["sample"]["counts"]
+        after = second["sample"]["counts"]
+        matrix = second["from_previous"]
+        progress.verify_transitions(matrix, before, after)
+        self.assertEqual(
+            (first["sample"]["update"], second["sample"]["update"]), (28479, 30065)
+        )
+        self.assertEqual(matrix["false/clean"], 2)
+        self.assertEqual(matrix["false/miss"], 4)
+        self.assertEqual(render.changes(matrix, "joint"), "2 / 3")
+        for key in ("false/clean", "joint/joint", "clean/unsupported"):
+            modified = matrix.copy()
+            modified[key] = modified.get(key, 0) + 1
+            with self.assertRaises(ValueError):
+                progress.verify_transitions(modified, before, after)
+
     def test_damaged_prefix(self):
         x = deepcopy(self.data)
         x["blocks"][0]["chain"] = "f" * 64

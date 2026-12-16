@@ -168,6 +168,16 @@ def graph(x):
     return result
 
 
+def changes(matrix, key):
+    incoming = outgoing = 0
+    for pair, n in matrix.items():
+        a, b = pair.split("/")
+        if a != b:
+            incoming += n * (b == key)
+            outgoing += n * (a == key)
+    return f"{incoming} / {outgoing}"
+
+
 def markdown(x, anchor):
     from .tables import headers, row, cell
 
@@ -240,6 +250,39 @@ def markdown(x, anchor):
                 *[obs["families"][k]["false"] for k in families],
             )
         )
+    if len(x["checks"]) > 1:
+        lines += [
+            "",
+            "### Changes on identical requests",
+            "",
+            "Each row compares two consecutive scheduled checks. The first three counts track the earlier false calls. A direct miss is an incorrect reply without a call. Gains and losses count requests. Several requests can share a scenario.",
+            "",
+            *headers(
+                "From → to",
+                [
+                    "False → clean",
+                    "False → direct miss",
+                    "False again",
+                    "New false calls",
+                    "Clean gained / lost",
+                    "Joint gained / lost",
+                ],
+            ),
+        ]
+        for a, b in zip(x["checks"][:-1], x["checks"][1:], strict=True):
+            matrix = b["from_previous"]
+            retained = matrix.get("false/false", 0)
+            lines.append(
+                row(
+                    f'{a["sample"]["update"]:,} → {b["sample"]["update"]:,}',
+                    matrix.get("false/clean", 0),
+                    matrix.get("false/miss", 0),
+                    retained,
+                    b["sample"]["counts"]["false"] - retained,
+                    changes(matrix, "clean"),
+                    changes(matrix, "joint"),
+                )
+            )
     lines += [
         "",
         "## Disjoint training blocks",

@@ -51,7 +51,62 @@ def publication_chain(path, source, through=None):
     return result
 
 
-def measurement(path, base, ticket, row):
+def outcome(row):
+    if not row["required"]:
+        return "clean" if row["clean"] else "false" if row["called"] else "miss"
+    if not row["called"]:
+        return "declined"
+    if not row["robust"]:
+        return "unsupported"
+    return "joint" if row["joint"] else "read_error"
+
+
+def transitions(before, after):
+    """Pair actual autonomous requests, preserving direct and required denominators."""
+    if any(
+        before[k] != after[k] for k in ("settings", "panel", "protocol", "documents_id")
+    ):
+        raise ValueError("changed paired scope")
+    changes = Counter()
+    for first, second in zip(before["roots"], after["roots"], strict=True):
+        if any(
+            first[k] != second[k] for k in ("family", "scenario", "index", "requests")
+        ):
+            raise ValueError("different paired scenarios")
+        for u, v in zip(first["rows"], second["rows"], strict=True):
+            if any(u[k] != v[k] for k in ("member", "condition", "required")):
+                raise ValueError("unmatched requests")
+            if v["condition"] == "autonomous":
+                changes[outcome(u) + "/" + outcome(v)] += 1
+    return dict(changes)
+
+
+def verify_transitions(data, before, after):
+    def counts(c):
+        return dict(
+            clean=c["clean"],
+            false=c["false"],
+            miss=c["miss"],
+            declined=c["required"] - c["called"],
+            unsupported=c["called"] - c["supported"],
+            read_error=c["supported"] - c["joint"],
+            joint=c["joint"],
+        )
+
+    rows = Counter()
+    cols = Counter()
+    direct = {"clean", "false", "miss"}
+    for pair, n in data.items():
+        a, b = pair.split("/")
+        if (a in direct) != (b in direct) or type(n) is not int or n <= 0:
+            raise ValueError("invalid autonomous transition")
+        rows[a] += n
+        cols[b] += n
+    if rows != Counter(counts(before)) or cols != Counter(counts(after)):
+        raise ValueError("transition margins differ from observed scores")
+
+
+def measurement(path, base, ticket, row, previous=None):
     i = row["ledger"]
     u = row["update"] - 1
     d = check(read_json(path / "periodic" / f"{i}-{u}.json"), row["health"])
@@ -68,7 +123,7 @@ def measurement(path, base, ticket, row):
         )
     ):
         raise ValueError("unmatched elementary health observation")
-    return dict(
+    obs = dict(
         ledger=i,
         receipt=d["identity"],
         review=review["identity"],
@@ -90,6 +145,14 @@ def measurement(path, base, ticket, row):
             for k, c in population(review["roots"])["family"].items()
         },
     )
+    if previous:
+        owner = previous["ledger"]
+        step = previous["sample"]["update"]
+        old = check(
+            read_json(path / "periodic" / f"{owner}-{step}.json"), previous["receipt"]
+        )
+        obs["from_previous"] = transitions(old["review"], review)
+    return obs
 
 
 def interval(rows, control):
@@ -242,7 +305,9 @@ def collect(cert, through=None):
             ):
                 raise ValueError("changed elementary application")
             if r["health"]:
-                health.append(measurement(path, base, plan, r))
+                health.append(
+                    measurement(path, base, plan, r, health[-1] if health else None)
+                )
             previous = r["identity"]
             applied += 1
             cursor = cursor.applied(cfg)
@@ -419,7 +484,15 @@ def verify(x, cert):
     if any(v > c[k] or (not x["tail"] and v != c[k]) for k, v in labels.items()):
         raise ValueError("different block totals")
     prev = ORIGIN - 1
-    for obs in x["checks"]:
+    for j, obs in enumerate(x["checks"]):
+        if j:
+            verify_transitions(
+                obs["from_previous"],
+                x["checks"][j - 1]["sample"]["counts"],
+                obs["sample"]["counts"],
+            )
+        elif "from_previous" in obs:
+            raise ValueError("no preceding scheduled observation")
         sample = obs["sample"]
         z = sample["counts"]
         fam = obs["families"]
