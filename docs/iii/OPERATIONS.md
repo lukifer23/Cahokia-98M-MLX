@@ -4,6 +4,12 @@
 
 **Confluence.** Use `uv run --frozen python -m scripts.confluence status` for the successor. The original III status remains the rollback record. Use the exact detached source recorded with each ticket. The successor shares the original global compute and III run locks. Proposals bind the complete release source, historical parent, auxiliary archive, ledger tail, remaining allowance, checkpoint, data and operation. Each run recomputes its signed proposal before use. Preserve both rolls and do not replay a completed or uncovered application. See the [release](CONFLUENCE.md) for current scope.
 
+## Matched review replay and followup admission
+
+After the matched review closes, run `uv run --frozen python -m scripts.iii_confluence_report --through-review` with both locks released. This selects the explicitly authenticated prefix through the first Confluence review. Historical receipts, both projections of the scientific outcome and the matched control keep their respective identities. The original command without that flag continues to require an unextended journal.
+
+The [followup supervisor](../../scripts/confluence_analysis/managed.py) uses the same release clock, original lock paths, charged pools, project cap and physical and working reserves. Inspect `uv run --frozen python -m scripts.confluence_analysis status`, check current AC and storage, then request a new `propose audit` under that module only after the original review is complete. Verify the actual source revision, all three reference identities, natural and tokenizer digests, remaining budget and phase. Use the freshly inspected identity with `caffeinate -i uv run --frozen python -m scripts.confluence_analysis run --approve "$DECISION"`. The audit charges at most 660 seconds to the original data and other pools. A handled failure remains charged with an immutable witness. A new proposal includes it in the ancestry. Never apply a previous decision again.
+
 ## Confluence throughput replay
 
 Run `uv run --frozen python -m scripts.confluence_analysis.training` to check the [public block arithmetic](PERFORMANCE.md#first-resumed-throughput-block). With the private campaign present, add `--private` to verify ticket 408, the restore receipt and the fixed prefix from 26,345 through 26,728 against the chain anchor, seal and aggregate. This command reads no weights, never advances a cursor and does not certify the rest of the journal. Full replay still requires both locks released.

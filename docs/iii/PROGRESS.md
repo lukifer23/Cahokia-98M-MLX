@@ -6,6 +6,8 @@ Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.
 
 ## Current handoff · Confluence
 
+At 03:47:54 UTC on December 16, row 408 had published its [rolling save](PERFORMANCE.md#post-reboot-recovery) at 27,371, state `b361d55804633cb2738327959598954fb95b2b836863dee7cee4dae14194800a`. The stage-zero cursor held 25,076 text steps, 2,279 event steps and 102,711,296 natural targets. The save links to the covering boundary at 26,345. The new [health result](PERFORMANCE.md#health-at-26881) precedes this save. The full review and [followup audit](OPERATIONS.md#matched-review-replay-and-followup-admission) still require their own fresh decisions.
+
 See [release and execution ledger](CONFLUENCE.md). The role study closed on 404. The four-arm run finished, with a verified restore and no change to III. Confluence starts with new decisions after 404.
 
 ## Historical handoff · December 15, 2026

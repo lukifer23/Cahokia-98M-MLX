@@ -4,6 +4,8 @@
 
 [Supplementary report checks](../../tests/iii/test_confluence_analysis.py) cover paired units, malformed outputs, carry chains, real public Wasmtime events, operation/sign tables, gradient normalization and the [first resumed block](PERFORMANCE.md#first-resumed-throughput-block). Run `uv run --frozen python -m unittest tests.iii.test_confluence_analysis tests.iii.test_confluence_figure`. The full private analysis uses separately admitted evidence.
 
+[Followup tests](../../tests/iii/test_confluence_followup.py) build real public packed data, reconcile each shifted training window against the independent corpus reader and exercise a separate temporary campaign ledger with one-use signed files. Changed row, finish time and charges fail. The supplementary source files leave all 66 original script digests unchanged.
+
 Paths below are relative to `src/cahokia/iii` unless specified. Commands use `P=uv run --frozen python` as shorthand. In shell use `uv run --frozen python` directly. The production authorization in [the master plan](MASTER_PLAN.md#production-authorization) supersedes the approval column for data, qualification, two active hours of broad training and one hour of development assessment. Results below describe prior engineering checks unless explicitly dated. This matrix tracks implementation separately from empirical capability.
 
 ## Operand investigation

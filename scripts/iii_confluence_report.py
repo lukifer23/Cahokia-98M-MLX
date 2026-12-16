@@ -145,10 +145,15 @@ def verify(report):
                 raise ValueError("unreconciled autonomous outcomes")
 
 
-def report():
+def report(*, through_review=False):
     window = check(read_json(rel.home() / "window.json"), rel.WINDOW)
     ledger = entries()
-    done = rel.history(ledger, window)
+    if through_review:
+        from scripts.confluence_analysis.endpoint import original_history
+
+        _, _, done = original_history(ledger)
+    else:
+        done = rel.history(ledger, window)
     material = rel.evidence("seal")
     root = rel.branch()
     state = check(read_json(head(root / "checkpoints") / "state.json"))
@@ -246,9 +251,17 @@ def report():
 
 
 if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--through-review", action="store_true",
+        help="authenticate and replay the original experiment through its closed review",
+    )
+    args = parser.parse_args()
     with exclusive(run_path() / "run.lock"):
         if locked(artifact_home() / "compute.lock"):
             raise RuntimeError("check after compute closes")
-        result = report()
+        result = report(through_review=args.through_review)
         verify(result)
         print(json.dumps(result, allow_nan=False, sort_keys=True, indent=2))
