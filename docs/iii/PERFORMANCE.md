@@ -1,5 +1,17 @@
 # Cahokia III engineering measurements
 
+## Elementary losses by training depth through 39,770
+
+The 39,770 save covered 1,152 elementary event updates. The [eighth health observation](ELEMENTARY_RESULTS.md#fixed-health-requests) at 39,608 scored 1.41139 pooled and 1.35627 Python BPB. Both exceed the corresponding values of 1.36603 and 1.24577 at the correction. These are 14 and two repeated document groups respectively. Use the full development comparison to judge language retention.
+
+| Recurrent depth | Event batches | With programs | Opcode targets | Opcode NLL | Left NLL | Right NLL | Place NLL | Routing NLL |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 288 | 264 | 2,888 | 0.094404 | 0.003308 | 0.003071 | 0.022458 | 0.267455 |
+| 2 | 576 | 528 | 5,672 | 0.019401 | 0.002603 | 0.002715 | 0.016370 | 0.266016 |
+| 3 | 288 | 265 | 2,848 | 0.009336 | 0.002507 | 0.002293 | 0.014658 | 0.250366 |
+
+Each loss is the summed negative log likelihood in nats divided by the corresponding label count at that depth. Opcode labels include a supervised halt. Two depth-one updates, 35,907 and 39,097, contributed 192.117 of the 272.637 opcode nats there. The second contributed 55.55% of the event loss in block 28. The largest depth-three batch accounted for 87.33% of the opcode nats at depth three. Each depth sees different examples during optimization. These concentrated errors call for checking the actual opcode decisions on common inputs before attributing differences to depth.
+
 ## Gradient concentration through 36,247
 
 Across [20 complete elementary blocks](ELEMENTARY_RESULTS.md#disjoint-training-blocks), 7,193 of 7,200 text updates and 436 of 800 event updates were clipped. Ranking each stream by norm as in the [matched analysis](../../scripts/confluence_analysis/concentration.py) identifies how much squared gradient norm the largest eighth contributed before and after global clipping.
