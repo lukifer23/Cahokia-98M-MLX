@@ -9,9 +9,11 @@ from scripts.confluence_analysis.health import PATH, verify
 COLORS = ("#536783", "#167268", "#b05a26", "#6a46b1", "#006398")
 
 
-def chart(title, subtitle, arms, footer):
+def chart(title, subtitle, arms, footer, *, colors=COLORS, category="DEVELOPMENT"):
     """Each column uses the same denominator at every checkpoint."""
     n = len(arms)
+    if not 1 <= n <= len(colors):
+        raise ValueError("missing series or color")
     width = 1140
     height = 280 + n * 76
     svg = [
@@ -29,7 +31,7 @@ def chart(title, subtitle, arms, footer):
             f'fill="{color}">{escape(str(text))}</text>'
         )
 
-    label(32, 37, "CAHOKIA    /    III.1      •      DEVELOPMENT", 15, "#45617b", 650)
+    label(32, 37, "CAHOKIA    /    III.1      •      " + category, 15, "#45617b", 650)
     label(32, 82, title, 32, weight=700)
     label(32, 115, subtitle, 17, "#43566a")
     label(32, 167, "Checkpoint", 17, weight=650)
@@ -61,7 +63,7 @@ def chart(title, subtitle, arms, footer):
             if values[j][2] != total or not 0 <= values[j][1] <= total:
                 raise ValueError("changed figure denominator")
             y = 227 + 76 * i
-            color = COLORS[i]
+            color = colors[i]
             if j == 0:
                 label(32, y + 10, arm, 17, color, 650)
             value = values[j][1]

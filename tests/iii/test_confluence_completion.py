@@ -60,7 +60,13 @@ class Natural(unittest.TestCase):
         )
         target = list(range(10, 26))
         rows = [
-            dict(domain=k, group=(k, i), document=i, score=c.grade(target, target))
+            dict(
+                domain=k,
+                group=(k, i),
+                document=i,
+                score=c.grade(target, target),
+                cuts=[dict(position=61, score=c.grade(target, target))],
+            )
             for k in keys
             for i in range(24)
         ]
@@ -68,10 +74,17 @@ class Natural(unittest.TestCase):
         self.assertEqual(summary["pooled"]["mean_prefix"], 16)
         a = deepcopy(rows)
         a[0]["score"] = c.grade([10] * 16, target)
+        with self.assertRaises(ValueError):
+            c.summarize(a, x)
+        a[0]["cuts"][0]["score"] = a[0]["score"]
         changes = c.paired(rows, a)
         self.assertEqual(changes["python"]["prefix"]["losses"], 1)
         self.assertEqual(changes["python"]["prefix"]["n"], 24)
         self.assertAlmostEqual(changes["pooled"]["four"]["delta"], -1 / 168)
+        a[0]["cuts"][0]["position"] += 1
+        with self.assertRaises(ValueError):
+            c.paired(rows, a)
+        a[0]["cuts"][0]["position"] -= 1
         a[0]["group"] = rows[1]["group"]
         with self.assertRaises(ValueError):
             c.paired(rows, a)

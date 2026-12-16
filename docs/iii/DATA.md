@@ -1,5 +1,13 @@
 # III data contract
 
+## Text continuation overlap
+
+**Registered before the first [natural continuation measurement](TRANSFER.md).** A unique document hash and a distinct group can still contain familiar passages. For each fixed target, search the unmodified packed training stream for the exact sequence of 16 token IDs. Count the same target preceded by the identical 32 content tokens separately. Use the existing tokenizer and every eligible cut. Keep both new and repeated passages in the primary results.
+
+Bind the [scan](../../scripts/confluence_analysis/overlap.py) to the original training file digest and run it once under the metered parent transfer job. Check all 16 token alignments with Arrow fixed-width binary equality, retaining 47 tokens across chunk boundaries. A match counts when its last token enters the prefix. Both the targets and preceding content exclude document controls, so an occurrence cannot cross a document reset. The leading input at index zero is outside the 944,656,384 shifted labels.
+
+Classify first occurrences through the parent boundary at 94,466,048, the additional matched window through 106,000,384, later in the accepted stream, or absent. Use these strata for descriptive followup only. A match can reflect shared vocabulary, conventional phrasing or repeated code. It cannot establish memorization. A first match after the endpoint is outside every evaluated model's natural training prefix.
+
 ## Accepted correction material
 
 Row 416 admitted [the registered fork](REPAIR.md) on the production tokenizer. [Public counts and checks](../figures/iii-confluence-repair-material.json) retain the three reference identities. The seal digest is `776b1574d3b45bebb240d77998bc2f5a9e23f8f3dfcd9e409d1576e2a9a7e9a8`. All 2,816 natural work IDs matched. All 256 procedural batch IDs changed. The reservation set covered 3,928 arithmetic edges and 19,826 prompt hashes. The protected final panel stayed sealed.

@@ -106,16 +106,54 @@ def verify(x):
         seen.add(r["review"])
 
 
+def figure(data):
+    from . import figures, health
+
+    verify(data)
+    earlier = read_json(health.PATH)
+    health.verify(earlier)
+    reference = read_json(health.PATH.with_name("iii-confluence.json"))["health"][0]
+    left = earlier["samples"]
+    right = [r["sample"] for r in data["observations"]]
+    if len(left) != len(right) or len(right) != 2:
+        raise ValueError("expected two observed checks per recipe")
+    series = [("III", reference["parent"]), ("A", reference["control"])]
+    for a, b in zip(left, right, strict=True):
+        series.extend([("III.1", a), ("Correction", b)])
+    colors = figures.COLORS[:4]
+    return figures.chart(
+        "Two observations on the same 41 requests",
+        "One scenario per family. III and A use the identical subset of their endpoint reviews. Each row gives the update.",
+        [
+            (f'{name}  {v["update"]:,}', v["counts"], v["verified"])
+            for name, v in series
+        ],
+        "Clocks and variants repeat the same facts. Eligibility depends on the complete Standard and companion reviews.",
+        colors=colors + colors[2:],
+        category="HEALTH",
+    )
+
+
 def main():
     cli = argparse.ArgumentParser()
     cli.add_argument("--observed", action="store_true")
+    cli.add_argument("--write-figure", action="store_true")
     args = cli.parse_args()
+    if args.observed and args.write_figure:
+        cli.error("render from the checked public counts only")
     data = (
         observations()
         if args.observed
         else read_json(report.FIGURES / "iii-confluence-repair-health.json")
     )
     verify(data)
+    if not args.observed:
+        path = report.FIGURES / "iii-confluence-repair-health.svg"
+        svg = figure(data)
+        if args.write_figure:
+            path.write_text(svg)
+        if path.read_text() != svg:
+            raise ValueError("different health figure")
     print(
         json.dumps(
             (

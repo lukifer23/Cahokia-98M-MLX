@@ -2,17 +2,20 @@
 
 ## Aligned training blocks
 
-The [applied journals](../figures/iii-confluence-repair-blocks.json) cover 1,152 updates through 26,327, including the qualification. Each row uses a disjoint block of 352 identical natural batches and 32 event batches per arm. Natural loss is negative log likelihood per target in nats. The synchronized rate includes compilation and procedural updates. Checkpoint, health and admission time enter the separate charged rate. An applied step can precede its covering save. Use [status](OPERATIONS.md#corrected-fork-admission-and-recovery) to locate the durable state.
+The [applied journals](../figures/iii-confluence-repair-blocks.json) cover 1,536 updates through 26,711, including the qualification. Each row uses a disjoint block of 352 identical natural batches and 32 event batches per arm. Natural loss is negative log likelihood per target in nats. The synchronized rate includes compilation and procedural updates. Checkpoint, health and admission time enter the separate charged rate. An applied step can precede its covering save. Use [status](OPERATIONS.md#corrected-fork-admission-and-recovery) to locate the durable state.
 
 | Update through | Natural loss A / III.1 / correction | Targets/s A / III.1 / correction | Natural clipped /352 in correction | Event clipped /32 in correction |
 |---:|---:|---:|---:|---:|
 | 25,559 | 3.7186 / 3.7191 / 3.6328 | 3,327 / 3,203 / 3,259 | 249 | 32 |
 | 25,943 | 3.5937 / 3.5949 / 3.4508 | 3,330 / 3,246 / 3,247 | 302 | 32 |
 | 26,327 | 3.6168 / 3.6186 / 3.4520 | 3,329 / 3,250 / 3,256 | 321 | 32 |
+| 26,711 | 3.7048 / 3.7063 / 3.5473 | 3,329 / 3,075 / 3,272 | 337 | 31 |
 
 ![Training loss, throughput and clipping on aligned blocks](../figures/iii-confluence-repair-blocks.svg)
 
 In the first two blocks the correction clipped 551 of 704 natural steps, compared with 629 for A and 630 for III.1. It clipped all 64 event steps. The median event gradient norm in the second block was 3.68, versus 1.62 for A and 2.37 for III.1. All 64 events reached the gate and 63 reached the selector. The initially zero gate suppresses its first selector derivative. Event labels differ across arms. The lower loss on shared natural training batches cannot determine held-out language quality or isolate the effects of the rate change.
+
+**Halfway at 26,711.** Over the first 5,767,168 natural targets, the correction averaged 3.5207 nats per target, against 3.6585 for A and 3.6597 for III.1. Across the same four blocks, corrected synchronized throughput was 3,258 targets/s. The fourth block of the original III.1 includes six cold steps immediately after the reboot. Its 3,075 targets/s crossed the investigation line. Substituting within-block stream and depth medians for those steps estimates 3,291 targets/s. The measured rate retains all six costs. The [original resumed block](#first-resumed-throughput-block) starts 17 steps later and uses a different grouping.
 
 ### Corrective gradient comparison
 
@@ -41,6 +44,14 @@ Different compilation and checkpoint costs affect short windows. The correction 
 ### Correction health at 25,356
 
 One scenario per family and two Python groups make this a health observation only. The [observation](../figures/iii-confluence-repair-health.json) shares the exact panel, documents, inference settings and ordering of the [first III.1 check](#confluence-at-the-system-update-pause). Health timing follows active duration, so the correction ran five more updates. On 23 required requests it made 17 calls, all valid. Six had supported exact answers, ten gave wrong values and one agreed accidentally. It answered 7/18 direct requests cleanly and made four false calls on one temporal scenario across four clocks. Verified exact was 24/24. Pooled BPB was 1.3947 on 14 document groups and Python BPB was 1.2977 on two. All promotion decisions require the full development review.
+
+### Correction health at 26,913
+
+The [second signed observation](../figures/iii-confluence-repair-health.json) preceded application 26,914 on row 418. At 26,913 the correction made **20/23** required calls, all valid. Seven were supported with exact answers. Ten gave a wrong value, three agreed accidentally and three requests were declined. Direct answers improved from 7 to 11 of 18 with zero false calls. All 24 verified returns were exact. Pooled and Python BPB were 1.3837 and 1.2628.
+
+The original III.1 observation at 26,881 made fewer calls but gave **10** supported exact answers. It answered 9 direct requests cleanly, made zero false calls and read 20 verified returns exactly. Pooled and Python BPB were 1.4777 and 1.4420. These checks share one scenario per family and only two Python groups. They differ by 32 updates because the health schedule follows active time. They do not clear any promotion gate.
+
+![Paired health observations and endpoints on the identical requests](../figures/iii-confluence-repair-health.svg)
 
 ## Retention diagnostic cost
 

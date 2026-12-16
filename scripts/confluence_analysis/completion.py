@@ -110,12 +110,21 @@ def measure(net, corpus, expected, guard, progress):
     rows = []
     for j, (domain, group, document, _, ids) in enumerate(corpus.documents()):
         score = Counter()
+        cuts = []
         for p in positions(len(ids)):
             predicted = generate(net, ids[max(0, p - PREFIX) : p], guard)
-            score.update(grade(predicted, ids[p : p + LENGTH]))
+            result = grade(predicted, ids[p : p + LENGTH])
+            score.update(result)
+            cuts.append(dict(position=p, score=result))
         if score:
             rows.append(
-                dict(domain=domain, group=group, document=document, score=dict(score))
+                dict(
+                    domain=domain,
+                    group=group,
+                    document=document,
+                    score=dict(score),
+                    cuts=cuts,
+                )
             )
         if (j + 1) % 24 == 0:
             progress(j + 1)
@@ -146,7 +155,15 @@ def summarize(rows, expected):
     for r in rows:
         s = r["score"]
         check_counts(s)
-        if not 1 <= s["n"] <= LIMIT:
+        totals = Counter()
+        last = MINIMUM + 1
+        for cut in r["cuts"]:
+            check_counts(cut["score"])
+            if cut["score"]["n"] != 1 or cut["position"] < last:
+                raise ValueError("inconsistent continuation cut")
+            totals.update(cut["score"])
+            last = cut["position"] + LENGTH
+        if dict(totals) != s or not 1 <= s["n"] <= LIMIT:
             raise ValueError("incorrect cut count")
         for domain in (r["domain"], "pooled"):
             counts[domain].update(s)
@@ -195,6 +212,7 @@ def paired(before, after):
         if (
             any(x[k] != y[k] for k in ("group", "document", "domain"))
             or x["score"]["n"] != y["score"]["n"]
+            or [z["position"] for z in x["cuts"]] != [z["position"] for z in y["cuts"]]
         ):
             raise ValueError("unmatched natural continuations")
         a, b = x["score"], y["score"]

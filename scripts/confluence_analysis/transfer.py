@@ -9,7 +9,16 @@ from cahokia.iii.provenance import binding
 from cahokia.iii.snapshots import digests
 from scripts.confluence_next import admit, recipe
 from scripts.iii_pair import window
-from . import completion, endpoint, managed, probe, retention, standard, gradients
+from . import (
+    overlap,
+    completion,
+    endpoint,
+    managed,
+    probe,
+    retention,
+    standard,
+    gradients,
+)
 
 VERSION = "confluence-transfer-v1"
 TRANSFER = Review(split="transfer")
@@ -98,7 +107,11 @@ def prepare(job, refs, corpus, engine, archive, done):
         check_scope(s, last.review["panel"])
         if any(s["documents_id"] != x.review["documents_id"] for x in sources.values()):
             raise ValueError("different development documents")
-        spec.update(transfer=s, completion=completion.material(corpus))
+        spec.update(
+            transfer=s,
+            completion=completion.material(corpus),
+            overlap=overlap.scope(corpus),
+        )
         for previous in ARMS[: ARMS.index(arm)]:
             prior = managed.ticket(done["transfer-" + previous])
             if (
@@ -220,7 +233,15 @@ def evaluate_transfer(plan, i, source, net, corpus, guard, progress):
         net, corpus, spec["completion"], guard, lambda n: progress(documents=n)
     )
     progress("completion")
-    return dict(transfer=record["identity"], depths=by_depth, completion=outputs)
+    result = dict(transfer=record["identity"], depths=by_depth, completion=outputs)
+    if spec["arm"] == "parent":
+        hits = overlap.measure(corpus, spec["overlap"], guard)
+        if len(hits) != spec["completion"]["total"]:
+            raise ValueError("incomplete cut overlap")
+        overlap.stratified(hits, outputs["rows"])
+        result["overlap"] = hits
+        progress("overlap")
+    return result
 
 
 def run(plan, refs, corpus, engine, archive, done, i, guard):

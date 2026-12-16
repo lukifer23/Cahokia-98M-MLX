@@ -65,6 +65,12 @@ class Accepted(unittest.TestCase):
 
         x = read_json(report.FIGURES / "iii-confluence-repair-health.json")
         repair_health.verify(x)
+        self.assertEqual(
+            repair_health.figure(x),
+            (report.FIGURES / "iii-confluence-repair-health.svg").read_text(),
+        )
+        with self.assertRaises(ValueError):
+            repair_health.figure(dict(x, observations=x["observations"][:1]))
         with self.assertRaises(ValueError):
             repair_health.verify(dict(x, documents="0" * 64))
         with self.assertRaises(ValueError):
@@ -72,3 +78,5 @@ class Accepted(unittest.TestCase):
         x["observations"][0]["sample"]["counts"]["joint"] = 23
         with self.assertRaises(ValueError):
             repair_health.verify(x)
+        with self.assertRaises(ValueError):
+            repair_health.figure(x)
