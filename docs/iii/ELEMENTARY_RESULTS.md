@@ -1,8 +1,8 @@
 # III.1 elementary training record
 
-Through update **36,626** the corrected model completed 8,379 elementary updates, adding 30,892,032 natural targets and 13,392 procedural presentations. The absolute cursor reached 136,892,416 natural targets. [Transition](CONFLUENCE.md#elementary-transition) · [Measurements](../figures/iii-confluence-elementary-progress.json) · [Verified handoff](PROGRESS.md)
+Through update **37,678** the corrected model completed 9,431 elementary updates, adding 34,766,848 natural targets and 15,088 procedural presentations. The absolute cursor reached 140,767,232 natural targets. [Transition](CONFLUENCE.md#elementary-transition) · [Measurements](../figures/iii-confluence-elementary-progress.json) · [Verified handoff](PROGRESS.md)
 
-The chain starts at `921fcf3d77ae73eae30c6ba57dfdf27b63432f4c45f505684aa2ede47876aec4` and reaches `6c89d681f6e3d8566877d3ecdfb0d95a4605ab1b0b17d8594b468df9bb50015a` on row 428. Counts cover all published applications, including the trailing 379 outside the full blocks. See [operations](OPERATIONS.md#elementary-admission-and-recovery) for live ownership and the latest durable head.
+The chain starts at `921fcf3d77ae73eae30c6ba57dfdf27b63432f4c45f505684aa2ede47876aec4` and reaches `0b00b376b1f7a25b677ca169078077bedef0c927ce9dc4de47dbc33fa7c34e25` on row 428. Counts cover all published applications, including the trailing 231 outside the full blocks. See [operations](OPERATIONS.md#elementary-admission-and-recovery) for live ownership and the latest durable head.
 
 ## Fixed health requests
 
@@ -47,7 +47,7 @@ Each row compares two consecutive scheduled checks. The first three counts track
 
 ## Disjoint training blocks
 
-Each block contains 360 text updates and 40 event updates. Across all 20 complete blocks the synchronized rate was **3,274.0 natural targets/s**. This includes cold starts. Training rate relative to the original control is a hardware check. The stage changed the task mix. The [control trajectory](PERFORMANCE.md#aligned-training-blocks) ended at 28,247.
+Each block contains 360 text updates and 40 event updates. Across all 23 complete blocks the synchronized rate was **3,274.3 natural targets/s**. This includes cold starts. Training rate relative to the original control is a hardware check. The stage changed the task mix. The [control trajectory](PERFORMANCE.md#aligned-training-blocks) ended at 28,247.
 
 ![Natural and procedural training losses, throughput and clipping](../figures/iii-confluence-elementary-blocks.svg)
 
@@ -75,6 +75,9 @@ Text loss is mean negative log likelihood in nats per target. Event loss is the 
 | 18 | 35,447 | 3,273.9 | 98.31% | 3.3098 | 0.1107 | 2.24 | 267.2 | — |
 | 19 | 35,847 | 3,278.4 | 98.45% | 3.2587 | 0.0958 | 2.48 | 267.0 | — |
 | 20 | 36,247 | 3,275.0 | 98.34% | 3.4798 | 0.1927 | 2.18 | 266.8 | — |
+| 21 | 36,647 | 3,275.2 | 98.35% | 3.4588 | 0.0954 | 2.35 | 266.8 | — |
+| 22 | 37,047 | 3,279.7 | 98.49% | 3.4327 | 0.1368 | 2.28 | 266.9 | — |
+| 23 | 37,447 | 3,274.1 | 98.32% | 3.3422 | 0.0788 | 2.69 | 266.8 | — |
 
 ## Gradient activity
 
@@ -102,6 +105,9 @@ Clipping applies to the full gradient at unit norm. Each pair of columns gives t
 | 18 | 360 | 1.558 | 29 | 1.693 | 36 | 36 | 31 | 31 |
 | 19 | 360 | 1.550 | 23 | 1.382 | 32 | 32 | 27 | 27 |
 | 20 | 360 | 1.569 | 21 | 1.262 | 40 | 40 | 30 | 33 |
+| 21 | 360 | 1.583 | 18 | 0.743 | 38 | 38 | 32 | 36 |
+| 22 | 360 | 1.585 | 28 | 1.700 | 38 | 38 | 33 | 33 |
+| 23 | 360 | 1.621 | 21 | 1.162 | 40 | 40 | 31 | 33 |
 
 ## Reproduction
 
