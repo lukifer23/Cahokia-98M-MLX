@@ -1,5 +1,21 @@
 # Cahokia III engineering measurements
 
+## First seven elementary blocks
+
+The rolling save at 31,385 covered 3,138 new applications, including 2,825 text steps and 313 event steps. The first seven complete blocks ended at 31,047. On those 2,520 text and 280 event steps the [synchronized rate](ELEMENTARY_RESULTS.md#disjoint-training-blocks) was 3,265.9 natural targets/s. No block crossed the investigation threshold.
+
+| Journal interval | Text clipped | Event clipped | Text embedding share | Event embedding share |
+| --- | ---: | ---: | ---: | ---: |
+| III up to 25,175 | 2,548 / 2,816 | 189 / 256 | 74.1% | 7.8% |
+| Control A | 2,554 / 2,816 | 197 / 256 | 73.0% | 10.4% |
+| First III.1 | 2,552 / 2,816 | 235 / 256 | 73.2% | 21.6% |
+| Corrected foundation | 2,604 / 2,816 | 247 / 256 | 73.4% | 24.8% |
+| Elementary blocks 1–7 | 2,513 / 2,520 | 155 / 280 | 71.5% | 45.5% |
+
+Each share averages the fraction of squared gradient norm from the tied embedding on individual updates. The sources are the [III and matched histories](../figures/iii-confluence-matched.json), [correction](../figures/iii-confluence-repair-training.json) and the first seven equally sized blocks of the [elementary record](../figures/iii-confluence-elementary-progress.json). Only A and the two III.1 foundation windows share the same natural examples. Elementary uses a later corpus interval and a different mixture of events.
+
+Text clipping became almost universal. The median norm per block ranged from 1.296 to 1.369. This continues a rise already visible during the corrected foundation, whose first and last block medians were 1.078 and 1.251. Event norms changed in the other direction. Their block medians ranged from 0.483 to 2.002. Routing contributed 0.05742 to the mean event objective, reply prediction 0.04220, program fields 0.00671 and numerical places 0.00797. These additive loss terms do not measure gradient interference. The writer, selector and blend were active on all 246 batches with call supervision. The observations do not justify raising the global clipping threshold.
+
 ## Second elementary observation
 
 At 30,065, 20/23 required calls produced 12 supported exact answers. All 24 supplied returns were exact. There were zero false calls and eight clean replies among the 18 direct requests. [Pairing the same requests](ELEMENTARY_RESULTS.md#changes-on-identical-requests) shows that of the six earlier false calls, two became clean responses while four remained incorrect. Four other direct misses became clean and two clean responses became misses. Among the 23 computations there were two gains and three losses in supported exact answers. These small changes concern repeated inputs.

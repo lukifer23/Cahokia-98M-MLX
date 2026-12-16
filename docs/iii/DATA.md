@@ -1,5 +1,9 @@
 # III data contract
 
+## First elementary natural window
+
+The 31,385 publication reached 117,571,584 natural targets. It covered the full 11,534,336-target [next interval](#natural-exposure-after-28247) plus nine more text batches. The first 2,816 elementary text updates included 1,335,773 Python targets from 427 documents in 368 groups. The top five groups contributed 216,131 targets (16.2%). One run of 418,732 labels contained no Python. These are counts from the authenticated packed index. They describe what was consumed and cannot establish the effect of a particular document on development loss.
+
 ## Observed overlap in natural continuations
 
 Row 423 searched all 944,656,384 packed training targets at every alignment for the [registered cuts](#text-continuation-overlap). Of 659 targets, 21 had an exact 16-token occurrence in the III foundation prefix, one first appeared during the matched window, 14 first appeared later and 623 never appeared. With the preceding 32 tokens included, nine occurred by the foundation, none first occurred in the matched extension, ten first occurred later and 640 were absent.
