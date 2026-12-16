@@ -1,5 +1,30 @@
 # Cahokia III engineering measurements
 
+## Matched gradient comparison
+
+The [audit](../figures/iii-confluence-matched.json) checked every global norm against the sum of squared group norms and verified the multiplier against the fixed unit limit. Compare the last 3,072 updates of III to the two equal-exposure successors. The III interval precedes the comparison and uses different natural documents.
+
+| History | Stream | Clipped | p10 / median / p90 norm | Median multiplier | Median post-clip |
+|---|---:|---:|---:|---:|---:|
+| III last 3,072 | text | 2,548/2,816 | 1.004 / 1.195 / 1.706 | 0.837 | 1.000 |
+| III last 3,072 | event | 189/256 | 0.532 / 2.543 / 15.912 | 0.393 | 1.000 |
+| Control A | text | 2,554/2,816 | 1.005 / 1.172 / 1.565 | 0.853 | 1.000 |
+| Control A | event | 197/256 | 0.533 / 2.405 / 12.186 | 0.416 | 1.000 |
+| III.1 | text | 2,552/2,816 | 1.003 / 1.172 / 1.575 | 0.854 | 1.000 |
+| III.1 | event | 235/256 | 1.106 / 3.024 / 8.391 | 0.331 | 1.000 |
+
+Event steps contribute very different amounts of supervision. Assistant, fields and places are label counts. Percentages are mean shares of squared pre-clipping norm across event steps, with minor components omitted. The blend receives nonzero gradients on 256 events and the selector on 255, consistent with a zero starting gate.
+
+| Event history | Assistant | Fields | Places | Embedding | Outer blocks | Shared pair | Reader | Writer | Blend |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| III last 3,072 | 15,050 | 2,048 | 7,549 | 7.82% | 12.25% | 3.57% | 43.43% | 32.62% | — |
+| A | 14,985 | 2,048 | 7,465 | 10.42% | 19.47% | 3.72% | 34.28% | 31.84% | — |
+| III.1 | 16,618 | 7,584 | 8,813 | 21.59% | 26.80% | 2.43% | 34.26% | 10.87% | 2.89% |
+
+The matched text distributions are nearly identical. III.1 events clip more often and have a higher median, but the 90th percentile is lower. The embedding accounts for a larger share while the native writer accounts for less. Global clipping rescales all gradient groups together before the optimizer transforms them. These aggregate observations do not establish the cause of Python drift or justify a higher clipping threshold.
+
+All six complete synchronized blocks cleared the stop threshold. Ordered rates on rows 407 and 408 were 3,234, 3,246 and 3,079, 3,306, 3,303, 3,284 natural targets/s. The [first resumed block](#first-resumed-throughput-block) includes cold kernels. The complete-window rate below retains every partial block and cold step.
+
 ## Matched Metal window
 
 The reboot preserved the original natural cursor, event schedule and optimizer. The [pause](../figures/iii-confluence.json) and [completed aggregate](../figures/iii-confluence-training.json) include the same rows 406–407. Subtract the prefix exactly once. The three training rows include qualification and exclude the separate preparation and review rows.

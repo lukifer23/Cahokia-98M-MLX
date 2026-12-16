@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 772" role="img" aria-labelledby="title desc">
+<title id="title">III.1 rate differences against the original foundation and control A</title>
+<desc id="desc">Dots show III.1 minus each reference in percentage points. Lines mark paired 95 percent intervals, resampling whole scenarios within family.</desc>
+<rect width="1140" height="772" fill="#f6f8fa" rx="14"/>
+<g font-family="-apple-system,BlinkMacSystemFont,DejaVu Sans,sans-serif">
+<text x="32" y="36" text-anchor="start" font-size="15" font-weight="650" fill="#45617b">CAHOKIA    /    III.1      •      PAIRED DEVELOPMENT</text>
+<text x="32" y="80" text-anchor="start" font-size="32" font-weight="650" fill="#173150">How did III.1 change on the same scenarios?</text>
+<text x="32" y="115" text-anchor="start" font-size="17" font-weight="450" fill="#173150">Each point shows III.1 minus the reference in percentage points. Horizontal lines show 95% paired intervals.</text>
+<text x="32" y="152" text-anchor="start" font-size="17" font-weight="650" fill="#536783">Against III at 25,175</text>
+<text x="272" y="152" text-anchor="start" font-size="17" font-weight="650" fill="#167268">Against control A at 28,247</text>
+<text x="32" y="196" text-anchor="start" font-size="17" font-weight="650" fill="#173150">Measure</text>
+<text x="881" y="196" text-anchor="start" font-size="16" font-weight="650" fill="#173150">Change</text>
+<text x="960" y="196" text-anchor="start" font-size="16" font-weight="650" fill="#173150">95% interval</text>
+<text x="295.0" y="196" text-anchor="middle" font-size="15" font-weight="650" fill="#45617b">-40</text>
+<path d="M295.0 206L295.0 665" stroke="#d8e2ed" stroke-width="1" stroke-linecap="round"/>
+<text x="425.0" y="196" text-anchor="middle" font-size="15" font-weight="650" fill="#45617b">-20</text>
+<path d="M425.0 206L425.0 665" stroke="#d8e2ed" stroke-width="1" stroke-linecap="round"/>
+<text x="555.0" y="196" text-anchor="middle" font-size="15" font-weight="650" fill="#45617b">0</text>
+<path d="M555.0 206L555.0 665" stroke="#8f9fb0" stroke-width="2" stroke-linecap="round"/>
+<text x="685.0" y="196" text-anchor="middle" font-size="15" font-weight="650" fill="#45617b">+20</text>
+<path d="M685.0 206L685.0 665" stroke="#d8e2ed" stroke-width="1" stroke-linecap="round"/>
+<text x="815.0" y="196" text-anchor="middle" font-size="15" font-weight="650" fill="#45617b">+40</text>
+<path d="M815.0 206L815.0 665" stroke="#d8e2ed" stroke-width="1" stroke-linecap="round"/>
+<text x="32" y="245" text-anchor="start" font-size="17" font-weight="650" fill="#173150">Required calls</text>
+<path d="M741.5572625698323 228L778.2092696629213 228" stroke="#536783" stroke-width="3" stroke-linecap="round"/>
+<circle cx="759.97" cy="228" r="5" fill="#536783"/>
+<text x="933" y="233" text-anchor="end" font-size="16" font-weight="650" fill="#536783">+31.5</text>
+<text x="960" y="233" text-anchor="start" font-size="16" font-weight="450" fill="#536783">+28.7 to +34.3</text>
+<path d="M745.266106442577 250L782.8631284916202 250" stroke="#167268" stroke-width="3" stroke-linecap="round"/>
+<circle cx="764.13" cy="250" r="5" fill="#167268"/>
+<text x="933" y="255" text-anchor="end" font-size="16" font-weight="650" fill="#167268">+32.2</text>
+<text x="960" y="255" text-anchor="start" font-size="16" font-weight="450" fill="#167268">+29.3 to +35.1</text>
+<text x="32" y="310" text-anchor="start" font-size="17" font-weight="650" fill="#173150">Supported execution</text>
+<path d="M608.8571428571429 293L658.3263305322129 293" stroke="#536783" stroke-width="3" stroke-linecap="round"/>
+<circle cx="633.94" cy="293" r="5" fill="#536783"/>
+<text x="933" y="298" text-anchor="end" font-size="16" font-weight="650" fill="#536783">+12.1</text>
+<text x="960" y="298" text-anchor="start" font-size="16" font-weight="450" fill="#536783">+8.3 to +15.9</text>
+<path d="M606.0977337110481 315L655.2857142857143 315" stroke="#167268" stroke-width="3" stroke-linecap="round"/>
+<circle cx="631.17" cy="315" r="5" fill="#167268"/>
+<text x="933" y="320" text-anchor="end" font-size="16" font-weight="650" fill="#167268">+11.7</text>
+<text x="960" y="320" text-anchor="start" font-size="16" font-weight="450" fill="#167268">+7.9 to +15.4</text>
+<text x="32" y="375" text-anchor="start" font-size="17" font-weight="650" fill="#173150">Supported exact answers</text>
+<path d="M626.5 358L672.3611111111111 358" stroke="#536783" stroke-width="3" stroke-linecap="round"/>
+<circle cx="649.18" cy="358" r="5" fill="#536783"/>
+<text x="933" y="363" text-anchor="end" font-size="16" font-weight="650" fill="#536783">+14.5</text>
+<text x="960" y="363" text-anchor="start" font-size="16" font-weight="450" fill="#536783">+11.0 to +18.1</text>
+<path d="M607.6146131805158 380L653.7926136363636 380" stroke="#167268" stroke-width="3" stroke-linecap="round"/>
+<circle cx="631.17" cy="380" r="5" fill="#167268"/>
+<text x="933" y="385" text-anchor="end" font-size="16" font-weight="650" fill="#167268">+11.7</text>
+<text x="960" y="385" text-anchor="start" font-size="16" font-weight="450" fill="#167268">+8.1 to +15.2</text>
+<text x="32" y="440" text-anchor="start" font-size="17" font-weight="650" fill="#173150">Clean direct answers</text>
+<path d="M464.95901639344265 423L501.56040268456377 423" stroke="#536783" stroke-width="3" stroke-linecap="round"/>
+<circle cx="483.37" cy="423" r="5" fill="#536783"/>
+<text x="933" y="428" text-anchor="end" font-size="16" font-weight="650" fill="#536783">-11.0</text>
+<text x="960" y="428" text-anchor="start" font-size="16" font-weight="450" fill="#536783">-13.9 to -8.2</text>
+<path d="M508.34677419354836 445L544.3092105263158 445" stroke="#167268" stroke-width="3" stroke-linecap="round"/>
+<circle cx="526.13" cy="445" r="5" fill="#167268"/>
+<text x="933" y="450" text-anchor="end" font-size="16" font-weight="650" fill="#167268">-4.4</text>
+<text x="960" y="450" text-anchor="start" font-size="16" font-weight="450" fill="#167268">-7.2 to -1.6</text>
+<text x="32" y="505" text-anchor="start" font-size="17" font-weight="650" fill="#173150">False calls</text>
+<path d="M595.0974025974026 488L616.5291262135922 488" stroke="#536783" stroke-width="3" stroke-linecap="round"/>
+<circle cx="605.25" cy="488" r="5" fill="#536783"/>
+<text x="933" y="493" text-anchor="end" font-size="16" font-weight="650" fill="#536783">+7.7</text>
+<text x="960" y="493" text-anchor="start" font-size="16" font-weight="450" fill="#536783">+6.2 to +9.5</text>
+<path d="M595.0974025974026 510L616.5291262135922 510" stroke="#167268" stroke-width="3" stroke-linecap="round"/>
+<circle cx="605.25" cy="510" r="5" fill="#167268"/>
+<text x="933" y="515" text-anchor="end" font-size="16" font-weight="650" fill="#167268">+7.7</text>
+<text x="960" y="515" text-anchor="start" font-size="16" font-weight="450" fill="#167268">+6.2 to +9.5</text>
+<text x="32" y="570" text-anchor="start" font-size="17" font-weight="650" fill="#173150">Supplied marker, exact¹</text>
+<path d="M626.0357142857143 553L673.2246376811594 553" stroke="#536783" stroke-width="3" stroke-linecap="round"/>
+<circle cx="649.18" cy="553" r="5" fill="#536783"/>
+<text x="933" y="558" text-anchor="end" font-size="16" font-weight="650" fill="#536783">+14.5</text>
+<text x="960" y="558" text-anchor="start" font-size="16" font-weight="450" fill="#536783">+10.9 to +18.2</text>
+<path d="M607.9285714285714 575L655.0706214689266 575" stroke="#167268" stroke-width="3" stroke-linecap="round"/>
+<circle cx="631.17" cy="575" r="5" fill="#167268"/>
+<text x="933" y="580" text-anchor="end" font-size="16" font-weight="650" fill="#167268">+11.7</text>
+<text x="960" y="580" text-anchor="start" font-size="16" font-weight="450" fill="#167268">+8.1 to +15.4</text>
+<text x="32" y="635" text-anchor="start" font-size="17" font-weight="650" fill="#173150">Verified return, exact</text>
+<path d="M687.2260273972603 618L723.8019390581717 618" stroke="#536783" stroke-width="3" stroke-linecap="round"/>
+<circle cx="705.14" cy="618" r="5" fill="#536783"/>
+<text x="933" y="623" text-anchor="end" font-size="16" font-weight="650" fill="#536783">+23.1</text>
+<text x="960" y="623" text-anchor="start" font-size="16" font-weight="450" fill="#536783">+20.3 to +26.0</text>
+<path d="M583.1081081081081 640L608.2859078590786 640" stroke="#167268" stroke-width="3" stroke-linecap="round"/>
+<circle cx="595.18" cy="640" r="5" fill="#167268"/>
+<text x="933" y="645" text-anchor="end" font-size="16" font-weight="650" fill="#167268">+6.2</text>
+<text x="960" y="645" text-anchor="start" font-size="16" font-weight="450" fill="#167268">+4.3 to +8.2</text>
+<path d="M32 675L1108 675" stroke="#ccd8e2" stroke-width="1" stroke-linecap="round"/>
+<text x="32" y="704" text-anchor="start" font-size="16" font-weight="450" fill="#173150">2,000 draws resample independent scenarios within each family. Repeated presentations stay together.</text>
+<text x="32" y="731" text-anchor="start" font-size="16" font-weight="450" fill="#173150">Higher false-call rates are worse. A higher call rate does not guarantee a correct execution.</text>
+<text x="32" y="756" text-anchor="start" font-size="15" font-weight="450" fill="#45617b">¹ Requires supported execution and an exact terminated answer after supplying the call marker.</text>
+</g>
+</svg>

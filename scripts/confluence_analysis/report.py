@@ -13,6 +13,7 @@ from cahokia.iii.protocol import minimums
 from scripts import iii_confluence_report
 from scripts.confluence import release
 from . import managed
+from .material import association
 
 FIGURES = Path(__file__).resolve().parents[2] / "docs/figures"
 FORMAT = "confluence-comparison-v1"
@@ -162,6 +163,20 @@ def verify_standard(arm):
             or sum(v["n"] for key, v in entry.items() if key.isdigit()) != n
         ):
             raise ValueError("incorrect numeric strata")
+        for field, value in entry["all"].items():
+            for keys in (
+                [k for k in entry if k.isdigit()],
+                [k for k in entry if "/" in k],
+                [k for k in entry if k in ("positive", "negative", "zero")],
+            ):
+                if sum(entry[k][field] for k in keys) != value:
+                    raise ValueError("inconsistent numerical strata")
+    if (
+        arm["presentations"] != 5689
+        or arm["language"]["pooled"]["labels"] != 209164
+        or any(v["groups"] != 24 for k, v in arm["language"].items() if k != "pooled")
+    ):
+        raise ValueError("unmatched development support")
     p = arm["primary"]
     minimum = minimums(0)
     criteria = {k: p[k]["hits"] >= v for k, v in minimum.items()}
@@ -190,11 +205,80 @@ def verify_standard(arm):
         raise ValueError("changed foundation verdict")
 
 
+def verify_training(report):
+    train = report["training"]
+    natural = report["natural"]
+    if (
+        sum(natural["domains"].values()) != natural["targets"]
+        or natural["documents"] != 595182
+        or natural["dev"] != 168
+        or natural["targets"] != 944656384
+        or report["challenge"]["groups"] != 64
+        or report["challenge"]["n"] != 896
+    ):
+        raise ValueError("changed material support")
+    for name, window in natural["windows"].items():
+        if sum(d["targets"] for d in window.values()) != (
+            natural["remaining"] if name == "remaining" else train["counts"]["natural"]
+        ):
+            raise ValueError("invalid exposure window")
+    for arm, streams in report["gradients"].items():
+        if sum(row["n"] for row in streams.values()) != 3072:
+            raise ValueError("incorrect gradient window")
+        for stream, row in streams.items():
+            if (
+                not 0 <= row["clipped"] <= row["n"]
+                or row["post"]["p90"] > 1.000001
+                or any(row[k]["n"] != row["n"] for k in ("pre", "post", "multiplier"))
+                or not isclose(
+                    sum(g["mean_squared_share"] for g in row["components"].values()),
+                    1,
+                    rel_tol=2e-5,
+                )
+            ):
+                raise ValueError("incorrect gradient decomposition")
+            if arm == "confluence":
+                measured = train["streams"][stream]
+                if (
+                    row["clipped"] != measured["clipped"]
+                    or row["pre"] != measured["global_norm"]
+                    or row["multiplier"] != measured["multiplier"]
+                ):
+                    raise ValueError("different clipping history")
+        if arm == "parent":
+            continue
+        d = report["distributions"][arm]
+        c = d["counts"]
+        if (
+            d["batches"] != streams["event"]["n"]
+            or streams["event"]["n"] != 256
+            or streams["text"]["n"] != 2816
+            or c["rows"] != 4096
+            or c["routing"] + c["returns"] - c["calls"] != c["rows"]
+            or any(
+                c[k] != streams["event"]["labels"][k]
+                for k in ("assistant", "fields", "routing", "places")
+            )
+        ):
+            raise ValueError("different accepted exposure")
+        for k, t in d["tables"].items():
+            if any(
+                not isclose(v, d["associations"][k][field], abs_tol=1e-12)
+                for field, v in association(t).items()
+            ):
+                raise ValueError("inconsistent contingency table")
+        if arm == "confluence" and any(
+            c[k] != value for k, value in train["counts"].items() if k != "natural"
+        ):
+            raise ValueError("different Confluence work")
+
+
 def verify(report):
     if report["version"] != FORMAT:
         raise ValueError("unknown comparison")
     training = report["training"]
     iii_confluence_report.verify(training)
+    verify_training(report)
     arms = report["standard"]
     trial = arms["confluence"]
     if (

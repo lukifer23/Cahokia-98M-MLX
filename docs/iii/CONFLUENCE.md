@@ -26,6 +26,8 @@ The broader development evidence is mixed. All 1,148 autonomous required calls e
 
 The signed review is `f64a3dd4d03d718355a24bf630f6fa3392c83d6e8497bd5386488ead556be66d`. The combined private result is `fbbaa1c05227250f635e5c14e8bbc8c05ad9b003a7b9377d88a1508749e6466c`. The separately charged review used 541.290 seconds, including 227.241 seconds for Standard evaluation. The protected final panel remained closed. Preserve the full failed result and investigate the retention failures before deciding the single corrective intervention.
 
+Row 410 independently reproduced the verdict and both associated comparisons. See [paired results](EVALUATION.md#confluence-matched-results), [accepted operation and sign counts](DATA.md#confluence-event-and-language-audit) and [matched gradients](PERFORMANCE.md#matched-gradient-comparison). Training exposed no negative additions or positive subtractions within visible arithmetic. Other families partly compensate. Preserve the current evidence unchanged and use a versioned correction for further training.
+
 ## Matched endpoint · December 16
 
 Row 408 completed the remaining 1,903 updates on `8efc9fdf03e0f5bd7c7e2b383d7e779910162ede`. The immutable endpoint is `92468c7851ff87c79b67d8f58f85552ae7f2ee3c0851d55d79d7e9ea76a0ab86` at 28,247. The previous generation at 27,371 is `b361d55804633cb2738327959598954fb95b2b836863dee7cee4dae14194800a`. Both rolling snapshots and the endpoint pin passed integrity inspection. Journal head `be9a932e0e33bf71eb604692e9b20321d9724e25aac504238e2054998067780b` covers all 3,072 applied updates on the existing lineage. See the [training aggregate](../figures/iii-confluence-training.json) and [measurements](PERFORMANCE.md#matched-metal-window).

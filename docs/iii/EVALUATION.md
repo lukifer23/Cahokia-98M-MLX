@@ -1,5 +1,109 @@
 # III development review
 
+## Confluence matched results
+
+**Decision on row 409, independently reproduced on 410.** The [registered decision](CONFLUENCE.md#registered-decision--december-16) preserves the three failures. This is native Standard development at depth two. All checkpoints share the exact panel, documents, tokenizer, evaluator and request ordering. Control A is the unmodified III recipe at equal natural exposure. The parent is the registered retention reference. Each model has one training history. The [aggregate](../figures/iii-confluence-matched.json) contains counts and source identities. Run `uv run --frozen python -m scripts.confluence_analysis.report` for public arithmetic and `uv run --frozen python -m scripts.confluence_analysis.graphs` to check both graphs.
+
+![III, A and III.1 on identical Standard development requests](../figures/iii-confluence-standard.svg)
+
+| Standard development | III · 25,175 | A · 28,247 | III.1 · 28,247 |
+|---|---:|---:|---:|
+| Required calls /1,408 | 704 | 695 | 1,148 |
+| Valid required programs /1,408 | 704 | 695 | 1,148 |
+| Correct first operation among calls | 492 | 557 | 769 |
+| Correct first left address among calls | 309 | 274 | 975 |
+| Correct first right address among calls | 248 | 248 | 1,034 |
+| Both first addresses among calls | 216 | 216 | 930 |
+| Complete first instruction among calls | 192 | 216 | 551 |
+| Exact reference program | 192 | 195 | 355 |
+| Executions with a wrong value | 444 | 429 | 709 |
+| Accidental agreement | 19 | 19 | 27 |
+| Supported execution /1,408 | 241 | 247 | 412 |
+| Supported and exact /1,408 | 208 | 247 | 412 |
+| Exact answer alone /1,408 | 288 | 338 | 439 |
+| Exact after declining the required call | 64 | 72 | 0 |
+| Noncanonical required outputs /1,408 | 64 | 66 | 192 |
+| Unterminated required outputs /1,408 | 2 | 2 | 0 |
+| Clean direct /1,216 | 626 | 546 | 492 |
+| False calls /1,216 | 0 | 0 | 94 |
+| Unterminated direct outputs /1,216 | 81 | 92 | 0 |
+| Complete action pairs /128 | 50 | 55 | 55 |
+| Both action pairs /64 roots | 8 | 9 | 15 |
+| Supplied marker, supported exact /1,408 | 208 | 247 | 412 |
+| Verified return, exact /1,472 | 1,110 | 1,359 | 1,450 |
+| Same-sign swap, exact /64 | 40 | 47 | 53 |
+| Sign inversion, exact /57 | 33 | 43 | 46 |
+| Missing return, exact /64 | 0 | 0 | 0 |
+
+All required invocations yielded valid programs. Each first-instruction measure uses the required calls in the first row as its denominator. The exact reference program is a stricter measure than supported execution, which also accepts structural equivalence and the registered value probes. Exact answers alone include declining the call and accidental numerical agreement. For III.1 the entire difference between 439 exact answers and 412 supported exact answers was accidental. Supplying a marker with unrestricted writing added no supported exact answers. Supplying a verified value raised numerical accuracy substantially, but that condition includes 64 echo cases in addition to the 1,408 computational requests.
+
+### Where capability changed
+
+| Family | Direct / required | III clean / joint | A clean / joint | III.1 clean / joint | III.1 false |
+|---|---:|---:|---:|---:|---:|
+| action | 128 / 128 | 116 / 53 | 106 / 65 | 74 / 96 | 27 |
+| binding | 256 / 0 | 223 / 0 | 194 / 0 | 150 / 0 | 37 |
+| conditional | 256 / 0 | 115 / 0 | 71 / 0 | 16 / 0 | 0 |
+| copy | 64 / 0 | 63 / 0 | 64 / 0 | 62 / 0 | 0 |
+| edit | 0 / 256 | 0 / 39 | 0 / 42 | 0 / 124 | 0 |
+| integrated | 64 / 192 | 0 / 0 | 0 / 0 | 0 / 0 | 0 |
+| invariance | 64 / 192 | 48 / 88 | 48 / 108 | 28 / 137 | 12 |
+| records | 128 / 128 | 61 / 28 | 63 / 32 | 66 / 34 | 18 |
+| reduction | 0 / 256 | 0 / 0 | 0 / 0 | 0 / 0 | 0 |
+| register | 0 / 256 | 0 / 0 | 0 / 0 | 0 / 21 | 0 |
+| time | 256 / 0 | 0 / 0 | 0 / 0 | 96 / 0 | 0 |
+
+Joint requires autonomous execution, support and an exact terminated answer. Echo has no autonomous request. Of 64 roots each, III.1 solved both versions of 12 edit roots and one register root, versus zero of each for III and A. Among the 57 register roots with a changed target, III.1 called on both variants 54 times, changed the tape 42 times and supported both once. In records, III.1 retrieved 52/64 original values and 14/64 after revision. Its 34 computational successes split into 11 differences and 23 sums.
+
+On time alone, III.1 gave 32/64 clean answers in each of the before, equal and after conditions. It solved **zero** complete three-way transitions and zero missing-clock controls. Both references also scored zero on those two root tests. No integrated time-and-computation scenario was solved. Invariance was preserved on 40/64 roots for III.1, 39 for A and 34 for III, including the support requirement. Correct marginal time answers are insufficient evidence of sensitivity.
+
+![Paired differences with root-level confidence intervals](../figures/iii-confluence-paired.svg)
+
+| III.1 minus reference | Compared with III, pp [95% CI] | Up / down / tied | Compared with A, pp [95% CI] | Up / down / tied |
+|---|---:|---:|---:|---:|
+| Required calls | +31.53 [+28.70, +34.34] | 235 / 1 / 196 | +32.17 [+29.27, +35.06] | 237 / 1 / 194 |
+| Supported execution | +12.14 [+8.29, +15.90] | 130 / 44 / 258 | +11.72 [+7.86, +15.43] | 127 / 46 / 259 |
+| Supported exact | +14.49 [+11.00, +18.06] | 138 / 36 / 258 | +11.72 [+8.09, +15.20] | 127 / 46 / 259 |
+| Clean direct | -11.02 [-13.85, -8.22] | 87 / 158 / 219 | -4.44 [-7.18, -1.64] | 90 / 125 / 249 |
+| False calls | +7.73 [+6.17, +9.47] | 69 / 0 / 395 | +7.73 [+6.17, +9.47] | 69 / 0 / 395 |
+| Verified exact | +23.10 [+20.34, +25.97] | 205 / 0 / 291 | +6.18 [+4.32, +8.20] | 56 / 8 / 432 |
+| Same-sign swap | +20.31 [+10.94, +29.69] | 13 / 0 / 51 | +9.38 [+0.00, +18.75] | 9 / 3 / 52 |
+| Sign inversion | +22.81 [+12.50, +33.93] | 13 / 0 / 44 | +5.26 [-8.93, +19.30] | 10 / 7 / 40 |
+
+Intervals use 2,000 paired bootstrap draws by whole scenario within family. The pooled rate is a ratio of summed counts. Up, down and tied refer to independent roots with at least one relevant request, including 432 roots with required work and 464 with direct work. More false calls is adverse. A paired root can contain offsetting presentation changes. Each contrast is descriptive, with no adjustment for the number of endpoints. The [focused comparison](CONFLUENCE.md#registered-decision--december-16) separately resamples whole facts.
+
+### Reading verified returns
+
+| Verified target | n | III exact | A exact | III.1 exact | III.1 sign | III.1 width | III.1 magnitude |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 173 | 173 | 173 | 173 | 173 | 173 | 173 |
+| 2 | 779 | 779 | 779 | 779 | 779 | 779 | 779 |
+| 3 | 376 | 157 | 376 | 376 | 376 | 376 | 376 |
+| 4 | 122 | 1 | 19 | 122 | 122 | 122 | 122 |
+| 5 | 17 | 0 | 12 | 0 | 17 | 2 | 0 |
+| 6 | 5 | 0 | 0 | 0 | 5 | 4 | 0 |
+| positive | 743 | 531 | 684 | 735 | 743 | 735 | 735 |
+| negative | 715 | 565 | 661 | 701 | 715 | 707 | 701 |
+| zero | 14 | 14 | 14 | 14 | 14 | 14 | 14 |
+| all | 1472 | 1110 | 1359 | 1450 | 1472 | 1456 | 1450 |
+
+All III.1 verified replies terminated and were canonical integers. The gain on four-digit values coexists with a loss of all 12 five-digit successes in A. Only 22 verified targets exceeded four digits. Correct widths on six of those 22 did not recover the correct magnitude. The verified sign statistic checks minus-sign agreement including canonical zero. Exact terminated output is the stricter test. The 264 original failures belong to a different panel from the 376 Standard three-digit targets. On Standard the matched control also got all 376 right. The repeated observations do not isolate the remaining-width projection.
+
+### General language and Python
+
+| Domain | III BPB | A BPB | III.1 BPB | vs III | vs A | Worse vs III / A |
+|---|---:|---:|---:|---:|---:|---:|
+| pooled | 1.48521 | 1.48646 | 1.48881 | +0.243% | +0.159% | 91 / 88 |
+| dialogue | 1.76288 | 1.73720 | 1.73713 | -1.461% | -0.004% | 6 / 11 |
+| educational | 1.34495 | 1.36845 | 1.36603 | +1.567% | -0.176% | 21 / 10 |
+| encyclopedic | 1.59547 | 1.57418 | 1.57257 | -1.435% | -0.102% | 14 / 10 |
+| math | 1.51310 | 1.49856 | 1.50223 | -0.718% | +0.245% | 9 / 16 |
+| python | 1.33423 | 1.35780 | 1.36714 | +2.466% | +0.687% | 21 / 18 |
+| records | 1.56667 | 1.56389 | 1.56481 | -0.119% | +0.058% | 10 / 13 |
+| science | 1.51677 | 1.50315 | 1.50286 | -0.917% | -0.020% | 10 / 10 |
+
+There are 168 independent document groups, 24 per domain. Ratios use pooled byte-weighted BPB. For Python the equal-group mean BPB difference against III was +0.04165 [0.01951, 0.06620] and against A was +0.01777 [0.00769, 0.03100]. Lower is better. Control A already regressed on Python over the same natural sequence. The additional deterioration under Confluence is visible on 18 of 24 groups. Neither BPB nor these paired intervals measure code execution ability. Both model and event practice changed together.
+
 **III.1 preregistration.** Use the [Confluence companion thresholds](CONFLUENCE.md#preregistration) in addition to the unchanged Standard requirements below. The [row-396 correction](REFINEMENT.md) applies to the earlier experimental direct-answer numerator. Production already filtered direct rows. Count supported autonomous joints on the very same request and report accidental numerical agreement separately. Direct counts repeated in paired comparisons are pair-weighted. Only underlying facts are resampled.
 
 `protocol.py` registers a Standard (two-pass) development review of 64 independent generated roots per family. Each root retains all its dependent observations. Source, config, corpus, tokenizer, ordered scenarios, presentation conditions, language groups and checkpoint identities travel with each private receipt. Only a full native Standard receipt can support advancement. A smaller engineering pass exercises the same generation and scoring code. It is ineligible for a decision. The transfer namespace uses other names and layouts, domains and reserved values. Neither namespace accesses a historical or sealed set.

@@ -1,5 +1,51 @@
 # III data contract
 
+## Confluence event and language audit
+
+Row 410 regenerated both arms, compared every applied event identity, exposure and depth against the journal and verified all mathematical references using the bounded runtime. It checked 4,096 accepted rows per arm. It also reconciled the 2,096 fresh event batches before the fork. [Public counts](../figures/iii-confluence-matched.json) include the full family, width, operand sign, display, cue and clock tables, with names removed. No protected evaluation material was opened.
+
+### Operation and sign
+
+The [original visible generator](../../scripts/confluence/practice.py) gives addition the nonnegative target and subtraction its negation. The effect survives rejection. Neither operation ever receives a nonzero counterexample within the visible family. Each has 52, 51, 79, 31, 18 and 18 nonzero results of widths one through six, plus seven zeros. Each operation grows beyond both operand widths only once. Addition has 29 carries and 115 borrows in absolute-value arithmetic. Subtraction has 33 and 112.
+
+| Resolved events | Addition + / − / 0 | Subtraction + / − / 0 |
+|---|---:|---:|
+| Visible arithmetic | 249 / 0 / 7 | 0 / 249 / 7 |
+| Named actions | — | 331 / 331 / 106 |
+| Routing contrast | — | 117 / 139 / 0 |
+| Edit | 10 / 7 / 0 | 17 / 8 / 0 |
+| Record state | 24 / 31 / 0 | 33 / 32 / 0 |
+| Registers | 11 / 12 / 0 | 20 / 17 / 0 |
+| Writer excluding visible | 45 / 50 / 0 | 518 / 527 / 106 |
+| All writer | 294 / 50 / 7 | 518 / 776 / 113 |
+| Supplied echo | 120 / 128 / 8 | 122 / 128 / 6 |
+| A · all writer | 139 / 117 / 0 | 139 / 117 / 0 |
+
+These are resolved binary instructions, including intermediates. Totals can exceed the number of requests. A dash means that no such operation was present. Across visible addition, the left/right sign combinations were 135 negative/positive, 48 positive/negative, 70 positive/positive and three involving zero. Visible subtraction had 43 negative/negative, 66 negative/positive, 137 positive/positive and ten involving zero. Other writer families supplied 50 negative additions and 518 positive subtractions. Empirical operation–sign mutual information fell from 0.973 bits on visible arithmetic to 0.108 across the writer and 0.010 outside visible arithmetic. These are associations. The [crossed challenge](EVALUATION.md) measures model behavior separately.
+
+### Other possible shortcuts
+
+- **Roles and order.** All 768 required named action rows used subtraction. They included 338 forward, 344 reverse and 86 repeated-address queries. Every one of the 14 names appeared equally often in both roles. The extra literal positions counted 226, 212 and 158, including repeated-reference tasks. Template and address direction shared 0.0067 bits. In contrast, every one of the 256 routing contrasts used the forward order for computation. The visible, edit and register first instructions were also always forward.
+- **Clocks.** Required/direct counts by availability were 1,201/677 with neither clock, 495/447 with elapsed time only, 85/289 with UTC only and 67/323 with both. Every visible and routing-contrast row had neither clock. Only the action, visible and routing-contrast families used event IDs above 1,023. Clock availability and family shared 0.518 bits.
+- **Wording and length.** The minus cue appeared on 664 required and 47 direct requests. The plus cue appeared on 294 and 105. Using four-token bins, decision length and route shared 0.073 bits and marker position and answer width shared 0.300. All 4,374 visible operand boundaries matched the digit tokens and causal prefix. First operation and depth shared 0.0017 bits.
+- **Counterfactual coverage.** The reserved challenge uses 64 independent magnitude groups with 896 crossed requests. Each operation has 208 positive, 208 negative and 32 zero targets. There are 412 carries, 352 borrows, 120 width increases and 368 decreases. The accepted arithmetic edges are reserved from future practice.
+
+### Natural exposure after 28,247
+
+The audit checked all 595,182 training document digests, contiguity, shifted counts and disjointness from the 168 development documents and groups. A and III.1 consumed the same 2,816 natural batches in the same order. Matched and next windows each contain 11,534,336 labels. Longest gaps count consecutive labels outside the domain including gaps to either edge. Remaining includes the next window.
+
+| Domain | Matched targets | Groups | Largest group | Longest gap | Next targets | Remaining |
+|---|---:|---:|---:|---:|---:|---:|
+| dialogue | 164,803 | 163 | 4,698 | 404,617 | 175,887 | 16,637,423 |
+| educational | 6,434,532 | 93 | 469,789 | 49,035 | 6,301,018 | 420,670,254 |
+| encyclopedic | 1,899,936 | 2,235 | 16,702 | 91,904 | 1,862,282 | 126,134,355 |
+| math | 819,074 | 785 | 6,657 | 107,627 | 885,270 | 83,192,235 |
+| python | 1,315,676 | 367 | 83,847 | 382,290 | 1,335,773 | 100,514,650 |
+| records | 325,072 | 328 | 13,305 | 453,592 | 356,341 | 33,275,375 |
+| science | 575,243 | 449 | 11,375 | 192,514 | 617,765 | 58,231,708 |
+
+Python contributed 451 documents and 367 groups in the matched window. The five largest groups supplied 246,091 labels, or 18.7% of Python. The final gap was 15,070 labels. The next window has 368 groups, a largest group of 54,182 labels and a longest gap of 418,732. The following corpus record documents source screening, Python syntax and licensing checks, duplicate filters and limits of development coverage. Index counts do not establish source freshness or semantic quality. Keep the actual packed cursor and tokenizer unchanged for causal comparison.
+
 **III.1.** [Confluence](CONFLUENCE.md) reuses the same corpus, byte tokenizer and ordered natural batches. The release audit counted 595,182 unique indexed training documents and 168 independent validation documents, with no training document hash or group matching validation. This checks stored identities, not semantic equivalence. Development token inflation was 1.779%. Python has 1,315,676 of the next 11,534,336 targets across 367 groups versus 1,302,347 across 380 in the preceding equal window. Its largest group grows from 66,890 to 83,847 labels. Education has 6,434,532 across just 93 groups. Preserve order for matched attribution. Keep all remaining diagnostic edges out of practice.
 
 The [resolved exposure audit](../../scripts/confluence_analysis/material.py) reconstructs each applied batch by digest, checks the program in Wasmtime and resolves intermediate operands. Count supplied echoes separately from writer labels. Examine operation and sign together within family, operand signs, actual widths, decimal carries and borrows. The auxiliary tables measure association with depth, template, display, prompt length, clock and name. Descriptive predictability in that stream cannot establish which cues a model used. The original `visible` construction ties the operation to a sign multiplier. Measure the accepted stream and held crossed arithmetic before drawing a behavioral conclusion.
