@@ -1,5 +1,13 @@
 # III development review
 
+## Equal-exposure development result
+
+The [six-checkpoint Standard report](RETENTION_REVIEW.md) joins row 437 to the old elementary review and four earlier references. [Independent arithmetic](../../scripts/retention/development.py) recovered all 37 historical decisions. The prospective tests resampled whole roots in 2,000 paired draws. Clean direct answers improved by 18.34 percentage points (95% interval 15.68 to 20.98, 464 roots) and supported exact records by 67.97 points (59.38 to 75.78, 64 roots). Both intervals have positive lower bounds. The intervals describe this panel under these two trained models. There is no estimate of variation across training seeds.
+
+Against the old elementary control, 338 previously missed direct requests became clean and 115 previously clean requests were lost. There were 372 new joint successes and 17 lost. Of the gains, 332 replaced unsupported executions and 40 replaced declines. Register performance accounts for 232 of 355 net joint gains. The [display-order split](RETENTION_REVIEW.md#display-order-and-obsolete-values) is an additional diagnostic from recorded tape digests, outside the historical predicates.
+
+Against the corrected foundation, the clean total rose by eight but included 148 gains and 140 losses. The paired change of 0.66 percentage points spans zero (−1.45 to 2.94). The exact supported computation gain of 20.60 points has interval 18.45 to 22.87. All clocks in each time root yielded identical responses. Correct time answers on 96/256 presentations therefore give no evidence of sensitivity to the threshold.
+
 ## Matched curriculum diagnostics
 
 The [registered comparison](RETENTION.md) reserves the full decision for 40,783. [Fixed quarter checks](RETENTION_TRAINING.md#fixed-quarter-checks) use the first eight independent Standard roots per family. The 152 direct requests and 176 required computations come from 96 roots. Compare the same roots in the corrected foundation and the old elementary **endpoint**. Only the final comparison matches elementary exposure. Counts across successive checks share the same requests.

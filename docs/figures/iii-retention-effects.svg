@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 777" role="img" aria-labelledby="title desc">
+<title id="title">Revised minus old elementary at update 40,783</title><desc id="desc">Points and 95% intervals in percentage points. The right columns count independent roots by direction of change.</desc>
+<rect width="1140" height="777" fill="#f6f8fa" rx="14"/>
+<g font-family="-apple-system,BlinkMacSystemFont,DejaVu Sans,sans-serif" fill="#132944">
+<text x="34.00" y="36.00" font-weight="650" font-size="15" fill="#435b72" text-anchor="start">CAHOKIA  /  III.1      •      DEVELOPMENT   /   PAIRED EFFECTS</text>
+<text x="34.00" y="80.00" font-weight="700" font-size="31" fill="#132944" text-anchor="start">Revised minus old elementary at update 40,783</text>
+<text x="34.00" y="114.00" font-weight="450" font-size="17" fill="#435b72" text-anchor="start">Points and 95% intervals in percentage points. The right columns count independent roots by direction of change.</text>
+<text x="235.00" y="166.00" font-weight="550" font-size="15" fill="#435b72" text-anchor="middle">-100</text>
+<rect x="235.00" y="179.00" width="1.50" height="525.00" rx="0" fill="#dbe4ec"/>
+<text x="367.50" y="166.00" font-weight="550" font-size="15" fill="#435b72" text-anchor="middle">-50</text>
+<rect x="367.50" y="179.00" width="1.50" height="525.00" rx="0" fill="#dbe4ec"/>
+<text x="500.00" y="166.00" font-weight="550" font-size="15" fill="#435b72" text-anchor="middle">0</text>
+<rect x="500.00" y="179.00" width="1.50" height="525.00" rx="0" fill="#435b72"/>
+<text x="632.50" y="166.00" font-weight="550" font-size="15" fill="#435b72" text-anchor="middle">50</text>
+<rect x="632.50" y="179.00" width="1.50" height="525.00" rx="0" fill="#dbe4ec"/>
+<text x="765.00" y="166.00" font-weight="550" font-size="15" fill="#435b72" text-anchor="middle">100</text>
+<rect x="765.00" y="179.00" width="1.50" height="525.00" rx="0" fill="#dbe4ec"/>
+<text x="856.00" y="166.00" font-weight="650" font-size="14" fill="#435b72" text-anchor="end">Change</text>
+<text x="938.00" y="166.00" font-weight="650" font-size="14" fill="#435b72" text-anchor="end">Higher</text>
+<text x="1020.00" y="166.00" font-weight="650" font-size="14" fill="#435b72" text-anchor="end">Lower</text>
+<text x="1102.00" y="166.00" font-weight="650" font-size="14" fill="#435b72" text-anchor="end">Tied</text>
+<text x="34.00" y="203.00" font-weight="590" font-size="16" fill="#132944" text-anchor="start">Clean direct</text>
+<rect x="541.54" y="196.00" width="14.06" height="4.00" rx="2" fill="#007565"/>
+<circle cx="548.60" cy="198" r="5.5" fill="#007565"/>
+<text x="856.00" y="203.00" font-weight="620" font-size="16" fill="#007565" text-anchor="end">+18.34</text>
+<text x="938.00" y="203.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">179</text>
+<text x="1020.00" y="203.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">23</text>
+<text x="1102.00" y="203.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">262</text>
+<text x="34.00" y="247.00" font-weight="590" font-size="16" fill="#132944" text-anchor="start">False calls</text>
+<circle cx="500.00" cy="242" r="5.5" fill="#3d5d84"/>
+<text x="856.00" y="247.00" font-weight="620" font-size="16" fill="#3d5d84" text-anchor="end">+0.00</text>
+<text x="938.00" y="247.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">0</text>
+<text x="1020.00" y="247.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">0</text>
+<text x="1102.00" y="247.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">464</text>
+<text x="34.00" y="291.00" font-weight="590" font-size="16" fill="#132944" text-anchor="start">Required calls</text>
+<rect x="526.61" y="284.00" width="4.62" height="4.00" rx="2" fill="#007565"/>
+<circle cx="528.98" cy="286" r="5.5" fill="#007565"/>
+<text x="856.00" y="291.00" font-weight="620" font-size="16" fill="#007565" text-anchor="end">+10.94</text>
+<text x="938.00" y="291.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">121</text>
+<text x="1020.00" y="291.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">1</text>
+<text x="1102.00" y="291.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">310</text>
+<text x="34.00" y="335.00" font-weight="590" font-size="16" fill="#132944" text-anchor="start">Supported computation</text>
+<rect x="562.07" y="328.00" width="10.15" height="4.00" rx="2" fill="#007565"/>
+<circle cx="567.00" cy="330" r="5.5" fill="#007565"/>
+<text x="856.00" y="335.00" font-weight="620" font-size="16" fill="#007565" text-anchor="end">+25.28</text>
+<text x="938.00" y="335.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">152</text>
+<text x="1020.00" y="335.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">16</text>
+<text x="1102.00" y="335.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">264</text>
+<text x="34.00" y="379.00" font-weight="590" font-size="16" fill="#132944" text-anchor="start">Supported exact</text>
+<rect x="561.95" y="372.00" width="10.45" height="4.00" rx="2" fill="#007565"/>
+<circle cx="566.81" cy="374" r="5.5" fill="#007565"/>
+<text x="856.00" y="379.00" font-weight="620" font-size="16" fill="#007565" text-anchor="end">+25.21</text>
+<text x="938.00" y="379.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">152</text>
+<text x="1020.00" y="379.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">16</text>
+<text x="1102.00" y="379.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">264</text>
+<text x="34.00" y="423.00" font-weight="590" font-size="16" fill="#132944" text-anchor="start">Both record replies</text>
+<rect x="595.23" y="416.00" width="66.25" height="4.00" rx="2" fill="#007565"/>
+<circle cx="628.36" cy="418" r="5.5" fill="#007565"/>
+<text x="856.00" y="423.00" font-weight="620" font-size="16" fill="#007565" text-anchor="end">+48.44</text>
+<text x="938.00" y="423.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">31</text>
+<text x="1020.00" y="423.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">0</text>
+<text x="1102.00" y="423.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">33</text>
+<text x="34.00" y="467.00" font-weight="590" font-size="16" fill="#132944" text-anchor="start">Record computations</text>
+<rect x="657.34" y="460.00" width="43.48" height="4.00" rx="2" fill="#007565"/>
+<circle cx="680.12" cy="462" r="5.5" fill="#007565"/>
+<text x="856.00" y="467.00" font-weight="620" font-size="16" fill="#007565" text-anchor="end">+67.97</text>
+<text x="938.00" y="467.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">58</text>
+<text x="1020.00" y="467.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">0</text>
+<text x="1102.00" y="467.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">6</text>
+<text x="34.00" y="511.00" font-weight="590" font-size="16" fill="#132944" text-anchor="start">Current sum</text>
+<rect x="603.52" y="504.00" width="62.11" height="4.00" rx="2" fill="#007565"/>
+<circle cx="632.50" cy="506" r="5.5" fill="#007565"/>
+<text x="856.00" y="511.00" font-weight="620" font-size="16" fill="#007565" text-anchor="end">+50.00</text>
+<text x="938.00" y="511.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">32</text>
+<text x="1020.00" y="511.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">0</text>
+<text x="1102.00" y="511.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">32</text>
+<text x="34.00" y="555.00" font-weight="590" font-size="16" fill="#132944" text-anchor="start">Current difference</text>
+<rect x="707.03" y="548.00" width="41.41" height="4.00" rx="2" fill="#007565"/>
+<circle cx="727.73" cy="550" r="5.5" fill="#007565"/>
+<text x="856.00" y="555.00" font-weight="620" font-size="16" fill="#007565" text-anchor="end">+85.94</text>
+<text x="938.00" y="555.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">55</text>
+<text x="1020.00" y="555.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">0</text>
+<text x="1102.00" y="555.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">9</text>
+<text x="34.00" y="599.00" font-weight="590" font-size="16" fill="#132944" text-anchor="start">Ordinary pairs</text>
+<rect x="509.66" y="592.00" width="16.33" height="4.00" rx="2" fill="#007565"/>
+<circle cx="517.71" cy="594" r="5.5" fill="#007565"/>
+<text x="856.00" y="599.00" font-weight="620" font-size="16" fill="#007565" text-anchor="end">+6.68</text>
+<text x="938.00" y="599.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">18</text>
+<text x="1020.00" y="599.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">3</text>
+<text x="1102.00" y="599.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">43</text>
+<text x="34.00" y="643.00" font-weight="590" font-size="16" fill="#132944" text-anchor="start">Renamed pairs</text>
+<rect x="556.70" y="636.00" width="21.85" height="4.00" rx="2" fill="#007565"/>
+<circle cx="568.09" cy="638" r="5.5" fill="#007565"/>
+<text x="856.00" y="643.00" font-weight="620" font-size="16" fill="#007565" text-anchor="end">+25.69</text>
+<text x="938.00" y="643.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">59</text>
+<text x="1020.00" y="643.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">1</text>
+<text x="1102.00" y="643.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">4</text>
+<text x="34.00" y="687.00" font-weight="590" font-size="16" fill="#132944" text-anchor="start">Verified returns</text>
+<rect x="501.78" y="680.00" width="3.62" height="4.00" rx="2" fill="#007565"/>
+<circle cx="503.42" cy="682" r="5.5" fill="#007565"/>
+<text x="856.00" y="687.00" font-weight="620" font-size="16" fill="#007565" text-anchor="end">+1.29</text>
+<text x="938.00" y="687.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">15</text>
+<text x="1020.00" y="687.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">0</text>
+<text x="1102.00" y="687.00" font-weight="510" font-size="16" fill="#132944" text-anchor="end">481</text>
+<text x="34.00" y="752.00" font-weight="450" font-size="15" fill="#435b72" text-anchor="start">Higher false calls are worse. Each of 2,000 draws keeps related observations together. These intervals condition on one training run.</text>
+</g>
+</svg>

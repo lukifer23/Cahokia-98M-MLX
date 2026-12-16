@@ -1,8 +1,14 @@
 # Cahokia · Recurrent language modeling on Apple Silicon
 
-**The independent retention run reached 40,783.** The [elementary retention protocol](docs/iii/RETENTION.md) fixes the architecture, corrected foundation and all 11,283 natural batches. A separate trajectory tests overlapping practice for retrieval, updated records, clocks, registers and long numerical results. [Sealed exposure and shortcut checks](docs/iii/DATA.md#matched-retention-material) · [Matched training, speed and interim health](docs/iii/RETENTION_TRAINING.md) · [Execution record](docs/iii/PROGRESS.md)
+**Matched III.1 results at 40,783.** The revised curriculum recovered both retention failures on Standard development. Clean direct responses rose from 524 to **747/1,216** and current record computations from 3 to **90/128**, with zero unnecessary calls. Overall supported exact autonomous answers rose from 545 to **900/1,408**. Both arms started from the corrected foundation and used the same 11,283 natural batches. Starting weights, optimizer moments, architecture and optimization settings matched.
 
-![Matched elementary training progress](docs/figures/iii-retention-blocks.svg)
+![Corrected foundation and both matched elementary endpoints](docs/figures/iii-retention-standard.svg)
+
+The [full Standard review](docs/iii/RETENTION_REVIEW.md) passed every historical requirement. Two limitations are particularly clear. Current sums always used the first and third values, failing in one [display order](docs/iii/RETENTION_REVIEW.md#display-order-and-obsolete-values). No complete clock transition succeeded. This is one matched trajectory per curriculum at 16.11% of planned natural exposure.
+
+[Prospective protocol](docs/iii/RETENTION.md) · [Material and shortcut checks](docs/iii/DATA.md#matched-retention-material) · [Losses, speed and health](docs/iii/RETENTION_TRAINING.md) · [Paired effects](docs/iii/RETENTION_REVIEW.md#standard-development-paired-effects) · [Execution record](docs/iii/PROGRESS.md)
+
+## Historical control
 
 **The original III.1 elementary control reached update 40,783.** The [closing review](docs/iii/ELEMENTARY_REVIEW.md) passed all 14 native elementary checks. Two retention checks failed. Clean direct answers fell from 739 to 524 of 1,216 and supported exact record updates fell from 66 to 3 of 128. Program edits improved from 208 to 256 of 256. No false calls occurred. The model remains at stage one after 152,215,552 natural targets, 16.11% of its schedule.
 

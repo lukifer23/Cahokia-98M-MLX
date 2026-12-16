@@ -1,6 +1,14 @@
 # Cahokia model card
 
-## Elementary checkpoint at 40,783
+## Matched III.1 retention checkpoint at 40,783
+
+This independent stage-one endpoint uses the same 79,968,063 parameters, learned program writer and numerical reader, bounded WASM sandbox, clock features, tokenizer and optimizer recipe as the corrected foundation. The two elementary trajectories consumed the same 46,215,168 additional natural targets. A revised mix of 20,048 procedural presentations preserved broader supervision. The [preregistered comparison](docs/iii/RETENTION.md) estimates the effect of this whole intervention in a single trajectory per recipe.
+
+In [Standard development](docs/iii/RETENTION_REVIEW.md), the model made 1,157 calls on 1,408 required requests. Every program ran, 901 executions were supported and 900 produced exact terminated answers. There were 239 wrong values and 17 accidental agreements. The model gave 747/1,216 clean direct answers and made no false calls. It achieved 256/256 edits, 252/256 register computations and 90/128 current record computations. It retained all 264 three-digit verified recoveries. It passed all 10 foundation checks, 14 elementary checks and 13 companion requirements.
+
+**Limits.** Only 31/64 record scenarios had both direct answers correct. The model chose identical positions on all current sums and scored 0/32 in one orientation. It completed no clock transitions, made no required calls on integrated time questions and failed to stop normally on 22 direct and 12 required requests. With a verified result supplied it produced 1,471/1,472 exact answers. Without the payload it failed to terminate on all 64 attempts. Pooled and Python losses were 1.394702 and 1.255907 bits per byte. These are likelihood measures. The protected final panel remains sealed. No deployment claim follows from development performance.
+
+## Old elementary control at 40,783
 
 The corrected model trained on 46,215,168 additional natural targets and 20,048 elementary presentations. The [development comparison](docs/iii/ELEMENTARY_REVIEW.md) passed 14/14 elementary criteria and 11/13 companion requirements. Keep the qualified foundation for comparison. **Hold the elementary checkpoint at stage one.** It missed both the clean direct and record update requirements. It has seen 16.11% of the planned natural targets. This is an experimental model with no deployment or final evaluation claim.
 

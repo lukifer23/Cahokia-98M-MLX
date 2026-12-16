@@ -1,5 +1,15 @@
 # Cahokia III operating procedure
 
+## Retention review replay
+
+Rebuild the [development counts and predicates](RETENTION_REVIEW.md) using the frozen Python environment. The public route reads only Git files. The private command checks the signed review and its references without reopening tensors. The full private checkpoint replay requires both locks.
+
+```sh
+uv run --frozen python -m scripts.retention.development | cmp - docs/figures/iii-retention-development.json
+uv run --frozen python -m scripts.retention.review_tables
+uv run --frozen python -m scripts.retention.development --review 437 | cmp - docs/figures/iii-retention-development.json
+```
+
 ## Retention training evidence
 
 Run `uv run --frozen python -m scripts.retention.progress` to recompute public checks against the [sealed counts](../figures/iii-retention-material.json). The aggregate names the last **reported** durable update. Check `uv run --frozen python -m scripts.retention status` for the live applied cursor and owner.
