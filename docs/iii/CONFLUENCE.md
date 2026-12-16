@@ -1,5 +1,7 @@
 # Cahokia III.1 Confluence
 
+**Eligible continuation.** The [elementary protocol](ELEMENTARY.md) binds the corrected endpoint, the independent verification and the original curriculum percentages. The stage transition and the first applied update have separate approvals. Use [current progress](PROGRESS.md) and the [stage recovery procedure](OPERATIONS.md#elementary-admission-and-recovery) for execution status.
+
 ## Correction decision
 
 **13 of 13 registered checks passed.** The [single matched correction](REPAIR.md) used the same native Standard and companion criteria as III.1. Row 419 completed the full review in 541.751 charged seconds. Row 420 independently reproduced the decision, matched all three references and verified the actual 3,072 work and exposure records in 12.209 charged seconds. The original and corrected results remain separate.

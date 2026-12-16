@@ -199,7 +199,7 @@ def verify(data, *, git=False):
         if i <= 409:
             phase, cap = release.PHASES[job], release.CAPS[job]
         else:
-            phase, cap = managed.JOBS[job].phase, managed.JOBS[job].limit
+            phase, cap = managed.JOBS[job].phase, managed.duration(job, r["cap"])
         if (
             phase != r["phase"]
             or cap != r["cap"]

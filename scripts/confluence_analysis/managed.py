@@ -41,7 +41,27 @@ STUDIES = {
         "iii-confluence-analysis", 1200, ("transfer-confluence",)
     ),
 }
+ELEMENTARY = {
+    "promote-elementary": Job("iii-confluence-verify", 420, ("verify-repair",)),
+    "train-elementary": Job("iii-train", 18000, ("promote-elementary",)),
+    "review-elementary": Job("iii-confluence-review", 1020, ("promote-elementary",)),
+}
+
+
+def duration(name, requested=None):
+    limit = JOBS[name].limit
+    if requested is None:
+        return limit
+    if type(requested) is not int or (
+        requested != limit
+        and not (name == "train-elementary" and 180 <= requested <= limit)
+    ):
+        raise ValueError("invalid bounded duration")
+    return requested
+
+
 JOBS = {
+    **ELEMENTARY,
     **STUDIES,
     "seal-repair": Job("iii-audit", 600, ("inspect-retention",)),
     "qualify-repair": Job("iii-qualify", 600, ("seal-repair",)),
@@ -91,7 +111,7 @@ def ticket(i):
         or p["budget"]["tail"] + 1 != i
         or p["job"] not in JOBS
         or p["phase"] != JOBS[p["job"]].phase
-        or p["seconds"] != JOBS[p["job"]].limit
+        or p["seconds"] != duration(p["job"], p["seconds"])
     ):
         raise ValueError("unmatched followup ticket")
     return p
@@ -165,7 +185,7 @@ def followups(rows, w, stop, original, *, recover=False):
         elif r["outcome"] == "completed":
             result = evidence(i)
             chain[str(i)] = result["identity"]
-            if name in ("qualify-repair", "train-repair"):
+            if name in ("qualify-repair", "train-repair", "train-elementary"):
                 fields = result["data"]
                 if (
                     type(fields["paused"]) is not bool
@@ -183,16 +203,20 @@ def followups(rows, w, stop, original, *, recover=False):
 
 def require_job(name, done):
     job = JOBS[name]
-    if name in done or not set(job.needs).issubset(done):
+    if (
+        name in done
+        or not set(job.needs).issubset(done)
+        or (name in ELEMENTARY and "review-elementary" in done)
+    ):
         raise PermissionError("spent or missing followup result")
     return job
 
 
-def proposal(name, *, recover=False):
+def proposal(name, *, recover=False, requested=None):
     rows = entries()
     w, chain, done = history(rows, recover=recover)
     job = require_job(name, done)
-    seconds = job.limit
+    seconds = duration(name, requested)
     actual = admit_time(job.phase.removeprefix("iii-"), seconds, recover=recover)
     if actual != budget(rows):
         raise RuntimeError("campaign changed")
@@ -206,7 +230,12 @@ def proposal(name, *, recover=False):
     repair = name.endswith("-repair")
     extra = {}
     margin = 90
-    if repair:
+    if name in ELEMENTARY:
+        from scripts.confluence_next import elementary
+
+        margin = elementary.RESERVE[name]
+        extra, allocation = elementary.parameters(name, refs, corpus, archive, done)
+    elif repair:
         from scripts.confluence_next import admit
 
         margin = admit.RESERVE[name]
@@ -222,11 +251,14 @@ def proposal(name, *, recover=False):
     else:
         allocation = reserves.reserve()
     room = release.measure(w, rows[:-1] if proof else rows, time(), seconds, margin)
-    future = margin if repair else 0
+    future = margin if repair or name in ELEMENTARY else 0
     if room["remaining"] < seconds + future + (proof["charge"] if proof else 0):
         raise TimeoutError("insufficient release balance for the operation and review")
     reserve = (
-        allocation["production"] + allocation["evidence"] + allocation["active_growth"]
+        allocation["production"]
+        + allocation["evidence"]
+        + allocation["active_growth"]
+        + allocation.get("future_pin", 0)
     )
     if name == "inspect-retention":
         from .retention import inputs
@@ -263,6 +295,10 @@ def proposal(name, *, recover=False):
 
 
 def perform(plan, refs, corpus, archive, done, i, guard, limits):
+    if plan["job"] in ELEMENTARY:
+        from scripts.confluence_next import elementary
+
+        return elementary.perform(plan, refs, corpus, archive, done, i, guard, limits)
     if plan["job"].endswith("-repair"):
         from scripts.confluence_next import admit
 
@@ -316,7 +352,9 @@ def perform(plan, refs, corpus, archive, done, i, guard, limits):
 def execute(identity):
     proposed = check(read_json(item(home() / "plans", identity)), identity)
     plan, refs, corpus, archive, done = proposal(
-        proposed["job"], recover=proposed.get("recovery") is not None
+        proposed["job"],
+        recover=proposed.get("recovery") is not None,
+        requested=proposed["seconds"],
     )
     if plan != proposed:
         raise ValueError("stale followup decision")
@@ -328,7 +366,13 @@ def execute(identity):
         write_json(
             home() / "tickets" / f"{i}.json", sign(dict(ledger=i, decision=identity))
         )
-        limits = Limits(monotonic() + plan["seconds"])
+        deadline = monotonic() + plan["seconds"]
+        if plan["job"] in ELEMENTARY:
+            from scripts.confluence_next.stage_storage import StageLimits
+
+            limits = StageLimits(deadline, plan["storage"])
+        else:
+            limits = Limits(deadline)
 
         def guard(margin=20):
             if time() + margin >= plan["deadline"]:
@@ -355,6 +399,7 @@ def execute(identity):
             device = None
             if (
                 plan["job"] in STUDIES
+                or plan["job"] in ELEMENTARY
                 or plan["job"].startswith("inspect-")
                 or (plan["job"].endswith("-repair") and plan["job"] != "seal-repair")
             ):
@@ -369,6 +414,13 @@ def execute(identity):
                 or (
                     plan["job"].endswith("-repair")
                     and sha(Path(__file__).resolve().parents[2] / "docs/iii/REPAIR.md")
+                    != plan["protocol"]
+                )
+                or (
+                    plan["job"] in ELEMENTARY
+                    and sha(
+                        Path(__file__).resolve().parents[2] / "docs/iii/ELEMENTARY.md"
+                    )
                     != plan["protocol"]
                 )
                 or release.production() != (refs["parent"].run, refs["parent"].state)
@@ -422,27 +474,47 @@ def main():
     prepare = sub.add_parser("propose")
     prepare.add_argument("job", choices=JOBS)
     prepare.add_argument(
+        "--seconds", type=int, help="bound an elementary training ticket"
+    )
+    prepare.add_argument(
         "--recover",
         action="store_true",
         help="bind and settle an abandoned followup heartbeat",
     )
     sub.add_parser("run").add_argument("--approve", required=True)
     sub.add_parser("status")
+    sub.add_parser("storage")
     args = cli.parse_args()
-    if args.action == "status":
+    if args.action == "storage":
+        from scripts.confluence_next import elementary, recipe, stage_storage
+        from cahokia.iii.artifacts import storage
+
+        out = dict(
+            current=storage(),
+            planned=stage_storage.allocation(
+                recipe.config(), elementary.folder(), training=True
+            ),
+        )
+    elif args.action == "status":
         out = release.status(
             check(read_json(release.home() / "window.json"), release.WINDOW)
         )
         from scripts.confluence_next import admit
 
+        from scripts.confluence_next import elementary
+
         out["repair"] = admit.status()
+        out["elementary"] = elementary.status()
+        out["elementary"]["budget_only_seconds"] = elementary.available(out)
         out["followup_rows"] = sorted(
             int(p.stem) for p in (home() / "receipts").glob("*.json")
         )
     else:
         with exclusive(run_path() / "run.lock"):
             if args.action == "propose":
-                out = proposal(args.job, recover=args.recover)[0]
+                out = proposal(args.job, recover=args.recover, requested=args.seconds)[
+                    0
+                ]
                 path = item(home() / "plans", out["identity"])
                 if not path.exists():
                     write_json(path, out)

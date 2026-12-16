@@ -18,10 +18,11 @@ class Trail:
     progress: object
     rows: tuple
     partial: tuple
+    base: int = BASE
 
     @property
     def pending(self):
-        return self.rows[self.state["update"] - BASE :]
+        return self.rows[self.state["update"] - self.base :]
 
     def describe(self):
         return dict(
@@ -36,9 +37,9 @@ class Trail:
         )
 
 
-def advance(cfg, total, work, progress, row):
+def advance(cfg, total, work, progress, row, *, base=BASE):
     """Apply every work id once, including the partial period and time to the next health review."""
-    i = progress.update - BASE
+    i = progress.update - base
     duration = row["active_seconds"]
     due = progress.validation_seconds >= cfg.training.validation_seconds
     if (
@@ -82,7 +83,7 @@ def verify_rebuilt(old, new):
             raise ArithmeticError("interrupted replay mismatch in " + key)
 
 
-def physical(folder, cfg, run, source):
+def physical(folder, cfg, run, source, *, base=BASE, end=END):
     root = folder / "checkpoints"
     if folder.resolve() != folder or any(
         (folder / d).is_symlink()
@@ -100,7 +101,7 @@ def physical(folder, cfg, run, source):
         return source.state
     check(read_json(folder / "lineage.json"), run["identity"])
     state = inspect(path, cfg, run)
-    if state["update"] == BASE + 1:
+    if state["update"] == base + 1:
         if (
             state["parent"] != source.state["identity"]
             or len([p for p in root.iterdir() if GENERATION.fullmatch(p.name)]) != 1
@@ -110,17 +111,17 @@ def physical(folder, cfg, run, source):
         verify_rolls(folder, cfg, run, state)
     pin = folder / "pins" / "endpoint"
     if pin.exists() and (
-        state["update"] != END
+        state["update"] != end
         or inspect(pin, cfg, run, expected=state["identity"]) != state
     ):
         raise ValueError("different frozen milestone")
     return state
 
 
-def publications(folder, recorded, source, state, attempts):
+def publications(folder, recorded, source, state, attempts, *, base=BASE):
     """Retain the identity, chain and predecessor of every rotated generation."""
     parent = source.state["identity"]
-    last = BASE
+    last = base
     last_ticket = 0
     publications = []
     for path in sorted((folder / "publications").glob("*.json")):
@@ -132,7 +133,7 @@ def publications(folder, recorded, source, state, attempts):
         if (
             not last < update <= state["update"]
             or pub["parent"] != parent
-            or pub["chain"] != recorded[update - BASE - 1]["identity"]
+            or pub["chain"] != recorded[update - base - 1]["identity"]
             or pub["ledger"] not in attempts
             or pub["ledger"] < last_ticket
         ):
@@ -157,7 +158,7 @@ def publications(folder, recorded, source, state, attempts):
         parent = pub["state"]
     for i, plan in attempts.items():
         prior = [v for v in publications if v[0] < i]
-        _, n, key = prior[-1] if prior else (0, BASE, source.state["identity"])
+        _, n, key = prior[-1] if prior else (0, base, source.state["identity"])
         b = plan["boundary"]
         if b["durable"] != n or b["checkpoint"] != key:
             raise ValueError("attempt did not start at the preceding publication")
@@ -167,13 +168,44 @@ def publications(folder, recorded, source, state, attempts):
 
 def replay(folder, cfg, run, source, work, attempts, *, allow_partial=frozenset()):
     """Historical interrupted rows keep their original digest and are never appended twice."""
-    state = physical(folder, cfg, run, source)
-    progress = verify_boundary(Config.load(), source.run, source.state)
+    initial = verify_boundary(Config.load(), source.run, source.state)
+    return replay_window(
+        folder,
+        cfg,
+        run,
+        source,
+        work,
+        attempts,
+        initial,
+        BASE,
+        END,
+        allow_partial=allow_partial,
+    )
+
+
+def replay_window(
+    folder,
+    cfg,
+    run,
+    source,
+    work,
+    attempts,
+    initial,
+    base,
+    end,
+    *,
+    allow_partial=frozenset(),
+):
+    """Include the authenticated external checkpoint exactly once in the ancestry."""
+    if source.state["update"] != base or end <= base:
+        raise ValueError("wrong origin or application count")
+    state = physical(folder, cfg, run, source, base=base, end=end)
+    progress = initial.validate(cfg, run["targets"], base)
     chain = source.state["chain"]
     if (
-        len(work) != END - BASE
-        or progress.update != BASE
-        or not BASE <= state["update"] <= END
+        len(work) != end - base
+        or progress.update != base
+        or not base <= state["update"] <= end
     ):
         raise ValueError("changed matched boundaries")
     paths = {int(f.stem): f for f in (folder / "steps").glob("*.jsonl")}
@@ -190,13 +222,13 @@ def replay(folder, cfg, run, source, work, attempts, *, allow_partial=frozenset(
         before = plan["boundary"]
         if (
             plan["run"] != run["identity"]
-            or not BASE <= plan["start"] <= plan["end"] <= END
+            or not base <= plan["start"] <= plan["end"] <= end
             or plan["start"] != progress.update
             or before["applied"] != plan["start"]
             or before["continuity"] != chain
-            or not BASE <= before["durable"] <= progress.update
+            or not base <= before["durable"] <= progress.update
             or before["tail"]
-            != [r["identity"] for r in recorded[before["durable"] - BASE :]]
+            != [r["identity"] for r in recorded[before["durable"] - base :]]
             or before["incomplete"] != partial
         ):
             raise ValueError("unbound attempt start")
@@ -234,7 +266,7 @@ def replay(folder, cfg, run, source, work, attempts, *, allow_partial=frozenset(
                     or health["decision"] != plan["identity"]
                 ):
                     raise ValueError("unmatched periodic evaluation")
-            progress = advance(cfg, run["targets"], work, progress, r)
+            progress = advance(cfg, run["targets"], work, progress, r, base=base)
             recorded.append(r)
             chain = r["identity"]
             if progress.update == state["update"] and (
@@ -243,8 +275,8 @@ def replay(folder, cfg, run, source, work, attempts, *, allow_partial=frozenset(
                 raise ValueError("durable cursor disagrees with applications")
     if progress.update < state["update"]:
         raise ValueError("durable generation ahead of journal")
-    publications(folder, recorded, source, state, attempts)
-    trail = Trail(state, progress, tuple(recorded), tuple(partial))
+    publications(folder, recorded, source, state, attempts, base=base)
+    trail = Trail(state, progress, tuple(recorded), tuple(partial), base)
     if any(r["ledger"] not in allow_partial for r in trail.pending):
         raise ValueError("uncovered completed attempt")
     return trail

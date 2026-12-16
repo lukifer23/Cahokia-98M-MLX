@@ -1,5 +1,27 @@
 # Cahokia III operating procedure
 
+## Elementary admission and recovery
+
+Use the [elementary protocol](ELEMENTARY.md) and the [current handoff](PROGRESS.md). The following is the decision procedure for the original overnight window. A command being implemented does not grant more time. No historical decision is reusable.
+
+1. Check UTC, AC, Git worktree ownership, exact clean revision and remote ancestry. Read `uv run --frozen python -m scripts.confluence_analysis status`, `uv run --frozen cahokia campaign-report`, `uv run --frozen python -m cahokia.iii storage` and `uv run --frozen python -m scripts.confluence_analysis storage`. Check the actual plan, its dependency digests, ledger tail, current applied and durable boundaries and the remaining seconds. Keep the worker checkout untouched throughout the job. Publish from a separate checkout.
+2. Require released worker and compute locks. A lone open row requires the interruption procedure below. The original III and both matched heads are historical references. Only `elementary` in the followup status describes elementary training. Its `budget_only_seconds` is a planning maximum after reserving 1,140 seconds and providing an extra 90 seconds for admission if wall time controls. It checks the two campaign balances. Eligibility and the exact decision are checked separately.
+3. For an unspent operation use `uv run --frozen python -m scripts.confluence_analysis propose promote-elementary` once to bind all passed gates, the immutable corrected parent, the same cursor and the published schedule rule. For training use `uv run --frozen python -m scripts.confluence_analysis propose train-elementary --seconds "$SECONDS_APPROVED"` with a positive whole number of seconds from 180 through the current authorized limit. Inspect each proposal, including its signed identity, in a new private file outside Git. Verify that the proposal is current at submission. Apply only the inspected decision, using the same check for each job.
+
+```sh
+DECISION=$(uv run --frozen python -c 'import sys, json
+from cahokia.iii.artifacts import check
+print(check(json.load(sys.stdin))["identity"])' < "$INSPECTED_PLAN")
+caffeinate -i uv run --frozen python -m scripts.confluence_analysis run --approve "$DECISION"
+```
+
+4. Check the fresh-process proof, the first published application and subsequent progression. On the first entry verify the old and new depth-specific probes. On later entries use the actual head and saved next work. A normal bounded stop, including a managed SIGTERM at an application boundary, spends its approval. Wait for both locks and the closing receipt. Request a new exact training decision only when the verified applied cursor, remaining exposure and budgets permit. Keep the common scientific code and signed protocol unchanged.
+5. To close the overnight training window, inspect a new `propose review-elementary` and apply its own digest. It verifies the published head, preceding roll, every step and all accepted material. Keep its immutable overnight pin, health and final review records. A completed elementary review ends this window. Future continuation requires a new operator release rooted at the authenticated stage head.
+
+**Interrupted worker.** Verify the process is gone and both locks are released. Preserve the last published generation and pointer, its predecessor, every publication receipt, partial journal, tickets, heartbeat and progress. For a lone abandoned last heartbeat add `--recover` to a fresh proposal for that same operation. Inspect the historical and reconstructed prefix, partial-file hash, deterministic tail and 15-second ledger surcharge. A handled failure already has a closed, charged row and requires a fresh proposal without that flag. Reject a missing proof for any applied work, a changed source, a divergent next loss, an inconsistent chain or an unexplained extra generation. Never remove a generation to make recovery pass. Reconstruction checks every application’s identity, scientific quantities, gradients and exposure. Only the uncovered tail is rebuilt and its original charges and IDs remain. A verified throughput stop requires investigation before resuming.
+
+**Storage interpretation.** The original `cahokia.iii storage` continues to calculate against 41,843,545,600 bytes. The elementary forecast includes the same whole-project allocation and independent temporary and physical reserves. Its `project_cap` adds only the measured durable shortfall for the current operation. Its `reserved_ceiling` also provides for rotation past a hard-linked milestone and simultaneous production rotation. Both share a single 4 GiB contingency. An older policy can report insufficient space after the new rolls have been written. Check the signed stage policy and its guards before interpreting that result. Do not reuse the contingency in any other release.
+
 ## Corrected results replay
 
 The [immutable correction](CONFLUENCE.md#corrected-endpoint) and its review are complete. No ticket through 422 is reusable. Check actual status before any new admission. The [public release accounting](../figures/iii-confluence-accounting.json) preserves the original window and every metered row through the stated cutoff. The optional Git check requires a full clone. It compares the historical commit blobs with the hashes from the decisions and original lineage, including the 130 dependencies for row 408. Each original worker stayed at its approved revision until closure while publications used a separate worktree.

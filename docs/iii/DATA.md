@@ -1,5 +1,11 @@
 # III data contract
 
+## Elementary schedule after correction
+
+The [elementary transition](ELEMENTARY.md) binds the original packed corpus and advances only the schedule origin. Absolute natural text starts at target 106,000,384. The first nine text batches precede event batch zero. Use the seven-family stage-one bag and native four-member contrasts. In addition to the native exclusions, retain 3,928 unordered arithmetic edges and 19,826 prompt digests from the verified correction. These are exclusion counts. An additional collision triggers whole-group replacement through the existing deterministic retry order.
+
+The [material verifier](../../scripts/confluence_next/stage_material.py) resolves the bounded schedule and one probe, authenticates every shifted text batch and every encoded event, and counts accepted supervision, replacements and resolved operation signs. A final replay independently reconstructs just the consumed prefix. Keep the prospective schedule separate from the reported exposure. The stage plan has no visible-arithmetic branch that chooses a sign from the opcode.
+
 ## Text continuation overlap
 
 **Registered before the first [natural continuation measurement](TRANSFER.md).** A unique document hash and a distinct group can still contain familiar passages. For each fixed target, search the unmodified packed training stream for the exact sequence of 16 token IDs. Count the same target preceded by the identical 32 content tokens separately. Use the existing tokenizer and every eligible cut. Keep both new and repeated passages in the primary results.
