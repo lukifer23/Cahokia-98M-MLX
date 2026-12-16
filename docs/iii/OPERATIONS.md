@@ -1,5 +1,43 @@
 # Cahokia III operating procedure
 
+## Matched retention operations
+
+The [registered comparison](RETENTION.md) owns an independent private tree named `elementary-retention-v1` under III runs. The old followup manager has closed. Its ledger history is authenticated with a boundary at row 429. Run status and storage on the original machine with the frozen environment. Replay requires exclusive access. The archive command reproduces the historical elementary report without applying later decisions to the historical manager.
+
+```sh
+git status --short --branch
+git rev-parse HEAD
+git worktree list
+date -u
+pmset -g batt
+uv run --frozen python -m scripts.retention status
+uv run --frozen python -m scripts.retention storage
+uv run --frozen cahokia campaign-report
+uv run --frozen python -m scripts.retention replay
+uv run --frozen python -m scripts.retention archive | cmp - docs/figures/iii-confluence-elementary-result.json
+```
+
+The active operation order is `seal`, `fork`, `qualify`, `train`, `review`, `probe-candidate`, `transfer-candidate`, `probe-control`, `transfer-control`, `verify`. Each needs a new proposal. Only the two control assessments depend on remaining discretionary time. After inspecting the signed proposal, use its full identity once. Keep the temporary decision file outside Git. The following shell function accepts an eligible job and optional supervisor arguments. The run command uses the inspected file from the same shell.
+
+```sh
+prepare_retention_decision() {
+    umask 077
+    plan_file=$(mktemp) || return
+    uv run --frozen python -m scripts.retention propose "$@" > "$plan_file" || return
+    cat "$plan_file"
+}
+apply_retention_decision() {
+    decision=$(uv run --frozen python -c 'import json,sys
+from cahokia.iii.artifacts import check
+print(check(json.load(open(sys.argv[1])))["identity"])' "$plan_file") || return
+    caffeinate -i uv run --frozen python -m scripts.retention run --approve "$decision"
+}
+```
+
+Use process-scoped caffeinate on AC. Confirm the release balance and deadline, actual checkpoint, applied tail, schedule, campaign prefix and revision before applying. Recheck progress with status during a job. Do not change the executable checkout. A managed stop leaves closed charges. Request the same unfinished job with a fresh proposal bounded by `--seconds` if necessary. If an abandoned open row is present and both locks have released, inspect that attempt and include `--recover` with its job. The manager binds the heartbeat and evidence before campaign settlement and verifies each rebuilt application. A changed tensor, schedule, rehearsal or journal requires investigation. Keep the old files intact.
+
+Retain the original corrected tensor links and separate signed fork state, the two latest local generations and the candidate endpoint pin. Successful verification closes this release. An interrupted worker never extends the original 02:18:20 UTC deadline.
+
 ## Verifying the overnight head
 
 The [elementary assessment](ELEMENTARY_REVIEW.md) closes the original Confluence window. Ledger rows 405–429 are accounted for, including the failed diagnostic at 421. Training row 428 stopped at its time bound with the paused flag true. Its signed completion is preserved. The immutable overnight pin and completed review close this stage to further admissions under that release, regardless of the remaining budget.

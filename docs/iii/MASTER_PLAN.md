@@ -1,5 +1,7 @@
 # Cahokia III master plan
 
+**Current experiment.** The [matched elementary retention protocol](RETENTION.md) fixes the model, optimizer state and scheduled natural training at both ends of a single new trajectory. It tests whether preserving state, clock and numerical rehearsal together improves retention. The historical elementary arm stays frozen. An extension requires a separate decision.
+
 **Stage one held at update 40,783.** The [registered correction](REPAIR.md) qualified at 28,247 after the original III.1 failed. The corrected model then trained for 12,536 elementary updates. The [closing review](ELEMENTARY_REVIEW.md) passed the native score thresholds but lost direct retrieval and record retention. Exposure reached 16.11%, below the 30–40% band for entry into composition. Row 429 closes the [overnight protocol](ELEMENTARY.md).
 
 Preserve the [corrected foundation](CONFLUENCE.md#corrected-endpoint) for comparison and the original III rollback. The [overnight head](OPERATIONS.md#verifying-the-overnight-head) holds the actual cursor. The next scientific question is how to retain state-dependent answers during the native elementary mixture. Keep the tokenizer, clock, shared computation, bounded execution, hybrid optimizer and registered evaluation intact. [Progress](PROGRESS.md) · [Measured failure modes](EVALUATION.md#elementary-retention)

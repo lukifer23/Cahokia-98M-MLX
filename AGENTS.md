@@ -1,5 +1,11 @@
 # Cahokia operating contract
 
+## Active matched elementary retention release
+
+The operator authorized [elementary retention v1](docs/iii/RETENTION.md) from December 16, 2026 at 18:18:20 UTC through December 17 at 02:18:20 UTC, up to 21,600 charged seconds after ledger row 429 within the existing campaign. Use `uv run --frozen python -m scripts.retention status` and [the current procedure](docs/iii/OPERATIONS.md#matched-retention-operations). The separate branch starts only at the corrected 28,247 pin. Never train the historical elementary control, spend an old decision, select an earlier endpoint or advance to composition. The first 64 steps count within the single comparison ending at 40,783. Protect the final panel, old data, both legacy roll pairs and pins, and the active executable checkout.
+
+Use fresh exact approvals for the registered jobs. Retain exclusive run and compute locks, native power protections, the 11 GiB device limit, sustained pressure and swap guards, 15 GiB free-space floor and 2 GiB temporary reserve. Measure inode use and future rotations together. The operator allows at most 6 GiB total above the 41,843,545,600 byte base only if required. The original shared 4 GiB contingency remains sufficient at registration. Publish sanitized, tested evidence via a separate worktree while the worker runs.
+
 ## Closed overnight release · Cahokia III.1 Confluence
 
 **Row 429 closed the release on December 16, 2026.** All approvals through 429 are spent. No worker remains active at handoff. Preserve the immutable overnight pin at 40,783, both rolling generations at 39,770 and 40,783 and the complete applied journal. The [full review](docs/iii/ELEMENTARY_REVIEW.md) passed elementary science and failed companion retrieval and record retention. No composition promotion. Keep the [qualified correction](docs/iii/CONFLUENCE.md#correction-decision) at 28,247, the first integrated candidate, control A and the original III rollback at 25,175 with all evidence. Never rewind the applied cursor.
