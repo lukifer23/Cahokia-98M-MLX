@@ -33,6 +33,11 @@ class Job:
 
 
 JOBS = {
+    "inspect-retention": Job(
+        "iii-confluence-analysis",
+        1800,
+        ("inspect-parent", "inspect-control", "inspect-confluence"),
+    ),
     "audit": Job("iii-audit", 660),
     "inspect-parent": Job("iii-confluence-analysis", 1500, ("audit",)),
     "inspect-control": Job("iii-confluence-analysis", 2400, ("audit",)),
@@ -169,8 +174,14 @@ def proposal(name, *, recover=False):
         raise TimeoutError("interruption exceeds remaining release balance")
     allocation = reserves.reserve()
     reserve = allocation["production"] + allocation["evidence"]
+    extra = {}
+    if name == "inspect-retention":
+        from .retention import inputs
+
+        extra["retention"] = inputs(refs, corpus, DecimalEngine())[0]
     p = sign(
         dict(
+            **extra,
             version=VERSION,
             window=release.WINDOW,
             deadline=w["deadline"],
@@ -201,6 +212,21 @@ def proposal(name, *, recover=False):
 def perform(plan, refs, corpus, archive, done, i, guard):
     from .audit import audit
 
+    if plan["job"] == "inspect-retention":
+        from .retention import measure
+
+        return measure(
+            plan,
+            refs,
+            corpus,
+            DecimalEngine(),
+            archive,
+            home(),
+            i,
+            guard,
+            evidence(done["audit"])["data"],
+            lambda name: evidence(done["inspect-" + name])["data"]["observations"],
+        )
     if plan["job"].startswith("inspect-"):
         from .probe import measure
 
