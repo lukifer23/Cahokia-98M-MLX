@@ -1,5 +1,9 @@
 # Cahokia model card
 
+**Stage-one training started from the qualified correction.** The [transfer review](docs/iii/EVALUATION.md#transfer-after-correction) of the 28,247 foundation found 577 supported exact responses on 1,408 required computations, 760 clean responses on 1,216 direct requests, and no false calls. All 1,150 invoked programs ran, but 527 returned a wrong value. Forcing dispatch exposed a decline in matching both operands of the first instruction. Clock transitions and complete register contrasts remained unsolved.
+
+The [greedy continuation study](docs/iii/EVALUATION.md#natural-continuation-and-recurrent-depth) reused the development documents. The correction matched all 16 target tokens on only one of 659 cuts. Python source was scored as text. The protected final evaluation remains sealed. These figures describe the checkpoint **before** elementary updates.
+
 **Qualified for elementary training at 28,247.** The [corrected Confluence checkpoint](docs/iii/CONFLUENCE.md#corrected-endpoint) retains all 79,968,063 parameters, hybrid optimization, recurrent depth, clock inputs, native learned dispatch, bounded WASM and unrestricted answer generation. It is a stage-zero research checkpoint. Its [development pass](docs/iii/CONFLUENCE.md#correction-decision) confers no claim about later curriculum gates, functional Python correctness or deployment readiness.
 
 Of 1,408 required development requests, the correction attempted 1,149 programs. All ran successfully, 611 had supporting evidence and 610 also ended with the exact target. The other executions produced 501 wrong values and 37 accidental numerical matches. The model gave 739/1,216 clean direct replies without a false call. It read 1,470/1,472 supplied values correctly. That intervention bypasses program generation.

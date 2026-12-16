@@ -1,5 +1,15 @@
 # Cahokia III engineering measurements
 
+## Elementary activation
+
+The four transfer evaluations on `e9f005b44887c133cb4c5c130f0aa0c0e1c27934` cost 1,430.767 seconds in total. The corrected run spent 220.27 seconds evaluating transfer, 85.77 on greedy text, 44.43 on alternative language depths and 2.99 on pairing. Its peak MLX allocation was 1,289,722,414 bytes. [Measurements](../figures/iii-confluence-transfer.json) · [Outcomes](EVALUATION.md#transfer-after-correction)
+
+Promotion on `c1850afe9275ba1501b1f600ca2123f5be5ff56e` cost 19.051 seconds with a 1.201 GiB peak. Both 427 and 428 reproduced the original depth-three proof at loss 2.790708303451538 and the elementary depth-two proof at 2.790921926498413. Both used absolute target 106,000,384 with identical trained parameters, optimizer and learning-rate fraction 1. The first training step used exactly the signed depth-two batch and produced loss 2.7907874584198 on the separately compiled gradient path. As in the [earlier restore](#post-reboot-recovery), compare no-gradient proofs to each other for exact equality.
+
+The first cover at 28,248 links to the corrected foundation. The following work matched its publication. Row 428 has a 14,489-second cap, a 1,140-second review reserve and a separate 16,000-step ceiling. When less than 75 seconds remain, the worker closes at the next boundary. It uses 150 seconds if a health check is due. Disjoint blocks of 360 natural and 40 event updates use [the original throughput thresholds](ELEMENTARY.md#exposure-and-stability).
+
+The first proposal was left unused when writing its own evidence moved allocated storage across a MiB boundary. The fresh training decision allocated 550 MiB above the original project cap for the two new generations and journal growth while preserving independent temporary space. Its active cap is 42,420,262,400 bytes. The combined allowance projected for overlapping production rotation and a future pin is 2,535 MiB above baseline, including the active increase. The contingency remains limited to 4 GiB. No protected history was removed.
+
 ## Corrected gradient and parameter measurements
 
 Row 422 restored the immutable 28,247 correction under `e9f005b44887c133cb4c5c130f0aa0c0e1c27934`, reproduced loss 2.790708303451538, completed in 569.990 seconds and peaked at 2,908,758,403 bytes in MLX. Endpoint probes did not step the optimizer. Row 421 had a separate [pairing failure](OPERATIONS.md#diagnostic-observation-recovery) and charged 570.205 seconds. Both are included in [accounting](../figures/iii-confluence-accounting.json).

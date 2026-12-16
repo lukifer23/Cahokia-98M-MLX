@@ -424,6 +424,133 @@ def changes(table, title):
     return lines + [""]
 
 
+def continuations(data):
+    examples = data["arms"]
+    out = [
+        "## Free continuation of development documents",
+        "",
+        "At each fixed cut the model predicts the next 16 tokens greedily. The next table counts at least one, at least four and all 16 correct leading tokens. Control counts are cuts emitting a special token. There are at most four disjoint targets per document. The exact counts penalize plausible alternative text. Python is evaluated as source text only.",
+        "",
+        *headers("Domain · cuts · groups"),
+    ]
+    for d, src in examples["parent"]["completion"].items():
+        out.append(
+            row(
+                f'{d.title()} · {src["counts"]["n"]} · {src["groups"]}',
+                *(
+                    cell(
+                        examples[arm]["completion"][d]["counts"],
+                        "first",
+                        "four",
+                        "full",
+                    )
+                    for arm in ARMS
+                ),
+            )
+        )
+    out.extend(
+        [
+            "",
+            "The next table gives the mean number of consecutive correct initial tokens per cut and the number of cuts with a control token.",
+            "",
+            *headers("Prefix length / control cuts"),
+        ]
+    )
+    for d in examples["parent"]["completion"]:
+        out.append(
+            row(
+                d.title(),
+                *(
+                    f'{v["mean_prefix"]:.3f} / {v["counts"]["controls"]}'
+                    for arm in ARMS
+                    for v in (examples[arm]["completion"][d],)
+                ),
+            )
+        )
+    out.extend(
+        [
+            "",
+            "For differences, average the cuts in each document first. Each bracket is a paired 95% interval over independent groups. Positive values mean a longer exact prefix for the correction. The following row counts groups with longer, shorter and unchanged prefixes.",
+            "",
+            *headers("Correction vs reference", COLUMNS[:-1]),
+        ]
+    )
+    for d in examples["parent"]["completion"]:
+        rows = [data["completion_effects"][arm][d]["prefix"] for arm in ARMS[:-1]]
+        out.append(row(d.title() + " · tokens", *(interval(v, 1, 3) for v in rows)))
+        out.append(
+            row(
+                "Longer / shorter / tied",
+                *(cell(v, "gains", "losses", "ties") for v in rows),
+            )
+        )
+    out.extend(
+        [
+            "",
+            "### Matching spans in the accepted corpus",
+            "",
+            "The overlap audit searches the entire original natural stream. Each target appears in exactly one category for each search width. Parent covers the first 94,466,048 labels. Matched covers the next 11,534,336. Later means the first match follows 106,000,384, outside all four training prefixes. Absent means no exact match in the entire corpus. The 48-token search includes the preceding 32 context tokens. Counts give the number of cuts and the number with 16 exact generated tokens.",
+            "",
+            *headers("First occurrence · cuts / exact"),
+        ]
+    )
+    for d in ("pooled", "python"):
+        for kind, n in (("target", 16), ("context", 48)):
+            for phase in ("parent", "matched", "later", "absent"):
+                key = f"{d}/{kind}/{phase}"
+                rows = [data["overlap_counts"][arm].get(key) for arm in ARMS]
+                if not any(rows):
+                    continue
+                out.append(
+                    row(
+                        f"{d.title()} · {n} · {phase}",
+                        *(cell(v, "n", "full") for v in rows),
+                    )
+                )
+    out.extend(
+        [
+            "",
+            "## Recurrent depth on natural text",
+            "",
+            "All three depths use identical documents. The depth-two likelihoods agree exactly with the corresponding Standard reviews. The other depths are diagnostic. Lower bits per byte are better.",
+            "",
+            *headers("Domain · depth"),
+        ]
+    )
+    for domain in ("pooled", "python"):
+        for depth in ("1", "2", "3"):
+            out.append(
+                row(
+                    domain.title() + " · " + depth,
+                    *(
+                        f'{examples[arm]["depths"][depth]["language"][domain]["bpb"]:.6f}'
+                        for arm in ARMS
+                    ),
+                )
+            )
+    out.extend(
+        [
+            "",
+            "Mean signed change in BPB from depth two, averaged over document groups with a paired 95% interval. Negative values favor the indicated alternative depth. Counts refer to groups with better or worse BPB.",
+            "",
+            *headers("Domain · alternative depth"),
+        ]
+    )
+    for domain in ("pooled", "python"):
+        for depth in ("1", "3"):
+            rows = [examples[arm]["depths"][depth]["paired"][domain] for arm in ARMS]
+            out.append(
+                row(
+                    domain.title() + " · " + depth,
+                    *(interval(v["group_mean"], 1, 4) for v in rows),
+                )
+            )
+            out.append(
+                row("Better / worse", *(cell(v, "better", "worse") for v in rows))
+            )
+    return out + [""]
+
+
 def render():
     base = result.aggregate("matched")
     data = result.aggregate("repair-result")
@@ -447,6 +574,24 @@ def render():
     out.extend(changes(data["patterns"], "Development"))
     out.extend(focused(base, result.aggregate("probes"), data))
     out.extend(language(arms, data["paired"]))
+    from . import transfer_report
+
+    transfer = result.aggregate("transfer")
+    transfer_report.verify(transfer, base, data, result.aggregate("repair-training"))
+    cells = transfer["arms"]
+    out.extend(
+        [
+            "The [transfer reviews](../figures/iii-confluence-transfer.json) use distinct procedural scenarios. The language documents are shared with development. These checks have no promotion thresholds.",
+            "",
+        ]
+    )
+    out.extend(
+        native(
+            {k: v["standard"] for k, v in cells.items()}, transfer["paired"], "Transfer"
+        )
+    )
+    out.extend(changes({k: v["patterns"] for k, v in cells.items()}, "Transfer"))
+    out.extend(continuations(transfer))
     return "\n".join(out)
 
 

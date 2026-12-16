@@ -1,6 +1,16 @@
 # III data contract
 
+## Observed overlap in natural continuations
+
+Row 423 searched all 944,656,384 packed training targets at every alignment for the [registered cuts](#text-continuation-overlap). Of 659 targets, 21 had an exact 16-token occurrence in the III foundation prefix, one first appeared during the matched window, 14 first appeared later and 623 never appeared. With the preceding 32 tokens included, nine occurred by the foundation, none first occurred in the matched extension, ten first occurred later and 640 were absent.
+
+None of the 36 targets with an exact 16-token occurrence anywhere in the corpus received a fully exact completion at any checkpoint. The single full Python match from each of III, first III.1 and correction was in the absent stratum. A had none. These counts test exact spans only. They cannot exclude a shorter prefix, a near duplicate or a common code idiom. [Counts by training interval and domain](COMPARISON.md#matching-spans-in-the-accepted-corpus)
+
 ## Elementary schedule after correction
+
+The [sealed upper bound](../figures/iii-confluence-promotion.json) has 14,400 natural batches and 1,600 event batches. At depths one, two and three the respective counts are 3,600 / 7,200 / 3,600 and 400 / 800 / 400. Native retry added 2,506 excluded prompt digests across the batches. This is a sum of per-batch exclusions, since the sampler replaces entire contrast groups.
+
+Of 25,600 planned presentations, 20,800 have a routing label, 7,944 supervise an actual program and 4,800 are supplied echoes. The echo program executes and contributes numerical supervision. It has no writer or routing labels. Across 12,744 verified one-instruction returns, 6,193 are positive, 6,245 negative and 306 zero. Addition includes both positive and negative returns, as does subtraction. The complete operation-by-family counts are in the aggregate. Use the actual prefix for realized exposures.
 
 The [elementary transition](ELEMENTARY.md) binds the original packed corpus and advances only the schedule origin. Absolute natural text starts at target 106,000,384. The first nine text batches precede event batch zero. Use the seven-family stage-one bag and native four-member contrasts. In addition to the native exclusions, retain 3,928 unordered arithmetic edges and 19,826 prompt digests from the verified correction. These are exclusion counts. An additional collision triggers whole-group replacement through the existing deterministic retry order.
 

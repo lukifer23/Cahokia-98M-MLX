@@ -1,5 +1,18 @@
 # Cahokia III operating procedure
 
+## Transfer and promotion replay
+
+Rows 423–426 completed the transfer comparison. Row 427 advanced the verified corrected lineage. These decisions are spent. Replay the public evidence without opening a campaign, including while a worker owns another checkout.
+
+```sh
+uv run --frozen python -m scripts.confluence_analysis.transfer_report
+uv run --frozen python -m scripts.confluence_analysis.repair_figure --transfer
+uv run --frozen python -m scripts.confluence_analysis.tables
+uv run --frozen python -m scripts.confluence_analysis.promotion
+```
+
+With both locks released, the transfer and promotion report commands also accept `--private`. Compare their output byte for byte with `docs/figures/iii-confluence-transfer.json` and `docs/figures/iii-confluence-promotion.json` respectively. Use a revision with [accounting](../figures/iii-confluence-accounting.json) through the corresponding row. The transfer replay checks each measured snapshot, the four signed native reviews, the common source and every document contrast. The promotion replay checks both probes and the sealed upper bound. Neither replay admits more training.
+
 ## Elementary admission and recovery
 
 Use the [elementary protocol](ELEMENTARY.md) and the [current handoff](PROGRESS.md). The following is the decision procedure for the original overnight window. A command being implemented does not grant more time. No historical decision is reusable.

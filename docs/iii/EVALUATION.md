@@ -1,5 +1,33 @@
 # III development review
 
+## Transfer after correction
+
+On 768 new scenarios the correction produced **577 supported exact responses in 1,408 computational requests**. The III foundation gave 215, A gave 246 and the first III.1 gave 367. The [registered transfer protocol](TRANSFER.md) changed the scenarios, vocabulary and arithmetic partition. All four checkpoints ran under the same native evaluator at depth two. These 5,696 presentations are separate from qualification and from the sealed final panel.
+
+![Autonomous and verified-return results on the transfer panel](../figures/iii-confluence-transfer-standard.svg)
+
+The correction made only eight more required calls than the first III.1. The paired increase in supported exact responses was 14.91 percentage points, with a 95% interval from 11.54 to 18.38. Of 432 computational groups, 157 improved, 35 regressed and 240 tied. Compared with A the gain was 23.51 points [21.01, 26.13]. Compared with III it was 25.71 [23.11, 28.28]. The intervals use 2,000 stratified resamples of whole scenarios. They describe uncertainty across scenarios for these trained checkpoints. No seed replication was performed.
+
+Clean direct answers increased from 415 to 760 out of 1,216. All 253 false calls disappeared, including 99 in binding, 62 in action, 60 in records and 32 in invariance. The net improvement in clean replies was 28.37 points [25.08, 31.66], with 190 better groups, 15 worse and 259 tied. The correction completed 104/128 retrieval and computation pairs, including both directions for 41/64 action groups.
+
+![Paired changes relative to each of the three references](../figures/iii-confluence-transfer-paired.svg)
+
+**Program selection remains the largest measured loss.** Every one of 1,150 autonomous calls executed. There were 527 wrong values, 42 accidental agreements and 581 supported executions. Four supported executions lost the exact answer. Supplying the dispatch marker still gave only 577 joint successes. The first opcode matched on 901 calls, up from 764, but both operands matched on 801, down from 927. Even with forced dispatch and fixed denominators, both-operand matches fell from 1,001 to 802 out of 1,408. The entire first instruction improved from 552 to 702. These differences preclude a uniform claim of better binding.
+
+The correction gave 213/256 supported exact edits, 52/128 record computations and 37/256 register responses. It solved no complete register contrast and made no call on the 192 integrated computations. All 64 elapsed-time groups received a constant answer across clocks. None had the correct transition. For invariance, 51/64 groups had all answers correct.
+
+Verified returns supplied directly yielded 1,449/1,472 exact replies. All signs and lengths were right. All 23 errors were in the 69 five-digit results. This panel had no six-digit verified return. The [broader arithmetic probe](#what-changed-after-correction) covers those. The correction returned 45/64 same-sign substitutions and 39/64 opposite-sign substitutions exactly, and 0/64 missing payloads. All of those outputs terminated. [Tables, including denominators and uncertainty](COMPARISON.md#transfer) · [Checked counts](../figures/iii-confluence-transfer.json)
+
+## Natural continuation and recurrent depth
+
+The transfer runs reproduced the Standard language losses for every one of the same 168 development documents. Only the procedural split is new. The correction matched the first token on 257/659 greedy cuts, at least four on 40 and all 16 on one. That full match came from the 96 Python cuts. Sixteen consecutive correct tokens were rare even where teacher-forced bits per byte improved.
+
+![Exact continuations and depth contrasts in natural language and Python](../figures/iii-confluence-transfer-natural.svg)
+
+Average the cuts within each document first. The correction gained 0.115 leading tokens over A [0.035, 0.199], 0.089 over first III.1 [0.006, 0.174] and 0.052 over III [−0.034, 0.141] across 167 eligible groups. For Python the gain over A was 0.323 [0.031, 0.698]. Intervals against III and first III.1 included zero. Dialogue improved over III, while the raw math mean fell from 0.885 to 0.719. These short exact-prefix scores penalize valid alternative text. We did not execute generated code.
+
+On the correction, reducing recurrent depth to one raised group-mean BPB by 0.0038 [0.0032, 0.0044] overall and 0.0041 [0.0027, 0.0055] on Python. Increasing it from two to three changed those means by −0.0001 [−0.0002, 0.0001] and +0.0001 [−0.0004, 0.0006]. The evidence supports the second pass on these documents. The third pass has an uncertain benefit. All official comparisons keep depth two. [Free continuation](COMPARISON.md#free-continuation-of-development-documents) · [Document contrasts](COMPARISON.md#recurrent-depth-on-natural-text)
+
 ## What changed after correction
 
 The [registered diagnostic](TRANSFER.md) on row 422 used the same held requests as the prior endpoint probes. The four models occupy two different natural cursors. Only A and the first III.1 match the correction's exposure. [Verified aggregate](../figures/iii-confluence-repair-probes.json) · [Derivative measurements](PERFORMANCE.md#corrected-gradient-and-parameter-measurements)

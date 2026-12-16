@@ -227,8 +227,146 @@ def clipping(training):
     return finish(parts)
 
 
+def natural(data):
+    """Separate exact continuation counts from document-weighted recurrence effects."""
+    arms = data["arms"]
+    parts = [
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 867" role="img" aria-labelledby="title desc">',
+        '<title id="title">Cahokia text continuation and recurrence</title>',
+        '<desc id="desc">Exact prefixes from free greedy predictions on held documents and the change in bits per byte at different recurrent depths. Each checkpoint uses the same document cuts.</desc>',
+        '<rect width="1280" height="867" fill="#f6f8fa" rx="14"/>',
+        '<g font-family="-apple-system,BlinkMacSystemFont,DejaVu Sans,sans-serif">',
+    ]
+    label, line = pens(parts)
+    label(
+        34,
+        39,
+        "CAHOKIA    /    III.1     •     DEVELOPMENT DOCUMENTS",
+        15,
+        "#45617b",
+        680,
+    )
+    label(
+        34, 87, "How much of the next 16 tokens does the model predict?", 32, weight=720
+    )
+    label(
+        34,
+        120,
+        "Each bar shows the fraction of greedy continuations that began with the indicated number of correct tokens.",
+        18,
+    )
+    for col, (domain, title) in enumerate(
+        (("pooled", "All domains"), ("python", "Python"))
+    ):
+        left = 34 + 622 * col
+        src = arms["parent"]["completion"][domain]
+        n = src["counts"]["n"]
+        label(
+            left,
+            170,
+            f'{title}   ·   {n} cuts in {src["groups"]} groups',
+            21,
+            weight=680,
+        )
+        for j, name in enumerate(("At least 1", "At least 4", "All 16", "Mean prefix")):
+            label(left + 145 + 115 * j, 209, name, 16, weight=600)
+        for row, k in enumerate(ARMS):
+            c = figures.COLORS[row]
+            stats = arms[k]["completion"][domain]
+            y = 246 + 47 * row
+            label(left, y + 7, NAMES[row], 18, c, 650)
+            for j, metric in enumerate(("first", "four", "full")):
+                count = stats["counts"][metric]
+                x = left + 145 + 115 * j
+                label(x, y, str(count), 17, c, 660)
+                parts.append(
+                    f'<rect x="{x}" y="{y+8}" width="94" height="7" rx="3" fill="#dce5ef"/>'
+                )
+                if count:
+                    parts.append(
+                        f'<rect x="{x}" y="{y+8}" width="{94*count/n:.3f}" height="7" rx="2" fill="{c}"/>'
+                    )
+            label(left + 490, y + 6, f'{stats["mean_prefix"]:.3f}', 18, c, 650)
+    line(34, 434, 1245, 434, "#cfdae6", 2)
+    label(34, 483, "What changes when the shared block runs again?", 28, weight=710)
+    label(
+        34,
+        518,
+        "Change in BPB from depth two. Left of zero is better. Intervals use 2,000 paired resamples of document groups.",
+        18,
+    )
+    for col, (domain, title) in enumerate(
+        (("pooled", "All domains"), ("python", "Python"))
+    ):
+        left = 34 + 622 * col
+        cells = {
+            k: [
+                arms[k]["depths"][d]["paired"][domain]["group_mean"] for d in ("1", "3")
+            ]
+            for k in ARMS
+        }
+        extent = max(
+            0.01,
+            ceil(
+                100
+                * max(
+                    abs(v)
+                    for scores in cells.values()
+                    for s in scores
+                    for v in s["interval"]
+                )
+            )
+            / 100,
+        )
+        label(
+            left, 566, f'{title}   ·   {cells["parent"][0]["n"]} groups', 20, weight=680
+        )
+        for j, desc in enumerate(("Depth 1 − 2", "Depth 3 − 2")):
+            x0 = left + 235 + 220 * j
+            label(x0, 598, desc, 16, weight=660, anchor="middle")
+            for v in (-1, 0, 1):
+                x = x0 + 91 * v
+                line(x, 630, x, 795, "#a1b5c8" if not v else "#dce5ef", 1.2)
+                label(
+                    x,
+                    622,
+                    f"{extent*v:+.2f}" if v else "0",
+                    13,
+                    "#466179",
+                    anchor="middle",
+                )
+            for row, k in enumerate(ARMS):
+                c = figures.COLORS[row]
+                y = 646 + 44 * row
+                d = cells[k][j]
+                lo, hi = d["interval"]
+                mark = x0 + 91 * d["delta"] / extent
+                if j == 0:
+                    label(left, y + 6, NAMES[row], 17, c, 640)
+                line(x0 + 91 * lo / extent, y, x0 + 91 * hi / extent, y, c, 3.8)
+                parts.append(
+                    f'<circle cx="{mark:.3f}" cy="{y}" r="5.8" fill="{c}" stroke="#fff" stroke-width="1.4"/>'
+                )
+                label(x0, y + 20, f'{d["delta"]:+.4f}', 14, c, 640, "middle")
+    label(
+        34,
+        838,
+        "Exact prefixes penalize plausible alternatives. BPB averages here give equal weight to groups. Python outputs were not executed.",
+        17,
+    )
+    return finish(parts)
+
+
 def render(data, *, transfer=False):
     if transfer:
+        from . import transfer_report
+
+        transfer_report.verify(
+            data,
+            result.aggregate("matched"),
+            result.aggregate("repair-result"),
+            result.aggregate("repair-training"),
+        )
         summaries = {k: v["standard"] for k, v in data["arms"].items()}
     else:
         base = result.aggregate("matched")
@@ -249,11 +387,19 @@ def render(data, *, transfer=False):
 def main():
     cli = argparse.ArgumentParser()
     cli.add_argument("--write", action="store_true")
+    cli.add_argument("--transfer", action="store_true")
     args = cli.parse_args()
-    panels = render(result.aggregate("repair-result"))
-    panels["clipping"] = clipping(result.aggregate("repair-training"))
+    if args.transfer:
+        family = "transfer"
+        data = result.aggregate("transfer")
+        panels = render(data, transfer=True)
+        panels["natural"] = natural(data)
+    else:
+        family = "repair"
+        panels = render(result.aggregate("repair-result"))
+        panels["clipping"] = clipping(result.aggregate("repair-training"))
     for key, svg in panels.items():
-        dest = report.FIGURES / f"iii-confluence-repair-{key}.svg"
+        dest = report.FIGURES / f"iii-confluence-{family}-{key}.svg"
         if args.write:
             dest.write_text(svg)
         if dest.read_text() != svg:

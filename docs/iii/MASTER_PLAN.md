@@ -1,5 +1,7 @@
 # Cahokia III master plan
 
+**Stage one entered.** [Transfer evidence](EVALUATION.md#transfer-after-correction) and [promotion proofs](../figures/iii-confluence-promotion.json) are available. The qualified corrected lineage began native elementary training on row 428 at 106,000,384 consumed natural targets. The [following transition](ELEMENTARY.md#end-of-window-evaluation) requires both the authentic elementary gates and at least 30% exposure. This release ends with assessment before that band.
+
 **Elementary protocol registered.** The [transition](ELEMENTARY.md) keeps the qualified correction on its existing lineage. The original 30–40% band for entry into composition is beyond this overnight exposure ceiling. Use the [stage procedure](OPERATIONS.md#elementary-admission-and-recovery) and [live handoff](PROGRESS.md).
 
 **Corrected Confluence is qualified for elementary training.** The [registered correction](REPAIR.md) completed and passed on rows 419–420. Preserve the [immutable endpoint](CONFLUENCE.md#corrected-endpoint). Start the eligible continuation at the same optimizer clock, data cursor and natural schedule. The time and storage limits carry over. [Independent evidence](COMPARISON.md) · [Recovery](OPERATIONS.md#corrected-fork-admission-and-recovery)

@@ -1,5 +1,11 @@
 # Cahokia III.1 Confluence
 
+## Elementary transition
+
+The corrected III.1 is the qualified successor. Its original III parent, matched A, failed first III.1 and corrected foundation remain immutable. The [transfer results](EVALUATION.md#transfer-after-correction) are diagnostic. Qualification rests on the [registered decision](#correction-decision) and its independent replay.
+
+On December 16, row 427 sealed the [native schedule](ELEMENTARY.md) and advanced the cursor at update 28,247. Row 428 started [actual elementary training](PERFORMANCE.md#elementary-activation) from that state. Keep lineage `f940ff32819340269d6bb8e8b1a5c22c894c127875eb0266d1e317400db90aa3`. The [promotion evidence](../figures/iii-confluence-promotion.json) binds the first depth-two work and all planned identities. The [operating procedure](OPERATIONS.md#elementary-admission-and-recovery) governs live ownership, later saves and the independent closing review. No composition transition is possible in this window.
+
 **Eligible continuation.** The [elementary protocol](ELEMENTARY.md) binds the corrected endpoint, the independent verification and the original curriculum percentages. The stage transition and the first applied update have separate approvals. Use [current progress](PROGRESS.md) and the [stage recovery procedure](OPERATIONS.md#elementary-admission-and-recovery) for execution status.
 
 ## Correction decision
