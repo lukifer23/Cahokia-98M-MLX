@@ -60,6 +60,9 @@ class PublishedPrefix(TestCase):
             ("synchronized_rate",),
             ("streams", "text", "n"),
             ("streams", "event", "labels", "fields"),
+            ("timed", 0, "groups", "candidate", "verified", "total"),
+            ("timed", 0, "groups", "candidate", "counts", "supported"),
+            ("timed", 0, "groups", "candidate", "families", "time", "clean"),
         ):
             with self.subTest(path=path):
                 record = deepcopy(self.record)

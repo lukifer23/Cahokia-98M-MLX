@@ -178,6 +178,77 @@ def observations(x, fixed):
         ],
         rows,
     )
+
+    def execution(label, group):
+        a = group["counts"]
+        return (
+            label,
+            f'{a["called"]}/{a["required"]}',
+            a["valid"],
+            a["wrong_value"],
+            a["accidental"],
+            a["supported"],
+            a["joint"],
+            f'{group["verified"]["exact"]}/{group["verified"]["total"]}',
+        )
+
+    conditions = [
+        execution("Corrected", base["corrected"]),
+        execution("Old elementary", base["elementary"]),
+    ]
+    for entry in checks:
+        u = entry["groups"]["candidate"]
+        conditions.append(execution(f'{u["update"]:,}', u))
+    lines += [
+        "The first six measures concern requests requiring computation. The last column supplies a verified numerical return and scores exact output separately.",
+        "",
+    ]
+    lines += table(
+        [
+            "Arm or update",
+            "Called",
+            "Valid",
+            "Wrong value",
+            "Accidental",
+            "Supported",
+            "Joint",
+            "Verified exact",
+        ],
+        conditions,
+    )
+    misses = []
+    for entry in checks:
+        m = entry["verified_misses"]
+        if m:
+            u = entry["groups"]["candidate"]["update"]
+            misses.append(
+                (
+                    f"{u:,}",
+                    m["n"],
+                    m["sign"],
+                    m["length"],
+                    m["magnitude"],
+                    m["terminated"],
+                    f'{m["places"]}/{m["digits"]}',
+                )
+            )
+    if misses:
+        lines += [
+            "For checks with verified-return errors, this table scores only those errors. The last column counts correct place selections across target digits.",
+            "",
+        ]
+        lines += table(
+            [
+                "Update",
+                "Errors",
+                "Sign correct",
+                "Width correct",
+                "Magnitude correct",
+                "Terminated",
+                "Places",
+            ],
+            misses,
+        )
     if fixed:
         long = []
         for check in checks:

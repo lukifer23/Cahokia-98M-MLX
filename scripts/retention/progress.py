@@ -18,7 +18,7 @@ from . import admission, book, custody as c, monitor, report
 from .material import BASE, END, CHECKS
 from .reproducibility import validate_opening, DIAGNOSTIC
 from cahokia.iii.accounting import entries
-from scripts.confluence_analysis import concentration, managed
+from scripts.confluence_analysis import concentration, managed, standard
 from . import curriculum
 
 NAME = "iii-retention-progress"
@@ -116,7 +116,16 @@ def sample(row, p, refs):
             for k, v in by_family.items()
         }
         groups[arm] = dict(base, families=families)
-    return dict(receipt=v["identity"], review=r["identity"], groups=groups, **extra)
+    missed = [
+        row
+        for root in r["roots"]
+        for row in root["rows"]
+        if row["condition"] == "verified" and not row["exact"]
+    ]
+    errors = standard.numbers(missed).get("all", {})
+    return dict(
+        receipt=v["identity"], review=r["identity"], groups=groups, verified_misses=errors, **extra
+    )
 
 
 def collect(through):
@@ -346,6 +355,74 @@ def summarize(rows, approved, links, origin, attempts, timed, fixed, control):
     )
 
 
+def check_health(x):
+    """Require matched support and separate valid, supported and exact outcomes."""
+    for series in ("timed", "intermediate"):
+        reference = None
+        previous = BASE
+        for checkup in x[series]:
+            arms = checkup["groups"]
+            current = arms["candidate"]["update"]
+            if not previous < current < x["update"] or not SHA.fullmatch(checkup["receipt"]):
+                raise ValueError("unordered health check")
+            previous = current
+            support = {k: arms[k] for k in ("corrected", "elementary")}
+            if reference is not None and support != reference:
+                raise ValueError("unmatched historical health panel")
+            reference = support
+            base = arms["corrected"]
+            for group in arms.values():
+                v, f = group["counts"], group["families"]
+                returned = group["verified"]
+                if (
+                    len(f) != 12
+                    or set(f) != set(base["families"])
+                    or any(
+                        f[k][q] != base["families"][k][q] for k in f for q in ("required", "direct")
+                    )
+                    or any(
+                        sum(r[k] for r in f.values()) != v[k]
+                        for k in ("direct", "clean", "false", "required", "called", "joint")
+                    )
+                    or not 0
+                    <= v["joint"]
+                    <= v["supported"]
+                    <= v["valid"]
+                    <= v["called"]
+                    <= v["required"]
+                    or v["valid"]
+                    != sum(v[k] for k in ("supported", "accidental", "untested", "wrong_value"))
+                    or v["clean"] + v["false"] + v["miss"] != v["direct"]
+                    or group["temporal_false"] != f["time"]["false"]
+                    or not 0 <= returned["exact"] <= returned["total"] == base["verified"]["total"]
+                    or any(
+                        r["groups"] != base["language"][d]["groups"]
+                        or not 0 < r["bpb"] < float("inf")
+                        for d, r in group["language"].items()
+                    )
+                ):
+                    raise ValueError("inconsistent health counts")
+            errors = checkup["verified_misses"]
+            verdict = arms["candidate"]["verified"]
+            failed = verdict["total"] - verdict["exact"]
+            if errors.get("n", 0) != failed or (
+                errors
+                and (
+                    not 0 <= errors["places"] <= errors["digits"]
+                    or errors["exact"]
+                    or any(
+                        not 0 <= errors[k] <= failed
+                        for k in ("sign", "length", "magnitude", "malformed", "terminated")
+                    )
+                )
+            ):
+                raise ValueError("unmatched numerical errors")
+            if series == "intermediate":
+                long = checkup["long_results"]
+                if long["n"] != 16 or any(not 0 <= long[k] <= 16 for k in ("joint", "verified")):
+                    raise ValueError("wrong long-result panel")
+
+
 def verify(record):
     x = check(record)
     s = report.verify(read_json(report.FIGURES / (report.NAME + ".json")))
@@ -465,6 +542,7 @@ def verify(record):
         k for k in CHECKS if k < n
     ]:
         raise ValueError("misplaced intermediate observation")
+    check_health(x)
     return x
 
 
