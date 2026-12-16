@@ -1,5 +1,7 @@
 # Cahokia · Recurrent language modeling on Apple Silicon
 
+**[III.1 Confluence](docs/iii/CONFLUENCE.md)** is the integrated successor experiment. III at 25,175 remains the verified rollback. See the [current handoff](docs/iii/PROGRESS.md).
+
 **Cahokia III passed all 10 [foundation science checks](docs/iii/PERFORMANCE.md#foundation-science-review-at-25175).** The M3 Pro run remains stopped at update 25,175 after 94,466,048 natural targets and 33,536 fresh procedural examples. Standard copied 63/64 numbers and answered both the genuine and substituted result exactly on 40/64 roots. On the same 84 documents used at two hours, bits per byte improved from 1.72288 to 1.47347.
 
 **Integrated computation is still unreliable.** Only 208/1,408 required presentations combined a supported program, correct execution and exact terminated answer. In 64 subtraction questions the writer [always chose the same operand order](docs/iii/PERFORMANCE.md#subtraction-order-reversed), succeeding on 22 and failing on 42. A [separate diagnostic on familiar inputs](docs/iii/PERFORMANCE.md#operand-binding-at-25175) found the reader faithfully reported all 142 wrong program results. No root passed both subtraction directions in both display orders. Changing the wording flipped every routing decision. The [handoff](docs/iii/PROGRESS.md#frozen-and-targeted-operand-investigation) records the latest experiment and remaining limits.

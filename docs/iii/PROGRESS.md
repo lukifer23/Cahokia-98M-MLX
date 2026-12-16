@@ -2,7 +2,11 @@
 
 Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.md) before continuing. Log genuine check results and clean Git milestones here. Historical decisions stay closed. Engineering readiness and hardware qualification are separate.
 
-## Current handoff · December 15, 2026
+## Current handoff · Confluence
+
+See [release and execution ledger](CONFLUENCE.md). The role study closed on 404. The four-arm run finished, with a verified restore and no change to III. Confluence starts with new decisions after 404.
+
+## Historical handoff · December 15, 2026
 
 ### Frozen and targeted operand investigation
 

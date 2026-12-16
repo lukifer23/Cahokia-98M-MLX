@@ -1,6 +1,10 @@
 # Cahokia operating contract
 
-## Active work · Cahokia III · December 15, 2026
+## Active release · Cahokia III.1 Confluence
+
+The new operator release starts December 16, 2026 02:30:03 UTC and ends 12:30:03 UTC. [Confluence](docs/iii/CONFLUENCE.md) governs this bounded successor. After ledger row 404 allow up to 28,800 cumulative active seconds within that original deadline. Fresh exact decisions are delegated for preparation, migration, qualification, integrated training, assessment, one evidence-driven correction, eligible promotion and publication. Keep the III foundation at 25,175 as immutable rollback. No reuse of earlier decisions, final panel access or changes to historical source. Preserve the lock, resource checks and production reserves. All older prohibitions and start-from-scratch rules below describe prior releases.
+
+## Prior III work · December 15, 2026
 
 **Production remains stopped at 25,175. All decisions through ledger row 398 are spent.** A separate [frozen-parent refinement](docs/iii/REFINEMENT.md) has bounded authority from December 15, 20:54:19 UTC through December 16, 04:54:19 UTC. Only its matched diagnostics, isolated small auxiliary fits and reviews may use new tickets. Preserve all previous sources and archives. No production training, integration or stage advance.
 
