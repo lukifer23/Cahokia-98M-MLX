@@ -95,10 +95,15 @@ def perform(plan, i, b, x, guard, limits):
     elif plan["job"] in book.TRAIN:
         result = worker.train(plan, i, b, x, practice, stepper, p, state, guard, limits, progress)
     else:
-        from . import assessment
+        from . import assessment, contrast
 
         stepper.model.eval()
-        result = assessment.assess(plan, i, b, x, practice, stepper, guard, progress)
+        if plan["job"].startswith("contrast-"):
+            result = contrast.measure(plan, b, x, practice, stepper.model, guard, progress)
+        else:
+            result = assessment.assess(plan, i, b, x, practice, stepper, guard, progress)
+            if plan["job"] == "verify" and "contrast-control" in x.history.done:
+                result["contrasts"] = contrast.replay(x)
         if (
             digests(stepper.model, stepper.opt) != state["tensors"]
             or practice.proof(stepper, p) != state["next"]

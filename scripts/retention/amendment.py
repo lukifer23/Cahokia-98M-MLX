@@ -31,7 +31,18 @@ OPENING = {
 }
 
 
+# The optional, read-only extension changes only registration and assessment
+# dispatch. Retain the original source pair and its original signed transition.
+FOLLOWUP = {
+    "retention/book.py": "f7425e88af844a568454a12d0b1c21539d5becbd5741cf630f95cb7d002e84ee",
+    "retention/manager.py": "44a1ac5b2b11a66653db78fdf94c789d8a293530147f831f9e5d82d65da8f330",
+}
+OBSERVER = "d1d10d61013b0e800882f3ba258b596337437e3272ff5e657534901e82d17cc8"
+METHOD = "6d6d6ebac8f0a63a65f2d0e7fb4fe08735c7917b6d81ef6fb5f000f4ed5d1801"
+
+
 def verify_transition(experiment, scripts, chain):
+    extended = CHANGES | {k: (CHANGES[k][0], v) for k, v in FOLLOWUP.items()}
     frozen = experiment["scripts"]
     delta = {k: (v, scripts.get(k)) for k, v in frozen.items() if scripts.get(k) != v}
     if (
@@ -41,13 +52,24 @@ def verify_transition(experiment, scripts, chain):
         or chain.get("433") != reproducibility.FAILED
         or chain.get("434") != reproducibility.DIAGNOSTIC
         or any(scripts.get(k) != v for k, v in OPENING.items())
-        or delta != CHANGES
+        or delta not in (CHANGES, extended)
     ):
         raise ValueError("unrecognized change to sealed experiment")
+    extra = {}
+    if delta != CHANGES:
+        if (
+            scripts.get("retention/contrast.py") != OBSERVER
+            or custody.sha(custody.BASE_PATH / "docs/iii/RETENTION_CONTRASTS.md") != METHOD
+        ):
+            raise ValueError("unknown diagnostic or protocol")
+        extra = dict(observer=OBSERVER, method=METHOD, first_cover=CHANGES)
+    elif "retention/contrast.py" in scripts:
+        raise ValueError("unregistered observer in opening source")
     return sign(
         custody.wire(
             dict(
-                version="first-cover-evidence-v3",
+                version="retention-counterfactuals-v1" if extra else "first-cover-evidence-v3",
+                **extra,
                 original=ORIGINAL,
                 prior=[FAILURE, reproducibility.FAILED, reproducibility.DIAGNOSTIC],
                 opening=OPENING,
