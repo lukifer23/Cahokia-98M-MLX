@@ -111,8 +111,13 @@ def generate(cfg, index, op, attempt):
     else:
         verb = style.choice(("Find", "Give"))
         phrase = f"{verb} {a} {'plus' if op==2 else 'minus'} {b}."
-    if style.randrange(3) == 0:
+    context = style.randrange(4)
+    if context == 1:
         phrase = f"For {style.choice(DOMAINS)}, " + phrase[0].lower() + phrase[1:]
+    if context == 2:
+        phrase = "Use signed integers and give only the result. " + phrase
+    if context == 3:
+        phrase = phrase + " Give the signed result as one integer."
     return Event(
         fingerprint([VERSION, cfg.seed, index, op, attempt]),
         "visible",

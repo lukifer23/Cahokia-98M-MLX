@@ -6,6 +6,8 @@
 
 **Recovery verifier.** [Public temporary journal tests](../../tests/iii/test_confluence_recovery.py) exercise two successive uncheckpointed journals through the real append-only writer, a torn tail, modification after a fresh decision, and disagreement in work, loss, gradient, timing or cursor. The tests use authored counters and no private weights. End-to-end admission and tensor restoration require an independently qualified training attempt. [Recovery rules](OPERATIONS.md#successor-journal-audit).
 
+**Direct and calculation pairs.** [Public test](../../tests/iii/test_confluence_rehearsal.py) resolves every proposed batch and checks the three displays, all directed roles, common facts under retrieval and calculation, echo masking and both signs of long verified values. It also forces a replacement in a triple and verifies that all three batches move together. [Allocation](DATA.md#direct-and-computational-practice).
+
 **Signed curriculum.** [Three tests](../../tests/iii/test_confluence_visible.py) exercise real tokenization, decimal answer labels, rejection and replacement under pair and prompt exclusion, both operand orders and bounded WASM verification. Coverage is computed from accepted resolved operands at production batch indices 2,096 through 2,351. [Design and limits](DATA.md#independent-signed-arithmetic-for-subsequent-training).
 
 **Retention.** [Public tests](../../tests/iii/test_confluence_retention.py) exercise all 6,144 treatment assignments, unchanged literal order and selected real bounded executions, admission dependencies, paired language joins and the distinction between a place error and an output error. Native observations require a fresh [metered decision](EVALUATION.md#retention-diagnostic-protocol).

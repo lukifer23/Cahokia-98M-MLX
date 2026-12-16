@@ -31,6 +31,27 @@ Draw two signed additive components. For subtraction negate the second component
 
 [Public tests](../../tests/iii/test_confluence_visible.py) checked all 512 accepted presentations with a public tokenizer, explicit edge and prompt exclusions, and all four nonzero operand-sign combinations per operation. These are generator checks. The private training stream requires separate admission with the production tokenizer and all historical and new exclusions. Identifiers above 1,023 in the original event stream describe the generator. The clock encodes periodic features at 16 and 256, so that integer threshold is not directly visible to the model.
 
+### Direct and computational practice
+
+The [proposed successor mix](../../scripts/confluence_next/rehearsal.py) keeps 16 presentations per event batch. It tests whether the model can retain direct retrieval while learning the writer. Named action practice was three calculations to one direct answer. Now two direct requests and two computations share the clock, assignments and display. Every three-record group covers six directed queries in three layouts. Replenish the entire group together under rejection. Two-record groups include repetition. Addition and subtraction both occur. Direct requests can refer to a quoted but inactive arithmetic instruction. Record rehearsals pair lookup and computation on identical updated facts. Conditional pairs change the flag or test while preserving the alternatives. Extra supplied returns concentrate on five and six digits, with both signs on identical neutral wording.
+
+| Family | Direct | Required | Supplied |
+|---|---:|---:|---:|
+| Copy | 512 | 0 | 0 |
+| Echo | 0 | 0 | 640 |
+| Binding | 512 | 0 | 0 |
+| Named actions | 512 | 512 | 0 |
+| Visible arithmetic | 0 | 512 | 0 |
+| Conditional | 320 | 0 | 0 |
+| Inactive arithmetic | 128 | 0 | 0 |
+| Record state | 96 | 96 | 0 |
+| Edits | 0 | 128 | 0 |
+| Registers | 0 | 64 | 0 |
+| Time | 64 | 0 | 0 |
+| Total | 2,144 | 1,312 | 640 |
+
+The 1,312 positive labels are 37.96% of 3,456 routing decisions. III.1 used 1,848/3,584 (51.56%) and matched control A used 512/2,560 (20%). A supplied echo has no routing or program-field target. The underlying rolling order, depth, natural labels and optimizer update count remain matched. Public tests resolve the full matrix through a public tokenizer and the bounded runtime. The [private seal](../../scripts/confluence_next/material.py) must recheck all 3,072 ordered work identities against the actual tokenizer and reserve the development, transfer, role, crossed arithmetic and retention cases. It compares the natural work to both A and III.1. The protected panel is never materialized.
+
 ### Other possible shortcuts
 
 - **Roles and order.** All 768 required named action rows used subtraction. They included 338 forward, 344 reverse and 86 repeated-address queries. Every one of the 14 names appeared equally often in both roles. The extra literal positions counted 226, 212 and 158, including repeated-reference tasks. Template and address direction shared 0.0067 bits. In contrast, every one of the 256 routing contrasts used the forward order for computation. The visible, edit and register first instructions were also always forward.
