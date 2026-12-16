@@ -1,5 +1,23 @@
 # Cahokia III engineering measurements
 
+## Matched retention training through 40,783
+
+The [final application journal](RETENTION_TRAINING.md) covers 46,215,168 natural targets. Both trajectories started with the same optimizer state and ran 12,536 applications. All 31 complete 400-step blocks cleared the warning threshold. The remaining 136 steps count toward every full-run total. The M3 Pro ran MLX 0.32.5. Peak MLX allocation was 2.618 GiB in qualification and 2.412 GiB in continuation.
+
+| Measure | Old elementary | Retention |
+| --- | ---: | ---: |
+| Synchronized targets/s | 3,274.56 | 3,254.79 |
+| Charged training seconds | 14,421.160 | 14,687.141 |
+| Charged targets/s | 3,204.68 | 3,146.64 |
+| Text clipped / 11,283 | 11,276 | 11,274 |
+| Median text norm | 1.5206 | 1.5206 |
+| Event clipped / 1,253 | 682 | 1,062 |
+| Median event norm | 1.2609 | 2.7160 |
+
+The new training charge includes two failed qualification attempts (35.812 seconds), successful qualification (106.765) and row 436 (14,544.564). It includes 64.379 seconds for saves, 45.753 for eight timed observations and 99.151 for the three fixed checks. Synchronized application time was 14,199.135 seconds. The first uses of each stream and depth after loading totalled 19.83 seconds including computation, compilation and opening projection. Work preparation took 27.195 seconds including 9.661 for event batches. Timing categories overlap. Preparation of the full material, the initial foundation verification, the diagnostic on row 434 and endpoint assessments are separate charges.
+
+Across both arms nearly all text gradients were clipped. The largest difference is in the event stream. Training rates include all supervised labels and unchanged clipping. A difference in clipping frequency by itself cannot show whether the update direction helped the task.
+
 ## Gradient comparison through the first 4,000 matched steps
 
 The first ten full [retention blocks](../figures/iii-retention-progress.json) and [elementary control blocks](../figures/iii-confluence-elementary-progress.json) have identical natural positions, 3,600 text updates and 400 event updates each. Natural clipping is nearly ubiquitous in both arms, at 3,594 versus 3,593 steps. Event clipping is more frequent under retention, at 363 versus 217. The revised mix delivered 9,872 writer fields against 7,840.

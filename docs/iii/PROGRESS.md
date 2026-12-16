@@ -6,6 +6,10 @@ A [new bounded comparison](RETENTION.md) starts from the successful correction, 
 
 **Qualification and continuation.** Row 431 independently reproduced the corrected foundation's full Standard observations under the new lineage `67ff2e60c64606fe1f0e3e22b840c9ffdad4f2aad67224674dd0b0eefc8a1f4b`. After [two failed hash checks and a fixed-state diagnosis](PERFORMANCE.md#retention-qualification-on-metal), row 435 qualified through 28,311 at `6dbb379b303174b5a0880eeadb5579a31379616f85ada156026abfbfcb22c7a5`. The first changed input was the event at 28,257. Row 436 restored the qualification checkpoint with next loss 4.036011695861816, then published update 28,312. The active training checkout is pinned to `7ebb0e7b03b349916c9520f06cc34409449ac271`. Publication uses a separate worktree.
 
+**Matched endpoint.** Row 436 closed at the prescribed 40,783 with no uncovered steps. The two rolls are 40,733 at `12c19129b2d09027aff72f82576ccf3d8f69a4e713b19fde58e56e6e1d2999a9` and 40,783 at `8e11146d6f1d159a5c7eb3b69e0008fc468084b2467fb4045579d18ea5507d14`. The last journal link is `b54f65bb35a55155df3a76b5db2aa9331c2f01ebc8cdfded83caccd55ac11d31`. All 11,283 text work identities matched the old elementary trajectory in order. Exactly 1,253 event updates changed. No work was replayed during the continuation.
+
+Row 437 restored the saved proof from disk in a fresh process, verified both rolls and pinned the new endpoint. The next text work is local index 11,283 at depth three and rate fraction 1.0. The next loss is 3.8006043434143066. The corresponding tensor digests are `e80860beb2fa9a0b9a75786e7405c93dca2ef14c108cc70598fc9567a2f4fbbc` for the model and `5cb43d3ba3dcfe9043b6bff2ae6fea8e89335abbbb7c5279be3cc52c3c3557a6` for the optimizer. The private restore proof is `8a3c49ddca1a6c7bd2e0e7c0d50ead444d3431aef585312eab0ddd6725a80e23`.
+
 [Training curves, supervision and health](RETENTION_TRAINING.md) · [Public aggregate](../figures/iii-retention-progress.json) · [Replay the published prefix](OPERATIONS.md#retention-training-evidence)
 
 ## Overnight handoff · December 16
