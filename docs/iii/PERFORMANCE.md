@@ -1,5 +1,25 @@
 # Cahokia III engineering measurements
 
+## Retention qualification on Metal
+
+The candidate restored both tensor digests and the original depth-three probe of 2.790708303451538. The depth-two stage-one probe was 2.790921926498413. These are forward checks. The first training loss from the compiled gradient path was 2.7907874584198 in both trajectories.
+
+The [opening investigation](OPERATIONS.md#exact-reproduction-of-the-first-elementary-update) located the difference between row 433 and the exact historical hash in the optimizer. Their model tensors, next-work proof and all other reconstructed fields agreed. On row 435 the fifth complete native projection reproduced the control's signed 28,248 state. The live step then independently reproduced it. This fixes the first application exactly. All nine opening steps agreed on recorded work, exposure, losses, gradient norms, group norms, multipliers and rate fraction. The control did not retain individual tensor digests at step nine.
+
+| Cost or observation | Measured value |
+| --- | ---: |
+| Material admission, row 430 | 30.044 s |
+| Fork and fresh Standard reference, row 431 | 237.041 s |
+| Failed attempts, rows 432 and 433 | 35.812 s |
+| Fixed-state gradient check, row 434 | 22.384 s |
+| Successful 64 updates, row 435 | 106.765 s |
+| Projection time within row 435 | 8.907 s |
+| Peak MLX in row 435 | 2.618 GiB |
+| Synchronized natural targets/s including projection | 2,961.34 |
+| Natural targets/s across all three qualification attempts | 1,666.23 |
+
+The first 58 text and six event updates consumed 237,568 natural targets and 96 procedural presentations. The unit-norm clip activated on 56/58 and 6/6 respectively. Median preclip norms were 1.228 and 4.468. All seven monitored computational, temporal and shared parameter groups had nonzero event gradients. This short interval includes compilation, two saves and the one-time reproduction check. The registered performance decision uses disjoint blocks of 400 updates. [Public training aggregate](../figures/iii-retention-progress.json)
+
 ## Closing assessment and compute
 
 The [full elementary journal](ELEMENTARY_REVIEW.md#optimization-on-the-consumed-prefix) gives 3,274.56 synchronized and 3,204.68 charged natural targets/s across all 12,536 applications. The largest 156 of 1,253 event updates by pre-clip gradient norm accounted for 89.76% of squared norm before clipping and 20.78% after. Natural updates clipped 11,276/11,283 times. The writer was active on all 1,145 program-supervised batches. Of those, 77 reported zero selector norm and zero loss for both operand fields. The relative change in each sampled parameter is compared with its preceding norm in the [movement table](ELEMENTARY_REVIEW.md#relative-movement-on-sampled-event-updates). Global norms and sampled movement alone cannot identify interference between training objectives.

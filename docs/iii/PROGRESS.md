@@ -4,6 +4,10 @@
 
 A [new bounded comparison](RETENTION.md) starts from the successful correction, preserving the completed elementary trajectory as the equal-exposure control. The private closing report through row 429 reproduced byte for byte. The correction and both elementary rolls authenticated before implementation. The initial campaign balances were 341,713.756 broad and 182,584.701 other seconds. See [current operations](OPERATIONS.md#matched-retention-operations) for the independent release clock and checkpoint tree.
 
+**Qualification and continuation.** Row 431 independently reproduced the corrected foundation's full Standard observations under the new lineage `67ff2e60c64606fe1f0e3e22b840c9ffdad4f2aad67224674dd0b0eefc8a1f4b`. After [two failed hash checks and a fixed-state diagnosis](PERFORMANCE.md#retention-qualification-on-metal), row 435 qualified through 28,311 at `6dbb379b303174b5a0880eeadb5579a31379616f85ada156026abfbfcb22c7a5`. The first changed input was the event at 28,257. Row 436 restored the qualification checkpoint with next loss 4.036011695861816, then published update 28,312. The active training checkout is pinned to `7ebb0e7b03b349916c9520f06cc34409449ac271`. Publication uses a separate worktree.
+
+[Public aggregate](../figures/iii-retention-progress.json) · [Replay the published prefix](OPERATIONS.md#retention-training-evidence)
+
 ## Overnight handoff · December 16
 
 **Hold at elementary update 40,783. Retain the original III and repair III.1.** The [full native review](ELEMENTARY_REVIEW.md) passed all 14 elementary criteria and all ten foundation checks. Two of the 13 companion checks failed. Clean retrieval scored 524 against a minimum of 626. Current record calculations scored 3 against a minimum of 28. The [qualified 28,247 correction](CONFLUENCE.md#correction-decision) remains the strongest registered reference. The [overnight head](OPERATIONS.md#verifying-the-overnight-head) is the latest recoverable state. Preserve both and the original III rollback.

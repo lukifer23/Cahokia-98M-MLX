@@ -1,5 +1,11 @@
 # Cahokia III operating procedure
 
+## Retention training evidence
+
+Run `uv run --frozen python -m scripts.retention.progress` to recompute public checks against the [sealed counts](../figures/iii-retention-material.json). The aggregate names the last **reported** durable update. Check `uv run --frozen python -m scripts.retention status` for the live applied cursor and owner.
+
+Append `--through UPDATE` to the progress command for an exact metadata replay at a previously published save on the campaign Mac. The reader checks the immutable publication chain, matched opening evidence, previous signatures, journal continuity, input identities, event labels and exposure. A running attempt has no closing charge yet. Use `scripts.retention replay` for full tensor checks only after both owners release their locks. Never advance the executable worktree during a live admission.
+
 ## Exact reproduction of the first elementary update
 
 The new run starts at the corrected 28,247 pin. Two attempts on rows 432 and 433 restored both incoming proofs and passed the first recorded gradient checks. Both stopped in memory at the stricter, reconstructed control hash. Neither appended an application. Keep their empty journals and failure evidence. The publication for 28,248 survived the control's normal rotation. Its old tensor files did not.
