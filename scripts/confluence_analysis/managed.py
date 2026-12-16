@@ -22,7 +22,7 @@ from cahokia.iii.provenance import clean_revision
 from scripts.confluence import release
 
 from .endpoint import matched, original_history
-from . import reserves
+from . import interruption, reserves
 
 
 @dataclass(frozen=True)
@@ -67,6 +67,7 @@ def ticket(i):
         or p["budget"]["tail"] + 1 != i
         or p["job"] not in JOBS
         or p["phase"] != JOBS[p["job"]].phase
+        or p["seconds"] != JOBS[p["job"]].limit
     ):
         raise ValueError("unmatched followup ticket")
     return p
@@ -91,8 +92,13 @@ def evidence(i):
     return value
 
 
-def history(rows):
-    w, stop, original = original_history(rows)
+def history(rows, *, recover=False):
+    return followups(rows, *original_history(rows), recover=recover)
+
+
+def followups(rows, w, stop, original, *, recover=False):
+    if recover != (rows[-1]["finish_utc"] is None):
+        raise PermissionError("explicit recovery requires one abandoned followup")
     chain = dict(original=original)
     done = {}
     for r in rows:
@@ -103,14 +109,26 @@ def history(rows):
         name = p["job"]
         if (
             p["prior"] != chain
-            or p["budget"] != budget([x for x in rows if x["id"] < i])
+            or p["budget"] != budget(interruption.before(rows, r, p.get("recovery")))
             or p["phase"] != r["phase"]
             or p["deadline"] != w["deadline"]
-            or not r["finish_utc"]
+            or (not r["finish_utc"] and not (recover and r == rows[-1]))
             or name in done
         ):
             raise ValueError("unreconciled followup history")
-        if r["outcome"] == "failed":
+        if r["finish_utc"] is None:
+            chain[str(i)] = interruption.witness(home(), r, p)["identity"]
+        elif r["outcome"] == "interrupted" and i < rows[-1]["id"]:
+            next_plan = ticket(i + 1)
+            proof = next_plan.get("recovery")
+            if (
+                not proof
+                or proof != interruption.witness(home(), proof["open_row"], p)
+                or next_plan["job"] != name
+            ):
+                raise ValueError("unmatched interruption evidence")
+            chain[str(i)] = proof["identity"]
+        elif r["outcome"] == "failed":
             failed = check(read_json(home() / "failed" / f"{i}.json"))
             if failed["decision"] != p["identity"] or failed["ledger"] != i:
                 raise ValueError("unmatched failed attempt")
@@ -131,16 +149,24 @@ def require_job(name, done):
     return job
 
 
-def proposal(name):
+def proposal(name, *, recover=False):
     rows = entries()
-    w, chain, done = history(rows)
+    w, chain, done = history(rows, recover=recover)
     job = require_job(name, done)
     seconds = job.limit
-    if admit_time(job.phase.removeprefix("iii-"), seconds) != budget(rows):
+    actual = admit_time(job.phase.removeprefix("iii-"), seconds, recover=recover)
+    if actual != budget(rows):
         raise RuntimeError("campaign changed")
     revision = clean_revision()
     refs, corpus, archive = matched()
-    room = release.measure(w, rows, time(), seconds, 90)
+    proof = None
+    if recover:
+        proof = interruption.witness(home(), rows[-1], ticket(rows[-1]["id"]))
+        if proof["job"] != name:
+            raise PermissionError("must reconcile the interrupted operation first")
+    room = release.measure(w, rows[:-1] if proof else rows, time(), seconds, 90)
+    if proof and room["remaining"] < seconds + proof["charge"]:
+        raise TimeoutError("interruption exceeds remaining release balance")
     allocation = reserves.reserve()
     reserve = allocation["production"] + allocation["evidence"]
     p = sign(
@@ -156,7 +182,8 @@ def proposal(name):
             seconds=seconds,
             reserve=reserve,
             storage=allocation,
-            budget=room["campaign"],
+            budget=actual,
+            recovery=proof,
             data=corpus.receipt["identity"],
             tokenizer=corpus.receipt["files"]["tokenizer.json"],
             selector=archive["identity"],
@@ -195,7 +222,9 @@ def perform(plan, refs, corpus, archive, done, i, guard):
 
 def execute(identity):
     proposed = check(read_json(item(home() / "plans", identity)), identity)
-    plan, refs, corpus, archive, done = proposal(proposed["job"])
+    plan, refs, corpus, archive, done = proposal(
+        proposed["job"], recover=proposed.get("recovery") is not None
+    )
     if plan != proposed:
         raise ValueError("stale followup decision")
     handle = {}
@@ -218,6 +247,13 @@ def execute(identity):
             return limits.check(margin=margin)
 
         try:
+            ledger = entries()
+            if (
+                ledger[-1]["id"] != i
+                or budget(interruption.before(ledger, ledger[-1], plan["recovery"]))
+                != plan["budget"]
+            ):
+                raise RuntimeError("admission ledger changed")
             if (
                 available < plan["seconds"]
                 or time() + plan["seconds"] >= plan["deadline"]
@@ -281,7 +317,13 @@ def execute(identity):
 def main():
     cli = argparse.ArgumentParser()
     sub = cli.add_subparsers(dest="action", required=True)
-    sub.add_parser("propose").add_argument("job", choices=JOBS)
+    prepare = sub.add_parser("propose")
+    prepare.add_argument("job", choices=JOBS)
+    prepare.add_argument(
+        "--recover",
+        action="store_true",
+        help="bind and settle an abandoned followup heartbeat",
+    )
     sub.add_parser("run").add_argument("--approve", required=True)
     sub.add_parser("status")
     args = cli.parse_args()
@@ -295,7 +337,7 @@ def main():
     else:
         with exclusive(run_path() / "run.lock"):
             if args.action == "propose":
-                out = proposal(args.job)[0]
+                out = proposal(args.job, recover=args.recover)[0]
                 path = item(home() / "plans", out["identity"])
                 if not path.exists():
                     write_json(path, out)
