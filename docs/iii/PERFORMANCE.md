@@ -1,5 +1,13 @@
 # Cahokia III engineering measurements
 
+## Selector activity through 32,247
+
+The [first ten elementary blocks](ELEMENTARY_RESULTS.md#gradient-activity) cover 400 event batches. Among 354 batches with call supervision the writer and blend had nonzero recorded gradients on all 354 and the selector on 351. All 388 batches containing a return had a nonzero reader norm. The other 12 had no return supervision and zero recorded reader norm.
+
+Three batches with calls had a zero recorded selector norm, at 31,657, 31,667 and 32,237. Each contained four supervised calls, with zero recorded left and right address losses. The blend norms were between 1.17 × 10⁻¹⁸ and 3.21 × 10⁻¹⁸. Writer norms were between 5.42 × 10⁻⁵ and 5.77 × 10⁻⁴. Very small derivatives can round away in a norm reduction. This observation alone cannot distinguish numerical underflow from an exactly zero gradient. The writer retained opcode supervision. No threshold or optimizer setting changed.
+
+The third [scheduled check](ELEMENTARY_RESULTS.md#changes-on-identical-requests) at 31,656 and the second at 30,065 both had eight clean replies and 12 supported exact computations. Pairing the requests reveals five direct gains and five losses, plus one gain and one loss on required requests. All 17 calls executed, down from 20, with five incorrect values, down from eight. The fourth rolling publication at 32,433 covered the next 186 applications beyond block ten.
+
 ## First seven elementary blocks
 
 The rolling save at 31,385 covered 3,138 new applications, including 2,825 text steps and 313 event steps. The first seven complete blocks ended at 31,047. On those 2,520 text and 280 event steps the [synchronized rate](ELEMENTARY_RESULTS.md#disjoint-training-blocks) was 3,265.9 natural targets/s. No block crossed the investigation threshold.
