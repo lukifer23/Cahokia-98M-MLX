@@ -4,6 +4,66 @@
 
 Eight disjoint blocks cover the [verified endpoint](CONFLUENCE.md#corrected-endpoint). Row 417 charged 87.239 seconds and row 418 charged 3,531.766 seconds. Together they took 3,619.006 seconds for 11,534,336 natural targets. Synchronized application time was 3,525.696 seconds. This gives **3,271.5 synchronized and 3,187.2 charged targets/s**. Every block sustained between 3,247 and 3,291 targets/s. All exceeded the 95% investigation threshold relative to A. Mean loss over the matched natural training targets was 3.48682 nats. Development bits per byte provide the independent language check.
 
+### What clipping changed
+
+The [training aggregate](../figures/iii-confluence-repair-training.json) covers all 3,072 updates, including the 64 qualification steps. Peak MLX allocation was 2.411 GiB. The two health checks and four saves on row 418 used 11.14 and 17.01 seconds respectively. The last save covered 952 new steps after the previous roll.
+
+Each triple is the 10th percentile, median and 90th percentile. The original III window uses earlier batches. The three other rows share the same natural targets. Post-clip summaries apply the actual logged multiplier to each step.
+
+| Natural · 2,816 steps | Clipped | Norm before | Multiplier | Norm after |
+|---|---:|---:|---:|---:|
+| III, preceding window | 2,548 | 1.004 / 1.195 / 1.706 | 0.586 / 0.837 / 0.996 | 1.000 / 1.000 / 1.000 |
+| Control A | 2,554 | 1.005 / 1.172 / 1.565 | 0.639 / 0.853 / 0.995 | 1.000 / 1.000 / 1.000 |
+| III.1 | 2,552 | 1.003 / 1.172 / 1.575 | 0.635 / 0.854 / 0.997 | 1.000 / 1.000 / 1.000 |
+| Correction | 2,604 | 1.016 / 1.196 / 1.580 | 0.633 / 0.836 / 0.984 | 1.000 / 1.000 / 1.000 |
+
+| Events · 256 steps | Clipped | Norm before | Multiplier | Norm after |
+|---|---:|---:|---:|---:|
+| III, preceding window | 189 | 0.532 / 2.543 / 15.912 | 0.063 / 0.393 / 1.000 | 0.532 / 1.000 / 1.000 |
+| Control A | 197 | 0.533 / 2.405 / 12.186 | 0.082 / 0.416 / 1.000 | 0.533 / 1.000 / 1.000 |
+| III.1 | 235 | 1.106 / 3.024 / 8.391 | 0.119 / 0.331 / 0.904 | 1.000 / 1.000 / 1.000 |
+| Correction | 247 | 1.633 / 3.622 / 6.523 | 0.153 / 0.276 / 0.612 | 1.000 / 1.000 / 1.000 |
+
+**The correction clipped more event steps while reducing the upper tail.** Its event median was 3.62 versus 3.02 in III.1, while the 90th percentile fell from 8.39 to 6.52. To examine large gradients, rank steps by pre-clip norm separately within each stream and recipe. The largest eighth includes 32 events or 352 natural steps. This split was chosen during block seven after observing a large reader gradient. It is descriptive and has no effect on eligibility.
+
+![Concentration before and after clipping](../figures/iii-confluence-repair-clipping.svg)
+
+The table compares the upper 32 with the remaining 224 event gradients. The reader column counts steps where the numerical reader had the largest squared norm. The mean share averages the reader's fraction within each step. The last column instead sums squared norms before taking the upper group's fraction of the total.
+
+| Recipe | Upper norm range | Reader largest, upper / rest | Mean reader share, upper / rest | Upper share of total, before / after |
+|---|---:|---:|---:|---:|
+| Control A | 10.76–51.89 | 28 / 73 | 78.2% / 28.0% | 80.0% / 14.6% |
+| III.1 | 7.64–38.74 | 28 / 91 | 71.8% / 28.9% | 75.2% / 13.2% |
+| Correction | 6.04–21.93 | 19 / 94 | 51.3% / 30.0% | 53.8% / 12.7% |
+
+The loss components below use the actual batch denominators, including the unit floor on empty supervision. The first two shares of the assistant loss separate later reply tokens from the routing token. The remaining terms use the program field loss and one quarter of the place loss. Means give equal weight to each batch. A large loss and a large gradient need not come from the same component.
+
+| Recipe | Upper 32, reply / route / fields / places | Other 224 in the same order |
+|---|---:|---:|
+| Control A | 0.644 / 0.034 / 0.412 / 0.120 | 0.095 / 0.018 / 0.298 / 0.029 |
+| III.1 | 0.328 / 0.148 / 0.419 / 0.104 | 0.090 / 0.064 / 0.240 / 0.033 |
+| Correction | 0.327 / 0.208 / 0.804 / 0.091 | 0.128 / 0.083 / 0.316 / 0.053 |
+
+The largest event gradients cluster in the reader more often than in any other parameter group. For the correction, high-norm batches also have higher routing and program losses. Unit clipping greatly reduces the influence of extreme gradients on the inputs to Muon and AdamW. Momentum, preconditioning and per-group rates still govern actual updates. These observations give no independent reason to increase the clip threshold.
+
+### Parameter changes per sampled event
+
+Median L2 change relative to the same tensor immediately before a step. The 13 sampled events are the first five and then every 32nd event at the same eight indices on both schedules. A zero starting norm excludes the first ratio for the two zero-initialized tensors. The original instrumentation omitted the embedding. The [recipe](REPAIR.md) halves the base rates while changing the procedural batches.
+
+| Tensor | Correction samples | III.1 | Correction |
+|---|---:|---:|---:|
+| Residual gate | 12 | 0.6904% | 0.4869% |
+| Remaining width | 12 | 0.4405% | 0.2592% |
+| Reader output | 13 | 0.1446% | 0.0630% |
+| Selector convolution | 13 | 0.2972% | 0.1621% |
+| Writer | 13 | 0.1145% | 0.0400% |
+| Clock | 13 | 0.1409% | 0.0777% |
+| Block 5 query | 13 | 0.3168% | 0.1620% |
+| Block 0 query | 13 | 0.2683% | 0.1329% |
+| Tied embedding | 13 | No sample | 0.0839% |
+
+The selector received nonzero gradients on 255 events. The residual gate started at zero and received 256 nonzero gradients. The native writer, reader, shared recurrent pair, embedding, bridge and clock each received 256. Natural work contributed 11,534,336 targets, while procedural work had 16,950 assistant labels including 3,456 routing decisions, 5,440 program fields and 8,239 decimal place labels. Each objective retains its own normalization.
+
 ## Aligned training blocks
 
 The [applied journals](../figures/iii-confluence-repair-blocks.json) cover 3,072 updates through 28,247, including the qualification. Each row uses a disjoint block of 352 identical natural batches and 32 event batches per arm. Natural loss is negative log likelihood per target in nats. The synchronized rate includes compilation and procedural updates. Checkpoint, health and admission time enter the separate charged rate. An applied step can precede its covering save. Use [status](OPERATIONS.md#corrected-fork-admission-and-recovery) to locate the durable state.

@@ -1,6 +1,6 @@
 # Cahokia III master plan
 
-**One registered correction.** [Repair protocol](REPAIR.md) · [Admission and recovery](OPERATIONS.md#corrected-fork-admission-and-recovery). The original gates remain mandatory and the existing campaign clock continues.
+**Corrected Confluence is qualified for elementary training.** The [registered correction](REPAIR.md) completed and passed on rows 419–420. Preserve the [immutable endpoint](CONFLUENCE.md#corrected-endpoint). Start the eligible continuation at the same optimizer clock, data cursor and natural schedule. The time and storage limits carry over. [Independent evidence](COMPARISON.md) · [Recovery](OPERATIONS.md#corrected-fork-admission-and-recovery)
 
 **Hold after the [matched review](CONFLUENCE.md#registered-decision--december-16).** At 28,247 the integrated candidate cleared the focused operand and three-digit thresholds but failed direct retrieval, unnecessary calls and Python retention. The complete comparison used 11,534,336 new natural targets. Its next cursor has 838,656,000 targets left on the registered stream. Preserve the parent at 25,175 and both 28,247 references. Any corrective comparison starting at the parent keeps this consumed work and its time on the record. Apply the same gates to each candidate.
 

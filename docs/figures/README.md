@@ -1,5 +1,7 @@
 # Cahokia research figures
 
+**Qualified correction at 28,247.** [Four checkpoints](iii-confluence-repair-standard.svg) · [Paired changes](iii-confluence-repair-paired.svg) · [Clipping](iii-confluence-repair-clipping.svg) · [Review](iii-confluence-repair-result.json) · [Training](iii-confluence-repair-training.json) · [Release accounting](iii-confluence-accounting.json) · [Replay](../iii/OPERATIONS.md#corrected-results-replay).
+
 **Matched correction.** [Accepted material](iii-confluence-repair-material.json) · [Distribution chart](iii-confluence-repair-material.svg) · [Health checks](iii-confluence-repair-health.json) · [Eight aligned blocks](iii-confluence-repair-blocks.json) · [Progression chart](iii-confluence-repair-blocks.svg) · [Measured rates](../iii/PERFORMANCE.md#corrective-metal-window).
 
 [Confluence endpoint diagnostics](iii-confluence-probes.json) · [Reading and role graph](iii-confluence-probes.svg) · [Interpretation](../iii/EVALUATION.md#crossed-arithmetic-and-operand-roles) · [Replay](../iii/OPERATIONS.md#public-test-accounting)

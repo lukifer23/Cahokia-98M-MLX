@@ -1,5 +1,21 @@
 # Cahokia III operating procedure
 
+## Corrected results replay
+
+The [immutable correction](CONFLUENCE.md#corrected-endpoint) and its review are complete. No ticket through 420 is reusable. Check actual status before any new admission. The [public release accounting](../figures/iii-confluence-accounting.json) preserves the original window and every metered row through the stated cutoff. The optional Git check requires a full clone. It compares the historical commit blobs with the hashes from the decisions and original lineage, including the 130 dependencies for row 408. Each original worker stayed at its approved revision until closure while publications used a separate worktree.
+
+Run these public checks from the repository root.
+
+```sh
+uv run --frozen python -m scripts.confluence_analysis.ledger --git
+uv run --frozen python -m scripts.confluence_analysis.repair_training
+uv run --frozen python -m scripts.confluence_analysis.repair_result
+uv run --frozen python -m scripts.confluence_analysis.repair_figure
+uv run --frozen python -m scripts.confluence_analysis.tables
+```
+
+For private replay on the original machine with both locks free, use `--private` on the first three modules individually. Omit `--git` on private ledger replay because the blob check is automatic. Use `--through 420` to reproduce the verification boundary. Keep intermediate files outside the repository. Compare each export to its corresponding public JSON. Only the public renderer and tables commands support `--write` for regeneration from verified counts.
+
 ## Corrected fork admission and recovery
 
 The [registered comparison](REPAIR.md) is separate from the spent v1 manager. Use the existing private home. First run `git status --short --branch`, `git rev-parse HEAD`, `date -u`, `pmset -g batt`, `uv run --frozen python -m scripts.confluence_analysis status`, `uv run --frozen python -m cahokia.iii storage` and `uv run --frozen cahokia campaign-report`. The top-level published and worker fields describe v1. Use `repair.published`, `repair.worker`, the two lock flags and the actual open rows for this fork. No second job while an owner is active. Keep the worker checkout at its exact admitted clean revision through receipt closure. Use an isolated worktree for publication.

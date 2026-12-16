@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 584" role="img" aria-labelledby="title desc">
+<title id="title">Autonomous and supplied results at four checkpoints</title>
+<desc id="desc">Native depth two on 768 scenarios. Each column compares identical requests across the four models. False calls are errors. The recovery reference is III. The three later endpoints used identical natural batches.</desc>
+<rect width="1140" height="584" fill="#f6f8fa" rx="14"/>
+<g font-family="-apple-system,BlinkMacSystemFont,DejaVu Sans,sans-serif" fill="#132944">
+<text x="32" y="37" font-weight="650" font-size="15" fill="#45617b">CAHOKIA    /    III.1      •      STANDARD DEVELOPMENT</text>
+<text x="32" y="82" font-weight="700" font-size="32" fill="#132944">Autonomous and supplied results at four checkpoints</text>
+<text x="32" y="115" font-weight="450" font-size="17" fill="#43566a">Native depth two on 768 scenarios. Each column compares identical requests across the four models.</text>
+<text x="32" y="167" font-weight="650" font-size="17" fill="#132944">Checkpoint</text>
+<text x="205" y="167" font-weight="650" font-size="16" fill="#132944">Called</text>
+<text x="205" y="191" font-weight="450" font-size="15" fill="#51647b">of 1,408</text>
+<text x="32" y="237" font-weight="650" font-size="17" fill="#536783">III  25,175</text>
+<text x="205" y="227" font-weight="650" font-size="18" fill="#536783">704</text>
+<rect x="205" y="239" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<rect x="205" y="239" width="56.00" height="11" rx="3" fill="#536783"/>
+<text x="32" y="313" font-weight="650" font-size="17" fill="#167268">Control A  28,247</text>
+<text x="205" y="303" font-weight="650" font-size="18" fill="#167268">695</text>
+<rect x="205" y="315" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<rect x="205" y="315" width="55.28" height="11" rx="3" fill="#167268"/>
+<text x="32" y="389" font-weight="650" font-size="17" fill="#b05a26">III.1  28,247</text>
+<text x="205" y="379" font-weight="650" font-size="18" fill="#b05a26">1,148</text>
+<rect x="205" y="391" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<rect x="205" y="391" width="91.32" height="11" rx="3" fill="#b05a26"/>
+<text x="32" y="465" font-weight="650" font-size="17" fill="#6a46b1">Correction  28,247</text>
+<text x="205" y="455" font-weight="650" font-size="18" fill="#6a46b1">1,149</text>
+<rect x="205" y="467" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<rect x="205" y="467" width="91.40" height="11" rx="3" fill="#6a46b1"/>
+<text x="337" y="167" font-weight="650" font-size="16" fill="#132944">Valid</text>
+<text x="337" y="191" font-weight="450" font-size="15" fill="#51647b">of 1,408</text>
+<text x="337" y="227" font-weight="650" font-size="18" fill="#536783">704</text>
+<rect x="337" y="239" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<rect x="337" y="239" width="56.00" height="11" rx="3" fill="#536783"/>
+<text x="337" y="303" font-weight="650" font-size="18" fill="#167268">695</text>
+<rect x="337" y="315" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<rect x="337" y="315" width="55.28" height="11" rx="3" fill="#167268"/>
+<text x="337" y="379" font-weight="650" font-size="18" fill="#b05a26">1,148</text>
+<rect x="337" y="391" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<rect x="337" y="391" width="91.32" height="11" rx="3" fill="#b05a26"/>
+<text x="337" y="455" font-weight="650" font-size="18" fill="#6a46b1">1,149</text>
+<rect x="337" y="467" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<rect x="337" y="467" width="91.40" height="11" rx="3" fill="#6a46b1"/>
+<text x="469" y="167" font-weight="650" font-size="16" fill="#132944">Supported</text>
+<text x="469" y="191" font-weight="450" font-size="15" fill="#51647b">of 1,408</text>
+<text x="469" y="227" font-weight="650" font-size="18" fill="#536783">241</text>
+<rect x="469" y="239" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<rect x="469" y="239" width="19.17" height="11" rx="3" fill="#536783"/>
+<text x="469" y="303" font-weight="650" font-size="18" fill="#167268">247</text>
+<rect x="469" y="315" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<rect x="469" y="315" width="19.65" height="11" rx="3" fill="#167268"/>
+<text x="469" y="379" font-weight="650" font-size="18" fill="#b05a26">412</text>
+<rect x="469" y="391" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<rect x="469" y="391" width="32.77" height="11" rx="3" fill="#b05a26"/>
+<text x="469" y="455" font-weight="650" font-size="18" fill="#6a46b1">611</text>
+<rect x="469" y="467" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<rect x="469" y="467" width="48.60" height="11" rx="3" fill="#6a46b1"/>
+<text x="601" y="167" font-weight="650" font-size="16" fill="#132944">Joint exact</text>
+<text x="601" y="191" font-weight="450" font-size="15" fill="#51647b">of 1,408</text>
+<text x="601" y="227" font-weight="650" font-size="18" fill="#536783">208</text>
+<rect x="601" y="239" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<rect x="601" y="239" width="16.55" height="11" rx="3" fill="#536783"/>
+<text x="601" y="303" font-weight="650" font-size="18" fill="#167268">247</text>
+<rect x="601" y="315" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<rect x="601" y="315" width="19.65" height="11" rx="3" fill="#167268"/>
+<text x="601" y="379" font-weight="650" font-size="18" fill="#b05a26">412</text>
+<rect x="601" y="391" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<rect x="601" y="391" width="32.77" height="11" rx="3" fill="#b05a26"/>
+<text x="601" y="455" font-weight="650" font-size="18" fill="#6a46b1">610</text>
+<rect x="601" y="467" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<rect x="601" y="467" width="48.52" height="11" rx="3" fill="#6a46b1"/>
+<text x="733" y="167" font-weight="650" font-size="16" fill="#132944">Clean direct</text>
+<text x="733" y="191" font-weight="450" font-size="15" fill="#51647b">of 1,216</text>
+<text x="733" y="227" font-weight="650" font-size="18" fill="#536783">626</text>
+<rect x="733" y="239" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<rect x="733" y="239" width="57.66" height="11" rx="3" fill="#536783"/>
+<text x="733" y="303" font-weight="650" font-size="18" fill="#167268">546</text>
+<rect x="733" y="315" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<rect x="733" y="315" width="50.29" height="11" rx="3" fill="#167268"/>
+<text x="733" y="379" font-weight="650" font-size="18" fill="#b05a26">492</text>
+<rect x="733" y="391" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<rect x="733" y="391" width="45.32" height="11" rx="3" fill="#b05a26"/>
+<text x="733" y="455" font-weight="650" font-size="18" fill="#6a46b1">739</text>
+<rect x="733" y="467" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<rect x="733" y="467" width="68.07" height="11" rx="3" fill="#6a46b1"/>
+<text x="865" y="167" font-weight="650" font-size="16" fill="#132944">False calls</text>
+<text x="865" y="191" font-weight="450" font-size="15" fill="#51647b">of 1,216</text>
+<text x="865" y="227" font-weight="650" font-size="18" fill="#536783">0</text>
+<rect x="865" y="239" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<text x="865" y="303" font-weight="650" font-size="18" fill="#167268">0</text>
+<rect x="865" y="315" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<text x="865" y="379" font-weight="650" font-size="18" fill="#b05a26">94</text>
+<rect x="865" y="391" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<rect x="865" y="391" width="8.66" height="11" rx="3" fill="#b05a26"/>
+<text x="865" y="455" font-weight="650" font-size="18" fill="#6a46b1">0</text>
+<rect x="865" y="467" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<text x="997" y="167" font-weight="650" font-size="16" fill="#132944">Verified exact</text>
+<text x="997" y="191" font-weight="450" font-size="15" fill="#51647b">of 1,472</text>
+<text x="997" y="227" font-weight="650" font-size="18" fill="#536783">1,110</text>
+<rect x="997" y="239" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<rect x="997" y="239" width="84.46" height="11" rx="3" fill="#536783"/>
+<text x="997" y="303" font-weight="650" font-size="18" fill="#167268">1,359</text>
+<rect x="997" y="315" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<rect x="997" y="315" width="103.40" height="11" rx="3" fill="#167268"/>
+<text x="997" y="379" font-weight="650" font-size="18" fill="#b05a26">1,450</text>
+<rect x="997" y="391" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<rect x="997" y="391" width="110.33" height="11" rx="3" fill="#b05a26"/>
+<text x="997" y="455" font-weight="650" font-size="18" fill="#6a46b1">1,470</text>
+<rect x="997" y="467" width="112.00" height="11" rx="3" fill="#d8e2ed"/>
+<rect x="997" y="467" width="111.85" height="11" rx="3" fill="#6a46b1"/>
+<path d="M717 146V485" stroke="#bbcbd9"/>
+<path d="M981 146V485" stroke="#bbcbd9"/>
+<text x="32" y="528" font-weight="450" font-size="16" fill="#132944">Joint exact requires a supported computation and an exact terminated answer. Verified uses a supplied return.</text>
+<text x="32" y="559" font-weight="450" font-size="16" fill="#43566a">False calls are errors. The recovery reference is III. The three later endpoints used identical natural batches.</text>
+</g>
+</svg>

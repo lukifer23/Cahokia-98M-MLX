@@ -1,5 +1,33 @@
 # Cahokia III.1 Confluence
 
+## Correction decision
+
+**13 of 13 registered checks passed.** The [single matched correction](REPAIR.md) used the same native Standard and companion criteria as III.1. Row 419 completed the full review in 541.751 charged seconds. Row 420 independently reproduced the decision, matched all three references and verified the actual 3,072 work and exposure records in 12.209 charged seconds. The original and corrected results remain separate.
+
+| Requirement | Correction at 28,247 | Result |
+|---|---|---|
+| All ten Standard foundation conditions | 10/10 | Pass |
+| Pooled and Python BPB at most 2% above III | -5.603% and -5.954% | Pass |
+| At least 626 clean direct | 739/1,216 | Pass |
+| Zero false calls including clocks | 0/1,216 including 0/256 time | Pass |
+| At least 39 supported exact edits | 208/256 | Pass |
+| At least 28 supported exact record updates | 66/128 | Pass |
+| At least 208 supported exact and 241 supported executions | 610 and 611 of 1,408 | Pass |
+| Ordinary pairs up at least 10 points, lower bound above 0 | 2,282/2,304 and +84.51 [+83.12, +85.76] points | Pass |
+| Renamed pairs up at least 5 points, lower bound above 0 | 1,787/2,304 and +65.54 [+60.46, +70.23] points | Pass |
+| At least 200 ordinary pairs per direction | 1,144 forward and 1,138 reverse | Pass |
+| At least 15 supported exact repeats | 192/192 | Pass |
+| At least 116 supported exact short cases | 256/256 | Pass |
+| At least 66 exact on prior three-digit failures | 264/264 | Pass |
+
+The focused intervals resample the same 64 fact groups per comparison. Each contains 36 presentations. The original III checkpoint is the retention reference. Control A and the first III.1 at 28,247 provide equal-exposure comparisons. Relative to A the correction changed pooled BPB by -5.682% and Python BPB by -7.587%. Relative to the first III.1 these changes were -5.831% and -8.217%.
+
+![Four checkpoint comparison](../figures/iii-confluence-repair-standard.svg)
+
+[Detailed comparisons](COMPARISON.md) · [Evidence and interpretation](EVALUATION.md#corrective-comparison) · [All release checks and paired results](../figures/iii-confluence-repair-result.json) · [Exposure and gradients](../figures/iii-confluence-repair-training.json).
+
+The native review identity is `7321e7ff526e1db21be2b59dfaac8997093b88adb52c9892cf7f291902c0dafa`. The full review evidence is `ce7b6e18ae315c4f864303abcdfa956f7a1693edce6c0461b1c9d393231bc9d6`, followed by verification `51b96df80db950b1e1ca688796ed58f53dab57610dba4afe2bd292a99a7dbdaa`. The protected final panel stayed sealed.
+
 ## Corrected endpoint
 
 The [registered correction](REPAIR.md) completed all 3,072 updates on rows 417 and 418. The new lineage `f940ff32819340269d6bb8e8b1a5c22c894c127875eb0266d1e317400db90aa3` descends from III at 25,175. It reached stage-zero update 28,247 with 25,879 natural batches, 2,352 procedural batches and 106,000,384 cumulative natural targets. Its 2,816 new natural batches match A and III.1 exactly. Each branch saw the same 11,534,336 targets once.

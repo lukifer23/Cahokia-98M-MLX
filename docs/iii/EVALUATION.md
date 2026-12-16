@@ -1,5 +1,23 @@
 # III development review
 
+## Corrective comparison
+
+**The correction passed all [registered checks](CONFLUENCE.md#correction-decision).** All four native Standard reviews used 768 independent development roots, 5,689 presentations, 168 language groups and depth two. The [tables](COMPARISON.md) separate routing, program validity, operand and operation choices, joint answers, changes across roots and supplied-value interventions. Row 420 checked the complete order against all three references, replayed the gate arithmetic and reconstructed the accepted events and natural blocks.
+
+![Paired changes against all three references](../figures/iii-confluence-repair-paired.svg)
+
+The correction made just one more required call than the first III.1. Supported exact answers rose from 412 to 610, a gain of 14.06 percentage points [11.08, 17.14]. Of 432 contributing roots, 144 improved, 32 worsened and 256 tied. Clean direct answers rose from 492 to 739. Among 464 roots, 168 improved, 13 worsened and 283 tied. All 94 previous false calls disappeared. The intervals use 2,000 paired resamples within family. Zero observed false calls does not rule out errors on new prompts.
+
+**Program behavior.** The correction selected the intended first operation on 942 of 1,149 calls, up from 769 of 1,148. Both operands matched on 812 calls, down from 930. The whole first instruction matched on 729, up from 551. Supplying the call marker raised the corrected supported exact count by only four to 614. Action pairs reached 101/128 complete, edits 208/256 supported exact and record computations 66/128. There were 38 supported exact register answers but zero complete register pairs, down from one. The one supported program with an incorrect final read was a register case.
+
+**Wording.** All 2,304 ordinary calculations were supported and exact. Requiring clean retrieval as well reduced that to 2,282. On renamed facts those counts were 2,203 and 1,787. The correction never called on the 384 deducted requests. It called 39 times on the 384 taken-away requests and solved two. Both direct sides were clean throughout. Forcing dispatch yielded 128 and 120 supported exact responses. The remaining program errors are substantial. Complete pairs regressed from the first III.1 by 2.86 points [1.30, 4.69] and 28.39 points [25.78, 30.73] on the two forms. All 32 groups worsened on the latter construction.
+
+**Clock behavior.** At the elapsed-time threshold the correction answered 32/64 each before, at and after and zero when the clock was missing. Its call margin changed across settings in 61/64 scenarios. In all 64 it generated the same answer tokens and stopping behavior across all four settings. It made zero of 192 required timed calls. It solved 54/64 invariance roots. On conditional retrieval the correction reached 119/256 clean replies but never answered all four contrasts correctly within a root. [Within-root response changes](COMPARISON.md#development-response-changes) are descriptive.
+
+**Reading supplied values.** The correction emitted all 1,472 signs correctly with zero malformed outputs or termination failures. All 1,450 one-to-four-digit targets were exact. Of 17 five-digit targets, one had a wrong length and one had the correct length but a wrong magnitude. All five six-digit values were exact. Same-sign swaps were 63/64 exact and opposite-sign returns 56/57. Missing payloads remained 0/64. Three autonomous required answers did not terminate. Keep the 22 long examples separate from the larger crossed panel.
+
+**Natural text.** Compared with III, the correction improved 164 of 168 groups and regressed on four. For Python, 23 improved and one regressed. Every group improved against both A and original III.1. The [document-weighted and byte-weighted comparisons](COMPARISON.md#natural-text-at-depth-two) both favor the correction. Neither the rate change nor any training family has an isolated effect estimate. These development documents have been used for repeated reviews.
+
 The [additional evaluation protocol](TRANSFER.md) fixes the corrective endpoint diagnostics, native transfer panel and short natural continuations before the corrective Standard result. Each uses development or transfer material only. No additional measure enters eligibility.
 
 ## Retention results

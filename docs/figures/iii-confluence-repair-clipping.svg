@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 644" role="img" aria-labelledby="title desc">
+<title id="title">Effect of unit clipping across identical natural schedules and different event curricula</title>
+<desc id="desc">Each bar shows the fraction of summed squared gradient norms from the largest one eighth of steps. Event gradients are more concentrated than natural gradients before clipping.</desc>
+<rect width="1200" height="644" rx="18" fill="#f6f8fa"/>
+<g font-family="-apple-system,BlinkMacSystemFont,DejaVu Sans,sans-serif">
+<text x="32" y="40" text-anchor="start" fill="#173150" font-size="15" font-weight="650">CAHOKIA    /    III.1      •      TRAINING GRADIENTS</text>
+<text x="32" y="86" text-anchor="start" fill="#173150" font-size="32" font-weight="740">How much of the gradient comes from the largest steps?</text>
+<text x="32" y="125" text-anchor="start" fill="#173150" font-size="18" font-weight="450">Share of summed squared norms from the largest 12.5% of steps, ranked before clipping in each stream.</text>
+<text x="32" y="181" text-anchor="start" fill="#173150" font-size="22" font-weight="680">Natural text</text>
+<text x="32" y="211" text-anchor="start" fill="#173150" font-size="17" font-weight="450">Highest 352 of 2,816 steps</text>
+<path d="M157.00 251.00L157.00 518.00" stroke="#d1dce8" stroke-width="1" stroke-linecap="round"/>
+<text x="157.0" y="242" text-anchor="middle" fill="#173150" font-size="14" font-weight="450">0%</text>
+<path d="M241.00 251.00L241.00 518.00" stroke="#d1dce8" stroke-width="1" stroke-linecap="round"/>
+<text x="241.0" y="242" text-anchor="middle" fill="#173150" font-size="14" font-weight="450">25%</text>
+<path d="M325.00 251.00L325.00 518.00" stroke="#d1dce8" stroke-width="1" stroke-linecap="round"/>
+<text x="325.0" y="242" text-anchor="middle" fill="#173150" font-size="14" font-weight="450">50%</text>
+<path d="M409.00 251.00L409.00 518.00" stroke="#d1dce8" stroke-width="1" stroke-linecap="round"/>
+<text x="409.0" y="242" text-anchor="middle" fill="#173150" font-size="14" font-weight="450">75%</text>
+<path d="M493.00 251.00L493.00 518.00" stroke="#d1dce8" stroke-width="1" stroke-linecap="round"/>
+<text x="493.0" y="242" text-anchor="middle" fill="#173150" font-size="14" font-weight="450">100%</text>
+<text x="32" y="299" text-anchor="start" fill="#173150" font-size="17" font-weight="680">Control A</text>
+<path d="M157.00 275.00L248.98 275.00" stroke="#aa4c22" stroke-width="11" stroke-linecap="round"/>
+<text x="260.98268984872846" y="281" text-anchor="start" fill="#aa4c22" font-size="16" font-weight="650">27.4%</text>
+<path d="M157.00 305.00L199.28 305.00" stroke="#00695d" stroke-width="11" stroke-linecap="round"/>
+<text x="211.279732401993" y="311" text-anchor="start" fill="#00695d" font-size="16" font-weight="650">12.6%</text>
+<text x="32" y="391" text-anchor="start" fill="#173150" font-size="17" font-weight="680">III.1</text>
+<path d="M157.00 367.00L250.52 367.00" stroke="#aa4c22" stroke-width="11" stroke-linecap="round"/>
+<text x="262.51920954204274" y="373" text-anchor="start" fill="#aa4c22" font-size="16" font-weight="650">27.8%</text>
+<path d="M157.00 397.00L199.29 397.00" stroke="#00695d" stroke-width="11" stroke-linecap="round"/>
+<text x="211.28944144669873" y="403" text-anchor="start" fill="#00695d" font-size="16" font-weight="650">12.6%</text>
+<text x="32" y="483" text-anchor="start" fill="#173150" font-size="17" font-weight="680">Correction</text>
+<path d="M157.00 459.00L245.25 459.00" stroke="#aa4c22" stroke-width="11" stroke-linecap="round"/>
+<text x="257.25444124290374" y="465" text-anchor="start" fill="#aa4c22" font-size="16" font-weight="650">26.3%</text>
+<path d="M157.00 489.00L199.26 489.00" stroke="#00695d" stroke-width="11" stroke-linecap="round"/>
+<text x="211.26095098712324" y="495" text-anchor="start" fill="#00695d" font-size="16" font-weight="650">12.6%</text>
+<path d="M199 251v267" stroke="#183352" stroke-dasharray="5 5" stroke-width="1.4"/>
+<text x="612" y="181" text-anchor="start" fill="#173150" font-size="22" font-weight="680">Procedural events</text>
+<text x="612" y="211" text-anchor="start" fill="#173150" font-size="17" font-weight="450">Highest 32 of 256 steps</text>
+<path d="M737.00 251.00L737.00 518.00" stroke="#d1dce8" stroke-width="1" stroke-linecap="round"/>
+<text x="737.0" y="242" text-anchor="middle" fill="#173150" font-size="14" font-weight="450">0%</text>
+<path d="M821.00 251.00L821.00 518.00" stroke="#d1dce8" stroke-width="1" stroke-linecap="round"/>
+<text x="821.0" y="242" text-anchor="middle" fill="#173150" font-size="14" font-weight="450">25%</text>
+<path d="M905.00 251.00L905.00 518.00" stroke="#d1dce8" stroke-width="1" stroke-linecap="round"/>
+<text x="905.0" y="242" text-anchor="middle" fill="#173150" font-size="14" font-weight="450">50%</text>
+<path d="M989.00 251.00L989.00 518.00" stroke="#d1dce8" stroke-width="1" stroke-linecap="round"/>
+<text x="989.0" y="242" text-anchor="middle" fill="#173150" font-size="14" font-weight="450">75%</text>
+<path d="M1073.00 251.00L1073.00 518.00" stroke="#d1dce8" stroke-width="1" stroke-linecap="round"/>
+<text x="1073.0" y="242" text-anchor="middle" fill="#173150" font-size="14" font-weight="450">100%</text>
+<text x="612" y="299" text-anchor="start" fill="#173150" font-size="17" font-weight="680">Control A</text>
+<path d="M737.00 275.00L1005.70 275.00" stroke="#aa4c22" stroke-width="11" stroke-linecap="round"/>
+<text x="1017.7028529732147" y="281" text-anchor="start" fill="#aa4c22" font-size="16" font-weight="650">80.0%</text>
+<path d="M737.00 305.00L786.21 305.00" stroke="#00695d" stroke-width="11" stroke-linecap="round"/>
+<text x="798.2108680163167" y="311" text-anchor="start" fill="#00695d" font-size="16" font-weight="650">14.6%</text>
+<text x="612" y="391" text-anchor="start" fill="#173150" font-size="17" font-weight="680">III.1</text>
+<path d="M737.00 367.00L989.57 367.00" stroke="#aa4c22" stroke-width="11" stroke-linecap="round"/>
+<text x="1001.5748842815137" y="373" text-anchor="start" fill="#aa4c22" font-size="16" font-weight="650">75.2%</text>
+<path d="M737.00 397.00L781.21 397.00" stroke="#00695d" stroke-width="11" stroke-linecap="round"/>
+<text x="793.2091979643664" y="403" text-anchor="start" fill="#00695d" font-size="16" font-weight="650">13.2%</text>
+<text x="612" y="483" text-anchor="start" fill="#173150" font-size="17" font-weight="680">Correction</text>
+<path d="M737.00 459.00L917.88 459.00" stroke="#aa4c22" stroke-width="11" stroke-linecap="round"/>
+<text x="929.8782768472263" y="465" text-anchor="start" fill="#aa4c22" font-size="16" font-weight="650">53.8%</text>
+<path d="M737.00 489.00L779.83 489.00" stroke="#00695d" stroke-width="11" stroke-linecap="round"/>
+<text x="791.828923471766" y="495" text-anchor="start" fill="#00695d" font-size="16" font-weight="650">12.7%</text>
+<path d="M779 251v267" stroke="#183352" stroke-dasharray="5 5" stroke-width="1.4"/>
+<path d="M40.00 555.00L72.00 555.00" stroke="#aa4c22" stroke-width="10" stroke-linecap="round"/>
+<text x="90" y="561" text-anchor="start" fill="#173150" font-size="17" font-weight="620">Before clipping</text>
+<path d="M278.00 555.00L310.00 555.00" stroke="#00695d" stroke-width="10" stroke-linecap="round"/>
+<text x="328" y="561" text-anchor="start" fill="#173150" font-size="17" font-weight="620">After unit clipping</text>
+<text x="552" y="561" text-anchor="start" fill="#173150" font-size="17" font-weight="450">The dashed line marks an equal 12.5% share.</text>
+<text x="32" y="610" text-anchor="start" fill="#173150" font-size="17" font-weight="450">The optimizer applies momentum and scaling after clipping. These bars describe its input gradients.</text>
+</g>
+</svg>

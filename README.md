@@ -1,16 +1,12 @@
 # Cahokia · Recurrent language modeling on Apple Silicon
 
-**The [registered correction](docs/iii/REPAIR.md) reached 28,247.** All eight blocks matched the natural schedule of control A and the original III.1. The correction sustained 3,272 natural targets/s synchronized and 3,187 including qualification, checkpointing and other training costs. [Measured trajectory](docs/iii/PERFORMANCE.md#aligned-training-blocks) · [Verified state](docs/iii/CONFLUENCE.md#corrected-endpoint). The original gates remain in force.
+**[Cahokia III.1 Confluence](docs/iii/CONFLUENCE.md) qualified for elementary training.** The 79,968,063-parameter correction passed all ten foundation conditions and all 13 [release checks](docs/iii/CONFLUENCE.md#correction-decision) at 28,247. It produced 610 supported exact answers on 1,408 computational requests and 739 clean replies on 1,216 direct requests, with zero false calls. Pooled and Python bits per byte improved by 5.60% and 5.95% over the original III foundation. [Paired results](docs/iii/COMPARISON.md) · [Training measurements](docs/iii/PERFORMANCE.md#corrective-metal-window) · [Current handoff](docs/iii/PROGRESS.md)
 
-[Matched diagnostics](docs/iii/EVALUATION.md#crossed-arithmetic-and-operand-roles) · On 896 crossed arithmetic requests, III.1 executed all programs correctly and gave 496 exact answers. Every five- and six-digit result failed. [Reading and role comparison](docs/figures/iii-confluence-probes.svg)
+![Original III, matched control A, first Confluence and corrected Confluence](docs/figures/iii-confluence-repair-standard.svg)
 
-**[III.1 Confluence](docs/iii/CONFLUENCE.md) · Matched training complete.** The integrated candidate reached **28,247** on the same natural work as control A. The [registered review](docs/iii/CONFLUENCE.md#registered-decision--december-16) found 412 supported exact computations, up from 208. **Promotion failed** on clean retrieval, false calls and Python retention. The original III remains the rollback. [Paired evaluation](docs/iii/EVALUATION.md#confluence-matched-results) · [Training measurements](docs/iii/PERFORMANCE.md#matched-metal-window) · [Current handoff](docs/iii/PROGRESS.md).
+The [first III.1](docs/iii/CONFLUENCE.md#registered-decision--december-16) failed retrieval, false calls and Python retention. The [single correction](docs/iii/REPAIR.md) started again from the same authenticated foundation and optimizer, preserved the natural training order, balanced signed arithmetic and paired requests, varied identifiers and halved the three learning rates. Each trajectory saw 11,534,336 new natural targets. The design tests the package as a whole.
 
-![Native development including matched control A](docs/figures/iii-confluence-standard.svg)
-
-**[Health at 26,881](docs/iii/PERFORMANCE.md#health-at-26881).** On the same small sample, supported exact replies rose from 2 to 10 of 23 while verified-return exact replies fell from 22 to 20 of 24. These earlier checks use just one scenario per family. The [completed review](docs/iii/EVALUATION.md#where-capability-changed) shows where the small sample missed regressions.
-
-![Same 41 autonomous requests at two health checks and both references.](docs/figures/iii-confluence-trajectory.svg)
+**Limitations.** Reversed wording regressed to 0 and 2 complete pairs on two sets of 384 requests. The correction solved no complete clock transitions or register pairs. Even among valid calls, 501 returned a wrong value. The protected final panel remains sealed. [Failure analysis](docs/iii/EVALUATION.md#corrective-comparison) · [Earlier health observations](docs/iii/PERFORMANCE.md#correction-health-at-26913)
 
 **Cahokia III passed all 10 [foundation science checks](docs/iii/PERFORMANCE.md#foundation-science-review-at-25175).** The M3 Pro run remains stopped at update 25,175 after 94,466,048 natural targets and 33,536 fresh procedural examples. Standard copied 63/64 numbers and answered both the genuine and substituted result exactly on 40/64 roots. On the same 84 documents used at two hours, bits per byte improved from 1.72288 to 1.47347.
 

@@ -1,6 +1,10 @@
 # Cahokia model card
 
-**III.1 corrective comparison.** A separate 79,968,063-parameter fork passed its [64-update Metal qualification](docs/iii/PERFORMANCE.md#matched-correction-qualification) from the same initial weights and optimizer. The [registered intervention](docs/iii/REPAIR.md) varies identifiers, pairs retrieval with computation, balances signed arithmetic and reduces the three optimizer rates together. The [initial health sample](docs/iii/PERFORMANCE.md#correction-health-at-25356) still shows four temporal false calls. Qualification alone gives no promotion credit.
+**Qualified for elementary training at 28,247.** The [corrected Confluence checkpoint](docs/iii/CONFLUENCE.md#corrected-endpoint) retains all 79,968,063 parameters, hybrid optimization, recurrent depth, clock inputs, native learned dispatch, bounded WASM and unrestricted answer generation. It is a stage-zero research checkpoint. Its [development pass](docs/iii/CONFLUENCE.md#correction-decision) confers no claim about later curriculum gates, functional Python correctness or deployment readiness.
+
+Of 1,408 required development requests, the correction attempted 1,149 programs. All ran successfully, 611 had supporting evidence and 610 also ended with the exact target. The other executions produced 501 wrong values and 37 accidental numerical matches. The model gave 739/1,216 clean direct replies without a false call. It read 1,470/1,472 supplied values correctly. That intervention bypasses program generation.
+
+Pooled and Python BPB measured 1.401998 and 1.254794. Both improved over all three references. Strong ordinary and renamed arithmetic coexists with **0/384** complete pairs on one reversed construction and **2/384** on the other. Exact responses can be insensitive to elapsed time or a conditional choice. [Four-way comparisons and paired uncertainty](docs/iii/COMPARISON.md) · [Intervention](docs/iii/REPAIR.md) · [Training cost](docs/iii/PERFORMANCE.md#corrective-metal-window)
 
 [Matched diagnostics](docs/iii/EVALUATION.md#crossed-arithmetic-and-operand-roles) · On 896 crossed arithmetic requests, III.1 executed all programs correctly and gave 496 exact answers. Every five- and six-digit result failed. [Reading and role comparison](docs/figures/iii-confluence-probes.svg)
 
