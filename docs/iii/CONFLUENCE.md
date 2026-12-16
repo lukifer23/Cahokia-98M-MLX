@@ -37,7 +37,7 @@ Stop on integrity or resource failure. Diagnose a 5% synchronized slowdown and s
 
 ### Exact reboot procedure
 
-Use a clean checkout at `31f5450` or a verified descendant with the same release code, the original private home and frozen dependencies. After the OS update check that the Mac has rebooted, AC is connected and the campaign has no active owner. Check the original deadline before starting. The manager requires more than 6,300 elapsed seconds left for the continuation and review reserve, so submit before 10:45:03 UTC (04:45:03 Central) on December 16.
+Use a clean checkout of main with the 407 recovery command and live status fields, the original private home and frozen dependencies. The supervisor verifies the original source separately from the fresh decision. After the OS update check that the Mac has rebooted, AC is connected and the campaign has no active owner. Check the original deadline before starting. The manager requires more than 6,300 elapsed seconds left for the continuation and review reserve, so submit before 10:45:03 UTC (04:45:03 Central) on December 16.
 
 ```sh
 git status --short --branch
@@ -49,7 +49,7 @@ uv run --frozen python -m cahokia.iii storage
 uv run --frozen cahokia campaign-report
 ```
 
-The status reading from row 407 is a saved observation. Check current power and resources separately. Then use the following command to prepare the **new** decision. This does not start training.
+Check that `worker_lock_held` and `compute_lock_held` are both false and `open_rows` is empty. Require `published.identity` to match the saved checkpoint above and `published.update`, `worker.applied` and `worker.durable` to equal 26,344. The status reading from row 407 is a saved observation. Check current power and resources separately. During a run, `active` includes the latest recorded heartbeat. Campaign balances additionally reserve one 15-second heartbeat until closure. Then use the following command to prepare the **new** decision. This does not start training.
 
 ```sh
 uv run --frozen python -m scripts.confluence propose resume

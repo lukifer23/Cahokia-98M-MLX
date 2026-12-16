@@ -1,6 +1,7 @@
 """Confluence uses public inputs and untrained full-size CPU model paths here."""
 
 import os
+import tempfile
 import unittest
 from collections import Counter
 from cahokia.compute.decimal import DecimalEngine
@@ -105,6 +106,50 @@ class Release(unittest.TestCase):
         rows[0]["seconds"] += 1
         with self.assertRaises(ValueError):
             measure(w, rows, 51)
+
+    def test_live_status(self):
+        from time import time
+        from cahokia.campaign import compute_session
+        from cahokia.iii.accounting import budget, entries, exclusive
+        from cahokia.iii.admission import run_path
+        from scripts.confluence.release import measure, status
+
+        old = os.environ.get("CAHOKIA_HOME")
+        with tempfile.TemporaryDirectory() as directory:
+            os.environ["CAHOKIA_HOME"] = directory
+            try:
+                with compute_session("iii-audit"):
+                    pass
+                w = dict(
+                    start=time(),
+                    deadline=time() + 36000,
+                    charged=28800,
+                    tail=1,
+                    budget=budget(entries())["digest"],
+                )
+                with exclusive(run_path() / "run.lock"), compute_session("iii-train"):
+                    live = status(w)
+                    self.assertTrue(live["worker_lock_held"] and live["compute_lock_held"])
+                    self.assertEqual(live["open_rows"], [2])
+                    self.assertEqual(live["active"], 0)
+                    self.assertNotIn("published", live)
+                    # Exercise a heartbeat snapshot without waiting or editing the database.
+                    rows = entries()
+                    rows[-1]["seconds"] = 30.25
+                    heartbeat = measure(w, rows, time())
+                    self.assertEqual(heartbeat["remaining"], 28800 - 30.25)
+                    self.assertEqual(heartbeat["campaign"]["broad_seconds"], 45.25)
+                    with self.assertRaises(PermissionError):
+                        measure(w, rows, time(), request=100)
+                closed = status(w)
+                self.assertFalse(closed["worker_lock_held"] or closed["compute_lock_held"])
+                self.assertEqual(closed["open_rows"], [])
+                self.assertEqual(closed["active"], entries()[-1]["seconds"])
+            finally:
+                if old is None:
+                    os.environ.pop("CAHOKIA_HOME")
+                else:
+                    os.environ["CAHOKIA_HOME"] = old
 
     def test_restart_rejections(self):
         from scripts.confluence.release import resume_boundary, PAUSED

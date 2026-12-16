@@ -6,7 +6,7 @@ from pathlib import Path
 from time import time, monotonic
 from cahokia.campaign import artifact_home, compute_session
 from cahokia.compute.decimal import DecimalEngine
-from cahokia.iii.accounting import entries, budget, admit_time, exclusive, require_completed
+from cahokia.iii.accounting import entries, budget, admit_time, exclusive, locked, require_completed
 from cahokia.iii.artifacts import read_json, check, sign, write_json, sha, space, root
 from cahokia.iii.admission import item, run_path
 from cahokia.iii.config import Config, fingerprint
@@ -52,7 +52,11 @@ def measure(w, rows, now, request=0, reserve=0):
     if budget([r for r in rows if r["id"] <= w["tail"]])["digest"] != w["budget"]:
         raise ValueError("changed historical ledger")
     actual = budget(rows)
-    used = sum(r["seconds"] for r in rows if r["id"] > w["tail"] and r["finish_utc"] is not None)
+    release = [r for r in rows if r["id"] > w["tail"]]
+    used = sum(r["seconds"] or 0.0 for r in release)
+    pending = [r["id"] for r in release if r["finish_utc"] is None]
+    if request and pending:
+        raise PermissionError("unfinished release computation")
     if request and (
         request + used > min(w["charged"], 28800)
         or now < w["start"]
@@ -63,9 +67,24 @@ def measure(w, rows, now, request=0, reserve=0):
     return dict(
         campaign=actual,
         active=used,
+        open_rows=pending,
         remaining=w["charged"] - used,
         elapsed_left=w["deadline"] - now,
     )
+
+
+def status(w):
+    # A saved training observation can outlive the process and subsequent reviews.
+    result = measure(w, entries(), time())
+    result["worker_lock_held"] = locked(run_path() / "run.lock")
+    result["compute_lock_held"] = locked(artifact_home() / "compute.lock")
+    if (home() / "status.json").exists():
+        result["worker"] = check(read_json(home() / "status.json"))
+    current = head(branch() / "checkpoints")
+    if current:
+        state = check(read_json(current / "state.json"))
+        result["published"] = {k: state[k] for k in ("identity", "update", "ledger", "reason")}
+    return result
 
 
 def ticket(i):
@@ -357,9 +376,7 @@ def main():
     commands.add_parser("status")
     args = parser.parse_args()
     if args.action == "status":
-        result = measure(check(read_json(home() / "window.json"), WINDOW), entries(), time())
-        if (home() / "status.json").exists():
-            result["worker"] = check(read_json(home() / "status.json"))
+        result = status(check(read_json(home() / "window.json"), WINDOW))
     else:
         with exclusive(run_path() / "run.lock"):
             if args.action == "propose":
