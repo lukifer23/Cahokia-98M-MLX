@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 708" role="img" aria-labelledby="title desc">
+<title id="title">Signed arithmetic and routing targets in the two Confluence curricula</title>
+<desc id="desc">The original visible generator taught addition only with positive or zero results and subtraction only with negative or zero results. The corrected material uses identical sign counts for both. The lower panel shows routing supervision across the full 4096 presentations.</desc>
+<rect width="1140" height="708" rx="16" fill="#f6f8fa"/>
+<g font-family="-apple-system,BlinkMacSystemFont,DejaVu Sans,sans-serif">
+<text x="34" y="35" font-size="15" text-anchor="start" font-weight="650" fill="#1d3b56">CAHOKIA   /   III.1      •      SEALED TRAINING MATERIAL</text>
+<text x="34" y="78" font-size="32" text-anchor="start" font-weight="740" fill="#1d3b56">What changed in the accepted examples?</text>
+<text x="34" y="126" font-size="22" text-anchor="start" font-weight="650" fill="#1d3b56">Visible results by operation</text>
+<rect x="708" y="112" width="15" height="15" rx="3" fill="#006f63"/>
+<text x="730" y="125" font-size="15" text-anchor="start" font-weight="450" fill="#1d3b56">Positive</text>
+<rect x="844" y="112" width="15" height="15" rx="3" fill="#92450d"/>
+<text x="866" y="125" font-size="15" text-anchor="start" font-weight="450" fill="#1d3b56">Negative</text>
+<rect x="980" y="112" width="15" height="15" rx="3" fill="#596780"/>
+<text x="1002" y="125" font-size="15" text-anchor="start" font-weight="450" fill="#1d3b56">Zero</text>
+<text x="34" y="156" font-size="16" text-anchor="start" font-weight="450" fill="#1d3b56">Each bar covers 256 presentations. Counts include replacements after all filters.</text>
+<text x="34" y="206" font-size="17" text-anchor="start" font-weight="600" fill="#1d3b56">III.1  ·  addition</text>
+<rect x="250" y="180" width="826.7578125" height="40" rx="1" fill="#006f63"/>
+<text x="663.37890625" y="206" font-size="17" text-anchor="middle" font-weight="700" fill="white">249</text>
+<rect x="1076.7578125" y="180" width="23.2421875" height="40" rx="1" fill="#596780"/>
+<text x="1099.0" y="174" font-size="14" text-anchor="end" font-weight="650" fill="#596780">7</text>
+<text x="34" y="265" font-size="17" text-anchor="start" font-weight="600" fill="#1d3b56">III.1  ·  subtraction</text>
+<rect x="250" y="239" width="826.7578125" height="40" rx="1" fill="#92450d"/>
+<text x="663.37890625" y="265" font-size="17" text-anchor="middle" font-weight="700" fill="white">249</text>
+<rect x="1076.7578125" y="239" width="23.2421875" height="40" rx="1" fill="#596780"/>
+<text x="1099.0" y="233" font-size="14" text-anchor="end" font-weight="650" fill="#596780">7</text>
+<text x="34" y="327" font-size="17" text-anchor="start" font-weight="600" fill="#1d3b56">Correction  ·  addition</text>
+<rect x="250" y="301" width="398.4375" height="40" rx="1" fill="#006f63"/>
+<text x="449.21875" y="327" font-size="17" text-anchor="middle" font-weight="700" fill="white">120</text>
+<rect x="648.4375" y="301" width="398.4375" height="40" rx="1" fill="#92450d"/>
+<text x="847.65625" y="327" font-size="17" text-anchor="middle" font-weight="700" fill="white">120</text>
+<rect x="1046.875" y="301" width="53.125" height="40" rx="1" fill="#596780"/>
+<text x="1073.4375" y="327" font-size="17" text-anchor="middle" font-weight="700" fill="white">16</text>
+<text x="34" y="386" font-size="17" text-anchor="start" font-weight="600" fill="#1d3b56">Correction  ·  subtraction</text>
+<rect x="250" y="360" width="398.4375" height="40" rx="1" fill="#006f63"/>
+<text x="449.21875" y="386" font-size="17" text-anchor="middle" font-weight="700" fill="white">120</text>
+<rect x="648.4375" y="360" width="398.4375" height="40" rx="1" fill="#92450d"/>
+<text x="847.65625" y="386" font-size="17" text-anchor="middle" font-weight="700" fill="white">120</text>
+<rect x="1046.875" y="360" width="53.125" height="40" rx="1" fill="#596780"/>
+<text x="1073.4375" y="386" font-size="17" text-anchor="middle" font-weight="700" fill="white">16</text>
+<path d="M34 428H1104" stroke="#c4d2e1"/>
+<text x="34" y="474" font-size="22" text-anchor="start" font-weight="650" fill="#1d3b56">Supervision across all families</text>
+<rect x="708" y="460" width="15" height="15" rx="3" fill="#24508b"/>
+<text x="730" y="473" font-size="15" text-anchor="start" font-weight="450" fill="#1d3b56">Direct</text>
+<rect x="844" y="460" width="15" height="15" rx="3" fill="#754693"/>
+<text x="866" y="473" font-size="15" text-anchor="start" font-weight="450" fill="#1d3b56">Required</text>
+<rect x="980" y="460" width="15" height="15" rx="3" fill="#536372"/>
+<text x="1002" y="473" font-size="15" text-anchor="start" font-weight="450" fill="#1d3b56">Supplied</text>
+<text x="34" y="505" font-size="16" text-anchor="start" font-weight="450" fill="#1d3b56">Each bar covers 4,096 presentations. A supplied return carries no call or writer label.</text>
+<text x="34" y="558" font-size="17" text-anchor="start" font-weight="600" fill="#1d3b56">III.1</text>
+<rect x="250" y="532" width="360.25390625" height="40" rx="1" fill="#24508b"/>
+<text x="430.126953125" y="558" font-size="17" text-anchor="middle" font-weight="700" fill="white">1,736</text>
+<rect x="610.25390625" y="532" width="383.49609375" height="40" rx="1" fill="#754693"/>
+<text x="802.001953125" y="558" font-size="17" text-anchor="middle" font-weight="700" fill="white">1,848</text>
+<rect x="993.75" y="532" width="106.25" height="40" rx="1" fill="#536372"/>
+<text x="1046.875" y="558" font-size="17" text-anchor="middle" font-weight="700" fill="white">512</text>
+<text x="34" y="616" font-size="17" text-anchor="start" font-weight="600" fill="#1d3b56">Correction</text>
+<rect x="250" y="590" width="444.921875" height="40" rx="1" fill="#24508b"/>
+<text x="472.4609375" y="616" font-size="17" text-anchor="middle" font-weight="700" fill="white">2,144</text>
+<rect x="694.921875" y="590" width="272.265625" height="40" rx="1" fill="#754693"/>
+<text x="831.0546875" y="616" font-size="17" text-anchor="middle" font-weight="700" fill="white">1,312</text>
+<rect x="967.1875" y="590" width="132.8125" height="40" rx="1" fill="#536372"/>
+<text x="1033.59375" y="616" font-size="17" text-anchor="middle" font-weight="700" fill="white">640</text>
+<text x="34" y="675" font-size="16" text-anchor="start" font-weight="450" fill="#1d3b56">Both arms use the same 2,816 natural batches. Accuracy is assessed separately on development data.</text>
+</g>
+</svg>

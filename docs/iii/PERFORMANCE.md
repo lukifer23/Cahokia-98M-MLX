@@ -1,5 +1,27 @@
 # Cahokia III engineering measurements
 
+## Matched correction qualification
+
+**Both 64-update qualifications used the same initial tensor trees, optimizer clocks and 59 natural batches.** The correction used five changed event batches. Row 417 restored the same private selector and all 119 compatible tensors, 160 optimizer leaves and 14 additional zero moments. The original and corrected model digests were both `7a26df12b3b6e19f86cf298bbd12cd320632f262def13f39cc887bc88123e873`. Both optimizer digests were `513f4ac57a4d1eac82324ab22e02a7d5bb3bb775891a345e9780ffa445c2cc6c`. Both next-work probes measured 3.851632595062256 on text 23,063 at depth one. The learning-rate change starts with the first applied update. [Signed inputs and aggregate checks](../figures/iii-confluence-repair-material.json).
+
+| Metal qualification | III.1 · 406 | Correction · 417 |
+|---|---:|---:|
+| Synchronized seconds | 78.313 | 73.526 |
+| Charged seconds | 90.575 | 87.239 |
+| Natural targets / synchronized second | 3,086 | 3,287 |
+| Natural targets / charged second | 2,668 | 2,770 |
+| Peak MLX GiB | 2.418 | 2.410 |
+| Natural clipped /59 | 51 | 46 |
+| Events clipped /5 | 5 | 5 |
+| Gate and selector active /5 | 5 and 4 | 5 and 4 |
+| Maximum cached writer difference | 0.00561 | 0.00394 |
+
+Different compilation and checkpoint costs affect short windows. The correction advanced to text 23,122, event 2,101 and 94,707,712 natural targets. Both saves verified on disk. A new process on 418 reproduced both tensor hashes, the event index 2,101, depth two and loss 1.9490859508514404 exactly, then saved at 25,240. These reference losses come from the no-gradient path. The compiled training path has its own BF16 reduction and loss measurement.
+
+### Correction health at 25,356
+
+One scenario per family and two Python groups make this a health observation only. The [observation](../figures/iii-confluence-repair-health.json) shares the exact panel, documents, inference settings and ordering of the [first III.1 check](#confluence-at-the-system-update-pause). Health timing follows active duration, so the correction ran five more updates. On 23 required requests it made 17 calls, all valid. Six had supported exact answers, ten gave wrong values and one agreed accidentally. It answered 7/18 direct requests cleanly and made four false calls on one temporal scenario across four clocks. Verified exact was 24/24. Pooled BPB was 1.3947 on 14 document groups and Python BPB was 1.2977 on two. All promotion decisions require the full development review.
+
 ## Retention diagnostic cost
 
 Row 415 closed at 05:03:22 UTC with 852.935 charged seconds and 1.201 GiB peak MLX. Three fresh restores verified model, optimizer and next loss. The three language passes per network together took 69.48, 70.02 and 70.36 seconds in III, A, III.1 order. Each network also ran 896 verified numerical traces and 6,144 autonomous routing requests. [Results](EVALUATION.md#retention-results) · [Aggregate](../figures/iii-confluence-retention.json).

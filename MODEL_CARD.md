@@ -1,5 +1,7 @@
 # Cahokia model card
 
+**III.1 corrective comparison.** A separate 79,968,063-parameter fork passed its [64-update Metal qualification](docs/iii/PERFORMANCE.md#matched-correction-qualification) from the same initial weights and optimizer. The [registered intervention](docs/iii/REPAIR.md) varies identifiers, pairs retrieval with computation, balances signed arithmetic and reduces the three optimizer rates together. The [initial health sample](docs/iii/PERFORMANCE.md#correction-health-at-25356) still shows four temporal false calls. Qualification alone gives no promotion credit.
+
 [Matched diagnostics](docs/iii/EVALUATION.md#crossed-arithmetic-and-operand-roles) · On 896 crossed arithmetic requests, III.1 executed all programs correctly and gave 496 exact answers. Every five- and six-digit result failed. [Reading and role comparison](docs/figures/iii-confluence-probes.svg)
 
 ## Cahokia III.1 · Confluence candidate

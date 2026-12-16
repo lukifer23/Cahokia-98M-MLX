@@ -1,5 +1,27 @@
 # III data contract
 
+## Accepted correction material
+
+Row 416 admitted [the registered fork](REPAIR.md) on the production tokenizer. [Public counts and checks](../figures/iii-confluence-repair-material.json) retain the three reference identities. The seal digest is `776b1574d3b45bebb240d77998bc2f5a9e23f8f3dfcd9e409d1576e2a9a7e9a8`. All 2,816 natural work IDs matched. All 256 procedural batch IDs changed. The reservation set covered 3,928 arithmetic edges and 19,826 prompt hashes. The protected final panel stayed sealed.
+
+![Accepted visible arithmetic and routing supervision](../figures/iii-confluence-repair-material.svg)
+
+The accepted positive, negative and zero counts for each visible operation are 120, 120 and 16. Addition included 77 carries, 93 borrows, 52 width increases and 118 decreases on the corresponding magnitude operations. Subtraction had 83, 95, 53 and 111 respectively. Across **all** resolved writer instructions there were 244 positive, 235 negative and 18 zero additions and 347 positive, 328 negative and 55 zero subtractions. Both routing classes of the named action family used the same 83 identifiers. The two classes had identical counts of one-, two-, three- and four-token space-prefixed identifiers, respectively 398, 634, 344 and 32. These counts include multiple displayed facts per presentation. Distractors occupied the three positions 130, 152 and 134 times. Direction totals were 238 forward, 242 reverse and 32 repeated references.
+
+| Empirical mutual information, bits | Original III.1 | Correction |
+|---|---:|---:|
+| Visible operation and sign | 0.97266 | 0.00000 |
+| All writer addition or subtraction and sign | 0.10830 | 0.00506 |
+| Clock availability and route | 0.11430 | 0.00063 |
+| Clock availability and family | 0.51774 | 0.00999 |
+| Prompt length bin and route | 0.07277 | 0.01627 |
+| Marker position bin and width | 0.29958 | 0.13346 |
+| Template and direction | 0.00673 | 0.04366 |
+| Name and role | 0.00000 | 0.00329 |
+| Plus cue and route | 0.01843 | 0.07251 |
+
+Several associations increased. The table describes finite samples with different category counts. It cannot establish reliance on any particular shortcut. The new material contains 16,950 assistant, 5,440 field and 8,239 place labels. All 3,152 required literal boundaries matched their digits. Family balance, role coverage, signed cells and arithmetic were checked after replacement. Replenishments include 545 reserved group rejections, 187 native arithmetic rejections and 121 visible rejections. A grouped retry can cover several presentations and the same triple is regenerated for each of its displays.
+
 ## Confluence event and language audit
 
 Row 410 regenerated both arms, compared every applied event identity, exposure and depth against the journal and verified all mathematical references using the bounded runtime. It checked 4,096 accepted rows per arm. It also reconciled the 2,096 fresh event batches before the fork. [Public counts](../figures/iii-confluence-matched.json) include the full family, width, operand sign, display, cue and clock tables, with names removed. No protected evaluation material was opened.

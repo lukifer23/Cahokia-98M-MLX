@@ -1,5 +1,7 @@
 # Cahokia · Recurrent language modeling on Apple Silicon
 
+**III.1 corrective comparison.** A separate 79,968,063-parameter fork passed its [64-update Metal qualification](docs/iii/PERFORMANCE.md#matched-correction-qualification) from the same initial weights and optimizer. The [registered intervention](docs/iii/REPAIR.md) varies identifiers, pairs retrieval with computation, balances signed arithmetic and reduces the three optimizer rates together. The [initial health sample](docs/iii/PERFORMANCE.md#correction-health-at-25356) still shows four temporal false calls. Qualification alone gives no promotion credit.
+
 [Matched diagnostics](docs/iii/EVALUATION.md#crossed-arithmetic-and-operand-roles) · On 896 crossed arithmetic requests, III.1 executed all programs correctly and gave 496 exact answers. Every five- and six-digit result failed. [Reading and role comparison](docs/figures/iii-confluence-probes.svg)
 
 **[III.1 Confluence](docs/iii/CONFLUENCE.md) · Matched training complete.** The integrated candidate reached **28,247** on the same natural work as control A. The [registered review](docs/iii/CONFLUENCE.md#registered-decision--december-16) found 412 supported exact computations, up from 208. **Promotion failed** on clean retrieval, false calls and Python retention. The original III remains the rollback. [Paired evaluation](docs/iii/EVALUATION.md#confluence-matched-results) · [Training measurements](docs/iii/PERFORMANCE.md#matched-metal-window) · [Current handoff](docs/iii/PROGRESS.md).
