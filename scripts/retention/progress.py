@@ -132,6 +132,48 @@ def temporal(roots):
     return dict(counts)
 
 
+def record_activity(roots):
+    """Count current-value answers, operation selection and ordered addresses separately."""
+    rows = []
+    output = Counter()
+    for g in roots:
+        if g["family"] != "records":
+            continue
+        direct = {
+            r["member"]: r
+            for r in g["rows"]
+            if r["condition"] == "autonomous" and not r["required"]
+        }
+        a, b = direct["base"], direct["edit"]
+        output.update(
+            n=1,
+            changed=int(a["clean"]),
+            other=int(b["clean"]),
+            both=int(a["clean"] and b["clean"]),
+            newest_twice=int(a["clean"] and a["output"] == b["output"]),
+        )
+        rows.extend(g["rows"])
+    data = dict(output)
+    for k in ("sum", "difference"):
+
+        def selected(condition):
+            return standard.section(
+                [r for r in rows if r["member"] == k and r["condition"] == condition]
+            )
+
+        a = selected("autonomous")
+        marker = selected("marker")
+        data[k] = dict(
+            called=a["calls"],
+            opcode=a.get("opcode", 0),
+            ordered=a.get("operands", 0),
+            joint=a["supported_exact"],
+            marker=marker["supported_exact"],
+            verified=selected("verified")["exact"],
+        )
+    return data
+
+
 def sample(row, p, refs):
     if row["intermediate"]:
         v = monitor.validate_check(row, p["run"], p["evaluation"])
@@ -185,7 +227,9 @@ def sample(row, p, refs):
             }
             for k, v in by_family.items()
         }
-        groups[arm] = dict(base, families=families, clock=temporal(subset))
+        groups[arm] = dict(
+            base, families=families, clock=temporal(subset), records=record_activity(subset)
+        )
     missed = [
         row
         for root in r["roots"]
@@ -443,6 +487,26 @@ def check_health(x):
             base = arms["corrected"]
             for group in arms.values():
                 v, f = group["counts"], group["families"]
+                records = group["records"]
+                totals = f["records"]
+                if (
+                    records["n"] != group["clock"]["n"]
+                    or records["changed"] + records["other"] != totals["clean"]
+                    or not max(0, totals["clean"] - records["n"])
+                    <= records["both"]
+                    <= min(records["other"], records["changed"])
+                    or records["newest_twice"] + records["both"] > records["changed"]
+                    or any(
+                        records["sum"][k] + records["difference"][k] != totals[k]
+                        for k in ("called", "joint")
+                    )
+                    or any(
+                        not 0 <= records[k][s] <= records[k]["called"] <= records["n"]
+                        for k in ("sum", "difference")
+                        for s in ("opcode", "ordered", "joint")
+                    )
+                ):
+                    raise ValueError("inconsistent record panel")
                 returned = group["verified"]
                 if (
                     len(f) != 12

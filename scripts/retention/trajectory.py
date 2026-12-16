@@ -261,6 +261,43 @@ def observations(x, fixed):
                 raise ValueError("different numerical reference")
             widths.append((label, check["long_widths"]["candidate"]))
         lines += [
+            "The two direct requests ask for the same key. One revision changes that key and the other changes its neighbor. Each scenario also tests two calculations. The operation and address columns score the first instruction among autonomous calls. The marker column supplies dispatch. The verified column supplies the answer payload.",
+            "",
+        ]
+        lines += table(
+            ["Arm or update", "Key changed", "Neighbor changed", "Both", "Newest twice"],
+            [
+                (
+                    name,
+                    *(f'{g["records"][k]}/8' for k in ("changed", "other", "both", "newest_twice")),
+                )
+                for name, g in comparisons
+            ],
+        )
+        lines += table(
+            [
+                "Arm or update",
+                "Request",
+                "Called",
+                "Right opcode",
+                "Ordered addresses",
+                "Joint",
+                "Marker joint",
+                "Verified exact",
+            ],
+            [
+                (
+                    name,
+                    k,
+                    f'{r["called"]}/8',
+                    *(r[z] for z in ("opcode", "ordered", "joint", "marker", "verified")),
+                )
+                for name, g in comparisons
+                for k in ("sum", "difference")
+                for r in (g["records"][k],)
+            ],
+        )
+        lines += [
             "Each of eight time scenarios uses identical text before, at and after the boundary. A transition requires all three replies correct. The last column counts false calls on a separate set of eight integrated requests that lack the elapsed time needed to compute.",
             "",
         ]

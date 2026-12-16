@@ -8,6 +8,10 @@ At 31,381 the candidate answered both direct requests on all eight updated-recor
 
 In 16 additional crossed roots the model executed all 16 correctly but generated only six exact answers. Supplying the correct return also gave six, compared with 13 for the corrected foundation. In the verified condition it generated the right width on two of eight five-digit inputs and all eight six-digit inputs. All 16 signs and terminations were correct. These stratified samples are too small for an endpoint claim. The [monitor](../../scripts/retention/monitor.py) checks the model, optimizer, random state, cursor and next loss on both sides of the evaluation.
 
+At 34,515 the same requests produced 86/152 clean direct replies, zero false calls and 105/176 supported exact computations. Register and edit results were each 32/32. Both direct record answers were correct in 6/8 scenarios. All 16 record computations invoked the right operation, but only 1/8 sums and 4/8 differences selected both addresses in order. The five supported executions were read correctly. Supplying verified results yielded 16/16. The distinction matters when assessing the writer.
+
+On the extra long results all signs, widths and terminations were correct under supplied returns, with 9/16 exact magnitudes. The time score of 8/32 came entirely from missing-clock answers. The model still gave the same response on all three present clocks within each root. Reusing this panel tracks change over time without increasing its independent sample size.
+
 ## Elementary retention
 
 Row 429 reviewed the elementary model at 40,783 on the same 768 independent Standard scenarios and 168 document groups as the corrected foundation. The [full results](ELEMENTARY_REVIEW.md) include the comparisons against III, A, original III.1 and the correction. The [closing decision](CONFLUENCE.md#closing-decision-at-40783) preserves the native science pass, the exposure limit and both failed companion criteria separately.
