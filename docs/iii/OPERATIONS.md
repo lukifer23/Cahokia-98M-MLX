@@ -12,6 +12,12 @@ The [followup supervisor](../../scripts/confluence_analysis/managed.py) uses the
 
 After a successful audit the same entry point accepts separate `inspect-parent`, `inspect-control` and `inspect-confluence` decisions. They bind the audit, exact challenge and all three endpoints. Use one fresh proposal and checked digest per job. The original operator window and ledger govern all of them. Their private observations include generated programs. Publish only aggregate counts and intervals. The read-only comparison exporter is `uv run --frozen python -m scripts.confluence_analysis.report --private`. It authenticates the completed audit and recomputes the public decision arithmetic before emitting an allowlisted aggregate. Keep both locks free for replay.
 
+### Confluence storage projections
+
+The [projection](../../scripts/confluence_analysis/reserves.py) charges allocated inodes once. Every proposal reserves 128 MiB for evidence, the full 2 GiB working room, a 15 GiB physical floor and future production rotation. A read-only inspection has zero successor growth and no storage extension. A new training branch must also count its own two rolls, the effect of retaining another pin, and any existing links before reclaiming space. Never assume an attached milestone will free space at rotation.
+
+If and only if another eligible training operation needs the delegated contingency, its proposal must show the shortfall for simultaneous future production rotation, rounded up to one MiB, capped at 4 GiB in total. Check the physical floor after both forecasts. Keep all actual writes, including temporary serialization, inside the original 41,843,545,600-byte cap. No change to a global constant, historical approval, or protected file is needed.
+
 ## Confluence throughput replay
 
 Run `uv run --frozen python -m scripts.confluence_analysis.training` to check the [public block arithmetic](PERFORMANCE.md#first-resumed-throughput-block). With the private campaign present, add `--private` to verify ticket 408, the restore receipt and the fixed prefix from 26,345 through 26,728 against the chain anchor, seal and aggregate. This command reads no weights, never advances a cursor and does not certify the rest of the journal. Full replay still requires both locks released.

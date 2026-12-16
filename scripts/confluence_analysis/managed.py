@@ -16,14 +16,13 @@ from cahokia.iii.accounting import (
     require_completed,
 )
 from cahokia.iii.admission import item, run_path
-from cahokia.iii.artifacts import check, read_json, sha, sign, space, write_json
-from cahokia.iii.config import Config
+from cahokia.iii.artifacts import check, read_json, sha, sign, write_json
 from cahokia.iii.limits import Limits
 from cahokia.iii.provenance import clean_revision
-from cahokia.iii.snapshots import rotation_growth
 from scripts.confluence import release
 
 from .endpoint import matched, original_history
+from . import reserves
 
 
 @dataclass(frozen=True)
@@ -142,11 +141,8 @@ def proposal(name):
     revision = clean_revision()
     refs, corpus, archive = matched()
     room = release.measure(w, rows, time(), seconds, 90)
-    # No new checkpoints are written for a diagnostic. Keep the original III rotation reserve.
-    reserve = rotation_growth(
-        Config.load(), run_path() / "checkpoints", new_pin=True
-    ) + (128 << 20)
-    space(reserve)
+    allocation = reserves.reserve()
+    reserve = allocation["production"] + allocation["evidence"]
     p = sign(
         dict(
             version=VERSION,
@@ -159,6 +155,7 @@ def proposal(name):
             phase=job.phase,
             seconds=seconds,
             reserve=reserve,
+            storage=allocation,
             budget=room["campaign"],
             data=corpus.receipt["identity"],
             tokenizer=corpus.receipt["files"]["tokenizer.json"],
