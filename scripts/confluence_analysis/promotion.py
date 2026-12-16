@@ -185,12 +185,17 @@ def verify(data):
     ):
         raise ValueError("changed planned supervision")
     check_period(1, amount)
+    verify_signs(plan["signs"], amount)
+
+
+def verify_signs(signs, amount):
+    """Reconcile resolved opcodes with the supervised and supplied instructions."""
     # Native echo executes a supplied one-op program. Its writer and routing
     # labels are masked, while its numerical supervision is counted in full.
     by_op = Counter()
     supplied = Counter()
     polarities = Counter()
-    for k, n in plan["signs"].items():
+    for k, n in signs.items():
         family, op, s = k.split("/")
         if (
             family not in BAGS[1]

@@ -1,6 +1,6 @@
 # Cahokia · Recurrent language modeling on Apple Silicon
 
-**[Elementary training began](docs/iii/PROGRESS.md) on the corrected III.1.** On [768 fresh scenarios](docs/iii/EVALUATION.md#transfer-after-correction) the correction gave 577/1,408 supported exact computations, 760/1,216 clean direct replies and zero false calls. It still failed every complete clock transition and register contrast. [Natural text and Python](docs/iii/EVALUATION.md#natural-continuation-and-recurrent-depth) · [Four-way tables](docs/iii/COMPARISON.md#transfer) · [Stage transition](docs/iii/CONFLUENCE.md#elementary-transition)
+**[Elementary training](docs/iii/ELEMENTARY_RESULTS.md) is underway on the corrected III.1.** The first scheduled health check found six false calls in 18 direct requests. The [full transfer comparison](docs/iii/COMPARISON.md#transfer) below covers the preceding foundation. On [768 fresh scenarios](docs/iii/EVALUATION.md#transfer-after-correction) the correction gave 577/1,408 supported exact computations, 760/1,216 clean direct replies and zero false calls. It still failed every complete clock transition and register contrast. [Natural text and Python](docs/iii/EVALUATION.md#natural-continuation-and-recurrent-depth) · [Four-way tables](docs/iii/COMPARISON.md#transfer) · [Stage transition](docs/iii/CONFLUENCE.md#elementary-transition)
 
 ![Results on fresh procedural scenarios](docs/figures/iii-confluence-transfer-standard.svg)
 

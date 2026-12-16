@@ -1,5 +1,11 @@
 # Cahokia III operating procedure
 
+## Reading the elementary record
+
+Check [the most recent published aggregate](ELEMENTARY_RESULTS.md) against the live supervisor. A newer applied step may still be awaiting a save. A full 400-update block may end before the last durable application. Neither value changes the ledger charge. The signed worker status and training ledger are authoritative for live progress and elapsed compute.
+
+Use `uv run --frozen python -m scripts.confluence_analysis.elementary_progress` for the public counts and `uv run --frozen python -m scripts.confluence_analysis.elementary_figure` for both figures and the generated table. With the private home available, append `--observed --through "$PUBLISHED_UPDATE"` to the first command for a read-only, metadata-only replay from a published boundary. Compare the result with the aggregate at the corresponding Git revision. This needs neither model evaluation nor live checkpoint file reads. The original publication receipts survive rotation. Reserve full model, optimizer and material verification for exclusive ownership.
+
 ## Transfer and promotion replay
 
 Rows 423–426 completed the transfer comparison. Row 427 advanced the verified corrected lineage. These decisions are spent. Replay the public evidence without opening a campaign, including while a worker owns another checkout.

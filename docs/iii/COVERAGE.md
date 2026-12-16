@@ -1,5 +1,7 @@
 # Cahokia III verification matrix
 
+**Elementary monitoring.** The [progress tests](../../tests/iii/test_confluence_elementary_progress.py) recompute public tables and figures. They reject inconsistent publication links, training geometry, cap, clipping, gradient shares, supervision, denominators and health counts even after recomputing the aggregate digest. This metadata replay leaves model loading and tensor inspection to the exclusive worker and idle verification.
+
 **Transfer and advancement.** [Transfer tests](../../tests/iii/test_confluence_transfer_report.py) check four distinct charged decisions, comparison scope, the 64 sign-flipped returns, depth-two language parity, paired changes, overlap totals, continuation support, three figures and the comparison tables. [Transition tests](../../tests/iii/test_confluence_promotion.py) check the charged promotion, verified reviews, tensor identities, stage cursor, separate work proofs, supervision and signed programs. The public checks consume aggregates only.
 
 **Elementary continuation.** [Public tests](../../tests/iii/test_confluence_elementary.py) exercise every gate rejection, transition counters, actual shifted corpus batches, WASM-backed whole-group replenishment, two interrupted journals, limited duration, wall and active reserves, two-block stop rules and storage expansion. The native training and review receipts establish whether the real checkpoint passed the [transition](ELEMENTARY.md).

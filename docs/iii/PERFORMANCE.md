@@ -1,5 +1,15 @@
 # Cahokia III engineering measurements
 
+## First elementary observation
+
+At 28,479, the native health check called on all 23 required requests, up from 19 on the same requests at 28,247. Supported exact answers rose from 11 to 13. **Clean direct replies fell from 11/18 to 4/18 and false calls rose from zero to six.** Three false calls came from a single binding scenario, one from action, one from records and one from the integrated scenario. None came from the clock-only questions. Verified-return exact fell from 24/24 to 22/24. These inputs represent one scenario per family, so reserve the scientific judgment for the full review.
+
+At the first rolling publication the [first two measured blocks](ELEMENTARY_RESULTS.md#disjoint-training-blocks) covered 2,949,120 of 3,829,760 additional natural targets. Their pooled synchronized rate was 3,234.7 targets/s, 97.1% of the control reference. First-block preparation averaged 2.41 ms per application. The mean optimizer time was 273.81 ms. The six cold paths took 5.99 seconds together.
+
+**Clipping and routing.** Text gradients clipped on 715/720 first-block and second-block updates. In the first block, the median norm before clipping was 1.296 compared with 1.196 over the complete corrected foundation window. The embedding accounted for 72.8% of the mean squared-norm share, close to the earlier 73.4%. The median multiplier was 0.772. Event clipping was lower at 52/80, with median norms of 2.002 and 1.420 across the two blocks. Both the blend and selector received nonzero gradients on all 69 batches with a supervised program. Eleven event batches had none. Those batches contributed no writer gradient. The routing contribution to the combined event objective rose from 0.0469 to 0.0748. These are different input mixes and stages. The observations alone cannot attribute the routing errors to clipping. Keep the unit threshold.
+
+The worker and collector checked the journal metadata against both publications. At 07:37:59 UTC, project storage plus temporary reserve occupied 42,285,301,760 bytes against the 42,420,262,400-byte decision cap, with 142,504,136,704 bytes physically available. [Stage-specific storage and recovery](OPERATIONS.md#elementary-admission-and-recovery)
+
 ## Elementary activation
 
 The four transfer evaluations on `e9f005b44887c133cb4c5c130f0aa0c0e1c27934` cost 1,430.767 seconds in total. The corrected run spent 220.27 seconds evaluating transfer, 85.77 on greedy text, 44.43 on alternative language depths and 2.99 on pairing. Its peak MLX allocation was 1,289,722,414 bytes. [Measurements](../figures/iii-confluence-transfer.json) · [Outcomes](EVALUATION.md#transfer-after-correction)
