@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 846" role="img" aria-labelledby="title desc">
+<title id="title">Cahokia III.1 training comparison through update 25,943</title>
+<desc id="desc">Natural training loss changes from control A, synchronized throughput relative to its registered rate, natural clipping, and median procedural gradient norms. Each block matches 352 natural batches and 32 procedural steps, including cold starts.</desc>
+<rect width="1200" height="846" rx="18" fill="#f6f8fa"/>
+<g font-family="-apple-system,BlinkMacSystemFont,DejaVu Sans,sans-serif">
+<text x="32" y="39" font-size="15" text-anchor="start" font-weight="650" fill="#1d3b56">CAHOKIA   /   III.1      •      MATCHED TRAINING</text>
+<text x="32" y="87" font-size="33" text-anchor="start" font-weight="750" fill="#1d3b56">768 updates across 2 matched blocks</text>
+<rect x="709.00" y="71.00" width="10" height="10" fill="#617086"/>
+<text x="729" y="82" font-size="17" text-anchor="start" font-weight="650" fill="#617086">Control A</text>
+<path d="M869.00 70.00l6 11h-12Z" fill="#b14a19"/>
+<text x="884" y="82" font-size="17" text-anchor="start" font-weight="650" fill="#b14a19">III.1</text>
+<circle cx="1024.00" cy="76.00" r="5" fill="#00695d"/>
+<text x="1039" y="82" font-size="17" text-anchor="start" font-weight="650" fill="#00695d">Correction</text>
+<text x="32" y="129" font-size="17" text-anchor="start" font-weight="450" fill="#1d3b56">Each block has 1,441,792 natural targets and 512 procedural examples. All three runs start from the same III checkpoint.</text>
+<text x="32" y="183" font-size="22" text-anchor="start" font-weight="670" fill="#1d3b56">Natural loss relative to A</text>
+<text x="32" y="210" font-size="15" text-anchor="start" font-weight="450" fill="#1d3b56">Nats per target  ·  lower is better</text>
+<text x="83" y="402.0" font-size="14" text-anchor="end" font-weight="450" fill="#1d3b56">-0.15</text>
+<path d="M94.00 397.00l484.00 0.00" stroke="#d4dee6" stroke-width="1.4"/>
+<text x="83" y="361.25" font-size="14" text-anchor="end" font-weight="450" fill="#1d3b56">-0.10</text>
+<path d="M94.00 356.25l484.00 0.00" stroke="#d4dee6" stroke-width="1.4"/>
+<text x="83" y="320.5" font-size="14" text-anchor="end" font-weight="450" fill="#1d3b56">-0.05</text>
+<path d="M94.00 315.50l484.00 0.00" stroke="#d4dee6" stroke-width="1.4"/>
+<text x="83" y="279.75" font-size="14" text-anchor="end" font-weight="450" fill="#1d3b56">0.00</text>
+<path d="M94.00 274.75l484.00 0.00" stroke="#879baf" stroke-width="1.4" stroke-dasharray="5 5"/>
+<text x="83" y="239.0" font-size="14" text-anchor="end" font-weight="450" fill="#1d3b56">0.05</text>
+<path d="M94.00 234.00l484.00 0.00" stroke="#d4dee6" stroke-width="1.4"/>
+<text x="215.0" y="423" font-size="13" text-anchor="middle" font-weight="450" fill="#1d3b56">25,559</text>
+<text x="457.0" y="423" font-size="13" text-anchor="middle" font-weight="450" fill="#1d3b56">25,943</text>
+<rect x="210.00" y="269.75" width="10" height="10" fill="#617086"/>
+<path d="M215.00 274.75l242.00 0.00" stroke="#617086" stroke-width="2.7"/>
+<rect x="452.00" y="269.75" width="10" height="10" fill="#617086"/>
+<path d="M215.00 268.36l6 11h-12Z" fill="#b14a19"/>
+<path d="M215.00 274.36l242.00 -0.56" stroke="#b14a19" stroke-width="2.7"/>
+<path d="M457.00 267.80l6 11h-12Z" fill="#b14a19"/>
+<circle cx="215.00" cy="344.71" r="5" fill="#00695d"/>
+<path d="M215.00 344.71l242.00 46.51" stroke="#00695d" stroke-width="2.7"/>
+<circle cx="457.00" cy="391.22" r="5" fill="#00695d"/>
+<text x="616" y="183" font-size="22" text-anchor="start" font-weight="670" fill="#1d3b56">Synchronized throughput</text>
+<text x="616" y="210" font-size="15" text-anchor="start" font-weight="450" fill="#1d3b56">Percent of A’s registered 3,330 targets/s  ·  includes cold starts</text>
+<text x="667" y="402.0" font-size="14" text-anchor="end" font-weight="450" fill="#1d3b56">95</text>
+<path d="M678.00 397.00l484.00 0.00" stroke="#879baf" stroke-width="1.4" stroke-dasharray="5 5"/>
+<text x="667" y="347.66666666666663" font-size="14" text-anchor="end" font-weight="450" fill="#1d3b56">100</text>
+<path d="M678.00 342.67l484.00 0.00" stroke="#d4dee6" stroke-width="1.4"/>
+<text x="667" y="293.3333333333333" font-size="14" text-anchor="end" font-weight="450" fill="#1d3b56">105</text>
+<path d="M678.00 288.33l484.00 0.00" stroke="#d4dee6" stroke-width="1.4"/>
+<text x="667" y="239.0" font-size="14" text-anchor="end" font-weight="450" fill="#1d3b56">110</text>
+<path d="M678.00 234.00l484.00 0.00" stroke="#d4dee6" stroke-width="1.4"/>
+<text x="799.0" y="423" font-size="13" text-anchor="middle" font-weight="450" fill="#1d3b56">25,559</text>
+<text x="1041.0" y="423" font-size="13" text-anchor="middle" font-weight="450" fill="#1d3b56">25,943</text>
+<rect x="794.00" y="338.71" width="10" height="10" fill="#617086"/>
+<path d="M799.00 343.71l242.00 -0.90" stroke="#617086" stroke-width="2.7"/>
+<rect x="1036.00" y="337.82" width="10" height="10" fill="#617086"/>
+<path d="M799.00 377.99l6 11h-12Z" fill="#b14a19"/>
+<path d="M799.00 383.99l242.00 -13.75" stroke="#b14a19" stroke-width="2.7"/>
+<path d="M1041.00 364.24l6 11h-12Z" fill="#b14a19"/>
+<circle cx="799.00" cy="366.03" r="5" fill="#00695d"/>
+<path d="M799.00 366.03l242.00 3.89" stroke="#00695d" stroke-width="2.7"/>
+<circle cx="1041.00" cy="369.92" r="5" fill="#00695d"/>
+<text x="32" y="474" font-size="22" text-anchor="start" font-weight="670" fill="#1d3b56">Natural steps clipped</text>
+<text x="32" y="501" font-size="15" text-anchor="start" font-weight="450" fill="#1d3b56">Steps per block  ·  352 possible</text>
+<text x="83" y="693.0" font-size="14" text-anchor="end" font-weight="450" fill="#1d3b56">240</text>
+<path d="M94.00 688.00l484.00 0.00" stroke="#d4dee6" stroke-width="1.4"/>
+<text x="83" y="638.6666666666666" font-size="14" text-anchor="end" font-weight="450" fill="#1d3b56">280</text>
+<path d="M94.00 633.67l484.00 0.00" stroke="#d4dee6" stroke-width="1.4"/>
+<text x="83" y="584.3333333333334" font-size="14" text-anchor="end" font-weight="450" fill="#1d3b56">320</text>
+<path d="M94.00 579.33l484.00 0.00" stroke="#d4dee6" stroke-width="1.4"/>
+<text x="83" y="530.0" font-size="14" text-anchor="end" font-weight="450" fill="#1d3b56">360</text>
+<path d="M94.00 525.00l484.00 0.00" stroke="#d4dee6" stroke-width="1.4"/>
+<text x="215.0" y="714" font-size="13" text-anchor="middle" font-weight="450" fill="#1d3b56">25,559</text>
+<text x="457.0" y="714" font-size="13" text-anchor="middle" font-weight="450" fill="#1d3b56">25,943</text>
+<rect x="210.00" y="600.14" width="10" height="10" fill="#617086"/>
+<path d="M215.00 605.14l242.00 -36.67" stroke="#617086" stroke-width="2.7"/>
+<rect x="452.00" y="563.47" width="10" height="10" fill="#617086"/>
+<path d="M215.00 601.86l6 11h-12Z" fill="#b14a19"/>
+<path d="M215.00 607.86l242.00 -43.47" stroke="#b14a19" stroke-width="2.7"/>
+<path d="M457.00 558.39l6 11h-12Z" fill="#b14a19"/>
+<circle cx="215.00" cy="675.78" r="5" fill="#00695d"/>
+<path d="M215.00 675.78l242.00 -71.99" stroke="#00695d" stroke-width="2.7"/>
+<circle cx="457.00" cy="603.78" r="5" fill="#00695d"/>
+<text x="616" y="474" font-size="22" text-anchor="start" font-weight="670" fill="#1d3b56">Event gradients</text>
+<text x="616" y="501" font-size="15" text-anchor="start" font-weight="450" fill="#1d3b56">Median global norm before clipping  ·  unit clip</text>
+<text x="667" y="693.0" font-size="14" text-anchor="end" font-weight="450" fill="#1d3b56">1</text>
+<path d="M678.00 688.00l484.00 0.00" stroke="#879baf" stroke-width="1.4" stroke-dasharray="5 5"/>
+<text x="667" y="652.25" font-size="14" text-anchor="end" font-weight="450" fill="#1d3b56">2</text>
+<path d="M678.00 647.25l484.00 0.00" stroke="#d4dee6" stroke-width="1.4"/>
+<text x="667" y="611.5" font-size="14" text-anchor="end" font-weight="450" fill="#1d3b56">3</text>
+<path d="M678.00 606.50l484.00 0.00" stroke="#d4dee6" stroke-width="1.4"/>
+<text x="667" y="570.75" font-size="14" text-anchor="end" font-weight="450" fill="#1d3b56">4</text>
+<path d="M678.00 565.75l484.00 0.00" stroke="#d4dee6" stroke-width="1.4"/>
+<text x="667" y="530.0" font-size="14" text-anchor="end" font-weight="450" fill="#1d3b56">5</text>
+<path d="M678.00 525.00l484.00 0.00" stroke="#d4dee6" stroke-width="1.4"/>
+<text x="799.0" y="714" font-size="13" text-anchor="middle" font-weight="450" fill="#1d3b56">25,559</text>
+<text x="1041.0" y="714" font-size="13" text-anchor="middle" font-weight="450" fill="#1d3b56">25,943</text>
+<rect x="794.00" y="631.59" width="10" height="10" fill="#617086"/>
+<path d="M799.00 636.59l242.00 26.22" stroke="#617086" stroke-width="2.7"/>
+<rect x="1036.00" y="657.81" width="10" height="10" fill="#617086"/>
+<path d="M799.00 530.25l6 11h-12Z" fill="#b14a19"/>
+<path d="M799.00 536.25l242.00 95.78" stroke="#b14a19" stroke-width="2.7"/>
+<path d="M1041.00 626.03l6 11h-12Z" fill="#b14a19"/>
+<circle cx="799.00" cy="526.57" r="5" fill="#00695d"/>
+<path d="M799.00 526.57l242.00 52.09" stroke="#00695d" stroke-width="2.7"/>
+<circle cx="1041.00" cy="578.66" r="5" fill="#00695d"/>
+<path d="M32.00 743.00l1136.00 0.00" stroke="#c7d5e1" stroke-width="1.5"/>
+<text x="32" y="781" font-size="16" text-anchor="start" font-weight="450" fill="#1d3b56">Horizontal axes give the last applied update in each block. A dashed guide at 95% marks the throughput review threshold.</text>
+<text x="32" y="812" font-size="16" text-anchor="start" font-weight="450" fill="#1d3b56">The loss comparison uses identical natural batches. Event targets differ between recipes. Development scores are reported separately.</text>
+</g>
+</svg>
