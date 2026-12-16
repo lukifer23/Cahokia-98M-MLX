@@ -1,8 +1,8 @@
 # III.1 elementary training record
 
-Through update **37,678** the corrected model completed 9,431 elementary updates, adding 34,766,848 natural targets and 15,088 procedural presentations. The absolute cursor reached 140,767,232 natural targets. [Transition](CONFLUENCE.md#elementary-transition) · [Measurements](../figures/iii-confluence-elementary-progress.json) · [Verified handoff](PROGRESS.md)
+Through update **38,724** the corrected model completed 10,477 elementary updates, adding 38,625,280 natural targets and 16,752 procedural presentations. The absolute cursor reached 144,625,664 natural targets. [Transition](CONFLUENCE.md#elementary-transition) · [Measurements](../figures/iii-confluence-elementary-progress.json) · [Verified handoff](PROGRESS.md)
 
-The chain starts at `921fcf3d77ae73eae30c6ba57dfdf27b63432f4c45f505684aa2ede47876aec4` and reaches `0b00b376b1f7a25b677ca169078077bedef0c927ce9dc4de47dbc33fa7c34e25` on row 428. Counts cover all published applications, including the trailing 231 outside the full blocks. See [operations](OPERATIONS.md#elementary-admission-and-recovery) for live ownership and the latest durable head.
+The chain starts at `921fcf3d77ae73eae30c6ba57dfdf27b63432f4c45f505684aa2ede47876aec4` and reaches `b656bfc52a70cfc251c87ad008696880b265e143bff15705b8752567290fbde3` on row 428. Counts cover all published applications, including the trailing 77 outside the full blocks. See [operations](OPERATIONS.md#elementary-admission-and-recovery) for live ownership and the latest durable head.
 
 ## Fixed health requests
 
@@ -19,6 +19,7 @@ The first row restricts the corrected foundation review to the same requests and
 | 33,248 | 17 / 17 | 11 / 11 | 6 / 0 | 6 / 0 | 24 | 1.36794 | 1.27344 |
 | 34,839 | 16 / 16 | 11 / 11 | 5 / 0 | 8 / 0 | 24 | 1.37592 | 1.25897 |
 | 36,429 | 19 / 19 | 12 / 12 | 7 / 0 | 7 / 0 | 24 | 1.37720 | 1.26837 |
+| 38,019 | 17 / 17 | 11 / 11 | 6 / 0 | 8 / 0 | 24 | 1.36906 | 1.25068 |
 
 ### False calls by family
 
@@ -32,6 +33,7 @@ Each column gives the number of false calls among the indicated direct requests.
 | 33,248 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 34,839 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 36,429 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 38,019 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 ### Changes on identical requests
 
@@ -44,10 +46,11 @@ Each row compares two consecutive scheduled checks. The first three counts track
 | 31,656 → 33,248 | 0 | 0 | 0 | 0 | 2 / 4 | 0 / 1 |
 | 33,248 → 34,839 | 0 | 0 | 0 | 0 | 3 / 1 | 0 / 0 |
 | 34,839 → 36,429 | 0 | 0 | 0 | 0 | 1 / 2 | 1 / 0 |
+| 36,429 → 38,019 | 0 | 0 | 0 | 0 | 2 / 1 | 0 / 1 |
 
 ## Disjoint training blocks
 
-Each block contains 360 text updates and 40 event updates. Across all 23 complete blocks the synchronized rate was **3,274.3 natural targets/s**. This includes cold starts. Training rate relative to the original control is a hardware check. The stage changed the task mix. The [control trajectory](PERFORMANCE.md#aligned-training-blocks) ended at 28,247.
+Each block contains 360 text updates and 40 event updates. Across all 26 complete blocks the synchronized rate was **3,274.3 natural targets/s**. This includes cold starts. Training rate relative to the original control is a hardware check. The stage changed the task mix. The [control trajectory](PERFORMANCE.md#aligned-training-blocks) ended at 28,247.
 
 ![Natural and procedural training losses, throughput and clipping](../figures/iii-confluence-elementary-blocks.svg)
 
@@ -78,6 +81,9 @@ Text loss is mean negative log likelihood in nats per target. Event loss is the 
 | 21 | 36,647 | 3,275.2 | 98.35% | 3.4588 | 0.0954 | 2.35 | 266.8 | — |
 | 22 | 37,047 | 3,279.7 | 98.49% | 3.4327 | 0.1368 | 2.28 | 266.9 | — |
 | 23 | 37,447 | 3,274.1 | 98.32% | 3.3422 | 0.0788 | 2.69 | 266.8 | — |
+| 24 | 37,847 | 3,274.8 | 98.34% | 3.4784 | 0.0759 | 2.36 | 266.9 | — |
+| 25 | 38,247 | 3,275.4 | 98.36% | 3.5064 | 0.1158 | 2.26 | 266.9 | — |
+| 26 | 38,647 | 3,272.6 | 98.27% | 3.2771 | 0.1305 | 2.82 | 267.0 | — |
 
 ## Gradient activity
 
@@ -108,6 +114,9 @@ Clipping applies to the full gradient at unit norm. Each pair of columns gives t
 | 21 | 360 | 1.583 | 18 | 0.743 | 38 | 38 | 32 | 36 |
 | 22 | 360 | 1.585 | 28 | 1.700 | 38 | 38 | 33 | 33 |
 | 23 | 360 | 1.621 | 21 | 1.162 | 40 | 40 | 31 | 33 |
+| 24 | 360 | 1.637 | 23 | 1.325 | 36 | 36 | 34 | 34 |
+| 25 | 360 | 1.583 | 20 | 1.071 | 36 | 36 | 35 | 35 |
+| 26 | 360 | 1.692 | 20 | 0.993 | 36 | 36 | 33 | 34 |
 
 ## Reproduction
 
