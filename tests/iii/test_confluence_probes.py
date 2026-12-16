@@ -30,6 +30,34 @@ class Supplement(unittest.TestCase):
         with self.assertRaises(ValueError):
             gradients.selected(order[:6])
 
+    def test_derivative_panel_pairs(self):
+        from cahokia.iii.config import fingerprint
+
+        order = []
+        work = []
+        for i, (stream, d) in enumerate(
+            list(product(("text", "event"), (1, 2, 3))) * 3
+        ):
+            work.append(fingerprint([stream, i]))
+            order.append(
+                dict(update=25176 + i, stream=stream, index=i, depth=d, work=[work[-1]])
+            )
+        first = gradients.panel(order, work)
+        self.assertEqual(len({r["matched"] for r in first}), 6)
+        self.assertEqual(
+            first[0], dict(event=3, depth=1, matched=fingerprint([work[3], work[0]]))
+        )
+        changed = work.copy()
+        changed[3] = fingerprint(["replacement", 3])
+        changed[9] = fingerprint(["replacement", 9])
+        alternate = gradients.panel(order, changed)
+        self.assertNotEqual(alternate[0]["matched"], first[0]["matched"])
+        self.assertEqual(alternate[1:], first[1:])
+        order[0]["work"] = [fingerprint(["changed-natural", 0])]
+        altered = gradients.panel(order, work)
+        self.assertNotEqual(altered[0]["matched"], first[0]["matched"])
+        self.assertEqual(altered[1:], first[1:])
+
     def test_margin(self):
         scores = [0, 1, 2, 100, 3]
         self.assertEqual(behavior.margin(scores, 4, (0, 1, 2, 4)), 1)

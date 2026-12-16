@@ -195,12 +195,33 @@ def breakdown(stepper, event, text, fn, guard):
 
 
 def probes(stepper, corpus, engine, guard):
-    """All three endpoints see the identical six Confluence batches at their assigned depths."""
-    from cahokia.iii.objectives import event_work, text_work
-
+    """All endpoints see the identical six Confluence batches at their assigned depths."""
     cfg = stepper.model.config
     material = release.evidence("seal")
     blocked = set(map(tuple, material["blocked"]))
+
+    def original(index):
+        return practice.examples(cfg, corpus.tokenizer, engine, index, blocked)
+
+    return decompose(stepper, corpus, material, original, guard)
+
+
+def panel(order, work):
+    """Bind both halves of every pair before computing any derivative."""
+    return [
+        dict(
+            event=e["index"],
+            depth=e["depth"],
+            matched=fingerprint([work[e["update"] - 25176], t["work"][0]]),
+        )
+        for e, t in selected(order)
+    ]
+
+
+def decompose(stepper, corpus, material, batch_at, guard):
+    from cahokia.iii.objectives import event_work, text_work
+
+    cfg = stepper.model.config
     results = []
     previous = None
     for e, t in selected(window.trial()["order"]):
@@ -208,7 +229,7 @@ def probes(stepper, corpus, engine, guard):
         if d != previous:
             fn = projected(stepper.model, d)
             previous = d
-        batch = practice.examples(cfg, corpus.tokenizer, engine, e["index"], blocked)
+        batch = batch_at(e["index"])
         work = event_work(batch, cfg.training.event_microbatch)
         text = text_work(*corpus.batch(t["index"] * 4096, 4096, 1024), d)
         if (

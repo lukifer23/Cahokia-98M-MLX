@@ -2,16 +2,23 @@
 
 ## Aligned training blocks
 
-The [applied journals](../figures/iii-confluence-repair-blocks.json) cover 768 updates through 25,943, including the qualification. Each row uses a disjoint block of 352 identical natural batches and 32 event batches per arm. Natural loss is negative log likelihood per target in nats. The synchronized rate includes compilation and procedural updates. Checkpoint, health and admission time enter the separate charged rate. An applied step can precede its covering save. Use [status](OPERATIONS.md#corrected-fork-admission-and-recovery) to locate the durable state.
+The [applied journals](../figures/iii-confluence-repair-blocks.json) cover 1,152 updates through 26,327, including the qualification. Each row uses a disjoint block of 352 identical natural batches and 32 event batches per arm. Natural loss is negative log likelihood per target in nats. The synchronized rate includes compilation and procedural updates. Checkpoint, health and admission time enter the separate charged rate. An applied step can precede its covering save. Use [status](OPERATIONS.md#corrected-fork-admission-and-recovery) to locate the durable state.
 
 | Update through | Natural loss A / III.1 / correction | Targets/s A / III.1 / correction | Natural clipped /352 in correction | Event clipped /32 in correction |
 |---:|---:|---:|---:|---:|
 | 25,559 | 3.7186 / 3.7191 / 3.6328 | 3,327 / 3,203 / 3,259 | 249 | 32 |
 | 25,943 | 3.5937 / 3.5949 / 3.4508 | 3,330 / 3,246 / 3,247 | 302 | 32 |
+| 26,327 | 3.6168 / 3.6186 / 3.4520 | 3,329 / 3,250 / 3,256 | 321 | 32 |
 
 ![Training loss, throughput and clipping on aligned blocks](../figures/iii-confluence-repair-blocks.svg)
 
 In the first two blocks the correction clipped 551 of 704 natural steps, compared with 629 for A and 630 for III.1. It clipped all 64 event steps. The median event gradient norm in the second block was 3.68, versus 1.62 for A and 2.37 for III.1. All 64 events reached the gate and 63 reached the selector. The initially zero gate suppresses its first selector derivative. Event labels differ across arms. The lower loss on shared natural training batches cannot determine held-out language quality or isolate the effects of the rate change.
+
+### Corrective gradient comparison
+
+**Additional diagnostic specified after the first 1,152 applications and before endpoint evaluation.** In the three completed blocks the correction clipped all 96 event steps, versus 90 for III.1 and 72 for control A. The third block's median event norms were 3.55, 2.77 and 2.72 respectively. The correction's natural clipping frequency in that block was within one step of both references. No change to clipping, loss weights, rate or the training schedule.
+
+The [registered comparison](TRANSFER.md) uses six common original III.1 batches at each endpoint. In the same read-only job on the corrected checkpoint, also decompose the six accepted **corrective** batches at those event indices. These are 2,098 and 2,350 at depth one, 2,097 and 2,351 at depth two, and 2,096 and 2,348 at depth three. Bind the work digests to both existing seals and the same nearest natural batch at each depth. Require the natural norm to reproduce. Separate reply, routing, field and place contributions to the same full-batch objective. Report their projections and cancellation. This comparison holds the final parameters fixed and changes only the practice examples. It cannot establish what their gradients were earlier in training.
 
 ## Matched correction qualification
 

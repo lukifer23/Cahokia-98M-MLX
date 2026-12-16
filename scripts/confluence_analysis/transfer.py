@@ -8,7 +8,8 @@ from cahokia.iii.protocol import Review, scope, verify_scope
 from cahokia.iii.provenance import binding
 from cahokia.iii.snapshots import digests
 from scripts.confluence_next import admit, recipe
-from . import completion, endpoint, managed, probe, retention, standard
+from scripts.iii_pair import window
+from . import completion, endpoint, managed, probe, retention, standard, gradients
 
 VERSION = "confluence-transfer-v1"
 TRANSFER = Review(split="transfer")
@@ -87,7 +88,11 @@ def prepare(job, refs, corpus, engine, archive, done):
             set(map(tuple, mat["blocked"]))
         ):
             raise ValueError("changed diagnostic inputs or exclusions")
-        spec.update(routing=panel, crossed=audit["crossed"]["material"])
+        spec.update(
+            routing=panel,
+            crossed=audit["crossed"]["material"],
+            corrected_derivatives=gradients.panel(window.trial()["order"], mat["work"]),
+        )
     else:
         s = scope(sources[arm].config, corpus, TRANSFER)
         check_scope(s, last.review["panel"])
@@ -115,6 +120,7 @@ def diagnose(
     engine,
     done,
     focus,
+    practice,
     guard,
     progress,
     costs,
@@ -158,6 +164,21 @@ def diagnose(
         lambda n: progress(retention_roots=n),
     )
     progress("routing", retention_roots=256)
+    alternate = gradients.decompose(
+        stepper, corpus, practice.material, practice.batch, guard
+    )
+    if any(
+        (new["depth"], new["event"]) != (old["depth"], old["event"])
+        or new["matched"] == old["matched"]
+        or {k: new[k] for k in ("depth", "event", "matched")} != bound
+        or new["text_norm"] != old["text_norm"]
+        for new, old, bound in zip(
+            alternate, out["derivatives"], spec["corrected_derivatives"], strict=True
+        )
+    ):
+        raise ArithmeticError("unmatched corrected event derivatives")
+    out["corrected_derivatives"] = alternate
+    progress("corrected-derivatives")
     return out
 
 
@@ -291,6 +312,7 @@ def run(plan, refs, corpus, engine, archive, done, i, guard):
             engine,
             done,
             focus,
+            practice,
             guard,
             progress,
             costs,
