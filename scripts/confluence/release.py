@@ -23,10 +23,11 @@ PHASES = {
     "seal": "iii-audit",
     "qualify": "iii-qualify",
     "train": "iii-train",
+    "resume": "iii-train",
     "review": "iii-confluence-review",
     "verify": "iii-confluence-verify",
 }
-CAPS = {"seal": 420, "qualify": 600, "train": 5100, "review": 2100, "verify": 480}
+CAPS = {"seal": 420, "qualify": 600, "train": 5100, "resume": 3300, "review": 2100, "verify": 480}
 
 
 def home():
@@ -133,6 +134,41 @@ def roll(run):
     return inspect(location, spec.config(), run)
 
 
+PAUSED = "b8ff51c9892a9e92689c34dae0c8d666c36494c900b1a85e3b66b46caa4e4ff4"
+
+
+def resume_boundary(state, record, boundary):
+    if (
+        boundary != 407
+        or record["ledger"] != 407
+        or not record["paused"]
+        or record["checkpoint"] != PAUSED
+        or record["applied"] != 26344
+        or state["identity"] != PAUSED
+        or state["update"] != 26344
+        or state["ledger"] != 407
+        or state["reason"] != "bounded-stop"
+        or state["next"]["schedule"] != ["text", 24134, 3]
+    ):
+        raise PermissionError("expected the reconciled 407 pause")
+
+
+def lineage_sources(current):
+    # Authenticate the original lineage independently from the new ticket's actual
+    # supervisor source. The worker delta admits the resume verb only.
+    old = ticket(407)
+    if old["identity"] != "4a065163eb6a86e9299612fbfe4268e2ed433327846891fa8ea76cf1a10f5391":
+        raise ValueError("unexpected training authority")
+    expected = dict(old["scripts"])
+    expected["confluence/worker.py"] = (
+        "0384bcd8f27067450ecdf6b7e6057c621bfd76b47be8eb81a07df36672b4433e"
+    )
+    expected["confluence/release.py"] = sha(Path(__file__))
+    if current != expected:
+        raise ValueError("unexpected continuation source change")
+    return old["scripts"]
+
+
 def propose(job):
     w = check(read_json(home() / "window.json"), WINDOW)
     rows = entries()
@@ -140,7 +176,7 @@ def propose(job):
     if job in done or (job != "seal" and "seal" not in done):
         raise PermissionError("spent or missing release")
     seconds = CAPS[job]
-    room = measure(w, rows, time(), seconds, 3000 if job in ("train", "qualify") else 90)
+    room = measure(w, rows, time(), seconds, 3000 if job in ("train", "qualify", "resume") else 90)
     phase = PHASES[job]
     if admit_time(phase.removeprefix("iii-"), seconds) != room["campaign"]:
         raise RuntimeError("campaign changed")
@@ -169,7 +205,7 @@ def propose(job):
                 parent=w["parent"],
                 selector=archive["identity"],
                 seal=data["identity"],
-                scripts=scripts,
+                scripts=lineage_sources(scripts) if "train" in done else scripts,
                 window=WINDOW,
             ),
         )
@@ -189,10 +225,18 @@ def propose(job):
             ):
                 raise PermissionError("unqualified or changed model")
             end = spec.END
+        elif job == "resume":
+            from scripts.iii_pair.worker import verify_rolls
+            from .worker import replay
+
+            resume_boundary(state, evidence("train"), room["campaign"]["tail"])
+            verify_rolls(branch(), cfg, run, state)
+            replay(prod, parent, run, state, data)
+            end = spec.END
         elif job in ("review", "verify"):
             if (
-                "train" not in done
-                or state["identity"] != evidence("train")["checkpoint"]
+                "resume" not in done
+                or state["identity"] != evidence("resume")["checkpoint"]
                 or state["update"] != spec.END
             ):
                 raise PermissionError("missing endpoint")

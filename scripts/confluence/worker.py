@@ -381,7 +381,7 @@ def perform(plan, i, corpus, engine, prod, parent, run, state, archive, limits, 
         ),
     )
     guard()
-    if plan["job"] in ("qualify", "train"):
+    if plan["job"] in ("qualify", "train", "resume"):
         net.train()
         d = train(plan, i, run, state, stepper, corpus, engine, p, material, blocked, limits, guard)
         if not d["paused"]:

@@ -34,3 +34,19 @@ Bind the exact control A natural work, depth, schedule, starting optimizer and f
 After update 28,247 require the full native Standard foundation gates, pooled and Python BPB each within 2% of the original production review, at least 626/1,216 clean direct, zero false calls including the 256 time controls, at least 39 supported exact edits, 28 records, 208 supported exact overall and 241 supported computations. Compare ordinary and renamed static three-record matched retrieval plus autonomous supported exact replies with the original native writer on the same 64 groups of 36. Require respectively +10 and +5 points with paired lower 95% bounds above zero from 2,000 whole-group draws. Require at least 200 ordinary pairs per direction, 15/192 supported exact repeats, and 116/256 short two-record supported exact. Require at least 66/264 verified three-digit replies on the originally failed subset. Report autonomous long responses separately. Supplemental reversed forms cross all six queries and two opposing displays on the 32 previously assessed groups. No pooling of repeated roots as independent evidence.
 
 Stop on integrity or resource failure. Diagnose a 5% synchronized slowdown and stop on two consecutive 384-step blocks below or at 90% of matched control. The first 64 integrated steps are part of the 3,072. Require verified recovery, live gradients and a fresh-process next-work comparison. No indefinite extensions, new protected material or replacement of III.
+
+### Exact reboot procedure
+
+From a clean checkout of main containing the resume command, with the original private home and frozen dependencies, run the checks above. Then use the following command to prepare the **new** decision. This does not start training.
+
+```sh
+uv run --frozen python -m scripts.confluence propose resume
+```
+
+The manager checks row 407, both recovery generations, the full applied chain, model and optimizer digests, original source and exact remaining schedule. It authenticates the new supervisor separately. Verify the printed state matches the current checkpoint above and the proposal binds 26,344 → 28,247, 1,903 updates, 3,300 seconds, original data and lineage, with time for review. After inspection set `DECISION` to that proposal's full identity in the same checkout and use the following command on AC.
+
+```sh
+caffeinate -i uv run --frozen python -m scripts.confluence run --approve "$DECISION"
+```
+
+The worker must reproduce the saved next loss and optimizer state before applying anything. Monitor from another terminal with `uv run --frozen python -m scripts.confluence status`. Only after the endpoint is verified, use `propose review` and the same run procedure with its own newly checked identity. Stop on mismatches, expired authority, an active worker or a changed environment. Never edit a receipt. Before the original deadline the operator has delegated these checks. After expiry a new bounded decision and release registration are necessary.

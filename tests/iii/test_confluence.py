@@ -105,3 +105,24 @@ class Release(unittest.TestCase):
         rows[0]["seconds"] += 1
         with self.assertRaises(ValueError):
             measure(w, rows, 51)
+
+    def test_restart_rejections(self):
+        from scripts.confluence.release import resume_boundary, PAUSED
+
+        state = dict(
+            identity=PAUSED,
+            update=26344,
+            ledger=407,
+            reason="bounded-stop",
+            next=dict(schedule=["text", 24134, 3]),
+        )
+        record = dict(checkpoint=PAUSED, applied=26344, paused=True, ledger=407)
+        resume_boundary(state, record, 407)
+        for args in [
+            (dict(state, update=26343), record, 407),
+            (state, dict(record, paused=False), 407),
+            (state, record, 408),
+            (dict(state, next=dict(schedule=["event", 2194, 3])), record, 407),
+        ]:
+            with self.assertRaises(PermissionError):
+                resume_boundary(*args)
