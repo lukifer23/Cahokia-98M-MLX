@@ -2,6 +2,19 @@
 
 **Confluence migration.** The [integrated successor](CONFLUENCE.md) preserves all 119 compatible weight tensors and all 160 optimizer entries. Fourteen new Adam slots start at zero. Qualification consumed 90.575 active seconds on Metal including restores, checks and two saves. Its peak MLX allocation was 2,595,841,753 bytes. The largest writer discrepancy in the post-qualification cached event check was 0.00562 rounded up. These are engineering measurements.
 
+## Confluence at the system update pause
+
+Rows 406 and 407 cover updates 25,176 through 26,344. All 1,169 journal entries matched the sealed work in order and the last receipt matched the durable checkpoint chain. The 1,071 natural batches contained **4,386,816 targets**. Across both streams, synchronized steps took 1,357.58 seconds, or 3,231 natural targets/s. Including qualification and training overhead gives **3,117 targets/s** over 1,407.23 charged seconds. The separate seal cost 7.76 seconds.
+
+| Stream | Updates | Mean synchronized seconds | Clipped updates | Median gradient norm | Median clip multiplier |
+|---|---:|---:|---:|---:|---:|
+| Text | 1,071 | 1.196 | 964 | 1.169 | 0.856 |
+| Event | 98 | 0.781 | 92 | 3.336 | 0.300 |
+
+The 1,568 procedural presentations supplied 6,194 assistant labels, 2,908 program fields and 1,372 routing decisions, including 709 positive targets. Of 905 supervised numerical returns, 427 were negative, 421 positive and 57 zero. Counts for widths one through six were 243, 422, 183, 38, 18 and 1. These counts include supplied returns. The blend received nonzero gradients on 98/98 event updates and the selector on 97/98, consistent with the initial zero gate. Gradient connectivity alone cannot establish improved binding.
+
+At 25,351 the small health sample contained 41 autonomous requests. Of 18 direct requests, four were clean and four triggered unnecessary calls. Of 23 requiring computation, 18 triggered a call and two combined supported execution with an exact terminated answer. One required request was exact without calling and earned neither direct nor joint credit. This sample predates the pause by 993 steps. The registered full Standard assessment remains pending.
+
 ## Public CPU profile · December 14, 2026
 
 M3 Pro, MLX 0.32.5, production parameterization, public inputs, random initialization. All times below are milliseconds. Each column reports medians over three independent fresh processes with a single precision setting. The profile synchronizes each component. It includes no campaign step and checks both state digests. Repeat the following commands sequentially three times.

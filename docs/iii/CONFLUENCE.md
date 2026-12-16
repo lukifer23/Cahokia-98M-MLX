@@ -7,7 +7,7 @@
 - Successor lineage `dd5cf7ae1235dfbabb59d0aeb6121bcae59525a6063c38fbeae90a987bd3cc08`.
 - Current checkpoint `b8ff51c9892a9e92689c34dae0c8d666c36494c900b1a85e3b66b46caa4e4ff4`. Previous roll at 26,260 is `a54397dc8880e4af01a8cf6080ddec488c428bf8b2fe3ab3676f59d492f7753b`.
 - 1,169 of 3,072 updates applied, 1,071 natural batches and 98 event batches. Stage zero, 98,852,864 natural targets, 24,134 text steps and 2,194 event steps. Resume at update 26,345 with text index 24,134, depth 3, LR fraction 1.0 and loss 3.244277238845825. Only 1,903 updates remain to 28,247.
-- Synchronized blocks ran at 3,234 and 3,246 targets/s. The first small health sample included four false calls. Full Standard review remains pending. No promotion.
+- Synchronized blocks ran at 3,234 and 3,246 targets/s. The [first small health sample](PERFORMANCE.md#confluence-at-the-system-update-pause) included four false calls in 18 direct requests. Full Standard review remains pending. No promotion.
 - 1,414.991 active seconds spent, 27,385.009 left inside the original deadline of December 16 at 12:30:03 UTC. 362,010.926 broad and 189,030.189 other seconds remained. Project allocation 37,303,209,984 bytes.
 
 After reboot reconnect AC, keep the lid open and use the existing checkout and campaign home. Run `uv run --frozen python -m scripts.confluence status`, `uv run --frozen python -m cahokia.iii storage` and `uv run --frozen cahokia campaign-report`. Expect paused 407, matching applied and durable steps and no compute owner. The ordinary III command reports the rollback at 25,175. **Never resume that run, restart qualification or reuse ticket 407.** Use only a new successor continuation decision after the saved tensor digests, both rolls, source, journal, exact next work, time and resources verify. The original training ticket is single use. If the wall deadline has elapsed a fresh operator window is required.
@@ -37,7 +37,19 @@ Stop on integrity or resource failure. Diagnose a 5% synchronized slowdown and s
 
 ### Exact reboot procedure
 
-From a clean checkout of main containing the resume command, with the original private home and frozen dependencies, run the checks above. Then use the following command to prepare the **new** decision. This does not start training.
+Use a clean checkout at `31f5450` or a verified descendant with the same release code, the original private home and frozen dependencies. After the OS update check that the Mac has rebooted, AC is connected and the campaign has no active owner. Check the original deadline before starting. The manager requires more than 6,300 elapsed seconds left for the continuation and review reserve, so submit before 10:45:03 UTC (04:45:03 Central) on December 16.
+
+```sh
+git status --short --branch
+git rev-parse HEAD
+date -u
+pmset -g batt
+uv run --frozen python -m scripts.confluence status
+uv run --frozen python -m cahokia.iii storage
+uv run --frozen cahokia campaign-report
+```
+
+The status reading from row 407 is a saved observation. Check current power and resources separately. Then use the following command to prepare the **new** decision. This does not start training.
 
 ```sh
 uv run --frozen python -m scripts.confluence propose resume

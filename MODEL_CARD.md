@@ -1,5 +1,11 @@
 # Cahokia model card
 
+## Cahokia III.1 · Confluence candidate
+
+The [integrated successor](docs/iii/CONFLUENCE.md) adds a learned operand selector with a signed residual gate and a learned remaining-width projection to the original foundation. Its 79,968,063 parameters include 21,823 additional trainable values. The original III checkpoint and optimizer remain available for rollback.
+
+At the [system-update pause](docs/iii/CONFLUENCE.md#exact-reboot-procedure), the candidate had completed 1,169 of 3,072 planned updates. A small health sample earlier in the run showed four false calls in 18 direct requests. The candidate has no full development verdict yet. [Training exposure and timing](docs/iii/PERFORMANCE.md#confluence-at-the-system-update-pause) describe this partial window.
+
 ## Cahokia III · Production experiment
 
 [III](docs/iii/MASTER_PLAN.md) is a 79,946,240-parameter model initialized from scratch on an M3 Pro. It has a tied 16,384-entry digit-isolating vocabulary, shared recurrent blocks, explicit time, a learned program writer, verified Wasmtime execution and a position-aware numerical reader. The normal decoder generates the answer. The [source register](docs/iii/DATA.md#production-corpus--december-14-2026) covers the seven-domain corpus, compression and limitations.
