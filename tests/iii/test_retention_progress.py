@@ -45,6 +45,22 @@ class PublishedPrefix(TestCase):
         with self.assertRaisesRegex(ValueError, "different progress intervals"):
             trajectory.blocks(changed)
 
+    def test_first_eligible_batch_requires_all_intervening_events(self):
+        projection = trajectory.band_projection()
+        self.assertEqual(
+            projection,
+            dict(
+                natural=32027,
+                events=3559,
+                more=131182592,
+                targets=283398144,
+                steps=35586,
+                update=76369,
+            ),
+        )
+        self.assertLess(100 * (projection["targets"] - 4096), 30 * 944656384)
+        self.assertGreaterEqual(100 * projection["targets"], 30 * 944656384)
+
     def test_signed_but_inconsistent_aggregate(self):
         for path in (
             ("proof", "failed_projection", "model"),

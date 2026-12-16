@@ -2,7 +2,9 @@
 
 **Current experiment.** The [matched elementary retention protocol](RETENTION.md) fixes the model, optimizer state and scheduled natural training at both ends of a single new trajectory. It tests whether preserving state, clock and numerical rehearsal together improves retention. The historical elementary arm stays frozen. An extension requires a separate decision.
 
-**Stage one held at update 40,783.** The [registered correction](REPAIR.md) qualified at 28,247 after the original III.1 failed. The corrected model then trained for 12,536 elementary updates. The [closing review](ELEMENTARY_REVIEW.md) passed the native score thresholds but lost direct retrieval and record retention. Exposure reached 16.11%, below the 30–40% band for entry into composition. Row 429 closes the [overnight protocol](ELEMENTARY.md).
+**Stage boundary.** The [registered cursor projection](RETENTION_TRAINING.md#exposure-needed-after-the-matched-comparison) first meets the 30% minimum at 283,398,144 targets. Keeping the elementary cadence gives update 76,369. No decision in this comparison allows work after 40,783. Verify retention separately from exposure and any future composition decision.
+
+**Old elementary control at update 40,783.** The [registered correction](REPAIR.md) qualified at 28,247 after the original III.1 failed. The corrected model then trained for 12,536 elementary updates. The [closing review](ELEMENTARY_REVIEW.md) passed the native score thresholds but lost direct retrieval and record retention. Exposure reached 16.11%, below the 30–40% band for entry into composition. Row 429 closes the [overnight protocol](ELEMENTARY.md).
 
 Preserve the [corrected foundation](CONFLUENCE.md#corrected-endpoint) for comparison and the original III rollback. The [overnight head](OPERATIONS.md#verifying-the-overnight-head) holds the actual cursor. The next scientific question is how to retain state-dependent answers during the native elementary mixture. Keep the tokenizer, clock, shared computation, bounded execution, hybrid optimizer and registered evaluation intact. [Progress](PROGRESS.md) · [Measured failure modes](EVALUATION.md#elementary-retention)
 
@@ -10,7 +12,7 @@ Preserve the [corrected foundation](CONFLUENCE.md#corrected-endpoint) for compar
 
 The operator approved active III development on December 14, 2026 and clarified the implementation scope in a ten-part addendum. The later production authorization below governs execution. This document preserves the available requirements, together with the [published successor design](../training-plan.md#candidate-single-model-design), [calendar and storage estimates](../cahokia-ii.md#fixed-calendar-time-after-ii3b), [source eligibility rules](../data.md#candidate-data-for-a-clean-start) and [historical evidence](../research-report.md#ii3b-prefix-and-position-study). The visible history and checkouts contained no separate verbatim III master document at intake. Distinguish the following engineering choices from operator requirements. Record changes and verification in [PROGRESS.md](PROGRESS.md).
 
-## Current decision
+## Previous decision at row 429
 
 The [matched comparison](CONFLUENCE.md#matched-endpoint--december-16), the [correction](CONFLUENCE.md#correction-decision) and its [independent verification](PROGRESS.md) are complete. Only the corrected fork advanced into elementary training. Preserve stage one and the verified record until a future release. The earlier operand studies below are closed.
 

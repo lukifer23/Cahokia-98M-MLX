@@ -4,6 +4,8 @@ import argparse
 from math import ceil, floor
 from statistics import fmean
 from cahokia.iii.artifacts import read_json
+from cahokia.iii.schedule import BANDS, Cursor
+from scripts.confluence_next import recipe
 from scripts.confluence_analysis.repair_result import aggregate
 from . import progress, report
 from .figures import Chart, GRID, INK, MUTED, CALLED, CONTROL
@@ -425,6 +427,44 @@ def matched_objectives(old, revised):
     return lines
 
 
+def band_projection():
+    """First whole natural batch in the 30% band with the stage-one cadence intact."""
+    material = report.verify(read_json(report.FIGURES / (report.NAME + ".json")))
+    cfg = recipe.config()
+    start = Cursor(**material["cursor"]).validate(cfg)
+    total = material["inputs"]["targets"]
+    batch = cfg.training.text_targets
+    frequency = cfg.training.event_intervals[start.stage]
+    if start.stage != 1 or start.in_band(cfg, total):
+        raise ValueError("different starting band")
+    unit = 100 * batch
+    needed = (BANDS[start.stage][0] * total + unit - 1) // unit
+    # A trailing event at a cycle boundary comes after the final natural update.
+    event_steps = start.start_event + (needed - start.start_text - 1) // (frequency - 1)
+
+    def at(text):
+        return Cursor(start.stage, text, event_steps, start.start_text, start.start_event).validate(
+            cfg
+        )
+
+    before, first = at(needed - 1), at(needed)
+    if (
+        before.in_band(cfg, total)
+        or not first.in_band(cfg, total)
+        or before.applied(cfg) != first
+        or start.next(cfg) != ("text", 11283, 3)
+    ):
+        raise ValueError("inconsistent band projection")
+    return dict(
+        natural=needed - start.text_steps,
+        events=event_steps - start.event_steps,
+        more=(needed - start.text_steps) * batch,
+        targets=needed * batch,
+        steps=first.update - start.update,
+        update=END + first.update - start.update,
+    )
+
+
 def markdown(x):
     n = x["update"] - BASE
     t = x["streams"]
@@ -539,6 +579,19 @@ def markdown(x):
             "",
         ]
     lines += observations(x, True) + observations(x, False)
+    forecast = band_projection()
+    lines += [
+        "## Exposure needed after the matched comparison",
+        "",
+        f'The first whole text update inside the 30% band would be update {forecast["update"]:,}, at {forecast["targets"]:,} cumulative natural targets. Under the registered cadence this requires {forecast["more"]:,} more targets beyond 40,783 across {forecast["natural"]:,} text and {forecast["events"]:,} event applications. It also requires separate scientific eligibility and authorization.',
+        "",
+    ]
+    if x["complete"]:
+        hours = forecast["more"] / x["charged_rate"] / 3600
+        lines += [
+            f"At the measured charged training rate the projection is {hours:.2f} active training hours, excluding separate assessments and preparation. Sustained throughput on new material remains uncertain.",
+            "",
+        ]
     lines += [
         "## Opening and provenance",
         "",
