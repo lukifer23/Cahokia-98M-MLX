@@ -33,7 +33,12 @@ class Job:
     needs: tuple = ()
 
 
-JOBS = {"audit": Job("iii-audit", 660)}
+JOBS = {
+    "audit": Job("iii-audit", 660),
+    "inspect-parent": Job("iii-confluence-analysis", 1500, ("audit",)),
+    "inspect-control": Job("iii-confluence-analysis", 2400, ("audit",)),
+    "inspect-confluence": Job("iii-confluence-analysis", 1500, ("audit",)),
+}
 VERSION = "confluence-followup-v1"
 
 
@@ -159,6 +164,11 @@ def proposal(name):
             tokenizer=corpus.receipt["files"]["tokenizer.json"],
             selector=archive["identity"],
             references={k: v.describe() for k, v in refs.items()},
+            challenge=(
+                evidence(done["audit"])["data"]["crossed"]["material"]
+                if name.startswith("inspect-")
+                else None
+            ),
         )
     )
     return p, refs, corpus, archive, done
@@ -167,6 +177,20 @@ def proposal(name):
 def perform(plan, refs, corpus, archive, done, i, guard):
     from .audit import audit
 
+    if plan["job"].startswith("inspect-"):
+        from .probe import measure
+
+        return measure(
+            plan,
+            refs,
+            corpus,
+            DecimalEngine(),
+            archive,
+            evidence(done["audit"])["data"],
+            home(),
+            i,
+            guard,
+        )
     if plan["job"] != "audit":
         raise ValueError("unregistered operation")
     return audit(refs, corpus, DecimalEngine(), guard)
@@ -190,6 +214,10 @@ def execute(identity):
         def guard(margin=20):
             if time() + margin >= plan["deadline"]:
                 raise TimeoutError("elapsed deadline")
+            if device:
+                from cahokia.iii.device import check_memory
+
+                return check_memory(limits, margin)
             return limits.check(margin=margin)
 
         try:
@@ -198,6 +226,11 @@ def execute(identity):
                 or time() + plan["seconds"] >= plan["deadline"]
             ):
                 raise TimeoutError("insufficient authorized time")
+            device = None
+            if plan["job"].startswith("inspect-"):
+                from cahokia.iii.device import activate
+
+                device = activate()
             guard()
             data = perform(plan, refs, corpus, archive, done, i, guard)
             if (
@@ -206,7 +239,9 @@ def execute(identity):
                 or release.production() != (refs["parent"].run, refs["parent"].state)
             ):
                 raise ValueError("source or rollback changed")
-            guard(6)
+            usage = guard(6)
+            if device:
+                data.update(device=device, memory=usage)
             result = sign(
                 dict(
                     ledger=i,
