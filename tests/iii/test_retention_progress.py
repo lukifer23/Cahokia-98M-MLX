@@ -61,6 +61,10 @@ class PublishedPrefix(TestCase):
             ("streams", "text", "n"),
             ("streams", "event", "labels", "fields"),
             ("timed", 0, "groups", "candidate", "verified", "total"),
+            ("intermediate", 0, "long_widths", "candidate", "5", "verified"),
+            ("intermediate", 0, "long_widths", "candidate", "6", "negative"),
+            ("intermediate", 0, "groups", "candidate", "clock", "integrated_missing_calls"),
+            ("intermediate", 0, "groups", "candidate", "clock", "transition"),
             ("timed", 0, "groups", "candidate", "counts", "supported"),
             ("timed", 0, "groups", "candidate", "families", "time", "clean"),
         ):

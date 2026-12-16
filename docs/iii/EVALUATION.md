@@ -1,5 +1,13 @@
 # III development review
 
+## Matched curriculum diagnostics
+
+The [registered comparison](RETENTION.md) reserves the full decision for 40,783. [Fixed quarter checks](RETENTION_TRAINING.md#fixed-quarter-checks) use the first eight independent Standard roots per family. The 152 direct requests and 176 required computations come from 96 roots. Compare the same roots in the corrected foundation and the old elementary **endpoint**. Only the final comparison matches elementary exposure. Counts across successive checks share the same requests.
+
+At 31,381 the candidate answered both direct requests on all eight updated-record roots. Its four supported exact record computations compare with zero from the old elementary endpoint and nine from the corrected foundation. Register computations contributed 23 successes in 32 requests, up from two and five respectively. Conditional retrieval remained weak at 8/32. All five false calls were integrated requests with elapsed time missing. The 12/32 correct time answers included zero complete before/equal/after transitions. Every present-clock response stayed constant within its root.
+
+In 16 additional crossed roots the model executed all 16 correctly but generated only six exact answers. Supplying the correct return also gave six, compared with 13 for the corrected foundation. In the verified condition it generated the right width on two of eight five-digit inputs and all eight six-digit inputs. All 16 signs and terminations were correct. These stratified samples are too small for an endpoint claim. The [monitor](../../scripts/retention/monitor.py) checks the model, optimizer, random state, cursor and next loss on both sides of the evaluation.
+
 ## Elementary retention
 
 Row 429 reviewed the elementary model at 40,783 on the same 768 independent Standard scenarios and 168 document groups as the corrected foundation. The [full results](ELEMENTARY_REVIEW.md) include the comparisons against III, A, original III.1 and the correction. The [closing decision](CONFLUENCE.md#closing-decision-at-40783) preserves the native science pass, the exposure limit and both failed companion criteria separately.

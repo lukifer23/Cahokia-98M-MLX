@@ -73,11 +73,81 @@ def incoming(through):
     )
 
 
+def long_sample(observations):
+    """Take the same single contrast per crossed root as monitor.long_panel."""
+    result = []
+    for group in observations:
+        j = len(result)
+        width = 5 + j % 2
+        sign = "neg" if j % 4 < 2 else "pos"
+        choices = [r for r in group if (r["width"], r["sign"]) == (width, sign)]
+        if choices:
+            result.append(choices[(j // 2) % len(choices)])
+        if len(result) == 16:
+            break
+    if len(result) != 16:
+        raise ValueError("missing long-result sample")
+    return result
+
+
+def long_counts(rows):
+    result = {}
+    for w in (5, 6):
+        sub = [r for r in rows if r["width"] == w]
+        counts = Counter()
+        for r in sub:
+            a, v = r["autonomous"], r["verified"]
+            counts.update(
+                n=1,
+                negative=int(r["sign"] == "neg"),
+                called=int(a["called"]),
+                supported=int(a["supported"]),
+                joint=int(a["joint"]),
+                verified=int(v["exact"]),
+                polarity=int(v["polarity"]),
+                width=int(v["width"]),
+                terminated=int(v["terminated"]),
+            )
+        result[str(w)] = dict(counts)
+    return result
+
+
+def temporal(roots):
+    counts = Counter()
+    for g in roots:
+        if g["family"] not in ("time", "integrated"):
+            continue
+        rows = {r["member"]: r for r in g["rows"] if r["condition"] == "autonomous"}
+        if g["family"] == "integrated":
+            counts.update(integrated_missing_calls=int(rows["missing"]["called"]))
+            continue
+        present = [rows[k] for k in ("before", "equal", "after")]
+        counts.update(
+            n=1,
+            constant=int(len({r["output"] for r in present}) == 1),
+            boundary=int(present[0]["output"] != present[1]["output"]),
+            transition=int(all(r["clean"] for r in present)),
+            missing=int(rows["missing"]["clean"]),
+        )
+    return dict(counts)
+
+
 def sample(row, p, refs):
     if row["intermediate"]:
         v = monitor.validate_check(row, p["run"], p["evaluation"])
         r = v["review"]
-        extra = dict(long_results=v["summary"]["long_results"], tensors=v["unchanged"]["tensors"])
+        ref = managed.evidence(422)["data"]
+        before = long_sample(ref["observations"])
+        if ref["source"] != refs.source.describe() or any(
+            any(a[k] != b[k] for k in ("op", "signs", "sign", "width", "order", "traits"))
+            for a, b in zip(before, v["long"], strict=True)
+        ):
+            raise ValueError("unmatched long-result sample")
+        extra = dict(
+            long_results=v["summary"]["long_results"],
+            tensors=v["unchanged"]["tensors"],
+            long_widths=dict(corrected=long_counts(before), candidate=long_counts(v["long"])),
+        )
     else:
         v = check(
             read_json(c.folder() / "periodic" / f'{row["ledger"]}-{row["update"]-1}.json'),
@@ -115,7 +185,7 @@ def sample(row, p, refs):
             }
             for k, v in by_family.items()
         }
-        groups[arm] = dict(base, families=families)
+        groups[arm] = dict(base, families=families, clock=temporal(subset))
     missed = [
         row
         for root in r["roots"]
@@ -376,6 +446,12 @@ def check_health(x):
                 returned = group["verified"]
                 if (
                     len(f) != 12
+                    or group["clock"]["n"] != (8 if series == "intermediate" else 1)
+                    or group["clock"]["integrated_missing_calls"] != f["integrated"]["false"]
+                    or not 0
+                    <= group["clock"]["transition"]
+                    <= group["clock"]["boundary"]
+                    <= group["clock"]["n"] - group["clock"]["constant"]
                     or set(f) != set(base["families"])
                     or any(
                         f[k][q] != base["families"][k][q] for k in f for q in ("required", "direct")
@@ -419,6 +495,24 @@ def check_health(x):
                 raise ValueError("unmatched numerical errors")
             if series == "intermediate":
                 long = checkup["long_results"]
+                for label in ("candidate", "corrected"):
+                    widths = checkup["long_widths"][label]
+                    if set(widths) != {"5", "6"} or any(
+                        r["n"] != 8
+                        or r["negative"] != 4
+                        or not 0 <= r["joint"] <= r["supported"] <= r["called"] <= 8
+                        or any(
+                            not 0 <= r[k] <= 8
+                            for k in ("verified", "width", "polarity", "terminated")
+                        )
+                        for r in widths.values()
+                    ):
+                        raise ValueError("incomplete long-result cells")
+                if any(
+                    long[k] != sum(r[k] for r in checkup["long_widths"]["candidate"].values())
+                    for k in ("n", "joint", "verified")
+                ):
+                    raise ValueError("inconsistent numerical outcomes")
                 if long["n"] != 16 or any(not 0 <= long[k] <= 16 for k in ("joint", "verified")):
                     raise ValueError("wrong long-result panel")
 

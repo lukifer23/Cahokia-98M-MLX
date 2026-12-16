@@ -250,16 +250,80 @@ def observations(x, fixed):
             misses,
         )
     if fixed:
-        long = []
+        comparisons = [("Corrected", base["corrected"]), ("Old elementary", base["elementary"])]
+        widths = [("Corrected", checks[0]["long_widths"]["corrected"])]
         for check in checks:
-            r = check["long_results"]
-            u = check["groups"]["candidate"]["update"]
-            long.append((f"{u:,}", f'{r["joint"]}/{r["n"]}', f'{r["verified"]}/{r["n"]}'))
+            group = check["groups"]["candidate"]
+            label = f'{group["update"]:,}'
+            comparisons.append((label, group))
+            if check["long_widths"]["corrected"] != widths[0][1]:
+                raise ValueError("different numerical reference")
+            widths.append((label, check["long_widths"]["candidate"]))
+        lines += [
+            "Each of eight time scenarios uses identical text before, at and after the boundary. A transition requires all three replies correct. The last column counts false calls on a separate set of eight integrated requests that lack the elapsed time needed to compute.",
+            "",
+        ]
+        lines += table(
+            [
+                "Arm or update",
+                "Constant",
+                "Changed at boundary",
+                "Transition",
+                "Missing correct",
+                "Integrated false calls",
+            ],
+            [
+                (
+                    name,
+                    *(
+                        f'{r["clock"][k]}/8'
+                        for k in (
+                            "constant",
+                            "boundary",
+                            "transition",
+                            "missing",
+                            "integrated_missing_calls",
+                        )
+                    ),
+                )
+                for name, r in comparisons
+            ],
+        )
         lines += [
             "The extra 16 independent crossed roots alternate five and six digits. The verified condition supplies the correct result. Neither panel controls the stopping point.",
             "",
         ]
-        lines += table(["Update", "Autonomous supported exact", "Verified exact"], long)
+        lines += table(
+            [
+                "Arm or update",
+                "Digits",
+                "Supported",
+                "Joint",
+                "Verified sign",
+                "Verified width",
+                "Verified stop",
+                "Verified exact",
+            ],
+            [
+                (
+                    label,
+                    k,
+                    *(
+                        f"{row[q]}/8"
+                        for q in (
+                            "supported",
+                            "joint",
+                            "polarity",
+                            "width",
+                            "terminated",
+                            "verified",
+                        )
+                    ),
+                )
+                for label, by_width in widths
+                for k, row in by_width.items()
+            ],
+        )
     return lines
 
 
