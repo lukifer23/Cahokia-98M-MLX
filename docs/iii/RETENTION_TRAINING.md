@@ -1,52 +1,68 @@
 # Matched elementary training record
 
-**3,198 of 12,536 applications** through update **31,445**. The [registered comparison](RETENTION.md) keeps the corrected parent, all natural batches and the optimizer fixed. Only the event curriculum changes. The [previous elementary run](ELEMENTARY_RESULTS.md) is the equal-exposure control.
+**4,252 of 12,536 applications** through update **32,499**. The [registered comparison](RETENTION.md) keeps the corrected parent, all natural batches and the optimizer fixed. Only the event curriculum changes. The [previous elementary run](ELEMENTARY_RESULTS.md) is the equal-exposure control.
 
-This publication accounts for 11,792,384 new natural targets and 5,104 event presentations. Cumulative natural exposure is 117,792,768 of 944,656,384. The last included checkpoint is `e98b576ea3a4dc4b27b52c553cf89425ece1032863cda762206911e2f2caf7e3`. Its [public record](../figures/iii-retention-progress.json) includes every preceding publication hash.
+This publication accounts for 15,675,392 new natural targets and 6,800 event presentations. Cumulative natural exposure is 121,675,776 of 944,656,384. The last included checkpoint is `dbfd751b6705c7e5c88758d13ab97bdc703701d3278d23d7c49ea742cb74326e`. Its [public record](../figures/iii-retention-progress.json) includes every preceding publication hash.
 
 ## Performance and losses
 
 ![Matched elementary training blocks](../figures/iii-retention-blocks.svg)
 
-The largest absolute gap between matched natural loss averages is 0.001214 nats per target. The two curves can overlap at this scale. Event loss is sensitive to the different requests and label counts. Only the common evaluation can measure retention.
+The largest absolute gap between matched natural loss averages is 0.001598 nats per target. The two curves can overlap at this scale. Event loss is sensitive to the different requests and label counts. Only the common evaluation can measure retention.
 
-The synchronized rate is **3,283.30 natural targets/s**, including cold kernels and the first-step comparison. Of 7 complete blocks, 0 reached the slowdown warning threshold and 0 fell to 90% of control A speed or lower. The registered stop requires two such blocks in succession.
+The synchronized rate is **3,285.06 natural targets/s**, including cold kernels and the first-step comparison. Of 10 complete blocks, 0 reached the slowdown warning threshold and 0 fell to 90% of control A speed or lower. The registered stop requires two such blocks in succession.
 
 The continuation had no closing receipt at this publication. Its final charge includes restoration, health checks and checkpoint serialization.
 
 | Stream | Updates | Clipped | Median norm | After clipping | Median multiplier | Mean loss | Work prep (s) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| event | 319 | 291 | 3.5254 | 1.0000 | 0.2837 | 0.4503 | 2.191 |
-| text | 2,879 | 2,873 | 1.3364 | 1.0000 | 0.7483 | 3.4636 | 3.928 |
+| event | 425 | 385 | 3.4769 | 1.0000 | 0.2876 | 0.4187 | 2.861 |
+| text | 3,827 | 3,821 | 1.3599 | 1.0000 | 0.7354 | 3.4357 | 5.185 |
 
 Mean event objective contributions include the registered normalization and 0.25 place weight. The routing term is separated from the rest of the assistant objective.
 
 | Reply | Routing | Fields | Places |
 | --- | ---: | ---: | ---: |
-| 0.09642 | 0.10174 | 0.21861 | 0.03354 |
+| 0.08907 | 0.09605 | 0.20350 | 0.03008 |
+
+### Matched blocks
+
+The next two tables compare only the first 4,000 steps of each arm. Each average weights event steps equally. Both arms use the same objective definitions. Their program lengths, requests and target distributions differ.
+
+| Arm | Text clipped | Events clipped | Reply | Routing | Fields | Places |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Old elementary | 3,593/3,600 | 217/400 | 0.04367 | 0.05970 | 0.00501 | 0.00574 |
+| Retention | 3,594/3,600 | 363/400 | 0.09118 | 0.09720 | 0.20908 | 0.03082 |
+
+| Arm | Calls | Assistant | Fields | Places | Writer share | Selector share | Reader share |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Old elementary | 1,960 | 25,470 | 7,840 | 12,170 | 1.014% | 0.269% | 18.770% |
+| Retention | 2,228 | 27,424 | 9,872 | 13,218 | 7.052% | 0.554% | 20.564% |
+
+Shares are mean fractions of squared event gradient norm. A pathway can receive gradients from multiple objectives. These fractions cannot attribute the loss difference to individual components.
 
 ## Delivered supervision
 
-Of 4,484 routing labels, 1,774 (39.56%) require computation. The stream also supplied 620 results. Totals were 21,886 assistant labels, 7,864 writer fields and 10,552 numerical labels.
+Of 5,980 routing labels, 2,364 (39.53%) require computation. The stream also supplied 820 results. Totals were 29,162 assistant labels, 10,476 writer fields and 14,054 numerical labels.
 
 | Family | Plan | Applied | Depth 1 | Depth 2 | Depth 3 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| action | 2,208 | 556 | 136 | 280 | 140 |
-| binding | 2,404 | 608 | 152 | 304 | 152 |
-| conditional | 2,000 | 512 | 128 | 256 | 128 |
-| contrast | 996 | 240 | 60 | 120 | 60 |
-| copy | 1,408 | 364 | 88 | 184 | 92 |
-| echo | 2,416 | 620 | 152 | 312 | 156 |
-| edit | 2,004 | 512 | 128 | 256 | 128 |
-| invariance | 1,604 | 412 | 100 | 208 | 104 |
-| records | 2,000 | 512 | 128 | 256 | 128 |
-| register | 1,008 | 256 | 64 | 128 | 64 |
-| time | 1,200 | 304 | 76 | 152 | 76 |
-| visible | 800 | 208 | 52 | 104 | 52 |
+| action | 2,208 | 752 | 188 | 376 | 188 |
+| binding | 2,404 | 816 | 204 | 408 | 204 |
+| conditional | 2,000 | 676 | 168 | 340 | 168 |
+| contrast | 996 | 336 | 84 | 168 | 84 |
+| copy | 1,408 | 480 | 120 | 240 | 120 |
+| echo | 2,416 | 820 | 204 | 412 | 204 |
+| edit | 2,004 | 676 | 168 | 340 | 168 |
+| invariance | 1,604 | 544 | 136 | 272 | 136 |
+| records | 2,000 | 688 | 172 | 344 | 172 |
+| register | 1,008 | 340 | 84 | 172 | 84 |
+| time | 1,200 | 400 | 100 | 200 | 100 |
+| visible | 800 | 272 | 68 | 136 | 68 |
 
 | Width | One | Two | Three | Four | Five | Six |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Results | 310 | 939 | 414 | 314 | 211 | 206 |
+| Results | 415 | 1,245 | 540 | 429 | 271 | 284 |
 
 ## Pathway activity
 
@@ -54,31 +70,31 @@ The table gives the number of event updates with a nonzero component norm and it
 
 | Group | Active | Mean share |
 | --- | ---: | ---: |
-| blend | 319 | 1.2339% |
-| bridge | 319 | 5.9593e-06% |
-| clock | 319 | 0.00022354% |
-| embedding | 319 | 36.873% |
-| final_norm | 319 | 0.173% |
-| message | 240 | 0.041044% |
-| outer | 319 | 31.604% |
-| reader | 319 | 19.681% |
-| selector | 319 | 0.56579% |
-| shared | 319 | 1.891% |
-| writer | 319 | 7.9364% |
+| blend | 425 | 1.3116% |
+| bridge | 425 | 5.823e-06% |
+| clock | 425 | 0.00023679% |
+| embedding | 425 | 36.713% |
+| final_norm | 425 | 0.18707% |
+| message | 319 | 0.037299% |
+| outer | 425 | 32.053% |
+| reader | 425 | 20.539% |
+| selector | 425 | 0.6134% |
+| shared | 425 | 1.8215% |
+| writer | 425 | 6.724% |
 
-For 10 sampled event steps the worker measured the L2 norm of the actual parameter change divided by the pre-step weight norm. Each sample includes optimizer momentum. Net displacement over the window is a separate quantity.
+For 13 sampled event steps the worker measured the L2 norm of the actual parameter change divided by the pre-step weight norm. Each sample includes optimizer momentum. Net displacement over the window is a separate quantity.
 
 | Tensor | P10 | Median | P90 |
 | --- | ---: | ---: | ---: |
-| `blend` | 0.09631% | 0.21258% | 0.36279% |
-| `blocks.0.q.weight` | 0.11431% | 0.12968% | 0.14582% |
-| `blocks.5.q.weight` | 0.16719% | 0.17781% | 0.18475% |
-| `clock.weight` | 0.05979% | 0.07232% | 0.08481% |
-| `embedding` | 0.07822% | 0.08547% | 0.09596% |
-| `reader.output.weight` | 0.02055% | 0.03925% | 0.11930% |
-| `reader.progress.remaining` | 0.01674% | 0.03879% | 0.04829% |
-| `selector.conv` | 0.05422% | 0.08826% | 0.13183% |
-| `writer.weight` | 0.02117% | 0.04956% | 0.06144% |
+| `blend` | 0.10210% | 0.18424% | 0.34525% |
+| `blocks.0.q.weight` | 0.10819% | 0.12977% | 0.14958% |
+| `blocks.5.q.weight` | 0.16784% | 0.17789% | 0.19224% |
+| `clock.weight` | 0.06147% | 0.07121% | 0.08224% |
+| `embedding` | 0.07903% | 0.08566% | 0.09859% |
+| `reader.output.weight` | 0.02176% | 0.04770% | 0.12010% |
+| `reader.progress.remaining` | 0.01756% | 0.03893% | 0.04770% |
+| `selector.conv` | 0.05860% | 0.10601% | 0.14753% |
+| `writer.weight` | 0.02084% | 0.04563% | 0.06014% |
 
 Clean means a correct direct answer without a call. Joint means the autonomous model called, executed a supported computation and generated the exact terminated answer. These small samples only track health.
 
@@ -133,6 +149,7 @@ Each row uses 12 development roots, 14 document groups and 2 Python groups. Inde
 | Old elementary | 6/18 | 0 | 11/23 | 1/2 | 0/2 | 0/4 | 4/4 | 1.3571 | 1.2466 |
 | 28,478 | 11/18 | 0 | 9/23 | 2/2 | 1/2 | 2/4 | 2/4 | 1.3554 | 1.2143 |
 | 30,076 | 12/18 | 0 | 11/23 | 2/2 | 1/2 | 1/4 | 3/4 | 1.3533 | 1.2247 |
+| 31,675 | 10/18 | 0 | 14/23 | 2/2 | 1/2 | 2/4 | 4/4 | 1.3895 | 1.2876 |
 
 The first six measures concern requests requiring computation. The last column supplies a verified numerical return and scores exact output separately.
 
@@ -142,12 +159,14 @@ The first six measures concern requests requiring computation. The last column s
 | Old elementary | 18/23 | 18 | 7 | 0 | 11 | 11 | 24/24 |
 | 28,478 | 19/23 | 19 | 9 | 1 | 9 | 9 | 24/24 |
 | 30,076 | 19/23 | 19 | 5 | 0 | 14 | 11 | 21/24 |
+| 31,675 | 20/23 | 20 | 4 | 1 | 15 | 14 | 23/24 |
 
 For checks with verified-return errors, this table scores only those errors. The last column counts correct place selections across target digits.
 
 | Update | Errors | Sign correct | Width correct | Magnitude correct | Terminated | Places |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 30,076 | 3 | 3 | 3 | 0 | 3 | 2/5 |
+| 31,675 | 1 | 1 | 1 | 0 | 1 | 1/2 |
 
 ## Opening and provenance
 

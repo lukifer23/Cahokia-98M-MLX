@@ -1,5 +1,13 @@
 # Cahokia III engineering measurements
 
+## Gradient comparison through the first 4,000 matched steps
+
+The first ten full [retention blocks](../figures/iii-retention-progress.json) and [elementary control blocks](../figures/iii-confluence-elementary-progress.json) have identical natural positions, 3,600 text updates and 400 event updates each. Natural clipping is nearly ubiquitous in both arms, at 3,594 versus 3,593 steps. Event clipping is more frequent under retention, at 363 versus 217. The revised mix delivered 9,872 writer fields against 7,840.
+
+Mean normalized field loss rose from 0.00501 to 0.20908. The difference accounts for roughly 65% of the rise in the summed mean event loss. The writer's mean share of the squared norm rose from 1.01% to 7.05%. These are different measurements. One averages the cross entropy of program fields within each step. The other measures gradients on specific parameters under the combined objective. Both curricula use the same unit clipping threshold. Attribution of interference requires the paired objective gradients at the two endpoints.
+
+[Rolling matched comparison](RETENTION_TRAINING.md#matched-blocks) · [Exact objective calculation](../../scripts/confluence_analysis/concentration.py)
+
 ## Retention qualification on Metal
 
 The candidate restored both tensor digests and the original depth-three probe of 2.790708303451538. The depth-two stage-one probe was 2.790921926498413. These are forward checks. The first training loss from the compiled gradient path was 2.7907874584198 in both trajectories.

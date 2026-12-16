@@ -2,6 +2,7 @@
 
 import argparse
 from math import ceil, floor
+from statistics import fmean
 from cahokia.iii.artifacts import read_json
 from scripts.confluence_analysis.repair_result import aggregate
 from . import progress, report
@@ -327,6 +328,66 @@ def observations(x, fixed):
     return lines
 
 
+def matched_objectives(old, revised):
+    """Each complete block has exactly 40 event and 360 natural steps."""
+    lines = [
+        "### Matched blocks",
+        "",
+        f"The next two tables compare only the first {len(revised)*400:,} steps of each arm. Each average weights event steps equally. Both arms use the same objective definitions. Their program lengths, requests and target distributions differ.",
+        "",
+    ]
+
+    def summary(name, blocks):
+        clipped = [sum(r["clipped"][s] for r in blocks) for s in ("text", "event")]
+        terms = [
+            f'{fmean(r["event_terms"][s] for r in blocks):.5f}'
+            for s in ("reply", "routing", "fields", "places")
+        ]
+        return (
+            name,
+            f"{clipped[0]:,}/{len(blocks)*360:,}",
+            f"{clipped[1]:,}/{len(blocks)*40:,}",
+            *terms,
+        )
+
+    arms = (("Old elementary", old), ("Retention", revised))
+    lines += table(
+        ["Arm", "Text clipped", "Events clipped", "Reply", "Routing", "Fields", "Places"],
+        [summary(name, b) for name, b in arms],
+    )
+    lines += table(
+        [
+            "Arm",
+            "Calls",
+            "Assistant",
+            "Fields",
+            "Places",
+            "Writer share",
+            "Selector share",
+            "Reader share",
+        ],
+        [
+            (
+                name,
+                *(
+                    f'{sum(r["counts"][s] for r in b):,}'
+                    for s in ("calls", "assistant", "fields", "places")
+                ),
+                *(
+                    f'{fmean(r["gradients"]["event"]["share"][s] for r in b):.3%}'
+                    for s in ("writer", "selector", "reader")
+                ),
+            )
+            for name, b in arms
+        ],
+    )
+    lines += [
+        "Shares are mean fractions of squared event gradient norm. A pathway can receive gradients from multiple objectives. These fractions cannot attribute the loss difference to individual components.",
+        "",
+    ]
+    return lines
+
+
 def markdown(x):
     n = x["update"] - BASE
     t = x["streams"]
@@ -392,6 +453,7 @@ def markdown(x):
         ["Reply", "Routing", "Fields", "Places"],
         [tuple(f"{parts[k]:.5f}" for k in ("reply", "routing", "fields", "places"))],
     )
+    lines += matched_objectives(prior, x["blocks"])
     lines += [
         "## Delivered supervision",
         "",
