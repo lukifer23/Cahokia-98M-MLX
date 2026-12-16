@@ -197,119 +197,12 @@ def verify(data, comparison):
         if x["source"] != comparison["references"][name]:
             raise ValueError("unmatched diagnostic source")
         raw = comparison["standard"][name]["conditions"]
-        for mode, key in (("autonomous", "required"), ("marker", "marker")):
-            observed = x["standard"]["all/" + mode]["counts"]
-            expected = raw[key]
-            if observed["n"] != expected["invoked"] or any(
-                observed[k] != expected[k]
-                for k in ("valid", "supported", "supported_exact", "accidental")
-            ):
-                raise ValueError("does not reproduce Standard")
-        arithmetic = x["arithmetic"]
-        groups = arithmetic["groups"]
-        c = arithmetic["counts"]
-        if groups != 64 or c["return_pair"]["n"] != 832:
-            raise ValueError("different crossed scope")
-        for mode, n in EXPECTED.items():
-            total = c[mode + "/all"]
-            if (
-                total["n"] != n
-                or c[mode + "/aligned"]["n"] != 416
-                or c[mode + "/opposed"]["n"] != 416
-            ):
-                raise ValueError("unbalanced association")
-            by_sign = [v for k, v in c.items() if k.startswith(mode + "/op/")]
-            by_width = [v for k, v in c.items() if k.startswith(mode + "/width/")]
-            if len(by_sign) != (4 if mode == "opposite" else 6) or len(by_width) != 6:
-                raise ValueError("missing diagnostic stratum")
-            for key, count in total.items():
-                if not 0 <= count <= n or any(
-                    sum(row[key] for row in panel) != count
-                    for panel in (by_sign, by_width)
-                ):
-                    raise ValueError("inconsistent arithmetic numerator")
-            if mode in ("autonomous", "marker") and not (
-                0
-                <= total["supported_exact"]
-                <= total["supported"]
-                <= total["valid"]
-                <= total.get("calls", n)
-                and total["supported_exact"] <= total["exact"]
-                and total["supported"] + total["accidental"] <= total["valid"]
-            ):
-                raise ValueError("inconsistent execution credit")
-            for cell in by_sign:
-                if cell["n"] not in (32, 208):
-                    raise ValueError("changed operation-sign cell")
-            for w, denom in enumerate((128, 64, 160, 144, 128, 272), 1):
-                if c[mode + "/width/" + str(w)]["n"] != denom - (
-                    64 if mode == "opposite" and w == 1 else 0
-                ):
-                    raise ValueError("wrong width stratum")
-        if (
-            not isfinite(x["seconds"])
-            or x["seconds"] <= 0
-            or not 0 < x["memory"]["peak"] < 11 * (1 << 30)
-        ):
-            raise ValueError("invalid cost or memory")
-        for form, n in SIZES.items():
-            r = x["roles"][form]
-            if (
-                r["groups"] != 32
-                or r["marker"]["counts"]["n"] != n
-                or r["forward"]["counts"]["n"] + r["reverse"]["counts"]["n"] != n
-                or not 0 <= r["joint"] <= r["calls"] <= n
-            ):
-                raise ValueError("changed role matrix")
-        if set(x["depth"]) != {
-            f"{k}/{d}" for k in ("ordinary", "deducted", "away") for d in (1, 2, 3)
-        } or any(
-            v["groups"] != 8 or v["n"] != 96 or not 0 <= v["joint"] <= v["calls"] <= 96
-            for v in x["depth"].values()
-        ):
-            raise ValueError("changed depth probe")
-        gradients = x["derivatives"]
-        if [z["depth"] for z in gradients] != [1, 1, 2, 2, 3, 3]:
-            raise ValueError("wrong derivative scope")
-        batch = [z["matched"] for z in gradients]
-        if len(set(batch)) != 6 or (match is not None and match != batch):
-            raise ValueError("unmatched gradient examples")
-        match = batch
-        for row in gradients:
-            if set(row["parts"]) != {
-                "route",
-                "fields",
-                "reply",
-                "places",
-            } or not isclose(
-                sum(v["loss"] for v in row["parts"].values()),
-                row["loss"],
-                rel_tol=0.002,
-                abs_tol=0.002,
-            ):
-                raise ValueError("incomplete gradient contribution")
-        if name != "parent" and sum(
-            v["parameters"] for v in x["displacement"].values()
-        ) != (79968063 if name == "confluence" else 79946240):
-            raise ValueError("wrong displacement inventory")
+        parameters = {"parent": None, "control": 79946240, "confluence": 79968063}[name]
+        match = verify_arm(x, raw, match, parameters)
     for name in ("parent", "control"):
-        pair = data["paired"][name]
-        for form, n in SIZES.items():
-            delta = pair["roles"][form]
-            arms = data["arms"]
-            change = (
-                arms["confluence"]["roles"][form]["joint"]
-                - arms[name]["roles"][form]["joint"]
-            )
-            if delta["n"] != 32 or not isclose(
-                delta["delta"], change / n, abs_tol=1e-12
-            ):
-                raise ValueError("changed role contrast")
-        if (
-            any(x["n"] != 64 for x in pair["arithmetic"].values())
-            or len(pair["arithmetic"]) != 10
-        ):
-            raise ValueError("changed arithmetic contrast")
+        verify_change(
+            data["paired"][name], data["arms"][name], data["arms"]["confluence"]
+        )
     for k, focus in comparison["focus"].items():
         c = data["control_focus"][k]["counts"]
         change = data["control_delta"][k]
@@ -323,6 +216,122 @@ def verify(data, comparison):
             )
         ):
             raise ValueError("changed control pair contrast")
+
+
+def verify_arm(x, raw, match, parameters):
+    for mode, key in (("autonomous", "required"), ("marker", "marker")):
+        observed = x["standard"]["all/" + mode]["counts"]
+        expected = raw[key]
+        if observed["n"] != expected["invoked"] or any(
+            observed[k] != expected[k]
+            for k in ("valid", "supported", "supported_exact", "accidental")
+        ):
+            raise ValueError("does not reproduce Standard")
+    arithmetic = x["arithmetic"]
+    groups = arithmetic["groups"]
+    c = arithmetic["counts"]
+    if groups != 64 or c["return_pair"]["n"] != 832:
+        raise ValueError("different crossed scope")
+    for mode, n in EXPECTED.items():
+        total = c[mode + "/all"]
+        if (
+            total["n"] != n
+            or c[mode + "/aligned"]["n"] != 416
+            or c[mode + "/opposed"]["n"] != 416
+        ):
+            raise ValueError("unbalanced association")
+        by_sign = [v for k, v in c.items() if k.startswith(mode + "/op/")]
+        by_width = [v for k, v in c.items() if k.startswith(mode + "/width/")]
+        if len(by_sign) != (4 if mode == "opposite" else 6) or len(by_width) != 6:
+            raise ValueError("missing diagnostic stratum")
+        for key, count in total.items():
+            if not 0 <= count <= n or any(
+                sum(row[key] for row in panel) != count for panel in (by_sign, by_width)
+            ):
+                raise ValueError("inconsistent arithmetic numerator")
+        if mode in ("autonomous", "marker") and not (
+            0
+            <= total["supported_exact"]
+            <= total["supported"]
+            <= total["valid"]
+            <= total.get("calls", n)
+            and total["supported_exact"] <= total["exact"]
+            and total["supported"] + total["accidental"] <= total["valid"]
+        ):
+            raise ValueError("inconsistent execution credit")
+        for cell in by_sign:
+            if cell["n"] not in (32, 208):
+                raise ValueError("changed operation-sign cell")
+        for w, denom in enumerate((128, 64, 160, 144, 128, 272), 1):
+            if c[mode + "/width/" + str(w)]["n"] != denom - (
+                64 if mode == "opposite" and w == 1 else 0
+            ):
+                raise ValueError("wrong width stratum")
+    if (
+        not isfinite(x["seconds"])
+        or x["seconds"] <= 0
+        or not 0 < x["memory"]["peak"] < 11 * (1 << 30)
+    ):
+        raise ValueError("invalid cost or memory")
+    for form, n in SIZES.items():
+        r = x["roles"][form]
+        if (
+            r["groups"] != 32
+            or r["marker"]["counts"]["n"] != n
+            or r["forward"]["counts"]["n"] + r["reverse"]["counts"]["n"] != n
+            or not 0 <= r["joint"] <= r["calls"] <= n
+        ):
+            raise ValueError("changed role matrix")
+    if set(x["depth"]) != {
+        f"{k}/{d}" for k in ("ordinary", "deducted", "away") for d in (1, 2, 3)
+    } or any(
+        v["groups"] != 8 or v["n"] != 96 or not 0 <= v["joint"] <= v["calls"] <= 96
+        for v in x["depth"].values()
+    ):
+        raise ValueError("changed depth probe")
+
+    batch = verify_derivatives(x["derivatives"], match)
+    if (
+        parameters is not None
+        and sum(v["parameters"] for v in x["displacement"].values()) != parameters
+    ):
+        raise ValueError("wrong displacement inventory")
+    return batch
+
+
+def verify_derivatives(gradients, match):
+    if [z["depth"] for z in gradients] != [1, 1, 2, 2, 3, 3]:
+        raise ValueError("wrong derivative scope")
+    batch = [z["matched"] for z in gradients]
+    if len(set(batch)) != 6 or (match is not None and match != batch):
+        raise ValueError("unmatched gradient examples")
+    for row in gradients:
+        if set(row["parts"]) != {
+            "route",
+            "fields",
+            "reply",
+            "places",
+        } or not isclose(
+            sum(v["loss"] for v in row["parts"].values()),
+            row["loss"],
+            rel_tol=0.002,
+            abs_tol=0.002,
+        ):
+            raise ValueError("incomplete gradient contribution")
+    return batch
+
+
+def verify_change(pair, before, after):
+    for form, n in SIZES.items():
+        delta = pair["roles"][form]
+        change = after["roles"][form]["joint"] - before["roles"][form]["joint"]
+        if delta["n"] != 32 or not isclose(delta["delta"], change / n, abs_tol=1e-12):
+            raise ValueError("changed role contrast")
+    if (
+        any(x["n"] != 64 for x in pair["arithmetic"].values())
+        or len(pair["arithmetic"]) != 10
+    ):
+        raise ValueError("changed arithmetic contrast")
 
 
 def main():

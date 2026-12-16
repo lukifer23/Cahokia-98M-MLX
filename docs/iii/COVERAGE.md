@@ -1,5 +1,7 @@
 # Cahokia III verification matrix
 
+**Four-way comparisons.** The transfer and development verifiers share the arithmetic checks for request and response counts. The development verifier still requires 5,689 presentations and a recomputed stage decision. The transfer verifier requires its own 5,696 presentations and ineligibility for promotion. [Paired depth tests](../../tests/iii/test_confluence_completion.py) and replay of the 411–413 group counts check the same eight independent roots at all three depths. [Scope and charging](OPERATIONS.md#read-only-evaluation-after-correction-verification).
+
 **Continuation overlap.** The [scan tests](../../tests/iii/test_confluence_overlap.py) compare every exact hit with direct enumeration on authored ID sequences, including overlapping repetitions, multiple alignments, identical targets with distinct prefixes, chunk boundaries, exposure edges, reordered evidence and damaged bytes. The training file is opened read-only once in the parent transfer job. [Counting rules](DATA.md#text-continuation-overlap).
 
 **Transfer and natural continuation.** [Public tests](../../tests/iii/test_confluence_completion.py) exercise the native transfer panel on the public tokenizer, 768 unique scenarios, 5,696 presentations, approval order, cut placement, first-error scoring, paired document counts and rejection of misaligned groups. The optional MLX CPU check compares the first cached prediction with a full forward pass. The [protocol](TRANSFER.md) requires fresh authenticated results for all four checkpoints.

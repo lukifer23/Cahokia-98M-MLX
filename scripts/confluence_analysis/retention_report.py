@@ -17,41 +17,7 @@ def arm(source, name, data, restoration):
     s = source.state
     if restoration != dict(state=s["identity"], proof=s["next"], tensors=s["tensors"]):
         raise ValueError("wrong restoration proof")
-    groups = data["routing"]["observations"]
-    expected = [g for g in source.review["roots"] if g["family"] in r.FAMILIES]
-    if len(groups) != 256:
-        raise ValueError("missing scenarios")
-    for new, old in zip(groups, expected, strict=True):
-        if any(new[k] != old[k] for k in ("scenario", "family")):
-            raise ValueError("changed requests")
-        original = {
-            z["member"]: z for z in old["rows"] if z["condition"] == "autonomous"
-        }
-        if len(new["members"]) != 4 or set(original) != {
-            item["member"] for item in new["members"]
-        }:
-            raise ValueError("missing requests")
-        for item in new["members"]:
-            z = original[item["member"]]
-            v = item["out"]["original"]
-            if (
-                set(item["out"]) != set(r.MODES)
-                or item["required"] != z["required"]
-                or any(
-                    v[k] != z[j]
-                    for k, j in (
-                        ("margin", "margin"),
-                        ("call", "called"),
-                        ("clean", "clean"),
-                        ("terminated", "stopped"),
-                    )
-                )
-                or v["joint"] != (z["joint"] and z["robust"])
-            ):
-                raise ValueError("unmatched autonomous result")
-    routing = r.summary(groups)
-    if dict(observations=groups, **routing) != data["routing"]:
-        raise ValueError("changed signed aggregates")
+    routing = validate_routes(source.review, data)
     language = {}
     for donor, record in data["language"].items():
         summary = r.document_changes(
@@ -216,33 +182,73 @@ def verify(x, base, probes):
                     0 if donor == name else n
                 ):
                     raise ValueError("different document panel")
-        num = a["numerical"]
-        known = probes["arms"][name]["arithmetic"]["counts"]
-        for w in map(str, range(1, 7)):
-            v = num[w]
-            prior = known["verified/width/" + w]
+        verify_numerical(a["numerical"], probes["arms"][name]["arithmetic"]["counts"])
+
+
+def validate_routes(record, data):
+    groups = data["routing"]["observations"]
+    expected = [g for g in record["roots"] if g["family"] in r.FAMILIES]
+    if len(groups) != 256:
+        raise ValueError("missing scenarios")
+    for new, old in zip(groups, expected, strict=True):
+        if any(new[k] != old[k] for k in ("scenario", "family")):
+            raise ValueError("changed requests")
+        original = {
+            z["member"]: z for z in old["rows"] if z["condition"] == "autonomous"
+        }
+        if len(new["members"]) != 4 or set(original) != {
+            item["member"] for item in new["members"]
+        }:
+            raise ValueError("missing requests")
+        for item in new["members"]:
+            z = original[item["member"]]
+            v = item["out"]["original"]
             if (
-                any(
-                    v[k] != prior[j]
+                set(item["out"]) != set(r.MODES)
+                or item["required"] != z["required"]
+                or any(
+                    v[k] != z[j]
                     for k, j in (
-                        ("exact", "exact"),
-                        ("n", "n"),
-                        ("stopped", "terminated"),
+                        ("margin", "margin"),
+                        ("call", "called"),
+                        ("clean", "clean"),
+                        ("terminated", "stopped"),
                     )
                 )
-                # A returned zero has no minus sign but represents a separate polarity.
-                or not prior["polarity"] <= v["sign"] <= v["canonical"]
-                or v["canonical"] != v["n"] - prior["malformed"]
+                or v["joint"] != (z["joint"] and z["robust"])
             ):
-                raise ValueError("not the same verified returns")
-            if any(
-                v[k] != sum(num[w + "/" + s][k] for s in ("neg", "nonnegative"))
-                for k in v
-            ):
-                raise ValueError("missing sign group")
-        for k, z in num["all"].items():
-            if z != sum(num[str(w)][k] for w in range(1, 7)) or not 0 <= z <= 896:
-                raise ValueError("incomplete selector matrix")
+                raise ValueError("unmatched autonomous result")
+    routing = r.summary(groups)
+    if dict(observations=groups, **routing) != data["routing"]:
+        raise ValueError("changed signed aggregates")
+    return routing
+
+
+def verify_numerical(num, known):
+    for w in map(str, range(1, 7)):
+        v = num[w]
+        prior = known["verified/width/" + w]
+        if (
+            any(
+                v[k] != prior[j]
+                for k, j in (
+                    ("exact", "exact"),
+                    ("n", "n"),
+                    ("stopped", "terminated"),
+                )
+            )
+            # A returned zero has no minus sign but represents a separate polarity.
+            or not prior["polarity"] <= v["sign"] <= v["canonical"]
+            or v["canonical"] != v["n"] - prior["malformed"]
+        ):
+            raise ValueError("not the same verified returns")
+        if any(
+            v[k] != sum(num[w + "/" + s][k] for s in ("neg", "nonnegative")) for k in v
+        ):
+            raise ValueError("missing sign group")
+    for k, z in num["all"].items():
+        if z != sum(num[str(w)][k] for w in range(1, 7)) or not 0 <= z <= 896:
+            raise ValueError("incomplete selector matrix")
 
 
 def main():

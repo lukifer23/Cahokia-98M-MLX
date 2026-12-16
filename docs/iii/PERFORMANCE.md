@@ -2,7 +2,7 @@
 
 ## Aligned training blocks
 
-The [applied journals](../figures/iii-confluence-repair-blocks.json) cover 1,536 updates through 26,711, including the qualification. Each row uses a disjoint block of 352 identical natural batches and 32 event batches per arm. Natural loss is negative log likelihood per target in nats. The synchronized rate includes compilation and procedural updates. Checkpoint, health and admission time enter the separate charged rate. An applied step can precede its covering save. Use [status](OPERATIONS.md#corrected-fork-admission-and-recovery) to locate the durable state.
+The [applied journals](../figures/iii-confluence-repair-blocks.json) cover 2,304 updates through 27,479, including the qualification. Each row uses a disjoint block of 352 identical natural batches and 32 event batches per arm. Natural loss is negative log likelihood per target in nats. The synchronized rate includes compilation and procedural updates. Checkpoint, health and admission time enter the separate charged rate. An applied step can precede its covering save. Use [status](OPERATIONS.md#corrected-fork-admission-and-recovery) to locate the durable state.
 
 | Update through | Natural loss A / III.1 / correction | Targets/s A / III.1 / correction | Natural clipped /352 in correction | Event clipped /32 in correction |
 |---:|---:|---:|---:|---:|
@@ -10,12 +10,16 @@ The [applied journals](../figures/iii-confluence-repair-blocks.json) cover 1,536
 | 25,943 | 3.5937 / 3.5949 / 3.4508 | 3,330 / 3,246 / 3,247 | 302 | 32 |
 | 26,327 | 3.6168 / 3.6186 / 3.4520 | 3,329 / 3,250 / 3,256 | 321 | 32 |
 | 26,711 | 3.7048 / 3.7063 / 3.5473 | 3,329 / 3,075 / 3,272 | 337 | 31 |
+| 27,095 | 3.5616 / 3.5634 / 3.3873 | 3,334 / 3,309 / 3,291 | 347 | 32 |
+| 27,479 | 3.6500 / 3.6502 / 3.4603 | 3,330 / 3,299 / 3,288 | 350 | 29 |
 
 ![Training loss, throughput and clipping on aligned blocks](../figures/iii-confluence-repair-blocks.svg)
 
 In the first two blocks the correction clipped 551 of 704 natural steps, compared with 629 for A and 630 for III.1. It clipped all 64 event steps. The median event gradient norm in the second block was 3.68, versus 1.62 for A and 2.37 for III.1. All 64 events reached the gate and 63 reached the selector. The initially zero gate suppresses its first selector derivative. Event labels differ across arms. The lower loss on shared natural training batches cannot determine held-out language quality or isolate the effects of the rate change.
 
 **Halfway at 26,711.** Over the first 5,767,168 natural targets, the correction averaged 3.5207 nats per target, against 3.6585 for A and 3.6597 for III.1. Across the same four blocks, corrected synchronized throughput was 3,258 targets/s. The fourth block of the original III.1 includes six cold steps immediately after the reboot. Its 3,075 targets/s crossed the investigation line. Substituting within-block stream and depth medians for those steps estimates 3,291 targets/s. The measured rate retains all six costs. The [original resumed block](#first-resumed-throughput-block) starts 17 steps later and uses a different grouping.
+
+**At 27,479.** In blocks five and six the correction clipped 697 of 704 natural steps, compared with 664 for A and 667 for III.1. Its median natural norm rose from 1.08 in the opening block to 1.26 in block six. Corrected event steps went from 32 of 32 clipped in the first block to 29 of 32 in the sixth. The simultaneous changes in clipping frequency and training loss warrant a check on the held-out documents and gradient components before drawing a conclusion.
 
 ### Corrective gradient comparison
 

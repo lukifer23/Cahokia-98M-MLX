@@ -30,6 +30,20 @@ Each attempt binds all prior tickets and the physical head. The journal may exte
 
 Storage accounting keeps the 41,843,545,600-byte project cap for actual writes, including the 2 GiB transient allowance and 128 MiB evidence provision. The signed plan shows any additional headroom needed to forecast a simultaneous full rotation of the frozen parent. Only that shortfall, rounded up to a MiB, may use the previously delegated contingency of at most four GiB. It does not accumulate. Keep the 15 GiB physical reserve including the projection. No cleanup of protected evidence.
 
+### Read-only evaluation after correction verification
+
+The [additional review](TRANSFER.md) requires the signed result of `verify-repair`. Apply the same single-owner checks and fresh decision procedure above to each operation. These jobs never promote or train. They require the original release balance, at least 90 seconds of elapsed reserve beyond the job cap and a qualifying storage projection. Check the exact endpoint, tokenizer, material, source identity and both protocol digests.
+
+| Job | Maximum seconds | Additional admission and verification |
+|---|---:|---|
+| `diagnose-corrected` | 1,500 | Same crossed arithmetic and routing panels, ordered role and depth groups, two signed six-batch gradient panels |
+| `transfer-parent` | 1,200 | Original III, native transfer, document and cut identities, [training overlap](DATA.md#text-continuation-overlap) |
+| `transfer-control` | 1,200 | Control A, matching source and panels |
+| `transfer-confluence` | 1,200 | Original III.1, matching source and panels |
+| `transfer-corrected` | 1,200 | Corrected endpoint, paired observations, completion overlap strata and intervals |
+
+Use one clean executable revision throughout the four transfer evaluations. Their scope is 768 scenarios and 5,696 presentations. Development has 5,689. Do not exchange those panels. Depth-two document losses must agree exactly with each original review. Independently verify the six compared role and depth conditions over the same eight groups of twelve queries each. The paired calculations are charged to the applicable diagnostic or final transfer row. Keep generated text out of the records and retain private observation-level grades. A missing result never counts as a completed job.
+
 **Post-reboot training is complete.** Row 409 used the original review approval. Never replay the approval or re-enter the 26,344 restart path. [Evidence](PERFORMANCE.md#post-reboot-recovery) · [Status and next operation](CONFLUENCE.md). The 407 restart procedure is spent. Preserve III at 25,175.
 
 **Confluence.** Use `uv run --frozen python -m scripts.confluence status` for the successor. The original III status remains the rollback record. Use the exact detached source recorded with each ticket. The successor shares the original global compute and III run locks. Proposals bind the complete release source, historical parent, auxiliary archive, ledger tail, remaining allowance, checkpoint, data and operation. Each run recomputes its signed proposal before use. Preserve both rolls and do not replay a completed or uncovered application. See the [release](CONFLUENCE.md) for current scope.

@@ -199,3 +199,26 @@ class Native(unittest.TestCase):
             self.assertEqual(prediction[0], t)
             self.assertEqual(len(prediction), 16)
             self.assertTrue(all(0 <= t < model.config.model.vocab for t in prediction))
+
+
+class PairedDepth(unittest.TestCase):
+    def test_differences_keep_presentations_together(self):
+        from scripts.confluence_analysis.transfer import depth_effects
+
+        roles = {}
+        data = {}
+        for f in ("ordinary", "away", "deducted"):
+            roles[f] = dict(hits=[6] * 32)
+            for i in (1, 2, 3):
+                hits = [6] * 8
+                hits[0] += i - 2
+                data[f"{f}/{i}"] = dict(hits=hits, n=96, joint=sum(hits), groups=8)
+        out = depth_effects(data, roles)
+        self.assertEqual(len(out), 6)
+        self.assertEqual(out["ordinary/1"]["losses"], 1)
+        self.assertEqual(out["away/3"]["gains"], 1)
+        self.assertEqual(out["deducted/3"]["n"], 8)
+        self.assertAlmostEqual(out["ordinary/3"]["delta"], 1 / 96)
+        data["ordinary/2"]["hits"][:2] = [5, 7]
+        with self.assertRaises(ValueError):
+            depth_effects(data, roles)

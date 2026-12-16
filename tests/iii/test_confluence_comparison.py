@@ -61,6 +61,17 @@ class Comparison(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     report.verify(data)
 
+    def test_scope_remains_distinct(self):
+        for name, arm in self.x["standard"].items():
+            with self.subTest(arm=name):
+                report.verify_standard(arm)
+                with self.assertRaises(ValueError):
+                    report.verify_denominators(arm, 5696)
+                changed = deepcopy(arm)
+                changed["official"]["eligible"] = not changed["official"]["eligible"]
+                with self.assertRaises(ValueError):
+                    report.verify_standard(changed)
+
     def test_graphs(self):
         for k, svg in graphs.graphs(self.x).items():
             self.assertEqual(

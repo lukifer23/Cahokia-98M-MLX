@@ -123,6 +123,32 @@ def prepare(job, refs, corpus, engine, archive, done):
     return dict(study=spec), admit.allocation(last.config)
 
 
+def depth_effects(depth, roles):
+    """Keep both displays and all six directed queries together in each paired group."""
+    out = {}
+    for form in ("ordinary", "deducted", "away"):
+        middle = depth[form + "/2"]["hits"]
+        if middle != roles[form]["hits"][:8]:
+            raise ValueError("depth-two outcomes differ from the role panel")
+        for d in (1, 2, 3):
+            key = f"{form}/{d}"
+            v = depth[key]
+            if (
+                v["groups"] != 8
+                or v["n"] != 96
+                or len(v["hits"]) != 8
+                or sum(v["hits"]) != v["joint"]
+                or any(type(z) is not int or not 0 <= z <= 12 for z in v["hits"])
+            ):
+                raise ValueError("incorrect paired depth support")
+            if d != 2:
+                out[key] = standard.changes(
+                    [(a - b) / 12 for a, b in zip(v["hits"], middle, strict=True)],
+                    "matched-depth/" + key,
+                )
+    return out
+
+
 def diagnose(
     plan,
     source,
@@ -192,6 +218,22 @@ def diagnose(
         raise ArithmeticError("unmatched corrected event derivatives")
     out["corrected_derivatives"] = alternate
     progress("corrected-derivatives")
+    from . import supplement
+
+    out["paired"] = {}
+    out["depth_effects"] = {
+        "corrected": depth_effects(out["depth"], out["roles"]["summary"])
+    }
+    for arm, ref in refs.items():
+        prior = managed.evidence(done["inspect-" + arm])["data"]
+        if prior["source"] != ref.describe():
+            raise ValueError("wrong diagnostic reference")
+        out["paired"][arm] = supplement.paired(prior, out)
+        out["depth_effects"][arm] = depth_effects(
+            prior["depth"], prior["roles"]["summary"]
+        )
+        guard()
+    progress("paired")
     return out
 
 
@@ -242,6 +284,55 @@ def evaluate_transfer(plan, i, source, net, corpus, guard, progress):
         result["overlap"] = hits
         progress("overlap")
     return result
+
+
+def transfer_record(i, plan, source, data):
+    key = data["transfer"]
+    record = check(read_json(managed.home() / "transfer" / (key + ".json")), key)
+    verify_scope(record, plan["study"]["transfer"])
+    standard.transfer(record)
+    if (
+        record["binding"]
+        != dict(binding(source.run, source.state), decision=plan["identity"], ledger=i)
+        or data["source"] != source.describe()
+        or data["depths"]["2"]["documents"] != record["documents"]
+    ):
+        raise ValueError("unmatched native transfer record")
+    c = data["completion"]
+    if completion.summarize(c["rows"], plan["study"]["completion"]) != c["summary"]:
+        raise ValueError("inconsistent natural generation")
+    return record
+
+
+def contrasts(plan, i, source, refs, out, done, guard):
+    """Charge the paired resampling to the final transfer job."""
+    spec = plan["study"]
+    after = transfer_record(i, plan, source, dict(out, source=source.describe()))
+    samples = out["completion"]["rows"]
+    effects = {}
+    completion_effects = {}
+    overlap_counts = {}
+    for arm in ARMS[:-1]:
+        guard()
+        row = done["transfer-" + arm]
+        prior = managed.ticket(row)
+        d = managed.evidence(row)["data"]
+        if prior["study"] != dict(spec, arm=arm) or prior["scripts"] != plan["scripts"]:
+            raise ValueError("unpaired transfer condition")
+        if arm == "parent":
+            patterns = d["overlap"]
+        before = transfer_record(row, prior, refs[arm], d)
+        old = d["completion"]["rows"]
+        overlap_counts[arm] = overlap.stratified(patterns, old)
+        effects[arm] = standard.paired_transfer(before, after)
+        guard()
+        completion_effects[arm] = completion.paired(old, samples)
+    overlap_counts["corrected"] = overlap.stratified(patterns, samples)
+    return dict(
+        paired=effects,
+        completion_effects=completion_effects,
+        overlap_counts=overlap_counts,
+    )
 
 
 def run(plan, refs, corpus, engine, archive, done, i, guard):
@@ -340,6 +431,9 @@ def run(plan, refs, corpus, engine, archive, done, i, guard):
         )
     else:
         out = evaluate_transfer(plan, i, source, stepper.model, corpus, guard, progress)
+        if arm == "corrected":
+            out.update(contrasts(plan, i, source, refs, out, done, guard))
+            progress("paired")
     if digests(stepper.model, stepper.opt) != source.state["tensors"]:
         raise ArithmeticError("evaluation changed a restored tensor")
     if policy() != settings["policy"] or admit.policy() != settings["protocol"]:

@@ -113,6 +113,19 @@ The [resolved exposure audit](../../scripts/confluence_analysis/material.py) rec
 
 Run commands from the checkout with `uv run --frozen python -m cahokia.iii`. All campaign artifacts live in a separate `$CAHOKIA_HOME/iii`. No historical shard, tokenizer, evaluation artifact or native executable supplied in data is loaded. `tests/iii/support.py` creates a complete small public catalog from authored ASCII word combinations and Python definitions, with a real JSONL file, Parquet file, attribution and reserved splits. It exercises the wire format. It is unsuitable as a language quality corpus.
 
+### Source revision and age
+
+The December 16 followup compared the signed catalog of training data `986ded17035af0535ea1689a684917651d5bb3b413614adbe2c482e5aa1cc298` with the [acquisition allowlist](../../src/cahokia/iii/acquire.py) and public dataset repository metadata. All **18 of 18** paths, pinned revisions and LFS SHA-256 entries agreed. The registered tokenizer digest agreed with the catalog manifest. This was a metadata comparison. Row 368 previously verified the full local upstream files.
+
+| Input | Files | Revision metadata, UTC | Interpretation |
+|---|---:|---|---|
+| [CodeParrot Clean](https://huggingface.co/api/datasets/codeparrot/codeparrot-clean/commits/9456261576d61e16b127fc97699663d6bf75b52a) | 3 | 2026-12-02 | The commit updated Parquet files. The authors [described the cleaned GitHub extraction in December 2021](https://huggingface.co/blog/codeparrot). There is no per-file repository date in the selected fields. |
+| [English Wikipedia](https://huggingface.co/api/datasets/wikimedia/wikipedia/revision/b04c8d1ceb2f5cd4588862100d08de323dccfbaa) | 3 | 2024-01-09 | The paths select the 2023-11-01 snapshot. |
+| [Common Pile Stack Exchange](https://huggingface.co/api/datasets/common-pile/stackexchange/revision/5ec3aa2e65b7c61b7c18f1ff18ccbc4d3279a23c) | 7 | 2025-06-06 | The [source description](https://huggingface.co/datasets/common-pile/stackexchange) identifies community dumps from December 2024 and older material. |
+| [LibreTexts](https://huggingface.co/api/datasets/common-pile/libretexts_filtered/revision/70388bca52b4a93515e14b1d56618fd7944988fd), [Pressbooks](https://huggingface.co/api/datasets/common-pile/pressbooks_filtered/revision/1a1d3b50d77f834370f8eb4c0d174668dd1676bb), [OER Commons](https://huggingface.co/api/datasets/common-pile/oercommons_filtered/revision/506b6159dadcbc0dc67611cea024eedb04232fb2) and [open-access books](https://huggingface.co/api/datasets/common-pile/doab_filtered/revision/defb24ca72ef6aba6ce0228b669eec06dcfbffbc) | 5 | 2025-06-06 | Publication dates of the underlying texts vary. |
+
+The three Python shards supply 112,108,750 targets across the full stream. The 24 Python development groups come from those same upstream shards. Lower loss or better continuation on those groups cannot establish current API knowledge. Retain the common sample and source filters for these comparisons. Recency remains an independent limitation.
+
 ## Approved local sources
 
 Place an operator-reviewed `catalog.json` and immutable local JSONL and/or Parquet files inside `iii/input/NAME/`. Use one lowercase slug per immutable build. The catalog has exactly these keys.

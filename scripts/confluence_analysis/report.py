@@ -116,7 +116,7 @@ def comparison(done):
     )
 
 
-def verify_standard(arm):
+def verify_denominators(arm, presentations):
     c = arm["counts"]["total"]
     f = arm["counts"]["family"]
     s = arm["conditions"]
@@ -172,11 +172,15 @@ def verify_standard(arm):
                 if sum(entry[k][field] for k in keys) != value:
                     raise ValueError("inconsistent numerical strata")
     if (
-        arm["presentations"] != 5689
+        arm["presentations"] != presentations
         or arm["language"]["pooled"]["labels"] != 209164
         or any(v["groups"] != 24 for k, v in arm["language"].items() if k != "pooled")
     ):
         raise ValueError("unmatched development support")
+
+
+def verify_standard(arm):
+    verify_denominators(arm, 5689)
     p = arm["primary"]
     minimum = minimums(0)
     criteria = {k: p[k]["hits"] >= v for k, v in minimum.items()}
