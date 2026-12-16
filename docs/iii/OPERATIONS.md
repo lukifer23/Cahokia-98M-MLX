@@ -4,6 +4,10 @@
 
 **Confluence.** Use `uv run --frozen python -m scripts.confluence status` for the successor. The original III status remains the rollback record. Use the exact detached source recorded with each ticket. The successor shares the original global compute and III run locks. Proposals bind the complete release source, historical parent, auxiliary archive, ledger tail, remaining allowance, checkpoint, data and operation. Each run recomputes its signed proposal before use. Preserve both rolls and do not replay a completed or uncovered application. See the [release](CONFLUENCE.md) for current scope.
 
+## Confluence throughput replay
+
+Run `uv run --frozen python -m scripts.confluence_analysis.training` to check the [public block arithmetic](PERFORMANCE.md#first-resumed-throughput-block). With the private campaign present, add `--private` to verify ticket 408, the restore receipt and the fixed prefix from 26,345 through 26,728 against the chain anchor, seal and aggregate. This command reads no weights, never advances a cursor and does not certify the rest of the journal. Full replay still requires both locks released.
+
 ## Operand evidence replay
 
 **Closed at ledger row 398.** Stage zero and the original optimizer, corpus, tokenizer and all production generations remain at the preceding handoff. Preserve the ten decisions, receipts and their read-only restores, along with the two small parameter archives. The final wording gate failed. There is no eligible eleventh job. Do not rerun `propose`, `run`, release jobs or optimizer steps with the spent studies.

@@ -18,6 +18,14 @@ On December 16 at 03:27 UTC, decision `7a2a635b8a388a86b3c2e088e1f665c85b1acbbfa
 
 The restart test compares the same no-gradient evaluation before and after restoring. The training step uses a separately compiled value-and-gradient function. Its loss differed by 0.00027943 on the identical work digest. The two paths also differed on rows 406 and 407. The cold step took 18.054 synchronized seconds. Use whole blocks to assess speed. These observations establish recovery only.
 
+### First resumed throughput block
+
+The first 384 updates after the restore (26,345–26,728) supplied 1,441,792 natural targets in 352 text steps and 32 event steps. They took 468.317 synchronized seconds. The measured rate of **3,078.66 targets/s** was 92.45% of control A's 3,330.12, triggering the 5% investigation. The stop rule requires two consecutive blocks at or below 90%. The rate includes every cold step.
+
+Six stream and depth combinations ran for the first time in this process. Their first calls took 36.474 seconds together, 30.808 seconds more than the sum of the six within-block warm medians. Substituting those medians gives a **hypothetical** 3,295.45 targets/s. That calculation describes how much of the gap aligns with first calls. It does not isolate compilation cost, change the measured rate or enter the stop decision. The first depth-three text and event updates accounted for 18.054 and 13.587 seconds.
+
+Clipping applied on 332/352 text steps and 25/32 event steps. Every event step carried nonzero gradients in the selector, blend, reader, writer, bridge, clock and shared pair. [Aggregate](../figures/iii-confluence-resume.json) · [Reproduction](OPERATIONS.md#confluence-throughput-replay). This sample describes applied steps. Check the live status for the durable generation.
+
 ## Confluence at the system update pause
 
 Rows 406 and 407 cover updates 25,176 through 26,344. All 1,169 journal entries matched the sealed work in order and the last receipt matched the durable checkpoint chain. The 1,071 natural batches contained **4,386,816 targets**. Across both streams, synchronized steps took 1,357.58 seconds, or 3,231 natural targets/s. Including qualification and training overhead gives **3,117 targets/s** over 1,407.23 charged seconds. The separate seal cost 7.76 seconds.

@@ -1,0 +1,52 @@
+{
+  "block": {
+    "clipped": {
+      "event": 25,
+      "text": 332
+    },
+    "cold": 6,
+    "cold_seconds": 36.473748666000006,
+    "control": 3330.123321855781,
+    "diagnostic": true,
+    "end": 26728,
+    "estimated_excess": 30.807967894500052,
+    "estimated_warm_rate": 3295.453889769003,
+    "event_nonzero": {
+      "blend": 32,
+      "bridge": 32,
+      "clock": 32,
+      "embedding": 32,
+      "final_norm": 32,
+      "message": 25,
+      "outer": 32,
+      "reader": 32,
+      "selector": 32,
+      "shared": 32,
+      "writer": 32
+    },
+    "rate": 3078.664489783092,
+    "relative": 0.924489633635382,
+    "slow": false,
+    "start": 26345,
+    "streams": {
+      "event": 32,
+      "text": 352
+    },
+    "synchronized_seconds": 468.3173514959994,
+    "warm_medians": {
+      "event/1": 0.6608384380000416,
+      "event/2": 0.7155575204999991,
+      "event/3": 0.7738744999999767,
+      "text/1": 1.020791749999944,
+      "text/2": 1.1711368339999808,
+      "text/3": 1.3235817290000114
+    }
+  },
+  "chain": "0d1c0d135eb09d22c48660ce4226d747afd0c4c669a1a660e65dba33e8980273",
+  "checkpoint": "b8ff51c9892a9e92689c34dae0c8d666c36494c900b1a85e3b66b46caa4e4ff4",
+  "decision": "7a2a635b8a388a86b3c2e088e1f665c85b1acbbfafa920099961e142fc3a6d65",
+  "ledger": 408,
+  "restored": "a9f9e64631d6c54dc7a06d85c455a33e1acd2ba6e5cf27db04871641fcdc7113",
+  "revision": "8efc9fdf03e0f5bd7c7e2b383d7e779910162ede",
+  "version": "confluence-resumed-block-v1"
+}

@@ -4,6 +4,12 @@
 
 `protocol.py` registers a Standard (two-pass) development review of 64 independent generated roots per family. Each root retains all its dependent observations. Source, config, corpus, tokenizer, ordered scenarios, presentation conditions, language groups and checkpoint identities travel with each private receipt. Only a full native Standard receipt can support advancement. A smaller engineering pass exercises the same generation and scoring code. It is ineligible for a decision. The transfer namespace uses other names and layouts, domains and reserved values. Neither namespace accesses a historical or sealed set.
 
+## Supplementary analysis for Confluence
+
+The [paired analysis](../../scripts/confluence_analysis/standard.py) uses the same ordered development scenarios, presentation labels, reference documents, tokenizer, evaluator and rehearsal inputs. The model lineage and configuration deliberately differ. Compare the integrated successor separately with its parent and with control A. Keep the original ten foundation checks and thirteen companion predicates in force.
+
+For a presentation rate, form differences on the same requests within each scenario. Resample whole scenarios within each family with replacement 2,000 times and divide each summed difference by its corresponding summed denominator. Retain scenarios with no applicable request in a mixed family. For a root flag use the registered whole-root interval. Count a root's net gain, tie or loss once. In the supplementary two-pair action analysis require both a clean direct response and supported exact autonomous computation on the corresponding pair. The official action flag still uses the first pair. Language changes include both the relative byte-pooled difference and uncertainty on the mean paired difference in group BPB. These intervals quantify sampled groups at fixed checkpoints and exclude training-seed variability.
+
 ## Generation and evidence
 
 `inference.generate` accepts the prompt, clock, depth and response bound. The first unconstrained prediction may request a call. In that case the first invocation at the tool marker predicts a tape. A strict parser resolves the visible operands, the bounded Wasmtime module executes once and independent integer arithmetic verifies every write. Failed calls return explicit status. No token mask repairs generation. A later control other than end-turn is invalid. Keep length limits, malformed integers and failures in denominators.
