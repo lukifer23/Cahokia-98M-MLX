@@ -20,6 +20,12 @@ First check local ownership with `uv run --frozen python -m scripts.confluence_a
 
 This procedure covers the separately admitted followup jobs. It cannot settle a missing ticket, an open historical experiment, an unexplained change in a durable generation or an orphan journal. It never relaunches a live worker. [The isolated test](../../tests/iii/test_confluence_interruption.py) terminates a child process with an open temporary SQLite ledger, reopens it through the real account manager, then verifies the ancestry and rejects an incorrect charge.
 
+### Successor journal audit
+
+The [separate recovery verifier](../../scripts/confluence_next/recovery.py) authenticates the actual start named by each approval, every preceding publication and every applied step from the original fork. Accept the single external-parent roll only immediately after the first update. Thereafter require both inspected rolls and check the pin when present. Require the exact sealed work, cursor, rates, elapsed validation clock, norm and clipping rule. Preserve a torn final line by hashing the entire interrupted journal. Reject changed files, an unexplained missing publication, a missing completed application or a mismatched durable head.
+
+A managed stop has equal applied and durable counters. An abandoned process can have applied records after its last durable state. In that case the next decision must include their original ordered identities. Reconstituting the missing in-memory state must reproduce every complete row's work, losses, gradient groups, clipping and exposure exactly from the last verified tensors before new work. Keep all original rows and charge all reconstruction time. This audit is for new successor work. The original 407 recovery contract remains frozen.
+
 ### Confluence storage projections
 
 The [projection](../../scripts/confluence_analysis/reserves.py) charges allocated inodes once. Every proposal reserves 128 MiB for evidence, the full 2 GiB working room, a 15 GiB physical floor and future production rotation. A read-only inspection has zero successor growth and no storage extension. A new training branch must also count its own two rolls, the effect of retaining another pin, and any existing links before reclaiming space. Never assume an attached milestone will free space at rotation.
