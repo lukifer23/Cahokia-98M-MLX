@@ -1,6 +1,6 @@
 # Cahokia · Recurrent language modeling on Apple Silicon
 
-**[III.1 Confluence](docs/iii/CONFLUENCE.md) · Recovered on December 16.** The M3 Pro restored the exact model, optimizer and next loss after the system update. The first new save covers update **26,345**. The matched target is 28,247. [Recovery evidence](docs/iii/PERFORMANCE.md#post-reboot-recovery) · [Current handoff](docs/iii/PROGRESS.md). III at 25,175 remains the rollback.
+**[III.1 Confluence](docs/iii/CONFLUENCE.md) · Matched training complete.** The integrated candidate reached **28,247** on the same natural work as control A. The full review restored the saved model, optimizer and next loss exactly. The eligibility decision is pending. [Training measurements](docs/iii/PERFORMANCE.md#matched-metal-window) · [Current handoff](docs/iii/PROGRESS.md).
 
 **[Health at 26,881](docs/iii/PERFORMANCE.md#health-at-26881).** On the same small sample, supported exact replies rose from 2 to 10 of 23 while verified-return exact replies fell from 22 to 20 of 24. This is one scenario per family. The full development comparison is pending.
 

@@ -4,7 +4,7 @@
 
 The [integrated successor](docs/iii/CONFLUENCE.md) adds a learned operand selector with a signed residual gate and a learned remaining-width projection to the original foundation. Its 79,968,063 parameters include 21,823 additional trainable values. The original III checkpoint and optimizer remain available for rollback.
 
-Following the system update, [row 408](docs/iii/PERFORMANCE.md#post-reboot-recovery) reproduced the next loss exactly and saved the first resumed update at 26,345. At 25,351 a small [health sample](docs/iii/PERFORMANCE.md#confluence-at-the-system-update-pause) showed four false calls in 18 direct requests, all on one scenario. The [second check](docs/iii/PERFORMANCE.md#health-at-26881) on the same inputs at 26,881 had zero false calls and ten supported exact computations of 23. Full development review at 28,247 is pending. The candidate remains at stage zero.
+Following the system update, [row 408](docs/iii/PERFORMANCE.md#post-reboot-recovery) reproduced the next loss exactly and saved the first resumed update at 26,345. At 25,351 a small [health sample](docs/iii/PERFORMANCE.md#confluence-at-the-system-update-pause) showed four false calls in 18 direct requests, all on one scenario. The [second check](docs/iii/PERFORMANCE.md#health-at-26881) on the same inputs at 26,881 had zero false calls and ten supported exact computations of 23. The [matched training window](docs/iii/PERFORMANCE.md#matched-metal-window) completed at 28,247. The native development review has restored that endpoint. The candidate remains at stage zero.
 
 ## Cahokia III · Production experiment
 

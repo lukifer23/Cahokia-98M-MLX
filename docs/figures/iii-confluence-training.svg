@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 490" role="img" aria-labelledby="title desc">
+<title id="title">One training schedule across the reboot</title>
+<desc id="desc">Rates include all 3,072 updates. The dot shows synchronized speed, the square includes all charged training time.</desc>
+<rect width="1120" height="490" fill="#f6f8fa" rx="14"/>
+<g font-family="-apple-system,BlinkMacSystemFont,DejaVu Sans,sans-serif">
+<text x="32" y="38" text-anchor="start" font-size="15" font-weight="650" fill="#45617b">CAHOKIA    /    III.1      •      METAL TRAINING</text>
+<text x="32" y="82" text-anchor="start" font-size="32" font-weight="650" fill="#173150">One training schedule across the reboot</text>
+<text x="32" y="117" text-anchor="start" font-size="18" font-weight="450" fill="#173150">Throughput in natural targets per second, including the time spent on procedural updates.</text>
+<text x="32" y="164" text-anchor="start" font-size="16" font-weight="650" fill="#173150">Training interval</text>
+<text x="228" y="164" text-anchor="start" font-size="16" font-weight="650" fill="#173150">Charged time</text>
+<text x="920" y="164" text-anchor="start" font-size="16" font-weight="650" fill="#a64517">Charged</text>
+<text x="1015" y="164" text-anchor="start" font-size="16" font-weight="650" fill="#006b65">Synced</text>
+<text x="370.0" y="164" text-anchor="middle" font-size="15" font-weight="450" fill="#45617b">3,000</text>
+<path d="M370.0 181L370.0 383" stroke="#ccd8e2" stroke-width="1"/>
+<text x="493.0" y="164" text-anchor="middle" font-size="15" font-weight="450" fill="#45617b">3,100</text>
+<path d="M493.0 181L493.0 383" stroke="#ccd8e2" stroke-width="1"/>
+<text x="616.0" y="164" text-anchor="middle" font-size="15" font-weight="450" fill="#45617b">3,200</text>
+<path d="M616.0 181L616.0 383" stroke="#ccd8e2" stroke-width="1"/>
+<text x="739.0" y="164" text-anchor="middle" font-size="15" font-weight="450" fill="#45617b">3,300</text>
+<path d="M739.0 181L739.0 383" stroke="#ccd8e2" stroke-width="1"/>
+<text x="862.0" y="164" text-anchor="middle" font-size="15" font-weight="450" fill="#45617b">3,400</text>
+<path d="M862.0 181L862.0 383" stroke="#ccd8e2" stroke-width="1"/>
+<text x="32" y="211" text-anchor="start" font-size="18" font-weight="650" fill="#173150">Before reboot</text>
+<text x="32" y="233" text-anchor="start" font-size="15" font-weight="450" fill="#52697f">25,176–26,344</text>
+<text x="228" y="216" text-anchor="start" font-size="17" font-weight="450" fill="#173150">1,407.2 s</text>
+<path d="M514.3398100133556 211L654.5683808457724 211" stroke="#7b91a6" stroke-width="4"/>
+<rect x="506.33981001335565" y="203" width="16" height="16" fill="#a64517" rx="2"/>
+<circle cx="654.5683808457724" cy="211" r="8.5" fill="#006b65"/>
+<text x="920" y="216" text-anchor="start" font-size="18" font-weight="650" fill="#a64517">3,117</text>
+<text x="1015" y="216" text-anchor="start" font-size="18" font-weight="650" fill="#006b65">3,231</text>
+<text x="32" y="284" text-anchor="start" font-size="18" font-weight="650" fill="#173150">After reboot</text>
+<text x="32" y="306" text-anchor="start" font-size="15" font-weight="450" fill="#52697f">26,345–28,247</text>
+<text x="228" y="289" text-anchor="start" font-size="17" font-weight="450" fill="#173150">2,257.0 s</text>
+<path d="M575.1841693465378 284L672.1837977820217 284" stroke="#7b91a6" stroke-width="4"/>
+<rect x="567.1841693465378" y="276" width="16" height="16" fill="#a64517" rx="2"/>
+<circle cx="672.1837977820217" cy="284" r="8.5" fill="#006b65"/>
+<text x="920" y="289" text-anchor="start" font-size="18" font-weight="650" fill="#a64517">3,167</text>
+<text x="1015" y="289" text-anchor="start" font-size="18" font-weight="650" fill="#006b65">3,246</text>
+<text x="32" y="357" text-anchor="start" font-size="18" font-weight="650" fill="#173150">Full window</text>
+<text x="32" y="379" text-anchor="start" font-size="15" font-weight="450" fill="#52697f">25,176–28,247</text>
+<text x="228" y="362" text-anchor="start" font-size="17" font-weight="450" fill="#173150">3,664.2 s</text>
+<path d="M551.8172534722237 357L665.4658153717149 357" stroke="#7b91a6" stroke-width="4"/>
+<rect x="543.8172534722237" y="349" width="16" height="16" fill="#a64517" rx="2"/>
+<circle cx="665.4658153717149" cy="357" r="8.5" fill="#006b65"/>
+<text x="920" y="362" text-anchor="start" font-size="18" font-weight="650" fill="#a64517">3,148</text>
+<text x="1015" y="362" text-anchor="start" font-size="18" font-weight="650" fill="#006b65">3,240</text>
+<path d="M32 403L1088 403" stroke="#ccd8e2" stroke-width="1"/>
+<text x="32" y="435" text-anchor="start" font-size="16" font-weight="450" fill="#173150">Squares include restore, checks and saves on training rows 406–408. Circles use synchronized step time.</text>
+<text x="32" y="463" text-anchor="start" font-size="16" font-weight="450" fill="#45617b">The full rate uses total targets divided by total seconds. The reboot and separate review are outside both clocks.</text>
+</g>
+</svg>

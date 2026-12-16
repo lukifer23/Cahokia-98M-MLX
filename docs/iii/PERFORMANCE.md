@@ -1,5 +1,27 @@
 # Cahokia III engineering measurements
 
+## Matched Metal window
+
+The reboot preserved the original natural cursor, event schedule and optimizer. The [pause](../figures/iii-confluence.json) and [completed aggregate](../figures/iii-confluence-training.json) include the same rows 406–407. Subtract the prefix exactly once. The three training rows include qualification and exclude the separate preparation and review rows.
+
+![Charged and synchronized rates before and after the reboot](../figures/iii-confluence-training.svg)
+
+| Interval | Updates | Natural targets | Event rows | Charged seconds | Synchronized targets/s | Charged targets/s |
+|---|---:|---:|---:|---:|---:|---:|
+| Before reboot | 1,169 | 4,386,816 | 1,568 | 1,407.226 | 3,231.4 | 3,117.3 |
+| Row 408 | 1,903 | 7,147,520 | 2,528 | 2,257.005 | 3,245.7 | 3,166.8 |
+| Full window | 3,072 | 11,534,336 | 4,096 | 3,664.231 | 3,240.2 | 3,147.8 |
+
+The model reached stage zero update 28,247 with 106,000,384 natural targets, 25,879 text steps and 2,352 fresh event updates. Its final matched interval used 2,816 text and 256 event steps. Across the three training rows the peak MLX allocation was 2,596,456,159 bytes. The eight saves took 32.60 seconds, with 8.43 seconds recorded for restoration and migration. Charged throughput accounts for that time.
+
+The median text gradient norm was 1.172, with clipping on 2,552/2,816 updates and a median multiplier of 0.854. Event gradients had median norm 3.024, with clipping on 235/256 updates and a median multiplier of 0.331. Clipping frequency alone cannot identify which loss, if any, limits learning.
+
+Training loss per natural label averaged 3.6467 nats. Each event objective has its own denominator. The assistant loss was 0.1937 over 16,618 labels, program fields 0.2928 over 7,584 labels and numerical places 0.1770 over 8,813 labels. The 3,584 routing labels are part of the assistant total.
+
+Sampled median event-step changes relative to the starting weight norm were blend 0.690%, selector convolution 0.297%, remaining-width projection 0.440%, writer 0.114%, reader output 0.145%, clock 0.141%, block 5 query 0.317%, block 0 query 0.268%. The two new zero-initialized tensors have 12 ratios because the first denominator was zero. The others have 13. These observations measure local movement on selected updates. Cumulative displacement requires comparing the endpoint with its initialization.
+
+Run `uv run --frozen python -m scripts.confluence_analysis.window` to recompute the resumed totals on public data. Add `--render` to regenerate the figure. The [earlier recovery checks](#post-reboot-recovery) and small health samples retain their original denominators.
+
 **Confluence migration.** The [integrated successor](CONFLUENCE.md) preserves all 119 compatible weight tensors and all 160 optimizer entries. Fourteen new Adam slots start at zero. Qualification consumed 90.575 active seconds on Metal including restores, checks and two saves. Its peak MLX allocation was 2,595,841,753 bytes. The largest writer discrepancy in the post-qualification cached event check was 0.00562 rounded up. These are engineering measurements.
 
 ## Post-reboot recovery

@@ -1,5 +1,11 @@
 # Cahokia III.1 Confluence
 
+## Matched endpoint · December 16
+
+Row 408 completed the remaining 1,903 updates on `8efc9fdf03e0f5bd7c7e2b383d7e779910162ede`. The immutable endpoint is `92468c7851ff87c79b67d8f58f85552ae7f2ee3c0851d55d79d7e9ea76a0ab86` at 28,247. The previous generation at 27,371 is `b361d55804633cb2738327959598954fb95b2b836863dee7cee4dae14194800a`. Both rolling snapshots and the endpoint pin passed integrity inspection. Journal head `be9a932e0e33bf71eb604692e9b20321d9724e25aac504238e2054998067780b` covers all 3,072 applied updates on the existing lineage. See the [training aggregate](../figures/iii-confluence-training.json) and [measurements](PERFORMANCE.md#matched-metal-window).
+
+The review used a fresh approval on the same clean revision. At admission, row 409 reproduced the saved work, optimizer and loss on the first attempt. Its scope is 768 independent development scenarios, 5,689 presentations and 168 validation documents plus the registered focused comparisons. Preserve the pin and leave stage zero unchanged until all original and companion checks are resolved. Use local status for actual ownership. The following recovery handoffs are historical.
+
 ## Post-reboot handoff · December 16 at 03:28 UTC
 
 **The 407 recovery decision has been used.** Row 408 owns the matched continuation. Its first covering save at 26,345 followed an [exact fresh-process restore](PERFORMANCE.md#post-reboot-recovery). Only the local status command gives current ownership and progress.
