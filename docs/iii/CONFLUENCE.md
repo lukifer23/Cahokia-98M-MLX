@@ -1,5 +1,15 @@
 # Cahokia III.1 Confluence
 
+## Post-reboot handoff · December 16 at 03:28 UTC
+
+**The 407 recovery decision has been used.** Row 408 owns the matched continuation. Its first covering save at 26,345 followed an [exact fresh-process restore](PERFORMANCE.md#post-reboot-recovery). Only the local status command gives current ownership and progress.
+
+```sh
+uv run --frozen python -m scripts.confluence status
+```
+
+While either lock is held, leave the worker and its source intact. Once both release, verify the ledger, both rolls, journal and endpoint pin. A complete matched endpoint requires a fresh review decision. An interruption requires reconciliation and a new decision linked to the actual boundary. Never run the historical resume recipe again. The original deadline remains 12:30:03 UTC.
+
 ## System update handoff · December 16, 2026 at 03:02:52 UTC
 
 **Paused cleanly at 26,344.** No running worker, uncovered updates or open compute session. Both locks released. The integrated release at `89b0975bd001bd60e27ba84a6678586cbdd537ce` completed material admission on 405, 64 qualification updates on 406, then a fresh-process restore and 1,105 further steps on 407. The managed signal wrote the closing boundary before exit. The ledger marks the attempt completed, while the work is paused. Both rolls, tensor inventories and the journal through the saved chain have been verified. Keep the local private campaign home intact across the OS update. Git contains no checkpoint.
@@ -36,6 +46,8 @@ After update 28,247 require the full native Standard foundation gates, pooled an
 Stop on integrity or resource failure. Diagnose a 5% synchronized slowdown and stop on two consecutive 384-step blocks below or at 90% of matched control. The first 64 integrated steps are part of the 3,072. Require verified recovery, live gradients and a fresh-process next-work comparison. No indefinite extensions, new protected material or replacement of III.
 
 ### Exact reboot procedure
+
+**Historical record only.** The following commands document the one-use transition completed on row 408.
 
 Use a clean checkout of main with the 407 recovery command and live status fields, the original private home and frozen dependencies. The supervisor verifies the original source separately from the fresh decision. After the OS update check that the Mac has rebooted, AC is connected and the campaign has no active owner. Check the original deadline before starting. The manager requires more than 6,300 elapsed seconds left for the continuation and review reserve, so submit before 10:45:03 UTC (04:45:03 Central) on December 16.
 

@@ -1,6 +1,8 @@
 # Cahokia · Recurrent language modeling on Apple Silicon
 
-**[III.1 Confluence](docs/iii/CONFLUENCE.md)** paused safely for an OS update at **26,344**, with 1,903 matched steps remaining. III at 25,175 remains the verified rollback. See the [current handoff](docs/iii/PROGRESS.md).
+**[III.1 Confluence](docs/iii/CONFLUENCE.md) · Recovered on December 16.** The M3 Pro restored the exact model, optimizer and next loss after the system update. The first new save covers update **26,345**. The matched target is 28,247. [Recovery evidence](docs/iii/PERFORMANCE.md#post-reboot-recovery) · [Current handoff](docs/iii/PROGRESS.md). III at 25,175 remains the rollback.
+
+![Early health sample at 25,351 on identical requests. More required calls coincided with fewer supported exact answers.](docs/figures/iii-confluence-health.svg)
 
 **Cahokia III passed all 10 [foundation science checks](docs/iii/PERFORMANCE.md#foundation-science-review-at-25175).** The M3 Pro run remains stopped at update 25,175 after 94,466,048 natural targets and 33,536 fresh procedural examples. Standard copied 63/64 numbers and answered both the genuine and substituted result exactly on 40/64 roots. On the same 84 documents used at two hours, bits per byte improved from 1.72288 to 1.47347.
 

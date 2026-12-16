@@ -1,6 +1,6 @@
 # Cahokia research figures
 
-**Cahokia III.1** · [Confluence training and health aggregates](iii-confluence.json) · [Measured exposure, limitations and reproduction](../iii/PERFORMANCE.md#confluence-at-the-system-update-pause). Partial window through update 26,344. The health sample was taken at 25,351.
+**Cahokia III.1** · [Confluence training and health aggregates](iii-confluence.json) · [Measured exposure, limitations and reproduction](../iii/PERFORMANCE.md#confluence-at-the-system-update-pause). Partial window through update 26,344. The [early health chart](iii-confluence-health.svg) shows the sample at 25,351. Rebuild from the public aggregate with `uv run --frozen python -m scripts.iii_confluence_figure`. The [first new save](../iii/PERFORMANCE.md#post-reboot-recovery) covers 26,345.
 
 **Cahokia III** · [Operand selection](iii-operand.svg) and [wording transfer](iii-roles.svg) · [Anonymous root counts](iii-operand.json) · [Paired wording results](iii-roles.json) · [Public replay and private verification](../iii/OPERATIONS.md#operand-evidence-replay). These comparisons keep the production model frozen. The earlier [three-record comparison](iii-three-record.svg) used two separate training successors.
 

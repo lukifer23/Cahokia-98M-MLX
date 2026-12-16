@@ -8,6 +8,10 @@ The operator approved active III development on December 14, 2026 and clarified 
 
 ## Current decision
 
+The [integrated comparison](CONFLUENCE.md) resumed on row 408 from the authenticated 26,344 checkpoint. Finish the sealed 3,072 applications before Standard and its companion review. The separate operand study below is closed.
+
+## Earlier decision
+
 The [frozen operand investigation](OPERAND.md) and its separately authorized auxiliary comparisons ended on row 398. Prefix attention helped on the focused autonomous task, failed development retention and did not establish general role binding. Preserve the foundation checkpoint, registered data, optimizer and stage. No experiment or advancement remains open. [Handoff](PROGRESS.md#frozen-and-targeted-operand-investigation) · [Evidence replay](OPERATIONS.md#operand-evidence-replay).
 
 ## Foundation continuation

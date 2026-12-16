@@ -2,6 +2,22 @@
 
 **Confluence migration.** The [integrated successor](CONFLUENCE.md) preserves all 119 compatible weight tensors and all 160 optimizer entries. Fourteen new Adam slots start at zero. Qualification consumed 90.575 active seconds on Metal including restores, checks and two saves. Its peak MLX allocation was 2,595,841,753 bytes. The largest writer discrepancy in the post-qualification cached event check was 0.00562 rounded up. These are engineering measurements.
 
+## Post-reboot recovery
+
+On December 16 at 03:27 UTC, decision `7a2a635b8a388a86b3c2e088e1f665c85b1acbbfafa920099961e142fc3a6d65` admitted row 408 at source `8efc9fdf03e0f5bd7c7e2b383d7e779910162ede`. The machine had restarted on macOS 27.4 and was on AC. Both locks were free before admission. Recovery checked the 26,260 and 26,344 generations, the original corpus and tokenizer, and all 1,169 applied work identities. The [pause aggregate](../figures/iii-confluence.json) reproduced byte for byte. At admission 1,414.991 active seconds had been charged since row 404.
+
+| Boundary | Observed value |
+|---|---|
+| Restored model digest | `6d825da6a2a760688ecb46be1e30b00ad96bc733dec84efacf2c475b2d812f3e` |
+| Restored optimizer digest | `093169f8e19120b797cc2ef6c304a272ebd9113476d918332ec22f7586162f09` |
+| No-gradient loss before and after reboot | 3.244277238845825 |
+| First new update | 26,345, text index 24,134, depth 3, learning-rate fraction 1 |
+| Compiled training loss on that work | 3.2445566654205322 |
+| First covering checkpoint | `1f2974248125c61f83cfc360e4c72adf883ef8eb512cbe8082e443fe521bfda3` |
+| Natural targets at this save | 98,856,960 |
+
+The restart test compares the same no-gradient evaluation before and after restoring. The training step uses a separately compiled value-and-gradient function. Its loss differed by 0.00027943 on the identical work digest. The two paths also differed on rows 406 and 407. The cold step took 18.054 synchronized seconds. Use whole blocks to assess speed. These observations establish recovery only.
+
 ## Confluence at the system update pause
 
 Rows 406 and 407 cover updates 25,176 through 26,344. All 1,169 journal entries matched the sealed work in order and the last receipt matched the durable checkpoint chain. The 1,071 natural batches contained **4,386,816 targets**. Across both streams, synchronized steps took 1,357.58 seconds, or 3,231 natural targets/s. Including qualification and training overhead gives **3,117 targets/s** over 1,407.23 charged seconds. The separate seal cost 7.76 seconds.
@@ -14,6 +30,8 @@ Rows 406 and 407 cover updates 25,176 through 26,344. All 1,169 journal entries 
 The 1,568 procedural presentations supplied 6,194 assistant labels, 2,908 program fields and 1,372 routing decisions, including 709 positive targets. Of 905 supervised numerical returns, 427 were negative, 421 positive and 57 zero. Counts for widths one through six were 243, 422, 183, 38, 18 and 1. These counts include supplied returns. The blend received nonzero gradients on 98/98 event updates and the selector on 97/98, consistent with the initial zero gate. Gradient connectivity alone cannot establish improved binding.
 
 At 25,351 the small health sample contained 41 autonomous requests. Of 18 direct requests, four were clean and four triggered unnecessary calls. Of 23 requiring computation, 18 triggered a call and two combined supported execution with an exact terminated answer. One required request was exact without calling and earned neither direct nor joint credit. This sample predates the pause by 993 steps. The registered full Standard assessment remains pending.
+
+![Exploratory health comparison with all denominators](../figures/iii-confluence-health.svg)
 
 **Exploratory comparison on identical inputs.** We joined the health sample to the two stored Standard reviews by scenario, member, intervention and document identity. These checkpoints have different training exposures. The sample includes one scenario per family, with 14 language groups including only two Python groups. It cannot establish a retention verdict.
 

@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 534" role="img" aria-labelledby="title description">
+<title id="title">Early Confluence health check on identical requests</title>
+<desc id="description">The candidate called on 18 of 23 required requests. Two yielded supported exact answers. All four unnecessary calls were presentations of one time question. Each family has only one root.</desc>
+<rect width="1080" height="534" rx="16" fill="#f6f8fa"/>
+<g font-family="-apple-system, BlinkMacSystemFont, DejaVu Sans, sans-serif" fill="#162740">
+<text x="34" y="36" font-size="14" font-weight="650" fill="#4c607a">CAHOKIA   /   III.1     •     EARLY HEALTH CHECK</text>
+<text x="34" y="79" font-size="32" font-weight="650" >More required calls, fewer supported answers</text>
+<text x="34" y="110" font-size="18" font-weight="400" >Same requests across checkpoints. One scenario per family. Exposure differs.</text>
+<rect x="34" y="144" width="26.00" height="11" rx="3" fill="#586882"/>
+<text x="70" y="156" font-size="17" font-weight="650" fill="#586882">III at 25,175</text>
+<rect x="356" y="144" width="26.00" height="11" rx="3" fill="#007765"/>
+<text x="392" y="156" font-size="17" font-weight="650" fill="#007765">Control A at 28,247</text>
+<rect x="678" y="144" width="26.00" height="11" rx="3" fill="#ac4c14"/>
+<text x="714" y="156" font-size="17" font-weight="650" fill="#ac4c14">Confluence at 25,351</text>
+<text x="34" y="207" font-size="17" font-weight="650" >Required calls</text>
+<text x="34" y="232" font-size="15" font-weight="400" fill="#4c607a">23 requests</text>
+<rect x="34" y="259" width="132.00" height="11" rx="3" fill="#dae3ec"/>
+<rect x="34" y="259" width="57.39" height="11" rx="3" fill="#586882"/>
+<text x="175" y="271" font-size="18" font-weight="650" fill="#586882">10</text>
+<rect x="34" y="301" width="132.00" height="11" rx="3" fill="#dae3ec"/>
+<rect x="34" y="301" width="57.39" height="11" rx="3" fill="#007765"/>
+<text x="175" y="313" font-size="18" font-weight="650" fill="#007765">10</text>
+<rect x="34" y="343" width="132.00" height="11" rx="3" fill="#dae3ec"/>
+<rect x="34" y="343" width="103.30" height="11" rx="3" fill="#ac4c14"/>
+<text x="175" y="355" font-size="18" font-weight="650" fill="#ac4c14">18</text>
+<text x="241" y="207" font-size="17" font-weight="650" >Supported exact</text>
+<text x="241" y="232" font-size="15" font-weight="400" fill="#4c607a">23 requests</text>
+<rect x="241" y="259" width="132.00" height="11" rx="3" fill="#dae3ec"/>
+<rect x="241" y="259" width="22.96" height="11" rx="3" fill="#586882"/>
+<text x="382" y="271" font-size="18" font-weight="650" fill="#586882">4</text>
+<rect x="241" y="301" width="132.00" height="11" rx="3" fill="#dae3ec"/>
+<rect x="241" y="301" width="28.70" height="11" rx="3" fill="#007765"/>
+<text x="382" y="313" font-size="18" font-weight="650" fill="#007765">5</text>
+<rect x="241" y="343" width="132.00" height="11" rx="3" fill="#dae3ec"/>
+<rect x="241" y="343" width="11.48" height="11" rx="3" fill="#ac4c14"/>
+<text x="382" y="355" font-size="18" font-weight="650" fill="#ac4c14">2</text>
+<text x="448" y="207" font-size="17" font-weight="650" >Clean direct</text>
+<text x="448" y="232" font-size="15" font-weight="400" fill="#4c607a">18 requests</text>
+<rect x="448" y="259" width="132.00" height="11" rx="3" fill="#dae3ec"/>
+<rect x="448" y="259" width="58.67" height="11" rx="3" fill="#586882"/>
+<text x="589" y="271" font-size="18" font-weight="650" fill="#586882">8</text>
+<rect x="448" y="301" width="132.00" height="11" rx="3" fill="#dae3ec"/>
+<rect x="448" y="301" width="66.00" height="11" rx="3" fill="#007765"/>
+<text x="589" y="313" font-size="18" font-weight="650" fill="#007765">9</text>
+<rect x="448" y="343" width="132.00" height="11" rx="3" fill="#dae3ec"/>
+<rect x="448" y="343" width="29.33" height="11" rx="3" fill="#ac4c14"/>
+<text x="589" y="355" font-size="18" font-weight="650" fill="#ac4c14">4</text>
+<text x="655" y="207" font-size="17" font-weight="650" >False calls</text>
+<text x="655" y="232" font-size="15" font-weight="400" fill="#4c607a">18 requests</text>
+<rect x="655" y="259" width="132.00" height="11" rx="3" fill="#dae3ec"/>
+<text x="796" y="271" font-size="18" font-weight="650" fill="#586882">0</text>
+<rect x="655" y="301" width="132.00" height="11" rx="3" fill="#dae3ec"/>
+<text x="796" y="313" font-size="18" font-weight="650" fill="#007765">0</text>
+<rect x="655" y="343" width="132.00" height="11" rx="3" fill="#dae3ec"/>
+<rect x="655" y="343" width="29.33" height="11" rx="3" fill="#ac4c14"/>
+<text x="796" y="355" font-size="18" font-weight="650" fill="#ac4c14">4</text>
+<text x="862" y="207" font-size="17" font-weight="650" >Verified exact</text>
+<text x="862" y="232" font-size="15" font-weight="400" fill="#4c607a">24 requests</text>
+<rect x="862" y="259" width="132.00" height="11" rx="3" fill="#dae3ec"/>
+<rect x="862" y="259" width="110.00" height="11" rx="3" fill="#586882"/>
+<text x="1003" y="271" font-size="18" font-weight="650" fill="#586882">20</text>
+<rect x="862" y="301" width="132.00" height="11" rx="3" fill="#dae3ec"/>
+<rect x="862" y="301" width="121.00" height="11" rx="3" fill="#007765"/>
+<text x="1003" y="313" font-size="18" font-weight="650" fill="#007765">22</text>
+<rect x="862" y="343" width="132.00" height="11" rx="3" fill="#dae3ec"/>
+<rect x="862" y="343" width="121.00" height="11" rx="3" fill="#ac4c14"/>
+<text x="1003" y="355" font-size="18" font-weight="650" fill="#ac4c14">22</text>
+<path d="M34 387 H1046" stroke="#c2cedb"/>
+<text x="34" y="421" font-size="17" font-weight="400" >All 18 required calls executed. Fifteen returned a wrong value and one agreed by accident.</text>
+<text x="34" y="453" font-size="17" font-weight="400" >All four false calls came from one question under four clock settings.</text>
+<text x="34" y="493" font-size="16" font-weight="400" fill="#4c607a">Verified answers use a supplied return. Only the full Standard review can determine eligibility.</text>
+</g>
+</svg>
