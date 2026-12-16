@@ -19,7 +19,15 @@ uv run --frozen cahokia campaign-report
 uv run --frozen python -m scripts.confluence_analysis storage
 ```
 
-The base projection includes temporary working room. It now exceeds the original cap. Inspect both the measured allocation and the separate signed forecast for the additional rolls, metadata, future rotation and the 15 GiB physical reserve. Recompute from actual occupied inodes on any future admission. The one contingency is at most 4 GiB above the base in total.
+After row 429 the project occupied 40,157,777,920 bytes. Including the 2 GiB temporary allowance gives 42,305,261,568 bytes. The base command therefore reports `fits: false` against 41,843,545,600 bytes. Preserve that guard. The [stage calculation](../../scripts/confluence_next/stage_storage.py) accounts separately for the active generation, evidence, production rotation and retention of the elementary milestone.
+
+| Storage calculation in bytes | Active cap including temporary space | Ceiling with overlapping rotation |
+| --- | ---: | ---: |
+| Admitted training on row 428 | 42,420,262,400 | 44,501,685,760 |
+| Admitted review on row 429 | 42,435,991,040 | 44,517,414,400 |
+| Post-review forecast for another rotation | 43,134,342,656 | 44,521,608,704 |
+
+The [training](../figures/iii-confluence-elementary-progress.json) and [review](../figures/iii-confluence-elementary-result.json) limits applied to those individual decisions. The final row is a projection only. The ceilings share the same one-time contingency of at most 4 GiB above the base. Never sum them or apply the contingency twice. Recompute from actual occupied inodes and check the 15 GiB physical reserve before any future admission.
 
 With both locks released, no open row and the original private home available, compare the verified aggregate against its publication. This uses the original receipts, manifests, tensor and optimizer digests, journal, schedule, groups and decisions. It performs no model evaluation and spends no ticket.
 

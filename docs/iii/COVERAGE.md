@@ -1,5 +1,9 @@
 # Cahokia III verification matrix
 
+**Final III suite at `04c2fca`.** The default `uv run --frozen python -m unittest discover -s tests/iii` passed 189 tests and skipped 30 opt-in checks. All **219 passed** in 158.137 seconds with the admission, boundary, calibration, I/O, MLX, profile, review and step CPU checks enabled. The expanded run held the real worker and compute locks around an isolated public home. It included a fresh-process optimizer restart, journal recovery, full-sequence and cached forward comparisons and WASM execution. The temporary home was removed, the storage forecast returned to its initial value and the campaign ledger was identical through row 429. These are engineering checks. The real training and evaluation evidence comes from the signed Metal jobs.
+
+Three public tests at `f8c51fd` had reached the [base storage guard](OPERATIONS.md#verifying-the-overnight-head) through the private campaign home. The acquisition, choice and three-record fixtures now use [temporary homes](../../tests/iii/support.py) while generating their own public material. [The new test](../../tests/iii/test_acquire.py) counts the fixture’s allocated blocks, checks the unchanged project limit and 2 GiB reserve, triggers an oversized request and verifies cleanup and restoration of the previous home on that error. No campaign guard, checkpoint or evaluation threshold changed. The separate [repository-wide result](#repository-wide-compatibility) still has a historical II.2 compatibility issue.
+
 **Closing review at 40,783.** The [result tests](../../tests/iii/test_confluence_elementary_result.py) bind the promotion, exposure, absolute cursor, clocks, charged time, storage and restored checkpoint to the final review. They check the four paired references, direct and computational transitions, record decisions, full material and gradient counts, natural exposure, term denominators and generated figures and tables. Mutated summaries must fail after recomputing their outer digest. The [private replay](OPERATIONS.md#verifying-the-overnight-head) checks the original receipts, all applied rows and both retained generations without re-evaluation. The immutable review pin remains available.
 
 **Elementary monitoring.** The [progress tests](../../tests/iii/test_confluence_elementary_progress.py) recompute public tables and figures. They reject inconsistent publication links, training geometry, cap, clipping, gradient shares, supervision, denominators and health counts even after recomputing the aggregate digest. This metadata replay leaves model loading and tensor inspection to the exclusive worker and idle verification.
@@ -26,7 +30,11 @@
 
 **Endpoint diagnostics.** All three real Metal restores, the full control A focused comparison and paired program, numerical and gradient probes closed on 411–413. [Public verification](../../tests/iii/test_confluence_supplement.py) checks source and root alignment, operator and width counts, group deltas, objective components and [figure](../figures/iii-confluence-probes.svg) regeneration.
 
+## Repository-wide compatibility
+
 **Repository-wide run on `1ee749e`.** 315 tests ran with the existing private home. 284 passed, 30 skipped and one historical II.2 source comparison errored. Its archived parent binds the pre-III `campaign.py` digest `e9db46672af94f7f6dc6b14ff1d6716993dc883ed48ebc03412cca933cb35bc1`. Commit `b3d09a6` introduced the III ledger pools. Both the reboot source and current checkout have the newer digest `0b11c8cfde23dda32773ad523a50360e0ae7b9c2c59629b3d14a677a9d7ecaec`. The identical `tests.test_ii22.Screen.test_parent_integrity` passed against the retained pin in an isolated checkout of `837cf888cbb0367455e54ae95c9860789ede3e0b`. Preserve both revisions and the strict historical check. The [public model test charge](OPERATIONS.md#public-test-accounting) remains on the original ledger.
+
+## Recovery and curriculum checks
 
 **Recovery verifier.** [Public temporary journal tests](../../tests/iii/test_confluence_recovery.py) exercise two successive uncheckpointed journals through the real append-only writer, a torn tail, modification after a fresh decision, and disagreement in work, loss, gradient, timing or cursor. The tests use authored counters and no private weights. End-to-end admission and tensor restoration require an independently qualified training attempt. [Recovery rules](OPERATIONS.md#successor-journal-audit).
 
@@ -151,7 +159,7 @@ CAHOKIA_III_BOUNDARY_CPU=1 uv run --frozen python -m unittest tests.iii.test_bou
 CAHOKIA_III_CALIBRATION_CPU=1 uv run --frozen python -m unittest tests.iii.test_calibration
 ```
 
-At `0c3c83e` the groups passed 14, 17, 21, 1 and 1 checks respectively with zero skips. Default discovery runs 36 and skips 18 opt-in tests. [Actual timings](PERFORMANCE.md) use the CPU unless explicitly identified otherwise.
+At `0c3c83e` the groups passed 14, 17, 21, 1 and 1 checks respectively with zero skips. Default discovery at that revision ran 36 and skipped 18 opt-in tests. [Actual timings](PERFORMANCE.md) use the CPU unless explicitly identified otherwise.
 
 ## Isolated foundation repair preparation
 
