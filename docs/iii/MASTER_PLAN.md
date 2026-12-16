@@ -12,7 +12,7 @@ The operator approved active III development on December 14, 2026 and clarified 
 
 ## Current decision
 
-The [integrated comparison](CONFLUENCE.md) resumed on row 408 from the authenticated 26,344 checkpoint. Finish the sealed 3,072 applications before Standard and its companion review. The separate operand study below is closed.
+Both the [integrated comparison](CONFLUENCE.md#matched-endpoint--december-16) and [single correction](CONFLUENCE.md#corrected-endpoint) reached 28,247 at stage zero. Preserve both endpoints and control A. The correction requires the identical native Standard gates, all companion conditions and a separate verification before any stage decision. The operand study below is closed.
 
 ## Earlier decision
 

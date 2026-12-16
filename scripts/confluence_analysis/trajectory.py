@@ -112,7 +112,7 @@ def measures(rows, rate, *, instrumented):
     return out
 
 
-def collect(n, material):
+def aligned(n, material):
     if type(n) is not int or not 1 <= n <= 8:
         raise ValueError("wrong block number")
     size = 384 * n
@@ -165,10 +165,16 @@ def collect(n, material):
             or (b["stream"] == "text" and not c["work"] == v["work"] == b["work"])
         ):
             raise ValueError("changed matched work")
+    return rows
+
+
+def collect(n, material):
+    rows = aligned(n, material)
+    size = n * 384
     return dict(
         version=VERSION,
-        material=seal["identity"],
-        lineage=ident,
+        material=material["material"],
+        lineage=material["qualified"]["repair"]["lineage"],
         control_rate=material["control_rate"],
         blocks=[
             dict(

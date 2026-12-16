@@ -1,8 +1,12 @@
 # Cahokia III engineering measurements
 
+## Corrective Metal window
+
+Eight disjoint blocks cover the [verified endpoint](CONFLUENCE.md#corrected-endpoint). Row 417 charged 87.239 seconds and row 418 charged 3,531.766 seconds. Together they took 3,619.006 seconds for 11,534,336 natural targets. Synchronized application time was 3,525.696 seconds. This gives **3,271.5 synchronized and 3,187.2 charged targets/s**. Every block sustained between 3,247 and 3,291 targets/s. All exceeded the 95% investigation threshold relative to A. Mean loss over the matched natural training targets was 3.48682 nats. Development bits per byte provide the independent language check.
+
 ## Aligned training blocks
 
-The [applied journals](../figures/iii-confluence-repair-blocks.json) cover 2,304 updates through 27,479, including the qualification. Each row uses a disjoint block of 352 identical natural batches and 32 event batches per arm. Natural loss is negative log likelihood per target in nats. The synchronized rate includes compilation and procedural updates. Checkpoint, health and admission time enter the separate charged rate. An applied step can precede its covering save. Use [status](OPERATIONS.md#corrected-fork-admission-and-recovery) to locate the durable state.
+The [applied journals](../figures/iii-confluence-repair-blocks.json) cover 3,072 updates through 28,247, including the qualification. Each row uses a disjoint block of 352 identical natural batches and 32 event batches per arm. Natural loss is negative log likelihood per target in nats. The synchronized rate includes compilation and procedural updates. Checkpoint, health and admission time enter the separate charged rate. An applied step can precede its covering save. Use [status](OPERATIONS.md#corrected-fork-admission-and-recovery) to locate the durable state.
 
 | Update through | Natural loss A / III.1 / correction | Targets/s A / III.1 / correction | Natural clipped /352 in correction | Event clipped /32 in correction |
 |---:|---:|---:|---:|---:|
@@ -12,6 +16,8 @@ The [applied journals](../figures/iii-confluence-repair-blocks.json) cover 2,304
 | 26,711 | 3.7048 / 3.7063 / 3.5473 | 3,329 / 3,075 / 3,272 | 337 | 31 |
 | 27,095 | 3.5616 / 3.5634 / 3.3873 | 3,334 / 3,309 / 3,291 | 347 | 32 |
 | 27,479 | 3.6500 / 3.6502 / 3.4603 | 3,330 / 3,299 / 3,288 | 350 | 29 |
+| 27,863 | 3.6056 / 3.6046 / 3.4268 | 3,330 / 3,288 / 3,283 | 348 | 29 |
+| 28,247 | 3.7135 / 3.7168 / 3.5372 | 3,333 / 3,264 / 3,278 | 350 | 30 |
 
 ![Training loss, throughput and clipping on aligned blocks](../figures/iii-confluence-repair-blocks.svg)
 

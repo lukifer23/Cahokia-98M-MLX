@@ -1,5 +1,20 @@
 # Cahokia III.1 Confluence
 
+## Corrected endpoint
+
+The [registered correction](REPAIR.md) completed all 3,072 updates on rows 417 and 418. The new lineage `f940ff32819340269d6bb8e8b1a5c22c894c127875eb0266d1e317400db90aa3` descends from III at 25,175. It reached stage-zero update 28,247 with 25,879 natural batches, 2,352 procedural batches and 106,000,384 cumulative natural targets. Its 2,816 new natural batches match A and III.1 exactly. Each branch saw the same 11,534,336 targets once.
+
+| Verified object | SHA-256 |
+|---|---|
+| Immutable endpoint and latest roll | `921fcf3d77ae73eae30c6ba57dfdf27b63432f4c45f505684aa2ede47876aec4` |
+| Previous roll at 27,295 | `407f26fa45a8a6c4e78217e5722df5fa88a33c65f92bc69718bc537cdcb1121e` |
+| Applied journal | `b3f9cea37e7963fc8106d35d62d3e05bc20301866d62aa8337fcbf8645b6b0cb` |
+| Model | `9183092b93576e39667572e1f1a1dcf3fd3f0b5f0f4d412fe8710c8066079002` |
+| Optimizer | `7d41e2ef4ba0ab40fed9df99e0126108e7e3ed1e0dafe44a3c24c3ae27bc0284` |
+| Training receipt | `4f06e8ccd6f107b421feb600c37a8297df299824f4c2e27d20d0efcad0be36fc` |
+
+The fresh review worker reproduced text index 25,879, depth 3, rate fraction 1.0 and loss 2.790708303451538 from the published state. The next-work proof consumes no optimizer update. Both the [native review and companion criteria](#preregistration) remain mandatory.
+
 ## Single correction
 
 The [preregistered matched fork](REPAIR.md) draws on the retention measurements below. Keep v1 at 28,247 and III at 25,175. Use [corrected fork admission and recovery](OPERATIONS.md#corrected-fork-admission-and-recovery) for the new lineage. The original review and all earlier decisions are spent.
