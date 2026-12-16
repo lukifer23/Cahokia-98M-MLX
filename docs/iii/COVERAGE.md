@@ -1,5 +1,7 @@
 # Cahokia III verification matrix
 
+**Signed curriculum.** [Three tests](../../tests/iii/test_confluence_visible.py) exercise real tokenization, decimal answer labels, rejection and replacement under pair and prompt exclusion, both operand orders and bounded WASM verification. Coverage is computed from accepted resolved operands at production batch indices 2,096 through 2,351. [Design and limits](DATA.md#independent-signed-arithmetic-for-subsequent-training).
+
 **Retention.** [Public tests](../../tests/iii/test_confluence_retention.py) exercise all 6,144 treatment assignments, unchanged literal order and selected real bounded executions, admission dependencies, paired language joins and the distinction between a place error and an output error. Native observations require a fresh [metered decision](EVALUATION.md#retention-diagnostic-protocol).
 
 **Matched evidence.** Row 409 scored the original Standard and focused panels. Row 410 independently replayed both decisions, journals, resolved training events, natural support and paired denominators. [Public tests](../../tests/iii/test_confluence_comparison.py) check graph regeneration and reject changed checkpoints, language comparisons, counts, exposure windows and gate outcomes. The untrained CPU checks in [the probe tests](../../tests/iii/test_confluence_probes.py) compare observed program dispatch to the native cached decoder, differentiate all four objective terms and rehash the model and optimizer. Private endpoint measurements have their own charged job for each arm.
