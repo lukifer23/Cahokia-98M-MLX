@@ -29,6 +29,7 @@ TRAIN = ("qualify", "train")
 JOBS = {
     "seal": Job("iii-audit", 480, 19000),
     "fork": Job("iii-confluence-review", 660, 18500, ("seal",)),
+    "diagnose-cover": Job("iii-confluence-analysis", 240, 17800, ("fork",)),
     "qualify": Job("iii-qualify", 420, 17800, ("fork",)),
     "train": Job("iii-train", 17400, 3370, ("qualify",)),
     "review": Job("iii-confluence-review", 1260, 1990, ("train",)),

@@ -88,6 +88,10 @@ def perform(plan, i, b, x, guard, limits):
     progress("restored", checkpoint=state["identity"], applied=p.update, durable=state["update"])
     if plan["job"] == "fork":
         result = worker.fork(plan, i, b, x, practice, stepper, p, state, proof, guard, progress)
+    elif plan["job"] == "diagnose-cover":
+        from .reproducibility import observe
+
+        result = observe(plan, b, stepper, practice, p, guard)
     elif plan["job"] in book.TRAIN:
         result = worker.train(plan, i, b, x, practice, stepper, p, state, guard, limits, progress)
     else:

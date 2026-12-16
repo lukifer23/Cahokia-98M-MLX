@@ -263,7 +263,12 @@ def proposal(job, seconds=None, recover=False):
         else:
             t = x.trail
             start = t.progress.update
-            if job in book.TRAIN:
+            if job == "diagnose-cover":
+                from .reproducibility import prior
+
+                extras["diagnostic"] = prior(h, t)
+                end = start
+            elif job in book.TRAIN:
                 end = QUALIFIED if job == "qualify" else END
                 if start > end or (c.folder() / "pins" / "endpoint").exists():
                     raise PermissionError("closed or exceeded candidate")

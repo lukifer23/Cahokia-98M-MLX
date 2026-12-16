@@ -13,7 +13,7 @@ class Transition(TestCase):
         registered = dict(
             source=change.ORIGINAL, scripts=frozen, protocol=custody.protocol(), manifest="a" * 64
         )
-        chain = {"432": change.FAILURE}
+        chain = {"432": change.FAILURE, "433": change.reproducibility.FAILED}
         obj = check(change.verify_transition(registered, current, chain))
         self.assertEqual(obj["manifest"], registered["manifest"])
         for k in frozen:
