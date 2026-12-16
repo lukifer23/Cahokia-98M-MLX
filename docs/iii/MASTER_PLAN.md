@@ -1,5 +1,7 @@
 # Cahokia III master plan
 
+**Hold after the [matched review](CONFLUENCE.md#registered-decision--december-16).** At 28,247 the integrated candidate cleared the focused operand and three-digit thresholds but failed direct retrieval, unnecessary calls and Python retention. The complete comparison used 11,534,336 new natural targets. Its next cursor has 838,656,000 targets left on the registered stream. Preserve the parent at 25,175 and both 28,247 references. Any corrective comparison starting at the parent keeps this consumed work and its time on the record. Apply the same gates to each candidate.
+
 **III.1 release.** The new [Confluence protocol](CONFLUENCE.md) supersedes earlier execution limits only for this integrated successor. Keep III at 25,175. Preserve the original stage bands, tied vocabulary, clock, shared computation and training schedule. The first 64 qualification updates belong to the matched comparison.
 
 ## Authority and sources

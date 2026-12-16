@@ -1,6 +1,6 @@
 # Cahokia III engineering record
 
-**Row 408 completed the [matched comparison](PERFORMANCE.md#matched-metal-window) at 28,247.** Both rolls, pin, journal and work identities verified. Row 409 restored the endpoint for Standard and companion review. [Evidence](PERFORMANCE.md#post-reboot-recovery) · [Status and next operation](CONFLUENCE.md). The 407 restart procedure is spent. Preserve III at 25,175.
+**Row 408 completed the [matched comparison](PERFORMANCE.md#matched-metal-window) at 28,247.** Both rolls, pin, journal and work identities verified. Row 409 [closed the registered review](CONFLUENCE.md#registered-decision--december-16). All ten Standard foundation tests passed. Three companion conditions failed. No advancement. [Evidence](PERFORMANCE.md#post-reboot-recovery) · [Status and next operation](CONFLUENCE.md). The 407 restart procedure is spent. Preserve III at 25,175.
 
 Read [MASTER_PLAN.md](MASTER_PLAN.md) and [the operating contract](../../AGENTS.md) before continuing. Log genuine check results and clean Git milestones here. Historical decisions stay closed. Engineering readiness and hardware qualification are separate.
 

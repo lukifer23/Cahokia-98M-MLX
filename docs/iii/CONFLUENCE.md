@@ -1,5 +1,31 @@
 # Cahokia III.1 Confluence
 
+## Registered decision · December 16
+
+**Hold at stage zero.** Row 409 completed the full native Standard development review and the companion comparison on the preserved III.1 endpoint. The [foundation gate](EVALUATION.md) passed all ten conditions. Three of 13 companion checks failed. The candidate raised supported exact computations from 208 to 412, but lost 134 clean direct responses. The original III foundation remains the rollback. Neither promotion nor additional unmodified training follows from this result.
+
+| Registered check | Observation | Outcome |
+|---|---|---|
+| Full native Standard foundation eligibility | 10/10 conditions | Pass |
+| Pooled and Python BPB at most 2% worse than III | +0.243% pooled, **+2.466% Python** | **Fail** |
+| At least 626 clean direct | **492/1,216** | **Fail** |
+| Zero false calls, including time controls | **94/1,216**, 0/256 on time | **Fail** |
+| At least 39 supported exact edits | 124/256 | Pass |
+| At least 28 supported exact record updates | 34/128 | Pass |
+| At least 208 supported exact answers and 241 supported computations | 412 of each on 1,408 requests | Pass |
+| Ordinary complete pairs up at least 10 points with positive lower bound | 2,188/2,304, +80.43 points [77.86, 82.90] | Pass |
+| Renamed complete pairs up at least 5 points with positive lower bound | 988/2,304, +30.86 points [25.82, 35.72] | Pass |
+| At least 200 ordinary complete pairs in each direction | 1,072 forward and 1,116 reverse | Pass |
+| At least 15 repeated references supported and exact | 192/192 | Pass |
+| At least 116 short two-record answers supported and exact | 256/256 | Pass |
+| At least 66 verified three-digit successes on the original failed subset | 264/264, 132 per sign | Pass |
+
+The ordinary and renamed comparisons resample 64 whole roots each. All 64 improved on ordinary complete pairs. With new names, 61 improved and three regressed. The corresponding counts of roots perfect across all 36 presentations were 46 and one. All 2,304 ordinary computations had supported executions and exact, terminated answers. A complete pair also requires clean retrieval of the same left operand.
+
+The broader development evidence is mixed. All 1,148 autonomous required calls executed, but 709 returned a wrong value and another 27 matched the requested number accidentally. The remaining 412 were supported and answered exactly. There were 260 declined requests. The 94 false calls comprised 37 binding, 27 action, 18 record and 12 invariance requests. On two harder reversed constructions, complete pairs were 11/384 for “deducted” and 111/384 for “taken away”. Supplying a call marker yielded 112 and 114 supported exact answers respectively. This isolates a large routing gap for one form. It leaves substantial program errors on both.
+
+The signed review is `f64a3dd4d03d718355a24bf630f6fa3392c83d6e8497bd5386488ead556be66d`. The combined private result is `fbbaa1c05227250f635e5c14e8bbc8c05ad9b003a7b9377d88a1508749e6466c`. The separately charged review used 541.290 seconds, including 227.241 seconds for Standard evaluation. The protected final panel remained closed. Preserve the full failed result and investigate the retention failures before deciding the single corrective intervention.
+
 ## Matched endpoint · December 16
 
 Row 408 completed the remaining 1,903 updates on `8efc9fdf03e0f5bd7c7e2b383d7e779910162ede`. The immutable endpoint is `92468c7851ff87c79b67d8f58f85552ae7f2ee3c0851d55d79d7e9ea76a0ab86` at 28,247. The previous generation at 27,371 is `b361d55804633cb2738327959598954fb95b2b836863dee7cee4dae14194800a`. Both rolling snapshots and the endpoint pin passed integrity inspection. Journal head `be9a932e0e33bf71eb604692e9b20321d9724e25aac504238e2054998067780b` covers all 3,072 applied updates on the existing lineage. See the [training aggregate](../figures/iii-confluence-training.json) and [measurements](PERFORMANCE.md#matched-metal-window).
