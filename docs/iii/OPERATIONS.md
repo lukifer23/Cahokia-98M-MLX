@@ -33,9 +33,29 @@ uv run --frozen python -m scripts.retention.comparison
 
 The [immutable endpoint](../figures/iii-retention-handoff.json) is `8e11146d6f1d159a5c7eb3b69e0008fc468084b2467fb4045579d18ea5507d14`, with preceding roll `12c19129b2d09027aff72f82576ccf3d8f69a4e713b19fde58e56e6e1d2999a9`. The original control is `d86e281ddfab4332655e39f3f555f8da8a1072d63625ab2ba32d3960d0a74177`. Keep the signed fork at 28,247 and its shared immutable tensor files. Preserve every historical pin. The [planned boundaries](MASTER_PLAN.md#elementary-work-after-40783) require separate authorization. No decision in this release authorizes another update.
 
+## Extension training evidence
+
+The [training report](EXTENSION_TRAINING.md) covers a fixed durable checkpoint. Its [aggregate](../figures/iii-extension-training.json) separates new applications, including cold calls, from the complete 400-update intervals used for the speed guard. The first such interval begins at 40,648 and includes 136 prior updates. Charges and device peaks refer to closed tickets only. The [reporter](../../scripts/iii_extension_report.py) checks the window and decision chain, aligns every work and procedural exposure digest to row 444, verifies each periodic observation and stops at a published chain digest. It never loads an MLX model or opens the rotating tensors.
+
+Reproduce the page, chart and arithmetic with public files alone.
+
+```sh
+set -e -o pipefail
+uv run --frozen python -m scripts.iii_extension_report | cmp - docs/figures/iii-extension-training.json
+uv run --frozen python -m scripts.iii_extension_training
+```
+
+To reproduce from private evidence, run these read-only commands from the reporting revision. Use this fixed cutoff rather than the applied tail. During training keep reporting lightweight, off the pinned worker checkout and limited to completed publications. Reserve complete private replay and tensor inspection for released locks.
+
+```sh
+set -e -o pipefail
+THROUGH=$(uv run --frozen python -c 'from scripts.iii_extension_report import dev,NAME; print(dev.publication(NAME)["update"])')
+uv run --frozen python -m scripts.iii_extension_report --through "$THROUGH" | cmp - docs/figures/iii-extension-training.json
+```
+
 ## Prepared continuation after row 445
 
-**Registered once.** The operator granted the exact release below. Its fixed envelope runs from December 17, 2026 at 01:12:16 UTC to 19:12:16 UTC, with at most 16 cumulative hours drawn from the existing campaign after row 445. The [active progress record](PROGRESS.md#extended-elementary-training) identifies the pinned worker source. Skip drafting and registration for this release. Run only the status command while a worker owns the locks. The [extension supervisor](../../scripts/retention/extension.py) is separate from the closed retention release. Its initial inspection replays the original prefix through 445, all matched decisions, the two pairs of rolls, both immutable endpoints, the realized training order and the [prospective schedule](../figures/iii-retention-handoff.json). Use the same frozen environment and campaign home. Check power and ensure the machine is idle before inspection.
+**Registered once.** The operator granted the exact release below. Its fixed envelope runs from December 17, 2026 at 01:12:16 UTC to 19:12:16 UTC, with at most 16 cumulative hours drawn from the existing campaign after row 445. The [active progress record](PROGRESS.md#extended-elementary-training) identifies the pinned worker source. Skip drafting and registration for this release. Use only `status` on the extension supervisor while a worker owns the locks. The [separate reporting checkout](#extension-training-evidence) can publish lightweight aggregate observations from already committed records. The [extension supervisor](../../scripts/retention/extension.py) is separate from the closed retention release. Its initial inspection replays the original prefix through 445, all matched decisions, the two pairs of rolls, both immutable endpoints, the realized training order and the [prospective schedule](../figures/iii-retention-handoff.json). Use the same frozen environment and campaign home. Check power and ensure the machine is idle before inspection.
 
 ```sh
 set -e -o pipefail

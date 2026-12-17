@@ -1,5 +1,11 @@
 # Cahokia III engineering measurements
 
+## Elementary extension on Metal
+
+The [durable training page](EXTENSION_TRAINING.md) reports the actual trajectory, including cold kernels, the speed guard, gradient balance and event-time movement of nine tensors. The pre-registration measurement was 41,601,232,896 allocated bytes. The approved ceiling of 48,046,921,216 bytes includes growth for two new rolls, an endpoint retained through future rotation, independent production rollback, concurrent serialization, 128 MiB of evidence and 2 GiB of working room. It remains within the total 6 GiB contingency. Physical free space must independently remain above 15 GiB.
+
+Nine lightweight training observations through update 41,857 on the M3 Pro recorded AC power, no thermal warning, 0.25 MiB swap and at least 59% on the macOS memory-pressure free measure. Peak reported MLX allocation reached 2.411 GiB. These observations sample the live status. The ledger settles the cost at closure. The first durable interval clipped all 949 natural gradients and 84/106 procedural gradients. The clock and bridge groups had nonzero gradients on every event despite their small share of squared norm. This does not establish useful clock-dependent behavior.
+
 ## Retention release accounting
 
 The [closed decision](../figures/iii-retention-result.json) accounts for every attempt during the 18:18:20–02:18:20 UTC authorization. The ledger reached 445 at 00:03:04 UTC on December 17. It records 17,820.452 active seconds of 21,600. The stage-one training portion cost 14,687.141 seconds including both failed qualifications. The remaining 3,133.310 seconds covered preparation, diagnostics and assessments. The unspent time adds no authority after verification.

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 795" role="img" aria-labelledby="title desc">
+<title id="title">Training through update 41,838</title><desc id="desc">The horizontal axes show optimizer updates. Health checks reuse 14 document groups, including just two Python groups.</desc>
+<rect width="1140" height="795" fill="#f6f8fa" rx="14"/>
+<g font-family="-apple-system,BlinkMacSystemFont,DejaVu Sans,sans-serif" fill="#132944">
+<text x="34.00" y="36.00" font-weight="650" font-size="15" fill="#435b72" text-anchor="start">CAHOKIA  /  III.1      •      ELEMENTARY EXTENSION     /     STAGE ONE</text>
+<text x="34.00" y="80.00" font-weight="700" font-size="31" fill="#132944" text-anchor="start">Training through update 41,838</text>
+<text x="34.00" y="114.00" font-weight="450" font-size="17" fill="#435b72" text-anchor="start">The horizontal axes show optimizer updates. Health checks reuse 14 document groups, including just two Python groups.</text>
+<text x="34.00" y="167.00" font-weight="680" font-size="21" fill="#132944" text-anchor="start">Natural training loss</text>
+<text x="34.00" y="193.00" font-weight="450" font-size="15" fill="#435b72" text-anchor="start">Mean nats per target in each completed block</text>
+<rect x="102.00" y="382.00" width="424.00" height="1.00" rx="0" fill="#dbe4ec"/>
+<text x="92.00" y="387.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="end">3.400</text>
+<rect x="102.00" y="301.50" width="424.00" height="1.00" rx="0" fill="#dbe4ec"/>
+<text x="92.00" y="306.50" font-weight="450" font-size="14" fill="#435b72" text-anchor="end">3.475</text>
+<rect x="102.00" y="221.00" width="424.00" height="1.00" rx="0" fill="#dbe4ec"/>
+<text x="92.00" y="226.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="end">3.550</text>
+<text x="102.00" y="409.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="middle">40,783</text>
+<text x="208.10" y="409.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="middle">41,047</text>
+<text x="314.20" y="409.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="middle">41,311</text>
+<text x="419.90" y="409.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="middle">41,574</text>
+<text x="526.00" y="409.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="middle">41,838</text>
+<polyline points="208.1,243.2 368.9,337.5" stroke="#3d5d84" stroke-width="2.3" stroke-linejoin="round" fill="none"/>
+<circle cx="208.1" cy="243.2" r="3" fill="#3d5d84"/>
+<circle cx="368.9" cy="337.5" r="3" fill="#3d5d84"/>
+<text x="586.00" y="167.00" font-weight="680" font-size="21" fill="#132944" text-anchor="start">Procedural training loss</text>
+<text x="586.00" y="193.00" font-weight="450" font-size="15" fill="#435b72" text-anchor="start">Mean weighted objective per procedural batch</text>
+<rect x="654.00" y="382.00" width="424.00" height="1.00" rx="0" fill="#dbe4ec"/>
+<text x="644.00" y="387.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="end">0.250</text>
+<rect x="654.00" y="301.50" width="424.00" height="1.00" rx="0" fill="#dbe4ec"/>
+<text x="644.00" y="306.50" font-weight="450" font-size="14" fill="#435b72" text-anchor="end">0.300</text>
+<rect x="654.00" y="221.00" width="424.00" height="1.00" rx="0" fill="#dbe4ec"/>
+<text x="644.00" y="226.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="end">0.350</text>
+<text x="654.00" y="409.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="middle">40,783</text>
+<text x="760.10" y="409.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="middle">41,047</text>
+<text x="866.20" y="409.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="middle">41,311</text>
+<text x="971.90" y="409.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="middle">41,574</text>
+<text x="1078.00" y="409.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="middle">41,838</text>
+<polyline points="760.1,362.1 920.9,283.2" stroke="#7043b7" stroke-width="2.3" stroke-linejoin="round" fill="none"/>
+<circle cx="760.1" cy="362.1" r="3" fill="#7043b7"/>
+<circle cx="920.9" cy="283.2" r="3" fill="#7043b7"/>
+<text x="34.00" y="468.00" font-weight="680" font-size="21" fill="#132944" text-anchor="start">Synchronized targets per second</text>
+<text x="34.00" y="494.00" font-weight="450" font-size="15" fill="#435b72" text-anchor="start">The dashed line marks the 95% diagnostic threshold</text>
+<rect x="102.00" y="683.00" width="424.00" height="1.00" rx="0" fill="#dbe4ec"/>
+<text x="92.00" y="688.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="end">3,150</text>
+<rect x="102.00" y="602.50" width="424.00" height="1.00" rx="0" fill="#dbe4ec"/>
+<text x="92.00" y="607.50" font-weight="450" font-size="14" fill="#435b72" text-anchor="end">3,225</text>
+<rect x="102.00" y="522.00" width="424.00" height="1.00" rx="0" fill="#dbe4ec"/>
+<text x="92.00" y="527.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="end">3,300</text>
+<text x="102.00" y="710.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="middle">40,783</text>
+<text x="208.10" y="710.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="middle">41,047</text>
+<text x="314.20" y="710.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="middle">41,311</text>
+<text x="419.90" y="710.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="middle">41,574</text>
+<text x="526.00" y="710.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="middle">41,838</text>
+<path d="M102 668.38h424" stroke="#ae4d23" stroke-width="1.6" stroke-dasharray="6 5"/>
+<polyline points="208.1,560.1 368.9,530.9" stroke="#007565" stroke-width="2.3" stroke-linejoin="round" fill="none"/>
+<circle cx="208.1" cy="560.1" r="3" fill="#007565"/>
+<circle cx="368.9" cy="530.9" r="3" fill="#007565"/>
+<text x="586.00" y="468.00" font-weight="680" font-size="21" fill="#132944" text-anchor="start">Validation bits per byte</text>
+<text x="586.00" y="494.00" font-weight="450" font-size="15" fill="#435b72" text-anchor="start">Repeated health subset · lower is better</text>
+<rect x="654.00" y="683.00" width="424.00" height="1.00" rx="0" fill="#dbe4ec"/>
+<text x="644.00" y="688.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="end">1.200</text>
+<rect x="654.00" y="602.50" width="424.00" height="1.00" rx="0" fill="#dbe4ec"/>
+<text x="644.00" y="607.50" font-weight="450" font-size="14" fill="#435b72" text-anchor="end">1.300</text>
+<rect x="654.00" y="522.00" width="424.00" height="1.00" rx="0" fill="#dbe4ec"/>
+<text x="644.00" y="527.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="end">1.400</text>
+<text x="654.00" y="710.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="middle">40,783</text>
+<text x="760.10" y="710.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="middle">41,047</text>
+<text x="866.20" y="710.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="middle">41,311</text>
+<text x="971.90" y="710.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="middle">41,574</text>
+<text x="1078.00" y="710.00" font-weight="450" font-size="14" fill="#435b72" text-anchor="middle">41,838</text>
+<circle cx="794.3" cy="556.3" r="3" fill="#3d5d84"/>
+<circle cx="794.3" cy="645.4" r="3" fill="#ae4d23"/>
+<rect x="910.00" y="481.00" width="14.00" height="14.00" rx="3" fill="#3d5d84"/>
+<text x="931.00" y="494.00" font-weight="600" font-size="16" fill="#3d5d84" text-anchor="start">Pooled</text>
+<rect x="1015.00" y="481.00" width="14.00" height="14.00" rx="3" fill="#ae4d23"/>
+<text x="1036.00" y="494.00" font-weight="600" font-size="16" fill="#ae4d23" text-anchor="start">Python</text>
+<text x="34.00" y="770.00" font-weight="450" font-size="15" fill="#435b72" text-anchor="start">Blocks cover 400 updates. The first rate includes 136 inherited updates. Losses only include new work. See the table for all updates.</text>
+</g>
+</svg>

@@ -2,6 +2,8 @@
 
 ## Extended elementary training
 
+**First rolling save at 41,838.** [Exposure, training curves and clocked validation](EXTENSION_TRAINING.md) cover 949 text and 106 event updates after the matched endpoint. The first 3,887,104 new natural targets averaged 3,291 synchronized targets/s. All 1,055 work IDs, 106 event label digests and both publication links agree with the admitted continuation. The first validation at 41,132 recorded 11/18 clean direct answers, zero false calls, 15/23 supported exact computations and 24/24 verified returns. It has one independent scenario per family. See the [endpoint comparison design](EVALUATION.md#review-at-30-natural-exposure) for the larger decision.
+
 **December 17, 2026 UTC.** Row 446 began the [authorized extension](OPERATIONS.md#prepared-continuation-after-row-445) on native MLX and Metal at 01:15:15 UTC. The executable revision is `add5cad92ab26a605c548daa92d916fbb2bb8220`. The [incoming decision](RETENTION_RESULTS.md) and the previous elementary control report reproduced byte for byte. Inspection verified both matched pairs of rolling generations and both pins before admission.
 
 The restored 40,783 model and optimizer reproduced the saved next-work proof. Natural index 11,283 at depth three had forward loss 3.8006043434143066 at rate fraction 1. The worker published the first covering checkpoint at **40,784**, identity `f86760a62f8a8892980de590705ed36fac8c9f16d7b8167c63440e65d75eb347`. The next two natural updates used depth two. The first new procedural batch ran at 40,787, local index 1,253 and depth two. The initial publication covers one new update. Later applied work becomes durable at subsequent verified saves.

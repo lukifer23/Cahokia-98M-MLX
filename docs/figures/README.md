@@ -1,5 +1,7 @@
 # Cahokia research figures
 
+**Beyond 40,783.** [Elementary extension through the last reported save](../iii/EXTENSION_TRAINING.md) · [Training curves](iii-extension-training.svg) · [Checked exposure, optimization and health summaries](iii-extension-training.json) · [Replay](../iii/OPERATIONS.md#extension-training-evidence).
+
 **Qualified correction at 28,247.** [Four checkpoints](iii-confluence-repair-standard.svg) · [Paired changes](iii-confluence-repair-paired.svg) · [Clipping](iii-confluence-repair-clipping.svg) · [Review](iii-confluence-repair-result.json) · [Training](iii-confluence-repair-training.json) · [Release accounting](iii-confluence-accounting.json) · [Replay](../iii/OPERATIONS.md#corrected-results-replay).
 
 **Matched correction.** [Accepted material](iii-confluence-repair-material.json) · [Distribution chart](iii-confluence-repair-material.svg) · [Health checks](iii-confluence-repair-health.json) · [Eight aligned blocks](iii-confluence-repair-blocks.json) · [Progression chart](iii-confluence-repair-blocks.svg) · [Measured rates](../iii/PERFORMANCE.md#corrective-metal-window).

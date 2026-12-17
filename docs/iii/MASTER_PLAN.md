@@ -2,7 +2,7 @@
 
 ## Elementary work after 40,783
 
-The [matched experiment](RETENTION_RESULTS.md) passed the registered continuation requirements. Keep the revised endpoint as the next elementary candidate, with the successful corrected foundation as rollback. The original elementary control remains frozen. The [verified handoff](OPERATIONS.md#retention-endpoint-custody) specifies a future release, subject to fresh authority and measured resource checks.
+The [matched experiment](RETENTION_RESULTS.md) passed the registered continuation requirements. Keep the revised endpoint as the next elementary candidate, with the successful corrected foundation as rollback. The original elementary control remains frozen. The [verified handoff](OPERATIONS.md#retention-endpoint-custody) specified the continuation subsequently authorized after row 445.
 
 Preserve stage one, the exact recipe and all clocks. The next application is 40,784, local natural index 11,283, depth three, rate fraction 1 and loss 3.8006043434143066. The next two natural batches run at depth two. The next procedural batch is index 1,253 at depth two on update 40,787. Keep the first 80 presentations of the unfinished 16-event supervision period and the validation clock of 1,407.619688 seconds. Continue the 100-event mixture at offset 53.
 
@@ -16,7 +16,7 @@ These [work hashes](../figures/iii-retention-handoff.json) were generated withou
 
 [The prepared extension supervisor](OPERATIONS.md#prepared-continuation-after-row-445) supports that schedule with fresh approval per slice. Its 18-hour elapsed and 16-hour active bounds allow for the 2,600 targets/s planning case and review overhead. The remaining campaign pools cover these bounds. Only the [prospective storage calculation](PERFORMANCE.md#retention-release-accounting) would require increasing the prior shared contingency. The operator subsequently authorized the exact extension. [Progress and custody](PROGRESS.md#extended-elementary-training) track its execution.
 
-**Stage boundary.** The [registered cursor projection](RETENTION_TRAINING.md#exposure-needed-after-the-matched-comparison) first meets the 30% minimum at 283,398,144 targets. Keeping the elementary cadence gives update 76,369. No decision in this comparison allows work after 40,783. Verify retention separately from exposure and any future composition decision.
+**Stage boundary.** The [registered cursor projection](RETENTION_TRAINING.md#exposure-needed-after-the-matched-comparison) first meets the 30% minimum at 283,398,144 targets. Keeping the elementary cadence gives update 76,369. The new extension ends at that boundary. Use the [registered review](EVALUATION.md#review-at-30-natural-exposure) to evaluate retention separately from exposure and any future composition decision.
 
 **Old elementary control at update 40,783.** The [registered correction](REPAIR.md) qualified at 28,247 after the original III.1 failed. The corrected model then trained for 12,536 elementary updates. The [closing review](ELEMENTARY_REVIEW.md) passed the native score thresholds but lost direct retrieval and record retention. Exposure reached 16.11%, below the 30–40% band for entry into composition. Row 429 closes the [overnight protocol](ELEMENTARY.md).
 

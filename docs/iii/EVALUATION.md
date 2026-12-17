@@ -1,5 +1,17 @@
 # III development review
 
+## Review at 30% natural exposure
+
+**Scope recorded during the first segment.** The [extension](MASTER_PLAN.md#elementary-work-after-40783) has one endpoint at 76,369. Its primary comparison is longitudinal, on the same line of descent from the revised 40,783 checkpoint. Both exposure and model parameters change with training. The [earlier comparison](RETENTION_RESULTS.md) between two 40,783 checkpoints remains the equal-exposure evidence about curriculum. The small periodic observations cannot select the endpoint.
+
+The [registered worker](../../scripts/retention/extended_worker.py) checks the two rolls, publishes the endpoint pin and runs Standard development at depth two, the focused companion, independent transfer, 896 crossed arithmetic requests, state-history questions, record display reversals and clock preference contrasts. All use the existing scopes. The worker checks tensor digests and next-work identity again after assessment. The protected tier stays sealed.
+
+Use the original foundation, elementary and companion references. Report the [previous targets and safeguards](RETENTION.md) separately. The distinct-address equal-value panel is absent from this extension review. It must remain unassessed. Repeated references and the two reversed constructions are available from the focused panel. The worker does not repeat the depth intervention, free-form continuation cuts, reader role tracing or gradient counterfactuals. A training comparison by depth cannot establish an inference benefit.
+
+For paired changes, keep each independent scenario intact, use 2,000 resamples within family, and report 95% intervals and root gains, losses and ties. Keep both display orders together, all variants of each crossed magnitude pair together, and natural document groups paired. Separate byte-weighted BPB from the equally weighted change across groups. These intervals quantify sampling over the particular cases in one trajectory. They do not cover training-seed uncertainty.
+
+Additional descriptive analyses partition required requests by routing, program validity, result support and answer accuracy. For reductions and register operations, count missing instructions and compare each recorded position to the reference. Count constant conditional outputs that match both true-branch or both false-branch answers. For canonical, equal-width, same-sign numbers, the first wrong output digit is observable from the stored right-aligned comparisons. This identifies a digit discrepancy without attributing it to the reader’s internal place selection. These analyses add no new acceptance gate.
+
 ## Matched decision and independent replay
 
 The [verified release](RETENTION_RESULTS.md) passed all historical predicates, all nine operator targets, both paired positive lower bounds and all 15 extension safeguards. The separate transition, missing-time and “deducted” challenges failed. Transfer clean retrieval was 708 against 511 at equal exposure but 760 at the preceding foundation. The transfer difference from the foundation was −4.28 points [−6.99, −1.71]. Pooled BPB was 1.394702 and Python BPB 1.255907. The [diagnostic tables](RETENTION_PANELS.md) also report unrestricted continuations, exact prefixes, special tokens and repetition on identical cuts. No generated code was executed.
