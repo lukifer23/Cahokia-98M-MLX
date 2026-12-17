@@ -2,6 +2,10 @@
 
 ## Extended elementary training
 
+**First segment past halfway.** The [verified record](EXTENSION_TRAINING.md) through 47,114 covers 6,331 further optimizer applications and 23,339,008 new natural targets. None of the 16 complete throughput intervals reached the warning threshold. All four health checks retained 24/24 verified readings and zero false calls. Supported exact computations ranged from 14 to 15 out of 23, clean direct answers from 9 to 14 out of 18. The same one clock scenario failed to make the full transition every time. The [endpoint protocol](EVALUATION.md#review-at-30-natural-exposure) uses independent scenarios.
+
+![Elementary losses, throughput and the small health panel](../figures/iii-extension-training.svg)
+
 **First rolling save at 41,838.** [Exposure, training curves and clocked validation](EXTENSION_TRAINING.md) cover 949 text and 106 event updates after the matched endpoint. The first 3,887,104 new natural targets averaged 3,291 synchronized targets/s. All 1,055 work IDs, 106 event label digests and both publication links agree with the admitted continuation. The first validation at 41,132 recorded 11/18 clean direct answers, zero false calls, 15/23 supported exact computations and 24/24 verified returns. It has one independent scenario per family. See the [endpoint comparison design](EVALUATION.md#review-at-30-natural-exposure) for the larger decision.
 
 **December 17, 2026 UTC.** Row 446 began the [authorized extension](OPERATIONS.md#prepared-continuation-after-row-445) on native MLX and Metal at 01:15:15 UTC. The executable revision is `add5cad92ab26a605c548daa92d916fbb2bb8220`. The [incoming decision](RETENTION_RESULTS.md) and the previous elementary control report reproduced byte for byte. Inspection verified both matched pairs of rolling generations and both pins before admission.

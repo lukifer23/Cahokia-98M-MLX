@@ -67,6 +67,8 @@ class ExtensionEvidence(TestCase):
             ("counts", "routing"),
             ("streams", "text", "labels", "natural"),
             ("streams", "event", "clipped"),
+            ("rank", "event", "upper", "n"),
+            ("rank", "text", "rest", "loss"),
             ("blocks", 0, "text", "n"),
             ("blocks", 0, "rate"),
             ("health", 0, "clock", "n"),

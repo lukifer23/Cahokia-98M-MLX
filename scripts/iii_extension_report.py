@@ -15,7 +15,7 @@ from cahokia.iii.manager import receipts
 from cahokia.iii.protocol import verify_scope, validate
 from cahokia.iii.schedule import Cursor, depth as scheduled_depth, rate_fraction
 from cahokia.iii.snapshots import GENERATION
-from scripts.confluence_analysis import interruption
+from scripts.confluence_analysis import concentration, interruption
 from scripts.confluence_next import elementary, recipe
 from scripts.iii_confluence_report import health_sample
 from scripts.retention import (
@@ -445,6 +445,7 @@ def summarize(h, s, attempts, pubs, rows, cursor, elapsed, health, control):
                 publications=pubs,
                 health=health,
                 streams=sample_stats,
+                rank=concentration.summarize({"extension": rows})["extension"],
                 depths=breakdown(rows),
                 movement=dict(samples=len(movement), relative=ratios),
                 synchronized_seconds=sync,
@@ -591,6 +592,7 @@ def check_delivery(x, h, s):
                 for family, _ in curriculum.placements(i):
                     families[f"depth/{d}/{family}"] += 4
         item = x["streams"][st]
+        concentration.verify_stream(st, x["rank"][st], item, loss=item["mean_loss"])
         sub = [x["depths"][f"{st}/{d}"] for d in (1, 2, 3)]
         fields = ("natural",) if st == "text" else ("assistant", "routing", "places", "fields")
         if (

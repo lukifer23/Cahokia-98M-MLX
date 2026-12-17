@@ -109,6 +109,54 @@ def chart(x):
     )
 
 
+def concentration(x):
+    out = [
+        "## Clipping and objective concentration",
+        "",
+        "Rank batches within each stream by gradient norm before clipping. The upper group contains the largest one eighth, rounded down. Shares below sum the squared norms in that group and divide by the stream total at each point. They measure gradients before any parameter-specific optimizer transform.",
+        "",
+    ]
+    summary = []
+    for name, groups in x["rank"].items():
+        high = groups["upper"]
+
+        def share(when):
+            return sum(high[when].values()) / sum(sum(q[when].values()) for q in groups.values())
+
+        summary.append(
+            (
+                name,
+                f'{high["n"]:,}',
+                f'{high["low"]:.3f}',
+                f'{high["high"]:.3f}',
+                f'{share("pre"):.2%}',
+                f'{share("post"):.2%}',
+            )
+        )
+    out += table(
+        ["Stream", "Upper group", "Minimum norm", "Maximum norm", "Before clip", "After clip"],
+        summary,
+    )
+    out += [
+        "Mean contributions to the logged procedural loss follow the production normalization. Routing is separated from the other assistant labels. An association between loss and norm cannot assign individual gradient contributions to the objectives.",
+        "",
+    ]
+    out += table(
+        ["Event group", "Batches", "Reply", "Routing", "Writer fields", "Reader places", "Total"],
+        [
+            (
+                label,
+                f'{q["n"]:,}',
+                *[f'{q["objective"][k]:.6f}' for k in ("reply", "routing", "fields", "places")],
+                f'{q["loss"]:.6f}',
+            )
+            for key, label in (("upper", "Largest norms"), ("rest", "Remaining events"))
+            for q in [x["rank"]["event"][key]]
+        ],
+    )
+    return out
+
+
 def markdown(x):
     _, s = report.reference()
     v = x["counts"]
@@ -130,7 +178,7 @@ def markdown(x):
         "",
         heading,
         "",
-        f'The [revised checkpoint](RETENTION_RESULTS.md) at 40,783 resumed with its optimizer, event offset and validation clock intact. The [schedule](MASTER_PLAN.md#elementary-work-after-40783) ends at 76,369. This record covers {a["n"]:,} new text batches and {b["n"]:,} procedural batches. It covers {len(x["publications"])} verified publications, beginning with the first covering save.',
+        f'The [revised checkpoint](RETENTION_RESULTS.md) at 40,783 resumed with its optimizer, event offset and validation clock intact. The [schedule](MASTER_PLAN.md#elementary-work-after-40783) ends at 76,369. This record covers {a["n"]:,} new text batches and {b["n"]:,} procedural batches. The {len(x["publications"])} verified publications begin with the first covering save.',
         "",
         f'Latest included checkpoint `{x["checkpoint"]}`. The [machine-readable record](../figures/{report.NAME}.json) links each save to the preceding checkpoint and the last included journal entry. The worker verifies tensors before publishing. The reporting process reads only metadata, journals and evaluation records.',
         "",
@@ -253,6 +301,7 @@ def markdown(x):
             "",
         ]
     )
+    out += concentration(x)
     out += table(
         [
             "Gradient group",
