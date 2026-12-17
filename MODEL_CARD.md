@@ -1,5 +1,9 @@
 # Cahokia model card
 
+## Binding and State Correction at 40,804
+
+The [independent fork](docs/iii/PROGRESS.md#binding-and-state-correction) began at the revised 40,783 checkpoint with the same 79,968,063 parameters, optimizer state and natural data order. It paused for maintenance after 19 natural and two procedural updates. This is a recovery checkpoint during engineering qualification. There is no development, transfer or deployment result for this candidate. The measurements below belong to earlier models.
+
 ## Extended III.1 elementary checkpoint at 76,369
 
 **Research reference.** The [30% review](docs/iii/EXTENSION_RESULTS.md) covers the revised lineage after 283,398,144 cumulative natural targets. The 79,968,063-parameter model retains the original hybrid recurrent architecture, learned routing, program selection and numerical readout, and bounded WASM execution. The [checkpoint and optimizer](docs/iii/OPERATIONS.md#extension-closure-and-replay) are pinned at stage one.

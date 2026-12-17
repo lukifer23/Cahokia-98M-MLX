@@ -1,5 +1,16 @@
 # Cahokia III engineering measurements
 
+## Binding qualification
+
+Row 451 paused on request after **21 Metal updates** on the M3 Pro with MLX 0.32.5. Its 77,824 natural targets took 24.340 synchronized seconds (3,197 targets/s) and 51.246 charged seconds (1,519 targets/s). The short ticket includes restoration and two saves lasting 3.061 and 4.272 seconds. It cannot establish sustained throughput. Peak MLX allocation was 2.410 GiB. The closing reading showed AC, 0.25 MiB swap, 131.51 GiB physical free and no thermal warning.
+
+| Stream | Batches clipped | Mean loss | Median norm before clipping | Median clip multiplier |
+| --- | ---: | ---: | ---: | ---: |
+| Natural | 19/19 | 3.4849 | 1.752 | 0.571 |
+| Event | 2/2 | 0.3923 | 3.399 | 0.302 |
+
+Both event updates produced nonzero selector, blend, writer, reader, clock and shared gradients. The objectives differ by stream. [Aggregate evidence](../figures/iii-binding-pause.json) covers this short interval only. Through row 451 the III pools retained 286,013.486 broad and 178,473.776 other seconds. The projected rotation fit under the original 41,843,545,600-byte ceiling at pause.
+
 ## Elementary extension on Metal
 
 The 79,968,063-parameter model completed the [entire extension](EXTENSION_TRAINING.md) in **40,961.883 charged seconds** on one M3 Pro with MLX 0.32.5. The rates include real event work and use only additional natural targets as the numerator.

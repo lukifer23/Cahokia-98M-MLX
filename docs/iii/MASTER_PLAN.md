@@ -1,5 +1,7 @@
 # Cahokia III master plan
 
+**Current status · row 451.** The operator authorized the [matched correction](BINDING.md) described below. Its [new lineage](PROGRESS.md#binding-and-state-correction) is paused for maintenance at 40,804 during qualification. The fixed endpoint and stage-one restrictions remain in effect.
+
 ## Next decision after row 449
 
 **Keep III.1 at stage one.** The [extended review](EXTENSION_RESULTS.md) reached the exposure floor and failed retention. Keep the revised 40,783 checkpoint as the last qualified starting point. Preserve the entire 76,369 result as a control. The following recommendation is prospective. It grants no compute or storage.

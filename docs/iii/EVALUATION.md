@@ -1,5 +1,18 @@
 # III development review
 
+## Binding comparison
+
+**Candidate review pending.** The [preregistered comparison](BINDING.md) fixes 76,369 as the endpoint. At the [maintenance pause](PROGRESS.md#binding-and-state-correction) only engineering measurements exist for the candidate. An independent replay of the earlier parent and control gives the following baseline. Gains, losses and ties count paired requests. The 95% intervals use 2,000 paired draws over whole roots, 336 for direct numerical retrieval and 64 for current computations in each namespace.
+
+| Historical task | Revised 40,783 | Control 76,369 | Gains / losses / ties | Change in percentage points, 95% interval |
+| --- | ---: | ---: | ---: | ---: |
+| Standard direct numerical | 651/896 | 553/896 | 109 / 207 / 580 | −10.94 [−14.62, −7.25] |
+| Standard current computation | 90/128 | 55/128 | 6 / 41 / 81 | −27.34 [−36.72, −17.19] |
+| Transfer direct numerical | 612/896 | 555/896 | 135 / 192 / 569 | −6.36 [−10.16, −2.57] |
+| Transfer current computation | 94/128 | 65/128 | 7 / 36 / 85 | −22.66 [−32.03, −14.06] |
+
+The primary tests require positive lower bounds for both Standard improvements against the same 76,369 control. Transfer, preservation thresholds and scientific challenges remain separate. The final tier stays sealed.
+
 ## Review at 30% natural exposure
 
 **Completed on row 449.** The [full review](EXTENSION_REVIEW.md) and [interpretation](EXTENSION_RESULTS.md) cover the fixed endpoint at 76,369. After observing the total direct score, we [separated numerical replies](EXTENSION_REVIEW.md#change-since-the-revised-40783-checkpoint) from time and integrated controls. The numerical subset contains 896 questions from 336 roots on each panel, including the direct invariance controls. The remaining 320 questions explain why the total can improve while numerical retrieval regresses. This split is exploratory. The overall clean-response and false-call checks retain all 1,216 questions. The [replay instructions](OPERATIONS.md#extension-closure-and-replay) cover public aggregates and private verification.

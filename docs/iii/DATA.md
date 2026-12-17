@@ -1,5 +1,20 @@
 # III data contract
 
+## Binding material
+
+Row 450 verified [the complete sequence](../figures/iii-binding-pause.json) with the production tokenizer, masks, exclusion checks and bounded execution. All 32,027 natural identities matched the control in order. Of 3,559 event batches, 3,268 changed and 291 stayed identical. The seal covers 56,944 presentations in 14,236 quartets, with 10,205 groups after linking related facts. Only [32 presentations](PROGRESS.md#binding-and-state-correction) had entered training at the pause.
+
+| Accepted contrasts | Delivered supervision |
+| --- | --- |
+| 263 record worlds | 2,856 matched display pairs. For each operation, 668 updates affected the left operand, 668 the right and 92 neither. |
+| Direct record queries | 1,052 current changed, 1,144 current unchanged, 284 historical changed, 376 historical unchanged |
+| 712 conditional worlds | 2,848 answers per branch, 712 equality cases |
+| 394 paired threshold worlds and 68 availability quartets | 1,318 yes, 1,318 no, 788 missing |
+| Routing and labels | 19,803 calls among 50,112 decisions (39.52%), 245,147 assistant labels, 87,708 writer fields, 118,445 numerical places |
+| Results by width, one through six digits | Executed 2,468 / 9,251 / 3,942 / 2,909 / 631 / 602. Supplied 852 / 848 / 860 / 852 / 1,708 / 1,712. |
+
+**Residual shortcuts.** On 9,684 direct record and binding requests, choosing the last literal fell from 3,996 correct in the control material to 3,112. Choosing the first rose from 2,666 to 3,173. An arithmetic keyword rule still predicts 45,402 of 50,112 routes, up from 45,190. A constant answer solves no full conditional quartet in either mixture despite getting half of individual answers right. These [data diagnostics](../../scripts/binding/material.py) describe available cues. Model use of those cues remains unmeasured.
+
 ## Elementary extension delivery
 
 Rows 446–448 consumed all 35,586 entries of the [prepared sequence](../figures/iii-retention-handoff.json). The ordered work digest was `c4c70c62282ba8475bdaaf5dd645eb412baec4760017660c929915e4eda9c8cb`. The journal resolved the same 32,027 natural batches (`bed5c3dd112a41d6f8392684a66f67f1b15d3cab112c01bcbc14163372411b99`) and 3,559 event batches (`d553e5cb31b1de4ff4f19fdd445d5bdcb6667b75fb942f04ab5f381184d8d9d5`). The inherited event position and partial supervision period continued across all three tickets. The stage-one cursors reached 43,310 text and 4,812 event updates, or 69,189 and 7,164 cumulatively.

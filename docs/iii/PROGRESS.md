@@ -2,9 +2,23 @@
 
 ## Binding and State Correction
 
-**December 17, 2026.** The operator authorized [one matched intervention](BINDING.md) after the closed extension. The original checkout at `add5cad` reported both locks free, no open row, 35,586 verified control applications and matching applied and durable state at 76,369. Both control aggregates replayed byte for byte from `9368097`. The starting III balances were 286,064.732 broad and 178,546.698 other seconds. The new executable is being prepared in its own worktree.
+**December 17, 2026 · Operator pause for IDE and system updates.** Row 451 closed at 21:18:58 UTC with **40,804 applied and durable**. Both rolling checkpoints verified, the journal covered all 21 applications, and both locks were free. Qualification has 43 applications left. No candidate evaluation has run. The [registered endpoint](BINDING.md) remains 76,369.
 
-The [counterfactual generator](../../scripts/binding/curriculum.py) schedules 2,856 display pairs over 263 record worlds. Each operation has 668 left revisions, 668 right revisions and 92 irrelevant edits. The design replaces 6,733 of 14,236 four-member groups. The remaining 7,503 groups include every original visible arithmetic, register, edit, echo and copy slot. These are design counts. Acceptance requires the complete private material pass with production tokenization, execution, masks, exclusions and natural-order comparison.
+| Ledger | Completed work | Charged seconds |
+| --- | --- | ---: |
+| 450 | Restored the revised parent on Metal, validated the complete [training material](DATA.md#binding-material), created an independent fork | 72.922 |
+| 451 | Applied 19 natural batches and 2 changed procedural batches, saved at 40,784 and 40,804 | 51.246 |
+
+The parent reproduced loss 3.8006043434143066 at text index 11,283 and depth three. The first three natural updates matched the control on work, loss components, gradient norms by group and clipping. Intermediate control tensors were unavailable. The first changed batches at 40,787 and 40,797 delivered 32 presentations with 14 calls, 143 assistant labels, 56 writer fields and 63 numerical places. The 77,824 new natural targets bring the cumulative total to 152,293,376. The remaining 35,565 applications include the balance of qualification.
+
+| Recovery evidence | SHA-256 |
+| --- | --- |
+| Candidate lineage | `e63ec486dcd4a3539e05139e904baace31ae6f8d2b860aaad9f26b5b8f7001b9` |
+| Sealed material | `bc7ea41485cf2c40967504c4c6820e23ca8b136a4d204c9c80da388891d6cc7f` |
+| Previous roll at 40,784 | `24581a6bf7e9a5c29709ed1a94d36c9e4f44b147430e3e115adba36b89fbf0f5` |
+| Current roll at 40,804 | `7a14efe78b418fbf90aa6e086651d94374ed777eccee860af06d9b320f91beec` |
+
+[Public aggregate](../figures/iii-binding-pause.json) · [Recovery and replay](OPERATIONS.md#binding-and-state-correction) · [Training measurements](PERFORMANCE.md#binding-qualification) · [Historical comparison](EVALUATION.md#binding-comparison)
 
 ## Extended elementary training
 

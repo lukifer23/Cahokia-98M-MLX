@@ -2,7 +2,9 @@
 
 ## III.1 Binding and State Correction
 
-The operator authorized [one matched elementary correction](docs/iii/BINDING.md) after row 449. The private clock started December 17, 2026 at 20:38:08 UTC. Allow 24 hours elapsed and at most 64,800 charged seconds from the existing III pools. One compute owner, on AC, with unchanged device and physical reserves and one measured project contingency of at most 10 GiB. Use fresh decisions and an independent journal. Preserve the old executable checkout and all prior evidence. Fork the revised 40,783 model and stop at 76,369 for review. Keep the equal-exposure control immutable. No stage change or protected evaluation. Publish only verified aggregate evidence from an isolated worktree.
+**Operator pause for updates at 40,804.** Rows 450 and 451 are closed and spent. Keep the registered worktree at `6301d70` clean. Wait for the operator to return before any compute. Follow the [verified pause and restart procedure](docs/iii/OPERATIONS.md#binding-and-state-correction) using the existing registration, original deadline and a fresh decision. There are 43 qualification applications left. Preserve both rolls and the full journal.
+
+The operator authorized [one matched elementary correction](docs/iii/BINDING.md) after row 449. The private clock started December 17, 2026 at 20:38:08 UTC. Allow 24 hours elapsed and at most 64,800 charged seconds from the existing III pools. One compute owner, on AC, with unchanged device and physical reserves and one measured project contingency of at most 10 GiB. Use fresh decisions and an independent journal. Preserve the old executable checkout and all prior evidence. The fork began at revised 40,783 and stops at 76,369 for review. Keep the equal-exposure control immutable. No stage change or protected evaluation. Publish only verified aggregate evidence from an isolated worktree.
 
 ## Elementary extension closed on row 449
 

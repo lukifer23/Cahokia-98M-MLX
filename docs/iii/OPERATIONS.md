@@ -2,14 +2,34 @@
 
 ## Binding and State Correction
 
-The [prospective decision](BINDING.md) covers a single new fork after the closed row 449. The private original start is 1797539888. Never recapture the time. Keep the earlier extension checkout at `add5cad` and the new executable at its registered clean revision. Publish from an isolated worktree. Use the frozen environment with the binding checkout and its `src` first on the module path. Inspect the working directory, `git status --short --branch`, `git rev-parse HEAD`, `date -u`, `pmset -g batt` and the campaign report.
+**Paused for maintenance after row 451.** The original [registration](BINDING.md) is `78dfe819451a2ca2834821a19dd1e64673b2a1ba6855cf3c68be597ece330b08`. The clock runs from December 17, 2026 at 20:38:08 UTC through December 18 at 20:38:08 UTC, including downtime. Rows 450 and 451 spent 124.168 of 64,800 charged seconds. Both decisions are spent. Leave compute idle until the operator returns. Never draft, register or seal this run again.
+
+Use the clean scientific checkout below with the original campaign home and frozen environment. Keep the historical extension checkout at `add5cad` and publish from a separate worktree. With the scientific checkout as the working directory, check custody before doing any work.
 
 ```sh
+set -e -o pipefail
+test "$(git rev-parse HEAD)" = 6301d70e3b98a71d5720a262a67c143e8572dc4e
+test -z "$(git status --porcelain --untracked-files=all)"
+export PYTHONPATH="$PWD:$PWD/src"
+date -u
+pmset -g batt
+cahokia campaign-report
 python -m scripts.binding status
-python -m scripts.binding inspect
 ```
 
-Use only status while either lock is held. With an idle, recognized prefix and no registration, draft once with `python -m scripts.binding draft --start "$START"`. Compare the full JSON, source hashes, consent time, historic references, storage and balances against the release. Verify the digest locally using `cahokia.iii.artifacts.check`. Register the same start and exact inspected identity via `python -m scripts.binding register --start "$START" --approve "$RELEASE"`. Registration replays the control. An existing registration must be reused.
+Use only status during active computation. With no worker, both locks free and no open row, run `python -m scripts.binding inspect`. Check the [two generations and candidate](PROGRESS.md#binding-and-state-correction), applied and durable 40,804, empty journal tail, empty incomplete set and next job `qualify`. Any subsequent row requires inspection of the newer evidence. This was a normal managed pause. Leave `--recover` off.
+
+After the operator resumes and only within the original limits, use `JOB=qualify` for the remaining 43 applications through 40,847. The first application must restore update 40,805, text index 11,302, depth two, fraction one and saved loss 3.3443942070007324. Reproduction after the OS update is pending. Preserve the checkpoint and investigate any mismatch. Never relax the proof.
+
+From the **reporting checkout**, the first command below verifies the public snapshot. The second recomputes it from the private ledger, receipts and journal while idle.
+
+```sh
+set -e -o pipefail
+uv run --frozen python -m scripts.iii_binding_report | cmp - docs/figures/iii-binding-pause.json
+uv run --frozen python -m scripts.iii_binding_report --private | cmp - docs/figures/iii-binding-pause.json
+```
+
+Return to the pinned scientific checkout and its frozen module path for every delegated job.
 
 Use the job named by the verified inspection. Each proposal binds the current ledger, authorized window, material, exact applied and durable positions, expected segment, references, storage and preceding evidence. Inspect the stored plan and verify its digest before each approval. Recheck AC immediately before execution.
 
@@ -22,6 +42,10 @@ caffeinate -i python -m scripts.binding run --approve "$DECISION"
 Seal restores the parent, exercises interrupted checkpoint publication on links to the real pair, verifies the complete material and creates the independent origin. Qualification covers the first 64 applications. Training ends each slice at 52,783, 64,783 or 76,369. An earlier bounded closure requires a fresh proposal. The native review fixes the endpoint. Both probe jobs use the same frozen contrasts, documents, roles and depths. Verify regenerates the material and independently replays the decision. See [release enforcement](../../scripts/binding/release.py) for caps and reserves. An optional smaller `--seconds` must still cover restoration and closure. No ticket can advance to composition.
 
 For a real interruption, verify worker absence, both locks, heartbeat, available disk, power, ledger and journal. Use `--recover` on the fresh proposal only for an abandoned open row. Retain the witness and the extra heartbeat charge. A closed failure needs diagnosis and a new ordinary decision. If the signed checkpoint intent outlived its worker, propose `repair` first. The supervisor verifies the pending state against the original ticket and replays the journal in a temporary linked tree before changing the pointer. An uncovered suffix is replayed exactly against its original scientific fields before recording new work. If a completed ledger receipt lost only its final publication, `python -m scripts.binding settle` finishes that publication from the sealed measurement. Never change a journal, delete a roll or reuse a spent decision.
+
+### Historical storage change
+
+On December 17 the operator retired the early Cahokia I qualification files and separate qualification dataset, snapshots at 261, 4,767, 10,629, 85,513 and 86,267, and two exports at 1,157. Together these accounted for 9,010,814,976 bytes of project storage. The removed files are unavailable for local replay. Private inventories remain. Checksums verified for the 15 remaining I and II generation directories. The shared corpus and III histories were preserved.
 
 ## Extension closure and replay
 

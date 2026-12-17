@@ -1,10 +1,14 @@
 # Cahokia · Recurrent language modeling on Apple Silicon
 
+**December 17 · Binding and State Correction paused at 40,804 for system updates.** The [matched curriculum](docs/iii/BINDING.md) is sealed. The new fork completed 21 of 64 qualification updates on Metal, including two changed procedural batches. Both checkpoints verified. Qualification and the comparison at 76,369 remain open. [Measured progress](docs/iii/PROGRESS.md#binding-and-state-correction) · [Pause evidence](docs/figures/iii-binding-pause.json) · [Recovery](docs/iii/OPERATIONS.md#binding-and-state-correction)
+
+## Completed elementary control
+
 **[III.1 at 76,369](docs/iii/EXTENSION_RESULTS.md) completed the 30% review.** After [35,586 additional updates](docs/iii/EXTENSION_TRAINING.md), the model answered all 896 crossed arithmetic questions with supported exact computations. It solved all 256 register and 256 edit requests. Standard supported exact computation nevertheless fell from 900 to **843/1,408**. Unnecessary calls rose from zero to **24/1,216**, failing the companion requirement. Composition remains closed.
 
 The total clean direct score rose from 747 to 759. Time and missing-clock answers account for that increase. On numerical retrieval alone, performance fell from 651 to **553/896**. The model recognized missing time on 64/64 direct scenarios and solved **0/64** complete threshold transitions. Pooled and Python bits per byte improved. The [paired results](docs/iii/EXTENSION_REVIEW.md#change-since-the-revised-40783-checkpoint) separate changes in individual tasks from uncertainty over independent scenarios.
 
-**Decision.** Keep the revised 40,783 checkpoint as the qualified starting point. Preserve 76,369 as the control for a [proposed curriculum correction](docs/iii/MASTER_PLAN.md#next-decision-after-row-449). The release closed on ledger row 449. [Full results](docs/iii/EXTENSION_REVIEW.md) · [Closure and replay](docs/iii/OPERATIONS.md#extension-closure-and-replay)
+**Decision.** Keep the revised 40,783 checkpoint as the qualified starting point. Preserve 76,369 as the control for a [registered curriculum correction](docs/iii/BINDING.md). The release closed on ledger row 449. [Full results](docs/iii/EXTENSION_REVIEW.md) · [Closure and replay](docs/iii/OPERATIONS.md#extension-closure-and-replay)
 
 ![Changes from the revised elementary checkpoint](docs/figures/iii-extension-effects.svg)
 
