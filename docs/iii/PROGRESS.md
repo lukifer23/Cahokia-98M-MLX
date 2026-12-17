@@ -1,5 +1,13 @@
 # Cahokia III engineering record
 
+## Extended elementary training
+
+**December 17, 2026 UTC.** Row 446 began the [authorized extension](OPERATIONS.md#prepared-continuation-after-row-445) on native MLX and Metal at 01:15:15 UTC. The executable revision is `add5cad92ab26a605c548daa92d916fbb2bb8220`. The [incoming decision](RETENTION_RESULTS.md) and the previous elementary control report reproduced byte for byte. Inspection verified both matched pairs of rolling generations and both pins before admission.
+
+The restored 40,783 model and optimizer reproduced the saved next-work proof. Natural index 11,283 at depth three had forward loss 3.8006043434143066 at rate fraction 1. The worker published the first covering checkpoint at **40,784**, identity `f86760a62f8a8892980de590705ed36fac8c9f16d7b8167c63440e65d75eb347`. The next two natural updates used depth two. The first new procedural batch ran at 40,787, local index 1,253 and depth two. The initial publication covers one new update. Later applied work becomes durable at subsequent verified saves.
+
+The [three prepared segments](MASTER_PLAN.md#elementary-work-after-40783) add 131,182,592 natural targets on the same stage-one trajectory. Their endpoint is the first whole batch reaching 30% exposure. The official endpoint evaluation follows training in a fresh process. The previous results below describe the starting point.
+
 ## Retention decision · December 17 UTC
 
 **Continue with the revised elementary curriculum under separate authorization.** [Row 445](RETENTION_RESULTS.md) closed all work at the predetermined endpoint and left both locks free. The model and optimizer at 40,783 are unchanged since row 436. Both rolls, the immutable pin and the [independent next-work proof](OPERATIONS.md#retention-endpoint-custody) verified. The old elementary report again reproduced byte for byte after correcting the read-only wrapper’s lock handling. No extra optimizer work was applied.

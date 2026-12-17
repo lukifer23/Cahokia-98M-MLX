@@ -35,7 +35,7 @@ The [immutable endpoint](../figures/iii-retention-handoff.json) is `8e11146d6f1d
 
 ## Prepared continuation after row 445
 
-**No active registration.** The [extension supervisor](../../scripts/retention/extension.py) is separate from the closed retention release. Its initial inspection replays the original prefix through 445, all matched decisions, the two pairs of rolls, both immutable endpoints, the realized training order and the [prospective schedule](../figures/iii-retention-handoff.json). Use the same frozen environment and campaign home. Check power and ensure the machine is idle before inspection.
+**Registered once.** The operator granted the exact release below. Its fixed envelope runs from December 17, 2026 at 01:12:16 UTC to 19:12:16 UTC, with at most 16 cumulative hours drawn from the existing campaign after row 445. The [active progress record](PROGRESS.md#extended-elementary-training) identifies the pinned worker source. Skip drafting and registration for this release. Run only the status command while a worker owns the locks. The [extension supervisor](../../scripts/retention/extension.py) is separate from the closed retention release. Its initial inspection replays the original prefix through 445, all matched decisions, the two pairs of rolls, both immutable endpoints, the realized training order and the [prospective schedule](../figures/iii-retention-handoff.json). Use the same frozen environment and campaign home. Check power and ensure the machine is idle before inspection.
 
 ```sh
 set -e -o pipefail
@@ -48,11 +48,11 @@ uv run --frozen python -m scripts.retention.extension status
 uv run --frozen python -m scripts.retention.extension inspect
 ```
 
-At handoff, expect `registered=false`, `window=null`, stage one, update 40,783 both applied and durable, and no tail. The [training sequence](MASTER_PLAN.md#elementary-work-after-40783) has 35,586 identities with digest `c4c70c62282ba8475bdaaf5dd645eb412baec4760017660c929915e4eda9c8cb`. The new manager rejects unrelated ledger work after 445. Once registered, retain its exact clean checkout throughout the release. Use the new supervisor for subsequent inspection and status.
+At the earlier handoff, the expected values were `registered=false`, `window=null`, stage one, update 40,783 both applied and durable, and no tail. The [training sequence](MASTER_PLAN.md#elementary-work-after-40783) has 35,586 identities with digest `c4c70c62282ba8475bdaaf5dd645eb412baec4760017660c929915e4eda9c8cb`. The new manager rejects unrelated ledger work after 445. Once registered, retain its exact clean checkout throughout the release. Use the new supervisor for subsequent inspection and status.
 
 ### Future authority and commands
 
-The procedure below requires a **new operator release** for this exact candidate, material, limits and review. The proposed envelope is 18 hours elapsed and at most 16 cumulative charged hours from existing campaign balances, with a total contingency of at most 6 GiB over the base if measured need warrants it. No old approval, unused seconds or prepared material authorizes execution. The new clock starts on receipt of that authority. Capture it once, before other work. Keep the resulting private directory and use its original timestamp across process restarts.
+The registration commands below are retained for provenance. They were used once under a fresh operator release. The approved envelope is 18 hours elapsed and at most 16 cumulative charged hours from existing campaign balances, with a total contingency of at most 6 GiB over the base if measured need warrants it. No old approval, unused seconds or prepared material authorizes execution. The new clock starts on receipt of that authority. Capture it once, before other work. Keep the resulting private directory and use its original timestamp across process restarts.
 
 ```sh
 set -e -o pipefail
