@@ -1,6 +1,6 @@
 # Cahokia · Recurrent language modeling on Apple Silicon
 
-**[Two segments complete, third underway](docs/iii/PROGRESS.md#extended-elementary-training).** Training reached **64,783** with 88,473,600 additional natural targets and 38,400 procedural presentations. A fresh process verified the model, optimizer and next batch before continuing toward 76,369. The [training report](docs/iii/EXTENSION_TRAINING.md) shows 3,208 charged targets/s and tracks the outstanding clock and routing questions for the full review.
+**[Extended elementary training reached 71,055](docs/iii/PROGRESS.md#extended-elementary-training).** More than 30,000 new updates are durable, covering 263,811,072 cumulative natural targets. The [loss and throughput plots](docs/iii/EXTENSION_TRAINING.md) track the third segment. A large [routing change](docs/iii/EXTENSION_TRAINING.md#first-token-routing) on one repeated binding scenario warrants a closer look at the fixed 76,369 endpoint.
 
 **[III.1 at 40,783](docs/iii/RETENTION_RESULTS.md) qualified for continued elementary training.** The revised curriculum recovered both retention failures on Standard development. Clean direct responses rose from 524 to **747/1,216** and current record computations from 3 to **90/128**, with zero unnecessary calls. Overall supported exact autonomous answers rose from 545 to **900/1,408**. Both arms started from the corrected foundation and used the same 11,283 natural batches. Starting weights, optimizer moments, architecture and optimization settings matched.
 

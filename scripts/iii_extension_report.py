@@ -205,6 +205,45 @@ def jobs(folder, ledger, last, through, h, s, prepared):
     return plans, attempts
 
 
+def routing(roots):
+    """Summarize the unrestricted first-token decision, excluding supplied markers."""
+    groups = {"binding": [], "other_direct": [], "required": []}
+    for g in roots:
+        for r in g["rows"]:
+            if r["condition"] == "autonomous":
+                direct = "binding" if g["family"] == "binding" else "other_direct"
+                groups["required" if r["required"] else direct].append(r)
+    return {
+        key: dict(
+            n=len(rows),
+            calls=sum(int(r["called"]) for r in rows),
+            probability=fmean(r["marker"] for r in rows),
+            margin=fmean(r["margin"] for r in rows),
+        )
+        for key, rows in groups.items()
+    }
+
+
+def check_routing(groups, sizes, calls):
+    names = ("binding", "other_direct", "required")
+    if set(groups) != set(names):
+        raise ValueError("incomplete routing groups")
+    for key, n, count in zip(names, sizes, calls, strict=True):
+        v = groups[key]
+        if (
+            v["n"] != n
+            or v["calls"] != count
+            or not 0 <= count <= n
+            or not 0 <= v["probability"] <= 1
+            or not isfinite(v["margin"])
+            or count == 0
+            and v["margin"] > 0
+            or count == n
+            and v["margin"] < 0
+        ):
+            raise ValueError("inconsistent first-token decision")
+
+
 def sample(r):
     v = health_sample(r, r)
     direct = [
@@ -220,6 +259,7 @@ def sample(r):
         clean=v["counts"]["clean"],
         false=v["counts"]["false"],
         false_cases=sorted(name for name, called in direct if called),
+        routing=routing(r["roots"]),
         calls=v["counts"]["called"],
         supported=v["counts"]["supported"],
         joint=v["counts"]["joint"],
@@ -705,6 +745,8 @@ def verify(record):
             or not SHA.fullmatch(item["review"])
         ):
             raise ValueError("invalid periodic sample")
+        binding = sum(k.startswith("binding/") for k in cases)
+        check_routing(item["routing"], (4, 14, 23), (binding, len(cases) - binding, item["calls"]))
         previous = item["update"]
     return x
 

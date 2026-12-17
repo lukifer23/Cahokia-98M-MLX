@@ -56,6 +56,14 @@ class ExtensionEvidence(TestCase):
                 with self.assertRaises(ValueError):
                     training.verify(sign(copy))
 
+    def test_first_token_margin_and_forced_calls(self):
+        checks = {item["update"]: item["routing"] for item in self.x["health"]}
+        self.assertEqual(checks[69782]["binding"]["calls"], 4)
+        self.assertEqual(checks[69782]["required"]["calls"], 23)
+        self.assertEqual(checks[69782]["other_direct"]["calls"], 1)
+        self.assertGreater(checks[69782]["binding"]["margin"], 19)
+        self.assertLess(checks[68196]["binding"]["margin"], -18)
+
     def test_regenerate_page_and_plot(self):
         self.assertEqual(render.markdown(self.x), render.PAGE.read_text())
         svg = render.chart(self.x)
@@ -85,6 +93,9 @@ class ExtensionEvidence(TestCase):
             ("rank", "text", "rest", "loss"),
             ("blocks", 0, "text", "n"),
             ("blocks", 0, "rate"),
+            ("health", 0, "routing", "binding", "calls"),
+            ("health", 0, "routing", "other_direct", "probability"),
+            ("health", 0, "routing", "required", "n"),
             ("health", 0, "clock", "n"),
             ("health", 0, "clock", "transition"),
         ):

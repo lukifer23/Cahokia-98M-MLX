@@ -2,7 +2,11 @@
 
 ## Extended elementary training
 
-**Segment two complete.** Row 447 closed at 08:56:02 UTC on December 17. All 24,000 extension updates through 64,783 are durable. The journal and two recovery generations verified. The checkpoint was `19f2ea418bc2a5f6c161eecf819156ac2998774be6ad87a92e3e5471fe358de3`. No replay was necessary. The [midpoint](https://github.com/lukifer23/Cahokia-98M-MLX/blob/7aef308e3b25bde7dcfc54b0824c0be246233027/docs/iii/EXTENSION_TRAINING.md) and [current report](EXTENSION_TRAINING.md) identify the controls that drew unnecessary calls.
+**Third segment at 71,055.** The latest [journal snapshot](EXTENSION_TRAINING.md) covers 30,272 new applications and 33 verified publications. The saved checkpoint is `f0fe025e180d119a64e01d61f349db12e2dae589b7ccc829fb4d3a8bb0d457f0`. Through that save, synchronized throughput averaged 3,277.18 natural targets/s.
+
+At 69,782 the model called on all four direct questions about one binding and on the integrated missing-time control. It also called on all 23 required questions and gave supported exact answers to 15. The [binding call margin](EXTENSION_TRAINING.md#first-token-routing) rose from −18.628 at 68,196 to +19.070 at 69,782. Among the other 14 direct questions the mean stayed negative. This shift is large within a single scenario. The 64 independent binding scenarios per full panel are needed to judge its reach.
+
+**Segment two complete.** Row 447 closed at 08:56:02 UTC on December 17. All 24,000 extension updates through 64,783 are durable. The journal and two recovery generations verified. The checkpoint was `19f2ea418bc2a5f6c161eecf819156ac2998774be6ad87a92e3e5471fe358de3`. No replay was necessary. The [midpoint](https://github.com/lukifer23/Cahokia-98M-MLX/blob/7aef308e3b25bde7dcfc54b0824c0be246233027/docs/iii/EXTENSION_TRAINING.md) and [second segment report](https://github.com/lukifer23/Cahokia-98M-MLX/blob/6df382c9f6784d7fef0186a6a62242b84efa61d9/docs/iii/EXTENSION_TRAINING.md) identify the controls that drew unnecessary calls.
 
 **The third segment began at 08:57:08 UTC.** Row 448 reproduced loss 2.7254087924957275 on text index 32,883 at depth two. The first covering save at 64,784 was `4359745aa0a079744b2fc0b6347acada9728793bd553a77ce09e860132ff7ce0`. Three depth-two text applications were followed by the scheduled depth-three event at 64,787. This final slice contains 10,427 text and 1,159 procedural updates.
 

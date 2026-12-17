@@ -157,6 +157,21 @@ def concentration(x):
     return out
 
 
+def routing_table(checks):
+    """Compare the fixed health controls or corresponding full panels."""
+
+    def values(v):
+        return f'{v["calls"]}/{v["n"]} · {v["probability"]:.4f} · {v["margin"]:+.3f}'
+
+    return table(
+        ["Observation", "Binding", "Other direct", "Required"],
+        [
+            (name, *(values(d[k]) for k in ("binding", "other_direct", "required")))
+            for name, d in checks
+        ],
+    )
+
+
 def markdown(x):
     _, s = report.reference()
     v = x["counts"]
@@ -378,6 +393,11 @@ def markdown(x):
         ],
     )
     out += [
+        "### First-token routing",
+        "",
+        "Each cell shows calls, mean call probability and mean logit margin over the strongest alternative. The model chose freely over its vocabulary. These are descriptive post hoc comparisons. Binding is separated here because all four questions on one shared scenario triggered calls at 69,782. The printed probabilities are rounded.",
+        "",
+        *routing_table([(f'{c["update"]:,}', c["routing"]) for c in checks]),
         "## Reproduction",
         "",
         "Run `uv run --frozen python -m scripts.iii_extension_training` to verify the public aggregate and reproduce this page and plot. See [custody and replay](OPERATIONS.md#extension-training-evidence) for the private receipt procedure.",

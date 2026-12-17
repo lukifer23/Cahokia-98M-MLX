@@ -1,65 +1,66 @@
 # Extended elementary training
 
-**64,783 durable** · 24,000 of 35,586 new applications · 240,689,152 natural targets (25.4790% of plan).
+**71,055 durable** · 30,272 of 35,586 new applications · 263,811,072 natural targets (27.9267% of plan).
 
-The [revised checkpoint](RETENTION_RESULTS.md) at 40,783 resumed with its optimizer, event offset and validation clock intact. The [schedule](MASTER_PLAN.md#elementary-work-after-40783) ends at 76,369. This record covers 21,600 new text batches and 2,400 procedural batches. The 26 verified publications begin with the first covering save.
+The [revised checkpoint](RETENTION_RESULTS.md) at 40,783 resumed with its optimizer, event offset and validation clock intact. The [schedule](MASTER_PLAN.md#elementary-work-after-40783) ends at 76,369. This record covers 27,245 new text batches and 3,027 procedural batches. The 33 verified publications begin with the first covering save.
 
-Latest included checkpoint `19f2ea418bc2a5f6c161eecf819156ac2998774be6ad87a92e3e5471fe358de3`. The [machine-readable record](../figures/iii-extension-training.json) links each save to the preceding checkpoint and the last included journal entry. The worker verifies tensors before publishing. The reporting process reads only metadata, journals and evaluation records.
+Latest included checkpoint `f0fe025e180d119a64e01d61f349db12e2dae589b7ccc829fb4d3a8bb0d457f0`. The [machine-readable record](../figures/iii-extension-training.json) links each save to the preceding checkpoint and the last included journal entry. The worker verifies tensors before publishing. The reporting process reads only metadata, journals and evaluation records.
 
 ## Training time
 
-The synchronized rate was **3,279.89 natural targets/s** over 26,974.59 seconds, including cold calls. Application time including batch preparation and sampled movement was 27,130.54 seconds.
+The synchronized rate was **3,277.18 natural targets/s** over 34,052.34 seconds, including cold calls. Application time including batch preparation and sampled movement was 34,252.37 seconds.
 
-Training cost **27,582.320 charged seconds** at 3,207.62 targets/s. Save calls accounted for 105.85 seconds. The other 345.93 seconds outside applications and saves include admission work inside the charged session, restoration, validation, monitoring and closure. The worker does not isolate all of those costs.
+This snapshot ends during an open ticket. A cumulative charged rate requires closure of every included ticket.
 
 | Ledger | From | Through in report | Ticket end | Fresh proof | Charged s | Peak GiB |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 446 | 40,783 | 52,783 | 52,783 | yes | 13,738.345 | 2.411 |
 | 447 | 52,783 | 64,783 | 64,783 | yes | 13,843.975 | 2.411 |
+| 448 | 64,783 | 71,055 | 76,369 | yes | open at cutoff | unreported |
 
-Across 60 complete 400-update blocks, the minimum, median and maximum synchronized rates were 3,264.1, 3,274.7 and 3,294.8 targets/s. 0 reached the diagnostic threshold of 95% of 3,330.12 targets/s. 0 reached 90% or below. Two consecutive such blocks trigger the registered stop.
+Across 76 complete 400-update blocks, the minimum, median and maximum synchronized rates were 3,257.7, 3,270.7 and 3,294.8 targets/s. 0 reached the diagnostic threshold of 95% of 3,330.12 targets/s. 0 reached 90% or below. Two consecutive such blocks trigger the registered stop.
 
 ![Loss, synchronized throughput and fixed validation subset](../figures/iii-extension-training.svg)
 
-The first guard interval spans updates 40,648–41,047. Its timing includes 136 prior applications. Its loss and gradient summaries cover the 264 new applications. Overall totals also include the 136 applications after the last complete block.
+The first guard interval spans updates 40,648–41,047. Its timing includes 136 prior applications. Its loss and gradient summaries cover the 264 new applications. Overall totals also include the 8 applications after the last complete block.
 
 ## Exposure and optimization
 
-The journal matches the prepared work IDs and labels for 88,473,600 new natural targets and 38,400 procedural presentations. The 33,792 routing decisions include 13,344 required calls (39.49%). Training delivered 164,924 assistant labels, 59,136 writer fields and 79,551 place labels.
+The journal matches the prepared work IDs and labels for 111,595,520 new natural targets and 48,432 procedural presentations. The 42,624 routing decisions include 16,827 required calls (39.48%). Training delivered 208,028 assistant labels, 74,556 writer fields and 100,261 place labels.
 
 | Family | Depth 1 | Depth 2 | Depth 3 | Delivered | Full plan |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| action | 1,056 | 2,112 | 1,056 | 4,224 | 6,256 |
-| binding | 1,156 | 2,300 | 1,152 | 4,608 | 6,828 |
-| conditional | 960 | 1,920 | 960 | 3,840 | 5,696 |
-| contrast | 484 | 956 | 480 | 1,920 | 2,844 |
-| copy | 672 | 1,344 | 672 | 2,688 | 3,984 |
-| echo | 1,152 | 2,304 | 1,152 | 4,608 | 6,832 |
-| edit | 964 | 1,916 | 960 | 3,840 | 5,692 |
-| invariance | 772 | 1,532 | 768 | 3,072 | 4,556 |
-| records | 960 | 1,920 | 960 | 3,840 | 5,712 |
-| register | 480 | 960 | 480 | 1,920 | 2,832 |
-| time | 576 | 1,152 | 576 | 2,304 | 3,424 |
-| visible | 384 | 768 | 384 | 1,536 | 2,288 |
+| action | 1,332 | 2,664 | 1,332 | 5,328 | 6,256 |
+| binding | 1,456 | 2,908 | 1,456 | 5,820 | 6,828 |
+| conditional | 1,212 | 2,424 | 1,212 | 4,848 | 5,696 |
+| contrast | 608 | 1,212 | 608 | 2,428 | 2,844 |
+| copy | 848 | 1,696 | 848 | 3,392 | 3,984 |
+| echo | 1,452 | 2,904 | 1,452 | 5,808 | 6,832 |
+| edit | 1,212 | 2,420 | 1,212 | 4,844 | 5,692 |
+| invariance | 972 | 1,940 | 972 | 3,884 | 4,556 |
+| records | 1,208 | 2,416 | 1,208 | 4,832 | 5,712 |
+| register | 604 | 1,208 | 604 | 2,416 | 2,832 |
+| time | 724 | 1,448 | 724 | 2,896 | 3,424 |
+| visible | 484 | 968 | 484 | 1,936 | 2,288 |
 
 | Numerical supervision | 1 digit | 2 | 3 | 4 | 5 | 6 | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Delivered | 2,302 | 6,892 | 3,128 | 2,498 | 1,576 | 1,556 | 17,952 |
+| Delivered | 2,911 | 8,714 | 3,923 | 3,135 | 1,990 | 1,962 | 22,635 |
 | Full plan | 3,390 | 10,284 | 4,604 | 3,688 | 2,339 | 2,314 | 26,619 |
 
 | Stream | Batches | Mean loss | Median norm | After clip | Clipped | Median multiplier |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| event | 2,400 | 0.25691 | 2.2365 | 1.0000 | 1,884 (78.50%) | 0.4471 |
-| text | 21,600 | 3.39235 | 1.9826 | 1.0000 | 21,583 (99.92%) | 0.5044 |
+| event | 3,027 | 0.25418 | 2.2367 | 1.0000 | 2,372 (78.36%) | 0.4471 |
+| text | 27,245 | 3.37836 | 2.0105 | 1.0000 | 27,228 (99.94%) | 0.4974 |
 
 | Stream / depth | Updates | Warm median ms | Mean loss | Median norm | Clipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| event/1 | 601 | 658.3 | 0.24679 | 2.2442 | 78.04% |
-| event/2 | 1,199 | 713.8 | 0.25918 | 2.2357 | 78.48% |
-| event/3 | 600 | 772.4 | 0.26250 | 2.2214 | 79.00% |
-| text/1 | 5,400 | 1016.5 | 3.40169 | 2.0055 | 99.93% |
-| text/2 | 10,799 | 1165.6 | 3.39024 | 1.9730 | 99.90% |
-| text/3 | 5,401 | 1317.8 | 3.38725 | 1.9777 | 99.96% |
+| event/1 | 757 | 658.5 | 0.24960 | 2.2647 | 78.07% |
+| event/2 | 1,513 | 714.4 | 0.25674 | 2.2348 | 78.32% |
+| event/3 | 757 | 773.1 | 0.25366 | 2.2174 | 78.73% |
+| text/1 | 6,811 | 1017.3 | 3.38730 | 2.0443 | 99.94% |
+| text/2 | 13,622 | 1166.1 | 3.37664 | 2.0001 | 99.92% |
+| text/3 | 6,812 | 1319.0 | 3.37285 | 2.0008 | 99.97% |
 
 The depth schedule is counterbalanced over different batches. These timings describe computational cost. Training loss at different depths does not isolate the effect of an extra recurrent pass.
 
@@ -69,43 +70,43 @@ Rank batches within each stream by gradient norm before clipping. The upper grou
 
 | Stream | Upper group | Minimum norm | Maximum norm | Before clip | After clip |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| event | 300 | 8.006 | 125.545 | 92.22% | 14.67% |
-| text | 2,700 | 2.660 | 40.316 | 36.23% | 12.50% |
+| event | 378 | 8.213 | 134.327 | 92.25% | 14.72% |
+| text | 3,405 | 2.708 | 40.316 | 34.96% | 12.50% |
 
 Mean contributions to the logged procedural loss follow the production normalization. Routing is separated from the other assistant labels. An association between loss and norm cannot assign individual gradient contributions to the objectives.
 
 | Event group | Batches | Reply | Routing | Writer fields | Reader places | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Largest norms | 300 | 0.134628 | 0.107923 | 0.419580 | 0.010360 | 0.672491 |
-| Remaining events | 2,100 | 0.035553 | 0.073882 | 0.086577 | 0.001530 | 0.197542 |
+| Largest norms | 378 | 0.133463 | 0.108184 | 0.403607 | 0.012279 | 0.657534 |
+| Remaining events | 2,649 | 0.035605 | 0.072240 | 0.087121 | 0.001660 | 0.196625 |
 
 | Gradient group | Active text batches | Mean squared share | Active event batches | Mean squared share |
 | --- | ---: | ---: | ---: | ---: |
-| blend | 0 | 0% | 2,391 | 7.5364% |
-| bridge | 0 | 0% | 2,400 | 4.6616e-06% |
-| clock | 21,600 | 0.00024258% | 2,400 | 0.00097477% |
-| embedding | 21,600 | 60.624% | 2,400 | 49.159% |
-| final_norm | 21,600 | 0.3548% | 2,400 | 0.070095% |
-| message | 16,200 | 0.0061626% | 1,799 | 0.01847% |
-| outer | 21,600 | 38.509% | 2,400 | 36.184% |
-| reader | 0 | 0% | 2,400 | 4.34% |
-| selector | 0 | 0% | 2,387 | 0.5442% |
-| shared | 21,600 | 0.50577% | 2,400 | 1.6364% |
-| writer | 0 | 0% | 2,400 | 0.51061% |
+| blend | 0 | 0% | 3,005 | 7.5802% |
+| bridge | 0 | 0% | 3,027 | 5.7265e-06% |
+| clock | 27,245 | 0.00024942% | 3,027 | 0.0010679% |
+| embedding | 27,245 | 59.981% | 3,027 | 48.746% |
+| final_norm | 27,245 | 0.38233% | 3,027 | 0.067144% |
+| message | 20,434 | 0.005977% | 2,270 | 0.017791% |
+| outer | 27,245 | 39.128% | 3,027 | 36.083% |
+| reader | 0 | 0% | 3,027 | 4.8295% |
+| selector | 0 | 0% | 2,995 | 0.59886% |
+| shared | 27,245 | 0.50224% | 3,027 | 1.6162% |
+| writer | 0 | 0% | 3,027 | 0.4606% |
 
-The journal samples parameter movement every 32nd event on the inherited event clock. Each ratio below divides the change in a named tensor by its norm immediately before the update. The sample covers 75 events. It does not estimate cumulative drift.
+The journal samples parameter movement every 32nd event on the inherited event clock. Each ratio below divides the change in a named tensor by its norm immediately before the update. The sample covers 95 events. It does not estimate cumulative drift.
 
 | Tensor | Nonzero samples | Median relative change | Maximum |
 | --- | ---: | ---: | ---: |
-| `blend` | 75 | 0.26492% | 0.68150% |
-| `blocks.0.q.weight` | 75 | 0.14684% | 0.18809% |
-| `blocks.5.q.weight` | 75 | 0.21050% | 0.23005% |
-| `clock.weight` | 75 | 0.05397% | 0.07883% |
-| `embedding` | 75 | 0.07877% | 0.09715% |
-| `reader.output.weight` | 75 | 0.04606% | 0.10476% |
-| `reader.progress.remaining` | 75 | 0.00980% | 0.02122% |
-| `selector.conv` | 75 | 0.08453% | 0.22121% |
-| `writer.weight` | 75 | 0.02781% | 0.05130% |
+| `blend` | 95 | 0.25881% | 0.68150% |
+| `blocks.0.q.weight` | 95 | 0.14780% | 0.18809% |
+| `blocks.5.q.weight` | 95 | 0.20967% | 0.23005% |
+| `clock.weight` | 95 | 0.05234% | 0.07883% |
+| `embedding` | 95 | 0.07864% | 0.09715% |
+| `reader.output.weight` | 95 | 0.04421% | 0.10476% |
+| `reader.progress.remaining` | 95 | 0.00937% | 0.02122% |
+| `selector.conv` | 95 | 0.07347% | 0.22121% |
+| `writer.weight` | 95 | 0.02696% | 0.05130% |
 
 ## Repeated health observations
 
@@ -128,6 +129,36 @@ Each row reuses one scenario per family, 14 document groups and two Python group
 | 60,265 | 12 | 2 | integrated/missing, records/base | 18 | 14 | 14 | 24 | 0 | 0 | 1.34329 | 1.16660 |
 | 61,851 | 9 | 0 | — | 17 | 13 | 13 | 24 | 0 | 1 | 1.36217 | 1.23498 |
 | 63,438 | 11 | 0 | — | 19 | 15 | 15 | 24 | 0 | 1 | 1.35440 | 1.24086 |
+| 65,025 | 9 | 0 | — | 18 | 12 | 12 | 24 | 0 | 1 | 1.34374 | 1.20148 |
+| 66,611 | 10 | 0 | — | 17 | 16 | 16 | 24 | 0 | 0 | 1.34354 | 1.19931 |
+| 68,196 | 11 | 0 | — | 18 | 15 | 15 | 24 | 0 | 1 | 1.37987 | 1.25697 |
+| 69,782 | 6 | 5 | binding/0, binding/1, binding/2, binding/revision, integrated/missing | 23 | 15 | 15 | 24 | 0 | 1 | 1.35460 | 1.21017 |
+
+### First-token routing
+
+Each cell shows calls, mean call probability and mean logit margin over the strongest alternative. The model chose freely over its vocabulary. These are descriptive post hoc comparisons. Binding is separated here because all four questions on one shared scenario triggered calls at 69,782. The printed probabilities are rounded.
+
+| Observation | Binding | Other direct | Required |
+| --- | ---: | ---: | ---: |
+| 41,132 | 0/4 · 0.0637 · -6.035 | 0/14 · 0.0193 · -8.684 | 20/23 · 0.9056 · +15.986 |
+| 42,732 | 0/4 · 0.0000 · -12.949 | 0/14 · 0.0009 · -10.792 | 18/23 · 0.7808 · +16.355 |
+| 44,333 | 0/4 · 0.0000 · -13.422 | 0/14 · 0.0001 · -12.973 | 18/23 · 0.7827 · +14.570 |
+| 45,933 | 0/4 · 0.0003 · -8.490 | 0/14 · 0.0002 · -10.426 | 18/23 · 0.7815 · +17.659 |
+| 47,532 | 0/4 · 0.0000 · -11.443 | 0/14 · 0.0000 · -12.019 | 18/23 · 0.7828 · +18.748 |
+| 49,132 | 0/4 · 0.0000 · -15.739 | 0/14 · 0.0005 · -14.281 | 18/23 · 0.7828 · +11.354 |
+| 50,732 | 0/4 · 0.0014 · -7.120 | 0/14 · 0.0010 · -9.554 | 17/23 · 0.7367 · +13.147 |
+| 52,328 | 0/4 · 0.0001 · -11.365 | 1/14 · 0.0714 · -11.819 | 21/23 · 0.9210 · +22.584 |
+| 53,915 | 0/4 · 0.0001 · -9.990 | 1/14 · 0.0713 · -9.869 | 20/23 · 0.8612 · +15.455 |
+| 55,503 | 0/4 · 0.0003 · -9.486 | 0/14 · 0.0001 · -11.847 | 17/23 · 0.7420 · +16.656 |
+| 57,091 | 1/4 · 0.1431 · -4.746 | 1/14 · 0.0711 · -10.669 | 22/23 · 0.9557 · +19.512 |
+| 58,678 | 0/4 · 0.0000 · -16.343 | 0/14 · 0.0001 · -14.046 | 16/23 · 0.6977 · +11.568 |
+| 60,265 | 0/4 · 0.0041 · -6.234 | 2/14 · 0.0744 · -10.925 | 18/23 · 0.7909 · +17.192 |
+| 61,851 | 0/4 · 0.0000 · -16.165 | 0/14 · 0.0000 · -14.685 | 17/23 · 0.7285 · +13.109 |
+| 63,438 | 0/4 · 0.0000 · -17.150 | 0/14 · 0.0002 · -15.210 | 19/23 · 0.8108 · +17.149 |
+| 65,025 | 0/4 · 0.0002 · -12.297 | 0/14 · 0.0000 · -13.660 | 18/23 · 0.7914 · +19.127 |
+| 66,611 | 0/4 · 0.0000 · -13.172 | 0/14 · 0.0000 · -12.950 | 17/23 · 0.7410 · +15.670 |
+| 68,196 | 0/4 · 0.0000 · -18.628 | 0/14 · 0.0012 · -14.499 | 18/23 · 0.7890 · +14.467 |
+| 69,782 | 4/4 · 1.0000 · +19.070 | 1/14 · 0.0714 · -12.029 | 23/23 · 1.0000 · +28.372 |
 
 ## Reproduction
 
