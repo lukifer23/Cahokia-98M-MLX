@@ -32,7 +32,7 @@ These intersections are identifiable from the published counts. Both checkpoints
 
 **State.** Training crosses each operation with relevant edits on both sides and irrelevant edits. Each evaluation panel uses the updated literal as the first reference operand in all 64 current sums and the second operand in all 64 differences. Addition permits an equivalent reversed pair. Reversing the two original facts tests sensitivity to display order while retaining the same question and update. It cannot separate operation from revision side or test a third, irrelevant edit in a required computation.
 
-**Comparisons.** Each native conditional panel contains 256 sign requests and no explicit numerical threshold. Each elapsed-time panel contains 64 quartets, half per direction. Report complete groups and changes across the actual boundary alongside individual accuracy. Direction plus missingness alone can yield 192/256 individual answers and zero complete groups. General numerical comparison would require separately authorized below, equal and above cases at fixed wording.
+**Comparisons.** Each native conditional panel contains 256 sign requests and no explicit numerical threshold. Each elapsed-time panel contains 64 quartets, half per direction. Report complete groups and changes across the actual boundary alongside individual accuracy. Direction plus missingness alone can yield 192/256 individual answers and zero complete groups. General numerical comparison would require separately authorized below, equal and above cases at fixed wording. The [proposed follow-up](GENERALIZATION.md) specifies the missing contrasts, denominators, controls and decision criteria.
 
 ## Review at 30% natural exposure
 

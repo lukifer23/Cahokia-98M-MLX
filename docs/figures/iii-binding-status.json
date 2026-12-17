@@ -1,0 +1,48 @@
+{
+  "applied": 45488,
+  "block_end": 45447,
+  "candidate": "e63ec486dcd4a3539e05139e904baace31ae6f8d2b860aaad9f26b5b8f7001b9",
+  "checkpoint": "c108643d7e9a2634b5f57502019f842074a88e2091618578610de7361512ede7",
+  "clock": {
+    "elapsed_left": 77115.13284301758,
+    "interrupted_reserve": 15,
+    "left": 58995.38940045898,
+    "spent": 5789.610599541018
+  },
+  "cursor": {
+    "event_steps": 4076,
+    "stage": 1,
+    "start_event": 2352,
+    "start_text": 25879,
+    "text_steps": 41396
+  },
+  "deadline": 1797626288,
+  "decision": "990ad34cadc6481a5384857529c99d37cdfe985d3e7af32698a6d8f3d7eaf859",
+  "durable": 44868,
+  "end": 52783,
+  "identity": "7e40ef89c1fed692e014698ad0f80e2d49036903bc046fee261e14dad4b668f7",
+  "journal": "2dc2bde11a46987fce3c785fb255f09011ff828500b85e5f3d8049ce87cf8b30",
+  "ledger": 453,
+  "memory": {
+    "active": 693059322,
+    "cache": 2147762793,
+    "peak": 2589288037
+  },
+  "natural": 169558016,
+  "observation": "760c154f5d60aa7996d39ad4b6e0c8de75c42a6564bf5dfd97950aa780609ad8",
+  "rate": 3153.6686680672105,
+  "resources": {
+    "free_disk_gib": 121.51078414916992,
+    "memory_free_percent": 61,
+    "on_ac": true,
+    "swap_used_mib": 823.31,
+    "thermal_warning": false
+  },
+  "revision": "6301d70e3b98a71d5720a262a67c143e8572dc4e",
+  "row_seconds": 5582.164453375008,
+  "sampled": "2026-12-17T23:12:52.867157+00:00",
+  "start": 40847,
+  "version": "iii-binding-status",
+  "window": "78dfe819451a2ca2834821a19dd1e64673b2a1ba6855cf3c68be597ece330b08",
+  "worker": "ff4b13cd65d13d8da7f4458c5e82ca84778c652461290a88cada33a025a94131"
+}

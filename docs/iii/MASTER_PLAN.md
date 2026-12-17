@@ -2,6 +2,8 @@
 
 **Qualification passed on row 452.** The [matched correction](BINDING.md) resumed on Metal after maintenance. Its [new lineage](PROGRESS.md#binding-and-state-correction) is training toward 52,783, 64,783 and the fixed endpoint at 76,369. Stage one only.
 
+The [independent generalization panel](GENERALIZATION.md) is a design proposal for the next decision. It responds to the [measured gaps in support](EVALUATION.md#what-the-binding-panels-can-distinguish). No new training or evaluation is authorized by that proposal.
+
 ## Next decision after row 449
 
 **Keep III.1 at stage one.** The [extended review](EXTENSION_RESULTS.md) reached the exposure floor and failed retention. Keep the revised 40,783 checkpoint as the last qualified starting point. Preserve the entire 76,369 result as a control. The following recommendation is prospective. It grants no compute or storage.

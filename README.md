@@ -1,6 +1,6 @@
 # Cahokia · Recurrent language modeling on Apple Silicon
 
-**December 17 · Binding and State Correction passed qualification.** The revised 40,783 model resumed after maintenance and completed all 64 qualification updates. Metal reproduced the saved next loss, model and optimizer exactly. Training is underway toward the fixed comparison at 76,369. [Measured progress](docs/iii/PROGRESS.md#binding-and-state-correction) · [Qualification evidence](docs/figures/iii-binding-qualification.json) · [Recovery](docs/iii/OPERATIONS.md#binding-and-state-correction)
+**December 17 · Binding and State Correction.** At 23:12 UTC the [training observation](docs/figures/iii-binding-status.json) showed **45,488 applied, 44,868 saved**. The candidate had completed 4,705 of 35,586 updates and seen 17,342,464 additional natural targets. Capability assessment waits for the fixed 76,369 endpoint. [Measured progress](docs/iii/PROGRESS.md#binding-and-state-correction) · [Qualification evidence](docs/figures/iii-binding-qualification.json) · [Recovery](docs/iii/OPERATIONS.md#binding-and-state-correction)
 
 ## Completed elementary control
 

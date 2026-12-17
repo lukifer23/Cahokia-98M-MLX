@@ -2,6 +2,10 @@
 
 ## Binding and State Correction
 
+**December 17, 2026 · 23:12:52 UTC.** Row 453 was training on AC with both locks held. The [signed worker observation](../figures/iii-binding-status.json) reported 45,488 applied and 44,868 durable. The fork had advanced by 4,705 updates (13.22%), including 4,234 text and 471 procedural batches. The 17,342,464 additional natural targets brought the cumulative count to 169,558,016. The last complete 400-update block ended at 45,447 and ran at 3,153.67 targets/s, below the 95% investigation threshold and above the 90% stop threshold. The Mac reported a 2.41 GiB peak MLX allocation, 823.31 MiB swap, 61% free memory, 121.51 GiB free disk and no thermal warning.
+
+This dated sample uses the live ledger and the last signed progress message. The ledger showed 58,995.389 charged seconds left after the open-row reserve. The two readings have different refresh times. The 620 updates beyond the reported checkpoint still required coverage at that instant. Do not restore from this record. Check [current status and custody](OPERATIONS.md#binding-and-state-correction). The first full segment through 52,783 will permit independent replay of the journal, checkpoint publications and all complete timing blocks.
+
 **December 17 · Qualification passed on row 452 at 21:37:47 UTC.** The [post-maintenance replay](../figures/iii-binding-qualification.json) verified 40,847 applied and durable, the chain through all 64 applications, rolls at 40,805 and 40,847 and no uncovered work. The next job, training to 52,783, started on row 453 and published its first application at 40,848. Check [status](OPERATIONS.md#binding-and-state-correction) for newer work.
 
 The sealed fork delivered 57 natural batches and seven changed events, bringing total natural exposure to 152,449,024 targets. All seven events exercised the selector, blend, writer, bridge, reader, clock and recurrent blocks. The recorded 40,847 checkpoint identity is `60355aefc11c3819f71f28a535347099fc681a2b9bc424f3c15097602227f449`. The original window had 64,592.554 charged seconds left when row 452 closed. No acceptance decision is due before 76,369.
