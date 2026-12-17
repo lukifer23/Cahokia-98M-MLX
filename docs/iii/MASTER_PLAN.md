@@ -1,26 +1,44 @@
 # Cahokia III master plan
 
+## Next decision after row 449
+
+**Keep III.1 at stage one.** The [extended review](EXTENSION_RESULTS.md) reached the exposure floor and failed retention. Keep the revised 40,783 checkpoint as the last qualified starting point. Preserve the entire 76,369 result as a control. The following recommendation is prospective. It grants no compute or storage.
+
+### One matched curriculum correction
+
+Fork independently from revised 40,783 (`8e11146d6f1d159a5c7eb3b69e0008fc468084b2467fb4045579d18ea5507d14`). This retains a demonstrated zero-false-call baseline and an existing control over all 35,586 subsequent applications. A repair begun at 76,369 would need a new equal-exposure trajectory to isolate the intervention.
+
+* Preserve all learned weights, moments, clocks, tokenizer, natural batch identities, depths, optimizer, label normalization and event cadence. Seal a new material identity and independent journal. Retain the matched endpoint, earlier pins and existing exclusions. Keep the protected final tier sealed.
+* Replace a subset of independent record and binding draws with paired permutations. For the same facts, exchange the first two entries, vary which one changes, and balance the two arithmetic operations and directions. Ask for current and historical values and for arithmetic on the same facts. Include unchanged distractors. Reserve equal supervision for both orders and audit the delivered addresses after exclusions. Keep whole four-member groups together and pair groups across the existing event slots.
+* Use overlapping retrieval and calculation wording for the same entities. Balance direct counterexamples within action, binding and irrelevant-clock requests, where 22 of 24 Standard false calls occurred. Pair conditional branch reversals that require different outputs. Keep existing clock quartets, register practice, edits and long returns. Track losses of other material from reallocation before admitting training. This is a single curriculum intervention, so its component effects would remain confounded.
+
+The central prediction is that matched questions will reduce use of stale operands and recover direct retrieval without sacrificing the numerical gains. Competing explanations include insufficient learned state representation, changes in the shared backbone and weak downstream use of the clock. If adequate paired exposure fails, the next discriminating test would measure writer selection on fixed semantic revisions and first-token clock margins with identical prompts. A learned state or clock refinement would require that evidence and its own decision.
+
+### Proposed decision rules for a future release
+
+Preregister the new policy and paired analysis before running it. Keep every historical requirement, including zero false calls, the full retention checks and the separate equal-value diagnostic. Use the same 2,000 paired root resamples against 76,369. Require lower 95% bounds above zero on Standard numerical direct retrieval and current-record computation. Aim to restore at least the revised baseline of 651/896 direct numbers and 90/128 current computations. Require at least 32/64 sums correct in both displays and preserve 54/64 signed differences in both. Test both transfer and development. Do not trade a loss on transfer or the verified register, edit, arithmetic and language protections for one improved panel.
+
+Treat temporal transitions, conditionals and reduction chains separately. Before considering composition, demonstrate reliable changes with fixed text at the clock boundary, branch-sensitive answers and preservation of direct retrieval. Repeat the missing-payload and free-form continuation checks in a future authorized assessment. A high exact score on supplied returns cannot establish general utility.
+
+Estimate 40,962 charged seconds for training and about 905 seconds for the same assessment at the measured rates. Budget material preparation, the additional checks, recovery and safety margin separately. Keep the existing 11 GiB limit, AC requirement, swap and pressure guards, storage checks and speed stop. Stop on failed integrity, nonfinite execution, sustained resource trouble, the registered performance stop or exhausted authority. Keep the endpoint fixed and reject advancement on a missed gate. Roll back to the untouched revised checkpoint and retain all failed evidence. A new fork requires a [fresh storage decision](PERFORMANCE.md#elementary-extension-on-metal).
+
 ## Elementary work after 40,783
 
-The [matched experiment](RETENTION_RESULTS.md) passed the registered continuation requirements. Keep the revised endpoint as the next elementary candidate, with the successful corrected foundation as rollback. The original elementary control remains frozen. The [verified handoff](OPERATIONS.md#retention-endpoint-custody) specified the continuation subsequently authorized after row 445.
+The [matched experiment](RETENTION_RESULTS.md) passed the original continuation requirements. The [verified handoff](OPERATIONS.md#retention-endpoint-custody) identified the revised endpoint and preserved the separate old elementary control. The continuation retained 80 presentations of an unfinished supervision period, 1,407.619688 seconds on its validation clock and mixture offset 53. The first application was 40,784, local natural index 11,283 at depth three, fraction 1 and loss 3.8006043434143066. The first new procedural batch was index 1,253, depth two, at 40,787.
 
-Preserve stage one, the exact recipe and all clocks. The next application is 40,784, local natural index 11,283, depth three, rate fraction 1 and loss 3.8006043434143066. The next two natural batches run at depth two. The next procedural batch is index 1,253 at depth two on update 40,787. Keep the first 80 presentations of the unfinished 16-event supervision period and the validation clock of 1,407.619688 seconds. Continue the 100-event mixture at offset 53.
-
-| Prepared slice | First update | Last update | Natural batches | Events | Ending cumulative targets |
+| Completed slice | First update | Last update | Natural batches | Events | Ending cumulative targets |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 1 | 40,784 | 52,783 | 10,800 | 1,200 | 196,452,352 |
 | 2 | 52,784 | 64,783 | 10,800 | 1,200 | 240,689,152 |
 | 3 | 64,784 | 76,369 | 10,427 | 1,159 | 283,398,144 |
 
-These [work hashes](../figures/iii-retention-handoff.json) were generated without applying the work. Plan for 41,690 training seconds at the measured charged speed or 50,455 seconds at 2,600 targets/s. Reserve time separately for revalidation, health checks, restored final Standard, companion, transfer and crossed reviews. Verify every application against the prepared order, require fresh approvals and stop at the first exposure boundary. Repeat the order and clock challenges at the boundary. Preserve the 40,783 endpoint regardless of the outcome.
+The [work hashes](../figures/iii-retention-handoff.json) were generated prospectively. The planning estimates were 41,690 seconds at the prior charged speed or 50,455 seconds at 2,600 targets/s. The actual 40,961.883 training seconds and 904.692 review seconds fit the [bounded release](OPERATIONS.md#prepared-continuation-after-row-445). All three segments used separate fresh approvals. The final review repeated the order and clock challenges. [Progress and custody](PROGRESS.md#extended-elementary-training) document each closure.
 
-[The prepared extension supervisor](OPERATIONS.md#prepared-continuation-after-row-445) supports that schedule with fresh approval per slice. Its 18-hour elapsed and 16-hour active bounds allow for the 2,600 targets/s planning case and review overhead. The remaining campaign pools cover these bounds. Only the [prospective storage calculation](PERFORMANCE.md#retention-release-accounting) would require increasing the prior shared contingency. The operator subsequently authorized the exact extension. [Progress and custody](PROGRESS.md#extended-elementary-training) track its execution.
-
-**Stage boundary.** The [registered cursor projection](RETENTION_TRAINING.md#exposure-needed-after-the-matched-comparison) first meets the 30% minimum at 283,398,144 targets. Keeping the elementary cadence gives update 76,369. The new extension ends at that boundary. Use the [registered review](EVALUATION.md#review-at-30-natural-exposure) to evaluate retention separately from exposure and any future composition decision.
+**Stage boundary.** The [registered projection](RETENTION_TRAINING.md#exposure-needed-after-the-matched-comparison) matched the first whole batch at 30% exactly. The [registered review](EVALUATION.md#review-at-30-natural-exposure) assessed capability separately. No composition transition occurred.
 
 **Old elementary control at update 40,783.** The [registered correction](REPAIR.md) qualified at 28,247 after the original III.1 failed. The corrected model then trained for 12,536 elementary updates. The [closing review](ELEMENTARY_REVIEW.md) passed the native score thresholds but lost direct retrieval and record retention. Exposure reached 16.11%, below the 30–40% band for entry into composition. Row 429 closes the [overnight protocol](ELEMENTARY.md).
 
-Preserve the [corrected foundation](CONFLUENCE.md#corrected-endpoint) for comparison and the original III rollback. The [overnight head](OPERATIONS.md#verifying-the-overnight-head) holds the actual cursor. The next scientific question is how to retain state-dependent answers during the native elementary mixture. Keep the tokenizer, clock, shared computation, bounded execution, hybrid optimizer and registered evaluation intact. [Progress](PROGRESS.md) · [Measured failure modes](EVALUATION.md#elementary-retention)
+Preserve the [corrected foundation](CONFLUENCE.md#corrected-endpoint) for comparison and the original III rollback. The [overnight head](OPERATIONS.md#verifying-the-overnight-head) holds the old elementary control cursor. That earlier result motivated the matched retention comparison. Keep the tokenizer, clock, shared computation, bounded execution, hybrid optimizer and registered evaluation intact. [Progress](PROGRESS.md) · [Measured failure modes](EVALUATION.md#elementary-retention)
 
 ## Authority and sources
 

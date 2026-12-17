@@ -21,6 +21,26 @@ Global clipping affected **32,010/32,027** text batches and **2,788/3,559** even
 
 [Gradient and movement measurements](EXTENSION_TRAINING.md#clipping-and-objective-concentration) show nonzero clock, bridge, shared, reader and writer gradients at every event. The selector was active on 3,523 and the blend on 3,535. Each of nine sampled tensors moved on all 111 sampled applications. Median warm text time increased from 1,018 ms at depth one to 1,166 ms at depth two and 1,320 ms at depth three. Each depth received different batches, so their training losses cannot establish an inference benefit.
 
+### Variation across segments
+
+Each row below uses only complete 400-update blocks wholly inside one ticket for loss and norm summaries. The three boundary-spanning blocks and the final partial block are excluded from these summaries. Each norm is the median of the block medians. The BPB columns are medians over all timed checks for that segment. They repeatedly sample the same 14 groups, including only two Python groups.
+
+| Row | Blocks | Mean text loss | Mean event loss | Text norm | Event norm | Checks | Pooled BPB | Python BPB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 446 | 29 | 3.38962 | 0.27087 | 1.9198 | 2.2933 | 8 | 1.36788 | 1.24142 |
+| 447 | 29 | 3.39067 | 0.24366 | 2.0561 | 2.1886 | 7 | 1.35670 | 1.22660 |
+| 448 | 28 | 3.34515 | 0.25238 | 2.1509 | 2.3885 | 8 | 1.35362 | 1.23058 |
+
+The last segment clipped all 10,427 natural gradients. The median text norm rose across segments while the sampled loss fell in the third. Event norms and the Python health median changed direction. Different documents and task groups enter each segment. The repeated subset cannot identify a learning plateau or justify an optimizer adjustment. The [168-group comparison](EXTENSION_REVIEW.md#natural-text-at-depth-two) gives the full language evidence.
+
+### Closure and capacity
+
+Row 449 charged 904.692 seconds with peak MLX allocation 1,354,921,993 bytes. From the original authorization to review closure, 42,249.426 seconds elapsed and 41,866.575 seconds were charged. There were no failed or interrupted attempts. The unused 15,733.425 active seconds closed with the release. The III campaign retains 464,611.431 seconds in total, with 286,064.732 broad and 178,546.698 other seconds, rounded separately. Use the `iii` section of `campaign-report`. The top-level remainder covers I and II. No campaign time was added.
+
+Post-review inspection found 43,047,854,080 bytes allocated by inode, 136,073,646,080 bytes physically free and a projected ceiling of 48,105,641,472 bytes for safe rotation. The endpoint shares inodes with the latest roll. Both checkpoint tensors and both metadata files had two links. Retaining the immutable pin prevents reclamation of that roll’s bytes on rotation.
+
+For a **future independent comparison**, the same policy on an empty candidate directory would add 1,388,129,840 bytes for two new rolls, 1,387,606,088 for production rollback, 694,064,920 each for a future pin and concurrent serialization, 134,217,728 for evidence and 2,147,483,648 for temporary space. Combined with the measured allocation this requires 49,493,421,224 bytes, or 49,493,956,096 after rounding the contingency to MiB. This exceeds the current ceiling by 1,207,959,552 bytes (1.125 GiB). The [existing projection](../../scripts/retention/extended_storage.py) correctly refused that independent fork estimate. No new directory, storage authority or compute release was created. Remeasure before any future admission. Protected evidence must remain intact.
+
 ## Retention release accounting
 
 The [closed decision](../figures/iii-retention-result.json) accounts for every attempt during the 18:18:20–02:18:20 UTC authorization. The ledger reached 445 at 00:03:04 UTC on December 17. It records 17,820.452 active seconds of 21,600. The stage-one training portion cost 14,687.141 seconds including both failed qualifications. The remaining 3,133.310 seconds covered preparation, diagnostics and assessments. The unspent time adds no authority after verification.

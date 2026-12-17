@@ -1,5 +1,15 @@
 # Cahokia model card
 
+## Extended III.1 elementary checkpoint at 76,369
+
+**Research reference.** The [30% review](docs/iii/EXTENSION_RESULTS.md) covers the revised lineage after 283,398,144 cumulative natural targets. The 79,968,063-parameter model retains the original hybrid recurrent architecture, learned routing, program selection and numerical readout, and bounded WASM execution. The [checkpoint and optimizer](docs/iii/OPERATIONS.md#extension-closure-and-replay) are pinned at stage one.
+
+**Measured strengths.** It achieved 256/256 supported exact register computations, 256/256 edits, 896/896 crossed arithmetic responses and 1,472/1,472 verified numerical returns. Pooled and Python BPB reached 1.380893 and 1.233629. These are task-specific development and prediction measurements. No free-generation or functional programming evaluation was run at this endpoint.
+
+**Limits.** Standard supported exact answers fell from 900 to 843/1,408, and independent transfer fell from 937 to 897/1,408. Unnecessary calls rose to 24 and 11 respectively. No current sum survived both display orders. Direct missing-time responses reached 64/64 while complete clock transitions remained 0/64. The model solved no full conditional roots or supported autonomous reductions, and all missing numerical payloads failed termination. Native foundation and elementary criteria passed. The false-call companion requirement failed.
+
+**Intended use.** Preserve this model for [matched research](docs/iii/MASTER_PLAN.md#next-decision-after-row-449). The evidence does not support composition, deployment, autonomous software execution or reliable handling of changing state. The protected evaluation tier remains sealed.
+
 ## Matched III.1 retention checkpoint at 40,783
 
 This independent stage-one endpoint uses the same 79,968,063 parameters, learned program writer and numerical reader, bounded WASM sandbox, clock features, tokenizer and optimizer recipe as the corrected foundation. The two elementary trajectories consumed the same 46,215,168 additional natural targets. A revised mix of 20,048 procedural presentations preserved broader supervision. The [preregistered comparison](docs/iii/RETENTION.md) estimates the effect of this whole intervention in a single trajectory per recipe.
@@ -8,7 +18,7 @@ In [Standard development](docs/iii/RETENTION_REVIEW.md), the model made 1,157 ca
 
 **Limits.** Only 31/64 record scenarios had both direct answers correct. The model chose identical positions on all current sums and scored 0/32 in one orientation. It completed no clock transitions, made no required calls on integrated time questions and failed to stop normally on 22 direct and 12 required requests. With a verified result supplied it produced 1,471/1,472 exact answers. Without the payload it failed to terminate on all 64 attempts. Pooled and Python losses were 1.394702 and 1.255907 bits per byte. These are likelihood measures. The protected final panel remains sealed. No deployment claim follows from development performance.
 
-**Intended use.** This is the [recommended research checkpoint](docs/iii/RETENTION_RESULTS.md) for a separately authorized elementary continuation. Its [signed handoff](docs/figures/iii-retention-handoff.json) identifies the only candidate under this recommendation. Independent transfer yielded 708/1,216 clean direct responses, 937/1,408 supported exact computations and zero false calls. Transfer retrieval is 52 answers below the corrected foundation. Across 896 crossed calculations it made four errors, all on negative six-digit sums. It answered only 28/384 of one held reversed construction correctly with supported execution. With the display order exchanged, 0/64 current sums were correct in both arrangements. See [diagnostic tables](docs/iii/RETENTION_PANELS.md) for language, repetition, clock and numerical controls. No model-generated code was run.
+**Intended use.** This is the [last qualified research checkpoint](docs/iii/RETENTION_RESULTS.md). Its [signed handoff](docs/figures/iii-retention-handoff.json) identified the candidate used in the completed extension. Independent transfer yielded 708/1,216 clean direct responses, 937/1,408 supported exact computations and zero false calls. Transfer retrieval is 52 answers below the corrected foundation. Across 896 crossed calculations it made four errors, all on negative six-digit sums. It answered only 28/384 of one held reversed construction correctly with supported execution. With the display order exchanged, 0/64 current sums were correct in both arrangements. See [diagnostic tables](docs/iii/RETENTION_PANELS.md) for language, repetition, clock and numerical controls. No model-generated code was run.
 
 ## Old elementary control at 40,783
 

@@ -2,6 +2,8 @@
 
 ## Review at 30% natural exposure
 
+**Completed on row 449.** The [full review](EXTENSION_REVIEW.md) and [interpretation](EXTENSION_RESULTS.md) cover the fixed endpoint at 76,369. After observing the total direct score, we [separated numerical replies](EXTENSION_REVIEW.md#change-since-the-revised-40783-checkpoint) from time and integrated controls. The numerical subset contains 896 questions from 336 roots on each panel, including the direct invariance controls. The remaining 320 questions explain why the total can improve while numerical retrieval regresses. This split is exploratory. The overall clean-response and false-call checks retain all 1,216 questions. The [replay instructions](OPERATIONS.md#extension-closure-and-replay) cover public aggregates and private verification.
+
 **Scope recorded during the first segment.** The [extension](MASTER_PLAN.md#elementary-work-after-40783) has one endpoint at 76,369. Its primary comparison is longitudinal, on the same line of descent from the revised 40,783 checkpoint. Both exposure and model parameters change with training. The [earlier comparison](RETENTION_RESULTS.md) between two 40,783 checkpoints remains the equal-exposure evidence about curriculum. The small periodic observations cannot select the endpoint.
 
 The [registered worker](../../scripts/retention/extended_worker.py) checks the two rolls, publishes the endpoint pin and runs Standard development at depth two, the focused companion, independent transfer, 896 crossed arithmetic requests, state-history questions, record display reversals and clock preference contrasts. All use the existing scopes. The worker checks tensor digests and next-work identity again after assessment. The protected tier stays sealed.
