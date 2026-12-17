@@ -1,5 +1,18 @@
 # III data contract
 
+## Elementary extension delivery
+
+Rows 446–448 consumed all 35,586 entries of the [prepared sequence](../figures/iii-retention-handoff.json). The ordered work digest was `c4c70c62282ba8475bdaaf5dd645eb412baec4760017660c929915e4eda9c8cb`. The journal resolved the same 32,027 natural batches (`bed5c3dd112a41d6f8392684a66f67f1b15d3cab112c01bcbc14163372411b99`) and 3,559 event batches (`d553e5cb31b1de4ff4f19fdd445d5bdcb6667b75fb942f04ab5f381184d8d9d5`). The inherited event position and partial supervision period continued across all three tickets. The stage-one cursors reached 43,310 text and 4,812 event updates, or 69,189 and 7,164 cumulatively.
+
+[Delivered counts by family, depth and width](EXTENSION_TRAINING.md#exposure-and-optimization) agree with the plan. Among 26,619 numerical returns, 13,231 were negative, 12,814 positive and 574 zero. There were 2,339 five-digit and 2,314 six-digit results. Of 50,112 routing labels, 19,787 required a call. The remaining 6,832 of the 56,944 presentations supplied a return.
+
+| Supervised instruction | Add | Subtract | Multiply | Compare | Minimum | Maximum |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| First | 5,692 | 7,780 | 4,029 | 792 | 784 | 710 |
+| Second | 426 | 426 | 1,131 | 0 | 426 | 423 |
+
+All 2,832 two-step tapes used an intermediate on the second instruction. The extension practiced individual minimum and maximum operations and register reuse. It provided no dedicated reduction or integrated clock-and-calculation groups. Separate time, invariance and conditional families contributed 3,424, 4,556 and 5,696 presentations respectively. The [training aggregate](../figures/iii-extension-training.json) includes opcode and address counts.
+
 ## Matched retention material
 
 [Row 430](../figures/iii-retention-material.json) sealed the complete proposed intervention in 30.044 charged seconds before the first candidate update. The production tokenizer, bounded WASM engine, resolved prompt and edge checks and native 16-batch supervision checks accepted 5,012 complete groups. There were 3,526 rejected group attempts. The largest retry counts were 997 in named actions, 966 in registers and 565 in program edits. No family gap exceeded 28 intervening event batches. Training excludes 57,586 prompt digests and 3,942 reserved arithmetic edges in addition to the original hash partition and withheld magnitudes. The protected tier stayed closed.
