@@ -2,11 +2,15 @@
 
 ## Extended elementary training
 
-**Beyond halfway.** The verified save at 59,062 (`994f00c6c8c4c7e4bb568455873f9136795c8ad5a73ff38d872c3f7054a6bf08`) covered 16,451 new text batches and 1,828 procedural batches. On the [fixed health subset](EXTENSION_TRAINING.md#repeated-health-observations), the same threshold question received a constant reply across the three present times at every one of 12 checks. The model answered missing time correctly at four checks. Three checks showed a false call on the separate integrated missing-clock control. One of those checks also showed a false call on a revised binding. The latest check at 58,678 had neither. These are repeated observations on the same cases.
+**Segment two complete.** Row 447 closed at 08:56:02 UTC on December 17. All 24,000 extension updates through 64,783 are durable. The journal and two recovery generations verified. The checkpoint was `19f2ea418bc2a5f6c161eecf819156ac2998774be6ad87a92e3e5471fe358de3`. No replay was necessary. The [midpoint](https://github.com/lukifer23/Cahokia-98M-MLX/blob/7aef308e3b25bde7dcfc54b0824c0be246233027/docs/iii/EXTENSION_TRAINING.md) and [current report](EXTENSION_TRAINING.md) identify the controls that drew unnecessary calls.
+
+**The third segment began at 08:57:08 UTC.** Row 448 reproduced loss 2.7254087924957275 on text index 32,883 at depth two. The first covering save at 64,784 was `4359745aa0a079744b2fc0b6347acada9728793bd553a77ce09e860132ff7ce0`. Three depth-two text applications were followed by the scheduled depth-three event at 64,787. This final slice contains 10,427 text and 1,159 procedural updates.
+
+At the 15 repeated checks through segment two, the direct threshold question received the same answer before, at and after the threshold every time. The missing-clock answer was correct at six checks. The model made an unnecessary call four times on the integrated missing-clock question, once on a revised binding and once on a record update. The [full development review](EVALUATION.md#review-at-30-natural-exposure) will test these on independent scenarios.
 
 **Segment one complete.** At 05:04:13 UTC on December 17, row 446 closed at 52,783. All 12,000 applications were durable. The supervisor verified both rolling generations, all prepared work and the full journal, with no replay or uncovered entries. The closing checkpoint was `3c1ddb1f7ba2a136cb2c82e7f55c6e4f866195f1b239e2faf746928ff5b2374d`. The [training report](EXTENSION_TRAINING.md) includes cumulative and per-depth measurements.
 
-**Row 447 began at 05:05:18 UTC.** The new process restored that model and optimizer and matched loss 3.856335401535034 on natural index 22,083 at depth two. The first covering save at 52,784 was `201c07a3e897d21731bdbb20587b281257d185566389cd2817319489f1e167fd`. The next two text batches used depths one and two. The first subsequent procedural application was at 52,787. The second segment ends at 64,783.
+**Row 447 began at 05:05:18 UTC.** The new process restored that model and optimizer and matched loss 3.856335401535034 on natural index 22,083 at depth two. The first covering save at 52,784 was `201c07a3e897d21731bdbb20587b281257d185566389cd2817319489f1e167fd`. The next two text batches used depths one and two. The first subsequent procedural application was at 52,787. The second segment ended at 64,783.
 
 ![Elementary losses, throughput and the small health panel](../figures/iii-extension-training.svg)
 

@@ -2,7 +2,9 @@
 
 ## Elementary extension on Metal
 
-Through 59,062, the 46 completed guard blocks ran at a minimum of 3,264.52 synchronized natural targets/s. The extension averaged 3,283.57/s including cold calls. Clipping affected 16,437/16,451 text batches and 1,447/1,828 procedural batches. Median preclip norms were 1.9461 and 2.2528 respectively. The experiment holds the optimizer and global norm limit fixed, so it cannot estimate the effect of raising the threshold.
+The second segment repeated the first segment’s batch counts. It sustained **3,269.01** synchronized and **3,195.38** charged natural targets/s in 13,843.975 seconds of charged work. Peak MLX allocation was 2,589,266,098 bytes. The lowest synchronized rate among the first 60 complete guard blocks was 3,264.14 targets/s. All cleared the 95% threshold. The third ticket reserved 48,079,427,072 bytes on a measured project allocation of 43,021,115,392.
+
+Through 64,783, clipping affected 21,583/21,600 text batches and 1,884/2,400 procedural batches. Median preclip norms were 1.9826 and 2.2365. The largest 300 event norms accounted for 92.22% of the squared gradient norm before clipping and 14.67% afterward. The experiment holds the optimizer and global norm limit fixed, so it cannot estimate the effect of raising the threshold.
 
 The first segment used MLX 0.32.5 on the M3 Pro. Its 10,800 natural batches and 1,200 procedural batches averaged 3,290.83 synchronized and 3,219.95 charged natural targets/s. Peak allocation was 2,589,276,782 bytes. The 13 save calls cost 52.24 seconds in total. Event preparation took 7.99 seconds across 1,200 batches. The six first calls to the stream and depth combinations occupied 5.83 synchronized seconds, including actual work. This does not isolate compiler overhead. All 30 speed checks cleared the 95% threshold.
 
