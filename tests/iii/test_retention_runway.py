@@ -4,6 +4,10 @@ from collections import Counter
 from unittest import TestCase
 
 from cahokia.iii.artifacts import check
+from cahokia.iii.accounting import exclusive
+from cahokia.iii.admission import run_path
+from tests.iii.support import public_home
+from scripts.retention import manager
 from cahokia.iii.schedule import Cursor
 from scripts.retention import amendment as change, book, custody, curriculum, runway, trajectory
 from scripts.retention.report import FIGURES, NAME, read_json, verify
@@ -27,6 +31,11 @@ class Preparation(TestCase):
         old.pop("retention/runway.py")
         before = check(change.verify_transition(frozen, old, chain))
         after = check(change.verify_transition(frozen, current, chain))
+        registered = check(change.verify_transition(frozen, current | change.PREPARATION, chain))
+        self.assertNotIn("archived", registered)
+        self.assertEqual(after["preparation_sources"], change.PREPARATION)
+        self.assertEqual(after["archived"], change.ARCHIVE)
+        self.assertEqual(registered["preparation"], after["preparation"])
         self.assertNotIn("preparation", before)
         self.assertEqual(after["preparation"], change.RUNWAY)
         self.assertEqual(after["observer_sources"], change.FOLLOWUP)
@@ -44,6 +53,16 @@ class Preparation(TestCase):
         for jobs in (ready - {"probe-control"}, ready | {"runway"}, ready | {"verify"}):
             with self.assertRaises(PermissionError):
                 book.require("runway", jobs)
+
+    def test_historical_report_rejects_active_compute_or_missing_history(self):
+        with public_home() as home, exclusive(run_path() / "run.lock"):
+            with (
+                exclusive(home / "compute.lock"),
+                self.assertRaisesRegex(RuntimeError, "already held"),
+            ):
+                manager.historical_report()
+            with self.assertRaisesRegex(PermissionError, "missing ledger"):
+                manager.historical_report()
 
     def test_full_continuation_order(self):
         record = verify(read_json(FIGURES / (NAME + ".json")))

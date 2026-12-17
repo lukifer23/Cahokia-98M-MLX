@@ -50,9 +50,15 @@ PREPARATION = {
 RUNWAY = "9acbf2ddc9f0bc950fe8aba90013d01f66f069efcf0be5f10f89a3220b94168d"
 
 
+# Only the archive wrapper and the consistent snapshot in read-only replay
+# changed after the terminal verification. Preserve the admitted pair above.
+ARCHIVE = "ddf964d79d1a8c7ce5c6b210712045e37366612de107752efbaca74eb2468cc8"
+
+
 def verify_transition(experiment, scripts, chain):
     extended = CHANGES | {k: (CHANGES[k][0], v) for k, v in FOLLOWUP.items()}
     prepared = CHANGES | {k: (CHANGES[k][0], v) for k, v in PREPARATION.items()}
+    archived = prepared | {"retention/manager.py": (CHANGES["retention/manager.py"][0], ARCHIVE)}
     frozen = experiment["scripts"]
     delta = {k: (v, scripts.get(k)) for k, v in frozen.items() if scripts.get(k) != v}
     if (
@@ -62,7 +68,7 @@ def verify_transition(experiment, scripts, chain):
         or chain.get("433") != reproducibility.FAILED
         or chain.get("434") != reproducibility.DIAGNOSTIC
         or any(scripts.get(k) != v for k, v in OPENING.items())
-        or delta not in (CHANGES, extended, prepared)
+        or delta not in (CHANGES, extended, prepared, archived)
     ):
         raise ValueError("unrecognized change to sealed experiment")
     extra = {}
@@ -75,7 +81,10 @@ def verify_transition(experiment, scripts, chain):
         extra = dict(observer=OBSERVER, method=METHOD, first_cover=CHANGES)
     elif "retention/contrast.py" in scripts:
         raise ValueError("unregistered observer in opening source")
-    if delta == prepared:
+    if delta == archived:
+        extra["archived"] = ARCHIVE
+        extra["preparation_sources"] = PREPARATION
+    if delta in (prepared, archived):
         if scripts.get("retention/runway.py") != RUNWAY:
             raise ValueError("unknown preparation source")
         extra["preparation"] = RUNWAY

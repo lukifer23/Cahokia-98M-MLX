@@ -207,6 +207,25 @@ def execute(identity):
     return rec
 
 
+def historical_report():
+    """The caller owns run.lock. The original reader probes compute.lock itself."""
+    from scripts.confluence_analysis.elementary_result import verify_idle
+
+    lock = artifact_home() / "compute.lock"
+    with exclusive(lock):
+        before = entries()
+        if not before or any(r["finish_utc"] is None for r in before):
+            raise PermissionError("open or missing ledger")
+        book.history(before)
+    verify_idle()
+    result = c.archive()
+    verify_idle()
+    with exclusive(lock):
+        if entries() != before:
+            raise RuntimeError("compute changed during historical replay")
+        return json.dumps(result, allow_nan=False, sort_keys=True, separators=(",", ":"))
+
+
 def main():
     cli = argparse.ArgumentParser()
     sub = cli.add_subparsers(dest="action", required=True)
@@ -230,20 +249,21 @@ def main():
                 plan, _ = admission.proposal(a.job, a.seconds, a.recover)
                 book.ensure(c.home() / "window.json", c.WINDOW)
                 out = book.ensure(item(c.home() / "plans", plan["identity"]), plan)
+            elif a.action == "archive":
+                print(historical_report())
+                return
             else:
                 with exclusive(artifact_home() / "compute.lock"):
-                    if entries()[-1]["finish_utc"] is None:
+                    rows = entries()
+                    if rows[-1]["finish_utc"] is None:
                         raise PermissionError("open ledger")
-                    if a.action == "archive":
-                        out = c.archive()
-                    else:
-                        h = book.history(entries())
-                        x = admission.context(h, admission.inputs())
-                        out = dict(
-                            done=h.done,
-                            chain=h.chain,
-                            boundary=x.trail.describe() if x.trail else None,
-                            run=x.run["identity"] if x.run else None,
-                            authority=book.measure(entries(), time()),
-                        )
+                    h = book.history(rows)
+                    x = admission.context(h, admission.inputs())
+                    out = dict(
+                        done=h.done,
+                        chain=h.chain,
+                        boundary=x.trail.describe() if x.trail else None,
+                        run=x.run["identity"] if x.run else None,
+                        authority=book.measure(rows, time()),
+                    )
     print(json.dumps(out, indent=2, sort_keys=True))

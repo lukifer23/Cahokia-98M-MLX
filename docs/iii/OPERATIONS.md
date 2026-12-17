@@ -43,7 +43,7 @@ Before observing any changed training batch, [the admission amendment](../../scr
 
 ## Matched retention operations
 
-The [registered comparison](RETENTION.md) owns an independent private tree named `elementary-retention-v1` under III runs. The old followup manager has closed. Its ledger history is authenticated with a boundary at row 429. Run status and storage on the original machine with the frozen environment. Replay requires exclusive access. The archive command reproduces the historical elementary report without applying later decisions to the historical manager.
+The [registered comparison](RETENTION.md) owns an independent private tree named `elementary-retention-v1` under III runs. The old followup manager has closed. Its ledger history is authenticated with a boundary at row 429. Run status and storage on the original machine with the frozen environment. Replay requires exclusive access. The archive command reproduces the historical elementary report without applying later decisions to the historical manager. It holds the III run lock and checks the entire history under exclusive global access before replay. During the read-only pass the original reader requires the global lock to be idle and checks repeatedly. The wrapper reacquires global ownership and rejects a changed ledger before emitting the original compact JSON. This avoids treating the reader’s own wrapper as a competing worker. The original evaluator and receipts are unchanged.
 
 ```sh
 git status --short --branch
