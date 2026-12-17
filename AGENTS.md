@@ -2,7 +2,7 @@
 
 ## III.1 Binding and State Correction
 
-**Operator pause for updates at 40,804.** Rows 450 and 451 are closed and spent. Keep the registered worktree at `6301d70` clean. Wait for the operator to return before any compute. Follow the [verified pause and restart procedure](docs/iii/OPERATIONS.md#binding-and-state-correction) using the existing registration, original deadline and a fresh decision. There are 43 qualification applications left. Preserve both rolls and the full journal.
+**Qualification passed at 40,847 on row 452.** Maintenance ended. The operator delegated the remaining exact decisions within the existing window. Training began on row 453 toward 52,783. Check [live status and recovery](docs/iii/OPERATIONS.md#binding-and-state-correction) before acting. Use only status during active compute. Pinned execution at `6301d70`, reporting on main, archived control at `add5cad`. The [qualification snapshot](docs/figures/iii-binding-qualification.json) is a historical prefix. Never roll back newer work or reuse an approval.
 
 The operator authorized [one matched elementary correction](docs/iii/BINDING.md) after row 449. The private clock started December 17, 2026 at 20:38:08 UTC. Allow 24 hours elapsed and at most 64,800 charged seconds from the existing III pools. One compute owner, on AC, with unchanged device and physical reserves and one measured project contingency of at most 10 GiB. Use fresh decisions and an independent journal. Preserve the old executable checkout and all prior evidence. The fork began at revised 40,783 and stops at 76,369 for review. Keep the equal-exposure control immutable. No stage change or protected evaluation. Publish only verified aggregate evidence from an isolated worktree.
 

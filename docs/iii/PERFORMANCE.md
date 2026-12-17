@@ -2,6 +2,12 @@
 
 ## Binding qualification
 
+**All 64 updates completed.** The [two training tickets](../figures/iii-binding-qualification.json) used 76.760 synchronized and 134.524 charged seconds for 233,472 natural targets, or 3,041.58 and 1,735.54 targets/s respectively. Row 452 contributed 83.278 charged seconds including 10.018 seconds for both saves. Peak MLX allocation reached 2,588,228,299 bytes. At close the Mac was on AC with 58% free memory, 352.5 MiB swap, 132.29 GiB free disk and no thermal warning. Qualification alone is too short for the full 400-update speed test. Its registered reference is 3,330.123 targets/s, the higher of the earlier guard and the measured extension rate.
+
+The native [restore proof](../../scripts/retention/extended_worker.py) reproduced the saved no-gradient loss of **3.3443942070007324** for 40,805 and both tensor digests exactly. The [compiled gradient path](../../src/cahokia/iii/training.py) on that same work recorded 3.3446598052978516. These paths also differed on the first shared batch before maintenance, with 3.8006043434143066 for the proof and 3.800816059112549 for the application in both arms. Restore parity compares identical paths. The journal retains each measured application loss.
+
+### First ticket
+
 Row 451 paused on request after **21 Metal updates** on the M3 Pro with MLX 0.32.5. Its 77,824 natural targets took 24.340 synchronized seconds (3,197 targets/s) and 51.246 charged seconds (1,519 targets/s). The short ticket includes restoration and two saves lasting 3.061 and 4.272 seconds. It cannot establish sustained throughput. Peak MLX allocation was 2.410 GiB. The closing reading showed AC, 0.25 MiB swap, 131.51 GiB physical free and no thermal warning.
 
 | Stream | Batches clipped | Mean loss | Median norm before clipping | Median clip multiplier |

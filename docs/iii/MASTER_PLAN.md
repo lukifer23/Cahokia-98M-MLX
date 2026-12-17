@@ -1,6 +1,6 @@
 # Cahokia III master plan
 
-**Current status · row 451.** The operator authorized the [matched correction](BINDING.md) described below. Its [new lineage](PROGRESS.md#binding-and-state-correction) is paused for maintenance at 40,804 during qualification. The fixed endpoint and stage-one restrictions remain in effect.
+**Qualification passed on row 452.** The [matched correction](BINDING.md) resumed on Metal after maintenance. Its [new lineage](PROGRESS.md#binding-and-state-correction) is training toward 52,783, 64,783 and the fixed endpoint at 76,369. Stage one only.
 
 ## Next decision after row 449
 

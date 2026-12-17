@@ -1,8 +1,8 @@
 # Cahokia model card
 
-## Binding and State Correction at 40,804
+## Binding and State Correction in training
 
-The [independent fork](docs/iii/PROGRESS.md#binding-and-state-correction) began at the revised 40,783 checkpoint with the same 79,968,063 parameters, optimizer state and natural data order. It paused for maintenance after 19 natural and two procedural updates. This is a recovery checkpoint during engineering qualification. There is no development, transfer or deployment result for this candidate. The measurements below belong to earlier models.
+The [registered fork](docs/iii/PROGRESS.md#binding-and-state-correction) passed engineering qualification at 40,847 after 57 natural and seven procedural batches. Its architecture, optimizer state at the fork and natural sequence match the control. The intervention changes procedural supervision. No fixed-endpoint evaluation has run yet. The results below describe earlier models.
 
 ## Extended III.1 elementary checkpoint at 76,369
 

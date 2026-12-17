@@ -2,14 +2,20 @@
 
 ## Binding and State Correction
 
-**December 17, 2026 · Operator pause for IDE and system updates.** Row 451 closed at 21:18:58 UTC with **40,804 applied and durable**. Both rolling checkpoints verified, the journal covered all 21 applications, and both locks were free. Qualification has 43 applications left. No candidate evaluation has run. The [registered endpoint](BINDING.md) remains 76,369.
+**December 17 · Qualification passed on row 452 at 21:37:47 UTC.** The [post-maintenance replay](../figures/iii-binding-qualification.json) verified 40,847 applied and durable, the chain through all 64 applications, rolls at 40,805 and 40,847 and no uncovered work. The next job, training to 52,783, started on row 453 and published its first application at 40,848. Check [status](OPERATIONS.md#binding-and-state-correction) for newer work.
+
+The sealed fork delivered 57 natural batches and seven changed events, bringing total natural exposure to 152,449,024 targets. All seven events exercised the selector, blend, writer, bridge, reader, clock and recurrent blocks. The recorded 40,847 checkpoint identity is `60355aefc11c3819f71f28a535347099fc681a2b9bc424f3c15097602227f449`. The original window had 64,592.554 charged seconds left when row 452 closed. No acceptance decision is due before 76,369.
+
+### Maintenance boundary
+
+**December 17, 2026 · Operator pause for IDE and system updates.** Row 451 closed at 21:18:58 UTC with **40,804 applied and durable**. Both rolling checkpoints verified, the journal covered all 21 applications, and both locks were free. Qualification had 43 applications left. No candidate evaluation had run. The [registered endpoint](BINDING.md) remains 76,369.
 
 | Ledger | Completed work | Charged seconds |
 | --- | --- | ---: |
 | 450 | Restored the revised parent on Metal, validated the complete [training material](DATA.md#binding-material), created an independent fork | 72.922 |
 | 451 | Applied 19 natural batches and 2 changed procedural batches, saved at 40,784 and 40,804 | 51.246 |
 
-The parent reproduced loss 3.8006043434143066 at text index 11,283 and depth three. The first three natural updates matched the control on work, loss components, gradient norms by group and clipping. Intermediate control tensors were unavailable. The first changed batches at 40,787 and 40,797 delivered 32 presentations with 14 calls, 143 assistant labels, 56 writer fields and 63 numerical places. The 77,824 new natural targets bring the cumulative total to 152,293,376. The remaining 35,565 applications include the balance of qualification.
+The parent reproduced loss 3.8006043434143066 at text index 11,283 and depth three. The first three natural updates matched the control on work, loss components, gradient norms by group and clipping. Intermediate control tensors were unavailable. The first changed batches at 40,787 and 40,797 delivered 32 presentations with 14 calls, 143 assistant labels, 56 writer fields and 63 numerical places. The 77,824 new natural targets bring the cumulative total to 152,293,376. The remaining 35,565 applications included the balance of qualification.
 
 | Recovery evidence | SHA-256 |
 | --- | --- |

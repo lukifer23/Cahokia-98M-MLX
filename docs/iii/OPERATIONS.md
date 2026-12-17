@@ -2,7 +2,7 @@
 
 ## Binding and State Correction
 
-**Paused for maintenance after row 451.** The original [registration](BINDING.md) is `78dfe819451a2ca2834821a19dd1e64673b2a1ba6855cf3c68be597ece330b08`. The clock runs from December 17, 2026 at 20:38:08 UTC through December 18 at 20:38:08 UTC, including downtime. Rows 450 and 451 spent 124.168 of 64,800 charged seconds. Both decisions are spent. Leave compute idle until the operator returns. Never draft, register or seal this run again.
+**Maintenance ended.** The operator delegated the remaining decisions for the existing [registration](BINDING.md) `78dfe819451a2ca2834821a19dd1e64673b2a1ba6855cf3c68be597ece330b08`. Qualification finished on row 452. Row 453 began training toward 52,783. The original deadline is December 18, 2026 at 20:38:08 UTC. Rows 450–452 spent 207.446 of 64,800 seconds. All three approvals are spent. Never draft, register or seal this run again.
 
 Use the clean scientific checkout below with the original campaign home and frozen environment. Keep the historical extension checkout at `add5cad` and publish from a separate worktree. With the scientific checkout as the working directory, check custody before doing any work.
 
@@ -17,16 +17,18 @@ cahokia campaign-report
 python -m scripts.binding status
 ```
 
-Use only status during active computation. With no worker, both locks free and no open row, run `python -m scripts.binding inspect`. Check the [two generations and candidate](PROGRESS.md#binding-and-state-correction), applied and durable 40,804, empty journal tail, empty incomplete set and next job `qualify`. Any subsequent row requires inspection of the newer evidence. This was a normal managed pause. Leave `--recover` off.
+Use only status during active computation. With no worker, both locks free and no open row, run `python -m scripts.binding inspect`. Reconcile applied and durable work with the closed ledger and the latest ticket. The 40,804 pause and 40,847 qualification are historical prefixes. Neither is a recovery target for newer work. The 40,847 checkpoint predicts text index 11,340 at depth two, fraction one, loss 3.02105712890625. Each new ticket must reproduce its own saved proof.
 
-After the operator resumes and only within the original limits, use `JOB=qualify` for the remaining 43 applications through 40,847. The first application must restore update 40,805, text index 11,302, depth two, fraction one and saved loss 3.3443942070007324. Reproduction after the OS update is pending. Preserve the checkpoint and investigate any mismatch. Never relax the proof.
-
-From the **reporting checkout**, the first command below verifies the public snapshot. The second recomputes it from the private ledger, receipts and journal while idle.
+From the **reporting checkout**, check both historical aggregates. Private replay requires an idle machine. Use the reporting module path and the same frozen environment.
 
 ```sh
 set -e -o pipefail
-uv run --frozen python -m scripts.iii_binding_report | cmp - docs/figures/iii-binding-pause.json
-uv run --frozen python -m scripts.iii_binding_report --private | cmp - docs/figures/iii-binding-pause.json
+export PYTHONPATH="$PWD:$PWD/src"
+for item in report:pause qualification:qualification
+do
+    uv run --frozen python -m "scripts.iii_binding_${item%:*}" | cmp - "docs/figures/iii-binding-${item#*:}.json"
+    uv run --frozen python -m "scripts.iii_binding_${item%:*}" --private | cmp - "docs/figures/iii-binding-${item#*:}.json"
+done
 ```
 
 Return to the pinned scientific checkout and its frozen module path for every delegated job.

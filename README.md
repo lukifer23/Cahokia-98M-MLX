@@ -1,6 +1,6 @@
 # Cahokia · Recurrent language modeling on Apple Silicon
 
-**December 17 · Binding and State Correction paused at 40,804 for system updates.** The [matched curriculum](docs/iii/BINDING.md) is sealed. The new fork completed 21 of 64 qualification updates on Metal, including two changed procedural batches. Both checkpoints verified. Qualification and the comparison at 76,369 remain open. [Measured progress](docs/iii/PROGRESS.md#binding-and-state-correction) · [Pause evidence](docs/figures/iii-binding-pause.json) · [Recovery](docs/iii/OPERATIONS.md#binding-and-state-correction)
+**December 17 · Binding and State Correction passed qualification.** The revised 40,783 model resumed after maintenance and completed all 64 qualification updates. Metal reproduced the saved next loss, model and optimizer exactly. Training is underway toward the fixed comparison at 76,369. [Measured progress](docs/iii/PROGRESS.md#binding-and-state-correction) · [Qualification evidence](docs/figures/iii-binding-qualification.json) · [Recovery](docs/iii/OPERATIONS.md#binding-and-state-correction)
 
 ## Completed elementary control
 

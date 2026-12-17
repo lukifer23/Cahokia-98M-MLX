@@ -2,7 +2,7 @@
 
 ## Binding comparison
 
-**Candidate review pending.** The [preregistered comparison](BINDING.md) fixes 76,369 as the endpoint. At the [maintenance pause](PROGRESS.md#binding-and-state-correction) only engineering measurements exist for the candidate. An independent replay of the earlier parent and control gives the following baseline. Gains, losses and ties count paired requests. The 95% intervals use 2,000 paired draws over whole roots, 336 for direct numerical retrieval and 64 for current computations in each namespace.
+**Candidate review pending.** The [preregistered comparison](BINDING.md) fixes 76,369 as the endpoint. [Qualification](PROGRESS.md#binding-and-state-correction) established recovery and training activity. It cannot establish a capability improvement. An independent replay of the earlier parent and control gives the following baseline. Gains, losses and ties count paired requests. The 95% intervals use 2,000 paired draws over whole roots, 336 for direct numerical retrieval and 64 for current computations in each namespace.
 
 | Historical task | Revised 40,783 | Control 76,369 | Gains / losses / ties | Change in percentage points, 95% interval |
 | --- | ---: | ---: | ---: | ---: |

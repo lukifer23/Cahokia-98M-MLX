@@ -2,7 +2,7 @@
 
 ## Binding material
 
-Row 450 verified [the complete sequence](../figures/iii-binding-pause.json) with the production tokenizer, masks, exclusion checks and bounded execution. All 32,027 natural identities matched the control in order. Of 3,559 event batches, 3,268 changed and 291 stayed identical. The seal covers 56,944 presentations in 14,236 quartets, with 10,205 groups after linking related facts. Only [32 presentations](PROGRESS.md#binding-and-state-correction) had entered training at the pause.
+Row 450 verified [the complete sequence](../figures/iii-binding-pause.json) with the production tokenizer, masks, exclusion checks and bounded execution. All 32,027 natural identities matched the control in order. Of 3,559 event batches, 3,268 changed and 291 stayed identical. The seal covers 56,944 presentations in 14,236 quartets, with 10,205 groups after linking related facts. [Qualification](PROGRESS.md#binding-and-state-correction) delivered 112 presentations including the first 32 before maintenance, with 43 calls among 96 routing choices, 571 assistant labels, 172 writer fields and 333 numerical places.
 
 | Accepted contrasts | Delivered supervision |
 | --- | --- |
