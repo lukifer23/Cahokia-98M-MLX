@@ -98,7 +98,11 @@ def perform(plan, i, b, x, guard, limits):
         from . import assessment, contrast
 
         stepper.model.eval()
-        if plan["job"].startswith("contrast-"):
+        if plan["job"] == "runway":
+            from . import runway
+
+            result = runway.prepare(plan, b, x, practice, guard, progress)
+        elif plan["job"].startswith("contrast-"):
             result = contrast.measure(plan, b, x, practice, stepper.model, guard, progress)
         else:
             result = assessment.assess(plan, i, b, x, practice, stepper, guard, progress)

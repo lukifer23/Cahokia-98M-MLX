@@ -45,6 +45,7 @@ JOBS = {
         "iii-confluence-analysis", 600, 1350, ("probe-control", "transfer-control")
     ),
     "contrast-control": Job("iii-confluence-analysis", 600, 720, ("contrast-candidate",)),
+    "runway": Job("iii-confluence-analysis", 600, 750, ("probe-control", "transfer-control")),
     "verify": Job("iii-confluence-verify", 660, 30, ("probe-candidate", "transfer-candidate")),
 }
 

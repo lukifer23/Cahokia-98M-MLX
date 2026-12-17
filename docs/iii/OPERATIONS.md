@@ -1,5 +1,9 @@
 # Cahokia III operating procedure
 
+## Retained elementary schedule
+
+The [retention review](RETENTION.md) ends at 40,783. A separate read-only preparation job called `runway` is conditional on the complete prospective continuation decision. It requires fresh custody, the original exclusions, all four diagnostic receipts and the unaltered signed checkpoint. It restores the model before computing future identities, checks every generated event and indexes the planned natural batches without taking an optimizer step. The manager retains both prior source transitions. Preparing these batches grants no training authority. Any later release must check the surviving ledger prefix and replay this work from the saved cursor before use.
+
 ## Diagnostic receipt checks
 
 Use the [panel reader](../../scripts/retention/panels.py) to validate the two independent [candidate diagnostics](EVALUATION.md#retention-diagnostics-at-40783). Omit `--ledger` to replay from Git alone. Private reconstruction checks the recorded transfer scope, ordered state layouts, derivative identities and restored endpoint. It never generates new model outputs.
@@ -7,6 +11,8 @@ Use the [panel reader](../../scripts/retention/panels.py) to validate the two in
 ```sh
 uv run --frozen python -m scripts.retention.panels probe candidate --ledger 438 | cmp - docs/figures/iii-retention-probe-candidate.json
 uv run --frozen python -m scripts.retention.panels transfer candidate --ledger 439 | cmp - docs/figures/iii-retention-transfer-candidate.json
+uv run --frozen python -m scripts.retention.panels probe elementary --ledger 440 | cmp - docs/figures/iii-retention-probe-elementary.json
+uv run --frozen python -m scripts.retention.panels transfer elementary --ledger 441 | cmp - docs/figures/iii-retention-transfer-elementary.json
 ```
 
 Admission compares the exact disk projection again under the run lock. Saving the first control proposal raised the rounded active ceiling by 1 MiB. That stale proposal was refused before a compute session opened. The reserve for future rotations stayed at 45,951,866,368 bytes. A newly inspected decision with the recomputed storage bound admitted row 440. Keep the rejected plan and never force the earlier identity.

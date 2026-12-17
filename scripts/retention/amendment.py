@@ -41,8 +41,18 @@ OBSERVER = "d1d10d61013b0e800882f3ba258b596337437e3272ff5e657534901e82d17cc8"
 METHOD = "6d6d6ebac8f0a63a65f2d0e7fb4fe08735c7917b6d81ef6fb5f000f4ed5d1801"
 
 
+# A prepared schedule is a separate assessment product. It confers no
+# authority to train and does not change either comparison arm.
+PREPARATION = {
+    "retention/book.py": "a49c17592f2919a29e572b7d16696089a596e46586455d0b3c2c143a6ec18b53",
+    "retention/manager.py": "cd16f781d25f5097784eb24ddf80a48c9c561c3a9b0023f42daff3d2e22a2eed",
+}
+RUNWAY = "9acbf2ddc9f0bc950fe8aba90013d01f66f069efcf0be5f10f89a3220b94168d"
+
+
 def verify_transition(experiment, scripts, chain):
     extended = CHANGES | {k: (CHANGES[k][0], v) for k, v in FOLLOWUP.items()}
+    prepared = CHANGES | {k: (CHANGES[k][0], v) for k, v in PREPARATION.items()}
     frozen = experiment["scripts"]
     delta = {k: (v, scripts.get(k)) for k, v in frozen.items() if scripts.get(k) != v}
     if (
@@ -52,7 +62,7 @@ def verify_transition(experiment, scripts, chain):
         or chain.get("433") != reproducibility.FAILED
         or chain.get("434") != reproducibility.DIAGNOSTIC
         or any(scripts.get(k) != v for k, v in OPENING.items())
-        or delta not in (CHANGES, extended)
+        or delta not in (CHANGES, extended, prepared)
     ):
         raise ValueError("unrecognized change to sealed experiment")
     extra = {}
@@ -65,6 +75,13 @@ def verify_transition(experiment, scripts, chain):
         extra = dict(observer=OBSERVER, method=METHOD, first_cover=CHANGES)
     elif "retention/contrast.py" in scripts:
         raise ValueError("unregistered observer in opening source")
+    if delta == prepared:
+        if scripts.get("retention/runway.py") != RUNWAY:
+            raise ValueError("unknown preparation source")
+        extra["preparation"] = RUNWAY
+        extra["observer_sources"] = FOLLOWUP
+    elif "retention/runway.py" in scripts:
+        raise ValueError("unregistered preparation in prior source")
     return sign(
         custody.wire(
             dict(
