@@ -1,5 +1,9 @@
 # Cahokia III engineering record
 
+## III.2 Deliberation
+
+**December 17, 2026 · 23:37:58 UTC.** The operator directed a transition to [III.2](DELIBERATION.md). Row 453 is the last planned Binding ticket. The post-instruction status at 23:38 UTC showed 46,776 applied, 45,882 durable, one open row, both locks held, AC power and a 52,783 cap. Let healthy work close normally. The next action is [transition verification](OPERATIONS.md#deliberation-transition). No successor registration or endpoint observation exists yet.
+
 ## Binding and State Correction
 
 **December 17, 2026 · 23:12:52 UTC.** Row 453 was training on AC with both locks held. The [signed worker observation](../figures/iii-binding-status.json) reported 45,488 applied and 44,868 durable. The fork had advanced by 4,705 updates (13.22%), including 4,234 text and 471 procedural batches. The 17,342,464 additional natural targets brought the cumulative count to 169,558,016. The last complete 400-update block ended at 45,447 and ran at 3,153.67 targets/s, below the 95% investigation threshold and above the 90% stop threshold. The Mac reported a 2.41 GiB peak MLX allocation, 823.31 MiB swap, 61% free memory, 121.51 GiB free disk and no thermal warning.

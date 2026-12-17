@@ -1,8 +1,6 @@
 # Cahokia III master plan
 
-**Qualification passed on row 452.** The [matched correction](BINDING.md) resumed on Metal after maintenance. Its [new lineage](PROGRESS.md#binding-and-state-correction) is training toward 52,783, 64,783 and the fixed endpoint at 76,369. Stage one only.
-
-The [independent generalization panel](GENERALIZATION.md) is a design proposal for the next decision. It responds to the [measured gaps in support](EVALUATION.md#what-the-binding-panels-can-distinguish). No new training or evaluation is authorized by that proposal.
+**Current direction · [III.2 Deliberation](DELIBERATION.md).** Complete only the current Binding ticket. Preserve its verified state and compatible optimizer history, then train a single successor to the first whole natural batch at 30% exposure. Compare with the 30% III.1 control and report the 40,783 fallback and transition baseline separately. The historical plan below records the original question.
 
 ## Next decision after row 449
 

@@ -1,6 +1,12 @@
 # Cahokia operating contract
 
-## III.1 Binding and State Correction
+## Current work · III.2 Deliberation
+
+**Operator direction changed at 2026-12-17 23:37:58 UTC.** Finish healthy row 453 through 52,783, then conclude III.1 Binding early. Do not admit another Binding segment. The original registration and remaining clock are historical evidence only after closure. Preserve both execution checkouts, all pins, the two rolls and the complete journal. Observe with status only during active compute.
+
+Follow [Deliberation](docs/iii/DELIBERATION.md), [progress](docs/iii/PROGRESS.md) and [operations](docs/iii/OPERATIONS.md). The new authority has a fixed 30-hour elapsed window and 79,200 charged seconds within existing pools. Register separately from a verified migration source. Never reset a clock or spend a decision twice. Keep one native owner on AC, existing guards, reserves and the single measured storage contingency. Keep the protected tier sealed.
+
+## III.1 Binding and State Correction · historical instructions
 
 **Qualification passed at 40,847 on row 452.** Maintenance ended. The operator delegated the remaining exact decisions within the existing window. Training began on row 453 toward 52,783. Check [live status and recovery](docs/iii/OPERATIONS.md#binding-and-state-correction) before acting. Use only status during active compute. Pinned execution at `6301d70`, reporting on main, archived control at `add5cad`. The [qualification snapshot](docs/figures/iii-binding-qualification.json) is a historical prefix. Never roll back newer work or reuse an approval.
 

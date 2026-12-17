@@ -1,5 +1,9 @@
 # Cahokia model card
 
+## III.2 Deliberation in development
+
+[Deliberation](docs/iii/DELIBERATION.md) combines a change to recurrent program commitment and learned addressing with new procedural supervision. It has no measured result yet. The active III.1 ticket is intended to supply its migration source. The operator has directed early closure of the old comparison, so the partial Binding trajectory cannot establish its originally registered endpoint outcome.
+
 ## Binding and State Correction in training
 
 The [registered fork](docs/iii/PROGRESS.md#binding-and-state-correction) passed engineering qualification at 40,847 after 57 natural and seven procedural batches. Its architecture, optimizer state at the fork and natural sequence match the control. The intervention changes procedural supervision. No fixed-endpoint evaluation has run yet. The results below describe earlier models.

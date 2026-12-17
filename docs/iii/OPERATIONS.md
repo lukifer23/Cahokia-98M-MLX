@@ -1,5 +1,9 @@
 # Cahokia III operating procedure
 
+## Deliberation transition
+
+**The current authorization ends III.1 training with row 453.** Observe the worker with status only. After closure reconcile both locks, journal, receipts, paired rolls and checkpoint using the registered source below. A later job suggested by the historical Binding inspector has no automatic authority. Do not propose the next Binding segment. Follow [the transition record](DELIBERATION.md) for the separate successor release.
+
 ## Binding and State Correction
 
 **Maintenance ended.** The operator delegated the remaining decisions for the existing [registration](BINDING.md) `78dfe819451a2ca2834821a19dd1e64673b2a1ba6855cf3c68be597ece330b08`. Qualification finished on row 452. Row 453 began training toward 52,783. The original deadline is December 18, 2026 at 20:38:08 UTC. Rows 450–452 spent 207.446 of 64,800 seconds. All three approvals are spent. Never draft, register or seal this run again.
@@ -31,7 +35,7 @@ do
 done
 ```
 
-Return to the pinned scientific checkout and its frozen module path for every delegated job.
+The remaining commands describe the original registration for recovery and reproduction. They do not authorize further Binding segments.
 
 Use the job named by the verified inspection. Each proposal binds the current ledger, authorized window, material, exact applied and durable positions, expected segment, references, storage and preceding evidence. Inspect the stored plan and verify its digest before each approval. Recheck AC immediately before execution.
 

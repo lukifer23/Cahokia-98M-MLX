@@ -1,6 +1,6 @@
 # Cahokia · Recurrent language modeling on Apple Silicon
 
-**December 17 · Binding and State Correction.** At 23:12 UTC the [training observation](docs/figures/iii-binding-status.json) showed **45,488 applied, 44,868 saved**. The candidate had completed 4,705 of 35,586 updates and seen 17,342,464 additional natural targets. Capability assessment waits for the fixed 76,369 endpoint. [Measured progress](docs/iii/PROGRESS.md#binding-and-state-correction) · [Qualification evidence](docs/figures/iii-binding-qualification.json) · [Recovery](docs/iii/OPERATIONS.md#binding-and-state-correction)
+**December 17 · [Cahokia III.2 Deliberation](docs/iii/DELIBERATION.md).** The current III.1 ticket will finish through 52,783. The operator has ended the plan to run Binding to 76,369. Development is moving to learned refinement before program commitment, state-sensitive addressing and early composition rehearsal. No III.2 result is available yet. [Live handoff](docs/iii/PROGRESS.md) · [Operations](docs/iii/OPERATIONS.md)
 
 ## Completed elementary control
 
