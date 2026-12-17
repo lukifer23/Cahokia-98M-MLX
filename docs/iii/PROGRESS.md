@@ -4,6 +4,8 @@
 
 **Continue with the revised elementary curriculum under separate authorization.** [Row 445](RETENTION_RESULTS.md) closed all work at the predetermined endpoint and left both locks free. The model and optimizer at 40,783 are unchanged since row 436. Both rolls, the immutable pin and the [independent next-work proof](OPERATIONS.md#retention-endpoint-custody) verified. The old elementary report again reproduced byte for byte after correcting the read-only wrapper’s lock handling. No extra optimizer work was applied.
 
+A [separate supervisor](OPERATIONS.md#prepared-continuation-after-row-445) can continue the same stage from that checkpoint under fresh authority. Inspection at `f3c9b5e` verified the unchanged ledger, both matched pins and all four rolling generations, the applied journal and the 35,586 prepared work identities. It created no registration, wrote no training work and retained the original storage policy. The [projection](PERFORMANCE.md#retention-release-accounting) applies only to a future authorization.
+
 | Ledger | Source | Result |
 | --- | --- | --- |
 | 430–431 | `aa235b9` | Sealed material and reproduced the corrected foundation under the independent lineage |

@@ -33,6 +33,75 @@ uv run --frozen python -m scripts.retention.comparison
 
 The [immutable endpoint](../figures/iii-retention-handoff.json) is `8e11146d6f1d159a5c7eb3b69e0008fc468084b2467fb4045579d18ea5507d14`, with preceding roll `12c19129b2d09027aff72f82576ccf3d8f69a4e713b19fde58e56e6e1d2999a9`. The original control is `d86e281ddfab4332655e39f3f555f8da8a1072d63625ab2ba32d3960d0a74177`. Keep the signed fork at 28,247 and its shared immutable tensor files. Preserve every historical pin. The [planned boundaries](MASTER_PLAN.md#elementary-work-after-40783) require separate authorization. No decision in this release authorizes another update.
 
+## Prepared continuation after row 445
+
+**No active registration.** The [extension supervisor](../../scripts/retention/extension.py) is separate from the closed retention release. Its initial inspection replays the original prefix through 445, all matched decisions, the two pairs of rolls, both immutable endpoints, the realized training order and the [prospective schedule](../figures/iii-retention-handoff.json). Use the same frozen environment and campaign home. Check power and ensure the machine is idle before inspection.
+
+```sh
+set -e -o pipefail
+git status --short --branch
+git rev-parse HEAD
+date -u
+pmset -g batt
+uv run --frozen cahokia campaign-report
+uv run --frozen python -m scripts.retention.extension status
+uv run --frozen python -m scripts.retention.extension inspect
+```
+
+At handoff, expect `registered=false`, `window=null`, stage one, update 40,783 both applied and durable, and no tail. The [training sequence](MASTER_PLAN.md#elementary-work-after-40783) has 35,586 identities with digest `c4c70c62282ba8475bdaaf5dd645eb412baec4760017660c929915e4eda9c8cb`. The new manager rejects unrelated ledger work after 445. Once registered, retain its exact clean checkout throughout the release. Use the new supervisor for subsequent inspection and status.
+
+### Future authority and commands
+
+The procedure below requires a **new operator release** for this exact candidate, material, limits and review. The proposed envelope is 18 hours elapsed and at most 16 cumulative charged hours from existing campaign balances, with a total contingency of at most 6 GiB over the base if measured need warrants it. No old approval, unused seconds or prepared material authorizes execution. The new clock starts on receipt of that authority. Capture it once, before other work. Keep the resulting private directory and use its original timestamp across process restarts.
+
+```sh
+set -e -o pipefail
+umask 077
+START=$(date -u +%s)
+DECISIONS=$(mktemp -d "$HOME/.cahokia-band.XXXXXXXX")
+printf '%s\n' "$START" > "$DECISIONS/start"
+printf '%s\n' "$DECISIONS"
+uv run --frozen python -m scripts.retention.extension draft --start "$START" | tee "$DECISIONS/window.json"
+```
+
+Inspect the identity, start, deadline, source, handoff, storage limit, two jobs and stage. If the new authority approves that exact draft, register it once. Registration alone starts no compute.
+
+```sh
+approved_digest() {
+    uv run --frozen python -c 'import json, sys
+from cahokia.iii.artifacts import check
+print(check(json.load(sys.stdin))["identity"])' < "$1"
+}
+WINDOW=$(approved_digest "$DECISIONS/window.json")
+uv run --frozen python -m scripts.retention.extension register --start "$(cat "$DECISIONS/start")" --approve "$WINDOW"
+```
+
+Obtain one fresh proposal per attempt. Use `train` for the next incomplete slice. Use `review` only after the durable endpoint reaches 76,369. Each proposal derives its start from authenticated work, including any recorded tail. The first three ordinary slice ends are 52,783, 64,783 and 76,369. The default training cap is 18,000 seconds per ticket, with 2,760 seconds reserved. The review cap is 2,700 seconds. Use `--seconds` to lower a cap when warranted. The approval must cover the exact amount.
+
+```sh
+PLAN=$(mktemp "$DECISIONS/attempt.XXXXXXXX")
+uv run --frozen python -m scripts.retention.extension propose train | tee "$PLAN"
+```
+
+Review the exact decision, ledger, checkpoint, next work, start, end, material, schedule hash, time and storage. Check AC again. Only apply the matching decision while it remains valid.
+
+```sh
+pmset -g batt
+DECISION=$(approved_digest "$PLAN")
+caffeinate -i uv run --frozen python -m scripts.retention.extension run --approve "$DECISION"
+```
+
+Use `uv run --frozen python -m scripts.retention.extension status` in a second shell for lightweight monitoring. Do not run assessments alongside a worker. At each normal closure inspect again, confirm the journal and head, then obtain the next separate decision. A released lock with one abandoned last row requires `propose train --recover` or `propose review --recover` for the pending operation. Inspect the open-row evidence and heartbeat reserve. The next metered session settles the old charge. Reconstruction must reproduce every recorded scientific field from the last durable generation. A closed failed row needs an ordinary fresh proposal after investigating the cause. Leave both history and any partial final line intact. Investigate a throughput stop or failed authentication before considering any further work.
+
+At 76,369, with both locks released and no uncovered work, obtain a final review decision.
+
+```sh
+PLAN=$(mktemp "$DECISIONS/review.XXXXXXXX")
+uv run --frozen python -m scripts.retention.extension propose review | tee "$PLAN"
+```
+
+Inspect and apply it with the same digest and `caffeinate` commands. Finish with `uv run --frozen python -m scripts.retention.extension inspect`. The review restores and pins the endpoint, evaluates native Standard and the companion criteria, repeats transfer, crossed arithmetic, historical-state, order and clock checks, and preserves the raw records privately. Read the actual gate outcomes and regressions independently. A completed review closes the extension. It cannot change the stage or grant composition eligibility.
+
 ## Retained elementary schedule
 
 The [retention review](RETENTION.md) ends at 40,783. A separate read-only preparation job called `runway` is conditional on the complete prospective continuation decision. It requires fresh custody, the original exclusions, all four diagnostic receipts and the unaltered signed checkpoint. It restores the model before computing future identities, checks every generated event and indexes the planned natural batches without taking an optimizer step. The manager retains both prior source transitions. Preparing these batches grants no training authority. Any later release must check the surviving ledger prefix and replay this work from the saved cursor before use.
