@@ -678,6 +678,9 @@ def verify(record):
             or not 0 <= item["clean"] <= 18 - item["false"] <= 18
             or not 0 <= item["exact"] <= 24
             or item["clock"]["n"] != 1
+            or any(v not in (0, 1) for v in item["clock"].values())
+            or item["clock"]["constant"] + item["clock"]["boundary"] > 1
+            or item["clock"]["transition"] > item["clock"]["boundary"]
             or not SHA.fullmatch(item["review"])
         ):
             raise ValueError("invalid periodic sample")

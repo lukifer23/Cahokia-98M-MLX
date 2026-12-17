@@ -340,7 +340,7 @@ def markdown(x):
         [
             "## Repeated health observations",
             "",
-            "Each row reuses one scenario per family, 14 document groups and two Python groups. The clock column requires all three present-clock answers. These observations cannot substitute for independent endpoint comparisons.",
+            "Each row reuses one scenario per family, 14 document groups and two Python groups. A transition requires all three answers before, at and after the threshold. Missing time is scored separately. These observations cannot substitute for independent endpoint comparisons.",
             "",
         ]
     )
@@ -353,7 +353,8 @@ def markdown(x):
             "Supported /23",
             "Joint /23",
             "Verified /24",
-            "Clock /1",
+            "Transition /1",
+            "Missing /1",
             "Pooled BPB",
             "Python BPB",
         ],
@@ -367,6 +368,7 @@ def markdown(x):
                 c["joint"],
                 c["exact"],
                 c["clock"]["transition"],
+                c["clock"]["missing"],
                 f'{c["pooled"]:.5f}',
                 f'{c["python"]:.5f}',
             )

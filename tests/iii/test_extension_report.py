@@ -72,6 +72,7 @@ class ExtensionEvidence(TestCase):
             ("blocks", 0, "text", "n"),
             ("blocks", 0, "rate"),
             ("health", 0, "clock", "n"),
+            ("health", 0, "clock", "transition"),
         ):
             with self.subTest(path=path):
                 body = deepcopy(self.x)
