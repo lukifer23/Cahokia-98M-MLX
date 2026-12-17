@@ -1,6 +1,7 @@
 """Post-training analyses of recorded development and transfer decisions. No inference."""
 
 from collections import Counter, defaultdict
+from cahokia.iii.config import fingerprint
 from scripts.confluence_analysis import standard
 from scripts.retention import judgment
 
@@ -41,6 +42,7 @@ def writer(rows):
     """Address and opcode comparisons for every reference position, including missing writes."""
     lengths = Counter()
     mismatch = Counter()
+    initial = Counter()
     positions = defaultdict(Counter)
     for r in rows:
         if not r["writer"]:
@@ -49,6 +51,7 @@ def writer(rows):
         if not steps or halt["opcode"] != 0:
             raise ValueError("missing reference program")
         size = len(steps)
+        initial[str(steps[0]["chosen"])] += 1
         stop = next((j for j, op in enumerate(steps) if op["chosen"] == 0), None)
         relation = "short" if stop is not None else "same" if halt["chosen"] == 0 else "long"
         lengths.update({relation: 1, f"need_{size}": 1})
@@ -75,7 +78,12 @@ def writer(rows):
                 )
                 first = f"{j}/{reason}"
         mismatch[first or ("match" if relation == "same" else "extra")] += 1
-    return dict(lengths=dict(lengths), positions=dict(positions), first_mismatch=dict(mismatch))
+    return dict(
+        lengths=dict(lengths),
+        positions=dict(positions),
+        first_mismatch=dict(mismatch),
+        first_opcode=dict(initial),
+    )
 
 
 def conditionals(roots):
@@ -107,24 +115,48 @@ def conditionals(roots):
 def profile(record):
     roots = record["roots"]
     required = defaultdict(list)
+    direct = defaultdict(Counter)
     numbers = defaultdict(Counter)
     outcomes = defaultdict(Counter)
+    malformed = defaultdict(Counter)
+    # As in judgment.facts, classify one literal instruction only. Keep unrecognized
+    # instructions outside the address counts and report their denominator.
+    slots = {
+        fingerprint([[op, i, j]]): str(i) + str(j)
+        for op in range(2, 8)
+        for i in range(3)
+        for j in range(3)
+    }
+    records = defaultdict(Counter)
     for root in roots:
         f = root["family"]
         for r in root["rows"]:
             kind = standard.conditions(r)
             if r["numeric"] and kind != "missing":
                 numbers[kind][classify_number(r)] += 1
+            if kind == "direct":
+                direct[f + "/" + r["member"]].update(
+                    n=1, clean=int(r["clean"]), false=int(r["called"]), stopped=int(r["stopped"])
+                )
             if kind not in ("required", "marker"):
                 continue
             if kind == "required":
                 outcomes[f][failure(r)] += 1
+                if not r["numeric"]["formatted"]:
+                    malformed[f][failure(r)] += 1
+                if f == "records":
+                    records[r["member"]][
+                        slots.get(r["tape"], "other") if r["called"] else "declined"
+                    ] += 1
             if f in ("reduction", "register", "integrated", "edit"):
                 required[f + "/" + kind].append(r)
                 if f == "reduction":
                     required["reduction/" + kind + "/" + r["member"]].append(r)
     return dict(
+        direct=dict(direct),
         pipeline=dict(outcomes),
+        malformed=dict(malformed),
+        addresses=dict(records),
         numerical=dict(numbers),
         conditional=conditionals(roots),
         programs={
@@ -161,11 +193,28 @@ def compare(before, after):
             changes[kind].append(delta)
         for kind, values in changes.items():
             groups[family + "/" + kind].append((sum(values), len(values)))
+    # Exploratory decomposition of the direct total. Every direct numerical reply
+    # is outside the time and integrated families. Use only roots with such requests.
+    numeric = {
+        k: v
+        for k, v in groups.items()
+        if k.endswith("/direct") and k.split("/")[0] not in ("time", "integrated")
+    }
     return dict(
+        numeric_direct=standard.clustered(
+            numeric, ["extension", before["protocol"], "numeric_direct"]
+        ),
         gains=dict(gains),
         losses=dict(losses),
         paired={
-            k: standard.clustered({k: values}, ["extension", before["protocol"], k])
+            k: standard.clustered(
+                {k: values},
+                (
+                    "retention-current"
+                    if k == "records/required"
+                    else ["extension", before["protocol"], k]
+                ),
+            )
             for k, values in groups.items()
         },
     )

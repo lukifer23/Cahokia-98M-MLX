@@ -1,6 +1,10 @@
 # Cahokia · Recurrent language modeling on Apple Silicon
 
-**[Elementary training reached 76,369](docs/iii/PROGRESS.md#extended-elementary-training).** All 35,586 scheduled applications are durable. The [training report](docs/iii/EXTENSION_TRAINING.md) covers 131,182,592 additional natural targets, 56,944 procedural presentations and 39 verified saves on the M3 Pro. The model remains at stage one. The full [development and transfer review](docs/iii/EVALUATION.md#review-at-30-natural-exposure) is underway.
+**[III.1 at 76,369](docs/iii/EXTENSION_REVIEW.md) completed the 30% review.** After [35,586 additional updates](docs/iii/EXTENSION_TRAINING.md), the model answered all 896 crossed arithmetic questions with supported exact computations. It solved all 256 register and 256 edit requests. Standard supported exact computation nevertheless fell from 900 to **843/1,408**. Unnecessary calls rose from zero to **24/1,216**, failing the companion requirement. Composition remains closed.
+
+The total clean direct score rose from 747 to 759. Time and missing-clock answers account for that increase. On numerical retrieval alone, performance fell from 651 to **553/896**. The model recognized missing time on 64/64 direct scenarios and solved **0/64** complete threshold transitions. Pooled and Python bits per byte improved. The [paired results](docs/iii/EXTENSION_REVIEW.md#change-since-the-revised-40783-checkpoint) separate changes in individual tasks from uncertainty over independent scenarios.
+
+![Changes from the revised elementary checkpoint](docs/figures/iii-extension-effects.svg)
 
 **[III.1 at 40,783](docs/iii/RETENTION_RESULTS.md) qualified for continued elementary training.** The revised curriculum recovered both retention failures on Standard development. Clean direct responses rose from 524 to **747/1,216** and current record computations from 3 to **90/128**, with zero unnecessary calls. Overall supported exact autonomous answers rose from 545 to **900/1,408**. Both arms started from the corrected foundation and used the same 11,283 natural batches. Starting weights, optimizer moments, architecture and optimization settings matched.
 

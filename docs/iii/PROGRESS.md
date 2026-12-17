@@ -2,9 +2,11 @@
 
 ## Extended elementary training
 
+**Review closed on row 449.** On December 17, 2026 at 12:56:25 UTC, the [full review](EXTENSION_REVIEW.md) closed at update 76,369 with the model, optimizer and next-work proof unchanged. It passed all 10 foundation and 14 elementary conditions. The sole failure among 13 companion conditions was 24 unnecessary calls. Standard supported exact computation fell to 843/1,408 and transfer to 897/1,408. The endpoint is a retained research reference at stage one. Preserve the revised 40,783 checkpoint as the last qualified starting point. No job is open. See [closure and replay](OPERATIONS.md#extension-closure-and-replay).
+
 **Training complete.** Row 448 closed at 12:40:07 UTC on December 17 after exactly **35,586** extension updates. Inspection verified journal continuity, the [prepared material](DATA.md#elementary-extension-delivery) and both rolls at 76,281 and 76,369. The endpoint is `9732218c5faacb46d799db8714581d724d1b36c92c7fd50ab549098ce0db1c95`. There were no interrupted or repeated updates. Cumulative exposure reached 283,398,144 natural targets. This is the first full text batch at 30% of plan.
 
-**Assessment began on row 449 at 12:41:20 UTC.** A fresh process restored the endpoint and matched its model, optimizer and next-work proof. The next unapplied update is 76,370, local text index 43,310 at depth three, rate fraction 1 and loss 3.626315116882324. The assessment has no training schedule. Composition requires a separate decision.
+**Assessment began on row 449 at 12:41:20 UTC.** A fresh process restored the endpoint and matched its model, optimizer and next-work proof. The next unapplied update is 76,370, local text index 43,310 at depth three, rate fraction 1 and loss 3.626315116882324. The assessment applied no optimizer updates. Composition requires a separate decision.
 
 The [71,055 report](https://github.com/lukifer23/Cahokia-98M-MLX/blob/ba1488d4bfc1965ec42df52734a59098d5408bf0/docs/iii/EXTENSION_TRAINING.md) recorded four unnecessary calls on one binding scenario at 69,782. The [mean call margin](EXTENSION_TRAINING.md#first-token-routing) across its four questions rose from −18.628 at 68,196 to +19.070 at 69,782 and fell to −20.754 at 71,368. Two of the four drew calls at 76,128. All 23 repeated checks gave a constant answer across the three present times. Missing time was correct at 11 checks. These observations use a single scenario per family.
 

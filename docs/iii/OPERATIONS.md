@@ -1,5 +1,43 @@
 # Cahokia III operating procedure
 
+## Extension closure and replay
+
+The elementary continuation on lineage `67ff2e60c64606fe1f0e3e22b840c9ffdad4f2aad67224674dd0b0eefc8a1f4b` closed on review row 449. **All approvals are spent.** The original UTC start was 2026-12-17 01:12:16 (epoch 1797469936), with deadline 19:12:16. Window `9b8c33af3b0fe1be6763bd97978c8e36fb9afd68ab79aef68972d3df67973cc5` covered 57,600 charged seconds within those 18 elapsed hours. The [history](PROGRESS.md#extended-elementary-training) and [accounting](PERFORMANCE.md#elementary-extension-on-metal) record actual use. A positive residual clock after closure grants no work.
+
+Keep the original scientific worktree clean and pinned. In **that checkout**, verify the source and idle state with the original campaign home. The registered prefix requires its own revision. Do not switch a live worker to the publication revision.
+
+```sh
+set -e -o pipefail
+test "$(git rev-parse HEAD)" = add5cad92ab26a605c548daa92d916fbb2bb8220
+test -z "$(git status --porcelain --untracked-files=all)"
+uv run --frozen python -m scripts.retention.extension status
+uv run --frozen cahokia campaign-report
+```
+
+With no open row and both locks free, run `uv run --frozen python -m scripts.retention.extension inspect` there. The closing report must show review 449, stage one, composition false, no incomplete or uncovered entries and applied equal to durable at 76,369. Both rolls and the hard-linked endpoint must verify. The pinned state includes the following identifiers.
+
+| Object | Identity |
+| --- | --- |
+| Revised 40,783 parent | `8e11146d6f1d159a5c7eb3b69e0008fc468084b2467fb4045579d18ea5507d14` |
+| Roll at 76,281 | `8afb77fa3eafd3d4545a5af849707ab25c6d76a1bd8181da16b6d335dc91b63a` |
+| Endpoint at 76,369 | `9732218c5faacb46d799db8714581d724d1b36c92c7fd50ab549098ce0db1c95` |
+| Model | `74632ba6234eecfaf4741237a22b3de0d33a0008aa5dcafa47885f20680352c4` |
+| Optimizer | `4cddefdaad3a622d931ff58f7a9011c8a8ba0ac8ba6f05d0584a4c9b5cb6f43d` |
+| Applied journal chain | `774cf21774483a8b9d0af2385dea3247586d902fe8aace2545d7c47358130ab2` |
+| Next unapplied work | `08bf4d1b03a683e98dfd680e45ce7b0214245cb204769e950a940d46e82b2759` |
+| Fresh restore proof | `404e739327559e451f1a142079f734369bbfb370dc3258d1c1a99906891590cd` |
+
+The proof at the endpoint evaluates the next stage-one text batch at local index 43,310, depth three and fraction 1. Loss was 3.626315116882324. No 76,370 application was admitted. Preserve the full optimizer and the inherited validation and event clocks. The separate old elementary control remains at `d86e281ddfab4332655e39f3f555f8da8a1072d63625ab2ba32d3960d0a74177`.
+
+Use the **reporting checkout** on published main for the [training replay](#extension-training-evidence) and the following commands. The first two require only the public aggregates. The private command requires the original local evidence and both locks free. It takes the locks, verifies the original prefix and extension through row 449, and recomputes the aggregate from the retained records. It performs no model inference.
+
+```sh
+set -e -o pipefail
+uv run --frozen python -m scripts.iii_extension_result | cmp - docs/figures/iii-extension-result.json
+uv run --frozen python -m scripts.iii_extension_tables
+uv run --frozen python -m scripts.iii_extension_result --private | cmp - docs/figures/iii-extension-result.json
+```
+
 ## Retention endpoint custody
 
 **Closed on row 445.** The [decision](RETENTION_RESULTS.md) recommends the revised trajectory for further elementary training. Every job identity from rows 430–445 is spent. The old elementary model at 40,783 is a separate reference. Neither the original III worker nor the old elementary supervisor may resume this candidate.
@@ -55,7 +93,7 @@ uv run --frozen python -m scripts.iii_extension_report --through "$THROUGH" | cm
 
 ## Prepared continuation after row 445
 
-**Registered once.** The operator granted the exact release below. Its fixed envelope runs from December 17, 2026 at 01:12:16 UTC to 19:12:16 UTC, with at most 16 cumulative hours drawn from the existing campaign after row 445. The [active progress record](PROGRESS.md#extended-elementary-training) identifies the pinned worker source. Skip drafting and registration for this release. Use only `status` on the extension supervisor while a worker owns the locks. The [separate reporting checkout](#extension-training-evidence) can publish lightweight aggregate observations from already committed records. The [extension supervisor](../../scripts/retention/extension.py) is separate from the closed retention release. Its initial inspection replays the original prefix through 445, all matched decisions, the two pairs of rolls, both immutable endpoints, the realized training order and the [prospective schedule](../figures/iii-retention-handoff.json). Use the same frozen environment and campaign home. Check power and ensure the machine is idle before inspection.
+**Archived procedure.** Registration, the three training jobs and the closing review have all been consumed. The original sequence below records this release. Do not issue another proposal. The operator granted the exact release below. Its fixed envelope runs from December 17, 2026 at 01:12:16 UTC to 19:12:16 UTC, with at most 16 cumulative hours drawn from the existing campaign after row 445. The [active progress record](PROGRESS.md#extended-elementary-training) identifies the pinned worker source. Skip drafting and registration for this release. Use only `status` on the extension supervisor while a worker owns the locks. The [separate reporting checkout](#extension-training-evidence) can publish lightweight aggregate observations from already committed records. The [extension supervisor](../../scripts/retention/extension.py) is separate from the closed retention release. Its initial inspection replays the original prefix through 445, all matched decisions, the two pairs of rolls, both immutable endpoints, the realized training order and the [prospective schedule](../figures/iii-retention-handoff.json). Use the same frozen environment and campaign home. Check power and ensure the machine is idle before inspection.
 
 ```sh
 set -e -o pipefail
