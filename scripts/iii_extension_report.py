@@ -13,13 +13,14 @@ from cahokia.iii.artifacts import SHA, check, read_json, sign
 from cahokia.iii.config import fingerprint
 from cahokia.iii.manager import receipts
 from cahokia.iii.protocol import verify_scope, validate
-from cahokia.iii.schedule import Cursor, depth, rate_fraction
+from cahokia.iii.schedule import Cursor, depth as scheduled_depth, rate_fraction
 from cahokia.iii.snapshots import GENERATION
 from scripts.confluence_analysis import interruption
 from scripts.confluence_next import elementary, recipe
 from scripts.iii_confluence_report import health_sample
 from scripts.retention import (
     book,
+    curriculum,
     custody as c,
     development as dev,
     extension as ext,
@@ -27,7 +28,6 @@ from scripts.retention import (
     report,
     result,
 )
-from scripts.retention import curriculum
 from scripts.retention.extension import START, END, TAIL
 
 NAME = "iii-extension-training"
@@ -585,7 +585,7 @@ def check_delivery(x, h, s):
         ("event", src.event_steps - src.start_event, events),
     ):
         for i in range(offset, offset + length):
-            d = depth(cfg, 1, st, i)
+            d = scheduled_depth(cfg, 1, st, i)
             streams[f"{st}/{d}"] += 1
             if st == "event":
                 for family, _ in curriculum.placements(i):
