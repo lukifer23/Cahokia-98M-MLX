@@ -1,5 +1,7 @@
 # Cahokia III verification matrix
 
+**Reduction support.** The [WASM regression suite](../../tests/iii/test_program_audit.py) exercises actual counterexamples and equivalent reordered folds. The [reproduction](PROGRAM_AUDIT.md#reproduction) uses both research namespaces and reports request and program counts separately.
+
 **Row 453 status sample.** [The observation](../figures/iii-binding-status.json) is a historical reading during active work. Replay it with `uv run --frozen python -m scripts.iii_binding_status`. The [exporter](../../scripts/iii_binding_status.py) also accepts `--saved FILE` for the exact privately archived status output. It checks the signed worker message, observation digest, prior qualification, cursors and live clock accounting. [Tests](../../tests/iii/test_binding_status.py) keep applied work, the durable update and the last full speed block distinct. Final charges and tensor verification require the closed receipts.
 
 **Binding design audit.** The [public recount](../../scripts/iii_binding_coverage.py) joins the immutable seal and prior review to the [template coverage](EVALUATION.md#what-the-binding-panels-can-distinguish). The [tests](../../tests/iii/test_binding_coverage.py) check sign and explicit thresholds separately, the clock majority baseline, revision sides, keyword support and stability under a different rendering. The historical call split fails closed if a mixed keyword cell lacks unanimous observations. Reproduce the [aggregate](../figures/iii-binding-coverage.json) without a model or private campaign home.

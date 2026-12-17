@@ -1,0 +1,78 @@
+{
+  "identity": "ad83c0b22da84d1fc81bdbaa8dac2aa286e72bbe8de2473b10a97ba3f1abbd6c",
+  "panels": {
+    "development": {
+      "counts": {
+        "all": {
+          "any_omission_probed": 121,
+          "inequivalent": 512,
+          "load_probed": 35,
+          "omissions_probed": 276,
+          "omissions_tested": 384,
+          "requests": 128,
+          "reversed_proved": 128,
+          "ties": 0
+        },
+        "maximum": {
+          "any_omission_probed": 62,
+          "inequivalent": 256,
+          "load_probed": 17,
+          "omissions_probed": 142,
+          "omissions_tested": 192,
+          "requests": 64,
+          "reversed_proved": 64,
+          "ties": 0
+        },
+        "minimum": {
+          "any_omission_probed": 59,
+          "inequivalent": 256,
+          "load_probed": 18,
+          "omissions_probed": 134,
+          "omissions_tested": 192,
+          "requests": 64,
+          "reversed_proved": 64,
+          "ties": 0
+        }
+      },
+      "protocol": "3ae47273fb633f15e20e4fdc9d3562154286a5afac6e69c7a42d61ed8e73df3f"
+    },
+    "transfer": {
+      "counts": {
+        "all": {
+          "any_omission_probed": 121,
+          "inequivalent": 509,
+          "load_probed": 35,
+          "omissions_probed": 279,
+          "omissions_tested": 381,
+          "requests": 128,
+          "reversed_proved": 128,
+          "ties": 1
+        },
+        "maximum": {
+          "any_omission_probed": 61,
+          "inequivalent": 255,
+          "load_probed": 14,
+          "omissions_probed": 138,
+          "omissions_tested": 191,
+          "requests": 64,
+          "reversed_proved": 64,
+          "ties": 0
+        },
+        "minimum": {
+          "any_omission_probed": 60,
+          "inequivalent": 254,
+          "load_probed": 21,
+          "omissions_probed": 141,
+          "omissions_tested": 190,
+          "requests": 64,
+          "reversed_proved": 64,
+          "ties": 1
+        }
+      },
+      "protocol": "3f58684ae7b1f5b2fba9d4632e89c669d030416007776e80275dd554851a624d"
+    }
+  },
+  "retry": 0,
+  "version": "iii-reduction-audit",
+  "wasm": "f4795cfba416c041dcceba47906e3ce4e5ac3ae68fe30e4f6781d8f6bd31a21d"
+}

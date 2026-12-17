@@ -13,6 +13,10 @@
 
 The primary tests require positive lower bounds for both Standard improvements against the same 76,369 control. Transfer, preservation thresholds and scientific challenges remain separate. The final tier stays sealed.
 
+### Interpreting program support
+
+The [reduction audit](PROGRAM_AUDIT.md) reproduced a weakness in finite perturbation support. A constructed program loading only the winning literal received `probed` credit on 35/128 public extrema requests in each namespace. The official decision continues to use the registered support classes. A retrospective claim about learned programs needs the actual invoked tape, reference and admitted inputs tied to the same observation.
+
 ### What the Binding panels can distinguish
 
 The [public design audit](../figures/iii-binding-coverage.json) uses the [sealed material](DATA.md#conditional-and-clock-coverage), the Standard and transfer generators and the [historical review](../figures/iii-extension-result.json). It introduces no new evaluation or acceptance test.

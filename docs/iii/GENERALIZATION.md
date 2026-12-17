@@ -27,6 +27,10 @@ Reserve a new research namespace before training either arm. Select disjoint fac
 
 The two name sets share exactly the same roles and values. The familiar names are a deliberate control, excluded from the new-name reservation. Balance subword length and first-token collisions so that the unseen condition does not just select longer prompts.
 
+### Program semantics for a future decision
+
+Use the [supplemental semantic audit](PROGRAM_AUDIT.md) on every proposed program with an executable reference. Freeze the definitions and counterfactual suite before admission. Keep the registered scorer in a separate column for historical comparison. Require exact or proven structural equivalence for a claim of general reduction support. Report the weaker finite agreement, unresolved cases, missing evidence and explicit counterexamples separately. Count the latter four categories as failures in the proposed proof-based primary score. Preserve every invoked tape and its input binding privately so that the decision can be replayed. Test movement of the winner, every omitted address, ties, signs, zero, register overwrite and intermediate overflow. Use complete reordered reductions as positive controls.
+
 ## Timing control and readout
 
 Use two otherwise matched arms with three applications of the shared pair in both. The existing path commits the writer after pass one and lets two passes use the return. The proposed alternate path would commit once after pass two and give the last pass the return. Use the same writer, literal basis, signed blend, bridge, causal cache, clock, precision and unrestricted decoder. In each arm compute the dispatch token from the same three-pass prompt path. At a marker use the selected pass for the writer and the blend query, holding the prefix basis fixed. Never inject a result into a pre-execution pass. Compare arms with identical initialization, training exposure and optimizer schedule if trained. A frozen timing intervention alone would measure sensitivity to moving the call outside its training distribution.
@@ -34,6 +38,19 @@ Use two otherwise matched arms with three applications of the shared pair in bot
 For each required request also supply the marker once and inject the verified return once in separate diagnostic conditions. Retain the native dispatch probability and margin, first instruction scores before and after the blend, final tape, execution support, returned value fidelity, answer and stop privately. No oracle condition can earn an autonomous success. Compare marker-supported execution with autonomous routing and with verified reading on the same requests. A change in call recall with unchanged marker performance is insufficient evidence of a better writer.
 
 This gives **7,488 observations per arm** including 2,816 interventions. Two arms require 14,976 observations. [Row 449](../figures/iii-extension-result.json) charged 904.692 seconds including 11,385 native presentations and other assessment work. Assigning that entire cost to the native presentations gives about 79 ms each. At that planning rate the two arms would take about 20 minutes. Allowing 1.5 times that rate in seconds per request for depth three gives about 30 minutes. Budget 45 minutes for planning, including restoration and verification. These are estimates for the panel alone. Actual decoding length, trace collection and device contention could change the cost. Training and inherited preservation tests need separate estimates.
+
+### Separating time before the call from time after the return
+
+Moving commitment at fixed depth simultaneously adds a pre-execution pass and removes a post-execution pass. The matched three-pass contrast estimates the net tradeoff. Use the following readouts to avoid assigning the net change to one cause.
+
+| Evidence | What to compare |
+| --- | --- |
+| Prompt and dispatch | On the same autonomous inputs compare call probability, full-vocabulary margin, false calls and missed calls. With identical frozen weights the unchanged prompt path must agree before the marker. |
+| Reasoning before execution | Under the same supplied marker compare changes in the recurrent message and marker state, raw and blended address margins, operation, intermediate references, validity, structural equivalence and counterexamples. A different tape with the same supported result can be harmless. |
+| Processing after execution | Hold the verified return features fixed and compare sign, width, digits by place, termination and exact reading. Record the response to the bridge and subsequent recurrent message separately. On native calls stratify by identical returned features before interpreting changes downstream. |
+| Joint performance | Pair exact autonomous support and latency on the same root. Report where a writer gain is lost to a failed read or where a dispatch change explains the apparent gain. |
+
+If isolating the two effects is essential, separately authorize a **frozen** one-before, one-after reference on the 1,408 required requests. Compare its supplied-marker output with two-before, one-after and its verified-return output with one-before, two-after. Keep prefix computation, pass conditioning, bridge, readout and decoding matched wherever possible and disclose differences in total passes or recurrent clocks. The reference would add 2,816 diagnostic observations per frozen checkpoint, roughly four to six minutes at the planning rates above. It is outside the two-arm total. These contrasts assess sensitivity to the altered timing. Only equal-exposure trained arms can establish whether adapting to that timing helps. Neither intervention is part of the current run.
 
 ## Proposed decision before observing any new data
 
