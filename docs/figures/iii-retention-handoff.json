@@ -1,0 +1,154 @@
+{
+  "authorization": false,
+  "broad_remaining": 327026.614709333,
+  "chain": "b54f65bb35a55155df3a76b5db2aa9331c2f01ebc8cdfded83caccd55ac11d31",
+  "composition": false,
+  "cursor": {
+    "event_steps": 3605,
+    "stage": 1,
+    "start_event": 2352,
+    "start_text": 25879,
+    "text_steps": 37162
+  },
+  "decision_record": "03909707b725920d0fd35efa8e6eb656c9fa0b29bd3e39fb8b47769f85644d81",
+  "eligible": true,
+  "endpoint": "8e11146d6f1d159a5c7eb3b69e0008fc468084b2467fb4045579d18ea5507d14",
+  "identity": "4c3414e5a56fdd9e6bb6a56c3a1af7dab9ba384f84cab8dc9bae0a2082fb45c7",
+  "ledger": "ed1e6b6ac43c126fe24b7dd89c4265d83cc239e793540413290d0c1c0e3c0a65",
+  "lineage": "67ff2e60c64606fe1f0e3e22b840c9ffdad4f2aad67224674dd0b0eefc8a1f4b",
+  "next": {
+    "fraction": 1.0,
+    "loss": 3.8006043434143066,
+    "schedule": [
+      "text",
+      11283,
+      3
+    ],
+    "work": "5276b53819f9352c0835885f61fbb47f9f513b6877ab30c548e53e3259eb67b1"
+  },
+  "observed_charged_rate": 3146.6414570780744,
+  "opening": 16,
+  "other_remaining": 179451.390355579,
+  "parent": "12c19129b2d09027aff72f82576ccf3d8f69a4e713b19fde58e56e6e1d2999a9",
+  "period": {
+    "consumed": 5,
+    "digest": "c4dad3d8749c54902270bccdb3f3f7ec397fa6cb54d1343ffbcbfe173c7634f0",
+    "length": 16,
+    "rows": 80
+  },
+  "prepared": {
+    "events": "d553e5cb31b1de4ff4f19fdd445d5bdcb6667b75fb942f04ab5f381184d8d9d5",
+    "evidence": "b765034c1053bd150ba71cb85b57a2421af3536ff07928461e6ad0d893b78a72",
+    "identity": "67f946483908562969819e11e14fa050e45b4856bf51e5b0a5cd404e57cea37e",
+    "natural": "bed5c3dd112a41d6f8392684a66f67f1b15d3cab112c01bcbc14163372411b99",
+    "order": "2e6eee3f9c8c5f9974b461e7f17805299c95ebdd6d8110ee83a4bb352fb7b85e",
+    "reserved": "d34d7f1aec0fac86f6c1109b2b5eb93ece75a9ebabfc23b6989299fd28e71b05",
+    "slices": [
+      {
+        "cursor": {
+          "event_steps": 4805,
+          "stage": 1,
+          "start_event": 2352,
+          "start_text": 25879,
+          "text_steps": 47962
+        },
+        "end": 52783,
+        "start": 40783,
+        "work": "d911b7274ae1c7b78a61de6b40e2cf255afea79e41559fdf52e840567d363cd7"
+      },
+      {
+        "cursor": {
+          "event_steps": 6005,
+          "stage": 1,
+          "start_event": 2352,
+          "start_text": 25879,
+          "text_steps": 58762
+        },
+        "end": 64783,
+        "start": 52783,
+        "work": "5fc063aa709d74ef8d330b2c015762850df5ed6ba7ca57e21db2b4dbb5b1dff9"
+      },
+      {
+        "cursor": {
+          "event_steps": 7164,
+          "stage": 1,
+          "start_event": 2352,
+          "start_text": 25879,
+          "text_steps": 69189
+        },
+        "end": 76369,
+        "start": 64783,
+        "work": "a62ef3ffc855e7dc3241def1ac1fe5ef50f05faa1c7aedfdc664e9293b22068c"
+      }
+    ],
+    "validation_seconds": 1407.6196876097383,
+    "version": "elementary-retention-to-band-v1",
+    "work": "c4c70c62282ba8475bdaaf5dd645eb412baec4760017660c929915e4eda9c8cb"
+  },
+  "projected_at_2600": 50455,
+  "projected_training_seconds": 41690,
+  "projection": {
+    "cursor": {
+      "event_steps": 7164,
+      "stage": 1,
+      "start_event": 2352,
+      "start_text": 25879,
+      "text_steps": 69189
+    },
+    "events": 3559,
+    "first": [
+      {
+        "depth": 3,
+        "index": 11283,
+        "stream": "text",
+        "update": 40784
+      },
+      {
+        "depth": 2,
+        "index": 11284,
+        "stream": "text",
+        "update": 40785
+      },
+      {
+        "depth": 2,
+        "index": 11285,
+        "stream": "text",
+        "update": 40786
+      },
+      {
+        "depth": 2,
+        "index": 1253,
+        "stream": "event",
+        "update": 40787
+      }
+    ],
+    "more": 131182592,
+    "natural": 32027,
+    "planned_rows": {
+      "action": 6256,
+      "binding": 6828,
+      "conditional": 5696,
+      "contrast": 2844,
+      "copy": 3984,
+      "echo": 6832,
+      "edit": 5692,
+      "invariance": 4556,
+      "records": 5712,
+      "register": 2832,
+      "time": 3424,
+      "visible": 2288
+    },
+    "steps": 35586,
+    "targets": 283398144,
+    "update": 76369
+  },
+  "review": "9b8797c9ff2b844420c647b63aaaf2179f56a6ad633fb0760348b69447999bf8",
+  "superperiod_offset": 53,
+  "targets": 944656384,
+  "tensors": {
+    "model": "e80860beb2fa9a0b9a75786e7405c93dca2ef14c108cc70598fc9567a2f4fbbc",
+    "optimizer": "5cb43d3ba3dcfe9043b6bff2ae6fea8e89335abbbb7c5279be3cc52c3c3557a6"
+  },
+  "update": 40783,
+  "version": "retention-handoff-v1"
+}

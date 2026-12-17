@@ -1,5 +1,38 @@
 # Cahokia III operating procedure
 
+## Retention endpoint custody
+
+**Closed on row 445.** The [decision](RETENTION_RESULTS.md) recommends the revised trajectory for further elementary training. Every job identity from rows 430–445 is spent. The old elementary model at 40,783 is a separate reference. Neither the original III worker nor the old elementary supervisor may resume this candidate.
+
+With a clean checkout and the original campaign home, use the following read-only commands. Check AC power, the real wall clock, storage and that both locks and all rows are released before the private comparisons. The status clock continues to count down after closure. The spent verification takes precedence over any residual seconds.
+
+```sh
+set -e -o pipefail
+git status --short --branch
+git rev-parse HEAD
+date -u
+pmset -g batt
+uv run --frozen python -m scripts.retention status
+uv run --frozen cahokia campaign-report
+uv run --frozen python -m scripts.retention storage
+uv run --frozen python -m scripts.retention replay
+uv run --frozen python -m scripts.retention archive | cmp - docs/figures/iii-confluence-elementary-result.json
+uv run --frozen python -m scripts.retention.result --private | cmp - docs/figures/iii-retention-result.json
+uv run --frozen python -m scripts.retention.continuation --private | cmp - docs/figures/iii-retention-handoff.json
+```
+
+The last two checks require the closed release ledger. The handoff reader verifies both pairs of rolls, the immutable candidate, its prior checkpoint, elapsed validation clock, journal chain, optimizer and model digests, private restoration receipt and every prospective slice. It does not step a model. On a different machine use Git-only replay without the private campaign.
+
+```sh
+set -e -o pipefail
+uv run --frozen python -m scripts.retention.result | cmp - docs/figures/iii-retention-result.json
+uv run --frozen python -m scripts.retention.continuation | cmp - docs/figures/iii-retention-handoff.json
+uv run --frozen python -m scripts.retention.review_tables
+uv run --frozen python -m scripts.retention.comparison
+```
+
+The [immutable endpoint](../figures/iii-retention-handoff.json) is `8e11146d6f1d159a5c7eb3b69e0008fc468084b2467fb4045579d18ea5507d14`, with preceding roll `12c19129b2d09027aff72f82576ccf3d8f69a4e713b19fde58e56e6e1d2999a9`. The original control is `d86e281ddfab4332655e39f3f555f8da8a1072d63625ab2ba32d3960d0a74177`. Keep the signed fork at 28,247 and its shared immutable tensor files. Preserve every historical pin. The [planned boundaries](MASTER_PLAN.md#elementary-work-after-40783) require separate authorization. No decision in this release authorizes another update.
+
 ## Retained elementary schedule
 
 The [retention review](RETENTION.md) ends at 40,783. A separate read-only preparation job called `runway` is conditional on the complete prospective continuation decision. It requires fresh custody, the original exclusions, all four diagnostic receipts and the unaltered signed checkpoint. It restores the model before computing future identities, checks every generated event and indexes the planned natural batches without taking an optimizer step. The manager retains both prior source transitions. Preparing these batches grants no training authority. Any later release must check the surviving ledger prefix and replay this work from the saved cursor before use.
@@ -58,7 +91,7 @@ uv run --frozen python -m scripts.retention replay
 uv run --frozen python -m scripts.retention archive | cmp - docs/figures/iii-confluence-elementary-result.json
 ```
 
-The active operation order is `seal`, `fork`, `qualify`, `train`, `review`, `probe-candidate`, `transfer-candidate`, `probe-control`, `transfer-control`, `verify`. Each needs a new proposal. Only the two control assessments depend on remaining discretionary time. After inspecting the signed proposal, use its full identity once. Keep the temporary decision file outside Git. The following shell function accepts an eligible job and optional supervisor arguments. The run command uses the inspected file from the same shell.
+The following procedure is retained for historical interpretation. The operation order was `seal`, `fork`, `qualify` with a separate first-cover diagnostic after failures, `train`, `review`, `probe-candidate`, `transfer-candidate`, `probe-control`, `transfer-control`, `contrast-candidate`, `contrast-control`, `runway`, `verify`. All of these are spent. After inspecting the signed proposal, use its full identity once. Keep the temporary decision file outside Git. The following shell function accepts an eligible job and optional supervisor arguments. The run command uses the inspected file from the same shell.
 
 ```sh
 prepare_retention_decision() {

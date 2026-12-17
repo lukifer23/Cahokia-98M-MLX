@@ -1,5 +1,23 @@
 # Cahokia III engineering measurements
 
+## Retention release accounting
+
+The [closed decision](../figures/iii-retention-result.json) accounts for every attempt during the 18:18:20–02:18:20 UTC authorization. The ledger reached 445 at 00:03:04 UTC on December 17. It records 17,820.452 active seconds of 21,600. The stage-one training portion cost 14,687.141 seconds including both failed qualifications. The remaining 3,133.310 seconds covered preparation, diagnostics and assessments. The unspent time adds no authority after verification.
+
+| Rows | Work | Active seconds |
+| --- | --- | ---: |
+| 430–431 | Accepted material and fork with full preceding review | 267.084 |
+| 432–433 | Both failed opening checks | 35.812 |
+| 434 | Repeatability investigation | 22.384 |
+| 435–436 | Qualification and continuation | 14,651.329 |
+| 437–441 | Standard, companion and both paired probe and transfer panels | 2,629.041 |
+| 442–443 | Additional display, time and first error checks | 123.735 |
+| 444–445 | Prospective schedule preparation and terminal verification | 91.066 |
+
+Times are rounded after accumulation. The largest reported device allocation on a completed row was 2.858 GiB during the first-cover investigation. Both comparative probes peaked at 2.709 GiB. Failed attempts have no completed memory receipt. The [training figures](RETENTION_TRAINING.md) report actual rates per block.
+
+After closure, inode use was 41,601,232,896 bytes. The 15 GiB physical floor and separate 2 GiB working allowance both fit. The base cap alone fails the temporary-room test. The stage projection reserved 45,965,497,856 bytes including 694,064,920 bytes for the next retained rotation, 1,387,606,088 for production, a 134,217,728 evidence allowance and the independent temporary room. The rounded projection is 4,121,952,256 bytes above base, inside the single prior 4 GiB contingency. No additional contingency or campaign hours were used.
+
 ## Comparing gradients on the two elementary recipes
 
 The [old control](../figures/iii-retention-probe-elementary.json) and [candidate](../figures/iii-retention-probe-candidate.json) probes replayed both recipes at both endpoints without applying an update. At each recurrent depth they used the first and last event and the closest natural update at the same depth. The matching training identities were checked against the applied histories. Values below are medians across six event batches per cell. The field projection is the dot product of the program-field gradient with the full gradient divided by the full squared norm.

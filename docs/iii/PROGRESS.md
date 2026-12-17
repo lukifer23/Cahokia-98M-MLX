@@ -1,8 +1,23 @@
 # Cahokia III engineering record
 
+## Retention decision · December 17 UTC
+
+**Continue with the revised elementary curriculum under separate authorization.** [Row 445](RETENTION_RESULTS.md) closed all work at the predetermined endpoint and left both locks free. The model and optimizer at 40,783 are unchanged since row 436. Both rolls, the immutable pin and the [independent next-work proof](OPERATIONS.md#retention-endpoint-custody) verified. The old elementary report again reproduced byte for byte after correcting the read-only wrapper’s lock handling. No extra optimizer work was applied.
+
+| Ledger | Source | Result |
+| --- | --- | --- |
+| 430–431 | `aa235b9` | Sealed material and reproduced the corrected foundation under the independent lineage |
+| 432–434 | See [charges](../figures/iii-retention-result.json) | Two charged failures with empty journals and a fixed-state Metal diagnostic |
+| 435–436 | `7ebb0e7` | Qualified and completed all 12,536 matched updates |
+| 437–441 | `7ebb0e7` | Standard, companion checks, crossed, state, depth, gradients and transfer for both matched endpoints using the archived control Standard |
+| 442–443 | `8c6c4b8` | [Order reversals, first-token clock scores and verified error positions](RETENTION_PANELS.md#holding-the-query-fixed) |
+| 444–445 | `ecffb77` | Generated future work without applying it, then replayed the full comparison |
+
+The [verified result](../figures/iii-retention-result.json) has identity `03909707b725920d0fd35efa8e6eb656c9fa0b29bd3e39fb8b47769f85644d81`. The campaign digest through 445 is `ed1e6b6ac43c126fe24b7dd89c4265d83cc239e793540413290d0c1c0e3c0a65`. All authorizations are spent. The next possible training work is elementary update 40,784. The [prepared inputs](MASTER_PLAN.md#elementary-work-after-40783) reach the 30% threshold at 76,369.
+
 ## Matched elementary retention · December 16
 
-A [new bounded comparison](RETENTION.md) starts from the successful correction, preserving the completed elementary trajectory as the equal-exposure control. The private closing report through row 429 reproduced byte for byte. The correction and both elementary rolls authenticated before implementation. The initial campaign balances were 341,713.756 broad and 182,584.701 other seconds. See [current operations](OPERATIONS.md#matched-retention-operations) for the independent release clock and checkpoint tree.
+The [bounded comparison](RETENTION.md) started from the successful correction, preserving the completed elementary trajectory as the equal-exposure control. The private closing report through row 429 reproduced byte for byte. The correction and both elementary rolls authenticated before implementation. The initial campaign balances were 341,713.756 broad and 182,584.701 other seconds. See [current operations](OPERATIONS.md#matched-retention-operations) for the independent release clock and checkpoint tree.
 
 **Qualification and continuation.** Row 431 independently reproduced the corrected foundation's full Standard observations under the new lineage `67ff2e60c64606fe1f0e3e22b840c9ffdad4f2aad67224674dd0b0eefc8a1f4b`. After [two failed hash checks and a fixed-state diagnosis](PERFORMANCE.md#retention-qualification-on-metal), row 435 qualified through 28,311 at `6dbb379b303174b5a0880eeadb5579a31379616f85ada156026abfbfcb22c7a5`. The first changed input was the event at 28,257. Row 436 restored the qualification checkpoint with next loss 4.036011695861816, then published update 28,312. The active training checkout is pinned to `7ebb0e7b03b349916c9520f06cc34409449ac271`. Publication uses a separate worktree.
 

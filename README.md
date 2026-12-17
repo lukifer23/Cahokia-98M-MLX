@@ -1,12 +1,14 @@
 # Cahokia · Recurrent language modeling on Apple Silicon
 
-**Matched III.1 results at 40,783.** The revised curriculum recovered both retention failures on Standard development. Clean direct responses rose from 524 to **747/1,216** and current record computations from 3 to **90/128**, with zero unnecessary calls. Overall supported exact autonomous answers rose from 545 to **900/1,408**. Both arms started from the corrected foundation and used the same 11,283 natural batches. Starting weights, optimizer moments, architecture and optimization settings matched.
+**[III.1 at 40,783](docs/iii/RETENTION_RESULTS.md) qualified for continued elementary training.** The revised curriculum recovered both retention failures on Standard development. Clean direct responses rose from 524 to **747/1,216** and current record computations from 3 to **90/128**, with zero unnecessary calls. Overall supported exact autonomous answers rose from 545 to **900/1,408**. Both arms started from the corrected foundation and used the same 11,283 natural batches. Starting weights, optimizer moments, architecture and optimization settings matched.
 
 ![Corrected foundation and both matched elementary endpoints](docs/figures/iii-retention-standard.svg)
 
 The [full Standard review](docs/iii/RETENTION_REVIEW.md) passed every historical requirement. Two limitations are particularly clear. Current sums always used the first and third values, failing in one [display order](docs/iii/RETENTION_REVIEW.md#display-order-and-obsolete-values). No complete clock transition succeeded. This is one matched trajectory per curriculum at 16.11% of planned natural exposure.
 
-[Prospective protocol](docs/iii/RETENTION.md) · [Material and shortcut checks](docs/iii/DATA.md#matched-retention-material) · [Losses, speed and health](docs/iii/RETENTION_TRAINING.md) · [Paired effects](docs/iii/RETENTION_REVIEW.md#standard-development-paired-effects) · [Execution record](docs/iii/PROGRESS.md)
+On [independent transfer](docs/iii/RETENTION_PANELS.md#independent-procedural-transfer) the revised model gave 708 clean responses against the control’s 511 and 937 supported exact answers against 576. Direct transfer remains below the corrected foundation’s 760. It read 396/400 long crossed results versus the control’s 26. When the two initial records traded places, no current sum was correct in [both orders](docs/iii/RETENTION_PANELS.md#holding-the-query-fixed). The comparison closed on ledger row 445. No stage change was made.
+
+[Results and limitations](docs/iii/RETENTION_RESULTS.md) · [Checkpoint handoff](docs/iii/OPERATIONS.md#retention-endpoint-custody) · [Prospective protocol](docs/iii/RETENTION.md) · [Material and shortcut checks](docs/iii/DATA.md#matched-retention-material) · [Losses, speed and health](docs/iii/RETENTION_TRAINING.md) · [Paired effects](docs/iii/RETENTION_REVIEW.md#standard-development-paired-effects) · [Execution record](docs/iii/PROGRESS.md)
 
 ## Historical control
 

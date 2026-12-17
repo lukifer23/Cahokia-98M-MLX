@@ -1,10 +1,12 @@
 # Cahokia operating contract
 
-## Active matched elementary retention release
+## Matched elementary retention closed on row 445
 
-The operator authorized [elementary retention v1](docs/iii/RETENTION.md) from December 16, 2026 at 18:18:20 UTC through December 17 at 02:18:20 UTC, up to 21,600 charged seconds after ledger row 429 within the existing campaign. Use `uv run --frozen python -m scripts.retention status` and [the current procedure](docs/iii/OPERATIONS.md#matched-retention-operations). The separate branch starts only at the corrected 28,247 pin. Never train the historical elementary control, spend an old decision, select an earlier endpoint or advance to composition. The first 64 steps count within the single comparison ending at 40,783. Protect the final panel, old data, both legacy roll pairs and pins, and the active executable checkout.
+The revised III.1 [retention candidate](docs/iii/RETENTION_RESULTS.md) is recommended for a new bounded elementary continuation. It is frozen at update 40,783, lineage `67ff2e60c64606fe1f0e3e22b840c9ffdad4f2aad67224674dd0b0eefc8a1f4b`, checkpoint `8e11146d6f1d159a5c7eb3b69e0008fc468084b2467fb4045579d18ea5507d14`. It is distinct from the old elementary control at the same update. Keep both endpoints, rolling pairs, signed reviews, the corrected 28,247 foundation, original III reference, control A and all historical pins. Follow [endpoint custody](docs/iii/OPERATIONS.md#retention-endpoint-custody) and [prepared work](docs/iii/MASTER_PLAN.md#elementary-work-after-40783).
 
-Use fresh exact approvals for the registered jobs. Retain exclusive run and compute locks, native power protections, the 11 GiB device limit, sustained pressure and swap guards, 15 GiB free-space floor and 2 GiB temporary reserve. Measure inode use and future rotations together. The operator allows at most 6 GiB total above the 41,843,545,600 byte base only if required. The original shared 4 GiB contingency remains sufficient at registration. Publish sanitized, tested evidence via a separate worktree while the worker runs.
+The [registered release](docs/iii/RETENTION.md) began December 16, 2026 at 18:18:20 UTC with an eight-hour deadline. It used 17,820.452 of 21,600 charged seconds from the existing campaign including failed attempts. Terminal verification spent the release. No job may reuse these decisions. Preparation covered future inputs only. Further training requires a fresh release. Do not advance to composition, open final material or change historical source identities.
+
+Retain the III and global compute locks, native power protections, 11 GiB device limit, sustained pressure and swap guards, 15 GiB physical floor and 2 GiB separate working reserve. Count by inode and reserve future rotation. The previous release allowed at most 6 GiB total above the base 41,843,545,600 bytes if needed. All actual projections stayed within the original shared 4 GiB contingency. Keep private tensors, data, replies and receipts out of Git. Publish from an isolated worktree during active jobs.
 
 ## Closed overnight release · Cahokia III.1 Confluence
 

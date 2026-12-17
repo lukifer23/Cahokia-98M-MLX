@@ -4,7 +4,7 @@
 
 [Row 430](../figures/iii-retention-material.json) sealed the complete proposed intervention in 30.044 charged seconds before the first candidate update. The production tokenizer, bounded WASM engine, resolved prompt and edge checks and native 16-batch supervision checks accepted 5,012 complete groups. There were 3,526 rejected group attempts. The largest retry counts were 997 in named actions, 966 in registers and 565 in program edits. No family gap exceeded 28 intervening event batches. Training excludes 57,586 prompt digests and 3,942 reserved arithmetic edges in addition to the original hash partition and withheld magnitudes. The protected tier stayed closed.
 
-The new lineage is `67ff2e60c64606fe1f0e3e22b840c9ffdad4f2aad67224674dd0b0eefc8a1f4b`. Its manifest is `8f9e3cc04192fd0dfc5afa60f629ca95acd4789d2176dded15afb425ef6eeab5`. The 11,283 natural identities match the executed elementary control in order, with digest `40422f2acd1a254d741d3864f825e27b18c9ceef9b3cef6892e6465a6eb68b82`. Each of the 1,253 event identities differs. This table describes the sealed input. [Endpoint replay](RETENTION.md#fixed-comparison) separately checks what was consumed.
+The new lineage is `67ff2e60c64606fe1f0e3e22b840c9ffdad4f2aad67224674dd0b0eefc8a1f4b`. Its manifest is `8f9e3cc04192fd0dfc5afa60f629ca95acd4789d2176dded15afb425ef6eeab5`. The 11,283 natural identities match the executed elementary control in order, with digest `40422f2acd1a254d741d3864f825e27b18c9ceef9b3cef6892e6465a6eb68b82`. Each of the 1,253 event identities differs. [Endpoint replay](RETENTION_RESULTS.md#the-matched-comparison) regenerated the entire window and confirmed that the sealed table below equals actual consumption.
 
 ![Elementary control and revised numerical return counts by width](../figures/iii-retention-material.svg)
 
@@ -46,6 +46,10 @@ uv run --frozen python -m scripts.retention.figures | cmp - docs/figures/iii-ret
 ```
 
 The public commands validate the aggregate and regenerate the graph. With the original private campaign available, `python -m scripts.retention.report --seal 430` also reconstructs the aggregate from the immutable seal.
+
+### Prepared extension inputs
+
+Row 444 read the actual next 131,182,592 natural targets and generated 56,944 procedural presentations in 14,236 complete groups through the first possible stage boundary. The [schedule summary](../figures/iii-retention-result.json) records a maximum gap of 28 intervening events, 19,787 positive decisions out of 50,112, 631 five-digit and 602 six-digit executions, and 1,708 five-digit and 1,712 six-digit supplied returns. The [handoff](../figures/iii-retention-handoff.json) commits to the ordered work, three contiguous slices and the unfinished supervision period. The prepared counts are excluded from all training and efficacy totals.
 
 ## Actual elementary exposure
 

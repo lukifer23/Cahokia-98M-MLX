@@ -1,5 +1,13 @@
 # III development review
 
+## Matched decision and independent replay
+
+The [verified release](RETENTION_RESULTS.md) passed all historical predicates, all nine operator targets, both paired positive lower bounds and all 15 extension safeguards. The separate transition, missing-time and “deducted” challenges failed. Transfer clean retrieval was 708 against 511 at equal exposure but 760 at the preceding foundation. The transfer difference from the foundation was −4.28 points [−6.99, −1.71]. Pooled BPB was 1.394702 and Python BPB 1.255907. The [diagnostic tables](RETENTION_PANELS.md) also report unrestricted continuations, exact prefixes, special tokens and repetition on identical cuts. No generated code was executed.
+
+![Order reversal within each independent record problem](../figures/iii-retention-order.svg)
+
+The [post hoc contrast](RETENTION_CONTRASTS.md) reversed only the order of the two initial facts. The 32 original current-sum successes and 32 reversed successes were disjoint. Both orders succeeded on 54/64 signed differences and 35/64 retrievals of an unchanged key, compared with 0 and 3 on the old endpoint. None of the 256 swapped prompts occurred in the admitted treatment. First-token scores changed at some clock boundaries without any crossing in the required direction. The endpoint was fixed before all these observations.
+
 ## Matched numerical and state controls
 
 Row 440 restored the [old elementary endpoint](../figures/iii-retention-probe-elementary.json). Both models executed all 896 requests with the correct operator and addresses. Both got 496/496 one- through four-digit results correct. The decisive gap was in reading long results.

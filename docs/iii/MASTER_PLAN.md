@@ -1,6 +1,18 @@
 # Cahokia III master plan
 
-**Current experiment.** The [matched elementary retention protocol](RETENTION.md) fixes the model, optimizer state and scheduled natural training at both ends of a single new trajectory. It tests whether preserving state, clock and numerical rehearsal together improves retention. The historical elementary arm stays frozen. An extension requires a separate decision.
+## Elementary work after 40,783
+
+The [matched experiment](RETENTION_RESULTS.md) passed the registered continuation requirements. Keep the revised endpoint as the next elementary candidate, with the successful corrected foundation as rollback. The original elementary control remains frozen. The [verified handoff](OPERATIONS.md#retention-endpoint-custody) specifies a future release, subject to fresh authority and measured resource checks.
+
+Preserve stage one, the exact recipe and all clocks. The next application is 40,784, local natural index 11,283, depth three, rate fraction 1 and loss 3.8006043434143066. The next two natural batches run at depth two. The next procedural batch is index 1,253 at depth two on update 40,787. Keep the first 80 presentations of the unfinished 16-event supervision period and the validation clock of 1,407.619688 seconds. Continue the 100-event mixture at offset 53.
+
+| Prepared slice | First update | Last update | Natural batches | Events | Ending cumulative targets |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 40,784 | 52,783 | 10,800 | 1,200 | 196,452,352 |
+| 2 | 52,784 | 64,783 | 10,800 | 1,200 | 240,689,152 |
+| 3 | 64,784 | 76,369 | 10,427 | 1,159 | 283,398,144 |
+
+These [work hashes](../figures/iii-retention-handoff.json) were generated without applying the work. Plan for 41,690 training seconds at the measured charged speed or 50,455 seconds at 2,600 targets/s. Reserve time separately for revalidation, health checks, restored final Standard, companion, transfer and crossed reviews. Verify every application against the prepared order, require fresh approvals and stop at the first exposure boundary. Repeat the order and clock challenges at the boundary. Preserve the 40,783 endpoint regardless of the outcome.
 
 **Stage boundary.** The [registered cursor projection](RETENTION_TRAINING.md#exposure-needed-after-the-matched-comparison) first meets the 30% minimum at 283,398,144 targets. Keeping the elementary cadence gives update 76,369. No decision in this comparison allows work after 40,783. Verify retention separately from exposure and any future composition decision.
 
