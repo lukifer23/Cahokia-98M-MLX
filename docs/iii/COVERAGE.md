@@ -1,5 +1,13 @@
 # Cahokia III verification matrix
 
+**Binding design audit.** The [public recount](../../scripts/iii_binding_coverage.py) joins the immutable seal and prior review to the [template coverage](EVALUATION.md#what-the-binding-panels-can-distinguish). The [tests](../../tests/iii/test_binding_coverage.py) check sign and explicit thresholds separately, the clock majority baseline, revision sides, keyword support and stability under a different rendering. The historical call split fails closed if a mixed keyword cell lacks unanimous observations. Reproduce the [aggregate](../figures/iii-binding-coverage.json) without a model or private campaign home.
+
+```sh
+set -e -o pipefail
+uv run --frozen python -m scripts.iii_binding_coverage | cmp - docs/figures/iii-binding-coverage.json
+uv run --frozen python -m unittest tests.iii.test_binding_coverage
+```
+
 **Row 452 qualification.** [Replay](../../scripts/iii_binding_qualification.py) verifies the exact restored work and tensor digests, checks the compiled training loss against its own recorded NLL and verifies all four publications across the two tickets. [Regression tests](../../tests/iii/test_binding_qualification.py) reject changes to either loss, the optimizer, first work, cursor, charges, ancestry, gradient activity and exposure. [Evidence](../figures/iii-binding-qualification.json) came from the real journal under released locks.
 
 **Row 451 pause.** All 291 expanded III tests passed in an isolated home at `6301d70`. Row 450 verified the actual Metal restore, complete schedule and publication recovery. Row 451 exercised a managed stop with two verified saves. The [public replay tests](../../tests/iii/test_binding_report.py) cover partial qualification, exposure, spending and rejection of rewritten ancestry, cursor, journal or completion evidence. All 15 focused binding tests passed on the reporting checkout. The [public and private replay commands](OPERATIONS.md#binding-and-state-correction) gave identical bytes. Row 452 subsequently verified the restore.

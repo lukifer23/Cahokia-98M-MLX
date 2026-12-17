@@ -13,6 +13,27 @@
 
 The primary tests require positive lower bounds for both Standard improvements against the same 76,369 control. Transfer, preservation thresholds and scientific challenges remain separate. The final tier stays sealed.
 
+### What the Binding panels can distinguish
+
+The [public design audit](../figures/iii-binding-coverage.json) uses the [sealed material](DATA.md#conditional-and-clock-coverage), the Standard and transfer generators and the [historical review](../figures/iii-extension-result.json). It introduces no new evaluation or acceptance test.
+
+**Routing.** The training audit counts the whole words `plus`, `minus`, `sum`, `times`, `add` and `subtract`. In the Binding material, 2,188 direct questions contain one of these words and 2,522 required calls contain none. In each evaluation namespace, **zero of 1,216 direct questions contain the cue**. This leaves no direct comparison of the effect of adding an arithmetic word to a retrieval request.
+
+| Autonomous calls | Revised parent 40,783 | Control 76,369 |
+| --- | ---: | ---: |
+| Standard required, keyword | 1,004/1,004 | 963/1,004 |
+| Standard required, no keyword | 153/404 | 85/404 |
+| Standard direct, no keyword | 0/1,216 | 24/1,216 |
+| Transfer required, keyword | 998/998 | 965/998 |
+| Transfer required, no keyword | 181/410 | 92/410 |
+| Transfer direct, no keyword | 0/1,216 | 11/1,216 |
+
+These intersections are identifiable from the published counts. Both checkpoints called on all 256 edits, including all 84 Standard and 90 transfer edits without a keyword. Neither called on any of the 192 required integrated requests in either namespace. The remaining 128 required requests without a keyword are minimum and maximum reductions. Their calls fell from 69 to 1 on Standard and from 91 to 2 on transfer. This explains the entire decline in required calls without a keyword. A keyword alone cannot account for the decisions. Family and wording differ across the cells, so the counts cannot establish the effect of the word itself.
+
+**State.** Training crosses each operation with relevant edits on both sides and irrelevant edits. Each evaluation panel uses the updated literal as the first reference operand in all 64 current sums and the second operand in all 64 differences. Addition permits an equivalent reversed pair. Reversing the two original facts tests sensitivity to display order while retaining the same question and update. It cannot separate operation from revision side or test a third, irrelevant edit in a required computation.
+
+**Comparisons.** Each native conditional panel contains 256 sign requests and no explicit numerical threshold. Each elapsed-time panel contains 64 quartets, half per direction. Report complete groups and changes across the actual boundary alongside individual accuracy. Direction plus missingness alone can yield 192/256 individual answers and zero complete groups. General numerical comparison would require separately authorized below, equal and above cases at fixed wording.
+
 ## Review at 30% natural exposure
 
 **Completed on row 449.** The [full review](EXTENSION_REVIEW.md) and [interpretation](EXTENSION_RESULTS.md) cover the fixed endpoint at 76,369. After observing the total direct score, we [separated numerical replies](EXTENSION_REVIEW.md#change-since-the-revised-40783-checkpoint) from time and integrated controls. The numerical subset contains 896 questions from 336 roots on each panel, including the direct invariance controls. The remaining 320 questions explain why the total can improve while numerical retrieval regresses. This split is exploratory. The overall clean-response and false-call checks retain all 1,216 questions. The [replay instructions](OPERATIONS.md#extension-closure-and-replay) cover public aggregates and private verification.

@@ -13,7 +13,18 @@ Row 450 verified [the complete sequence](../figures/iii-binding-pause.json) with
 | Routing and labels | 19,803 calls among 50,112 decisions (39.52%), 245,147 assistant labels, 87,708 writer fields, 118,445 numerical places |
 | Results by width, one through six digits | Executed 2,468 / 9,251 / 3,942 / 2,909 / 631 / 602. Supplied 852 / 848 / 860 / 852 / 1,708 / 1,712. |
 
-**Residual shortcuts.** On 9,684 direct record and binding requests, choosing the last literal fell from 3,996 correct in the control material to 3,112. Choosing the first rose from 2,666 to 3,173. An arithmetic keyword rule still predicts 45,402 of 50,112 routes, up from 45,190. A constant answer solves no full conditional quartet in either mixture despite getting half of individual answers right. These [data diagnostics](../../scripts/binding/material.py) describe available cues. Model use of those cues remains unmeasured.
+**Residual shortcuts.** On 9,684 direct record and binding requests, choosing the last literal fell from 3,996 correct in the control material to 3,112. Choosing the first rose from 2,666 to 3,173. An arithmetic keyword rule still predicts 45,402 of 50,112 routes, up from 45,190. A constant answer solves no full conditional quartet in either mixture despite getting half of individual answers right. These [data diagnostics](../../scripts/binding/material.py) describe available cues. The [panel audit](EVALUATION.md#what-the-binding-panels-can-distinguish) separates the association in training from the historical call decisions.
+
+### Conditional and clock coverage
+
+The [recount](../figures/iii-binding-coverage.json) splits the 5,696 conditional labels by the actual predicate. All 2,136 strictly greater cases are sign tests. The 178 worlds with an explicit numerical threshold use only the preceding integer and equality. Within those worlds, a test of equality coupled with comparison direction can match every branch choice. The data cannot establish general comparison above the threshold.
+
+| Predicate | Below | Equal | Above |
+| --- | ---: | ---: | ---: |
+| Sign, 534 worlds | 2,136 | 0 | 2,136 |
+| Numerical threshold, 178 worlds | 712 | 712 | 0 |
+
+The elapsed-time comparison has stronger coverage. In each of 394 worlds, both directions use the same four clock settings. For each direction the two present settings at and above the threshold agree. A rule that recognizes only the requested direction and whether time is missing can therefore score 2,364/3,152 individual answers while solving 0/788 complete quartets. This calculation excludes the 272 separate availability questions.
 
 ## Elementary extension delivery
 

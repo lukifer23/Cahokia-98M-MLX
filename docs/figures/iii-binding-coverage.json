@@ -1,0 +1,209 @@
+{
+  "historical": {
+    "development": {
+      "control": {
+        "calls_with": 963,
+        "calls_without": {
+          "edit": 84,
+          "integrated": 0,
+          "reduction": 1
+        },
+        "direct_calls": 24
+      },
+      "parent": {
+        "calls_with": 1004,
+        "calls_without": {
+          "edit": 84,
+          "integrated": 0,
+          "reduction": 69
+        },
+        "direct_calls": 0
+      }
+    },
+    "transfer": {
+      "control": {
+        "calls_with": 965,
+        "calls_without": {
+          "edit": 90,
+          "integrated": 0,
+          "reduction": 2
+        },
+        "direct_calls": 11
+      },
+      "parent": {
+        "calls_with": 998,
+        "calls_without": {
+          "edit": 90,
+          "integrated": 0,
+          "reduction": 91
+        },
+        "direct_calls": 0
+      }
+    }
+  },
+  "identity": "290912858f787d24c87e6d0a9de618c070a5b552f51f669652fc54d794f83027",
+  "material": "bc7ea41485cf2c40967504c4c6820e23ca8b136a4d204c9c80da388891d6cc7f",
+  "panels": {
+    "development": {
+      "conditional": {
+        "sign": {
+          "gt": 128,
+          "lt": 128
+        }
+      },
+      "keyword": {
+        "False": {
+          "call": 404,
+          "direct": 1216
+        },
+        "True": {
+          "call": 1004
+        }
+      },
+      "protocol": "3ae47273fb633f15e20e4fdc9d3562154286a5afac6e69c7a42d61ed8e73df3f",
+      "reduction": {
+        "base": {
+          "False": 64
+        },
+        "edit": {
+          "False": 64
+        },
+        "span": {
+          "True": 64
+        },
+        "sum": {
+          "True": 64
+        }
+      },
+      "revised": {
+        "role/2/left": 64,
+        "role/3/right": 64
+      },
+      "time": {
+        "at least": 32,
+        "below": 32,
+        "complete": 0,
+        "groups": 64,
+        "majority": 192,
+        "rows": 256
+      },
+      "unmarked_required": {
+        "edit": 84,
+        "integrated": 192,
+        "reduction": 128
+      }
+    },
+    "transfer": {
+      "conditional": {
+        "sign": {
+          "gt": 128,
+          "lt": 128
+        }
+      },
+      "keyword": {
+        "False": {
+          "call": 410,
+          "direct": 1216
+        },
+        "True": {
+          "call": 998
+        }
+      },
+      "protocol": "3f58684ae7b1f5b2fba9d4632e89c669d030416007776e80275dd554851a624d",
+      "reduction": {
+        "base": {
+          "False": 64
+        },
+        "edit": {
+          "False": 64
+        },
+        "span": {
+          "True": 64
+        },
+        "sum": {
+          "True": 64
+        }
+      },
+      "revised": {
+        "role/2/left": 64,
+        "role/3/right": 64
+      },
+      "time": {
+        "at least": 32,
+        "below": 32,
+        "complete": 0,
+        "groups": 64,
+        "majority": 192,
+        "rows": 256
+      },
+      "unmarked_required": {
+        "edit": 90,
+        "integrated": 192,
+        "reduction": 128
+      }
+    }
+  },
+  "prior": "0e923f7b502df6c1e374ddab86d8a30480312ef67e483cbd6b073e975b682ebb",
+  "revision": "6301d70e3b98a71d5720a262a67c143e8572dc4e",
+  "source": "215a4a2655425452651c2846069658ab2a51974acb8745ce419d3bce806c4d1d",
+  "training": {
+    "conditional": {
+      "sign": {
+        "gt": 2136,
+        "lt": 2136
+      },
+      "threshold": {
+        "eq": 712,
+        "lt": 712
+      }
+    },
+    "linked_time": {
+      "at least": 394,
+      "below": 394,
+      "complete": 0,
+      "groups": 788,
+      "majority": 2364,
+      "rows": 3152
+    },
+    "other_time_rows": 272,
+    "revised": {
+      "role/2/irrelevant": 92,
+      "role/2/left": 668,
+      "role/2/right": 668,
+      "role/3/irrelevant": 92,
+      "role/3/left": 668,
+      "role/3/right": 668
+    },
+    "routing": {
+      "candidate": {
+        "cells": {
+          "False": {
+            "call": 2522,
+            "direct": 28121
+          },
+          "True": {
+            "call": 17281,
+            "direct": 2188
+          }
+        },
+        "hits": 45402,
+        "total": 50112
+      },
+      "control": {
+        "cells": {
+          "False": {
+            "call": 3500,
+            "direct": 28903
+          },
+          "True": {
+            "call": 16287,
+            "direct": 1422
+          }
+        },
+        "hits": 45190,
+        "total": 50112
+      }
+    }
+  },
+  "version": "iii-binding-coverage"
+}

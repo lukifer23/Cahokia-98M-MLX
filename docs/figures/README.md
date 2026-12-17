@@ -1,5 +1,7 @@
 # Cahokia research figures
 
+**Binding and State Correction.** [Sealed material and pause](iii-binding-pause.json) · [Qualification](iii-binding-qualification.json) · [Coverage and historical routing](iii-binding-coverage.json) · [Interpretation](../iii/EVALUATION.md#what-the-binding-panels-can-distinguish) · [Reproduction](../iii/COVERAGE.md).
+
 **Elementary extension at 76,369.** [Findings and decision](../iii/EXTENSION_RESULTS.md) · [Paired changes](iii-extension-effects.svg) · [Review tables](../iii/EXTENSION_REVIEW.md) · [Review data](iii-extension-result.json) · [Training record](../iii/EXTENSION_TRAINING.md) · [Training curves](iii-extension-training.svg) · [Exposure, optimization and health](iii-extension-training.json) · [Replay](../iii/OPERATIONS.md#extension-closure-and-replay).
 
 **Qualified correction at 28,247.** [Four checkpoints](iii-confluence-repair-standard.svg) · [Paired changes](iii-confluence-repair-paired.svg) · [Clipping](iii-confluence-repair-clipping.svg) · [Review](iii-confluence-repair-result.json) · [Training](iii-confluence-repair-training.json) · [Release accounting](iii-confluence-accounting.json) · [Replay](../iii/OPERATIONS.md#corrected-results-replay).
