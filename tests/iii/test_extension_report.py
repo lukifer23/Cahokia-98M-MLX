@@ -42,6 +42,20 @@ class ExtensionEvidence(TestCase):
             )
             self.assertGreater(x["charged"], 0)
 
+    def test_unnecessary_calls_are_reported_on_the_right_controls(self):
+        checks = {item["update"]: item for item in self.x["health"]}
+        self.assertEqual(checks[52328]["false_cases"], ["integrated/missing"])
+        self.assertEqual(checks[55503]["false_cases"], [])
+        self.assertEqual(checks[57091]["false_cases"], ["binding/revision", "integrated/missing"])
+        for cases in ([], ["binding/revision"], ["time/missing", "time/missing"], ["unrecognized"]):
+            with self.subTest(cases=cases):
+                copy = deepcopy(self.x)
+                del copy["identity"]
+                check = next(v for v in copy["health"] if v["update"] == 52328)
+                check["false_cases"] = cases
+                with self.assertRaises(ValueError):
+                    training.verify(sign(copy))
+
     def test_regenerate_page_and_plot(self):
         self.assertEqual(render.markdown(self.x), render.PAGE.read_text())
         svg = render.chart(self.x)

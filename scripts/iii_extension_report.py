@@ -36,6 +36,12 @@ REVISION = "add5cad92ab26a605c548daa92d916fbb2bb8220"
 UTC_START = 1797469936
 FIGURES = report.FIGURES
 STRIDE = elementary.BLOCK
+# Only protocol member names on the fixed health subset may leave the private record.
+DIRECT_MEMBERS = frozenset(
+    "copy/0 binding/0 binding/1 binding/2 binding/revision action/get0 action/get1 "
+    "conditional/0 conditional/1 conditional/2 conditional/3 records/base records/edit "
+    "time/before time/equal time/after time/missing integrated/missing".split()
+)
 
 
 def select(row, *keys):
@@ -201,10 +207,19 @@ def jobs(folder, ledger, last, through, h, s, prepared):
 
 def sample(r):
     v = health_sample(r, r)
+    direct = [
+        (root["family"] + "/" + row["member"], row["called"])
+        for root in r["roots"]
+        for row in root["rows"]
+        if row["condition"] == "autonomous" and not row["required"]
+    ]
+    if len(direct) != 18 or {name for name, _ in direct} != DIRECT_MEMBERS:
+        raise ValueError("different health controls")
     return dict(
         update=v["update"],
         clean=v["counts"]["clean"],
         false=v["counts"]["false"],
+        false_cases=sorted(name for name, called in direct if called),
         calls=v["counts"]["called"],
         supported=v["counts"]["supported"],
         joint=v["counts"]["joint"],
@@ -672,8 +687,14 @@ def verify(record):
             raise ValueError("inconsistent guard block")
     previous = START - 1
     for item in x["health"]:
+        cases = item["false_cases"]
         if (
-            not previous < item["update"] < x["update"]
+            cases != sorted(set(cases))
+            or not DIRECT_MEMBERS.issuperset(cases)
+            or len(cases) != item["false"]
+            or ("integrated/missing" in cases) != bool(item["clock"]["integrated_missing_calls"])
+            or ("time/missing" in cases and item["clock"]["missing"])
+            or not previous < item["update"] < x["update"]
             or not 0 <= item["joint"] <= item["supported"] <= item["calls"] <= 23
             or not 0 <= item["clean"] <= 18 - item["false"] <= 18
             or not 0 <= item["exact"] <= 24

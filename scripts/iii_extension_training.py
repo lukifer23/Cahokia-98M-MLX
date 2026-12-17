@@ -340,7 +340,7 @@ def markdown(x):
         [
             "## Repeated health observations",
             "",
-            "Each row reuses one scenario per family, 14 document groups and two Python groups. A transition requires all three answers before, at and after the threshold. Missing time is scored separately. These observations cannot substitute for independent endpoint comparisons.",
+            "Each row reuses one scenario per family, 14 document groups and two Python groups. A transition requires all three answers before, at and after the threshold. Missing time uses the direct time question. The integrated task also has a missing-clock control. The affected controls column identifies every direct question that triggered an unnecessary call. These observations cannot substitute for independent endpoint comparisons.",
             "",
         ]
     )
@@ -349,6 +349,7 @@ def markdown(x):
             "Update",
             "Clean /18",
             "False /18",
+            "Affected controls",
             "Calls /23",
             "Supported /23",
             "Joint /23",
@@ -363,6 +364,7 @@ def markdown(x):
                 f'{c["update"]:,}',
                 c["clean"],
                 c["false"],
+                ", ".join(c["false_cases"]) or "—",
                 c["calls"],
                 c["supported"],
                 c["joint"],
