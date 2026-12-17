@@ -1,5 +1,11 @@
 # Cahokia III engineering record
 
+## Binding and State Correction
+
+**December 17, 2026.** The operator authorized [one matched intervention](BINDING.md) after the closed extension. The original checkout at `add5cad` reported both locks free, no open row, 35,586 verified control applications and matching applied and durable state at 76,369. Both control aggregates replayed byte for byte from `9368097`. The starting III balances were 286,064.732 broad and 178,546.698 other seconds. The new executable is being prepared in its own worktree.
+
+The [counterfactual generator](../../scripts/binding/curriculum.py) schedules 2,856 display pairs over 263 record worlds. Each operation has 668 left revisions, 668 right revisions and 92 irrelevant edits. The design replaces 6,733 of 14,236 four-member groups. The remaining 7,503 groups include every original visible arithmetic, register, edit, echo and copy slot. These are design counts. Acceptance requires the complete private material pass with production tokenization, execution, masks, exclusions and natural-order comparison.
+
 ## Extended elementary training
 
 **Review closed on row 449.** On December 17, 2026 at 12:56:25 UTC, the [full review](EXTENSION_REVIEW.md) closed at update 76,369 with the model, optimizer and next-work proof unchanged. It passed all 10 foundation and 14 elementary conditions. The sole failure among 13 companion conditions was 24 unnecessary calls. Standard supported exact computation fell to 843/1,408 and transfer to 897/1,408. The endpoint is a retained research reference at stage one. Preserve the revised 40,783 checkpoint as the last qualified starting point. No job is open. See the [decision and limitations](EXTENSION_RESULTS.md) and [closure and replay](OPERATIONS.md#extension-closure-and-replay).

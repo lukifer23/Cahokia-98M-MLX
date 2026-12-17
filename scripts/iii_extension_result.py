@@ -54,9 +54,11 @@ def prior():
 
 
 def collect():
-    rows = entries()
+    ledger = entries()
+    # The authenticated extension closed at 449. Later experiments own their own rows.
+    rows = [r for r in ledger if r["id"] <= 449]
     window = check(read_json(ext.folder() / "window.json"), training.WINDOW)
-    if any(v["finish_utc"] is None for v in rows) or window != ext.authority(
+    if any(v["finish_utc"] is None for v in ledger) or window != ext.authority(
         training.UTC_START, training.REVISION, c.sources()
     ):
         raise PermissionError("closed, unchanged extension required")
@@ -171,7 +173,7 @@ def collect():
             )
         )
     receipt = check(read_json(ctx.folder / "receipts" / f"{i}.json"))
-    if entries() != rows:
+    if entries() != ledger:
         raise RuntimeError("campaign changed during replay")
     return sign(
         c.wire(

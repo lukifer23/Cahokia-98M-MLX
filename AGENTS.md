@@ -1,5 +1,9 @@
 # Cahokia operating contract
 
+## III.1 Binding and State Correction
+
+The operator authorized [one matched elementary correction](docs/iii/BINDING.md) after row 449. The private clock started December 17, 2026 at 20:38:08 UTC. Allow 24 hours elapsed and at most 64,800 charged seconds from the existing III pools. One compute owner, on AC, with unchanged device and physical reserves and one measured project contingency of at most 10 GiB. Use fresh decisions and an independent journal. Preserve the old executable checkout and all prior evidence. Fork the revised 40,783 model and stop at 76,369 for review. Keep the equal-exposure control immutable. No stage change or protected evaluation. Publish only verified aggregate evidence from an isolated worktree.
+
 ## Elementary extension closed on row 449
 
 **Training and review are closed.** The [extended checkpoint](docs/iii/PROGRESS.md#extended-elementary-training) at 76,369 passed native foundation and elementary review and failed the zero-unnecessary-call companion condition. Keep it as a research reference. The [last qualified revised endpoint](docs/iii/RETENTION_RESULTS.md) at 40,783 remains the rollback for this comparison. Avoid confusing it with the old elementary control at the same update. Neither checkpoint has authority to train. No composition, residual ticket, architecture change or protected evaluation.
