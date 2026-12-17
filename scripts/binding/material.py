@@ -332,6 +332,18 @@ def realize(stream, batch, index, pending, coverage):
     return changed
 
 
+def order_changes(items, rows):
+    changed = []
+    for j, (work, ref) in enumerate(zip(items, rows, strict=True)):
+        if ref["update"] != START + j + 1 or ref["lr_fraction"] != 1.0:
+            raise ValueError("changed control coordinates")
+        if work != ref["work"]:
+            if ref["stream"] != "event":
+                raise ValueError("changed natural batch")
+            changed.append(ref["update"])
+    return changed
+
+
 def verify_schedule(prepared, progress, control):
     data = prepared["summary"]
     if (
@@ -363,15 +375,7 @@ def verify_schedule(prepared, progress, control):
     expected = runway.coordinates(progress.cursor, data["targets"], prepared["work"])
     if any(data[k] != value for k, value in expected.items()):
         raise ValueError("changed training order, depth or duration")
-    changes = []
-    for j, (work, ref) in enumerate(zip(prepared["work"], control.trail.rows, strict=True)):
-        if ref["update"] != START + j + 1 or ref["lr_fraction"] != 1.0:
-            raise ValueError("changed control coordinates")
-        if work != ref["work"]:
-            if ref["stream"] != "event":
-                raise ValueError("changed natural batch")
-            changes.append(ref["update"])
-    if changes != data["changed"]:
+    if order_changes(prepared["work"], control.trail.rows) != data["changed"]:
         raise ValueError("incorrect procedural change set")
 
 
