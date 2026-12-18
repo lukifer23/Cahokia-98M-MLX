@@ -456,7 +456,20 @@ def verify_preparation(record):
     return check(z, PREPARATION)
 
 
+def outcome(*args):
+    from scripts.iii_deliberation_result import gather
+
+    return gather(*args)
+
+
+def verify_outcome(record):
+    from scripts.iii_deliberation_result import verify
+
+    return verify(record)
+
+
 REPORTS = {
+    "result": (outcome, verify_outcome),
     "preparation": (prepare, verify_preparation),
     "baseline": (review.baseline, review.verify_native),
     "migration": (move.migration, move.verify_migration),

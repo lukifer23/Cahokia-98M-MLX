@@ -1,6 +1,6 @@
 # Cahokia III master plan
 
-**Current direction · [III.2 Deliberation](DELIBERATION.md).** Binding ended early at update 49,161 on row 453. The [successor](DELIBERATION_TRAINING.md) preserved compatible weights and optimizer history at migration and has reached the first whole natural batch at 30% exposure. Compare with the 30% III.1 control and report the 40,783 fallback and transition baseline separately. The historical plan below records the original question.
+**[III.2 Deliberation closed](DELIBERATION_RESULTS.md).** Binding stopped early at 49,161. Its successor completed the [30% milestone](DELIBERATION_TRAINING.md) and failed the recovery requirements. Preserve the 40,783 fallback and both distinct 76,369 checkpoints. The [next proposed test](DELIBERATION_RESULTS.md#next-experiment) needs separate authorization. No composition or protected evaluation. The plan below is historical.
 
 ## Next decision after row 449
 

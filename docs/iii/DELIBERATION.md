@@ -1,5 +1,15 @@
 # Cahokia III.2 · Deliberation
 
+**Deliberation closed on row 465 at 11:10:37 UTC on December 18, 2026.** The [full decision](DELIBERATION_RESULTS.md) keeps the revised 40,783 fallback. The candidate is frozen at **76,369 applied and durable**. No training or assessment is running. All decisions are spent. The safe next action is [aggregate replay](OPERATIONS.md#reproducing-deliberation-milestones). The protected tier remains sealed.
+
+| Verified at closure | Value |
+| --- | --- |
+| Ledger through 465 | `685655831bbe1292771746bb111d6f8ebea97844ddb2789445d3e98468c74c8f` |
+| Result | [`f214f84dcc60817f19c377647e03811e5f23ffc37be0aec71418b1beeb5364a0`](../figures/iii-deliberation-result.json) |
+| Closing storage | [`e1ac4a2b3110d80e645bdbd4e864050f7a9b75232d8ae399c983fe0b7c95b477`](../figures/iii-deliberation-result-storage.json) |
+| Time used | 36,144.222 of 79,200 charged seconds in 11.54 elapsed hours |
+| Time unused at closure | 43,055.778 charged seconds. Zero remaining authority |
+
 **Binding closed at 49,161.** The operator authorized III.2 on December 17, 2026 at 23:37:58 UTC, then directed an earlier stop. Row 453 closed at 00:25:13 UTC on December 18. The [old results](BINDING_TRAINING.md) establish exposure and training cost. Binding did not reach its fixed endpoint. No pass or failure can be assigned.
 
 ## Training closed at 30%
@@ -12,7 +22,7 @@
 | Journal | `65c8520fff140ec3310fbd808dd944604f0b403f493a1d851a7c681deca6b58f` |
 | Ledger through 459 | `90a3907cc22b285a2d2470707d2e9278764fe57903b685bcdd7bf992b6656be1` |
 
-The [native assessment](DELIBERATION_REVIEW.md) closed on row 460 at 10:19:25 UTC. Clean numerical retrieval reached 523/896 Standard and 562/896 transfer. The [recovery rules](DELIBERATION_PROTOCOL.md#decision) preclude advancement. The two matched probes, both research panels and independent verification still matter for diagnosing the shortfall. Use `python -m scripts.deliberation status` in the clean registered checkout. Only observe while either lock is held. The practical fallback remains revised 40,783.
+The [native assessment](DELIBERATION_REVIEW.md) closed on row 460 at 10:19:25 UTC. Clean numerical retrieval reached 523/896 Standard and 562/896 transfer. The [recovery rules](DELIBERATION_PROTOCOL.md#decision) preclude advancement. The [two matched probes](DELIBERATION_DIAGNOSTICS.md) occupied rows 461–462, the independent panels rows 463–464 and verification row 465. The equal-exposure control solved 52 of 192 complete state calculations on the new questions and III.2 solved 33. Each required all four name and display variants.
 
 ## Registered successor
 
@@ -46,7 +56,7 @@ Preserve the revised 40,783 [fallback](RETENTION_RESULTS.md) and immutable III.1
 
 ## Successor
 
-The [prospective protocol](DELIBERATION_PROTOCOL.md) fixes the model, migration map, linked supervision, evaluation and safety rules. The [implementation](../../scripts/deliberation/) retains all 79,968,063 parameters and adds 2,083,729. This is exact weight preservation at migration. Later performance must be measured. The research panel is an independent development namespace. The historical extension and one trained successor compare the entire intervention together.
+The [prospective protocol](DELIBERATION_PROTOCOL.md) fixes the model, migration map, linked supervision, evaluation and safety rules. The [implementation](../../scripts/deliberation/) retains all 79,968,063 parameters and adds 2,083,729. The [native assessment](DELIBERATION_REVIEW.md) measures what survived after training. The research panel is an independent development namespace. The historical extension and one trained successor compare the entire intervention together.
 
 * Keep the language backbone, tokenizer, natural stream order, hybrid optimizer clocks, compatible moments, bounded WASM engine and learned numerical reader. Give the successor a separate lineage and an explicit migration map. Verify its own next-work proof after reload.
 * Commit once on the first pass at depth one and on the second at depths two and three. Refine the learned operand scores from causal recurrent context. Check prompt caches and teacher-forced timing against full forward execution. Separate time gained before execution from time lost for processing a return.
@@ -54,8 +64,8 @@ The [prospective protocol](DELIBERATION_PROTOCOL.md) fixes the model, migration 
 * Reserve the [independent research panel](GENERALIZATION.md) before successor training. Use frozen references and one trained successor. Report the registered support score and [supplemental semantics](PROGRAM_AUDIT.md) separately. A change in the joint intervention cannot establish the isolated effect of timing. No second control trajectory or protected evaluation.
 * Qualify once on the actual trajectory, counting up to 128 applications. Derive the first whole batch reaching 30% of 944,656,384 targets from the verified cursor. At the current cadence that is 283,398,144 targets at update 76,369. Preserve the evaluated milestone. Only verified success on the prospective gates permits a bounded composition continuation.
 
-## Authority
+## Historical authority
 
-The distinct successor window runs from epoch `1797550678` to `1797658678` (December 19 at 05:37:58 UTC). It permits at most 79,200 charged seconds within the existing III campaign pools. The original row 453 remains charged to Binding. The elapsed clocks overlap. Compute ownership does not. A conditional continuation of up to 18,000 training seconds shares these limits and requires closing assessment reserves.
+The distinct successor window ran from epoch `1797550678` to `1797658678` (December 19 at 05:37:58 UTC). It permitted at most 79,200 charged seconds within the existing III campaign pools. The original row 453 remains charged to Binding. The elapsed clocks overlap. Compute ownership does not. The conditional continuation was ineligible and consumed no time.
 
-Use one native Metal owner on AC, the 11 GiB allocation guard, existing pressure, swap and thermal protections, a 15 GiB physical floor and a separate 2 GiB temporary allowance. Reserve simultaneous rotation, protected pins and serialization. Only the measured part of a single 10 GiB contingency above 41,843,545,600 bytes is available. Each operation requires a fresh inspected decision. The receipt fixes the clock. The registration binds the actual transition evidence and tested implementation.
+The registration required one native Metal owner on AC, the 11 GiB allocation guard, existing pressure, swap and thermal protections, a 15 GiB physical floor and a separate 2 GiB temporary allowance. Reserve simultaneous rotation, protected pins and serialization. A single measured contingency of up to 10 GiB above 41,843,545,600 bytes applied. Each operation used its own inspected decision. The receipt fixes the clock. The registration binds the actual transition evidence and tested implementation.

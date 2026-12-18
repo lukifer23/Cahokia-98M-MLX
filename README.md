@@ -1,8 +1,14 @@
 # Cahokia · Recurrent language modeling on Apple Silicon
 
-**[Native results at 30% of planned training](docs/iii/DELIBERATION_REVIEW.md).** Cahokia III.2 kept 896/896 arithmetic results and cut unnecessary calls from 24 to 2 on Standard and 11 to 4 on transfer. Clean Standard number lookups fell from 553 to 523 out of 896. The model solved 54/128 current calculations and no complete time transitions. It missed the recovery criteria. **The revised III.1 checkpoint at 40,783 remains the fallback.**
+**[Cahokia III.2 Deliberation](docs/iii/DELIBERATION_RESULTS.md) reached 30% of its text goal. The revised III.1 model at 40,783 remains the fallback.** Both 76,369 models solved 896/896 arithmetic questions. III.2 made fewer unnecessary calls, down from 24 to 2 on Standard and 11 to 4 on transfer. Clean Standard number lookups fell from 553 to 523 out of 896. It solved 54/128 current calculations and no complete Standard time transitions.
 
-**[Cahokia III.2 Deliberation](docs/iii/DELIBERATION.md) has reached its 30% milestone.** On December 18 at 09:58:58 UTC, the [training ledger](docs/iii/DELIBERATION_TRAINING.md) closed with **76,369 updates applied and saved**. The model trained at 3,168 text targets per charged second on one M3 Pro. All 68 complete timing blocks cleared the investigation threshold.
+[**Read the illustrated research draft (PDF, 35 pages)**](docs/Cahokia-III-Deliberation.pdf) · [Native results](docs/iii/DELIBERATION_REVIEW.md) · [Matched diagnostics](docs/iii/DELIBERATION_DIAGNOSTICS.md) · [Figures and reproduction](docs/figures/README.md#deliberation-research-draft)
+
+The **[independent state test](docs/iii/DELIBERATION_RESULTS.md#independent-evaluation)** required each calculation to survive two display orders and two sets of names. III.2 solved **33/192** against **52/192** for the control, a decline of 9.90 percentage points (paired 95% interval −18.75 to −1.56). On independent multi-step calculations it improved from **0 to 147/512** with verified programs and exact answers. The historical scoring method credited another 89 programs that failed when the inputs changed. Verification closed the release on row 465. The model did not advance to composition.
+
+![III.1 and III.2 compared at 76,369 updates, with minimums for recovery and preservation](docs/figures/iii-deliberation-result.svg)
+
+**Training on a single M3 Pro.** The [last training row](docs/iii/DELIBERATION_TRAINING.md) closed on December 18, 2026 at 09:58:58 UTC with **76,369 updates applied and saved**. The model trained at 3,168 text targets per charged second. All 68 complete timing blocks cleared the investigation threshold.
 
 | Progress at the milestone | Completed | Goal | Share |
 | --- | ---: | ---: | ---: |
@@ -10,15 +16,13 @@
 | Text exposure for this assessment | 283,398,144 | 283,398,144 | 100% |
 | Updates since migration | 27,208 | 27,208 | 100% |
 
-The text counts include earlier training. The update count covers the successor only. The [assessment](docs/iii/DELIBERATION_PROTOCOL.md#decision) compares two checkpoints that saw the same amount of text. The new architecture and new practice tasks changed together. The matched diagnostics and independent research panel test which parts of the model account for these outcomes.
+The text counts include earlier training. The update count covers the successor only. The [assessment](docs/iii/DELIBERATION_PROTOCOL.md#decision) compares two checkpoints that saw the same amount of text. The new architecture and new practice tasks changed together. The tests measure the combined effect. The protected final evaluation stays sealed.
 
 **Qualified at 49,289.** The 82,051,792-parameter successor carries forward the model and optimizer from 49,161. Its [incoming measurement](docs/iii/DELIBERATION_BASELINE.md) found 686/896 Standard numerical answers, 68/128 correct current computations and 164 unnecessary transfer calls. The first 128 successor updates preserved 24/24 verified numerical answers on a small health screen. [Evidence](docs/iii/DELIBERATION_DATA.md) · [Handoff](docs/iii/PROGRESS.md) · [Operations](docs/iii/OPERATIONS.md)
 
 **Historical transition.** The last [III.1 training ticket](docs/iii/BINDING_TRAINING.md) closed early at **49,161 applied and saved**. The trajectory added 30,883,840 natural targets at 3,069.89 per charged second. The operator ended the Binding comparison before its planned endpoint. It has no scientific verdict. That checkpoint is now the immutable migration source.
 
-[**Read the illustrated research draft (PDF, 23 pages)**](docs/Cahokia-III-Deliberation.pdf) · [Figures, sources and reproduction](docs/figures/README.md#deliberation-research-draft)
-
-Pages 11–12 show why the incoming model can choose addition correctly and still use an outdated number. Pages 13–16 explain the new calculation path, what survived migration, which tasks are in training and the cost of training through 76,369 on one laptop. Page 17 shows the 30% milestone and page 18 sets out the tests the new model must pass.
+The [paper](docs/Cahokia-III-Deliberation.pdf) opens with a one-page guide to the findings. Pages 12–19 explain migration, architecture and training. Pages 20–31 trace errors from the initial decision to call the calculator through to the final answer. Pages 32–35 give costs, recommendations and links to the underlying records.
 
 ## Completed elementary control
 

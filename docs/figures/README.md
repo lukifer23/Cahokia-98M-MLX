@@ -1,5 +1,7 @@
 # Cahokia research figures
 
+**III.2 final comparison.** [Findings and decision](../iii/DELIBERATION_RESULTS.md) · [Matched diagnostics](../iii/DELIBERATION_DIAGNOSTICS.md) · [Combined evidence](iii-deliberation-result.json) · [Closing storage](iii-deliberation-result-storage.json) · [Outcome chart](iii-deliberation-result.svg) · [Replay](../iii/OPERATIONS.md#reproducing-deliberation-milestones).
+
 **III.2 native assessment at 76,369.** [Findings and paired comparisons](../iii/DELIBERATION_REVIEW.md) · [Aggregate](iii-deliberation-review.json) · [Replay](../iii/OPERATIONS.md#reproducing-deliberation-milestones).
 
 **III.2 training through 76,369.** [Results](../iii/DELIBERATION_TRAINING.md) · [Training](iii-deliberation-training.json) · [Signed worker samples](iii-deliberation-training-telemetry.json) · [Storage](iii-deliberation-training-storage.json) · [Replay](../iii/OPERATIONS.md#reproducing-deliberation-milestones).
@@ -339,12 +341,15 @@ The aggregate SHA-256 is `d2c0f70c013f814d048bb23d1c3d3e3fdd73b4eb7d938140a29828
 
 ## Deliberation research draft
 
-The [December 18 paper](../Cahokia-III-Deliberation.pdf) follows the model from earlier generations through migration, qualification, [training at 62,761](iii-deliberation-segment.json), the [quarter observation](iii-deliberation-quarter.json) and the [30% milestone](iii-deliberation-training.json). Pages 11–12 compare the incoming model with the parent and longer control, with uncertainty across scenarios and the actual addresses selected. Pages 13–16 show the new architecture, exact parameter transfer, practice mix and measured speed. Page 17 puts the two 76,369 models side by side and distinguishes the recurring training checks from the [full assessment](../iii/DELIBERATION_PROTOCOL.md). Pages 18–21 report the [native comparisons](iii-deliberation-review.json), paired intervals, failure analysis and meaning of a correct numerical return. All figures use local vector graphics. The [builder](../../scripts/iii_paper.py) verifies the full identities of its aggregate inputs and checks counts, denominators, paired changes, costs and checkpoint links. It has no private mode.
+The [December 18 paper](../Cahokia-III-Deliberation.pdf) puts the main findings on page 2. Pages 3–11 explain the project's history, earlier comparisons and the difficulty of judging a program by its output. Pages 12–19 cover the [transition](iii-binding-training.json), [incoming model](iii-deliberation-baseline.json), architecture, [migration](iii-deliberation-migration.json), practice tasks and [training to 30%](iii-deliberation-training.json).
+
+Pages 20–22 compare [native results](iii-deliberation-review.json) with the three references. Pages 23–31 cover independent state tests, writing before execution, routing, clock signals, composition, language and changes across depth. Pages 32–33 give costs and the decision. Pages 34–35 link the methods and checked inputs. The [builder](../../scripts/iii_paper.py) checks aggregate identities and validates counts, paired changes, costs and checkpoint links. The summary chart uses the same vector graphic as page 2.
 
 From the repository root, render the source and optionally print a PDF.
 
 ```sh
-uv run --frozen python -m scripts.iii_paper --html /tmp/cahokia-paper.html
+uv run --frozen python -m scripts.iii_paper --html /tmp/cahokia-paper.html --summary-svg /tmp/cahokia-outcome.svg
+cmp /tmp/cahokia-outcome.svg docs/figures/iii-deliberation-result.svg
 uv run --frozen python -m scripts.iii_paper --pdf /tmp/cahokia-paper.pdf
 uv run --frozen python -m unittest discover -s tests/iii -p test_paper.py
 ```

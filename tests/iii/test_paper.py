@@ -1,6 +1,7 @@
 """Public chart inputs and publication boundaries for the research draft."""
 
 from html.parser import HTMLParser
+from xml.etree import ElementTree
 from unittest import TestCase
 
 from scripts import iii_paper as paper
@@ -21,7 +22,7 @@ class Paper(TestCase):
     def test_reproducible_charts(self):
         html = paper.manuscript()
         self.assertEqual(html, paper.manuscript())
-        self.assertEqual(html.count("<section "), 23)
+        self.assertEqual(html.count("<section "), 35)
         self.assertGreaterEqual(html.count("<svg "), 8)
         self.assertEqual(html.count("<section "), html.count("<footer>"))
         self.assertIn("1,472 / 1,472", html)
@@ -41,6 +42,10 @@ class Paper(TestCase):
         self.assertGreater(len(links.links), len(paper.SOURCES))
         for tag, url in links.links:
             self.assertEqual(tag, "a")
+            if url.startswith("#page-"):
+                self.assertIn(url, {f"#page-{i}" for i in range(1, 36)})
+                self.assertEqual(html.count(f'id="{url[1:]}"'), 1)
+                continue
             if url != paper.REPO:
                 prefix = paper.REPO + "/blob/main/"
                 self.assertTrue(url.startswith(prefix))
@@ -88,6 +93,34 @@ class Paper(TestCase):
         self.assertEqual(paper.training_page(t).count("<circle"), 68)
         with self.assertRaises(ValueError):
             paper.completion_page(dict(t, added=t["added"] - 4096), s, z)
+
+    def test_illustrated_results_match_the_research_record(self):
+        final = paper.load("iii-deliberation-result")
+        review = paper.load("iii-deliberation-review")
+        training = paper.load("iii-deliberation-training")
+        disk = paper.load("iii-deliberation-result-storage")
+        svg = paper.outcome_chart(review, final)
+        self.assertEqual((paper.PUBLIC / "iii-deliberation-result.svg").read_text(), svg + "\n")
+        tree = ElementTree.fromstring(svg)
+        self.assertEqual(tree.tag, "{http://www.w3.org/2000/svg}svg")
+        self.assertFalse(any(k.endswith("href") for e in tree.iter() for k in e.attrib))
+        self.assertEqual(paper.manuscript().count(svg), 1)
+        actual = final["research"]["registered"]["paired"]["autonomous"]
+        for v in ("before", "after"):
+            self.assertIn(f">{actual[v]}/192<", svg)
+        self.assertIn(">523/896<", svg)
+        self.assertIn(">54/128<", svg)
+        self.assertIn(">896/896<", svg)
+        self.assertIn("1,408", paper.timing_page(final["research"]))
+        self.assertIn("661,258,240", paper.release_page(final, training, disk))
+        with self.assertRaises(ValueError):
+            paper.outcome_chart(review, dict(final, native=training["identity"]))
+        with self.assertRaises(ValueError):
+            paper.release_page(final, training, dict(disk, tail=459))
+        with self.assertRaises(ValueError):
+            paper.release_page(
+                final, training, dict(disk, current=dict(disk["current"], pinned=False))
+            )
 
     def test_raw_counts_and_uncertainty(self):
         parent, result, training, end, audit, coverage, models, z = paper.read()

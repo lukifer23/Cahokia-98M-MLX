@@ -52,6 +52,21 @@ The focused routing group has 676 presentations per cell. Across the entire sche
 * 340 reduction situations contribute 2,720 presentations. The 512 seven-instruction examples use eight inputs. Another 169 situations contribute 2,704 integrated examples.
 * Five- and six-digit targets occur 879 and 757 times in required computation and 1,352 and 1,356 times in supplied-return practice. Program labels include 139 pairs of equal-valued distinct literal addresses and only **two** pairs that repeat the same literal address. Treat same-address retention as a particular risk. Counts refer to instructions, not distinct problems.
 
+## Which presentation choices varied together?
+
+The [schedule](../../scripts/deliberation/curriculum.py) numbers complete situations from zero within each family. The [renderer](../../scripts/deliberation/scenarios.py) reuses that number for several choices. Replenishment changes values and names but keeps the situation number. The [index check](../../tests/iii/test_deliberation_result.py) counts one first part per new situation, excluding legacy groups and the carried correction. This is a property of the design. It cannot show which cues a trained model used.
+
+| Family | Evidence from the schedule | Limitation |
+| --- | --- | --- |
+| Revised records | Only 76/226 situations show a setting label. All 76 use just two of the six labels, 38 each | The label index is the situation number modulo six, but a label appears only at a multiple of three. Each correction form also always has the same question opening |
+| Direct requests | In every state situation one operand supplies the old lookup and the other supplies the current lookup | With a relevant correction the linked training requests never ask for both versions of the same entity in one display. The independent test does |
+| Routing | 339 two-value and 337 three-value situations. Each has both an inactive arithmetic term and a neutral label for each request type | The three possible arithmetic terms for one list length never occur at the other length. At two values all 113 subtractions put the note before the facts. All 226 additions and multiplications put it after |
+| Time | The four time ranges have 25, 24, 24 and 24 situations | The two question forms split by parity, each covering only two ranges. Within every situation the predicate and elapsed value still vary independently |
+| Numerical choice | Four threshold scales have 34 situations each | Fact order is fixed within a scale. Direction and branch order are crossed within each situation |
+| Long reductions | All 64 eight-value situations support seven supervised writes. No sequence has eight supervised writes | At length eight the training adjustment subtracts the last item from the sum of the first seven. The independent adjustment instead sums eight values and deducts another number. It requires the full eight writes |
+
+The missing eighth supervised write follows from the explicit halt field. The executor itself supports eight writes. The held-out reductions also change wording and number range. A difference at length eight cannot cleanly isolate the effect of program length. The [final comparison](DELIBERATION_RESULTS.md) separates operations, response modes and complete scenario scores.
+
 ## Registered performance comparison
 
 The median of twenty warm 400-update blocks from 41,162 through 49,161 is 3,166.8931 natural targets per synchronized second. These intervals end exactly at the migration point, so their offsets differ from the older [Binding report](BINDING_TRAINING.md). Each complete successor block has 360 text batches, 40 procedural batches and the checked depth mix. Investigate rates at or below 95% of the frozen median. Two consecutive blocks at or below 90% stop training. Ticket boundaries, startup and preparation still count toward charged time.

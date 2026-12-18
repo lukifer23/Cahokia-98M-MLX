@@ -2,6 +2,10 @@
 
 ## III.2 Deliberation
 
+The [matched probes](DELIBERATION_DIAGNOSTICS.md) use identical evaluation material at both endpoints. They split the calculator path into call choice, program, execution and final reading. Across the 390 wrong Standard returns produced autonomously by III.2, the model faithfully reported the wrong number 390 times. Verified returns measure reading in isolation. Earlier or later writing on frozen weights tests sensitivity to timing.
+
+The [independent panel](DELIBERATION_RESULTS.md) tests state changes, routing cues, numerical and temporal transitions, and calculation chains. Treat each scenario as the sampling unit. For state, count a calculation only when it survives *all four* naming and display variants. The standalone answer must finish exactly with proven computational support. Under a supplied marker the state score measures program equivalence alone. A separate supplied number isolates the reader. Neither intervention can raise autonomous credit.
+
 The [native review at 76,369](DELIBERATION_REVIEW.md) separates correct answers, clean direct answers and proven computation on the same question. On Standard 524 numerical answers were correct, including one after an unnecessary call. The paired result uses 523 clean answers. The original score gives 847/1,408 supported exact calculations. Requiring proven support leaves 846. On transfer the corresponding counts are 896 and 886. The additional audit preserves original historical grades.
 
 The [pre-migration review](DELIBERATION_BASELINE.md) at 49,161 distinguishes the original supported score (871/1,408 Standard) from 859 exact-reference or structurally equivalent successes. Every one of its 12 historically credited reductions failed the stronger semantic audit. The earlier models have a retrospective audit limited to their numerically probed subset.

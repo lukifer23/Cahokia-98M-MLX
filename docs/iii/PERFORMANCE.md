@@ -2,6 +2,8 @@
 
 ## Deliberation at 30%
 
+Training speed and response speed give different answers. In the [matched depth comparison](DELIBERATION_DIAGNOSTICS.md#depth-and-practical-language), the median depth-two response across 288 requests took 30.90 ms on III.2 and 23.75 ms on the control. The two models chose different routes. The median includes both the extra work per call and how often each model called. At depth three the new model improved text prediction, lost two direct answers relative to depth two and made no net gain in supported calculations. The separate [research assessment](DELIBERATION_RESULTS.md#independent-evaluation) at depth three measured 34.90 ms for the control and 43.22 ms for III.2 over 4,672 autonomous questions per checkpoint. The 23.8% increase exceeded the registered 10% limit.
+
 The [completed training record](DELIBERATION_TRAINING.md) covers 27,208 updates and 100,298,752 new natural targets. The 68 complete blocks ranged from 3,150.61 to 3,288.19 targets/s, with median 3,260.07. None required investigation. Including the final eight updates, the model averaged 3,246.36 synchronized and 3,167.77 charged targets/s. Matched warm positions took 0.75% longer than in the historical control. The 31 saves accounted for 0.48% of the training charge. The final receipts reproduced both earlier observations below.
 
 ## Deliberation at one quarter

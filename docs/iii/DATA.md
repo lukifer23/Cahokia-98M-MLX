@@ -6,7 +6,9 @@
 
 The [closed training record](DELIBERATION_TRAINING.md) confirms all 43,536 presentations, including 5,428 supplied returns. All 24,487 text batches match the control at the same positions. No optimizer application was repeated.
 
-The [III.2 allocation](DELIBERATION_PROTOCOL.md#training-and-supervision) continues from text batch 44,702 and local procedural index 2,091. Retain the outstanding conditional contrast, then overlay rehearsal of genuine computation chains, altered facts, routing, signed threshold contrasts and elapsed-time transitions. Exclude the independent research roots before preparing successor training. The preflight allocation is distinct from the eventual private realized manifest. It makes no change to prior exposure.
+The [III.2 allocation](DELIBERATION_PROTOCOL.md#training-and-supervision) continued from text batch 44,702 and local procedural index 2,091. The first five procedural batches included the outstanding conditional contrast. Rehearsal covered calculation chains, altered facts, routing, signed comparisons and elapsed time. The [independent questions](DELIBERATION_RESULTS.md) were reserved before packing. The protected evaluation tier stayed sealed.
+
+Coverage matters when interpreting failure. The time rehearsal taught selection followed by addition. The native time task combines a revised rate, a time choice and multiplication. On a supplied marker III.2 proposed addition in all 192 [Standard time calculations](DELIBERATION_DIAGNOSTICS.md). Improvement on a practiced composition cannot establish transfer to this longer one.
 
 ## Binding material
 

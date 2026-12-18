@@ -2,9 +2,11 @@
 
 ## Running III.2
 
-Use a clean detached checkout of the registered source, the frozen Python environment and the original campaign home. Prevent imports from any other checkout. During compute use only `python -m scripts.deliberation status`. Its latest job, heartbeat, applied and durable updates are observational. Do not start a second process on a busy host.
+**Deliberation closed on row 465 at 11:10:37 UTC on December 18, 2026.** [Final results](DELIBERATION_RESULTS.md) failed advancement. All twelve tickets are spent. No job is pending. Do not propose, register or resume. The commands below describe the completed procedure for custody and reproduction.
 
-The [registered source and schedule](DELIBERATION_DATA.md) are fixed. Registration is spent. Never repeat `register`, baseline observation or migration. Use `inspect` at idle, then `propose JOB` and inspect the full signed scope, exposure, schedule, release, prior evidence, prefix, phase, execution source, reserve, costs and physical storage. Confirm power with `pmset -g batt`. Only then use `caffeinate -i python -m scripts.deliberation run --approve DECISION` with that fresh digest. Keep logs outside the checkout. Reconcile the receipt and restored head after each closure. The [protocol](DELIBERATION_PROTOCOL.md) defines all jobs and limits.
+For status use a clean detached checkout of the registered source, the frozen Python environment and the original campaign home. Prevent imports from any other checkout. During compute use only `python -m scripts.deliberation status`. Its latest job, heartbeat, applied and durable updates are observational. Do not start a second process on a busy host.
+
+The [registered source and schedule](DELIBERATION_DATA.md) are fixed to `298bbff278a5c3d46d45ad2fb93d0d6529102e16`. With both locks free, `python -m scripts.deliberation inspect` verifies the archived head. Check that the ledger ends at 465 with no uncovered journal suffix or incomplete publication. Each completed ticket used an individually inspected decision bound to its scope, source, exposure, prior evidence, budget and storage. The [protocol](DELIBERATION_PROTOCOL.md) records the original instructions.
 
 The existing repair mechanisms distinguish a missing final receipt (`settle`), an abandoned open charge (`propose JOB --recover` after checking worker absence and locks) and an unfinished signed publication (`repair` first). A bounded close or managed pause needs no abandoned-row recovery. Keep every original generation and journal. Never roll back, replay spent approvals or issue a new window for the same trajectory.
 
@@ -15,7 +17,7 @@ Use a separate reporting checkout. The public path uses only aggregate inputs. T
 ```sh
 set -e
 set -o pipefail
-for name in preparation baseline migration qualification segment training review
+for name in preparation baseline migration qualification segment training review result
 do
   uv run --frozen python -m scripts.iii_deliberation_report "$name" | cmp - "docs/figures/iii-deliberation-$name.json"
 done
@@ -26,10 +28,13 @@ do
     uv run --frozen python -m scripts.iii_deliberation_resources "$milestone" "$kind" | cmp - "docs/figures/iii-deliberation-$milestone-$kind.json"
   done
 done
-uv run --frozen python -m unittest tests.iii.test_deliberation_report tests.iii.test_deliberation_training tests.iii.test_deliberation_review
+uv run --frozen python -m scripts.iii_deliberation_resources result storage | cmp - docs/figures/iii-deliberation-result-storage.json
+uv run --frozen python -m unittest tests.iii.test_deliberation_report tests.iii.test_deliberation_training tests.iii.test_deliberation_review tests.iii.test_deliberation_result tests.iii.test_paper
 ```
 
 Add `--private` after the report name for idle reconstruction. These commands have no admission or inference path. They use the original records without changing earlier scoring thresholds. The [read-only baseline](DELIBERATION_BASELINE.md), [input audit](DELIBERATION_DATA.md) and [native checks](PERFORMANCE.md#deliberation-migration-and-qualification) have separate scopes.
+
+The [terminal replay](../../scripts/iii_deliberation_result.py) checks the budget, individual decisions, verified model and optimizer, historical grades, diagnostic comparisons and independent outcomes. It reconstructs the matched contrasts from the private observations when given `--private`. Public replay uses signed counts and compact distributions of paired changes. It cannot reconstruct private calls from aggregates.
 
 Reconstruct telemetry with `--saved FILE` on the telemetry command, using the private sequence of worker objects archived from status. It joins every retained reading to the journal, exact save and last complete block. Storage is a point-in-time observation. `--live` on the storage command requires idle compute and a matching current head. It hashes large same-size peers. Later rotations and changes in volume free space cannot reproduce an earlier filesystem. Public replay checks the stored totals, reserves, source and origin pins and, at 30%, the milestone pin.
 

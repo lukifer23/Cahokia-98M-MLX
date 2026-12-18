@@ -1,6 +1,6 @@
 # Cahokia III.2 · Training through 76,369
 
-**The 30% milestone closed at 09:58:58 UTC on December 18, 2026.** All 27,208 successor updates are saved. The final text batch brought exposure to 283,398,144 targets, leaving 661,258,240 in the full plan. All 68 complete speed blocks cleared the investigation line. The [separate assessment](DELIBERATION_PROTOCOL.md#decision) determines whether the model can advance.
+**The 30% milestone closed at 09:58:58 UTC on December 18, 2026.** All 27,208 successor updates are saved. The final text batch brought exposure to 283,398,144 targets, leaving 661,258,240 in the full plan. All 68 complete speed blocks cleared the investigation line. The [completed assessment](DELIBERATION_RESULTS.md) ruled out advancement.
 
 [Training and recovery](../figures/iii-deliberation-training.json) · [Device samples](../figures/iii-deliberation-training-telemetry.json) · [Storage](../figures/iii-deliberation-training-storage.json) · [Replay](OPERATIONS.md#reproducing-deliberation-milestones) · [First slice at 62,761](https://github.com/lukifer23/Cahokia-98M-MLX/blob/c165d89815b5f26b1206fd513a2ac2dea37eabba/docs/iii/DELIBERATION_TRAINING.md)
 

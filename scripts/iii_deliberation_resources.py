@@ -158,9 +158,25 @@ def check_storage(record, train):
     return s
 
 
+def check_final_storage(record, train, result):
+    s = check_storage(record, train)
+    after = result["ledger"]["after"]
+    if (
+        not result["complete"]
+        or result["training"] != train["identity"]
+        or result["checkpoint"] != s["current"]["checkpoint"]
+        or s["tail"] != after["tail"]
+        or s["ledger"] != after["digest"]
+        or not s["current"]["pinned"]
+    ):
+        raise ValueError("different closing account or milestone")
+    return s
+
+
+@report.replay()
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("milestone", choices=("segment", "training"))
+    parser.add_argument("milestone", choices=("segment", "training", "result"))
     parser.add_argument("kind", choices=("storage", "telemetry"))
     priv = parser.add_mutually_exclusive_group()
     priv.add_argument(
@@ -170,7 +186,10 @@ def main():
         "--live", action="store_true", help="New read-only scan of the current footprint"
     )
     args = parser.parse_args()
-    train = report.public(args.milestone)
+    final = args.milestone == "result"
+    if final and args.kind != "storage":
+        parser.error("training telemetry has its own recorded boundary")
+    train = report.public("training" if final else args.milestone)
     if args.saved:
         if args.kind != "telemetry":
             parser.error("only status observations can be replayed from a saved archive")
@@ -183,7 +202,12 @@ def main():
     else:
         record = read_json(report.FIGURES / f"iii-deliberation-{args.milestone}-{args.kind}.json")
     verify = check_telemetry if args.kind == "telemetry" else check_storage
-    print(json.dumps(verify(record, train), sort_keys=True, indent=2, allow_nan=False))
+    value = (
+        check_final_storage(record, train, report.public("result"))
+        if final
+        else verify(record, train)
+    )
+    print(json.dumps(value, sort_keys=True, indent=2, allow_nan=False))
 
 
 if __name__ == "__main__":

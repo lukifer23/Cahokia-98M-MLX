@@ -138,7 +138,7 @@ The panels reuse these documents. Lower bits per byte means better text predicti
 
 ## Native conclusion and replay
 
-Foundation passed 10/10 and elementary passed 14/14. Companion passed 12/13, missing the zero-false-call condition. The stricter requirements missed both primary lower bounds and all six recovery goals. This precludes composition. The independent panel and diagnostic results remain scientifically important even after this failure. The protected tier stays sealed.
+Foundation passed 10/10 and elementary passed 14/14. Companion passed 12/13, missing the zero-false-call condition. The stricter requirements missed both primary lower bounds and all six recovery goals. This precludes composition. See the [matched diagnostics](DELIBERATION_DIAGNOSTICS.md) and [final comparison](DELIBERATION_RESULTS.md) for the independent tests and decision. The protected tier stays sealed.
 
 ```sh
 set -o pipefail

@@ -1,12 +1,12 @@
 # Cahokia operating contract
 
-## Current work · III.2 Deliberation
+## Current status · III.2 Deliberation closed
 
-**III.2 training ended at 76,369 on row 459.** [The 30% milestone](docs/iii/DELIBERATION_TRAINING.md) is pinned. All 27,208 applications are durable. [Native review](docs/iii/DELIBERATION_REVIEW.md) closed on row 460 and missed the recovery requirements. Complete the [matched diagnostics, research assessments and independent verification](docs/iii/DELIBERATION_PROTOCOL.md#decision) using fresh decisions. No composition. Check [live status](docs/iii/OPERATIONS.md#running-iii2) before acting. No competing worker. Protect the 40,783 fallback, 49,161 source, 76,369 control, successor origin, both rolls and new endpoint.
+**Deliberation closed on row 465 at 11:10:37 UTC on December 18, 2026.** Both locks were free and no charge was open. The [verified decision](docs/iii/DELIBERATION_RESULTS.md) precludes composition. No further work is authorized on this release. Preserve the [trained milestone](docs/iii/DELIBERATION_TRAINING.md) at 76,369, its 75,349 rollback, origin, journals, receipts, 49,161 source, distinct 76,369 control and qualified 40,783 fallback. Keep the protected final tier sealed.
 
 **Binding ended on row 453 at 49,161.** The operator requested an early stop during the first segment. The last [verified checkpoint](docs/iii/BINDING_TRAINING.md) is the migration source. No further Binding training, evaluation or approval. Its registered comparison is unscored. Preserve the executable checkouts, pins, rolling pairs and journals. The historical inspector can still suggest training. That suggestion has no authority.
 
-Follow [Deliberation](docs/iii/DELIBERATION.md), [progress](docs/iii/PROGRESS.md) and [operations](docs/iii/OPERATIONS.md). The new authority has a fixed 30-hour elapsed window and 79,200 charged seconds within existing pools. Registration is complete at `e5f13c1f2626eef2acaf8a6656dfa01b26a3b18c269768f933d07463e2000aee`. Use only the clean `298bbff278a5c3d46d45ad2fb93d0d6529102e16` checkout for this release. The [preparation](docs/iii/DELIBERATION_DATA.md), [transition review](docs/iii/DELIBERATION_BASELINE.md) and migration tickets are spent. Never reset a clock or spend a decision twice. Keep one native owner on AC, existing guards, reserves and the single measured storage contingency. Keep the protected tier sealed.
+Use the [handoff](docs/iii/DELIBERATION.md), [history](docs/iii/PROGRESS.md) and [read-only replay](docs/iii/OPERATIONS.md#reproducing-deliberation-milestones). Registration `e5f13c1f2626eef2acaf8a6656dfa01b26a3b18c269768f933d07463e2000aee` and executable `298bbff278a5c3d46d45ad2fb93d0d6529102e16` are immutable. Rows 454–465 spent 36,144.222 seconds in the existing III pools. Unused time grants no permission to resume. Preserve source checkouts and all resource limits. Only a separately authorized study can create new observations.
 
 ## III.1 Binding and State Correction · historical instructions
 

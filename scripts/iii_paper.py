@@ -33,6 +33,9 @@ SOURCES = {
 HISTORY = tuple(SOURCES)
 SOURCES.update(
     {
+        "iii-deliberation-result": "f214f84dcc60817f19c377647e03811e5f23ffc37be0aec71418b1beeb5364a0",
+        "iii-deliberation-result-storage": "e1ac4a2b3110d80e645bdbd4e864050f7a9b75232d8ae399c983fe0b7c95b477",
+        "iii-binding-storage": "fbec636168084f8b27ee0d00949b6cd911280dd9455e8a65501e36ae1d2853ed",
         "iii-deliberation-review": "3fc942413c513f57d412740495f96a318672badd1586a0ffc162aaf94f305300",
         "iii-deliberation-training": "8e05fecb96dbf39194da2ce69ca296fcad8f747e15796d18743662718791bc7a",
         "iii-deliberation-quarter": "99a0b84591e70669eac613d4b6e084889bf5ee2ecaf64155e2ea8f6ba822982a",
@@ -350,31 +353,41 @@ def cover(status, summary, review):
         and candidate["numeric"]["exact"] == 524
         and review["arithmetic"]["counts"]["autonomous/all"]["supported_exact"] == 896
     )
-    # The peaks echo the three passes through the same recurrent pair.
+    # Depth three has two passes before commitment, then one after the return.
     s = rect(0, 0, 700, 191, INK, 6)
     for col in range(39):
         for row in range(7):
             s += dot(27 + col * 17, 28 + row * 17, 1.1, "#365969")
-    for j in range(3):
-        x = 67 + 110 * j
-        s += f'<path d="M{x},119 C{x + 10},{103 - j * 27} {x + 84},{103 - j * 27} {x + 98},119" fill="none" stroke="#8bdbcb" stroke-width="3.5" />'
-        s += dot(x + 49, 107 - 20.25 * j, 5, "#a9e6d6")
-    s += line(27, 119, 673, 119, "#e6f2ea", 2.4)
-    for x in (67, 171, 281, 385, 640):
-        s += dot(x, 119, 5, "#e6f2ea")
-    s += rect(430, 88, 135, 62, "#f1b393", 4)
-    s += txt(497, 116, "WASM", INK, 18, "middle", 600)
-    s += txt(497, 135, "bounded math", INK, 13, "middle")
-    s += txt(27, 161, "Read", PAPER, 15, "start", 500)
-    s += txt(225, 161, "Reuse two layers", PAPER, 15, "middle", 500)
-    s += txt(385, 161, "Write", PAPER, 15, "middle", 500)
-    s += txt(673, 161, "Answer", PAPER, 15, "end", 500)
-    s += txt(27, 34, "THE COMPUTATION PATH", "#b5d2d5", 11, "start", 600)
+    s += txt(27, 32, "A CALCULATION AT DEPTH THREE", "#b5d2d5", 12, "start", 600)
+    s += txt(673, 32, "III.2   /   2 passes before, 1 after", "#b5d2d5", 13, "end", 500)
+    s += line(27, 115, 673, 115, "#e6f2ea", 2)
+    for j, (x, label) in enumerate(((61, "Pass 1"), (186, "Pass 2"), (486, "Pass 3"))):
+        color = "#8bdbcb" if j < 2 else "#f6c69a"
+        s += f'<path d="M{x},115 C{x + 10},39 {x + 94},39 {x + 104},115" fill="none" stroke="{color}" stroke-width="3.3"/>'
+        s += dot(x + 52, 58, 4.5, color)
+        s += txt(x + 52, 94, label, color, 14, "middle", 600)
+    for x in (27, 61, 165, 186, 290, 318, 486, 590, 673):
+        s += dot(x, 115, 4.4, "#e6f2ea")
+    for x in (173, 461, 622):
+        s += f'<path d="M{x},109 l8,6 l-8,6" fill="none" stroke="#e6f2ea" stroke-width="2"/>'
+    s += rect(349, 84, 98, 62, "#f1b393", 4)
+    s += txt(398, 111, "WASM", INK, 17, "middle", 600)
+    s += txt(398, 130, "calculator", INK, 13, "middle")
+    for x, label, anchor in (
+        (27, "Read", "start"),
+        (180, "Reuse two layers", "middle"),
+        (318, "Write", "middle"),
+        (538, "Use the result", "middle"),
+        (673, "Answer", "end"),
+    ):
+        s += txt(x, 164, label, PAPER, 15, anchor, 500)
     return (
         f'<div class="tag">Research draft &nbsp; / &nbsp; {status}</div>'
         "<h1>When should a small<br>language model calculate?</h1>"
         '<p class="lead">Cahokia III.2 · Deliberation<br>Learning to choose the right numbers before calling a calculator.</p>'
-        + svg(191, s, "The recurrent model writes one bounded program and reads its return")
+        + svg(
+            191, s, "Depth three uses two passes before the program, then one to process its result"
+        )
         + '<p class="summary">III.2 solved all 896 arithmetic challenges on one laptop. After a correction to a record, it often used the newest number twice. More practice and an extra pass before calculation did not solve that problem.</p>'
         + stats(
             (
@@ -434,10 +447,10 @@ def history():
         + caption(
             "An update is one change to the learned weights. Each generation has its own training history. The first two generations used different tests, so their scores are historical context."
         )
-        + "<h3>Where the III.1 training path split</h3>"
+        + "<h3>How the two 76,369 models are related</h3>"
         + lineage()
         + caption(
-            "Boxes identify actual checkpoints. Branches represent separate training paths. The two 40,783 models used the same natural text in the same order. The 49,161 milestone has had less exposure than the 76,369 control."
+            "Each box shows a saved model and its update count. Both paths from the revised 40,783 model used the same text in the same order. Only the lower path continued from 49,161 with the new architecture."
         )
         + note(
             "<strong>Why keep the earlier model?</strong> The revised 40,783 checkpoint cleared the previous retention tests. The later model lost important state and routing skills. We kept both and used the earlier one to start the Binding branch."
@@ -448,26 +461,29 @@ def history():
 def lineage():
     s = ""
     nodes = [
-        (0, 81, 147, "28,247", "Foundation", False),
-        (204, 10, 175, "40,783", "First curriculum", False),
-        (204, 143, 175, "40,783", "Revised curriculum", True),
-        (470, 72, 226, "76,369", "Extended III.1 control", False),
-        (470, 178, 226, "49,161", "Binding transition", True),
+        (0, 82, 124, "28,247", "Foundation", False),
+        (163, 10, 161, "40,783", "First curriculum", False),
+        (163, 152, 161, "40,783", "Revised curriculum", True),
+        (527, 56, 169, "76,369", "III.1 control", False),
+        (371, 152, 118, "49,161", "Binding", True),
+        (527, 152, 169, "76,369", "III.2 Deliberation", True),
     ]
-    for a, b, x, y in (
-        (147, 113, 204, 42),
-        (147, 113, 204, 175),
-        (379, 175, 470, 104),
-        (379, 175, 470, 210),
+    for a, b, mid, x, y in (
+        (124, 114, 143, 163, 42),
+        (124, 114, 143, 163, 184),
+        (324, 184, 347, 527, 88),
+        (324, 184, 347, 371, 184),
+        (489, 184, 508, 527, 184),
     ):
-        mid = (a + x) / 2
         s += f'<path d="M{a},{b} H{mid} V{y} H{x}" fill="none" stroke="#779398" stroke-width="2"/>'
     for x, y, w, n, name, on in nodes:
         s += rect(x, y, w, 64, TEAL if on else "#e8f0ef", 4)
         s += txt(x + 14, y + 26, n, "white" if on else INK, 21, "start", 600)
         s += txt(x + 14, y + 48, name, "white" if on else INK, 14)
     return svg(
-        248, s, "Two 40,783 checkpoints, and two subsequent paths from the revised checkpoint"
+        226,
+        s,
+        "The revised 40,783 checkpoint led to both the III.1 control and, via Binding, III.2",
     )
 
 
@@ -1209,7 +1225,7 @@ def migration_page(move, q):
             "compact",
         )
         + note(
-            "<strong>What remains open.</strong> A complete answer can still be wrong. The full tests measure how well the new model uses the skills it inherited."
+            "<strong>What qualification checks.</strong> A complete answer can still be wrong. The results from page 20 onward show which skills survived training."
         )
     )
 
@@ -1773,6 +1789,825 @@ def order_page(models, review):
     )
 
 
+ARMS = ("control", "candidate")
+
+
+def outcome_chart(review, r):
+    """A common zero-based percentage axis with exact denominators for every bar."""
+    ext = load("iii-extension-result")
+    display = review["display_and_clock"]["display"]
+    pairs = review["comparisons"]["standard"]["control"]["pairs"]
+    rows = []
+    for key, label, goal in (
+        ("numeric", "Clean number lookups", 651),
+        ("current", "Current calculations", 90),
+    ):
+        v = pairs[key]["rows"]
+        rows.append((label, v["before"], v["after"], v["n"], goal))
+    for key, label, goal in (
+        ("sum", "Sums in both orders", 32),
+        ("difference", "Differences in both orders", 54),
+    ):
+        u = ext["contrasts"]["display"][key]
+        v = display[key]
+        require(u["n"] == v["n"] == 64)
+        rows.append((label, u["both"], v["both"], 64, goal))
+    u, v = (part["arithmetic"]["counts"]["autonomous/all"] for part in (ext, review))
+    require(u["n"] == v["n"] == 896)
+    rows.append(("Crossed arithmetic", u["supported_exact"], v["supported_exact"], 896, 888))
+    cells = r["research"]["registered"]["paired"]["autonomous"]
+    require(cells["cells"] == 192 and cells["n"] == 32 and r["native"] == review["identity"])
+    rows.append(("New state tests", cells["before"], cells["after"], 192, 96))
+    require([x[3] for x in rows] == [896, 128, 64, 64, 896, 192])
+    x, w = 211, 300
+    s = rect(0, 0, 700, 410, "#f5f8f6", 8)
+    s += txt(17, 32, "Equal text exposure  /  76,369 updates", INK, 18, "start", 600)
+    for col, color, title in (
+        (407, SOFT, "III.1 control"),
+        (517, TEAL, "III.2"),
+        (594, RUST, "Minimum"),
+    ):
+        s += rect(col, 21, 11, 11, color, 1) + txt(col + 17, 32, title, INK, 13, "start", 500)
+    for i in range(5):
+        x0 = x + i * w / 4
+        s += line(x0, 74, x0, 348, LINE) + txt(x0, 65, str(i * 25) + "%", SOFT, 11.8, "middle")
+    s += txt(596, 65, "III.1", SOFT, 13, "end", 600) + txt(686, 65, "III.2", TEAL, 13, "end", 600)
+    for j, (title, old, new, n, goal) in enumerate(rows):
+        y = 82 + 46 * j
+        require(0 <= old <= n and 0 <= new <= n and 0 < goal <= n)
+        s += txt(17, y + 17, title, INK, 14, "start", 500)
+        for offset, k, c, end in ((0, old, SOFT, 596), (14, new, TEAL, 686)):
+            s += rect(x, y + offset, w * k / n, 9, c, 1) if k else dot(x, y + offset + 4.5, 2, c)
+            s += txt(end, y + 17, str(k) + "/" + str(n), c, 13.5, "end", 600)
+        cut = x + goal * w / n
+        s += line(cut, y - 3, cut, y + 26, RUST, 2.5)
+    s += line(16, 359, 684, 359)
+    s += txt(
+        17,
+        379,
+        "The orange line marks the registered minimum count. Other conditions also apply.",
+        INK,
+        13,
+    )
+    s += txt(
+        17,
+        397,
+        "The last row requires all four naming and display variants of each calculation.",
+        SOFT,
+        13,
+    )
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 410" width="1050" height="615" '
+        'style="width:100%;height:auto;font-family:Helvetica Neue,Arial,sans-serif" role="img" '
+        'aria-label="The two models at equal text exposure, with exact counts and registered minimums">'
+        "<title>Comparing Cahokia III.1 and III.2 at 30% exposure</title>" + s + "</svg>"
+    )
+
+
+def highlights_page(review, r):
+    return (
+        header(
+            "Findings in brief &nbsp; / &nbsp; 18 December 2026",
+            "Good arithmetic, unreliable choices",
+            "We trained an 82-million-parameter model to deliberate before writing a calculation. We also changed its practice questions. We tested the combination against an earlier model that had read exactly as much text.",
+        )
+        + outcome_chart(review, r)
+        + caption(
+            "The first five rows use existing tests. In the new test, III.2 solved 33 of 192 cases across both name sets and both display orders. The earlier model solved 52."
+        )
+        + '<div class="side"><div><h3>What improved?</h3><p>Unwanted Standard calls fell from 24 to 2. On 512 new multi-step questions, proven answers rose from zero to 147. Overall text prediction improved slightly.</p></div>'
+        "<div><h3>What broke?</h3><p>It lost 30 clean Standard lookups. On new questions with an irrelevant label, III.2 called the calculator in 95 of 128 lookups. The control did so five times.</p></div></div>"
+        + note(
+            '<strong>Jump to a section</strong> &nbsp; <a href="#page-3">History · 3</a> &nbsp; · &nbsp; <a href="#page-15">Migration · 15</a> &nbsp; · &nbsp; <a href="#page-17">Training · 17</a> &nbsp; · &nbsp; <a href="#page-20">Results · 20</a><br>'
+            '<a href="#page-23">New tests · 23</a> &nbsp; · &nbsp; <a href="#page-29">Language · 29</a> &nbsp; · &nbsp; <a href="#page-32">Costs · 32</a> &nbsp; · &nbsp; <a href="#page-33">Decision · 33</a> &nbsp; · &nbsp; <a href="#page-34">Sources · 34</a>'
+        )
+    )
+
+
+def state_research_page(p):
+    r = p["registered"]
+    auto, marker = (r["paired"][k] for k in ("autonomous", "marker"))
+
+    def revision(arm, kind):
+        return r["summary"][arm][kind]["by_revision"]
+
+    columns = []
+    for side, label in (
+        ("left", "Left value"),
+        ("right", "Right value"),
+        ("irrelevant", "Unrelated value"),
+    ):
+        for op, name in (("sum", "sum"), ("difference", "difference")):
+            key = side + "/" + op
+            columns.append(
+                (
+                    label + " · " + name,
+                    *[revision(a, k)[key] for k in ("autonomous", "marker") for a in ARMS],
+                )
+            )
+    for i, stat in enumerate((auto, marker)):
+        require(
+            stat["cells"] == 192
+            and stat["n"] == 32
+            and stat["draws"] == 2000
+            and stat["before"] == sum(c[1 + i * 2] for c in columns)
+            and stat["after"] == sum(c[2 + i * 2] for c in columns)
+            and stat["gains"] - stat["losses"] == stat["after"] - stat["before"]
+            and stat["gains"] + stat["losses"] + stat["ties"] == 192
+        )
+    return (
+        header(
+            "21 &nbsp; / &nbsp; Independent questions",
+            "Does the answer survive a change of names?",
+            "We reserved these cases before training. Each correction must work in two fact orders with two sets of names.",
+        )
+        + stats(
+            (ratio(auto["before"], 192), "III.1 on its own"),
+            (ratio(auto["after"], 192), "III.2 on its own"),
+            (ratio(marker["after"], 192), "III.2 with a call marker"),
+        )
+        + caption(
+            "Each of 32 scenarios contributes six tests. On its own, the model must calculate and finish correctly. With the marker supplied we score its program alone."
+        )
+        + "<h3>Which entry changed?</h3>"
+        + table(
+            (
+                "32 tests per row",
+                "III.1<br>alone",
+                "III.2<br>alone",
+                "III.1<br>marker",
+                "III.2<br>marker",
+            ),
+            columns,
+        )
+        + caption(
+            "An unrelated edit leaves both inputs intact. Only sums allow the two numbers to trade places."
+        )
+        + "<h3>How much did performance change?</h3>"
+        + forest([("On its own", auto), ("With marker", marker)], range(-40, 41, 10))
+        + caption(
+            "Difference in percentage points. Each of 2,000 draws keeps all six tests for a scenario together and balances small numbers against numbers with reserved endings."
+        )
+        + note(
+            f"<strong>State transfer fell.</strong> III.2 gained {auto['gains']} tests and lost {auto['losses']}, with {auto['ties']} ties. We required 96 successes, a gain of ten points and two positive lower bounds. Both intervals fell below zero."
+        )
+    )
+
+
+def addressing_page(p):
+    old, new = (p[arm]["state"] for arm in ARMS)
+    a, b = (arm["marker"]["all"] for arm in (old, new))
+    require(a["n"] == b["n"] == 768 and a["blend/correct"] == a["final/correct"])
+    labels = (
+        ("raw", "Writer alone"),
+        ("blend", "After original selector"),
+        ("final", "After all adjustments"),
+    )
+    bars_data = [(label, a[k + "/correct"], b[k + "/correct"], 768) for k, label in labels]
+    rows = []
+    for kind, label in (
+        ("original/revised", "Earlier, changed"),
+        ("current/revised", "Current, changed"),
+        ("original/unchanged", "Earlier, untouched"),
+        ("current/unchanged", "Current, untouched"),
+    ):
+        x, y = old["direct"][kind], new["direct"][kind]
+        c = p["candidate"]["confusions"]["state/" + kind]
+        require(x["n"] == y["n"] == sum(c.values()) and y["clean"] == c.get("clean", 0))
+        rows.append(
+            (
+                label,
+                x["n"],
+                x["clean"],
+                y["clean"],
+                c.get("wrong_version", 0),
+                c.get("latest_unrelated", 0),
+            )
+        )
+    return (
+        header(
+            "22 &nbsp; / &nbsp; Choosing numbers",
+            "Where did the writer find its operands?",
+            "We recorded the writer’s two choices before and after each learned adjustment. These choices come from the same call. A correct pair of positions can still accompany the wrong operation.",
+        )
+        + legend((SOFT, "III.1 control"), (TEAL, "III.2 Deliberation"))
+        + bars(bars_data)
+        + caption(
+            "First instruction with a supplied marker. We accept either order for addition. The historical control ends at the original selector. It has no additional adjustment."
+        )
+        + stats(
+            (str(b["final/repaired"]), "Wrong pairs corrected by the new component"),
+            (str(b["final/harmed"]), "Correct pairs lost in the same step"),
+            (str(b["final/same"]), "Final choices using one address twice"),
+        )
+        + "<h3>What if we just ask for a number?</h3>"
+        + table(
+            (
+                "Which value?",
+                "Tests",
+                "III.1<br>clean",
+                "III.2<br>clean",
+                "Wrong<br>version",
+                "Unrelated<br>revision",
+            ),
+            rows,
+        )
+        + caption(
+            "For III.2 the error columns count the wrong version of the requested entry and the newest value of another entry. Other errors and unwanted calls also count against the clean total."
+        )
+        + note(
+            "<strong>The operation matters too.</strong> On 384 differences, III.2 chose the right two positions in order 237 times. It chose subtraction 108 times and addition 276 times. Just 55 had both the right operation and positions, down from 221 for the control."
+        )
+    )
+
+
+def timing_page(p):
+    trials = p["sensitivity"]
+    names = (
+        ("short", "First · depth 2", "1", "1"),
+        ("early", "First · depth 3", "1", "2"),
+        ("primary", "Later · depth 3", "2", "1"),
+    )
+
+    def counts(mode):
+        return trials["same_depth" if mode == "early" else "extra_before"]["pairs"]
+
+    def outcome(mode):
+        if mode == "primary":
+            return p["registered"]["summary"]["candidate"]["cells"]
+        return p["registered"]["frozen"][mode]["cells"]
+
+    rows = []
+    for mode, label, pre, post in names:
+        m = outcome(mode)
+        z = counts(mode)["state/marker"]
+        k = "after" if mode == "primary" else "before"
+        require(m["all/verified"]["n"] == m["all/marker"]["n"] == 1408 and z["n"] == 768)
+        rows.append(
+            (
+                label,
+                pre,
+                post,
+                z["final/correct/" + k],
+                m["all/marker"]["strict"],
+                m["all/verified"]["exact"],
+            )
+        )
+    at = trials["same_depth"]["pairs"]
+    auto = at["all/autonomous"]
+    marker = at["all/marker"]
+    require(
+        auto["route_changes"] == 0
+        and trials["extra_after"]["pairs"]["all/marker"]["changed_tape"] == 0
+    )
+    timing = []
+    for k, task in (
+        ("state", "Updated entries"),
+        ("routing", "Routing questions"),
+        ("chain", "Longer calculations"),
+        ("all", "All required calls"),
+    ):
+        v = at[k + "/autonomous"]
+        timing.append((task, v["n"], v["before"], v["after"], v["gained"], v["lost"]))
+    return (
+        header(
+            "23 &nbsp; / &nbsp; A timing test on frozen weights",
+            "What does one more pass buy?",
+            "We moved the calculator call earlier in the same trained III.2 model. At depth three, writing later trades one pass with the result for one more pass to decide what to write.",
+        )
+        + table(
+            (
+                "Writer timing",
+                "Before",
+                "After",
+                "Addresses<br>/ 768",
+                "Programs<br>/ 1,408",
+                "Reading<br>/ 1,408",
+            ),
+            rows,
+        )
+        + caption(
+            "Before includes the pass that writes. After counts later shared passes. All versions have the final layers and reader. We check addresses on state questions, programs with a marker and reading with a verified number."
+        )
+        + "<h3>Independent answers at the same depth</h3>"
+        + table(("Task", "Cases", "Early", "Later", "Gains", "Losses"), timing)
+        + caption(
+            "Both versions make their own calls at depth three. A success needs a proven program and an exact, finished answer. The depth-two intervention did not collect autonomous runs."
+        )
+        + stats(
+            (number(marker["changed_tape"]), "Programs changed with a supplied marker"),
+            (number(auto["route_changes"]), "Call decisions changed at depth three"),
+            (number(marker["valid_same_features"]), "Pairs returned the very same valid features"),
+        )
+        + f"<p>Among identical returns, reading gained {marker['rescued_read']} answers and lost {marker['lost_read']}. Writing later corrected 18 address pairs and broke 15. Gains on state questions fell short of the loss on longer calculations.</p>"
+        + note(
+            "<strong>How to interpret this test.</strong> This is sensitivity to timing on one set of weights. Changing total depth also changes the model’s depth signals. Only a matched training comparison could isolate the effect of learning with a later commitment.",
+            True,
+        )
+    )
+
+
+def routing_page(p):
+    r = p["registered"]["summary"]
+    groups = [
+        (size + "/" + act, caption)
+        for size, label in (("binary", "Two values"), ("reduction", "Three values"))
+        for act, caption in (("direct", label + " · look up"), ("required", label + " · calculate"))
+    ]
+    rows = []
+    for k, task in groups:
+        control, actual = (r[arm]["challenges"]["routing"][k] for arm in ARMS)
+        neutral, cue = (p["candidate"]["routing"][k + "/" + s] for s in ("neutral", "cue"))
+        require(
+            control["n"] == actual["n"] == 32
+            and actual["cue"] - actual["neutral"] == actual["new_calls"] - actual["lost_calls"]
+            and (neutral["called"], cue["called"]) == (actual["neutral"], actual["cue"])
+        )
+        rows.append(
+            (
+                task,
+                f"{control['neutral']} → {control['cue']}",
+                f"{actual['neutral']} → {actual['cue']}",
+                actual["new_calls"],
+                actual["lost_calls"],
+                f"{neutral['probability']:.2f} → {cue['probability']:.2f}",
+            )
+        )
+    data = []
+    for key, label, n in (
+        ("routing/direct", "Clean lookups", 128),
+        ("routing/required", "Complete calculations", 128),
+        ("routing/marker", "Proven programs", 128),
+        ("routing/verified", "Read a verified number", 128),
+        ("routing/whole", "All four requests", 64),
+    ):
+        a = p["matched"][key]
+        require(a["n"] == n)
+        data.append((label, a["before"], a["after"], n))
+    return (
+        header(
+            "24 &nbsp; / &nbsp; Call decisions",
+            "Does a stray arithmetic word matter?",
+            "Each scenario asks for a lookup and a calculation on the same facts. We replace a neutral label with an arithmetic word of matching token length. Both labels are explicitly irrelevant.",
+        )
+        + "<h3>Calls out of 32, from neutral label to arithmetic label</h3>"
+        + table(("Task", "III.1", "III.2", "Added", "Lost", "III.2 mean<br>probability"), rows)
+        + caption(
+            "Added and lost count switches on the very same question in III.2. The last column shows how likely a call was before the model chose its first token."
+        )
+        + "<h3>Calling is only the first step</h3>"
+        + legend((SOFT, "III.1 control"), (TEAL, "III.2 Deliberation"))
+        + bars(data, pitch=42)
+        + caption(
+            "A complete calculation requires a correct autonomous program and answer. Rows three and four supply the marker or the number. The bottom row requires both lookups and both calculations without help."
+        )
+        + note(
+            f"<strong>An unexpected failure.</strong> III.2 made {r['candidate']['challenges']['counts']['false_calls']} unwanted calls. Of these, 47 already occurred with a neutral label. Swapping the label triggered just one new call. The target was 48 complete scenarios with zero false calls."
+        )
+    )
+
+
+def clock_page(p):
+    a, b = (p[arm]["boundary"] for arm in ARMS)
+    x = b["groups"]["elapsed/all"]
+    y = b["groups"]["threshold/all"]
+    require(x["complete"] == x["solved_tie_equal"] == 1 and x["margin_crossed"] == 0)
+    offsets = ("far_below", "below", "equal", "above", "far_above")
+    numbers = []
+    for family, name in (("threshold", "Text"), ("elapsed", "Time")):
+        for arm, model in ((a, "III.1"), (b, "III.2")):
+            g = arm["groups"][family + "/all"]
+            require(g["n"] == 128)
+            numbers.append(
+                (
+                    f"{name} · {model}",
+                    *[g[off] for off in offsets],
+                    g.get("missing", "—"),
+                    g["complete"],
+                )
+            )
+    measures = [
+        ("Right margin direction", "correct_direction"),
+        ("Margin crosses zero", "margin_crossed"),
+        ("Both answers correct", "crossed"),
+        ("All six correct", "complete"),
+    ]
+    prior = a["groups"]["elapsed/all"]
+    return (
+        header(
+            "25 &nbsp; / &nbsp; Thresholds and clocks",
+            "When did the answer switch?",
+            "A threshold is the point where a choice should change. Each test includes equality, both neighbors and two more distant values. The clock test also removes the time reading.",
+        )
+        + table(
+            (
+                "Test / 128",
+                "Far<br>below",
+                "One<br>below",
+                "Equal",
+                "One<br>above",
+                "Far<br>above",
+                "Time<br>absent",
+                "All",
+            ),
+            numbers,
+        )
+        + caption(
+            "In text the model selects a value from two branches. In the time test the wording stays fixed while the clock changes. All requires every answer in the set, with a normal stop and no tool call."
+        )
+        + "<h3>From a clock signal to an answer</h3>"
+        + legend((SOFT, "III.1 control"), (TEAL, "III.2 Deliberation"))
+        + bars([(name, prior[k], x[k], 128) for name, k in measures], pitch=43)
+        + caption(
+            "We compare the scores for yes and no in the direction required by the question. A positive shift helps, but the preferred token needs to change at the boundary. ‘Both’ counts correct answers just before the threshold and at equality."
+        )
+        + f"<p>III.2 solved one complete time set. Its yes and no scores tied at equality. In {x['constant']}/128 time sets and {y['constant']}/128 text sets it gave the same reply across all five values. Adding the date and time of day changed {b['flips']['utc_switches']}/384 replies.</p>"
+        + note(
+            f"<strong>A separate test of irrelevance.</strong> When the task asked for a fixed reading, III.2 answered correctly throughout {p['matched']['invariance']['after']}/32 scenarios, including the missing clock. The goal was 30."
+        )
+    )
+
+
+def chains_page(p, d):
+    a, b = (p[arm] for arm in ARMS)
+    table_rows = []
+    for n in (3, 4, 6, 8):
+        key = "size/" + str(n)
+        old, new = (w["chain"][key] for w in (a, b))
+        require(old["n"] == new["n"] == 128)
+        table_rows.append(
+            (
+                str(n),
+                old["autonomous"],
+                new["autonomous"],
+                new["called"],
+                new["proven"],
+                new["all_reach_last"],
+                new["verified"],
+            )
+        )
+    end = b["chain"]["all"]
+    require(end["n"] == 512 and all(p["matched"][f"chain/{n}"]["after"] == 0 for n in (3, 4, 6, 8)))
+    m = d["models"]["candidate"]["paths"]
+    rows = []
+    for arm in ARMS:
+        x = p["registered"]["summary"][arm]["cells"]
+        label = "III.1" if arm == "control" else "III.2"
+        for k, title in (("required", "alone"), ("marker", "marker")):
+            data = x["chain/" + k]
+            require(data["n"] == 512)
+            rows.append(
+                (
+                    label + " · " + title,
+                    data["computed"],
+                    data["historical"],
+                    data["strict"],
+                    data.get("inequivalent", 0),
+                )
+            )
+    return (
+        header(
+            "26 &nbsp; / &nbsp; Multi-step calculation",
+            "Did every number reach the result?",
+            "The task asks for a sum, minimum, maximum or sum after a separate charge. Every extra value needs another step. We follow intermediate results to see which numbers enter the last calculation.",
+        )
+        + table(
+            (
+                "Values",
+                "III.1<br>alone",
+                "III.2<br>alone",
+                "III.2<br>calls",
+                "Program<br>proven",
+                "All inputs<br>reach end",
+                "Verified<br>reading",
+            ),
+            table_rows,
+        )
+        + caption(
+            "Each row has 128 questions. The last three columns test III.2 with a supplied marker or a supplied number. III.2 never solved all four operations on the same list. The target was 16 of 32 lists at each length."
+        )
+        + stats(
+            (ratio(end["shorter"], 512), "Programs shorter than the reference"),
+            (ratio(end["any_dependency"], 512), "Programs using a prior result"),
+            (ratio(end["verified"], 512), "Correct answers given the right number"),
+        )
+        + "<h3>How a stronger program check changes the picture</h3>"
+        + table(
+            (
+                "Out of 512",
+                "Right<br>return",
+                "Original<br>credit",
+                "Proven<br>credit",
+                "Disproved<br>programs",
+            ),
+            rows,
+        )
+        + caption(
+            "‘Alone’ requires a correct final answer for credit. ‘Marker’ scores just the program. Disproved includes wrong results and programs that fail only on changed inputs. An omitted call earns no credit."
+        )
+        + note(
+            f"<strong>Transfer was uneven.</strong> Of 236 apparent successes, 78 matched the reference and 69 were equivalent. A change of inputs disproved 89. On Standard, III.2 wrote one instruction for {m['reduction'].get('length/1', 0)} of 256 reductions with a supplied marker."
+        )
+    )
+
+
+def language_research_page(d):
+    m = d["models"]
+
+    def evidence(arm, domain):
+        return m[arm]["language"]["2"]["domains"][domain]
+
+    rows = []
+    for key, label in (
+        ("dialogue", "Dialogue"),
+        ("educational", "Educational"),
+        ("encyclopedic", "Encyclopedic"),
+        ("math", "Math"),
+        ("python", "Python"),
+        ("records", "Records"),
+        ("science", "Science"),
+        ("pooled", "All text"),
+    ):
+        a, b = (evidence(arm, key) for arm in ARMS)
+        q = d["language"]["2"][key]
+        require(a["groups"] == b["groups"] == q["n"] and a["bytes"] == b["bytes"])
+        rows.append(
+            (
+                label,
+                f"{a['bpb']:.4f}",
+                f"{b['bpb']:.4f}",
+                f"{signed(b['bpb'] / a['bpb'] - 1, 2)}%",
+                ratio(q["better"], q["n"]),
+            )
+        )
+    u, v = (m[arm]["practical"] for arm in ARMS)
+    practical = []
+    for key, label in (("pooled", "All"), ("python", "Python")):
+        for name, source in (("III.1", u), ("III.2", v)):
+            r = source["cuts"][key]["counts"]
+            practical.append(
+                (label + " · " + name, r["n"], r["first"], r["four"], r["full"], r["controls"])
+            )
+    q = d["language"]["2"]["pooled"]
+    syntax = v["syntax"]
+    prefix = d["contrasts"]["python"]["prefix"]
+    return (
+        header(
+            "27 &nbsp; / &nbsp; Language and Python",
+            "Better prediction can be hard to see",
+            "Both models read the same 168 documents at depth two. Fewer bits per byte means better prediction. The last column gives each document one vote, regardless of length.",
+        )
+        + table(("Domain", "III.1", "III.2", "Change", "Better documents"), rows, "compact")
+        + caption(
+            f"Across equally weighted documents the change was {q['delta']:+.4f} bits per byte. The paired 95% interval ran from {q['interval'][0]:+.4f} to {q['interval'][1]:+.4f}. The all-text score in the table weights documents by their byte counts."
+        )
+        + "<h3>How well can it continue a passage without help?</h3>"
+        + table(("Text", "Cuts", "First token", "First four", "All 16", "Controls"), practical)
+        + caption(
+            "From each cut we generated 16 tokens without showing the continuation. The three match columns count exact starts of increasing length. Controls count continuations with a special token. Many other continuations could make sense."
+        )
+        + note(
+            f"<strong>Python continuations.</strong> The opening match shortened by {abs(prefix['delta']):.2f} tokens on average. The 95% interval for the change was {prefix['interval'][0]:+.2f} to {prefix['interval'][1]:+.2f} tokens across {prefix['n']} documents.<br><strong>Syntax.</strong> After replacing 16 tokens at the first cut, {u['syntax']['retained']} of {syntax['reference']} documents still parsed for III.1 and {syntax['retained']} for III.2. We never executed generated code."
+        )
+    )
+
+
+def depth_results_page(d):
+    candidate = d["models"]["candidate"]
+    rows = []
+    for name, arm in (("III.1", "control"), ("III.2", "candidate")):
+        m = d["models"][arm]
+        for depth in ("1", "2", "3"):
+            results = m["depth"]["measured"]
+            total, lookup, calc = (results[k + "/" + depth] for k in ("all", "direct", "required"))
+            language = m["language"][depth]["domains"]
+            require(
+                lookup["n"] + calc["n"] == total["n"] == 288
+                and lookup["success"] + calc["success"] == total["success"]
+            )
+            rows.append(
+                (
+                    name + " · " + depth,
+                    ratio(lookup["success"], lookup["n"]),
+                    ratio(calc["success"], calc["n"]),
+                    total["success"],
+                    f"{1000 * total['median_seconds']:.1f}",
+                    f"{language['pooled']['bpb']:.4f}",
+                    f"{language['python']['bpb']:.4f}",
+                )
+            )
+    shifts = []
+    for key in ("12", "23", "13"):
+        v = candidate["depth"]["changes"]["all/" + key]
+        shifts.append(
+            (
+                key[0] + " → " + key[1],
+                v["gains"],
+                v["losses"],
+                v["switch_call"],
+                v["support_change_on_call"],
+                v["both_supported"],
+            )
+        )
+    return (
+        header(
+            "28 &nbsp; / &nbsp; Recurrent depth",
+            "How many passes are useful?",
+            "We varied the number of passes through two shared layers on 288 questions from 72 Standard scenarios and on 168 documents.",
+        )
+        + table(("Model · passes", "Direct", "Required", "Total", "ms", "Text", "Python"), rows)
+        + caption(
+            "We count correct answers, median time per reply and bits per byte for all text and Python. These questions differ from the timing test on page 25."
+        )
+        + "<h3>What changed on the same III.2 requests?</h3>"
+        + table(
+            (
+                "Passes",
+                "Gained",
+                "Lost",
+                "Call<br>switched",
+                "Support<br>switched",
+                "Supported<br>at both",
+            ),
+            shifts,
+        )
+        + caption(
+            "The last two columns compare programs when both versions called. Gains and losses cover all answers."
+        )
+        + forest(
+            [
+                (a + " to " + b + " passes", candidate["depth"]["paired"]["all/" + a + b])
+                for a, b in ("12", "23", "13")
+            ],
+            range(-6, 7, 2),
+        )
+        + caption(
+            "Change in percentage points. We resampled whole scenarios within nine task families."
+        )
+        + note(
+            "<strong>At three passes</strong> III.2 predicted text better but lost eight answers overall and took longer. Each pass also changes the model’s depth signal."
+        )
+    )
+
+
+def wording_page(d):
+    a, b = (d["models"][k] for k in ARMS)
+    bins = []
+    for k, title in (
+        ("ordinary", "Ordinary subtraction"),
+        ("ordinary_renamed", "With new names"),
+        ("deducted", "Deducted"),
+        ("deducted_renamed", "Deducted, new names"),
+        ("away", "Taken away"),
+    ):
+        x, y = (arm["roles"][k] for arm in (a, b))
+        require(x["marker"]["counts"]["n"] == y["marker"]["counts"]["n"] == 384)
+        bins.append((title, x["joint"], y["joint"], 384))
+    entry = b["roles"]["deducted"]
+    counts = entry["marker"]["counts"]
+    v = b["paths"]["all"]
+    require(v["autonomous_faithful_wrong"] == v["autonomous_wrong"] == 390 and counts["n"] == 384)
+    return (
+        header(
+            "29 &nbsp; / &nbsp; What went wrong",
+            "A familiar calculation in new words",
+            "An ordinary subtraction request gives the starting value first. Other sentences mention the amount to take away first. The model has to interpret the wording to get the order right.",
+        )
+        + legend((SOFT, "III.1 control"), (TEAL, "III.2 Deliberation"))
+        + bars(bins, pitch=45)
+        + caption(
+            "Supported, exact answers on the matched role test. Every row has 32 scenarios, each with 12 requests. These phrasings are diagnostic challenges."
+        )
+        + "<h3>What happened on the ‘deducted’ questions?</h3>"
+        + stats(
+            (str(entry["calls"]), "Unassisted calls in 384 requests"),
+            (str(counts["operation"]), "Correct first operations when forced to write"),
+            (str(counts["supported"]), "Supported programs when forced to write"),
+        )
+        + "<p>III.2 failed to call on most questions. Supplying the call marker exposed a second problem. Even with that help, the model usually chose an operation other than subtraction.</p>"
+        + "<h3>When the calculator returns the wrong number</h3>"
+        + f"<p>On a separate test, the Standard panel, III.2 read the wrong number faithfully in all {v['autonomous_wrong']} cases where its program returned a wrong value. The calculator ran the chosen program. The reader then reproduced the result and stopped normally.</p>"
+        + note(
+            "<strong>Why this matters.</strong> A fluent, well-formatted number can come from the wrong calculation. Check the choice of operation and operands before relying on the answer.",
+            True,
+        )
+    )
+
+
+def release_page(r, t, s):
+    """Use charged durations from closed ledger rows instead of adding inner timers."""
+    from datetime import datetime
+
+    rows = r["ledger"]["items"]
+    last = r["ledger"]["after"]
+    all_costs = [a["ledger"]["seconds"] for a in rows]
+    spent = sum(all_costs)
+    elapsed = datetime.fromisoformat(rows[-1]["ledger"]["finish_utc"]).timestamp() - 1797550678
+    mib = 2**20
+    gib = 2**30
+    available = s["usage"]["available_bytes"]
+    allocated = s["totals"]["allocated"]
+    require(
+        [a["ledger"]["id"] for a in rows] == list(range(454, 466))
+        and 0 < spent <= 79200
+        and spent <= elapsed <= 108000
+        and s["tail"] == last["tail"] == 465
+        and s["ledger"] == last["digest"]
+        and s["current"]["checkpoint"] == r["checkpoint"] == t["proof"]["checkpoint"]
+        and s["current"]["pinned"]
+        and not s["current"]["staging_entries"]
+        and abs(sum(all_costs[3:6]) - t["charged"]) < 1e-6
+        and s["usage"]["project_allocated_bytes"] == allocated
+    )
+    parts = [
+        ("454–456", "Prepare data, test the source and migrate", 0, 3),
+        ("457–459", "Qualify and train the successor", 3, 6),
+        ("460", "Evaluate on Standard and transfer", 6, 7),
+        ("461–462", "Measure the two models in detail", 7, 9),
+        ("463–464", "Run the independent research questions", 9, 11),
+        ("465", "Rebuild the inputs and verify the results", 11, 12),
+    ]
+    groups = []
+    picture = ""
+    pos = 1.0
+    for j, (labels, title, left, right) in enumerate(parts):
+        amount = sum(all_costs[left:right])
+        groups.append((labels, title, f"{amount:,.1f}", f"{100 * amount / spent:.1f}%"))
+        width = 698 * amount / spent
+        picture += rect(pos, 5, width, 26, TEAL if j == 1 else INK if not j else SOFT)
+        pos += width
+    picture += txt(1, 53, "Preparation and source", INK, 13, "start", 600)
+    picture += txt(350, 53, "Training", TEAL, 14, "middle", 600)
+    picture += txt(699, 53, "Assessment and verification", SOFT, 13, "end", 600)
+    initial = load("iii-binding-storage")
+    require(initial["tail"] == 453 and initial["totals"]["allocated"] == 35437592576)
+    extra = (allocated - initial["totals"]["allocated"]) / gib
+    remaining = 944656384 - t["targets"]
+    return (
+        header(
+            "30 &nbsp; / &nbsp; Time and storage",
+            "The cost of the complete release",
+            "One M3 Pro MacBook ran the full sequence. Charged time counts active jobs. Elapsed time starts at the operator’s instruction and also includes development, handoffs and checks.",
+        )
+        + stats(
+            (f"{spent / 3600:.2f} h", "Charged to III.2"),
+            (f"{elapsed / 3600:.2f} h", "Elapsed to verification"),
+            (f"{t['charged_rate']:,.0f}", "Text targets per charged training second"),
+        )
+        + svg(59, picture, "How the release used its charged time")
+        + table(("Ledger rows", "Work", "Seconds", "Share"), groups)
+        + caption(
+            "The prior Binding training has its own charges. The first 128 updates of III.2 count once, inside the training line. All assessments left the saved model and optimizer unchanged."
+        )
+        + "<h3>Storage on the same Mac</h3>"
+        + f"<p>The campaign occupied {allocated / gib:.2f} GiB after verification, up {extra:.2f} GiB from the transition. Its {s['totals']['links']} additional file links shared {s['totals']['repeated_allocation'] / gib:.2f} GiB of allocation. We counted each underlying file once. The volume had {available / gib:.1f} GiB free.</p>"
+        + f"<p>The final checkpoint and rollback copies remain available. The model and optimizer together need {718021092 / mib:,.1f} MiB of raw tensor storage per full save. Peak MLX allocation during training was {max(x['memory']['peak'] for x in t['attempts']) / gib:.2f} GiB.</p>"
+        + note(
+            f"<strong>What remains?</strong> Another {remaining:,} text targets would take about {remaining / t['charged_rate'] / 3600:.1f} charged hours at the observed rate, before further evaluations or changes in workload. This is a projection. The failed recovery checks prevent the next training stage."
+        )
+    )
+
+
+def discussion_page(r):
+    overall = r["decision"]["outcome"]
+    general = r["research"]["registered"]
+    old, new = (general["summary"][arm]["median_seconds"] * 1000 for arm in ARMS)
+    require(
+        not r["eligible"]
+        and not overall["passed"]
+        and len(overall["primary"]) == 2
+        and len(overall["recovery"]) == 6
+        and len(overall["preserved"]) == 12
+    )
+    checks = [
+        ("Positive paired results", overall["primary"], "beats the equal-exposure model"),
+        ("Recovery", overall["recovery"], "recovers the earlier strengths"),
+        ("Preservation", overall["preserved"], "keeps other skills within limits"),
+        ("New state and cost tests", general["checks"], "generalizes at acceptable cost"),
+    ]
+    rows = [(title, ratio(sum(v.values()), len(v)), meaning) for title, v, meaning in checks]
+    return (
+        header(
+            "31 &nbsp; / &nbsp; Discussion",
+            "Keep the earlier model as the fallback",
+            "The experiment reached the fixed milestone and completed verification. III.2 missed the requirements for the next stage. Both 76,369 models remain available for research.",
+        )
+        + table(("Required checks", "Passed", "A complete pass means the model…"), rows, "left")
+        + caption(
+            "All mandatory checks must pass. The earlier companion test also failed on unnecessary calls. Exploratory challenges do not decide advancement."
+        )
+        + f"<p>On the independent questions, median time per reply rose from {old:.1f} to {new:.1f} milliseconds. That {100 * (new / old - 1):.1f}% increase exceeded the 10% limit. III.2 also called the calculator more often.</p>"
+        + "<h3>Why not just train longer?</h3>"
+        + "<p>The revised III.1 model at 40,783 answered 651 of 896 direct number questions and made no unwanted calls. After more text and new practice, III.2 answered 523 cleanly. The gains in text prediction came with weaker performance on important lookups. Neither is ready to use as a reliable record keeper.</p>"
+        + "<h3>One test worth doing next</h3>"
+        + "<p>Run one matched comparison from the saved migration point. Keep the architecture, text, training budget and task mix fixed. Separate the phrasing from the roles. Vary the operation, role order, position of incidental words and setting independently. Ask for old and current values of the same entry under alternate wordings.</p>"
+        + "<p>Reserve new names and language before training. Compare with the frozen III.2 model on those same questions. Require gains on whole scenarios and retain the original tests for reading, routing, time, text and Python. Reject the change if the model only improves on familiar phrasing.</p>"
+        + note(
+            "<strong>Scope of the finding.</strong> We trained one successor. Results describe these models and questions. Changes to architecture and supervision occurred together. The proposed comparison has not been run."
+        )
+    )
+
+
 def sources_page():
     docs = [
         ("History", "MODEL_CARD.md", "Model card and earlier generations"),
@@ -1820,10 +2655,24 @@ def sources_page():
             ),
         ]
     )
+    docs.extend(
+        [
+            (
+                "Matched tests",
+                "docs/iii/DELIBERATION_DIAGNOSTICS.md",
+                "Writer, reader, wording, gradients and depth",
+            ),
+            (
+                "Outcome",
+                "docs/iii/DELIBERATION_RESULTS.md",
+                "Independent panel, decision and recommendation",
+            ),
+        ]
+    )
     href = [(title, reference(path, label)) for title, path, label in docs]
     return (
         header(
-            "21 &nbsp; / &nbsp; Methods and sources",
+            "32 &nbsp; / &nbsp; Methods and sources",
             "How to check the findings",
             "Use the links below to inspect the methods, data summaries and code.",
         )
@@ -1844,7 +2693,7 @@ def sources_page():
 def inputs_page():
     return (
         header(
-            "22 &nbsp; / &nbsp; Research record",
+            "33 &nbsp; / &nbsp; Research record",
             "Reproducing the evidence",
             "Each link opens the aggregate that supplied a figure or table. The code checks the full digital fingerprint of each file. The first 16 characters are shown here for comparison.",
         )
@@ -1902,16 +2751,30 @@ def pages():
     p, r, t, e, a, b, m, z = read()
     data, base, move, q = transition_records(z)
     review = load("iii-deliberation-review")
-    observations = endpoint_panels(base, load("iii-deliberation-training"), review)
+    training = load("iii-deliberation-training")
+    observations = endpoint_panels(base, training, review)
+    final = load("iii-deliberation-result")
+    disk = load("iii-deliberation-result-storage")
+    panel, diagnostics = final["research"], final["diagnostics"]
+    require(
+        final["complete"]
+        and not final["eligible"]
+        and final["native"] == review["identity"]
+        and final["training"] == training["identity"] == disk["training"]
+        and final["checkpoint"] == disk["current"]["checkpoint"]
+        and final["material"] == training["material"]
+        and panel["observed"] == {k: v["checkpoint"] for k, v in diagnostics["models"].items()}
+    )
     return [
         (
             "Working paper",
             cover(
                 "18 December 2026",
-                "Native results at 30% exposure. The model missed the recovery targets.",
+                "Verified results at 30% exposure. See page 2 for the findings and page 33 for the decision.",
                 review,
             ),
         ),
+        ("Key findings", highlights_page(review, final)),
         ("Background", history()),
         ("Model and task", path_page(e)),
         ("Matched evidence", matched_page(p, r, m)),
@@ -1939,6 +2802,17 @@ def pages():
         ("Matched results", endpoint_page(observations, review)),
         ("Program verification", programs_page(observations)),
         ("State and time", order_page(observations, review)),
+        ("Independent evaluation", state_research_page(panel)),
+        ("Operand choices", addressing_page(panel)),
+        ("Writer timing", timing_page(panel)),
+        ("Routing", routing_page(panel)),
+        ("Conditional reasoning", clock_page(panel)),
+        ("Program composition", chains_page(panel, diagnostics)),
+        ("Practical language", language_research_page(diagnostics)),
+        ("Inference", depth_results_page(diagnostics)),
+        ("Learning from errors", wording_page(diagnostics)),
+        ("Cost of the release", release_page(final, training, disk)),
+        ("What comes next", discussion_page(final)),
         ("Notes and references", sources_page()),
         ("Evidence index", inputs_page()),
     ]
@@ -1949,9 +2823,10 @@ def manuscript():
     full = []
     for i, (title, body) in enumerate(parts, 1):
         full.append(
-            f'<section class="{"cover" if i == 1 else ""}"><header><strong><i></i>Cahokia</strong>'
+            f'<section id="page-{i}" class="{"cover" if i == 1 else ""}"><header><strong><i></i>Cahokia</strong>'
             f"<span>{title}</span><span>III.2 &nbsp;/&nbsp; Draft</span></header><main>{body}</main>"
-            f"<footer><span>Cahokia Research &nbsp; / &nbsp; Deliberation</span>"
+            "<footer><span>Cahokia Research &nbsp; / &nbsp; Deliberation</span>"
+            '<a href="#page-2">Key findings and contents</a>'
             f"<b>{i:02} &nbsp; / &nbsp; {len(parts):02}</b></footer></section>"
         )
     return (
@@ -2021,11 +2896,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--html", type=Path)
     parser.add_argument("--pdf", type=Path)
+    parser.add_argument("--summary-svg", type=Path)
     parser.add_argument("--browser", type=Path)
     args = parser.parse_args()
-    if not args.html and not args.pdf:
-        parser.error("choose --html or --pdf")
+    if not any((args.html, args.pdf, args.summary_svg)):
+        parser.error("choose --html, --pdf or --summary-svg")
     html = manuscript()
+    if args.summary_svg:
+        plot = outcome_chart(load("iii-deliberation-review"), load("iii-deliberation-result"))
+        require(html.count(plot) == 1)
+        args.summary_svg.write_text(plot + "\n")
     if args.html:
         args.html.write_text(html)
     if args.pdf:

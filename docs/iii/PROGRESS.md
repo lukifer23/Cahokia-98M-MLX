@@ -2,6 +2,8 @@
 
 ## III.2 Deliberation
 
+**Deliberation closed on row 465 at 11:10:37 UTC on December 18, 2026.** The [matched diagnostics](DELIBERATION_DIAGNOSTICS.md) and [independent comparison](DELIBERATION_RESULTS.md) are complete. The worker regenerated the material and reproduced the decision. The archived milestone remains at 76,369 applied and durable. No open job, no promotion and no further training under this release. Keep 40,783 as the fallback. [Illustrated draft](../Cahokia-III-Deliberation.pdf) · [Reproduction](OPERATIONS.md#reproducing-deliberation-milestones)
+
 **December 18, 2026 · 10:19:25 UTC.** Row 460 closed with the [native results](DELIBERATION_REVIEW.md) at 76,369. III.2 made fewer unnecessary calls but missed both primary improvement tests and all six recovery requirements. The clean number count excludes one correct answer after a call. Stronger semantic checks found counterexamples for every credited autonomous reduction. Review took 948.431 charged seconds. Row 461 opened for the matched control diagnostic. Read [live status](OPERATIONS.md#running-iii2) before acting. [Paper](../Cahokia-III-Deliberation.pdf).
 
 **December 18, 2026 · 09:58:58 UTC.** Row 459 closed at [76,369 applied and saved](DELIBERATION_TRAINING.md), the first whole batch covering 30% of the original text goal. The replay verified 31 publications and both historical observations. All 68 speed blocks cleared the diagnostic threshold. The [assessment](DELIBERATION_PROTOCOL.md#decision) started on row 460. Read [live status](OPERATIONS.md#running-iii2) first. [Paper](../Cahokia-III-Deliberation.pdf).
