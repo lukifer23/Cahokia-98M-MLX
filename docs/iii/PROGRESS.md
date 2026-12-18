@@ -2,6 +2,8 @@
 
 ## III.2 Deliberation
 
+**December 18, 2026 · 05:37 UTC.** Row 459 began the last 13,608 training updates after [row 458 closed normally](DELIBERATION_TRAINING.md). The fresh process restored 62,761 and saved 62,762. The closed prefix covered 233,234,432 text targets, 17 verified publications and 34 complete speed blocks. It reproduced the earlier status sample and matched both model and optimizer identities. No III.2 endpoint judgment yet. Read [live status](OPERATIONS.md#running-iii2) before acting.
+
 **December 18, 2026 · 02:38:01 UTC.** The [observation on row 458](../figures/iii-deliberation-observation.json) showed 53,767 applied, 53,374 saved and 200,077,312 cumulative text targets. Since migration the model had processed 4,145 text batches and 461 procedural batches, including the 128 qualification updates. That is 4,606 of 27,208 planned successor updates (16.93%). [All 11 timing blocks](PERFORMANCE.md#deliberation-at-200-million-text-targets) cleared the investigation threshold. Both locks remained held and the charge was open. No endpoint score was available.
 
 **December 18, 2026 · 01:03:27 UTC.** Row 457 closed with 49,289 applied and saved. The [new model](DELIBERATION.md) passed the single native qualification, including a reload and 24/24 verified readings on the small health screen. It has seen 183,570,432 natural targets. Training continues toward 62,761 and the first whole text batch reaching 30% at 76,369. Check live status before any admission. The 40,783 parent remains the qualified fallback.

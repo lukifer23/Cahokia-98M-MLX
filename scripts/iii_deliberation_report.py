@@ -140,6 +140,16 @@ def verify_attempt(a, job, ledger):
         and a["ledger"] == ledger
         and a["source"] == REVISION
         and a["code"] == SOURCE
+        and sign(
+            dict(
+                ledger=ledger,
+                decision=a["approval"],
+                result=a["result"],
+                seconds=a["charged"],
+                finished=a["finish"],
+            )
+        )["identity"]
+        == a["receipt"]
         and 0 < a["charged"] <= a["seconds"] <= spec_job.cap
         and a["reserve"] == spec_job.reserve
         and spec.RECEIVED < start < finish <= spec.DEADLINE
@@ -175,6 +185,26 @@ def verify_attempt(a, job, ledger):
             a["material"] == MATERIAL and a["research"] == PANEL and SHA.fullmatch(a["schedule"]),
             "wrong work",
         )
+
+
+def verify_restore(ticket, state):
+    require(
+        ticket["incoming"] == state["checkpoint"]
+        and 0 < ticket["restore_seconds"] < ticket["charged"]
+        and ticket["restore"]
+        == sign(
+            dict(
+                ledger=ticket["ledger"],
+                decision=ticket["approval"],
+                run=ticket["run"],
+                checkpoint=state["checkpoint"],
+                tensors=state["tensors"],
+                proof=state["next"],
+                seconds=ticket["restore_seconds"],
+            )
+        )["identity"],
+        "restore does not bind the exact previous tensors and next work",
+    )
 
 
 def material_record(window, prepared, attempt):

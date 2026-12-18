@@ -1,0 +1,127 @@
+{
+  "allocation": {
+    "active_growth": 0,
+    "base": 41843545600,
+    "evidence": 134217728,
+    "future_pin": 719069668,
+    "physical_floor": 16106127360,
+    "production": 1387606088,
+    "reserved_ceiling": 42737980928,
+    "serialization": 719069668,
+    "temporary": 2147483648
+  },
+  "binding": {
+    "evidence": 6668288,
+    "health": 811008,
+    "journal": 10715136,
+    "origin metadata": 16384,
+    "other": 126976,
+    "publication history": 172032,
+    "rolling pair": 1386131456,
+    "serialization": 4096
+  },
+  "categories": {
+    "Binding": 1404645376,
+    "Deliberation": 2192076800,
+    "III prepared inputs": 1965920256,
+    "III raw inputs": 4091981824,
+    "legacy checkpoints": 4158439424,
+    "legacy data": 2129453056,
+    "legacy milestones": 5824638976,
+    "legacy runs": 280645632,
+    "other legacy and shared": 10969088,
+    "prior III and shared": 15570898944
+  },
+  "current": {
+    "checkpoint": "dd9f8d37cb31411fab5d3625e8a87511f6d84a730d56cebab45649892da1042e",
+    "durable": 62761,
+    "journal": "65ee04e36ca885d10337e99db41e8013c64c5461f91ef40f3552095e2686e14c",
+    "latest_publication": "a67f25995389e711250a5c19b272a5c5e1407587dac77dd1e2ff934ea0d1e5ef",
+    "pinned": false,
+    "previous": 62663,
+    "publications": 17,
+    "serialization_pointer_tracks_publication": true,
+    "staging_entries": 0
+  },
+  "identity": "ef57da0d9e312f224b03bb2a1fd5bad2605e388e16332d61868df49788443ed4",
+  "large": {
+    "bytes_hashed": 28461581857,
+    "equal_sets": 1,
+    "extra_inodes": 1,
+    "extra_logical": 42232839,
+    "inodes_hashed": 79
+  },
+  "large_threshold": 26214400,
+  "ledger": "caccfb46fc399d5a87525e4d7609b134b53c5c75fa1bc795c465d8c3b3b52bd4",
+  "lineage": "e63ec486dcd4a3539e05139e904baace31ae6f8d2b860aaad9f26b5b8f7001b9",
+  "linked": {
+    "origin": 718057472,
+    "source": 693047296
+  },
+  "origin_pin": "a0c8e6d44ce74cb34ecae304a453dce55f525791c9cb27d6a92ca8d540d569c2",
+  "publications": {
+    "checkpoint": "65e14774a1ab1053bb1b5f008d6b0cf15d283a39007796e0b8843d077535943f",
+    "durable": 49161,
+    "journal": "243851437a269e33c8694d2365065601a6edce75ee7d7a08cf2b1260af03388b",
+    "latest_publication": "be701fff48d1fe0b0d902817fe98b237a1c889013a8985b22a94a0e2ae59a254",
+    "pinned": false,
+    "previous": 48954,
+    "publications": 14,
+    "serialization_pointer_tracks_publication": true,
+    "staging_entries": 0
+  },
+  "run": "3cd3a796ea88ec893bb00e2ce90b25a6e1b1b8cb3685157c82b1b73a719bdf9a",
+  "shared_tensors": {
+    "origins": 693047296
+  },
+  "source_pin": "65e14774a1ab1053bb1b5f008d6b0cf15d283a39007796e0b8843d077535943f",
+  "successor": {
+    "evidence": 9924608,
+    "health": 1081344,
+    "journal": 18030592,
+    "migrated source": 718077952,
+    "other": 167936,
+    "publication history": 208896,
+    "reviews": 8425472,
+    "rolling pair": 1436155904,
+    "serialization": 4096
+  },
+  "tail": 458,
+  "tensors": {
+    "model": {
+      "allocated": 13345284096,
+      "checkpoint_paths": 30,
+      "inodes": 45,
+      "paths": 65,
+      "pin_paths": 18
+    },
+    "optimizer": {
+      "allocated": 15429267456,
+      "checkpoint_paths": 30,
+      "inodes": 45,
+      "paths": 65,
+      "pin_paths": 18
+    }
+  },
+  "totals": {
+    "allocated": 37629669376,
+    "inodes": 2323,
+    "links": 76,
+    "logical": 49848044414,
+    "paths": 2399,
+    "repeated_allocation": 12224860160,
+    "tensor_allocation": 28774551552,
+    "tensor_files": 90,
+    "unique_logical": 37623347330
+  },
+  "training": "73d96063bfbb9594a9889b8da3f4eb7fcb000320468871ba0ca41b0819ae74f4",
+  "usage": {
+    "additional_peak_bytes": 2147483648,
+    "available_bytes": 155638120448,
+    "fits": true,
+    "free_space_floor_bytes": 16106127360,
+    "project_allocated_bytes": 37629669376,
+    "project_cap_bytes": 41843545600
+  },
+  "version": "deliberation-storage-v1"
+}

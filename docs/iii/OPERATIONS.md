@@ -15,14 +15,20 @@ Use a separate reporting checkout. The public path uses only aggregate inputs. T
 ```sh
 set -e
 set -o pipefail
-for name in preparation baseline migration qualification
+for name in preparation baseline migration qualification segment
 do
   uv run --frozen python -m scripts.iii_deliberation_report "$name" | cmp - "docs/figures/iii-deliberation-$name.json"
 done
-uv run --frozen python -m unittest tests.iii.test_deliberation_report
+for kind in storage telemetry
+do
+  uv run --frozen python -m scripts.iii_deliberation_resources segment "$kind" | cmp - "docs/figures/iii-deliberation-segment-$kind.json"
+done
+uv run --frozen python -m unittest tests.iii.test_deliberation_report tests.iii.test_deliberation_training
 ```
 
 Add `--private` after the report name for idle reconstruction. These commands have no admission or inference path. They use the original records without changing earlier scoring thresholds. The [read-only baseline](DELIBERATION_BASELINE.md), [input audit](DELIBERATION_DATA.md) and [native checks](PERFORMANCE.md#deliberation-migration-and-qualification) have separate scopes.
+
+Reconstruct telemetry with `--saved FILE` on the telemetry command, using the private sequence of worker objects archived from status. It joins every retained reading to the journal, exact save and last complete block. Storage is a point-in-time observation. `--live` on the storage command requires idle compute and a matching current head. It hashes large same-size peers. Later rotations and changes in volume free space cannot reproduce an earlier filesystem. Public replay checks the stored totals, reserves and both immutable pins.
 
 ## Deliberation transition
 

@@ -55,8 +55,9 @@ def summarize(items):
     )
 
 
-def collect(path, report):
+def collect(path, report, *, folder=None, version=NAME, jobs=("train",)):
     """Read the private archive of signed status outputs, excluding repeats and non-training phases."""
+    folder = training.c.folder() if folder is None else folder
     by_ticket = defaultdict(dict)
     with path.open() as f:
         for line in f:
@@ -69,7 +70,7 @@ def collect(path, report):
         if any(not r["finish_utc"] for r in ledger):
             raise PermissionError("only replay closed work")
         for a in report["attempts"]:
-            if a["job"] != "train":
+            if a["job"] not in jobs:
                 continue
             i = a["ledger"]
             items = list(by_ticket.pop(i).values())
@@ -80,7 +81,7 @@ def collect(path, report):
                 raise ValueError("contradictory observations")
             prev = a["continuity"]
             u = a["start"]
-            for r in receipts(training.c.folder() / "steps" / f"{i}.jsonl"):
+            for r in receipts(folder / "steps" / f"{i}.jsonl"):
                 u += 1
                 if (r["ledger"], r["decision"], r["previous"], r["update"]) != (
                     i,
@@ -107,6 +108,13 @@ def collect(path, report):
                     )
                     or completed
                     and v["rate"] != completed[-1]["rate"]
+                    or version != NAME
+                    and (
+                        v["blocks"] != len(completed)
+                        or (not completed and v["rate"] is not None)
+                        or v["gradient_groups"] != r["gradient_groups"]
+                        or v["reference"] != report["reference"]
+                    )
                     or not 0 < v["elapsed"] <= a["charged"]
                 ):
                     raise ValueError("status does not match closed work")
@@ -115,15 +123,15 @@ def collect(path, report):
             rows[str(i)] = summarize(sorted(items, key=lambda v: v["applied"]))
         if by_ticket or ledger != entries():
             raise ValueError("unexpected work")
-    return sign(dict(version=NAME, training=report["identity"], tickets=rows))
+    return sign(dict(version=version, training=report["identity"], tickets=rows))
 
 
-def verify(data, report):
+def verify(data, report, *, version=NAME, jobs=("train",)):
     x = check(data)
     t = x["tickets"]
-    jobs = [a for a in report["attempts"] if a["job"] == "train"]
+    jobs = [a for a in report["attempts"] if a["job"] in jobs]
     if (
-        x["version"] != NAME
+        x["version"] != version
         or x["training"] != report["identity"]
         or set(t) != {str(a["ledger"]) for a in jobs}
     ):

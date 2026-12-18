@@ -32,6 +32,7 @@ SOURCES = {
 HISTORY = tuple(SOURCES)
 SOURCES.update(
     {
+        "iii-deliberation-segment": "73d96063bfbb9594a9889b8da3f4eb7fcb000320468871ba0ca41b0819ae74f4",
         "iii-deliberation-observation": "7797c30356d84e8475d422e887e0e7277a3393dff4e5d7b2d4f0a874614e3667",
         "iii-deliberation-preparation": "266597601e82a2bcec7f48ee9fbb97051eb545b815cfa94a882954694004944e",
         "iii-deliberation-baseline": "0aebf4f35ef814842b4f47a81e57386b44e81394d048ed51dfe10f44130dc1f2",
@@ -1252,83 +1253,99 @@ def curriculum_page(p):
     )
 
 
-def progress_page(s, q):
-    rates = s["rates"]
-    reference_rate = s["reference"]
-    guard = reference_rate * 0.95
-    updates = s["applied"] - 49161
-    added = s["natural"] - q["targets"]
-    seconds = s["elapsed"]
-    group = s["cursor"]
-    events = group["event_steps"] - 4443
-    text = group["text_steps"] - 44702
+def training_page(t):
+    count = t["through"] - 49161
     require(
-        s["candidate"] == q["run"]
-        and s["start"] == q["through"]
-        and s["window"] == q["window"]
-        and s["ledger"] == q["attempts"][-1]["ledger"] + 1
-        and s["start"] < s["durable"] < s["applied"] < s["end"]
-        and s["natural"] == group["text_steps"] * 4096
-        and text + events == updates
-        and added == (text - 115) * 4096
-        and len(rates) == s["blocks"] == updates // 400
-        and median(rates) == s["median"]
-        and reference_rate == q["reference"]
-        and min(rates) > guard
-        and 0 < s["row_seconds"] <= seconds
+        t["proof"]["durable"] == t["proof"]["applied"] == t["through"]
+        and t["added"] == t["streams"]["text"]["n"] * 4096
+        and t["counts"]["rows"] == t["streams"]["event"]["n"] * 16
+        and t["targets"] == 183099392 + t["added"]
+        and t["charged"] == sum(attempt["charged"] for attempt in t["attempts"])
+        and t["charged_rate"] == t["added"] / t["charged"]
+        and t["synchronized_rate"] == t["added"] / t["synchronized_seconds"]
+        and sum(row["n"] for row in t["streams"].values()) == count
     )
+    blocks = t["blocks"]
+    rates = [r["rate"] for r in blocks]
+    observation = load("iii-deliberation-observation")
+    require(
+        rates[: observation["blocks"]] == observation["rates"]
+        and observation["candidate"] == t["run"]
+    )
+    reference = t["reference"]
+    guard = 0.95 * reference
+    slow = sum(b["slow"] for b in blocks)
+    require(
+        len(blocks) == count // 400
+        and len(blocks) > 1
+        and all(
+            b["end"] == 49161 + i * 400
+            and b["diagnostic"] == (b["rate"] <= guard)
+            and b["slow"] == (b["rate"] <= 0.9 * reference)
+            and b["rate"] == 1474560 / b["seconds"]
+            for i, b in enumerate(blocks, 1)
+        )
+    )
+    start = 100 * int((min(min(rates), guard) - 30) // 100)
+    stop = 100 * int((max(max(rates), reference) + 129) // 100)
+    step = 100 * ((stop - start + 499) // 500)
+    saves = sum(v for a in t["attempts"] for _, v in a["saves"])
+    peak = max(a["memory"]["peak"] for a in t["attempts"])
+    p = 100 * t["targets"] / 944656384
     return (
         header(
             "15 &nbsp; / &nbsp; Deliberation on the M3 Pro",
-            "Past 200 million text targets",
-            "All 11 complete blocks cleared the speed threshold. Choosing the right numbers is a separate test.",
+            "What the new training cost",
+            f"The model reached update {number(t['through'])}. Every update since migration counts, including the 128 used to check the new implementation.",
         )
         + stats(
-            (number(updates), "Updates since migration"),
-            (f"{s['natural'] / 1e6:.2f} M", "Cumulative text targets"),
-            (f"{100 * s['natural'] / 944656384:.2f}%", "Share of the full text plan"),
+            (number(count), "Updates since migration"),
+            (f"{t['targets'] / 1e6:,.2f} M", "Cumulative text targets"),
+            (f"{p:.2f}%", "Share of the full text plan"),
         )
         + "<h3>Text targets per second in each complete 400-update block</h3>"
-        + legend(
-            (TEAL, "Measured rate"), (SOFT, "Incoming reference"), (RUST, "Investigation threshold")
-        )
+        + legend((TEAL, "Observed"), (RUST, "At or below 95%"), (SOFT, "Incoming reference"))
         + spark(
             rates,
-            2950,
-            3250,
-            range(2950, 3251, 50),
-            "Eleven consecutive speed measurements from the new model",
-            ((guard, RUST), (reference_rate, SOFT)),
-            step=1,
-            height=195,
+            start,
+            stop,
+            range(start, stop + 1, step),
+            "Deliberation training rate over consecutive blocks",
+            ((guard, RUST), (reference, SOFT)),
+            step=4 if len(rates) < 50 else 8,
+            height=183,
         )
         + caption(
-            f"Each point includes 360 text and 40 practice updates. The first spans qualification and regular training. The other ten are from regular training. The incoming reference is {reference_rate:,.1f} targets/s. The chart zooms in to show small changes in speed."
+            f"The reference is {reference:,.1f}, the median of the incoming warm blocks. Each dot includes 360 text batches and 40 practice batches. {sum(b['diagnostic'] for b in blocks)} of {len(blocks)} crossed the 95% warning line and {slow} reached the 90% slowdown line."
         )
         + table(
-            ("Measurement at 02:38 UTC on December 18", "Observed"),
+            ("Measure", "Observed"),
             [
                 (
                     "Slowest, median and latest complete block",
                     f"{min(rates):,.1f}  /  {median(rates):,.1f}  /  {rates[-1]:,.1f}",
                 ),
                 (
-                    "Blocks at or below 95% of the reference",
-                    f"{sum(x <= guard for x in rates)} / {len(rates)}",
+                    "Synchronized rate across all updates",
+                    f"{t['synchronized_rate']:,.1f} text targets/s",
                 ),
                 (
-                    "Text batches and practice batches since migration",
-                    f"{number(text)}  /  {number(events)}",
+                    "Rate across all charged training time",
+                    f"{t['charged_rate']:,.1f} text targets/s",
                 ),
-                ("Updates applied and saved", f"{number(s['applied'])}  /  {number(s['durable'])}"),
-                ("Peak memory allocated by MLX", f"{s['memory']['peak'] / 2**30:.3f} GiB"),
+                ("Charged training time", f"{t['charged'] / 3600:.3f} hours"),
+                (
+                    "Time spent saving · included in the charge",
+                    f"{saves:.1f} s · {100 * saves / t['charged']:.2f}%",
+                ),
+                ("Peak allocation measured by MLX", f"{peak / 2**30:.3f} GiB"),
             ],
         )
         + caption(
-            f"The last block ended at {number(49161 + 400 * len(rates))}. The following {number(updates % 400)} updates had yet to form a complete block. The worker was on AC power with no thermal warning."
+            f"Charged training time includes restoration, saves and checks. Both rates include all {number(t['added'])} additional text targets. Preparation, migration and separate assessments use their own charges."
         )
         + note(
-            f"<strong>Including overhead.</strong> After qualification the worker added {number(added)} text targets in {seconds:,.1f} seconds, about {added / seconds:,.0f} per second. This is a snapshot from an open run. The final training charge will include closure."
+            f"<strong>How much practice?</strong> The model also saw {number(t['counts']['rows'])} structured examples. Those examples take time to process and add no text targets to the speed calculation."
         )
     )
 
@@ -1448,7 +1465,7 @@ def pages():
             "Working paper",
             cover(
                 "18 December 2026",
-                "What the new model inherited and how training went through 200 million text targets.",
+                "What the new model inherited and the cost of training through update 62,761.",
             ),
         ),
         ("Background", history()),
@@ -1465,7 +1482,7 @@ def pages():
         ("Deliberation", architecture_page()),
         ("Weight transfer", migration_page(move, q)),
         ("Practice and text", curriculum_page(data)),
-        ("III.2 training", progress_page(load("iii-deliberation-observation"), q)),
+        ("III.2 training", training_page(load("iii-deliberation-segment"))),
         ("Evaluation design", method_page()),
         ("Notes and references", sources_page()),
     ]

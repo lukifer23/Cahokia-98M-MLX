@@ -2,7 +2,7 @@
 
 ## Current work · III.2 Deliberation
 
-**III.2 passed qualification on row 457 at 49,289.** Use [the active run](docs/iii/DELIBERATION.md) and [operations](docs/iii/OPERATIONS.md). All decisions through 457 are spent. Read live status first and keep the verified 40,783 fallback, 76,369 control and 49,161 source. The new qualification is an engineering check only.
+**Row 458 closed at 62,761 applied and saved.** [Training evidence](docs/iii/DELIBERATION_TRAINING.md) includes the 128 qualification updates. Row 459 started the remaining slice toward 76,369. Its approval is already committed. Check [live status](docs/iii/OPERATIONS.md#running-iii2) first. No competing worker. Follow [the active release](docs/iii/DELIBERATION.md), honor all charged attempts and preserve the historical 40,783 fallback, 76,369 control and 49,161 migration source. The fixed assessment is pending.
 
 **Binding ended on row 453 at 49,161.** The operator requested an early stop during the first segment. The last [verified checkpoint](docs/iii/BINDING_TRAINING.md) is the migration source. No further Binding training, evaluation or approval. Its registered comparison is unscored. Preserve the executable checkouts, pins, rolling pairs and journals. The historical inspector can still suggest training. That suggestion has no authority.
 

@@ -63,15 +63,16 @@ class Paper(TestCase):
         self.assertIn("82,051,792", paper.migration_page(move, q))
         self.assertIn("12,043,132", paper.curriculum_page(plan))
 
-    def test_signed_progress_chart(self):
-        sample = paper.load("iii-deliberation-observation")
-        q = paper.load("iii-deliberation-qualification")
-        fragment = paper.progress_page(sample, q)
-        for label in ("4,606", "200.08 M", "53,767", "53,374", "3,191.7", "3,108"):
+    def test_training_chart(self):
+        obs = paper.load("iii-deliberation-observation")
+        t = paper.load("iii-deliberation-segment")
+        fragment = paper.training_page(t)
+        for label in ("13,600", "233.23 M", "62,761", "21,760", f"{t['charged_rate']:,.1f}"):
             self.assertIn(label, fragment)
-        self.assertEqual(fragment.count("<circle"), sample["blocks"])
+        self.assertEqual(fragment.count("<circle"), len(t["blocks"]))
+        self.assertEqual([b["rate"] for b in t["blocks"][:11]], obs["rates"])
         with self.assertRaises(ValueError):
-            paper.progress_page(dict(sample, natural=q["targets"]), q)
+            paper.training_page(dict(t, added=t["added"] + 4096))
 
     def test_raw_counts_and_uncertainty(self):
         parent, result, training, end, audit, coverage, models, z = paper.read()

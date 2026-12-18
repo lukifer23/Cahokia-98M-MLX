@@ -1,5 +1,9 @@
 # Cahokia III engineering measurements
 
+## Deliberation through update 62,761
+
+The [closed training record](DELIBERATION_TRAINING.md) reconciles all 34 speed blocks, paired timings at each depth, 17 saves, eight health checks, gradient concentration and allocation. Speed averaged 3,215.33 targets per synchronized second and 3,134.40 per charged second. All blocks cleared the reference guard. The successor took 1.82% longer than the historical III.1 control on matched warm positions. Forward and backward work on text contributed the largest measured difference. The first 11 rates below matched exactly.
+
 ## Deliberation at 200 million text targets
 
 At 02:38:01 UTC on December 18, the worker reported 53,767 applied updates and 53,374 saved, with 200,077,312 cumulative text targets. This is 21.18% of the full plan. The [status archive summary](../figures/iii-deliberation-observation.json) captures the latest signed speed reading in each of the first 11 complete blocks, through 53,561. Another 206 updates were outside those blocks.

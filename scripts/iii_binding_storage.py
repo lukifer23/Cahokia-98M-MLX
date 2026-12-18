@@ -17,12 +17,12 @@ NAME = "iii-binding-storage"
 LARGE = 25 * 2**20
 
 
-def archive_chain(groups, live, latest, staged, serial_pointer):
+def archive_chain(groups, live, latest, staged, serial_pointer, *, origin=pause.FORK):
     """Check all three logs, including entries unrelated to the most recent intent."""
     intents, published, finished = groups
     if not intents or intents != published or intents != finished:
         raise ValueError("incomplete checkpoint publication history")
-    parent = pause.FORK
+    parent = origin
     prev = None
     updates = []
     for name, receipt in sorted(intents.items()):
@@ -55,7 +55,7 @@ def archive_chain(groups, live, latest, staged, serial_pointer):
     )
 
 
-def audit_folder(folder):
+def audit_folder(folder, *, origin=pause.FORK, lineage=pause.LINEAGE):
     def members(key):
         d = folder / key
         if d.resolve() != d or not d.is_dir() or any(q.is_symlink() for q in d.iterdir()):
@@ -72,13 +72,18 @@ def audit_folder(folder):
     staged = [q.name for q in members("serialization") if q.name != "latest"]
     latest = head(folder / "checkpoints")
     state = archive_chain(
-        logs, live, latest.name, staged, (folder / "serialization" / "latest").read_text().strip()
+        logs,
+        live,
+        latest.name,
+        staged,
+        (folder / "serialization" / "latest").read_text().strip(),
+        origin=origin,
     )
     for name in live:
         record = check(
             read_json(folder / "checkpoints" / name / "state.json"), logs[0][name]["state"]
         )
-        if record["lineage"] != pause.LINEAGE or record["chain"] != logs[0][name]["chain"]:
+        if record["lineage"] != lineage or record["chain"] != logs[0][name]["chain"]:
             raise ValueError("different published state")
     pin = folder / "pins" / "endpoint"
     if pin.exists():
@@ -117,6 +122,8 @@ def binding_area(rel):
     key = rel.parts[3]
     return {
         "origins": "origin metadata",
+        "origin": "migrated source",
+        "source": "migration pin metadata",
         "checkpoints": "rolling pair",
         "pins": "endpoint metadata",
         "steps": "journal",
@@ -132,17 +139,27 @@ def binding_area(rel):
     }.get(key, "other")
 
 
-def inventory(home):
+def inventory(home, *, successor=None):
     counts = Counter()
     names = Counter()
     by_size = defaultdict(list)
     observed = set()
     areas = Counter()
+    additional = Counter()
+    linked = Counter()
     tensors = defaultdict(Counter)
     shared = Counter()
     # The two immutable origin tensors belong to the parent and only add links here.
     binding = custody.folder()
-    paths = sorted(home.rglob("*"), key=lambda p: (p.is_relative_to(binding), p))
+
+    # Charge the input parent first, Binding second, and the successor's
+    # cross-lineage source pin after both. Directory names sort differently.
+    def owner_order(p):
+        inherited = p.parts[-4:-2] == ("source", "pins")
+        child = successor is not None and p.is_relative_to(successor)
+        return (inherited or child, p.is_relative_to(binding), p)
+
+    paths = sorted(home.rglob("*"), key=owner_order)
     for path in paths:
         if path.is_dir():
             continue
@@ -151,7 +168,11 @@ def inventory(home):
         key = (st.st_dev, st.st_ino)
         allocated = st.st_blocks * 512
         counts.update(paths=1, logical=st.st_size)
-        label = category(rel)
+        label = (
+            "Deliberation"
+            if successor is not None and path.is_relative_to(successor)
+            else category(rel)
+        )
         kind = tensor_kind(rel)
         if kind:
             tensors[kind].update(
@@ -160,6 +181,10 @@ def inventory(home):
                 checkpoint_paths=int("checkpoints" in rel.parts),
             )
         if key in observed:
+            if label == "Deliberation" and kind:
+                if rel.parts[3] not in ("source", "origin", "pins") or "pins" not in rel.parts:
+                    raise ValueError("unexpected shared successor tensor")
+                linked[rel.parts[3]] += allocated
             if label == "Binding" and kind:
                 if rel.parts[3] not in ("pins", "origins"):
                     raise ValueError("unexpected shared Binding tensor")
@@ -169,6 +194,10 @@ def inventory(home):
         observed.add(key)
         counts.update(inodes=1, unique_logical=st.st_size, allocated=allocated)
         names[label] += allocated
+        if label == "Deliberation":
+            additional[binding_area(rel)] += allocated
+            if kind and rel.parts[3] not in ("checkpoints", "origin"):
+                raise ValueError("unshared pinned tensor")
         if label == "Binding":
             areas[binding_area(rel)] += allocated
             if kind and rel.parts[3] != "checkpoints":
@@ -200,6 +229,7 @@ def inventory(home):
         shared_tensors=dict(shared),
         tensors=dict(tensors),
         large=dict(duplicates),
+        **(dict(successor=dict(additional), linked=dict(linked)) if successor is not None else {}),
     )
 
 
@@ -235,14 +265,14 @@ def collect():
         )
 
 
-def verify(record):
+def verify(record, *, version=NAME):
     x = check(record)
     t = x["totals"]
     space = x["allocation"]
     d = x["large"]
     p = x["publications"]
     if (
-        x["version"] != NAME
+        x["version"] != version
         or x["lineage"] != pause.LINEAGE
         or x["large_threshold"] != LARGE
         or t["paths"] != t["links"] + t["inodes"]
