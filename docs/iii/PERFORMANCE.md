@@ -1,5 +1,9 @@
 # Cahokia III engineering measurements
 
+## Deliberation at 30%
+
+The [completed training record](DELIBERATION_TRAINING.md) covers 27,208 updates and 100,298,752 new natural targets. The 68 complete blocks ranged from 3,150.61 to 3,288.19 targets/s, with median 3,260.07. None required investigation. Including the final eight updates, the model averaged 3,246.36 synchronized and 3,167.77 charged targets/s. Matched warm positions took 0.75% longer than in the historical control. The 31 saves accounted for 0.48% of the training charge. The final receipts reproduced both earlier observations below.
+
 ## Deliberation at one quarter
 
 The [06:04 UTC observation on December 18](../figures/iii-deliberation-quarter.json) combines the 34 closed timing blocks below with three more signed readings. Blocks 35, 36 and 37 measured 3,258.27, 3,255.12 and 3,234.98 synchronized text targets/s. The median across all 37 was 3,204.97. The minimum was 3,150.61. None reached the 95% diagnostic threshold. The last complete block ended at 63,961, leaving 151 more updates outside this series.

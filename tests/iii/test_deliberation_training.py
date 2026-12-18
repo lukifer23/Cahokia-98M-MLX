@@ -149,3 +149,47 @@ class DeliberationTraining(TestCase):
             bad = change(self.samples, path, value)
             with self.subTest(path=path), self.assertRaises(ValueError):
                 resources.check_telemetry(bad, self.s)
+
+    def test_milestone_chain_and_residual_updates(self):
+        t = report.public("training")
+        self.assertEqual(t["attempts"][-1]["restored"], self.s["proof"])
+        self.assertEqual(t["through"], 76369)
+        self.assertEqual(t["proof"]["next"]["schedule"], ["text", 43310, 3])
+        self.assertEqual(t["blocks"][:34], self.s["blocks"])
+        self.assertEqual(t["blocks"][34]["tickets"], [459])
+        self.assertEqual(t["through"] - t["blocks"][-1]["end"], 8)
+        self.assertEqual(t["targets"], 183099392 + 24487 * 4096)
+        self.assertEqual(t["counts"]["rows"], 2721 * 16)
+        self.assertEqual(t["counts"]["length/7"], 38)
+        self.assertEqual(sum(t["counts"].get(f"digit/6/{d}", 0) for d in range(10)), 38)
+        self.assertEqual(t["proof"]["durable"], t["through"])
+        self.assertEqual([p["update"] for p in t["publications"][-2:]], [75349, 76369])
+        with self.assertRaises(ValueError):
+            training.verify_training(
+                change(
+                    t, ("proof", "tensors", "optimizer"), self.s["proof"]["tensors"]["optimizer"]
+                )
+            )
+
+    def test_milestone_pin_and_last_ticket_telemetry(self):
+        t = report.public("training")
+        s = resources.check_storage(
+            read_json(report.FIGURES / "iii-deliberation-training-storage.json"), t
+        )
+        a = resources.check_telemetry(
+            read_json(report.FIGURES / "iii-deliberation-training-telemetry.json"), t
+        )
+        self.assertTrue(s["current"]["pinned"])
+        self.assertGreater(s["linked"]["pins"], 0)
+        self.assertEqual(s["allocation"]["future_pin"], 0)
+        self.assertEqual(s["allocation"]["active_growth"], s["allocation"]["serialization"])
+        self.assertEqual(s["ledger"], t["attempts"][-1]["after"])
+        self.assertEqual(a["tickets"]["459"]["on_ac"], a["tickets"]["459"]["n"])
+        for key, replacement in (
+            (("linked", "pins"), 0),
+            (("current", "pinned"), False),
+            (("current", "previous"), 62761),
+            (("allocation", "active_growth"), 0),
+        ):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                resources.check_storage(change(s, key, replacement), t)

@@ -6,7 +6,7 @@
 
 The [illustrated paper](docs/Cahokia-III-Deliberation.pdf) separates three kinds of evidence. The 49,161 assessment tests the model before migration. Exact transfer confirms that compatible weights and optimizer history survived. The 128-update qualification checks execution and recovery. Its 24 correct readings from 24 supplied numbers and 41 normal stops in 41 autonomous responses do not establish success on the full calculation task. The [first 13,600 updates](docs/iii/DELIBERATION_TRAINING.md) brought exposure to 233,234,432 cumulative text targets. Timing and the small recurring health checks cannot establish endpoint performance. The revised 40,783 model remains the qualified fallback.
 
-**Training snapshot, December 18 at 06:04 UTC.** The [quarter milestone](docs/figures/iii-deliberation-quarter.json) shows 238,215,168 cumulative text targets (25.22% of plan). The worker had applied 64,112 updates. Its 63,803 save already covered 237,076,480 text targets. The current model remains experimental. Its Standard, transfer and independent generalization outcomes are still pending.
+**Training milestone, December 18 at 09:58:58 UTC.** The [pinned successor](docs/iii/DELIBERATION_TRAINING.md) reached 283,398,144 text targets after 27,208 updates including qualification. The model trained at 3,167.77 targets per charged second on an M3 Pro, with 2.443 GiB peak MLX allocation. It remains experimental. Its Standard, transfer and independent generalization outcomes are pending.
 
 ## Binding and State Correction concluded early
 

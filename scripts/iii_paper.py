@@ -32,6 +32,7 @@ SOURCES = {
 HISTORY = tuple(SOURCES)
 SOURCES.update(
     {
+        "iii-deliberation-training": "8e05fecb96dbf39194da2ce69ca296fcad8f747e15796d18743662718791bc7a",
         "iii-deliberation-quarter": "99a0b84591e70669eac613d4b6e084889bf5ee2ecaf64155e2ea8f6ba822982a",
         "iii-deliberation-segment": "73d96063bfbb9594a9889b8da3f4eb7fcb000320468871ba0ca41b0819ae74f4",
         "iii-deliberation-observation": "7797c30356d84e8475d422e887e0e7277a3393dff4e5d7b2d4f0a874614e3667",
@@ -374,7 +375,7 @@ def cover(status, summary):
         + caption(
             "Three different tests of the historical III.1 model at update 76,369. Each score uses its own denominator. The first measures reading, the second the entire task and the third stability under reversal."
         )
-        + '<p class="fine"><b>Goal</b> &nbsp; Build a useful language and Python model on one laptop. The next milestone covers 283,398,144 of 944,656,384 planned text targets. Each target is one opportunity to predict the next token, a piece of text.</p>'
+        + '<p class="fine"><b>Goal</b> &nbsp; Build a useful language and Python model on one laptop. The new model reached 283,398,144 of 944,656,384 planned text targets. Each target is one opportunity to predict the next token, a piece of text.</p>'
         + f'<p class="keyline"><b>In this edition</b> &nbsp; {summary}</p>'
     )
 
@@ -1297,7 +1298,7 @@ def training_page(t):
         header(
             "15 &nbsp; / &nbsp; Deliberation on the M3 Pro",
             "What the new training cost",
-            f"The model reached update {number(t['through'])}. Every update since migration counts, including the 128 used to check the new implementation.",
+            f"The model reached update {number(t['through'])}. All {number(count)} updates since migration count toward the measured rates. The chart covers {len(blocks)} full blocks.",
         )
         + stats(
             (number(count), "Updates since migration"),
@@ -1343,7 +1344,7 @@ def training_page(t):
             ],
         )
         + caption(
-            f"Charged training time includes restoration, saves and checks. Both rates include all {number(t['added'])} additional text targets. Preparation, migration and separate assessments use their own charges."
+            f"The charge includes saves and checks. The chart excludes the last eight updates. Totals include them. Both rates include all {number(t['added'])} additional text targets. Preparation, migration and separate assessments use their own charges."
         )
         + note(
             f"<strong>How much practice?</strong> The model also saw {number(t['counts']['rows'])} structured examples. Those examples take time to process and add no text targets to the speed calculation."
@@ -1351,88 +1352,88 @@ def training_page(t):
     )
 
 
-def quarter_page(s, previous):
-    """The first quarter by text exposure. Work and cost have different denominators."""
+def completion_page(t, previous, quarter):
+    """Separate earlier checkpoints from the equal-exposure comparison."""
     plan, milestone = 944656384, 283398144
-    q = s["quarter"]
-    text = s["natural"]
-    applied = s["applied"]
-    added = text - previous["targets"]
-    complete = [b["rate"] for b in previous["blocks"]]
-    recent = s["rates"][len(complete) :]
+    c = quarter["quarter"]
+    n = t["targets"]
+    x = t["counts"]
+    streams = t["streams"]
+    health = t["health"]
     require(
-        s["segment"] == previous["identity"]
-        and s["candidate"] == previous["run"]
-        and s["start"] == previous["through"]
-        and s["end"] == 76369
-        and q["targets"] - 4096 < plan / 4 <= q["targets"] <= q["saved_targets"]
-        and q["first"] <= s["durable"] <= applied
-        and q["applied_targets"] == text
-        and text == 4096 * s["cursor"]["text_steps"]
-        and text < milestone
-        and s["rates"][: len(complete)] == complete
-        and len(recent) == 3
-        and s["median"] == median(s["rates"])
-        and min(s["rates"]) > 0.95 * s["reference"]
+        t["through"] == 76369
+        and t["run"] == previous["run"] == quarter["candidate"]
+        and previous["identity"] == quarter["segment"]
+        and previous["blocks"] == t["blocks"][: len(previous["blocks"])]
+        and quarter["rates"] == [b["rate"] for b in t["blocks"][: quarter["blocks"]]]
+        and c["targets"] - 4096
+        < plan / 4
+        <= c["targets"]
+        <= c["saved_targets"]
+        < quarter["natural"]
+        < n
+        and (n - 4096) * 10 < 3 * plan <= n * 10
+        and n == milestone
+        and t["added"] == 100298752
+        and x["rows"] == 43536
+        and streams["text"]["n"] == 24487
+        and streams["event"]["n"] == 2721
+        and t["proof"]["durable"] == t["through"]
+        and health
     )
     picture = ""
     for j, (title, value, total) in enumerate(
         (
-            ("All planned text training", text, plan),
-            ("Text needed for the next evaluation", text, milestone),
-            ("Updates since the switch to III.2", applied - 49161, 76369 - 49161),
+            ("Full text plan", n, plan),
+            ("Text required for this assessment", n, milestone),
+            ("Updates since migration", t["through"] - 49161, 27208),
         )
     ):
-        y = 17 + 57 * j
+        y = 17 + 55 * j
         picture += txt(1, y, title, INK, 15, "start", 600)
         picture += txt(610, y, f"{value:,} of {total:,}", SOFT, 14, "end")
         picture += rect(1, y + 10, 609, 13, "#e0ebea", 3)
         picture += rect(1, y + 10, 609 * value / total, 13, TEAL if j != 2 else INK, 3)
         picture += txt(698, y + 21, f"{100 * value / total:.2f}%", INK, 16, "end", 600)
+
+    def spread(key):
+        a = [v[key] for v in health]
+        return str(min(a)) if min(a) == max(a) else f"{min(a)}–{max(a)}"
+
     return (
         header(
-            "16 &nbsp; / &nbsp; Progress on December 18 at 06:04 UTC",
-            "One quarter of the text plan",
-            "Training crossed the quarter mark at update 63,556. That tells us how much text the model has seen. How well it can use that experience remains open.",
+            "16 &nbsp; / &nbsp; The 30% milestone",
+            "Comparing equal amounts of text",
+            "The old and new models reached the same text in the same order. Their architecture and practice questions differ. A comparison can measure the combined change.",
         )
-        + svg(
-            162,
-            picture,
-            "Progress against the full plan, the next assessment and the III.2 training interval",
-        )
+        + svg(160, picture, "Full text plan, evaluation exposure and updates after migration")
         + caption(
-            "The first two bars include earlier training. The last starts at the migration checkpoint and counts text and practice updates together."
+            f"The first complete batch at 25% fell at update {number(c['first'])}. The 30% milestone leaves {number(plan - n)} text targets in the original plan. The bottom bar counts only the new training."
         )
-        + "<h3>What was saved?</h3>"
+        + "<h3>Which models can we compare?</h3>"
         + table(
-            ("Checkpoint or reading", "Update", "Cumulative text targets"),
+            ("Checkpoint", "Update", "Text targets", "Purpose"),
             [
-                (
-                    "Last closed training ticket",
-                    number(previous["through"]),
-                    number(previous["targets"]),
-                ),
-                ("First whole batch past 25%", number(q["first"]), number(q["targets"])),
-                (
-                    "Latest saved state at this reading",
-                    number(s["durable"]),
-                    number(q["saved_targets"]),
-                ),
-                ("Latest completed update", number(applied), number(text)),
-                ("Planned assessment", number(s["end"]), number(milestone)),
+                ("Revised III.1", "40,783", number(152215552), "Qualified fallback"),
+                ("III.1 Binding", "49,161", "183,099,392", "Migration source"),
+                ("III.1 extension", "76,369", number(n), "Same text exposure"),
+                ("III.2 Deliberation", "76,369", number(n), "New model"),
             ],
         )
         + caption(
-            f"The saved state already covers a quarter of the plan. At this reading {number(applied - s['durable'])} more updates had run since that save. Training was continuing."
+            "The first two comparisons also change the amount of training. The 76,369 models share a common ancestor at 40,783. They followed separate training paths."
         )
+        + "<h3>Small checks during training</h3>"
         + stats(
-            (number(s["end"] - applied), "Updates to assessment"),
-            (f"{(milestone - text) / 1e6:.2f} M", "Text targets to assessment"),
-            (f"{s['median']:,.0f} / s", "Median across all 37 blocks"),
+            (f"{spread('exact')} / 24", "Correct with a verified number"),
+            (f"{spread('joint')} / 23", "Supported, exact calculations"),
+            (f"{spread('false')} / 18", "Unnecessary calls"),
         )
-        + f"<p>Since the previous page’s measurements, the laptop completed three more blocks at {recent[0]:,.0f}, {recent[1]:,.0f} and {recent[2]:,.0f} text targets per second. All 37 cleared the speed threshold.</p>"
+        + caption(
+            f"Range across {len(health)} visits to the same small set. We used the planned endpoint regardless of these scores."
+        )
         + note(
-            f"<strong>Work in progress.</strong> Including overhead, the open ticket averaged about {added / s['elapsed']:,.0f} text targets per second. At that pace the remaining training would take about four hours, followed by separate tests."
+            "<strong>Why test again?</strong> A supplied answer from the calculator skips the hardest decisions. The full assessment requires the model to call at the right time, choose the right inputs and finish the answer on the same question."
         )
     )
 
@@ -1552,7 +1553,7 @@ def pages():
             "Working paper",
             cover(
                 "18 December 2026",
-                "What the new model inherited and its progress through 25% of the text plan.",
+                "What the new model inherited and the cost of reaching 30% of the text plan.",
             ),
         ),
         ("Background", history()),
@@ -1569,10 +1570,14 @@ def pages():
         ("Deliberation", architecture_page()),
         ("Weight transfer", migration_page(move, q)),
         ("Practice and text", curriculum_page(data)),
-        ("III.2 training", training_page(load("iii-deliberation-segment"))),
+        ("III.2 training", training_page(load("iii-deliberation-training"))),
         (
-            "One quarter",
-            quarter_page(load("iii-deliberation-quarter"), load("iii-deliberation-segment")),
+            "30% milestone",
+            completion_page(
+                load("iii-deliberation-training"),
+                load("iii-deliberation-segment"),
+                load("iii-deliberation-quarter"),
+            ),
         ),
         ("Evaluation design", method_page()),
         ("Notes and references", sources_page()),

@@ -4,6 +4,8 @@
 
 [Row 454](DELIBERATION_DATA.md) sealed 24,487 natural and 2,721 procedural batches after auditing the 595,182-document index. It preserved the single pending linked group from the early stop. The measured supervision includes only two same-literal address pairs, a specific retention risk.
 
+The [closed training record](DELIBERATION_TRAINING.md) confirms all 43,536 presentations, including 5,428 supplied returns. All 24,487 text batches match the control at the same positions. No optimizer application was repeated.
+
 The [III.2 allocation](DELIBERATION_PROTOCOL.md#training-and-supervision) continues from text batch 44,702 and local procedural index 2,091. Retain the outstanding conditional contrast, then overlay rehearsal of genuine computation chains, altered facts, routing, signed threshold contrasts and elapsed-time transitions. Exclude the independent research roots before preparing successor training. The preflight allocation is distinct from the eventual private realized manifest. It makes no change to prior exposure.
 
 ## Binding material

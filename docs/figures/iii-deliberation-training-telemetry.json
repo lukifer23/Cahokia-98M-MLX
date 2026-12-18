@@ -1,0 +1,271 @@
+{
+  "identity": "2c60372cf7ff1fed62ec18887609244442d2f3190fca071c831aba23b4cb269b",
+  "tickets": {
+    "457": {
+      "active": {
+        "first": 718089552,
+        "last": 718070476,
+        "maximum": 718089552,
+        "median": 718074188,
+        "minimum": 718069968,
+        "n": 7
+      },
+      "archive": "e476a45114889a58e3bd0c2bcea204f3ac41db3bcf93d1f4c1de27e74c154122",
+      "battery_percent": {
+        "first": 100,
+        "last": 100,
+        "maximum": 100,
+        "median": 100,
+        "minimum": 100,
+        "n": 7
+      },
+      "cache": {
+        "first": 2147489928,
+        "last": 2147889491,
+        "maximum": 2148473982,
+        "median": 2147889491,
+        "minimum": 2147488237,
+        "n": 7
+      },
+      "cpu_speed_limit": {
+        "first": 100,
+        "last": 100,
+        "maximum": 100,
+        "median": 100,
+        "minimum": 100,
+        "n": 7
+      },
+      "first": 49168,
+      "free_disk_gib": {
+        "first": 145.78856658935547,
+        "last": 145.7978401184082,
+        "maximum": 145.7978401184082,
+        "median": 145.78893280029297,
+        "minimum": 145.7829818725586,
+        "n": 7
+      },
+      "gpu_device_in_use_bytes": {
+        "first": 3487252480,
+        "last": 3486842880,
+        "maximum": 3765256192,
+        "median": 3486842880,
+        "minimum": 3485548544,
+        "n": 7
+      },
+      "gpu_device_utilization_percent": {
+        "first": 97,
+        "last": 98,
+        "maximum": 98,
+        "median": 98,
+        "minimum": 97,
+        "n": 7
+      },
+      "last": 49280,
+      "memory_free_percent": {
+        "first": 57,
+        "last": 58,
+        "maximum": 58,
+        "median": 58,
+        "minimum": 55,
+        "n": 7
+      },
+      "n": 7,
+      "on_ac": 7,
+      "peak": {
+        "first": 2621761650,
+        "last": 2622478843,
+        "maximum": 2622478843,
+        "median": 2622410967,
+        "minimum": 2621761650,
+        "n": 7
+      },
+      "swap_used_mib": {
+        "first": 799.06,
+        "last": 799.06,
+        "maximum": 799.06,
+        "median": 799.06,
+        "minimum": 799.06,
+        "n": 7
+      },
+      "thermal": 0
+    },
+    "458": {
+      "active": {
+        "first": 718071012,
+        "last": 718090108,
+        "maximum": 718091852,
+        "median": 718072908,
+        "minimum": 718069968,
+        "n": 85
+      },
+      "archive": "e570a1d1a3fddc78c4ba4ede9797039ecf81b60c591248e7451b61a8a6cf6fc5",
+      "battery_percent": {
+        "first": 100,
+        "last": 100,
+        "maximum": 100,
+        "median": 100,
+        "minimum": 100,
+        "n": 85
+      },
+      "cache": {
+        "first": 2148783048,
+        "last": 2147828735,
+        "maximum": 2196629245,
+        "median": 2147934586,
+        "minimum": 2147486374,
+        "n": 85
+      },
+      "cpu_speed_limit": {
+        "first": 100,
+        "last": 100,
+        "maximum": 100,
+        "median": 100,
+        "minimum": 100,
+        "n": 85
+      },
+      "first": 49307,
+      "free_disk_gib": {
+        "first": 145.06385040283203,
+        "last": 144.97232055664062,
+        "maximum": 145.06891250610352,
+        "median": 144.5353546142578,
+        "minimum": 144.22523880004883,
+        "n": 85
+      },
+      "gpu_device_in_use_bytes": {
+        "first": 3549347840,
+        "last": 3392815104,
+        "maximum": 4126588928,
+        "median": 3486580736,
+        "minimum": 3114762240,
+        "n": 85
+      },
+      "gpu_device_utilization_percent": {
+        "first": 97,
+        "last": 98,
+        "maximum": 98,
+        "median": 97,
+        "minimum": 92,
+        "n": 85
+      },
+      "last": 62648,
+      "memory_free_percent": {
+        "first": 56,
+        "last": 53,
+        "maximum": 58,
+        "median": 55,
+        "minimum": 50,
+        "n": 85
+      },
+      "n": 85,
+      "on_ac": 85,
+      "peak": {
+        "first": 2621591155,
+        "last": 2622688021,
+        "maximum": 2622688021,
+        "median": 2622687637,
+        "minimum": 2621591155,
+        "n": 85
+      },
+      "swap_used_mib": {
+        "first": 799.06,
+        "last": 775.06,
+        "maximum": 799.06,
+        "median": 791.06,
+        "minimum": 775.06,
+        "n": 85
+      },
+      "thermal": 0
+    },
+    "459": {
+      "active": {
+        "first": 718073790,
+        "last": 718073544,
+        "maximum": 718090828,
+        "median": 718073793.0,
+        "minimum": 718069880,
+        "n": 74
+      },
+      "archive": "9e1b8ba47f112b9c5a27f17466093c3d97edd9384d05f24f7a11118315921e13",
+      "battery_percent": {
+        "first": 100,
+        "last": 100,
+        "maximum": 100,
+        "median": 100.0,
+        "minimum": 100,
+        "n": 74
+      },
+      "cache": {
+        "first": 2147951681,
+        "last": 2147742995,
+        "maximum": 2196362351,
+        "median": 2147962134.5,
+        "minimum": 2147486000,
+        "n": 74
+      },
+      "cpu_speed_limit": {
+        "first": 100,
+        "last": 100,
+        "maximum": 100,
+        "median": 100.0,
+        "minimum": 100,
+        "n": 74
+      },
+      "first": 62792,
+      "free_disk_gib": {
+        "first": 144.94429779052734,
+        "last": 145.2652587890625,
+        "maximum": 145.47155380249023,
+        "median": 145.28338623046875,
+        "minimum": 144.29360961914062,
+        "n": 74
+      },
+      "gpu_device_in_use_bytes": {
+        "first": 3509321728,
+        "last": 3467493376,
+        "maximum": 3782377472,
+        "median": 3467460608.0,
+        "minimum": 3128950784,
+        "n": 74
+      },
+      "gpu_device_utilization_percent": {
+        "first": 98,
+        "last": 98,
+        "maximum": 98,
+        "median": 98.0,
+        "minimum": 95,
+        "n": 74
+      },
+      "last": 76248,
+      "memory_free_percent": {
+        "first": 53,
+        "last": 59,
+        "maximum": 64,
+        "median": 61.0,
+        "minimum": 53,
+        "n": 74
+      },
+      "n": 74,
+      "on_ac": 74,
+      "peak": {
+        "first": 2621456301,
+        "last": 2622687699,
+        "maximum": 2622687699,
+        "median": 2622687699.0,
+        "minimum": 2621456301,
+        "n": 74
+      },
+      "swap_used_mib": {
+        "first": 775.19,
+        "last": 759.19,
+        "maximum": 775.19,
+        "median": 767.19,
+        "minimum": 759.19,
+        "n": 74
+      },
+      "thermal": 0
+    }
+  },
+  "training": "8e05fecb96dbf39194da2ce69ca296fcad8f747e15796d18743662718791bc7a",
+  "version": "deliberation-telemetry-v1"
+}

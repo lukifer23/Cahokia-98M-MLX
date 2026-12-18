@@ -2,7 +2,7 @@
 
 ## Current work · III.2 Deliberation
 
-**Row 458 closed at 62,761 applied and saved.** [Training evidence](docs/iii/DELIBERATION_TRAINING.md) includes the 128 qualification updates. Row 459 was training toward 76,369 at the [quarter observation](docs/figures/iii-deliberation-quarter.json), with 64,112 applied and 63,803 saved. Its approval is already committed. Check [live status](docs/iii/OPERATIONS.md#running-iii2) first. No competing worker. Follow [the active release](docs/iii/DELIBERATION.md), honor all charged attempts and preserve the historical 40,783 fallback, 76,369 control and 49,161 migration source. The fixed assessment is pending.
+**III.2 training ended at 76,369 on row 459.** [The 30% milestone](docs/iii/DELIBERATION_TRAINING.md) is pinned. All 27,208 applications are durable. The [assessment sequence](docs/iii/DELIBERATION_PROTOCOL.md#decision) starts with review on row 460. Check [live status](docs/iii/OPERATIONS.md#running-iii2) before acting. No competing worker. Protect the 40,783 fallback, 49,161 source, 76,369 control, successor origin, both rolls and new endpoint. Advancement requires the full decision and independent verification.
 
 **Binding ended on row 453 at 49,161.** The operator requested an early stop during the first segment. The last [verified checkpoint](docs/iii/BINDING_TRAINING.md) is the migration source. No further Binding training, evaluation or approval. Its registered comparison is unscored. Preserve the executable checkouts, pins, rolling pairs and journals. The historical inspector can still suggest training. That suggestion has no authority.
 

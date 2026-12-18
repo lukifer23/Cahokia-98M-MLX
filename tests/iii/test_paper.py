@@ -74,14 +74,17 @@ class Paper(TestCase):
         with self.assertRaises(ValueError):
             paper.training_page(dict(t, added=t["added"] + 4096))
 
-    def test_quarter_progress(self):
+    def test_primary_endpoint(self):
+        t = paper.load("iii-deliberation-training")
         z = paper.load("iii-deliberation-quarter")
-        t = paper.load("iii-deliberation-segment")
-        fragment = paper.quarter_page(z, t)
-        for key in ("25.22%", "84.06%", "54.95%", "63,556", "63,803", "64,112", "12,257"):
-            self.assertIn(key, fragment)
+        s = paper.load("iii-deliberation-segment")
+        fragment = paper.completion_page(t, s, z)
+        for label in ("30.00%", "27,208", "283,398,144", "661,258,240"):
+            self.assertIn(label, fragment)
+        self.assertIn("43,536", paper.training_page(t))
+        self.assertEqual(paper.training_page(t).count("<circle"), 68)
         with self.assertRaises(ValueError):
-            paper.quarter_page(dict(z, segment=z["candidate"]), t)
+            paper.completion_page(dict(t, added=t["added"] - 4096), s, z)
 
     def test_raw_counts_and_uncertainty(self):
         parent, result, training, end, audit, coverage, models, z = paper.read()

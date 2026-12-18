@@ -166,8 +166,7 @@ def training(rows, w, x, through):
         if clock["update"] != screen["update"]:
             raise ValueError("unmatched health clock")
         clock.update(screen)
-    if through > release.COVER:
-        sample = observation()
+    for sample in observations(through):
         item = journal[sample["applied"] - spec.BASE - 1]
         if (
             item["identity"] != sample["journal"]
@@ -418,15 +417,22 @@ def verify_exposure(z):
         raise ValueError("unmatched practice gradient groups")
 
 
-def observation():
+def observations(through):
     from scripts import iii_deliberation_observation as snapshot
 
-    return snapshot.verify(read_json(snapshot.core.FIGURES / f"{snapshot.NAME}.json"))
+    if through > release.COVER:
+        yield snapshot.verify(read_json(snapshot.core.FIGURES / f"{snapshot.NAME}.json"))
+    if through == spec.END:
+        yield snapshot.verify(
+            read_json(snapshot.core.FIGURES / f"{snapshot.QUARTER}.json"), quarter=True
+        )
 
 
-def verify_observation(z):
-    sample = observation()
-    job = z["attempts"][1]
+def verify_observation(z, sample):
+    jobs = [v for v in z["attempts"] if v["ledger"] == sample["ledger"]]
+    if len(jobs) != 1:
+        raise ValueError("observation has no unique matching ticket")
+    job = jobs[0]
     pub = max(
         (p for p in z["publications"] if p["update"] <= sample["applied"]),
         key=lambda p: p["update"],
@@ -632,9 +638,11 @@ def verify_training(record):
     verify_exposure(z)
     if stop > release.COVER:
         verify_prefix(z, core.public("qualification"))
-        verify_observation(z)
+        for sample in observations(stop):
+            verify_observation(z, sample)
     if stop == spec.END:
         verify_prefix(z, core.public("segment"))
+        return check(z, "8e05fecb96dbf39194da2ce69ca296fcad8f747e15796d18743662718791bc7a")
     if stop == release.COVER:
         return check(z, "e43a83d2eaf33f72cfbf0568f4006d5c65970047b7d8414f70520b5281ba8c55")
     if stop == spec.BASE + 13600:

@@ -1,72 +1,75 @@
-# Cahokia III.2 · Training through 62,761
+# Cahokia III.2 · Training through 76,369
 
-**The first slice closed at 05:33:02 UTC on December 18, 2026.** The Mac saved all 13,600 updates since migration. At 233,234,432 text targets, the model had seen 24.69% of the full plan. All 34 registered speed blocks cleared the investigation threshold. The fixed capability comparison remains at 283,398,144 targets.
+**The 30% milestone closed at 09:58:58 UTC on December 18, 2026.** All 27,208 successor updates are saved. The final text batch brought exposure to 283,398,144 targets, leaving 661,258,240 in the full plan. All 68 complete speed blocks cleared the investigation line. The [separate assessment](DELIBERATION_PROTOCOL.md#decision) determines whether the model can advance.
 
-[Training and recovery](../figures/iii-deliberation-segment.json) · [Device samples](../figures/iii-deliberation-segment-telemetry.json) · [Storage](../figures/iii-deliberation-segment-storage.json) · [Replay](OPERATIONS.md#reproducing-deliberation-milestones)
+[Training and recovery](../figures/iii-deliberation-training.json) · [Device samples](../figures/iii-deliberation-training-telemetry.json) · [Storage](../figures/iii-deliberation-training-storage.json) · [Replay](OPERATIONS.md#reproducing-deliberation-milestones) · [First slice at 62,761](https://github.com/lukifer23/Cahokia-98M-MLX/blob/c165d89815b5f26b1206fd513a2ac2dea37eabba/docs/iii/DELIBERATION_TRAINING.md)
 
 ## What the worker applied
 
 | Ledger | Updates | Text batches | Practice batches | Charged seconds | Saves |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 457 · Qualification | 128 | 115 | 13 | 181.987 | 2 |
-| 458 · Sustained training | 13,472 | 12,125 | 1,347 | 15,813.130 | 15 |
-| Total | 13,600 | 12,240 | 1,360 | 15,995.117 | 17 |
+| 458 · First slice | 13,472 | 12,125 | 1,347 | 15,813.130 | 15 |
+| 459 · Second slice | 13,608 | 12,247 | 1,361 | 15,667.123 | 14 |
+| Total | 27,208 | 24,487 | 2,721 | 31,662.240 | 31 |
 
-The 50,135,040 new text targets include the 471,040 used for qualification. Every natural batch matched the historical control's work at the same position. The 21,760 practice presentations include 19,052 supervised routing decisions and 2,708 supplied returns. The model received numerical supervision on 12,736 examples, including 1,108 five-digit, 1,058 six-digit and 20 seven-digit results. The verification counts digits at each place up to the reader's actual ten-place limit. These counts describe exposure. Long-number accuracy needs the evaluation.
+Qualification counts once. All 100,298,752 new text targets follow the same work identities as the historical extension over these steps. The 43,536 practice presentations included 38,108 routing decisions, of which 20,066 called for a program, and 5,428 supplied returns. The worker supervised 116,543 program fields and 118,135 numerical places. Of 25,494 numerical returns, 2,231 had five digits, 2,113 had six and 38 had seven. These are counts of training examples.
 
-The independent replay checked each application against its sealed work identity, cursor, decision, learning rate, clipping and previous journal entry. It recovered the [published observation](../figures/iii-deliberation-observation.json) at 53,767, its last saved generation and the exact first 11 block rates. Both tickets closed normally with no repeated applications. The last two generations were 62,663 and 62,761. No uncovered suffix, staged generation or incomplete publication remained. The next work was text index 31,063 at depth three, rate fraction 1, with a stored loss of 3.8529787063598633.
+The replay checked every application against its sealed identity, cursor, decision, learning rate, clipping and previous journal entry. It reproduced the [200 million](../figures/iii-deliberation-observation.json) and [quarter](../figures/iii-deliberation-quarter.json) observations, their saved generations and all then-complete timing blocks. All three tickets closed normally with no repeated applications. The rolls at 75,349 and 76,369 and a permanent milestone pin remain. No journal gap, staged generation or incomplete publication remained. The next-work proof binds text index 43,310 at depth three, learning-rate fraction 1 and loss 3.6328024864196777. No update was applied to measure that loss.
 
 ## Training speed
 
-Each 400-update block includes 360 text batches and 40 practice batches. The numerator counts 1,474,560 text targets. The [reference](DELIBERATION_DATA.md) is 3,166.8931 targets/s. The investigation line is 3,008.55. Two consecutive blocks at or below 2,850.20 require a stop.
+The [reference](DELIBERATION_DATA.md) was 3,166.8931 text targets/s. Each block divides 1,474,560 targets by synchronized seconds for both streams, 360 text and 40 practice batches. Investigation starts at or below 3,008.55. Two consecutive blocks at or below 2,850.20 require a stop. The first block spans qualification and the next ticket. The second slice starts exactly on a block boundary. No block includes III.1 work.
 
 | Scope | Blocks | Low | Median | Latest | Cold text / practice | Investigate / slow |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Qualification and next ticket | 1 | 3,208.36 | 3,208.36 | 3,208.36 | 6 / 6 | 0 / 0 |
-| Entirely inside row 458 | 33 | 3,150.61 | 3,201.32 | 3,255.59 | 0 / 0 | 0 / 0 |
-| All | 34 | 3,150.61 | 3,202.69 | 3,255.59 | 6 / 6 | 0 / 0 |
+| Across rows 457 and 458 | 1 | 3,208.36 | 3,208.36 | 3,208.36 | 6 / 6 | 0 / 0 |
+| Inside row 458 | 33 | 3,150.61 | 3,201.32 | 3,255.59 | 0 / 0 | 0 / 0 |
+| Inside row 459 | 34 | 3,234.98 | 3,283.39 | 3,279.65 | 3 / 3 | 0 / 0 |
+| All | 68 | 3,150.61 | 3,260.07 | 3,279.65 | 9 / 9 | 0 / 0 |
+| Within tickets, no cold starts | 66 | 3,150.61 | 3,263.06 | 3,279.65 | 0 / 0 | 0 / 0 |
 
-The synchronized work took 15,592.479 seconds at **3,215.33 targets/s**. With all training charges included the rate was **3,134.40/s**. Seventeen saves took 82.545 seconds (0.52%), including 43.968 seconds inside publication. The two initial restorations took 2.821 seconds. Document scoring and decoding in eight periodic checks took 45.493 seconds. These internal timers do not partition the entire ledger. At the observed charged rate, the remaining 50,163,712 text targets would take approximately 4 h 27 min of training, before assessment.
+Including the last eight updates after block 68, synchronized work took 30,895.799 seconds at **3,246.36 targets/s**. The rate across all charged training time was **3,167.77/s**. Saving took 150.527 seconds (0.48%), including 79.697 seconds inside publication. The three initial restorations took 4.359 seconds. Document scoring and decoding took 95.176 seconds across 17 periodic checks. Those internal timers cover only part of the ledger. The second slice averaged 3,201.85 charged targets/s. The data show no sustained slowdown against the registered reference.
 
 ### Same positions on the historical III.1 control
 
-The previous table uses the recent pre-migration speed. This table uses the older 76,369 control over the same training positions. Include only positions where both executions were warm. The two models saw identical text and a different practice mixture. All entries after the pair count are mean milliseconds per update. Positive differences indicate longer execution in III.2.
+The following comparison uses the older equal-exposure control over the same steps. Only positions where both executions were warm contribute. Entries after the pair count are mean milliseconds per update. Positive changes indicate longer execution in III.2.
 
 | Stream and depth | Pairs | III.1 | III.2 | Change in preparation | Forward and backward | Reduction | Optimizer |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Text 1 | 3,058 | 1,020.3 | 1,035.4 | +0.1 | +10.5 | +4.3 | −0.6 |
-| Text 2 | 6,117 | 1,170.4 | 1,192.4 | +0.2 | +16.5 | +4.7 | +0.1 |
-| Text 3 | 3,056 | 1,322.6 | 1,348.9 | +0.2 | +19.3 | +5.0 | +1.5 |
-| Practice 1 | 337 | 664.0 | 677.1 | +1.8 | +14.2 | +1.1 | −1.7 |
-| Practice 2 | 676 | 722.0 | 734.3 | +1.6 | +14.0 | +1.1 | −1.9 |
-| Practice 3 | 338 | 780.0 | 791.9 | +1.8 | +13.1 | +1.6 | −2.1 |
+| Text 1 | 6,117 | 1,021.5 | 1,025.2 | −0.01 | +1.85 | +3.20 | −1.89 |
+| Text 2 | 12,239 | 1,171.3 | 1,180.5 | +0.00 | +6.38 | +3.54 | −1.13 |
+| Text 3 | 6,116 | 1,324.0 | 1,335.9 | +0.08 | +7.70 | +3.76 | +0.19 |
+| Practice 1 | 675 | 664.8 | 672.8 | +1.17 | +10.80 | +0.24 | −2.55 |
+| Practice 2 | 1,355 | 722.7 | 730.4 | +0.99 | +11.02 | +0.22 | −2.85 |
+| Practice 3 | 676 | 781.1 | 787.1 | +1.00 | +9.21 | +0.49 | −3.10 |
 
-Across 13,582 warm pairs, synchronized time rose from 15,296.27 to 15,574.43 seconds (+1.82%). Text forward and backward work accounted for 191.93 extra seconds, followed by 57.08 seconds of text reduction. Preparation occurs outside the synchronized interval. Internal timers omit some bookkeeping and the table rounds each figure. The change is below the investigation level. Workload, system conditions and the combined model changes limit attribution to any one mechanism.
+Across 27,178 warm pairs, synchronized time rose from 30,637.29 to 30,866.12 seconds (+0.75%). Text forward and backward work added 136.49 seconds and text reduction added 85.91. Text optimizer time fell by 24.21 seconds. Preparation falls outside the synchronized interval. Rounding, bookkeeping, different system conditions and a changed practice mix limit attribution to any one mechanism.
 
 ## What the gradients show
 
-The global norm limit applied to 12,238/12,240 text and 1,024/1,360 practice updates. The largest 170 practice norms accounted for 88.96% of squared norm before clipping and 15.34% after it. This describes how clipping changes relative size. Optimizer history and update direction still matter. Across 43 sampled practice steps, median displacement relative to parameter norm was 0.002017 for the signed blend, 0.000809 for the selector convolution, 0.000506 for the old clock projection, 0.000471 for the reader output and 0.000260 for the writer matrix.
+The norm limit applied to 24,485/24,487 text and 2,064/2,721 practice updates. The largest 340 practice norms accounted for 87.72% of squared norm before clipping and 15.19% after it. Clipping reduced their relative size. Update direction and optimizer history also affect learning. Across 85 sampled practice steps, median displacement relative to parameter norm was 0.001700 for the signed blend, 0.000770 for the selector convolution, 0.000477 for the old clock projection, 0.000468 for the reader output and 0.000251 for the writer matrix.
 
 | Mixed practice batch containing | Updates | Clipped | Mean training loss | Mean squared norm before clip | After clip |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Integrated computation | 336 | 287 | 0.4183 | 140.50 | 0.914 |
-| Reduction | 339 | 128 | 0.1236 | 39.24 | 0.441 |
-| Other practice | 685 | 609 | 0.2665 | 67.15 | 0.951 |
+| Integrated computation | 676 | 564 | 0.3498 | 121.47 | 0.909 |
+| Reduction | 680 | 293 | 0.1275 | 29.95 | 0.493 |
+| Other practice | 1,365 | 1,207 | 0.2557 | 62.40 | 0.944 |
 
-The learned refinement received a nonzero gradient on every practice batch. Its median share of squared norm was 0.34% and its mean was 6.17%. Those two numbers describe very uneven activity. Each practice update mixes examples, so the group comparisons do not isolate a single task's effect. The scheduled checks saw 24/24 verified numbers on every visit, 14–16/23 supported exact computations and 0–4/18 unnecessary calls. They repeatedly sample the same small set. They cannot establish generalization or select a preferred checkpoint.
+The new refinement received gradients in all 2,721 practice batches. Its median squared share was 0.25%, its mean 5.19%. The distribution is uneven. Mixed batches prevent assigning these changes to individual examples. All 17 checks recovered 24/24 supplied numbers. Supported exact computations ranged from 10 to 16 of 23 and unnecessary calls from 0 to 5 of 18. Repeated visits to this small set establish neither generalization nor a preferred checkpoint. The selection rule remained fixed.
 
 ## Memory, power and disk
 
-All 92 distinct archived training readings (seven on 457 and 85 on 458) matched the closed journal. All showed AC and none reported a thermal warning. The readings spanned 50–58% free memory, 775.06–799.06 MiB of swap and 144.23–145.80 GiB physically free. Peak MLX allocation was 2.443 GiB. Samples do not measure every instant.
+All 166 distinct archived training readings (7, 85 and 74 by ticket) matched the closed journal. All showed AC and none showed a thermal warning. Samples spanned 50–64% free memory, 759.19–799.06 MiB swap and 144.23–145.80 GiB physically free. Peak MLX allocation was 2.443 GiB. Samples miss changes between observations.
 
-| Campaign accounting | Binding closure | After row 458 |
-| --- | ---: | ---: |
-| File paths / unique inodes | 2,275 / 2,207 | 2,399 / 2,323 |
-| Logical bytes across paths | 46,245,453,775 | 49,848,044,414 |
-| Allocated bytes counted once per inode | 35,437,592,576 | 37,629,669,376 |
-| Bytes counted twice by summing hard links | 10,813,722,624 | 12,224,860,160 |
-| Model and optimizer tensor allocation | 26,620,379,136 | 28,774,551,552 |
+| Campaign accounting | Binding closure | Row 458 | Row 459 |
+| --- | ---: | ---: | ---: |
+| File paths / unique inodes | 2,275 / 2,207 | 2,399 / 2,323 | 2,462 / 2,382 |
+| Logical bytes across paths | 46,245,453,775 | 49,848,044,414 | 50,585,243,506 |
+| Allocated bytes counted once per inode | 35,437,592,576 | 37,629,669,376 | 37,649,981,440 |
+| Bytes counted twice by summing hard links | 10,813,722,624 | 12,224,860,160 | 12,942,938,112 |
+| Model and optimizer tensor allocation | 26,620,379,136 | 28,774,551,552 | 28,774,551,552 |
 
-Independent filesystem accounting agreed with the campaign total. Growth of 2,192,076,800 bytes includes a migrated source, two rolls and their evidence. The incoming pin links 693,047,296 bytes to Binding and the migrated pin links 718,057,472 bytes to its source. The two tensor pairs share their respective inodes. The scanner verifies both links and the checkpoint identities. APFS clone sharing may also exist. Block accounting alone cannot assign whole-volume changes to this project.
+Independent filesystem accounting agreed with the campaign total. Allocated growth since Binding closure was 2,212,388,864 bytes. Only 20,312,064 bytes accrued between the last two slices. The milestone pin shares 718,057,472 tensor bytes with the last roll. The migrated origin shares the same quantity with its own pin. The incoming pin shares 693,047,296 bytes with Binding. The scanner verifies inode links and checkpoint identities. APFS clone sharing can also occur. These totals cannot explain changes across the entire volume.
 
-The closing forecast reserved 42,737,980,928 bytes, using 853 MiB of the single contingency. It includes the future pin, simultaneous serialization, production rollback, evidence and 2 GiB temporary allowance. The physical floor is separate. A second survey of 22 worktrees, Git objects, environments and local caches found 826,327,040 allocated bytes outside the campaign, up from 802,213,888. Hashing all 79 eligible large files with same-size peers confirmed just the previously identified 42,232,839-byte pair of archival II logs. Both remain protected. No campaign files were retired or savings claimed.
+The closing forecast of 42,757,903,872 bytes uses 872 MiB of the single contingency. It includes space for another generation while the milestone remains pinned, simultaneous serialization, production rollback, evidence and 2 GiB temporary allowance. The physical floor is separate. The survey of 22 worktree entries, Git objects, environments and local caches found 828,325,888 allocated bytes outside the campaign, up from 802,213,888. Hashing all 79 eligible large files with same-size peers confirmed only the known 42,232,839-byte pair of archival II logs. Both remain protected. No campaign files were retired or savings claimed.

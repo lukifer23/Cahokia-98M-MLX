@@ -2,6 +2,8 @@
 
 ## III.2 Deliberation
 
+**December 18, 2026 · 09:58:58 UTC.** Row 459 closed at [76,369 applied and saved](DELIBERATION_TRAINING.md), the first whole batch covering 30% of the original text goal. The replay verified 31 publications and both historical observations. All 68 speed blocks cleared the diagnostic threshold. The [assessment](DELIBERATION_PROTOCOL.md#decision) started on row 460. Read [live status](OPERATIONS.md#running-iii2) first. [Paper](../Cahokia-III-Deliberation.pdf).
+
 **December 18, 2026 · 06:04:23 UTC.** Row 459 was active with both locks held. The [quarter observation](../figures/iii-deliberation-quarter.json) recorded 64,112 applied and 63,803 durable. The first batch covering 25% fell at 63,556, so the latest save already covered this mark. Training had processed 238,215,168 text targets. The remaining 45,182,976 targets to the fixed assessment implied approximately four hours of training at the sampled pace. [Timing and scope](PERFORMANCE.md#deliberation-at-one-quarter) · [Paper](../Cahokia-III-Deliberation.pdf).
 
 **December 18, 2026 · 05:37 UTC.** Row 459 began the last 13,608 training updates after [row 458 closed normally](DELIBERATION_TRAINING.md). The fresh process restored 62,761 and saved 62,762. The closed prefix covered 233,234,432 text targets, 17 verified publications and 34 complete speed blocks. It reproduced the earlier status sample and matched both model and optimizer identities. No III.2 endpoint judgment yet. Read [live status](OPERATIONS.md#running-iii2) before acting.

@@ -2,15 +2,17 @@
 
 **Binding closed at 49,161.** The operator authorized III.2 on December 17, 2026 at 23:37:58 UTC, then directed an earlier stop. Row 453 closed at 00:25:13 UTC on December 18. The [old results](BINDING_TRAINING.md) establish exposure and training cost. Binding did not reach its fixed endpoint. No pass or failure can be assigned.
 
-## Quarter milestone
+## Training closed at 30%
 
-At 06:04:23 UTC on December 18, [row 459](../figures/iii-deliberation-quarter.json) was training at update **64,112**. The latest save at **63,803** covered 237,076,480 text targets. The worker identified checkpoint `d3dba2f0f01c76fc48bd41819a5dfe7205e6f2828e8457be7b59962aa6367bd1`. This dated reading leaves 309 applied updates beyond that save. Later reports supersede it. Keep observing the existing worker and use the live ledger for all decisions.
+[Row 459](DELIBERATION_TRAINING.md) closed at 09:58:58 UTC on December 18 with **76,369 applied and durable**. All 27,208 successor applications match the sealed sequence. The two verified generations are 75,349 and 76,369. The pin shares the latter's tensors. The release had spent 32,739.002 charged seconds through row 459 with 46,460.998 left before assessment. Later ledger entries supersede this figure. The [quarter reading](../figures/iii-deliberation-quarter.json) and [first slice](../figures/iii-deliberation-segment.json) remain reproducible.
 
-## Latest closed ticket
+| Closing identity | Digest |
+| --- | --- |
+| Milestone | `741905a59353bddb3a23ab5b6575ae2c687957e52a489e6e7b6e35f256cc2505` |
+| Journal | `65c8520fff140ec3310fbd808dd944604f0b403f493a1d851a7c681deca6b58f` |
+| Ledger through 459 | `90a3907cc22b285a2d2470707d2e9278764fe57903b685bcdd7bf992b6656be1` |
 
-**Row 458 closed normally at 62,761 on December 18 at 05:33:02 UTC.** [All 13,600 applications since migration](DELIBERATION_TRAINING.md) are covered, including the [qualification](../figures/iii-deliberation-qualification.json) on row 457. The last two generations at closure were 62,663 and 62,761. Checkpoint `dd9f8d37cb31411fab5d3625e8a87511f6d84a730d56cebab45649892da1042e` matches the complete journal. The ledger digest was `caccfb46fc399d5a87525e4d7609b134b53c5c75fa1bc795c465d8c3b3b52bd4`. At closure 17,071.879 successor seconds had been charged, leaving 62,128.121 before the next job.
-
-**Row 459 started the final training slice** and saved its first new update at 62,762. Read `python -m scripts.deliberation status` from the clean [registered checkout](DELIBERATION_DATA.md). Use status alone during active work. Only the fixed 76,369 assessment, matched probes, independent research panel and closing verification can establish the outcome. The practical fallback remains revised 40,783.
+The [native assessment](DELIBERATION_PROTOCOL.md#decision) started on row 460. Its next operations are the two matched probes, both research panels and independent verification. Use `python -m scripts.deliberation status` in the clean registered checkout. Only observe while either lock is held. The practical fallback remains revised 40,783.
 
 ## Registered successor
 
@@ -40,7 +42,7 @@ Checkpoint `65e14774a1ab1053bb1b5f008d6b0cf15d283a39007796e0b8843d077535943f` cl
 
 One linked conditional world crosses the cut. The prior schedule delivered four of its eight presentations. The worker reproduced both groups against the original seal. It scheduled the second group at procedural index 2,091 and verified the pinned source before migration.
 
-Preserve the revised 40,783 [fallback](RETENTION_RESULTS.md) and immutable III.1 [30% control](EXTENSION_RESULTS.md). Only the latter matches the planned successor endpoint in natural exposure.
+Preserve the revised 40,783 [fallback](RETENTION_RESULTS.md) and immutable III.1 [30% control](EXTENSION_RESULTS.md). Only the latter matches the successor endpoint in natural exposure.
 
 ## Successor
 
