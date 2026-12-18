@@ -194,7 +194,7 @@ class DeliberationResult(TestCase):
         table = article.split("| Correct at each offset /128 |", 1)[1].split("\n\n", 1)[0]
         rows = [[s.strip() for s in line.strip("|").split("|")] for line in table.splitlines()]
         self.assertEqual(
-            rows[0][1:],
+            rows[0],
             [
                 "Far below",
                 "One below",
