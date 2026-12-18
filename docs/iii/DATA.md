@@ -1,5 +1,9 @@
 # III data contract
 
+## Deliberation schedule
+
+The [III.2 allocation](DELIBERATION_PROTOCOL.md#training-and-supervision) continues from text batch 44,702 and local procedural index 2,091. Retain the outstanding conditional contrast, then overlay rehearsal of genuine computation chains, altered facts, routing, signed threshold contrasts and elapsed-time transitions. Exclude the independent research roots before preparing successor training. The preflight allocation is distinct from the eventual private realized manifest. It makes no change to prior exposure.
+
 ## Binding material
 
 Row 450 verified [the complete sequence](../figures/iii-binding-pause.json) with the production tokenizer, masks, exclusion checks and bounded execution. All 32,027 natural identities matched the control in order. Of 3,559 event batches, 3,268 changed and 291 stayed identical. The seal covers 56,944 presentations in 14,236 quartets, with 10,205 groups after linking related facts. [Qualification](PROGRESS.md#binding-and-state-correction) delivered 112 presentations including the first 32 before maintenance, with 43 calls among 96 routing choices, 571 assistant labels, 172 writer fields and 333 numerical places.

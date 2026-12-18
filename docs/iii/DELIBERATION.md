@@ -24,6 +24,8 @@ Preserve the revised 40,783 [fallback](RETENTION_RESULTS.md) and immutable III.1
 
 ## Successor
 
+The [prospective protocol](DELIBERATION_PROTOCOL.md) fixes the model, migration map, linked supervision, evaluation and safety rules. The [implementation](../../scripts/deliberation/) retains all 79,968,063 parameters by design and adds 2,083,729. Only the private native migration and recovery checks can establish exact preservation. The research panel is an independent development namespace. The historical extension and one trained successor compare the entire intervention together.
+
 * Keep the language backbone, tokenizer, natural stream order, hybrid optimizer clocks, compatible moments, bounded WASM engine and learned numerical reader. Give the successor a separate lineage and an explicit migration map. Verify its own next-work proof after reload.
 * Commit once on the first pass at depth one and on the second at depths two and three. Refine the learned operand scores from causal recurrent context. Check prompt caches and teacher-forced timing against full forward execution. Separate time gained before execution from time lost for processing a return.
 * Cross revision side, chronology, names and fact order. Separate arithmetic words from the need to call. Include strict inequalities on both sides of numerical and temporal thresholds. Introduce limited reduction and multi-instruction rehearsal while retaining direct, arithmetic, reader and text coverage.

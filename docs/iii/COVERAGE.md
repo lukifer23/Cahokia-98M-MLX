@@ -1,5 +1,7 @@
 # Cahokia III verification matrix
 
+**Deliberation.** [The CPU suite](../../tests/iii/test_deliberation.py) exercises the migration inventory, actual cursor, reference strata, crossed cases, register and bounded WASM semantics. Use `CAHOKIA_PUBLIC_DELIBERATION=1 uv run --frozen python -m unittest tests.iii.test_deliberation` for full public packing. The live tokenizer, tensor digests, native forward and backward paths, generation and exact reload are protected by separate [release checks](DELIBERATION_PROTOCOL.md#execution-admission-and-recovery).
+
 **Binding closure.** [Journal tests](../../tests/iii/test_binding_training.py) check the early stop, prefix identity, guard blocks, qualification crossing, charges, checkpoint publication, health and the reproducible report. [Inventory tests](../../tests/iii/test_binding_inventory.py) cover inode accounting, staged state and signed telemetry. The [results](BINDING_TRAINING.md) stop at the verified operator boundary.
 
 **Reduction support.** The [WASM regression suite](../../tests/iii/test_program_audit.py) exercises actual counterexamples and equivalent reordered folds. The [reproduction](PROGRAM_AUDIT.md#reproduction) uses both research namespaces and reports request and program counts separately.
