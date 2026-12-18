@@ -1,0 +1,95 @@
+{
+  "identity": "87dd128879c51faffd75572b3afe5b2b7c46d4c5f005461cbd0a048fa36dc73a",
+  "tickets": {
+    "453": {
+      "active": {
+        "first": 693044982,
+        "last": 693044726,
+        "maximum": 693064182,
+        "median": 693059386.0,
+        "minimum": 693043446,
+        "n": 50
+      },
+      "archive": "a6bb87964f588b3e42724acabe0ab8522fc42373cdcb31ee3ec1da7e432c5464",
+      "battery_percent": {
+        "first": 100,
+        "last": 100,
+        "maximum": 100,
+        "median": 100.0,
+        "minimum": 100,
+        "n": 50
+      },
+      "cache": {
+        "first": 2148688320,
+        "last": 2147584025,
+        "maximum": 2196777397,
+        "median": 2147964880.5,
+        "minimum": 2147486476,
+        "n": 50
+      },
+      "cpu_speed_limit": {
+        "first": 100,
+        "last": 100,
+        "maximum": 100,
+        "median": 100.0,
+        "minimum": 100,
+        "n": 50
+      },
+      "first": 42297,
+      "free_disk_gib": {
+        "first": 130.37761306762695,
+        "last": 149.91724395751953,
+        "maximum": 149.917724609375,
+        "median": 128.58357429504395,
+        "minimum": 117.67110443115234,
+        "n": 50
+      },
+      "gpu_device_in_use_bytes": {
+        "first": 4070686720,
+        "last": 4154359808,
+        "maximum": 4477779968,
+        "median": 3732971520.0,
+        "minimum": 919109632,
+        "n": 50
+      },
+      "gpu_device_utilization_percent": {
+        "first": 97,
+        "last": 98,
+        "maximum": 98,
+        "median": 98.0,
+        "minimum": 96,
+        "n": 50
+      },
+      "last": 49097,
+      "memory_free_percent": {
+        "first": 45,
+        "last": 47,
+        "maximum": 63,
+        "median": 57.0,
+        "minimum": 38,
+        "n": 50
+      },
+      "n": 50,
+      "on_ac": 50,
+      "peak": {
+        "first": 2589174265,
+        "last": 2589288037,
+        "maximum": 2589288037,
+        "median": 2589288037.0,
+        "minimum": 2589174265,
+        "n": 50
+      },
+      "swap_used_mib": {
+        "first": 855.31,
+        "last": 806.56,
+        "maximum": 855.31,
+        "median": 823.31,
+        "minimum": 806.56,
+        "n": 50
+      },
+      "thermal": 0
+    }
+  },
+  "training": "37a4e16de9d0ff2f0f5270227dc1e9cc75d929ba471ef4edd2cde422c1872b59",
+  "version": "iii-binding-telemetry"
+}

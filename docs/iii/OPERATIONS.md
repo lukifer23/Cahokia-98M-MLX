@@ -2,11 +2,24 @@
 
 ## Deliberation transition
 
-**The current authorization ends III.1 training with row 453.** Observe the worker with status only. After closure reconcile both locks, journal, receipts, paired rolls and checkpoint using the registered source below. A later job suggested by the historical Binding inspector has no automatic authority. Do not propose the next Binding segment. Follow [the transition record](DELIBERATION.md) for the separate successor release.
+**Binding closed early at 49,161 on row 453. Do not resume it.** The previous inspector still knows how to schedule a subsequent ticket. Its output cannot grant approval. Follow [Deliberation](DELIBERATION.md) for the separately authorized successor. Preserve all three historical sources and every charged attempt.
+
+From the reporting checkout, reproduce the closed aggregates with the frozen interpreter.
+
+```sh
+set -eu -o pipefail
+for kind in training telemetry storage
+do
+  uv run --frozen python -m "scripts.iii_binding_${kind}" | cmp - "docs/figures/iii-binding-${kind}.json"
+done
+uv run --frozen python -m scripts.iii_binding_performance
+```
+
+With compute idle, add `--private` to the training command for full journal and receipt verification. Use `--saved FILE` for the private archived worker observations. The storage command with `--private` measures the live campaign and may differ after the snapshot.
 
 ## Binding and State Correction
 
-**Maintenance ended.** The operator delegated the remaining decisions for the existing [registration](BINDING.md) `78dfe819451a2ca2834821a19dd1e64673b2a1ba6855cf3c68be597ece330b08`. Qualification finished on row 452. Row 453 began training toward 52,783. The original deadline is December 18, 2026 at 20:38:08 UTC. Rows 450–452 spent 207.446 of 64,800 seconds. All three approvals are spent. Never draft, register or seal this run again.
+**Historical operating record only.** The operator delegated the remaining decisions for the existing [registration](BINDING.md) `78dfe819451a2ca2834821a19dd1e64673b2a1ba6855cf3c68be597ece330b08`. Qualification finished on row 452. Row 453 began training toward 52,783. The original deadline is December 18, 2026 at 20:38:08 UTC. Rows 450–452 spent 207.446 of 64,800 seconds. All three approvals are spent. Never draft, register or seal this run again.
 
 Use the clean scientific checkout below with the original campaign home and frozen environment. Keep the historical extension checkout at `add5cad` and publish from a separate worktree. With the scientific checkout as the working directory, check custody before doing any work.
 

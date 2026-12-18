@@ -1,6 +1,6 @@
 # Cahokia · Recurrent language modeling on Apple Silicon
 
-**December 17 · [Cahokia III.2 Deliberation](docs/iii/DELIBERATION.md).** The current III.1 ticket will finish through 52,783. The operator has ended the plan to run Binding to 76,369. Development is moving to learned refinement before program commitment, state-sensitive addressing and early composition rehearsal. No III.2 result is available yet. [Live handoff](docs/iii/PROGRESS.md) · [Operations](docs/iii/OPERATIONS.md)
+**December 18 · [Cahokia III.2 Deliberation](docs/iii/DELIBERATION.md).** The last [III.1 training ticket](docs/iii/BINDING_TRAINING.md) closed early at **49,161 applied and saved**. The trajectory added 30,883,840 natural targets at 3,069.89 per charged second. The operator ended the Binding comparison before its planned endpoint. It has no scientific verdict. Preserve that checkpoint for migration to a model that can refine a program before running it. [Handoff](docs/iii/PROGRESS.md) · [Operations](docs/iii/OPERATIONS.md)
 
 ## Completed elementary control
 

@@ -2,13 +2,13 @@
 
 ## III.2 Deliberation
 
-**December 17, 2026 · 23:37:58 UTC.** The operator directed a transition to [III.2](DELIBERATION.md). Row 453 is the last planned Binding ticket. The post-instruction status at 23:38 UTC showed 46,776 applied, 45,882 durable, one open row, both locks held, AC power and a 52,783 cap. Let healthy work close normally. The next action is [transition verification](OPERATIONS.md#deliberation-transition). No successor registration or endpoint observation exists yet.
+**December 18, 2026 · 00:25:13 UTC.** The operator requested an earlier stop. [Row 453 closed](BINDING_TRAINING.md) with 49,161 applied and durable, rolls at 48,954 and 49,161, both locks free and no open rows. The [transition](DELIBERATION.md) covers every application. No further Binding jobs. The old comparison remains unscored. The III.2 clock began at 23:37:58 UTC on December 17 and does not reset. Proceed from the verified source with separate III.2 registration and native checks.
 
 ## Binding and State Correction
 
 **December 17, 2026 · 23:12:52 UTC.** Row 453 was training on AC with both locks held. The [signed worker observation](../figures/iii-binding-status.json) reported 45,488 applied and 44,868 durable. The fork had advanced by 4,705 updates (13.22%), including 4,234 text and 471 procedural batches. The 17,342,464 additional natural targets brought the cumulative count to 169,558,016. The last complete 400-update block ended at 45,447 and ran at 3,153.67 targets/s, below the 95% investigation threshold and above the 90% stop threshold. The Mac reported a 2.41 GiB peak MLX allocation, 823.31 MiB swap, 61% free memory, 121.51 GiB free disk and no thermal warning.
 
-This dated sample uses the live ledger and the last signed progress message. The ledger showed 58,995.389 charged seconds left after the open-row reserve. The two readings have different refresh times. The 620 updates beyond the reported checkpoint still required coverage at that instant. Do not restore from this record. Check [current status and custody](OPERATIONS.md#binding-and-state-correction). The first full segment through 52,783 will permit independent replay of the journal, checkpoint publications and all complete timing blocks.
+This dated sample uses the live ledger and the last signed progress message. The ledger showed 58,995.389 charged seconds left after the open-row reserve. The two readings have different refresh times. The 620 updates beyond the reported checkpoint still required coverage at that instant. Do not restore from this record. Check [current status and custody](OPERATIONS.md#binding-and-state-correction). [Closure](BINDING_TRAINING.md) reconciled this observation against the journal and publications.
 
 **December 17 · Qualification passed on row 452 at 21:37:47 UTC.** The [post-maintenance replay](../figures/iii-binding-qualification.json) verified 40,847 applied and durable, the chain through all 64 applications, rolls at 40,805 and 40,847 and no uncovered work. The next job, training to 52,783, started on row 453 and published its first application at 40,848. Check [status](OPERATIONS.md#binding-and-state-correction) for newer work.
 

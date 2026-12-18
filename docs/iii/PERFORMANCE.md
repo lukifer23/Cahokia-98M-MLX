@@ -1,5 +1,20 @@
 # Cahokia III engineering measurements
 
+## Binding closure on row 453
+
+[All complete intervals](BINDING_TRAINING.md) ran below their matching historical blocks. Median warm speed was 96.08% of control. The second half recovered to 96.58% from 95.53% in the first half. This is a persistent modest slowdown with no evidence of a progressive collapse. Forward and backward work on identical warm text accounted for 276.05 of 359.51 extra synchronized text seconds. Optimizer work added 65.38 seconds. All 17 cold stream and depth starts fell in the first block. No sampled thermal warning or AC loss was observed. The data cannot attribute the difference to the operating system, swap or a specific kernel.
+
+### Storage inventory
+
+| Point | Campaign allocation | Whole-volume free |
+| --- | ---: | ---: |
+| Before row 453 | 35,425,984,512 bytes | 132.29 GiB at qualification close |
+| After closure | 35,437,592,576 bytes | 149.48 GiB at inventory |
+
+[The campaign audit](../figures/iii-binding-storage.json) counted 2,207 inodes across 2,275 paths. Independent filesystem accounting agreed. Naively summing hardlinked paths would add 10,813,722,624 bytes. Allocated blocks cannot identify all sharing between APFS clones. The campaign grew by 11,608,064 bytes. Whole-volume free space fell as low as 117.67 GiB in the sampled statuses before rebounding. The project’s retained growth cannot explain that excursion. No process-level evidence identifies the other activity.
+
+Hashing 74 distinct large files found one matching pair of 42,232,839-byte historical II logs on separate inodes. Both are archival records. The two live Binding rolls are required, the serialization area had no staged checkpoint and its pointer matched the last publication. No material safe retirement was found. No files were retired and no storage savings are claimed. A separate survey of 21 worktrees, environments, Git and project-local caches measured 802,213,888 allocated bytes outside the campaign at this point.
+
 ## Binding qualification
 
 **All 64 updates completed.** The [two training tickets](../figures/iii-binding-qualification.json) used 76.760 synchronized and 134.524 charged seconds for 233,472 natural targets, or 3,041.58 and 1,735.54 targets/s respectively. Row 452 contributed 83.278 charged seconds including 10.018 seconds for both saves. Peak MLX allocation reached 2,588,228,299 bytes. At close the Mac was on AC with 58% free memory, 352.5 MiB swap, 132.29 GiB free disk and no thermal warning. Qualification alone is too short for the full 400-update speed test. Its registered reference is 3,330.123 targets/s, the higher of the earlier guard and the measured extension rate.

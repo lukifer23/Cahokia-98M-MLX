@@ -1,23 +1,26 @@
 # Cahokia III.2 · Deliberation
 
-**Operator decision received December 17, 2026 at 23:37:58 UTC.** Preserve the active III.1 ticket to its normal end. Use the resulting verified state as the source for a weight-preserving architecture and curriculum change. The old comparison will end early by design. It cannot yield a fixed-endpoint Binding decision.
+**Binding closed at 49,161.** The operator authorized III.2 on December 17, 2026 at 23:37:58 UTC, then directed an earlier stop. Row 453 closed at 00:25:13 UTC on December 18. The [old results](BINDING_TRAINING.md) establish exposure and training cost. Binding did not reach its fixed endpoint. No pass or failure can be assigned.
 
 ## Transition
 
-The [Binding registration](BINDING.md) and its original implementation remain unchanged. Row 453 owns both compute locks and targets 52,783. A healthy worker finishes normally. Do not admit the remaining III.1 segments. If newer valid evidence exists, keep it and reconstruct the true last trajectory. The [existing recovery procedure](OPERATIONS.md#binding-and-state-correction) still applies to unresolved work.
+The [Binding registration](BINDING.md) and its original implementation remain unchanged. Its clean source is `6301d70e3b98a71d5720a262a67c143e8572dc4e`. The original ticket cap of 52,783 is historical. The worker acknowledged a managed pause, exited successfully and released both locks. Never request another Binding decision.
 
-Before migration, require a closed ledger, an authenticated chain through all applications, a verified rolling pair, a fully covered journal and no incomplete publication. Check linked corrective worlds on both sides of the actual cut. Preserve the source by pinning verified immutable tensors. Verify the native next loss, optimizer, data order and tensor identities under the original architecture. Measure one transition baseline.
-
-| Expected cursor at the proposed cut | Value |
+| Verified boundary | Value |
 | --- | ---: |
-| Global update | 52,783 |
-| Text batches | 47,962 |
-| Procedural batches | 4,805 |
-| Cumulative natural targets | 196,452,352 |
-| Next stage-local text index | 22,083 |
-| Next depth | 2 |
+| Global update | 49,161 |
+| Text batches | 44,702 |
+| Procedural batches | 4,443 |
+| Cumulative natural targets | 183,099,392 |
+| Next stage-local text index | 18,823 |
+| Next depth | 1 |
+| Stored next loss | 3.5240988731384277 |
 
-These values come from the sealed schedule. Only a closed receipt and checkpoint can establish the actual cut. Preserve the revised 40,783 [fallback](RETENTION_RESULTS.md) and the immutable III.1 [30% control](EXTENSION_RESULTS.md). Only the latter matches the planned successor endpoint in natural exposure.
+Checkpoint `65e14774a1ab1053bb1b5f008d6b0cf15d283a39007796e0b8843d077535943f` closes the complete journal on lineage `e63ec486dcd4a3539e05139e904baace31ae6f8d2b860aaad9f26b5b8f7001b9`. The prior roll is 48,954. The 14 confirmed publications have no unfinished intent. The [ledger](../figures/iii-binding-training.json) through 453 has digest `047c36fda1107b3b9a4e3431dfab94d53641309f9856bb5f83967c1e4782ca96`. Binding used 10,133.152 charged seconds including the seal. Remaining Binding authority is zero.
+
+One linked conditional world crosses the cut. The prior schedule delivered four of its eight presentations. Reproduce both groups against the seal and preserve the second group at procedural index 2,091 on the successor. Pin the migration source, require native restoration of both tensors and the exact next work under the original architecture and measure one baseline.
+
+Preserve the revised 40,783 [fallback](RETENTION_RESULTS.md) and immutable III.1 [30% control](EXTENSION_RESULTS.md). Only the latter matches the planned successor endpoint in natural exposure.
 
 ## Successor
 

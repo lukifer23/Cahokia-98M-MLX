@@ -2,7 +2,7 @@
 
 ## Current work · III.2 Deliberation
 
-**Operator direction changed at 2026-12-17 23:37:58 UTC.** Finish healthy row 453 through 52,783, then conclude III.1 Binding early. Do not admit another Binding segment. The original registration and remaining clock are historical evidence only after closure. Preserve both execution checkouts, all pins, the two rolls and the complete journal. Observe with status only during active compute.
+**Binding ended on row 453 at 49,161.** The operator requested an early stop during the first segment. The last [verified checkpoint](docs/iii/BINDING_TRAINING.md) is the migration source. No further Binding training, evaluation or approval. Its registered comparison is unscored. Preserve the executable checkouts, pins, rolling pairs and journals. The historical inspector can still suggest training. That suggestion has no authority.
 
 Follow [Deliberation](docs/iii/DELIBERATION.md), [progress](docs/iii/PROGRESS.md) and [operations](docs/iii/OPERATIONS.md). The new authority has a fixed 30-hour elapsed window and 79,200 charged seconds within existing pools. Register separately from a verified migration source. Never reset a clock or spend a decision twice. Keep one native owner on AC, existing guards, reserves and the single measured storage contingency. Keep the protected tier sealed.
 

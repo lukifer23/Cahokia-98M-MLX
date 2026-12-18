@@ -1,0 +1,88 @@
+{
+  "allocation": {
+    "active_growth": 0,
+    "base": 41843545600,
+    "evidence": 134217728,
+    "future_pin": 694064920,
+    "physical_floor": 16106127360,
+    "production": 1387606088,
+    "reserved_ceiling": 41843545600,
+    "serialization": 694064920,
+    "temporary": 2147483648
+  },
+  "binding": {
+    "evidence": 6668288,
+    "health": 811008,
+    "journal": 10715136,
+    "origin metadata": 16384,
+    "other": 126976,
+    "publication history": 172032,
+    "rolling pair": 1386131456,
+    "serialization": 4096
+  },
+  "categories": {
+    "Binding": 1404645376,
+    "III prepared inputs": 1965920256,
+    "III raw inputs": 4091981824,
+    "legacy checkpoints": 4158439424,
+    "legacy data": 2129453056,
+    "legacy milestones": 5824638976,
+    "legacy runs": 280645632,
+    "other legacy and shared": 10969088,
+    "prior III and shared": 15570898944
+  },
+  "identity": "fbec636168084f8b27ee0d00949b6cd911280dd9455e8a65501e36ae1d2853ed",
+  "large": {
+    "bytes_hashed": 26697258000,
+    "equal_sets": 1,
+    "extra_inodes": 1,
+    "extra_logical": 42232839,
+    "inodes_hashed": 74
+  },
+  "large_threshold": 26214400,
+  "ledger": "047c36fda1107b3b9a4e3431dfab94d53641309f9856bb5f83967c1e4782ca96",
+  "lineage": "e63ec486dcd4a3539e05139e904baace31ae6f8d2b860aaad9f26b5b8f7001b9",
+  "publications": {
+    "checkpoint": "65e14774a1ab1053bb1b5f008d6b0cf15d283a39007796e0b8843d077535943f",
+    "durable": 49161,
+    "journal": "243851437a269e33c8694d2365065601a6edce75ee7d7a08cf2b1260af03388b",
+    "latest_publication": "be701fff48d1fe0b0d902817fe98b237a1c889013a8985b22a94a0e2ae59a254",
+    "pinned": false,
+    "previous": 48954,
+    "publications": 14,
+    "serialization_pointer_tracks_publication": true,
+    "staging_entries": 0
+  },
+  "shared_tensors": {
+    "origins": 693047296
+  },
+  "tail": 453,
+  "tensors": {
+    "model": {
+      "allocated": 12360622080,
+      "checkpoint_paths": 27,
+      "inodes": 42,
+      "paths": 60,
+      "pin_paths": 16
+    },
+    "optimizer": {
+      "allocated": 14259757056,
+      "checkpoint_paths": 27,
+      "inodes": 42,
+      "paths": 60,
+      "pin_paths": 16
+    }
+  },
+  "totals": {
+    "allocated": 35437592576,
+    "inodes": 2207,
+    "links": 68,
+    "logical": 46245453775,
+    "paths": 2275,
+    "repeated_allocation": 10813722624,
+    "tensor_allocation": 26620379136,
+    "tensor_files": 84,
+    "unique_logical": 35431878804
+  },
+  "version": "iii-binding-storage"
+}
