@@ -2,11 +2,15 @@
 
 **Binding closed at 49,161.** The operator authorized III.2 on December 17, 2026 at 23:37:58 UTC, then directed an earlier stop. Row 453 closed at 00:25:13 UTC on December 18. The [old results](BINDING_TRAINING.md) establish exposure and training cost. Binding did not reach its fixed endpoint. No pass or failure can be assigned.
 
+## Progress during row 458
+
+[At 02:38 UTC on December 18](../figures/iii-deliberation-observation.json), training had reached **53,767 applied and 53,374 durable**, including qualification. The cumulative count was 200,077,312 text targets. The [timing record](PERFORMANCE.md#deliberation-at-200-million-text-targets) covers 11 complete blocks. Row 458 was open with both locks held. Check status before taking any action. Never approve another worker from a published snapshot.
+
 ## Latest closed ticket
 
 **Row 457 passed the native qualification at 49,289.** Rolls at 49,162 and 49,289 cover 115 text batches and 13 procedural batches. The closing checkpoint is `ea0cacb29279d7716b746f885b851d9869d1af36259b459ee2ac6c94277aaabe`. All eight checks passed, including exact restoration. There are 183,570,432 cumulative text targets. The remaining successor balance at closure was 77,941.250 charged seconds before any newer work. Do not use an old balance to admit a ticket.
 
-Use `python -m scripts.deliberation status` in the [registered source](DELIBERATION_DATA.md). With no live worker or unsettled charge, inspect before another admission. The next slice is training through 62,761. Only the fixed 76,369 assessment, matched probes, independent research panel and closing verification can determine the outcome. The practical fallback remains revised 40,783.
+Use `python -m scripts.deliberation status` in the [registered source](DELIBERATION_DATA.md). With no live worker or unsettled charge, inspect before another admission. The current slice runs through 62,761. Only the fixed 76,369 assessment, matched probes, independent research panel and closing verification can determine the outcome. The practical fallback remains revised 40,783.
 
 ## Registered successor
 

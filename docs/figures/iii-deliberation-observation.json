@@ -1,0 +1,65 @@
+{
+  "applied": 53767,
+  "archive": "260d93228674db6740b3927e1550aeeb22f54fc4852f7e1feecdd5fadb7a65d2",
+  "blocks": 11,
+  "candidate": "3cd3a796ea88ec893bb00e2ce90b25a6e1b1b8cb3685157c82b1b73a719bdf9a",
+  "checkpoint": "e29fd962a45929763d96a3416104bb7bd5c694aa032a85040e6dcaa058d16bf2",
+  "clock": {
+    "elapsed_left": 97196.88889503479,
+    "interrupted_reserve": 15,
+    "left": 72628.90020795801,
+    "spent": 6556.09979204199
+  },
+  "cursor": {
+    "event_steps": 4904,
+    "stage": 1,
+    "start_event": 2352,
+    "start_text": 25879,
+    "text_steps": 48847
+  },
+  "deadline": 1797658678,
+  "decision": "f30623aee97045eee4b40c447453f5adf400aeebf2523f26e6be845ca6c77c1a",
+  "durable": 53374,
+  "elapsed": 5310.5563828329905,
+  "end": 62761,
+  "identity": "7797c30356d84e8475d422e887e0e7277a3393dff4e5d7b2d4f0a874614e3667",
+  "journal": "ab892a954eaaf6ccd3ddaba8c15b315ec15aee7cd94c9ea0e9909756e8ec0f9c",
+  "ledger": 458,
+  "median": 3191.6954538535238,
+  "memory": {
+    "active": 718072396,
+    "cache": 2148356870,
+    "peak": 2622687637
+  },
+  "natural": 200077312,
+  "rates": [
+    3208.360275114512,
+    3208.0446447566387,
+    3150.6058399375233,
+    3181.1300278437493,
+    3184.3768256839644,
+    3198.6428131190223,
+    3181.9058429494785,
+    3191.6954538535238,
+    3188.8619124813335,
+    3217.197908548737,
+    3201.0743148386205
+  ],
+  "reference": 3166.89309673513,
+  "resources": {
+    "battery_percent": 100,
+    "cpu_speed_limit": 100,
+    "free_disk_gib": 144.52954483032227,
+    "memory_free_percent": 54,
+    "on_ac": true,
+    "swap_used_mib": 791.06,
+    "thermal_warning": false
+  },
+  "revision": "298bbff278a5c3d46d45ad2fb93d0d6529102e16",
+  "row_seconds": 5297.350233000005,
+  "sampled": "2026-12-18T02:38:01.111105+00:00",
+  "start": 49289,
+  "version": "iii-deliberation-observation",
+  "window": "e5f13c1f2626eef2acaf8a6656dfa01b26a3b18c269768f933d07463e2000aee",
+  "worker": "57b74780a11e6bc09b48c24f4a7f7d4c4b4bd1954f37c8a6bc38cca55ce97532"
+}

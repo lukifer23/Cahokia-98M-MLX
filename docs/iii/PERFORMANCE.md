@@ -1,5 +1,23 @@
 # Cahokia III engineering measurements
 
+## Deliberation at 200 million text targets
+
+At 02:38:01 UTC on December 18, the worker reported 53,767 applied updates and 53,374 saved, with 200,077,312 cumulative text targets. This is 21.18% of the full plan. The [status archive summary](../figures/iii-deliberation-observation.json) captures the latest signed speed reading in each of the first 11 complete blocks, through 53,561. Another 206 updates were outside those blocks.
+
+| Synchronized natural targets/s | Rate |
+| --- | ---: |
+| Registered reference | 3,166.89 |
+| First block, including 128 qualification updates | 3,208.36 |
+| Minimum | 3,150.61 |
+| Median | 3,191.70 |
+| Latest complete | 3,201.07 |
+| Investigate at or below | 3,008.55 |
+| Slow block at or below | 2,850.20 |
+
+Each block includes 360 text and 40 procedural updates. Ten blocks fell entirely within row 458. No block reached either threshold. The readings give no evidence of a sustained slowdown over this interval. Cold execution, validation and checkpoint costs require the closed receipts.
+
+Row 458 alone added 16,506,880 natural targets over 5,310.56 worker seconds, approximately 3,108 targets/s including overhead. The open ledger had sampled 5,297.35 seconds. Its clock updates separately, so final charged throughput must wait for closure. The snapshot showed AC, 2.443 GiB peak MLX allocation, 54% free memory, 791.06 MiB swap, 144.53 GiB physically free and no thermal warning. These are training observations. Capability comparisons require the fixed assessment.
+
 ## Deliberation migration and qualification
 
 The [registered comparison](DELIBERATION_PROTOCOL.md) uses a 3,166.8931 targets/s reference. It rephases the last 8,000 incoming applications to the actual migration cut. The first 128 applications form part of the first performance block. None of the 400-update blocks is complete at this early snapshot.

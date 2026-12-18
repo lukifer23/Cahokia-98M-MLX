@@ -1,5 +1,7 @@
 # Cahokia research figures
 
+**III.2 at 200 million cumulative text targets.** The [status observation](iii-deliberation-observation.json) covers the open row 458 at 02:38:01 UTC. [Interpretation](../iii/PERFORMANCE.md#deliberation-at-200-million-text-targets) includes the first 11 complete blocks. Reproduce it with `uv run --frozen python -m scripts.iii_deliberation_observation | cmp - docs/figures/iii-deliberation-observation.json`. Private reconstruction uses `--saved` with the original archive containing the status object and one worker report per completed block. It never reads an active journal.
+
 **Binding and State Correction.** [Sealed material and pause](iii-binding-pause.json) · [Qualification](iii-binding-qualification.json) · [Row 453 observation](iii-binding-status.json) · [Coverage and historical routing](iii-binding-coverage.json) · [Interpretation](../iii/EVALUATION.md#what-the-binding-panels-can-distinguish) · [Reproduction](../iii/COVERAGE.md).
 
 **Supplemental program checks.** [WASM stress counts](iii-reduction-audit.json) · [Analysis and reproduction](../iii/PROGRAM_AUDIT.md).
