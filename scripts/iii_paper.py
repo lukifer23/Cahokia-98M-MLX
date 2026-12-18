@@ -15,6 +15,7 @@ import subprocess
 import tempfile
 
 from cahokia.iii.artifacts import check
+from scripts.iii_deliberation_review import clean_numeric
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / "docs/figures"
@@ -32,6 +33,7 @@ SOURCES = {
 HISTORY = tuple(SOURCES)
 SOURCES.update(
     {
+        "iii-deliberation-review": "3fc942413c513f57d412740495f96a318672badd1586a0ffc162aaf94f305300",
         "iii-deliberation-training": "8e05fecb96dbf39194da2ce69ca296fcad8f747e15796d18743662718791bc7a",
         "iii-deliberation-quarter": "99a0b84591e70669eac613d4b6e084889bf5ee2ecaf64155e2ea8f6ba822982a",
         "iii-deliberation-segment": "73d96063bfbb9594a9889b8da3f4eb7fcb000320468871ba0ca41b0819ae74f4",
@@ -103,8 +105,8 @@ b.good{color:#076d64}b.bad{color:#a24020}
 .key span:before{content:'';display:inline-block;height:10px;width:10px;background:var(--c);margin-right:7px}
 .stats{display:flex;margin:15px 0 8px;border-top:1px solid #b1c8ca;padding:10px 0 5px;gap:18px}
 .cover .stats{margin:22px 0 10px;padding:17px 0}
-section:last-child .left td{padding:4px 7px}
-section:last-child .fine{font-size:14px;line-height:1.34}
+section:nth-last-child(-n+2) .left td{padding:4px 7px}
+section:nth-last-child(-n+2) .fine{font-size:14px;line-height:1.34}
 section:last-child .keyline{font-size:14px}
 .index{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;margin:8px 0 12px}
 .index a{padding:5px 0 6px;color:#1f5b60;border-bottom:1px solid #cfdddb;display:flex;justify-content:space-between;
@@ -151,6 +153,7 @@ def svg(h, body, label):
 
 
 def legend(*items):
+    require(all(c.startswith("#") and not t.startswith("#") for c, t in items))
     return (
         '<div class="key">'
         + "".join(f'<span style="--c:{c}">{t}</span>' for c, t in items)
@@ -217,23 +220,23 @@ def bars(rows, colors=(SOFT, TEAL), pitch=53):
     return svg(h, s, "Paired success counts using identical denominators")
 
 
-def forest(rows):
+def forest(rows, ticks=range(-40, 81, 20)):
     """Paired percentage point effects. One bootstrap draw retains the entire scenario."""
 
     def scale(f):
-        return 222 + (f + 0.4) * 321 / 1.2
+        return 222 + (100 * f - ticks[0]) * 321 / (ticks[-1] - ticks[0])
 
     s = ""
     h = 28 + 35 * len(rows)
-    for i in range(-2, 5):
-        x = scale(i / 5)
+    for i in ticks:
+        x = scale(i / 100)
         s += line(x, 22, x, h - 7, INK if i == 0 else LINE, 1.4 if i == 0 else 1)
-        s += txt(x, 12, str(i * 20).replace("-", "−"), SOFT, 12, "middle")
+        s += txt(x, 12, str(i).replace("-", "−"), SOFT, 12, "middle")
     s += txt(698, 12, "Change  [95% range]", SOFT, 12, "end")
     for i, (label, r) in enumerate(rows):
         a, b = r["interval"]
         d = r["delta"]
-        require(-0.4 <= a <= d <= b <= 0.8)
+        require(ticks[0] / 100 <= a <= d <= b <= ticks[-1] / 100)
         c = TEAL if a > 0 else RUST if b < 0 else SOFT
         y = 37 + i * 35
         s += txt(0, y + 5, label, INK, 14.5)
@@ -340,7 +343,13 @@ def read():
     return parent, result, training, end, audit, coverage, models, transition
 
 
-def cover(status, summary):
+def cover(status, summary, review):
+    candidate = review["panels"]["standard"]["candidate"]
+    require(
+        clean_numeric(candidate) == 523
+        and candidate["numeric"]["exact"] == 524
+        and review["arithmetic"]["counts"]["autonomous/all"]["supported_exact"] == 896
+    )
     # The peaks echo the three passes through the same recurrent pair.
     s = rect(0, 0, 700, 191, INK, 6)
     for col in range(39):
@@ -366,14 +375,23 @@ def cover(status, summary):
         "<h1>When should a small<br>language model calculate?</h1>"
         '<p class="lead">Cahokia III.2 · Deliberation<br>Learning to choose the right numbers before calling a calculator.</p>'
         + svg(191, s, "The recurrent model writes one bounded program and reads its return")
-        + '<p class="summary">On a single laptop, Cahokia learned to read a correct numerical return almost perfectly. Its harder problem was deciding when to call the calculator and which values still applied after a correction.</p>'
+        + '<p class="summary">III.2 solved all 896 arithmetic challenges on one laptop. After a correction to a record, it often used the newest number twice. More practice and an extra pass before calculation did not solve that problem.</p>'
         + stats(
-            ("1,472 / 1,472", "Correct answers with a verified number supplied"),
-            ("843 / 1,408", "Supported exact answers when the model had to compute"),
-            ("0 / 64", "Current sums correct in both orders of the same facts"),
+            (
+                ratio(candidate["verified"]["exact"], 1472),
+                "Correct answers with a verified number supplied",
+            ),
+            (
+                ratio(candidate["counts"]["joint"], 1408),
+                "Supported exact answers under the original rule",
+            ),
+            (
+                ratio(review["display_and_clock"]["display"]["sum"]["both"], 64),
+                "Current sums correct in both orders of the same facts",
+            ),
         )
         + caption(
-            "Three different tests of the historical III.1 model at update 76,369. Each score uses its own denominator. The first measures reading, the second the entire task and the third stability under reversal."
+            "Three different tests of III.2 at update 76,369. Each score uses its own denominator. The first measures reading, the second the entire task and the third stability under reversal."
         )
         + '<p class="fine"><b>Goal</b> &nbsp; Build a useful language and Python model on one laptop. The new model reached 283,398,144 of 944,656,384 planned text targets. Each target is one opportunity to predict the next token, a piece of text.</p>'
         + f'<p class="keyline"><b>In this edition</b> &nbsp; {summary}</p>'
@@ -1483,6 +1501,278 @@ def method_page():
     )
 
 
+def endpoint_panels(base, train, review):
+    """Use the fixed native comparison. Check all branches before drawing the figures."""
+    result = {}
+    a = review["attempt"]
+    require(
+        review["job"] == "review"
+        and a["source"] == train["attempts"][-1]["source"]
+        and a["run"] == train["run"]
+        and a["incoming"] == a["checkpoint"] == train["proof"]["checkpoint"]
+        and a["applied"] == a["durable"] == train["through"] == 76369
+        and a["chain"] == train["proof"]["continuity"]
+        and a["before"] == train["attempts"][-1]["after"]
+    )
+    for split in ("standard", "transfer"):
+        models = {**base["panels"][split], **review["panels"][split]}
+        require(
+            len({v["checkpoint"] for v in models.values()}) == 4
+            and models["candidate"]["checkpoint"] == a["checkpoint"]
+        )
+        for name, step in (
+            ("parent", 40783),
+            ("transition", 49161),
+            ("control", 76369),
+            ("candidate", 76369),
+        ):
+            q = models[name]
+            require(
+                q["update"] == step
+                and q["numeric"]["n"] == 896
+                and q["counts"]["direct"] == 1216
+                and q["counts"]["required"] == 1408
+                and q["verified"]["n"] == 1472
+                and q["families"]["records"]["required"] == 128
+            )
+            if name == "candidate":
+                continue
+            for task, roots, n, key in (
+                ("numeric", 336, 896, clean_numeric),
+                ("current", 64, 128, lambda r: r["families"]["records"]["joint"]),
+            ):
+                v = review["comparisons"][split][name]["pairs"][task]
+                x, y = v["rows"], v["roots"]
+                require(
+                    x["n"] == y["presentations"] == n
+                    and y["n"] == roots
+                    and x["before"] == key(q)
+                    and x["after"] == key(models["candidate"])
+                    and x["before"] + x["gains"] == x["after"] + x["losses"]
+                    and sum(x[t] for t in ("gains", "losses", "ties")) == n
+                )
+        result[split] = models
+    return result
+
+
+def endpoint_page(models, review):
+    rows = []
+    effects = []
+    for split, label in (("standard", "Standard"), ("transfer", "Transfer")):
+        p = models[split]
+        for metric, den, key in (
+            ("Number lookups", 896, clean_numeric),
+            ("Current calculations", 128, lambda a: a["families"]["records"]["joint"]),
+            ("All supported", 1408, lambda a: a["counts"]["joint"]),
+            ("Unnecessary calls", 1216, lambda a: a["counts"]["false"]),
+        ):
+            row = [number(key(p[arm])) for arm in ("parent", "transition", "control", "candidate")]
+            rows.append((label + " · " + metric, number(den), *row[:-1], f"<b>{row[-1]}</b>"))
+        for key, task in (("numeric", "lookups"), ("current", "current math")):
+            effects.append(
+                (
+                    label + " · " + task,
+                    review["comparisons"][split]["control"]["pairs"][key]["roots"],
+                )
+            )
+    return (
+        header(
+            "18 &nbsp; / &nbsp; Native assessment",
+            "How did III.2 compare?",
+            "The last two columns compare models that trained on the same amount of text. The transition marks where we changed both the model and the practice tasks.",
+        )
+        + table(
+            (
+                "Task",
+                "Out of",
+                "Parent<br>40,783",
+                "Transition<br>49,161",
+                "Control<br>76,369",
+                "III.2<br>76,369",
+            ),
+            rows,
+            "compact",
+        )
+        + caption(
+            "Fewer unnecessary calls are better. Of 524 correct Standard number lookups, one followed an unnecessary call. That leaves 523 clean answers. The calculation rows use the original program rule and require a correct, finished answer."
+        )
+        + "<h3>How much changed at equal text exposure?</h3>"
+        + forest(effects, range(-15, 16, 5))
+        + caption(
+            "III.2 minus the control, in percentage points. Each 95% interval comes from 2,000 paired draws of whole scenarios. We keep all questions from one scenario together. The lookup test has 336 scenarios and the calculation test has 64."
+        )
+        + note(
+            "<strong>Recovery fell short.</strong> Both Standard intervals include zero. III.2 needed at least 651 clean lookups and 90 current calculations, with no unnecessary calls on either panel."
+        )
+        + caption(
+            "Each model followed one training path. These intervals describe variation across scenarios. They cannot tell us how much results would change across training runs."
+        )
+    )
+
+
+def programs_page(models):
+    left, right = (models["standard"][k] for k in ("control", "candidate"))
+    rows = []
+    for key, title in (
+        ("action", "Single operations"),
+        ("records", "Updated records"),
+        ("register", "Earlier results"),
+        ("edit", "Edited programs"),
+        ("invariance", "Irrelevant changes"),
+        ("reduction", "Lists of numbers"),
+        ("integrated", "Time and arithmetic"),
+    ):
+        x, y = left["families"][key], right["families"][key]
+        require(x["required"] == y["required"])
+        rows.append((title, x["joint"], y["joint"], x["required"]))
+    for j, arm in enumerate((left, right), 1):
+        require(
+            sum(item[j] for item in rows) == arm["counts"]["joint"]
+            and sum(item[3] for item in rows) == 1408
+        )
+    flow = right["details"]["stages"]["all"]
+    steps = [
+        flow.get(k, 0)
+        for k in (
+            "declined",
+            "invalid",
+            "wrong_value",
+            "accidental",
+            "other_unsupported",
+            "reader",
+            "success",
+        )
+    ]
+    require(sum(steps) == 1408 and steps[-1] == right["counts"]["joint"])
+    evidence = []
+    for split, title in (("standard", "Standard"), ("transfer", "Transfer")):
+        p = models[split]["candidate"]
+        q = p["all_programs"]["autonomous/all"]
+        require(
+            q["historical"] == p["counts"]["joint"]
+            and q["n"] == 1408
+            and q["proven"] + q["finite"] <= 1408
+        )
+        evidence.append(
+            (
+                title,
+                number(q["historical"]),
+                number(q["proven"]),
+                number(q["finite"]),
+                number(p["proof"]["autonomous/all"].get("exact/inequivalent", 0)),
+            )
+        )
+    return (
+        header(
+            "19 &nbsp; / &nbsp; Calculator use",
+            "Which calculations worked?",
+            "Each bar counts questions where the model chose to call, ran a supported program and finished with the correct answer. These are the original Standard scores.",
+        )
+        + legend((SOFT, "III.1 control"), (TEAL, "III.2"))
+        + bars(rows, pitch=45)
+        + "<h3>Where the new model lost answers</h3>"
+        + table(
+            ("No call", "Invalid run", "Wrong number", "Unsupported", "Reading or stop", "Success"),
+            [(steps[0], steps[1], steps[2], steps[3] + steps[4], steps[5], number(steps[6]))],
+        )
+        + caption(
+            "We count the first failed step. On a separate test that supplies the correct result, the control read 1,472 / 1,472 and III.2 read 1,471 / 1,472."
+        )
+        + "<h3>Checking the same programs more closely</h3>"
+        + table(
+            ("III.2", "Original", "Proven", "Finite tests only", "Credited but disproved"), evidence
+        )
+        + caption(
+            "All columns require a correct, finished answer. Proof means the exact program or a structural equivalent. Finite agreement is weaker. Counterexamples disprove one credited program on Standard and ten on transfer."
+        )
+    )
+
+
+def order_page(models, review):
+    p = models["standard"]["candidate"]
+    display = review["display_and_clock"]["display"]
+    rows = []
+    for op, title, minimum in (("sum", "Addition", 32), ("difference", "Ordered subtraction", 54)):
+        g = display[op]
+        require(
+            g["n"] == 64
+            and g["original"] == g["original_only"] + g["both"]
+            and g["swapped"] == g["swapped_only"] + g["both"]
+        )
+        rows.append(
+            (
+                title,
+                g["original"],
+                g["swapped"],
+                g["both"],
+                64 - g["original_only"] - g["swapped"],
+                minimum,
+            )
+        )
+    require(sum(row[1] for row in rows) == p["families"]["records"]["joint"])
+    state = review["state"]
+    columns = []
+    for split, label in (("development", "Standard"), ("transfer", "Transfer")):
+        m = state[split]
+        require(m["n"] == 256)
+        columns.append(
+            (
+                label,
+                m["original_changed"],
+                m["original_other"],
+                m["current_changed"],
+                m["current_other"],
+                m["all_four"],
+            )
+        )
+    clocks = []
+    for family, label in (("time", "Time only"), ("integrated", "Time and arithmetic")):
+        for case in ("at least", "below"):
+            row = p["details"]["clock"][family + "/" + case]
+            require(row["roots"] == 32)
+            clocks.append(
+                (
+                    label + " · " + case,
+                    *(row[k] for k in ("before", "equal", "after", "missing", "complete")),
+                )
+            )
+    return (
+        header(
+            "20 &nbsp; / &nbsp; State and time",
+            "Does the answer survive a change?",
+            "We kept the meaning fixed and reversed the order of the facts. A robust calculation must work both ways. We also kept the words fixed and changed the clock.",
+        )
+        + "<h3>Correct calculations across 64 pairs of displays</h3>"
+        + table(("Standard", "Original", "Reversed", "Both", "Neither", "Both needed"), rows)
+        + caption(
+            "On the original displays III.2 chose addition on all 64 sums. In 37 of them it pointed to the latest value twice. It made the same choice on 43 of 64 transfer sums."
+        )
+        + "<h3>Can the model recall what changed?</h3>"
+        + table(
+            (
+                "64 scenarios",
+                "Old<br>changed",
+                "Old<br>other",
+                "Now<br>changed",
+                "Now<br>other",
+                "All four",
+            ),
+            columns,
+        )
+        + caption(
+            "Each scenario asks for the earlier and current values of a revised record and an untouched record. The final column requires all four clean answers in that same scenario."
+        )
+        + "<h3>Crossing a time limit</h3>"
+        + table(("32 scenarios each", "Before", "Equal", "After", "Missing", "All four"), clocks)
+        + caption(
+            "For ‘at least’, the answer should switch when elapsed time reaches the threshold. ‘Below’ requires the reverse. The last column counts entire scenarios including the missing reading."
+        )
+        + note(
+            "<strong>Why count the group?</strong> A model that recognizes missing time and always chooses the more common answer when time is present can score three out of four. It would fail every complete transition."
+        )
+    )
+
+
 def sources_page():
     docs = [
         ("History", "MODEL_CARD.md", "Model card and earlier generations"),
@@ -1516,10 +1806,24 @@ def sources_page():
             "Incoming performance and stronger program checks",
         )
     )
+    docs.extend(
+        [
+            (
+                "Speed and storage",
+                "docs/iii/DELIBERATION_TRAINING.md",
+                "Training, checkpoint checks and costs at 30%",
+            ),
+            (
+                "Native comparison",
+                "docs/iii/DELIBERATION_REVIEW.md",
+                "Scores, transfers and the new program audit",
+            ),
+        ]
+    )
     href = [(title, reference(path, label)) for title, path, label in docs]
     return (
         header(
-            "18 &nbsp; / &nbsp; Research record",
+            "21 &nbsp; / &nbsp; Methods and sources",
             "How to check the findings",
             "Use the links below to inspect the methods, data summaries and code.",
         )
@@ -1529,6 +1833,21 @@ def sources_page():
         '<p class="fine">We combined recurrent layers and a learned writer and reader in Apple MLX. Muon and AdamW updated the weights. '
         + reference("docs/training-plan.md", "Training plan and research references")
         + ".</p>"
+        + "<h3>What these measurements can establish</h3>"
+        + "<p>Two training histories share a common ancestor and the same later text. They differ in practice examples, calculation timing and learned components. A gain measures the combination. A loss can also have several causes.</p>"
+        + note(
+            "<strong>What stays private?</strong> We share code, counts, thresholds and checksums. Training text, weights, evaluation questions, individual answers and raw generations stay on the original computer. The protected final evaluation remains sealed."
+        )
+    )
+
+
+def inputs_page():
+    return (
+        header(
+            "22 &nbsp; / &nbsp; Research record",
+            "Reproducing the evidence",
+            "Each link opens the aggregate that supplied a figure or table. The code checks the full digital fingerprint of each file. The first 16 characters are shown here for comparison.",
+        )
         + "<h3>Public inputs and identity prefixes</h3>"
         + '<div class="index">'
         + "".join(
@@ -1539,6 +1858,40 @@ def sources_page():
         + caption(
             "The builder checks each full digest. Repeating the experiments requires private data and model files."
         )
+        + "<h3>How to read or rebuild the draft</h3>"
+        + "<p>Use the public files and the paper source below to reproduce the tables and diagrams. The project records give the exact steps for replaying the aggregate checks. Independent reconstruction from the raw evidence requires the private files.</p>"
+        + table(
+            ("Resource", "Open on GitHub"),
+            [
+                (
+                    "Paper",
+                    reference(
+                        "docs/figures/README.md#deliberation-research-draft",
+                        "Rendering and verification instructions",
+                    ),
+                ),
+                (
+                    "Research",
+                    reference(
+                        "docs/iii/OPERATIONS.md#reproducing-deliberation-milestones",
+                        "Replay the milestone summaries",
+                    ),
+                ),
+                (
+                    "Independent tests",
+                    reference(
+                        "docs/iii/GENERALIZATION.md", "Evaluation design and shortcut controls"
+                    ),
+                ),
+                (
+                    "Code",
+                    reference(
+                        "scripts/deliberation/spec.py", "Architecture and migration inventory"
+                    ),
+                ),
+            ],
+            "left",
+        )
         + f'<p class="keyline"><a href="{REPO}">github.com/lukifer23/Cahokia-98M-MLX</a> &nbsp; · &nbsp; '
         + reference("scripts/iii_paper.py", "Paper source")
         + "</p>"
@@ -1548,12 +1901,15 @@ def sources_page():
 def pages():
     p, r, t, e, a, b, m, z = read()
     data, base, move, q = transition_records(z)
+    review = load("iii-deliberation-review")
+    observations = endpoint_panels(base, load("iii-deliberation-training"), review)
     return [
         (
             "Working paper",
             cover(
                 "18 December 2026",
-                "What the new model inherited and the cost of reaching 30% of the text plan.",
+                "Native results at 30% exposure. The model missed the recovery targets.",
+                review,
             ),
         ),
         ("Background", history()),
@@ -1580,7 +1936,11 @@ def pages():
             ),
         ),
         ("Evaluation design", method_page()),
+        ("Matched results", endpoint_page(observations, review)),
+        ("Program verification", programs_page(observations)),
+        ("State and time", order_page(observations, review)),
         ("Notes and references", sources_page()),
+        ("Evidence index", inputs_page()),
     ]
 
 

@@ -2,6 +2,7 @@
 
 import argparse
 from contextlib import contextmanager
+from contextvars import ContextVar
 from functools import partial
 from datetime import datetime
 from itertools import product
@@ -89,7 +90,11 @@ def closed(rows, i):
         and rec["seconds"] == row["seconds"],
         "broken ledger",
     )
-    return ticket_summary(p, obj, rec, row, close)
+    summary = ticket_summary(p, obj, rec, row, close)
+    if p["job"] in release.POST:
+        restore = check(read_json(c.folder() / "restored" / f"{i}.json"), summary["restore"])
+        summary["restore_seconds"] = restore["seconds"]
+    return summary
 
 
 def ticket_summary(p, obj, rec, row, close):
@@ -174,6 +179,19 @@ def verify_attempt(a, job, ledger):
             and a["run"] == spec.LINEAGE
             and a["from_update"] == a["to_update"] == spec.BASE,
             "transition moved",
+        )
+    if job in release.POST:
+        train = public("training")
+        end = train["proof"]
+        verify_restore(a, end)
+        require(
+            a["from_update"] == a["applied"] == a["to_update"] == spec.END
+            and a["run"] == train["run"]
+            and a["origin"] == train["origin"]
+            and a["incoming"] == a["checkpoint"]
+            and a["chain"] == end["continuity"]
+            and a["schedule"] == fingerprint([]),
+            "unbound endpoint receipt",
         )
     if job == "prepare":
         require(
@@ -445,11 +463,35 @@ REPORTS = {
     "qualification": (partial(train.training, through=release.COVER), train.verify_training),
     "segment": (partial(train.training, through=spec.BASE + 13600), train.verify_training),
     "training": (partial(train.training, through=spec.END), train.verify_training),
+    "review": (partial(review.gather, job="review"), partial(review.verify_native, job="review")),
 }
 
 
+_digests = ContextVar("replay_digests", default=None)
+
+
+@contextmanager
+def replay():
+    """Verify each public dependency once within a replay. Retain no records between calls."""
+    if _digests.get() is not None:
+        yield
+        return
+    token = _digests.set({})
+    try:
+        yield
+    finally:
+        _digests.reset(token)
+
+
+@replay()
 def public(name):
-    record = REPORTS[name][1](read_json(FIGURES / f"iii-deliberation-{name}.json"))
+    # Reread each file even on reuse. Reject a changed, redirected or ambiguous input and
+    # keep a caller's local edits from affecting other readers in the same reconstruction.
+    checked = _digests.get()
+    source = read_json(FIGURES / f"iii-deliberation-{name}.json")
+    if name in checked:
+        return check(source, checked[name])
+    record = REPORTS[name][1](source)
     boundaries = {
         "qualification": release.COVER,
         "segment": spec.BASE + 13600,
@@ -457,6 +499,7 @@ def public(name):
     }
     if name in boundaries and record["through"] != boundaries[name]:
         raise ValueError("wrong milestone")
+    checked[name] = record["identity"]
     return record
 
 
@@ -465,12 +508,16 @@ def main():
     parser.add_argument("name", choices=REPORTS)
     parser.add_argument("--private", action="store_true")
     args = parser.parse_args()
-    if args.private:
-        build, verify = REPORTS[args.name]
-        with idle() as snapshot:
-            record = verify(build(*snapshot))
-    else:
-        record = public(args.name)
+    # Keep the command and all of its imported dependencies in the same replay.
+    from scripts import iii_deliberation_report as core
+
+    with core.replay():
+        if args.private:
+            build, verify = REPORTS[args.name]
+            with idle() as snapshot:
+                record = verify(build(*snapshot))
+        else:
+            record = core.public(args.name)
     print(json.dumps(record, sort_keys=True, indent=2, allow_nan=False))
 
 

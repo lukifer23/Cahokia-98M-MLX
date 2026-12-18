@@ -15,7 +15,7 @@ Use a separate reporting checkout. The public path uses only aggregate inputs. T
 ```sh
 set -e
 set -o pipefail
-for name in preparation baseline migration qualification segment training
+for name in preparation baseline migration qualification segment training review
 do
   uv run --frozen python -m scripts.iii_deliberation_report "$name" | cmp - "docs/figures/iii-deliberation-$name.json"
 done
@@ -26,7 +26,7 @@ do
     uv run --frozen python -m scripts.iii_deliberation_resources "$milestone" "$kind" | cmp - "docs/figures/iii-deliberation-$milestone-$kind.json"
   done
 done
-uv run --frozen python -m unittest tests.iii.test_deliberation_report tests.iii.test_deliberation_training
+uv run --frozen python -m unittest tests.iii.test_deliberation_report tests.iii.test_deliberation_training tests.iii.test_deliberation_review
 ```
 
 Add `--private` after the report name for idle reconstruction. These commands have no admission or inference path. They use the original records without changing earlier scoring thresholds. The [read-only baseline](DELIBERATION_BASELINE.md), [input audit](DELIBERATION_DATA.md) and [native checks](PERFORMANCE.md#deliberation-migration-and-qualification) have separate scopes.

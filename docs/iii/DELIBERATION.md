@@ -12,7 +12,7 @@
 | Journal | `65c8520fff140ec3310fbd808dd944604f0b403f493a1d851a7c681deca6b58f` |
 | Ledger through 459 | `90a3907cc22b285a2d2470707d2e9278764fe57903b685bcdd7bf992b6656be1` |
 
-The [native assessment](DELIBERATION_PROTOCOL.md#decision) started on row 460. Its next operations are the two matched probes, both research panels and independent verification. Use `python -m scripts.deliberation status` in the clean registered checkout. Only observe while either lock is held. The practical fallback remains revised 40,783.
+The [native assessment](DELIBERATION_REVIEW.md) closed on row 460 at 10:19:25 UTC. Clean numerical retrieval reached 523/896 Standard and 562/896 transfer. The [recovery rules](DELIBERATION_PROTOCOL.md#decision) preclude advancement. The two matched probes, both research panels and independent verification still matter for diagnosing the shortfall. Use `python -m scripts.deliberation status` in the clean registered checkout. Only observe while either lock is held. The practical fallback remains revised 40,783.
 
 ## Registered successor
 

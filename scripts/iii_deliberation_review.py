@@ -13,7 +13,7 @@ from scripts import (
 from scripts.binding import analysis
 from scripts.confluence_analysis import standard
 from scripts.deliberation import judgement, spec, custody as c
-from scripts.retention import diagnostics, book, judgment
+from scripts.retention import development, diagnostics, book, judgment
 
 
 def historical(x):
@@ -118,6 +118,26 @@ def native(record, split, summary, programs, archived=None, tag=None):
     return out
 
 
+def clean_numeric(panel):
+    """Count paired direct retrieval. Correct answers after a false call are exact only."""
+    direct = panel["details"]["direct"]
+    rows = [v for k, v in direct.items() if k not in ("all", "time", "integrated")]
+    n = sum(v["n"] for v in rows)
+    clean = sum(v["clean"] for v in rows)
+    called_exact = sum(v["called_exact"] for v in rows)
+    if (
+        n != 896
+        or n != panel["numeric"]["n"]
+        or clean + called_exact != panel["numeric"]["exact"]
+        or clean + direct["time"]["clean"] + direct["integrated"]["clean"]
+        != panel["counts"]["clean"]
+        or called_exact + direct["time"]["called_exact"] + direct["integrated"]["called_exact"]
+        != direct["all"]["called_exact"]
+    ):
+        raise ValueError("numeric answers do not reconcile with actual calls")
+    return clean
+
+
 def validate_panel(out, split, tag=None):
     d = out["details"]
     cases.verify(d)
@@ -215,8 +235,30 @@ def gather(rows, w, x, job="baseline"):
             arms[arm] = native(record, split, s, programs, observed, None if arm == target else arm)
         panels[name] = arms
         comparisons[name] = {arm: compare(subjects[arm][i], new) for arm in anchors}
+    additional = {}
+    if job == "review":
+        r = data["development"]
+        additional = dict(
+            foundation=r["standard"]["official"],
+            companion=core.fields(
+                r["companion"], "checks passed language verified_long joint_per_scenario"
+            ),
+            patterns=r["patterns"],
+            previous=r["paired"],
+            transitions=r["transitions"],
+            corrected_records=r["records"]["corrected"],
+            strata={
+                split: core.fields(
+                    a, "action_pairs competency conditions numeric temporal_and_state"
+                )
+                for split, a in (("standard", r["standard"]), ("transfer", data["transfer"]))
+            },
+            records=r["records"]["elementary"],
+            focus_change={key: r["focus"][key]["paired"] for key in ("base3", "names3")},
+        )
     return sign(
         dict(
+            **additional,
             version="deliberation-native-v1",
             job=job,
             window=w["identity"],
@@ -242,6 +284,57 @@ def baseline(rows, w, x):
     return gather(rows, w, x)
 
 
+def inherited(z):
+    """Rebuild the historical verifier inputs without duplicating published panels."""
+    reports = {}
+    for name in ("standard", "transfer"):
+        v = z["panels"][name]["candidate"]
+        extra = z["strata"][name]
+        if (
+            set(extra)
+            != set("action_pairs competency conditions numeric temporal_and_state".split())
+            or extra["numeric"]["direct"]["all"] != v["numeric"]
+            or extra["conditions"]["verified"] != v["verified"]
+        ):
+            raise ValueError("inconsistent native strata")
+        reports[name] = dict(
+            extra,
+            identity=v["identity"],
+            primary=v["primary"],
+            language=v["language"],
+            counts=dict(total=v["counts"], family=v["families"]),
+            roots=v["roots"],
+            presentations=v["n"],
+        )
+    trial = reports["standard"]
+    trial["official"] = z["foundation"]
+    development.old.verify_denominators(reports["transfer"], 5696)
+    focus = {
+        k: dict(v, **({"paired": z["focus_change"][k]} if k in z["focus_change"] else {}))
+        for k, v in z["focus"].items()
+    }
+    if set(z["focus_change"]) != {"base3", "names3"} or any(
+        r["pooled_relative"] != z["companion"]["language"][domain]
+        for domain, r in z["previous"]["parent"]["language"].items()
+    ):
+        raise ValueError("changed companion comparison")
+    before = development.references()
+    development.check_history(
+        dict(
+            standard=trial,
+            focus=focus,
+            patterns=z["patterns"],
+            decision=dict(z["companion"], official=z["foundation"]),
+            paired=z["previous"],
+            transitions=z["transitions"],
+            longitudinal=z["elementary"],
+        ),
+        before,
+    )
+    development.check_records(z["records"], before["elementary"], trial)
+    development.check_records(z["corrected_records"], before["corrected"], trial)
+
+
 def verify_native(record, job="baseline"):
     from scripts import iii_deliberation_report as core
 
@@ -265,6 +358,28 @@ def verify_native(record, job="baseline"):
         original = z["panels"]
     else:
         original = core.public("baseline")["panels"]
+        train = core.public("training")
+        prev = train["attempts"][-1]
+        if (
+            a["before"] != prev["after"]
+            or a["ledger"] != prev["ledger"] + 1
+            or a["checkpoint"] != train["proof"]["checkpoint"]
+        ):
+            raise ValueError("incorrect native assessment boundary")
+        inherited(z)
+        for stage, key, n in (
+            ("foundation", "criteria", 10),
+            ("elementary", "criteria", 14),
+            ("companion", "checks", 13),
+        ):
+            g = z[stage]
+            if len(g[key]) != n or g["passed"] != all(g[key].values()):
+                raise ValueError("historical criteria changed")
+        if (
+            z["records"]["computations"]["presentations"] != 128
+            or z["records"]["computations"]["n"] != 64
+        ):
+            raise ValueError("incorrect prior evidence")
     expected = {
         "parent": (c.binding.PARENT, 40783),
         "control": (c.binding.CONTROL, 76369),
@@ -293,7 +408,7 @@ def verify_native(record, job="baseline"):
             paired.verify(results["distribution"], pairs)
             for when, which in (("before", original[name][arm]), ("after", group[target])):
                 if (
-                    pairs["numeric"]["rows"][when] != which["numeric"]["exact"]
+                    pairs["numeric"]["rows"][when] != clean_numeric(which)
                     or pairs["current"]["rows"][when] != which["families"]["records"]["joint"]
                 ):
                     raise ValueError("paired observations disagree with marginals")
@@ -316,5 +431,7 @@ def verify_native(record, job="baseline"):
     ):
         raise ValueError("wrong current state denominator")
     return (
-        check(z, "0aebf4f35ef814842b4f47a81e57386b44e81394d048ed51dfe10f44130dc1f2") if early else z
+        check(z, "0aebf4f35ef814842b4f47a81e57386b44e81394d048ed51dfe10f44130dc1f2")
+        if early
+        else check(z, "3fc942413c513f57d412740495f96a318672badd1586a0ffc162aaf94f305300")
     )

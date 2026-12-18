@@ -1,5 +1,7 @@
 # Cahokia research figures
 
+**III.2 native assessment at 76,369.** [Findings and paired comparisons](../iii/DELIBERATION_REVIEW.md) · [Aggregate](iii-deliberation-review.json) · [Replay](../iii/OPERATIONS.md#reproducing-deliberation-milestones).
+
 **III.2 training through 76,369.** [Results](../iii/DELIBERATION_TRAINING.md) · [Training](iii-deliberation-training.json) · [Signed worker samples](iii-deliberation-training-telemetry.json) · [Storage](iii-deliberation-training-storage.json) · [Replay](../iii/OPERATIONS.md#reproducing-deliberation-milestones).
 
 **III.2 at one quarter of planned text.** [Dated report](iii-deliberation-quarter.json) · [Interpretation](../iii/PERFORMANCE.md#deliberation-at-one-quarter). Reproduce with `uv run --frozen python -m scripts.iii_deliberation_observation --quarter | cmp - docs/figures/iii-deliberation-quarter.json`. With `--saved FILE` the original private status archive supplies only the three new blocks. The first 34 come from the verified closed segment. Replaying the cursor identifies the first whole text batch at or past 25%.
@@ -337,7 +339,7 @@ The aggregate SHA-256 is `d2c0f70c013f814d048bb23d1c3d3e3fdd73b4eb7d938140a29828
 
 ## Deliberation research draft
 
-The [December 18 paper](../Cahokia-III-Deliberation.pdf) follows the model from earlier generations through migration, qualification, [training at 62,761](iii-deliberation-segment.json), the [quarter observation](iii-deliberation-quarter.json) and the [30% milestone](iii-deliberation-training.json). Pages 11–12 compare the incoming model with the parent and longer control, with uncertainty across scenarios and the actual addresses selected. Pages 13–16 show the new architecture, exact parameter transfer, practice mix and measured speed. Page 17 puts the two 76,369 models side by side and distinguishes the recurring training checks from the [full assessment](../iii/DELIBERATION_PROTOCOL.md). All figures use local vector graphics. The [builder](../../scripts/iii_paper.py) verifies the full identities of its aggregate inputs and checks counts, denominators, paired changes, costs and checkpoint links. It has no private mode.
+The [December 18 paper](../Cahokia-III-Deliberation.pdf) follows the model from earlier generations through migration, qualification, [training at 62,761](iii-deliberation-segment.json), the [quarter observation](iii-deliberation-quarter.json) and the [30% milestone](iii-deliberation-training.json). Pages 11–12 compare the incoming model with the parent and longer control, with uncertainty across scenarios and the actual addresses selected. Pages 13–16 show the new architecture, exact parameter transfer, practice mix and measured speed. Page 17 puts the two 76,369 models side by side and distinguishes the recurring training checks from the [full assessment](../iii/DELIBERATION_PROTOCOL.md). Pages 18–21 report the [native comparisons](iii-deliberation-review.json), paired intervals, failure analysis and meaning of a correct numerical return. All figures use local vector graphics. The [builder](../../scripts/iii_paper.py) verifies the full identities of its aggregate inputs and checks counts, denominators, paired changes, costs and checkpoint links. It has no private mode.
 
 From the repository root, render the source and optionally print a PDF.
 

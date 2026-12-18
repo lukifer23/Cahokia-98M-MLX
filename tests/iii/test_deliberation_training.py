@@ -193,3 +193,18 @@ class DeliberationTraining(TestCase):
         ):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 resources.check_storage(change(s, key, replacement), t)
+
+    def test_shared_inputs_are_scoped_and_isolated(self):
+        self.assertIsNone(report._digests.get())
+        with report.replay():
+            result = report.public("training")
+            seen = report._digests.get()
+            self.assertEqual(seen["training"], result["identity"])
+            self.assertEqual(seen["segment"], self.s["identity"])
+            result["proof"].clear()
+            self.assertEqual(report.public("training")["proof"]["durable"], 76369)
+            # A different authentic digest must reject a still-well-formed dependency.
+            seen["segment"] = self.q["identity"]
+            with self.assertRaises(ValueError):
+                report.public("segment")
+        self.assertIsNone(report._digests.get())

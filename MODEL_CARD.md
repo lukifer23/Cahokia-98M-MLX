@@ -1,12 +1,14 @@
 # Cahokia model card
 
-## III.2 Deliberation in development
+## III.2 Deliberation at 30% exposure
+
+**Keep the qualified 40,783 checkpoint as the fallback.** The [native evaluation](docs/iii/DELIBERATION_REVIEW.md) measured 523/896 clean Standard lookups and 54/128 correct current computations. Both missed the recovery targets. Against the equal-exposure control III.2 made fewer unnecessary calls and kept 896/896 crossed arithmetic results. It read 1,471/1,472 supplied Standard numbers, yet solved no autonomous reduction with proven support and no complete clock transition. It can repeat the latest number in place of a second operand. These failures limit use for records, time-sensitive decisions and multi-step arithmetic.
 
 [Deliberation](docs/iii/DELIBERATION.md) combines a change to recurrent program commitment and learned addressing with new procedural supervision. It has 82,051,792 parameters. The [migration](docs/iii/DELIBERATION.md) copied 79,968,063 learned parameters exactly and initialized 2,083,729 more. The [incoming III.1 model](docs/iii/DELIBERATION_BASELINE.md) at 49,161 scored 686/896 for clean Standard numerical retrieval and 68/128 for current computation. Its 164 unnecessary transfer calls are a major practical weakness. The old model's measurements do not score the new architecture. The operator has directed early closure of the old comparison, so the partial Binding trajectory cannot establish its originally registered endpoint outcome.
 
 The [illustrated paper](docs/Cahokia-III-Deliberation.pdf) separates three kinds of evidence. The 49,161 assessment tests the model before migration. Exact transfer confirms that compatible weights and optimizer history survived. The 128-update qualification checks execution and recovery. Its 24 correct readings from 24 supplied numbers and 41 normal stops in 41 autonomous responses do not establish success on the full calculation task. The [first 13,600 updates](docs/iii/DELIBERATION_TRAINING.md) brought exposure to 233,234,432 cumulative text targets. Timing and the small recurring health checks cannot establish endpoint performance. The revised 40,783 model remains the qualified fallback.
 
-**Training milestone, December 18 at 09:58:58 UTC.** The [pinned successor](docs/iii/DELIBERATION_TRAINING.md) reached 283,398,144 text targets after 27,208 updates including qualification. The model trained at 3,167.77 targets per charged second on an M3 Pro, with 2.443 GiB peak MLX allocation. It remains experimental. Its Standard, transfer and independent generalization outcomes are pending.
+**Training milestone, December 18 at 09:58:58 UTC.** The [pinned successor](docs/iii/DELIBERATION_TRAINING.md) reached 283,398,144 text targets after 27,208 updates including qualification. The model trained at 3,167.77 targets per charged second on an M3 Pro, with 2.443 GiB peak MLX allocation. It remains experimental. The independent generalization panel tests additional contrasts beyond Standard and transfer.
 
 ## Binding and State Correction concluded early
 

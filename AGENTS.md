@@ -2,7 +2,7 @@
 
 ## Current work · III.2 Deliberation
 
-**III.2 training ended at 76,369 on row 459.** [The 30% milestone](docs/iii/DELIBERATION_TRAINING.md) is pinned. All 27,208 applications are durable. The [assessment sequence](docs/iii/DELIBERATION_PROTOCOL.md#decision) starts with review on row 460. Check [live status](docs/iii/OPERATIONS.md#running-iii2) before acting. No competing worker. Protect the 40,783 fallback, 49,161 source, 76,369 control, successor origin, both rolls and new endpoint. Advancement requires the full decision and independent verification.
+**III.2 training ended at 76,369 on row 459.** [The 30% milestone](docs/iii/DELIBERATION_TRAINING.md) is pinned. All 27,208 applications are durable. [Native review](docs/iii/DELIBERATION_REVIEW.md) closed on row 460 and missed the recovery requirements. Complete the [matched diagnostics, research assessments and independent verification](docs/iii/DELIBERATION_PROTOCOL.md#decision) using fresh decisions. No composition. Check [live status](docs/iii/OPERATIONS.md#running-iii2) before acting. No competing worker. Protect the 40,783 fallback, 49,161 source, 76,369 control, successor origin, both rolls and new endpoint.
 
 **Binding ended on row 453 at 49,161.** The operator requested an early stop during the first segment. The last [verified checkpoint](docs/iii/BINDING_TRAINING.md) is the migration source. No further Binding training, evaluation or approval. Its registered comparison is unscored. Preserve the executable checkouts, pins, rolling pairs and journals. The historical inspector can still suggest training. That suggestion has no authority.
 
