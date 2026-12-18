@@ -124,8 +124,8 @@ The margin compares the call score with the strongest competing token. The proba
 
 | Correct at each offset /128 | Far below | One below | Equal | One above | Far above | Missing | Complete sets |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Written number, III.1 | 35 | 38 | 39 | 39 | 38 | — | 0 |
-| Written number, III.2 | 28 | 30 | 26 | 26 | 28 | — | 0 |
+| Written number, III.1 | 38 | 38 | 39 | 39 | 35 | — | 0 |
+| Written number, III.2 | 26 | 30 | 26 | 26 | 28 | — | 0 |
 | Elapsed time, III.1 | 0 | 0 | 128 | 128 | 128 | 128 | 0 |
 | Elapsed time, III.2 | 55 | 54 | 73 | 74 | 75 | 128 | 1 |
 

@@ -186,6 +186,42 @@ class DeliberationResult(TestCase):
             + [[entry[key] for entry in inventories] for key in ("allocated", "inodes", "links")],
         )
 
+    def test_offset_columns_match_the_recorded_direction(self):
+        from scripts.iii_deliberation_panel import OFFSETS
+
+        self.assertEqual(OFFSETS, ("far_below", "below", "equal", "above", "far_above", "missing"))
+        article = (report.FIGURES.parent / "iii/DELIBERATION_RESULTS.md").read_text()
+        table = article.split("| Correct at each offset /128 |", 1)[1].split("\n\n", 1)[0]
+        rows = [[s.strip() for s in line.strip("|").split("|")] for line in table.splitlines()]
+        self.assertEqual(
+            rows[0][1:],
+            [
+                "Far below",
+                "One below",
+                "Equal",
+                "One above",
+                "Far above",
+                "Missing",
+                "Complete sets",
+            ],
+        )
+        expected = []
+        for family, label in (("threshold", "Written number"), ("elapsed", "Elapsed time")):
+            for arm, model in (("control", "III.1"), ("candidate", "III.2")):
+                groups = self.p[arm]["boundary"]["groups"][f"{family}/all"]
+                self.assertEqual(groups["n"], 128)
+                values = []
+                for offset in OFFSETS:
+                    if family == "threshold" and offset == "missing":
+                        values.append("—")
+                        continue
+                    counts = self.p[arm]["confusions"][f"{family}/{offset}"]
+                    self.assertEqual(sum(counts.values()), 128)
+                    self.assertEqual(groups[offset], counts.get("clean", 0))
+                    values.append(str(groups[offset]))
+                expected.append([f"{label}, {model}", *values, str(groups["complete"])])
+        self.assertEqual(rows[2:], expected)
+
     def test_linked_design_indices(self):
         """Count the actual slots once. Retries change values, never the template indices."""
         from scripts.deliberation.curriculum import plan
