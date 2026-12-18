@@ -2,7 +2,9 @@
 
 ## III.2 Deliberation
 
-**December 18, 2026 · 00:25:13 UTC.** The operator requested an earlier stop. [Row 453 closed](BINDING_TRAINING.md) with 49,161 applied and durable, rolls at 48,954 and 49,161, both locks free and no open rows. The [transition](DELIBERATION.md) covers every application. No further Binding jobs. The old comparison remains unscored. The III.2 clock began at 23:37:58 UTC on December 17 and does not reset. Proceed from the verified source with separate III.2 registration and native checks.
+**December 18, 2026 · 01:03:27 UTC.** Row 457 closed with 49,289 applied and saved. The [new model](DELIBERATION.md) passed the single native qualification, including a reload and 24/24 verified readings on the small health screen. It has seen 183,570,432 natural targets. Training continues toward 62,761 and the first whole text batch reaching 30% at 76,369. Check live status before any admission. The 40,783 parent remains the qualified fallback.
+
+**December 18, 2026 · 00:25:13 UTC.** The operator requested an earlier stop. [Row 453 closed](BINDING_TRAINING.md) with 49,161 applied and durable, rolls at 48,954 and 49,161, both locks free and no open rows. The [transition](DELIBERATION.md) covers every application. No further Binding jobs. The old comparison remains unscored. The III.2 clock began at 23:37:58 UTC on December 17 and does not reset. The [new registration and preparation](DELIBERATION_DATA.md) bind the exact incoming checkpoint. The [read-only baseline](DELIBERATION_BASELINE.md) and migration closed on rows 455 and 456.
 
 ## Binding and State Correction
 

@@ -2,7 +2,7 @@
 
 ## III.2 Deliberation in development
 
-[Deliberation](docs/iii/DELIBERATION.md) combines a change to recurrent program commitment and learned addressing with new procedural supervision. It has no measured result yet. The [III.1 transition](docs/iii/BINDING_TRAINING.md) at 49,161 supplies its migration source. The operator has directed early closure of the old comparison, so the partial Binding trajectory cannot establish its originally registered endpoint outcome.
+[Deliberation](docs/iii/DELIBERATION.md) combines a change to recurrent program commitment and learned addressing with new procedural supervision. It has 82,051,792 parameters. The [migration](docs/iii/DELIBERATION.md) copied 79,968,063 learned parameters exactly and initialized 2,083,729 more. The [incoming III.1 model](docs/iii/DELIBERATION_BASELINE.md) at 49,161 scored 686/896 for clean Standard numerical retrieval and 68/128 for current computation. Its 164 unnecessary transfer calls are a major practical weakness. The old model's measurements do not score the new architecture. The operator has directed early closure of the old comparison, so the partial Binding trajectory cannot establish its originally registered endpoint outcome.
 
 ## Binding and State Correction concluded early
 

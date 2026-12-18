@@ -2,6 +2,8 @@
 
 ## III.2 Deliberation
 
+The [pre-migration review](DELIBERATION_BASELINE.md) at 49,161 distinguishes the original supported score (871/1,408 Standard) from 859 exact-reference or structurally equivalent successes. Every one of its 12 historically credited reductions failed the stronger semantic audit. The earlier models have a retrospective audit limited to their numerically probed subset.
+
 The [prospective decision](DELIBERATION_PROTOCOL.md#decision) keeps the original Standard and transfer definitions and adds the [independent research design](GENERALIZATION.md) under a single successor authorization. Compare the frozen control and successor on identical inputs. The strict column scores exact or structurally equivalent programs. Preserve the native definition separately. The frozen timing contrasts test sensitivity only. The 49,161 source has lower exposure and receives one baseline assessment. No protected test or second control training.
 
 ## Binding comparison

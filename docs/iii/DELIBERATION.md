@@ -2,6 +2,22 @@
 
 **Binding closed at 49,161.** The operator authorized III.2 on December 17, 2026 at 23:37:58 UTC, then directed an earlier stop. Row 453 closed at 00:25:13 UTC on December 18. The [old results](BINDING_TRAINING.md) establish exposure and training cost. Binding did not reach its fixed endpoint. No pass or failure can be assigned.
 
+## Latest closed ticket
+
+**Row 457 passed the native qualification at 49,289.** Rolls at 49,162 and 49,289 cover 115 text batches and 13 procedural batches. The closing checkpoint is `ea0cacb29279d7716b746f885b851d9869d1af36259b459ee2ac6c94277aaabe`. All eight checks passed, including exact restoration. There are 183,570,432 cumulative text targets. The remaining successor balance at closure was 77,941.250 charged seconds before any newer work. Do not use an old balance to admit a ticket.
+
+Use `python -m scripts.deliberation status` in the [registered source](DELIBERATION_DATA.md). With no live worker or unsettled charge, inspect before another admission. The next slice is training through 62,761. Only the fixed 76,369 assessment, matched probes, independent research panel and closing verification can determine the outcome. The practical fallback remains revised 40,783.
+
+## Registered successor
+
+Execution is pinned to `298bbff278a5c3d46d45ad2fb93d0d6529102e16`. The [sealed material and reference](DELIBERATION_DATA.md) and [baseline at 49,161](DELIBERATION_BASELINE.md) are verified. Row 456 copied all 126 model tensors and 174 optimizer leaves. The 10 new tensors have 20 freshly zeroed moments. The new origin restored the same next text work and loss with no optimizer application. Its identity and lineage are distinct.
+
+| III.2 identity | Digest |
+| --- | --- |
+| Registration | `e5f13c1f2626eef2acaf8a6656dfa01b26a3b18c269768f933d07463e2000aee` |
+| Lineage | `3cd3a796ea88ec893bb00e2ce90b25a6e1b1b8cb3685157c82b1b73a719bdf9a` |
+| Migrated origin | `a0c8e6d44ce74cb34ecae304a453dce55f525791c9cb27d6a92ca8d540d569c2` |
+
 ## Transition
 
 The [Binding registration](BINDING.md) and its original implementation remain unchanged. Its clean source is `6301d70e3b98a71d5720a262a67c143e8572dc4e`. The original ticket cap of 52,783 is historical. The worker acknowledged a managed pause, exited successfully and released both locks. Never request another Binding decision.
@@ -18,13 +34,13 @@ The [Binding registration](BINDING.md) and its original implementation remain un
 
 Checkpoint `65e14774a1ab1053bb1b5f008d6b0cf15d283a39007796e0b8843d077535943f` closes the complete journal on lineage `e63ec486dcd4a3539e05139e904baace31ae6f8d2b860aaad9f26b5b8f7001b9`. The prior roll is 48,954. The 14 confirmed publications have no unfinished intent. The [ledger](../figures/iii-binding-training.json) through 453 has digest `047c36fda1107b3b9a4e3431dfab94d53641309f9856bb5f83967c1e4782ca96`. Binding used 10,133.152 charged seconds including the seal. Remaining Binding authority is zero.
 
-One linked conditional world crosses the cut. The prior schedule delivered four of its eight presentations. Reproduce both groups against the seal and preserve the second group at procedural index 2,091 on the successor. Pin the migration source, require native restoration of both tensors and the exact next work under the original architecture and measure one baseline.
+One linked conditional world crosses the cut. The prior schedule delivered four of its eight presentations. The worker reproduced both groups against the original seal. It scheduled the second group at procedural index 2,091 and verified the pinned source before migration.
 
 Preserve the revised 40,783 [fallback](RETENTION_RESULTS.md) and immutable III.1 [30% control](EXTENSION_RESULTS.md). Only the latter matches the planned successor endpoint in natural exposure.
 
 ## Successor
 
-The [prospective protocol](DELIBERATION_PROTOCOL.md) fixes the model, migration map, linked supervision, evaluation and safety rules. The [implementation](../../scripts/deliberation/) retains all 79,968,063 parameters by design and adds 2,083,729. Only the private native migration and recovery checks can establish exact preservation. The research panel is an independent development namespace. The historical extension and one trained successor compare the entire intervention together.
+The [prospective protocol](DELIBERATION_PROTOCOL.md) fixes the model, migration map, linked supervision, evaluation and safety rules. The [implementation](../../scripts/deliberation/) retains all 79,968,063 parameters and adds 2,083,729. This is exact weight preservation at migration. Later performance must be measured. The research panel is an independent development namespace. The historical extension and one trained successor compare the entire intervention together.
 
 * Keep the language backbone, tokenizer, natural stream order, hybrid optimizer clocks, compatible moments, bounded WASM engine and learned numerical reader. Give the successor a separate lineage and an explicit migration map. Verify its own next-work proof after reload.
 * Commit once on the first pass at depth one and on the second at depths two and three. Refine the learned operand scores from causal recurrent context. Check prompt caches and teacher-forced timing against full forward execution. Separate time gained before execution from time lost for processing a return.
@@ -36,4 +52,4 @@ The [prospective protocol](DELIBERATION_PROTOCOL.md) fixes the model, migration 
 
 The distinct successor window runs from epoch `1797550678` to `1797658678` (December 19 at 05:37:58 UTC). It permits at most 79,200 charged seconds within the existing III campaign pools. The original row 453 remains charged to Binding. The elapsed clocks overlap. Compute ownership does not. A conditional continuation of up to 18,000 training seconds shares these limits and requires closing assessment reserves.
 
-Use one native Metal owner on AC, the 11 GiB allocation guard, existing pressure, swap and thermal protections, a 15 GiB physical floor and a separate 2 GiB temporary allowance. Reserve simultaneous rotation, protected pins and serialization. Only the measured part of a single 10 GiB contingency above 41,843,545,600 bytes is available. Each operation requires a fresh inspected decision. The receipt fixes the clock. Registration must bind the actual transition evidence and tested implementation.
+Use one native Metal owner on AC, the 11 GiB allocation guard, existing pressure, swap and thermal protections, a 15 GiB physical floor and a separate 2 GiB temporary allowance. Reserve simultaneous rotation, protected pins and serialization. Only the measured part of a single 10 GiB contingency above 41,843,545,600 bytes is available. Each operation requires a fresh inspected decision. The receipt fixes the clock. The registration binds the actual transition evidence and tested implementation.

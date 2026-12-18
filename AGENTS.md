@@ -2,9 +2,11 @@
 
 ## Current work · III.2 Deliberation
 
+**III.2 passed qualification on row 457 at 49,289.** Use [the active run](docs/iii/DELIBERATION.md) and [operations](docs/iii/OPERATIONS.md). All decisions through 457 are spent. Read live status first and keep the verified 40,783 fallback, 76,369 control and 49,161 source. The new qualification is an engineering check only.
+
 **Binding ended on row 453 at 49,161.** The operator requested an early stop during the first segment. The last [verified checkpoint](docs/iii/BINDING_TRAINING.md) is the migration source. No further Binding training, evaluation or approval. Its registered comparison is unscored. Preserve the executable checkouts, pins, rolling pairs and journals. The historical inspector can still suggest training. That suggestion has no authority.
 
-Follow [Deliberation](docs/iii/DELIBERATION.md), [progress](docs/iii/PROGRESS.md) and [operations](docs/iii/OPERATIONS.md). The new authority has a fixed 30-hour elapsed window and 79,200 charged seconds within existing pools. Register separately from a verified migration source. Never reset a clock or spend a decision twice. Keep one native owner on AC, existing guards, reserves and the single measured storage contingency. Keep the protected tier sealed.
+Follow [Deliberation](docs/iii/DELIBERATION.md), [progress](docs/iii/PROGRESS.md) and [operations](docs/iii/OPERATIONS.md). The new authority has a fixed 30-hour elapsed window and 79,200 charged seconds within existing pools. Registration is complete at `e5f13c1f2626eef2acaf8a6656dfa01b26a3b18c269768f933d07463e2000aee`. Use only the clean `298bbff278a5c3d46d45ad2fb93d0d6529102e16` checkout for this release. The [preparation](docs/iii/DELIBERATION_DATA.md), [transition review](docs/iii/DELIBERATION_BASELINE.md) and migration tickets are spent. Never reset a clock or spend a decision twice. Keep one native owner on AC, existing guards, reserves and the single measured storage contingency. Keep the protected tier sealed.
 
 ## III.1 Binding and State Correction · historical instructions
 

@@ -1,0 +1,918 @@
+{
+  "architecture": {
+    "commit": [
+      1,
+      2,
+      2
+    ],
+    "config": "3207b03d74b5c6c0df57571b933a18b07741432a700243ec977050b437975448",
+    "inventory": {
+      "groups": {
+        "auxiliary": 2818768,
+        "embedding": 12582912,
+        "muon": 66650112
+      },
+      "leaves": 136,
+      "parameters": 82051792,
+      "reader": 101824,
+      "state_bytes": 718021092
+    },
+    "levels": 12,
+    "mapping": "d0819406581c8bf37fb9760616207c30698c4de79dcc6e14f311480ad3fdd1c3",
+    "rank": 128,
+    "retained": 79968063,
+    "seed": 20261217,
+    "version": "deliberation-v1"
+  },
+  "attempt": {
+    "after": "51fa2204734ba2dd6829a6224dd215cbd4e453b30d5aab8177f36bbc974f2ee0",
+    "applied": 49161,
+    "approval": "6d6c535b0c97b96c2cbb4d064aa2bd90ed6cfc22365bab2b5efddc3ba203bc18",
+    "before": "047c36fda1107b3b9a4e3431dfab94d53641309f9856bb5f83967c1e4782ca96",
+    "chain": "243851437a269e33c8694d2365065601a6edce75ee7d7a08cf2b1260af03388b",
+    "charged": 73.98014995799167,
+    "checkpoint": "65e14774a1ab1053bb1b5f008d6b0cf15d283a39007796e0b8843d077535943f",
+    "code": "6bcda72d72419c0dcbe02d5f67992792c0db23b93eb02dae48b9cbc104b852e5",
+    "device": {
+      "device": "Apple M3 Pro",
+      "mlx": "0.32.5"
+    },
+    "durable": 49161,
+    "finish": "2026-12-18T00:37:58.796585+00:00",
+    "from_update": 49161,
+    "incoming": "65e14774a1ab1053bb1b5f008d6b0cf15d283a39007796e0b8843d077535943f",
+    "job": "prepare",
+    "ledger": 454,
+    "material": null,
+    "memory": {
+      "active": 0,
+      "cache": 1728553063,
+      "peak": 1289723242
+    },
+    "origin": "65e14774a1ab1053bb1b5f008d6b0cf15d283a39007796e0b8843d077535943f",
+    "receipt": "3346e94699112338f0596a51f8ae161ac55fee0abb2b7428542da1440512da95",
+    "research": null,
+    "reserve": 49000,
+    "resources": {
+      "battery_percent": 100,
+      "cpu_speed_limit": 100,
+      "free_disk_gib": 147.08285522460938,
+      "memory_free_percent": 54,
+      "on_ac": true,
+      "swap_used_mib": 807.06,
+      "thermal_warning": false
+    },
+    "restore": "1f9b045086b5e547f05b86161a3626962f449d0231682fc8ca6b5e5fd750f468",
+    "result": "38bdfff9987f445bbbb6566c9ebb41e8a563af66f2242d9b46fc58ce85ce118e",
+    "run": "e63ec486dcd4a3539e05139e904baace31ae6f8d2b860aaad9f26b5b8f7001b9",
+    "schedule": null,
+    "seconds": 2400,
+    "source": "298bbff278a5c3d46d45ad2fb93d0d6529102e16",
+    "start": "2026-12-18T00:36:44.815237+00:00",
+    "storage": 42702329344,
+    "to_update": 49161
+  },
+  "cells": {
+    "addresses": {
+      "distinct_equal": 139,
+      "register": 12093,
+      "same": 2
+    },
+    "conditional": {
+      "0-0": 1,
+      "0-1": 1,
+      "0.0.0": 136,
+      "0.0.1": 136,
+      "0.1.0": 136,
+      "0.1.1": 136,
+      "1-0": 1,
+      "1-1": 1,
+      "1.0.0": 136,
+      "1.0.1": 136,
+      "1.1.0": 136,
+      "1.1.1": 136,
+      "2.0.0": 136,
+      "2.0.1": 136,
+      "2.1.0": 136,
+      "2.1.1": 136,
+      "3.0.0": 136,
+      "3.0.1": 136,
+      "3.1.0": 136,
+      "3.1.1": 136,
+      "4.0.0": 136,
+      "4.0.1": 136,
+      "4.1.0": 136,
+      "4.1.1": 136
+    },
+    "echo": {
+      "1": 680,
+      "2": 680,
+      "3": 680,
+      "4": 680,
+      "5": 1352,
+      "6": 1356
+    },
+    "executed": {
+      "1": 1663,
+      "2": 5271,
+      "3": 7773,
+      "4": 3685,
+      "5": 879,
+      "6": 757,
+      "7": 38
+    },
+    "families": {
+      "action": 2720,
+      "binding": 2736,
+      "conditional": 2724,
+      "contrast": 16,
+      "copy": 2720,
+      "echo": 5428,
+      "edit": 2736,
+      "integrated": 2704,
+      "invariance": 2724,
+      "records": 5440,
+      "reduction": 2720,
+      "register": 2720,
+      "route": 2704,
+      "time": 2720,
+      "visible": 2724
+    },
+    "integrated": {
+      "0.0": 169,
+      "0.1": 169,
+      "0.2": 169,
+      "0.3": 169,
+      "0.4": 169,
+      "0.5": 169,
+      "1.0": 169,
+      "1.1": 169,
+      "1.2": 169,
+      "1.3": 169,
+      "1.4": 169,
+      "1.5": 169,
+      "choose": 169,
+      "correct": 169,
+      "receive": 169,
+      "reuse": 169
+    },
+    "records": {
+      "0.2": 226,
+      "0.3": 226,
+      "0.current": 226,
+      "0.original": 226,
+      "1.2": 226,
+      "1.3": 226,
+      "1.current": 226,
+      "1.original": 226,
+      "2.2": 226,
+      "2.3": 226,
+      "2.current": 226,
+      "2.original": 226,
+      "3.2": 226,
+      "3.3": 226,
+      "3.current": 226,
+      "3.original": 226,
+      "4.2": 226,
+      "4.3": 226,
+      "4.current": 226,
+      "4.original": 226,
+      "5.2": 226,
+      "5.3": 226,
+      "5.current": 226,
+      "5.original": 226,
+      "difference": 4,
+      "sum": 4,
+      "unchanged": 4,
+      "updated": 4
+    },
+    "reduction": {
+      "2": 738,
+      "3": 738,
+      "4": 164,
+      "5": 426,
+      "6": 142,
+      "7": 512
+    },
+    "route": {
+      "0.0": 676,
+      "0.1": 676,
+      "1.0": 676,
+      "1.1": 676
+    },
+    "routing": {
+      "0/0": 17020,
+      "0/1": 1022,
+      "1/0": 4454,
+      "1/1": 15612
+    },
+    "time": {
+      "0.0.0": 97,
+      "0.0.1": 97,
+      "0.1.0": 97,
+      "0.1.1": 97,
+      "1.0.0": 97,
+      "1.0.1": 97,
+      "1.1.0": 97,
+      "1.1.1": 97,
+      "2.0.0": 97,
+      "2.0.1": 97,
+      "2.1.0": 97,
+      "2.1.1": 97,
+      "3.0.0": 97,
+      "3.0.1": 97,
+      "3.1.0": 97,
+      "3.1.1": 97,
+      "4.0.0": 97,
+      "4.0.1": 97,
+      "4.1.0": 97,
+      "4.1.1": 97,
+      "5.0.0": 97,
+      "5.0.1": 97,
+      "5.1.0": 97,
+      "5.1.1": 97,
+      "after": 1,
+      "before": 1,
+      "equal": 1,
+      "missing": 1,
+      "utc.0.0": 97,
+      "utc.0.1": 97,
+      "utc.1.0": 97,
+      "utc.1.1": 97
+    }
+  },
+  "changed": 2721,
+  "control": "9732218c5faacb46d799db8714581d724d1b36c92c7fd50ab549098ce0db1c95",
+  "corpus": {
+    "dev_index": "e4d4ae4b3a1bb660f8703617956d1c9be1176c3a030fe6efec7be5e9cfc130db",
+    "dev_overlap": 0,
+    "exact_repeats": 0,
+    "intervals": {
+      "before": {
+        "dialogue": {
+          "documents": 1897,
+          "effective_groups": 1005.8195082890807,
+          "end_gap": 22981,
+          "groups": 1897,
+          "longest_gap": 681299,
+          "max_document": 14845,
+          "max_group": 14845,
+          "targets": 1721818,
+          "top5": 43573
+        },
+        "educational": {
+          "documents": 21114,
+          "effective_groups": 247.05144479876682,
+          "end_gap": 778,
+          "groups": 885,
+          "longest_gap": 86195,
+          "max_document": 67245,
+          "max_group": 784206,
+          "targets": 52981869,
+          "top5": 3423537
+        },
+        "encyclopedic": {
+          "documents": 19208,
+          "effective_groups": 5118.2800838734465,
+          "end_gap": 94,
+          "groups": 19208,
+          "longest_gap": 289289,
+          "max_document": 51348,
+          "max_group": 51348,
+          "targets": 15752050,
+          "top5": 178379
+        },
+        "math": {
+          "documents": 7960,
+          "effective_groups": 4277.9573382131,
+          "end_gap": 6918,
+          "groups": 7960,
+          "longest_gap": 245797,
+          "max_document": 24202,
+          "max_group": 24202,
+          "targets": 8615849,
+          "top5": 76630
+        },
+        "python": {
+          "documents": 3954,
+          "effective_groups": 197.48054530481866,
+          "end_gap": 20068,
+          "groups": 2453,
+          "longest_gap": 484458,
+          "max_document": 64367,
+          "max_group": 423115,
+          "targets": 11750849,
+          "top5": 1414451
+        },
+        "records": {
+          "documents": 3363,
+          "effective_groups": 1558.0340714739941,
+          "end_gap": 8651,
+          "groups": 3363,
+          "longest_gap": 555796,
+          "max_document": 19657,
+          "max_group": 19657,
+          "targets": 3446010,
+          "top5": 70812
+        },
+        "science": {
+          "documents": 5247,
+          "effective_groups": 2894.7529020697248,
+          "end_gap": 0,
+          "groups": 5247,
+          "longest_gap": 192514,
+          "max_document": 13072,
+          "max_group": 13072,
+          "targets": 6030307,
+          "top5": 53231
+        }
+      },
+      "matched": {
+        "dialogue": {
+          "documents": 2281,
+          "effective_groups": 1243.4110297034242,
+          "end_gap": 10198,
+          "groups": 2281,
+          "longest_gap": 398872,
+          "max_document": 8344,
+          "max_group": 8344,
+          "targets": 2004928,
+          "top5": 35845
+        },
+        "educational": {
+          "documents": 16755,
+          "effective_groups": 219.90262424392094,
+          "end_gap": 0,
+          "groups": 536,
+          "longest_gap": 96162,
+          "max_document": 65433,
+          "max_group": 890054,
+          "targets": 50145570,
+          "top5": 3696170
+        },
+        "encyclopedic": {
+          "documents": 19879,
+          "effective_groups": 4483.348613977138,
+          "end_gap": 18531,
+          "groups": 19879,
+          "longest_gap": 258595,
+          "max_document": 43944,
+          "max_group": 43944,
+          "targets": 15045744,
+          "top5": 173637
+        },
+        "math": {
+          "documents": 9183,
+          "effective_groups": 5003.8097517412425,
+          "end_gap": 9383,
+          "groups": 9183,
+          "longest_gap": 190816,
+          "max_document": 20589,
+          "max_group": 20589,
+          "targets": 10028667,
+          "top5": 84396
+        },
+        "python": {
+          "documents": 4045,
+          "effective_groups": 182.05500251983293,
+          "end_gap": 348,
+          "groups": 2531,
+          "longest_gap": 632667,
+          "max_document": 86398,
+          "max_group": 403079,
+          "targets": 12043132,
+          "top5": 1527883
+        },
+        "records": {
+          "documents": 3455,
+          "effective_groups": 1608.016881048977,
+          "end_gap": 8934,
+          "groups": 3455,
+          "longest_gap": 441377,
+          "max_document": 18442,
+          "max_group": 18442,
+          "targets": 4009858,
+          "top5": 76603
+        },
+        "science": {
+          "documents": 6791,
+          "effective_groups": 3520.3490663066486,
+          "end_gap": 16780,
+          "groups": 6791,
+          "longest_gap": 211053,
+          "max_document": 15690,
+          "max_group": 15690,
+          "targets": 7020853,
+          "top5": 71112
+        }
+      },
+      "next": {
+        "dialogue": {
+          "documents": 2150,
+          "effective_groups": 1032.697841618367,
+          "end_gap": 83612,
+          "groups": 2150,
+          "longest_gap": 771990,
+          "max_document": 15749,
+          "max_group": 15749,
+          "targets": 2009819,
+          "top5": 48099
+        },
+        "educational": {
+          "documents": 15829,
+          "effective_groups": 194.08246395666754,
+          "end_gap": 5865,
+          "groups": 474,
+          "longest_gap": 64260,
+          "max_document": 62812,
+          "max_group": 1034821,
+          "targets": 50155327,
+          "top5": 3890037
+        },
+        "encyclopedic": {
+          "documents": 19440,
+          "effective_groups": 4205.621877923457,
+          "end_gap": 0,
+          "groups": 19440,
+          "longest_gap": 227920,
+          "max_document": 40238,
+          "max_group": 40238,
+          "targets": 15042458,
+          "top5": 172198
+        },
+        "math": {
+          "documents": 10245,
+          "effective_groups": 5686.319277283038,
+          "end_gap": 24155,
+          "groups": 10245,
+          "longest_gap": 222776,
+          "max_document": 25719,
+          "max_group": 25719,
+          "targets": 10029399,
+          "top5": 84381
+        },
+        "python": {
+          "documents": 4050,
+          "effective_groups": 209.66782708142864,
+          "end_gap": 1948,
+          "groups": 2510,
+          "longest_gap": 377255,
+          "max_document": 51678,
+          "max_group": 439592,
+          "targets": 12027982,
+          "top5": 1416926
+        },
+        "records": {
+          "documents": 3260,
+          "effective_groups": 1533.9684135213633,
+          "end_gap": 8,
+          "groups": 3260,
+          "longest_gap": 361004,
+          "max_document": 16981,
+          "max_group": 16981,
+          "targets": 4012238,
+          "top5": 64433
+        },
+        "science": {
+          "documents": 6869,
+          "effective_groups": 3475.0252291267548,
+          "end_gap": 49760,
+          "groups": 6869,
+          "longest_gap": 288379,
+          "max_document": 22032,
+          "max_group": 22032,
+          "targets": 7021529,
+          "top5": 66309
+        }
+      },
+      "remaining": {
+        "dialogue": {
+          "documents": 14092,
+          "effective_groups": 7079.901641985991,
+          "end_gap": 223333,
+          "groups": 14092,
+          "longest_gap": 771990,
+          "max_document": 15749,
+          "max_group": 15749,
+          "targets": 13224834,
+          "top5": 58148
+        },
+        "educational": {
+          "documents": 108307,
+          "effective_groups": 1305.337429406991,
+          "end_gap": 0,
+          "groups": 2985,
+          "longest_gap": 103269,
+          "max_document": 80463,
+          "max_group": 1643354,
+          "targets": 330630657,
+          "top5": 5653833
+        },
+        "encyclopedic": {
+          "documents": 120324,
+          "effective_groups": 25100.610793519052,
+          "end_gap": 83676,
+          "groups": 120324,
+          "longest_gap": 380967,
+          "max_document": 69029,
+          "max_group": 69029,
+          "targets": 99188656,
+          "top5": 323948
+        },
+        "math": {
+          "documents": 76419,
+          "effective_groups": 41024.22048902911,
+          "end_gap": 4655,
+          "groups": 76419,
+          "longest_gap": 617979,
+          "max_document": 70134,
+          "max_group": 70134,
+          "targets": 66125660,
+          "top5": 157881
+        },
+        "python": {
+          "documents": 27321,
+          "effective_groups": 297.96789554432127,
+          "end_gap": 20718,
+          "groups": 11863,
+          "longest_gap": 572340,
+          "max_document": 78402,
+          "max_group": 2246188,
+          "targets": 79353811,
+          "top5": 7777457
+        },
+        "records": {
+          "documents": 22355,
+          "effective_groups": 10852.754810739376,
+          "end_gap": 2363,
+          "groups": 22355,
+          "longest_gap": 688974,
+          "max_document": 26436,
+          "max_group": 26436,
+          "targets": 26448533,
+          "top5": 104288
+        },
+        "science": {
+          "documents": 47578,
+          "effective_groups": 25579.380067352242,
+          "end_gap": 1179,
+          "groups": 47578,
+          "longest_gap": 295558,
+          "max_document": 22120,
+          "max_group": 22120,
+          "targets": 46286089,
+          "top5": 97104
+        }
+      }
+    },
+    "sample": {
+      "dialogue": {
+        "chunks": 2143,
+        "empty": 0,
+        "n": 28,
+        "repeated": 1,
+        "replacement": 0,
+        "short": 0
+      },
+      "educational": {
+        "chunks": 11150,
+        "empty": 0,
+        "n": 80,
+        "repeated": 1,
+        "replacement": 0,
+        "short": 0
+      },
+      "encyclopedic": {
+        "chunks": 5296,
+        "empty": 0,
+        "n": 95,
+        "repeated": 1,
+        "replacement": 0,
+        "short": 0
+      },
+      "math": {
+        "chunks": 4490,
+        "empty": 0,
+        "n": 55,
+        "repeated": 2,
+        "replacement": 0,
+        "short": 0
+      },
+      "python": {
+        "chunks": 3150,
+        "empty": 0,
+        "n": 28,
+        "repeated": 24,
+        "replacement": 0,
+        "short": 0
+      },
+      "records": {
+        "chunks": 2372,
+        "empty": 0,
+        "n": 29,
+        "repeated": 2,
+        "replacement": 0,
+        "short": 0
+      },
+      "science": {
+        "chunks": 4116,
+        "empty": 0,
+        "n": 45,
+        "repeated": 2,
+        "replacement": 0,
+        "short": 0
+      }
+    },
+    "stream": {
+      "dialogue": {
+        "documents": 18984,
+        "short": 0,
+        "targets": 17632405
+      },
+      "educational": {
+        "documents": 170562,
+        "short": 0,
+        "targets": 484921043
+      },
+      "encyclopedic": {
+        "documents": 179159,
+        "short": 14,
+        "targets": 144847831
+      },
+      "math": {
+        "documents": 96333,
+        "short": 4,
+        "targets": 88166740
+      },
+      "python": {
+        "documents": 38518,
+        "short": 0,
+        "targets": 112108750
+      },
+      "records": {
+        "documents": 30555,
+        "short": 0,
+        "targets": 35264640
+      },
+      "science": {
+        "documents": 61071,
+        "short": 2,
+        "targets": 61714975
+      }
+    },
+    "train_index": "54afdfcde2e961603af0aa4996c1070c6808dc01fc146e97b4215c11d5607461"
+  },
+  "counts": {
+    "assistant": 204989,
+    "calls": 20066,
+    "fields": 116543,
+    "places": 118135,
+    "returns": 25494,
+    "routing": 38108,
+    "rows": 43536
+  },
+  "deadline": 1797658678,
+  "development": "57ce5566f49b8971b34f7e5efc4a03899ed0a2334f0d82315f8aead6d63409a3",
+  "evaluation": "0e980f436506b02f320832ba537038857e831feff50b8227a87da9cc90966b56",
+  "identity": "266597601e82a2bcec7f48ee9fbb97051eb545b815cfa94a882954694004944e",
+  "incoming": {
+    "chain": "243851437a269e33c8694d2365065601a6edce75ee7d7a08cf2b1260af03388b",
+    "checkpoint": "65e14774a1ab1053bb1b5f008d6b0cf15d283a39007796e0b8843d077535943f",
+    "ledger": 453,
+    "prefix": "047c36fda1107b3b9a4e3431dfab94d53641309f9856bb5f83967c1e4782ca96",
+    "proof": {
+      "fraction": 1.0,
+      "loss": 3.5240988731384277,
+      "schedule": [
+        "text",
+        18823,
+        1
+      ],
+      "work": "3ed1738cd08669412693c8243e30fd104fb915748ce96efab7f6eb12d0d4a2b8"
+    },
+    "rates": [
+      0.007499999832361937,
+      0.0005000000237487257,
+      0.0005000000237487257
+    ],
+    "run": "e63ec486dcd4a3539e05139e904baace31ae6f8d2b860aaad9f26b5b8f7001b9",
+    "tensors": {
+      "model": "2cb06d43f48dd46ea586f55be5b1dcc2f337e742b70e4193012d714f5a7c7754",
+      "optimizer": "43541f3f72945c46fa3bd334972695f52c0ffa75b7d4369214ddbf9fa4d1ae3a"
+    },
+    "update": 49161
+  },
+  "limit": 79200,
+  "material": "80724b88c850d585042931f8e33371a5c3c5b94950b18516d181a2012e323c8d",
+  "maximum": 52580963840,
+  "order": "bed5c3dd112a41d6f8392684a66f67f1b15d3cab112c01bcbc14163372411b99",
+  "parent": "8e11146d6f1d159a5c7eb3b69e0008fc468084b2467fb4045579d18ea5507d14",
+  "pending": {
+    "batch": "5e24f73ce882235a92e69b9f584371c66c26e774b89560bddf5567a859205419",
+    "carry": "068932ca2e13e9560f01f53c7a9fc420053b3d294b87f581999c73de14eae72a",
+    "continuation": "0ce6273eec049648c6ac6ed6f7011f96b10564775b1ceaa37e06b64ed01b5ca2",
+    "delivered": 1,
+    "family": "conditional",
+    "next_index": 2091,
+    "pending": 1,
+    "remaining": 0,
+    "through": 49161,
+    "verified_events": 838,
+    "world": 167,
+    "worlds_closed": 636,
+    "worlds_started": 637
+  },
+  "positions": "78e64e597681045c46fff831a456d0d979222fa2213496bd4d894a11057fa538",
+  "qualification": 49289,
+  "rate": {
+    "block": 400,
+    "consecutive": 2,
+    "intervals": [
+      [
+        41162,
+        41561,
+        3232.8312799183336
+      ],
+      [
+        41562,
+        41961,
+        3064.8927139786656
+      ],
+      [
+        41962,
+        42361,
+        3163.698567693439
+      ],
+      [
+        42362,
+        42761,
+        3150.392301698851
+      ],
+      [
+        42762,
+        43161,
+        3113.20256790708
+      ],
+      [
+        43162,
+        43561,
+        3169.137708097941
+      ],
+      [
+        43562,
+        43961,
+        3050.3605045683653
+      ],
+      [
+        43962,
+        44361,
+        3112.12563949864
+      ],
+      [
+        44362,
+        44761,
+        3202.8878411176584
+      ],
+      [
+        44762,
+        45161,
+        3215.4267257929855
+      ],
+      [
+        45162,
+        45561,
+        3143.563485575938
+      ],
+      [
+        45562,
+        45961,
+        3145.4815969220463
+      ],
+      [
+        45962,
+        46361,
+        3164.648485372318
+      ],
+      [
+        46362,
+        46761,
+        3202.116883272921
+      ],
+      [
+        46762,
+        47161,
+        3227.6898940663664
+      ],
+      [
+        47162,
+        47561,
+        3214.657597743116
+      ],
+      [
+        47562,
+        47961,
+        3216.8563761879404
+      ],
+      [
+        47962,
+        48361,
+        3218.23786081402
+      ],
+      [
+        48362,
+        48761,
+        3186.624844717423
+      ],
+      [
+        48762,
+        49161,
+        3121.4055270287413
+      ]
+    ],
+    "investigate": 0.95,
+    "rate": 3166.89309673513,
+    "source": "65e14774a1ab1053bb1b5f008d6b0cf15d283a39007796e0b8843d077535943f",
+    "stop": 0.9,
+    "warm": 20
+  },
+  "receipt": "d3f38e95aee7ae6c7f2d84de24d3f190ec0eba43c36af10b81966d23a23b29d6",
+  "reference": "0e923f7b502df6c1e374ddab86d8a30480312ef67e483cbd6b073e975b682ebb",
+  "research": {
+    "autonomous": 4672,
+    "baselines": {
+      "comparison": {
+        "availability_only": 512,
+        "blind": 384,
+        "constant": 384,
+        "equality_only": 384
+      },
+      "position_best": {
+        "2": 88,
+        "3": 44
+      },
+      "route": {
+        "keyword_rule": 128
+      },
+      "with_newest": {
+        "2": 256,
+        "3": 256
+      }
+    },
+    "depth": 3,
+    "manifest": "6d8d8ecada7bee7151911aacf0f55e766507e95966afa11dd8b9642dff98b793",
+    "prior": "2dbc59f9976366352a571a7f82dc8eba271ed59df5b139060144e03d680826cd",
+    "required": 1408,
+    "retries": {
+      "chain/collision": 5,
+      "elapsed/collision": 2,
+      "routing/name collision": 18,
+      "state/ambiguous": 6,
+      "state/collision": 63,
+      "state/familiar operation": 6,
+      "state/indistinct": 4,
+      "state/name collision": 21,
+      "threshold/name collision": 6
+    },
+    "roots": 192,
+    "space": "deliberation-independent-research-v1"
+  },
+  "revision": "298bbff278a5c3d46d45ad2fb93d0d6529102e16",
+  "slices": [
+    62761,
+    76369
+  ],
+  "source": "6bcda72d72419c0dcbe02d5f67992792c0db23b93eb02dae48b9cbc104b852e5",
+  "start": 1797550678,
+  "transition": "37a4e16de9d0ff2f0f5270227dc1e9cc75d929ba471ef4edd2cde422c1872b59",
+  "version": "deliberation-preparation-v1",
+  "window": "e5f13c1f2626eef2acaf8a6656dfa01b26a3b18c269768f933d07463e2000aee",
+  "work": {
+    "added_targets": 100298752,
+    "carry": "068932ca2e13e9560f01f53c7a9fc420053b3d294b87f581999c73de14eae72a",
+    "end": {
+      "event_steps": 7164,
+      "stage": 1,
+      "start_event": 2352,
+      "start_text": 25879,
+      "text_steps": 69189
+    },
+    "events": "14abc5e517af657db98c9ff2dcdd19dde5201616b2b0ac271cfe83d42020e10f",
+    "natural": "ef14755fbb329482a84ae0db283beeb76cb8cfdec55b8cf5f05b1260b77c4207",
+    "order": "7f772d7148820cb088854dba2c1c3484a57459af25ea577865ce0b939d57e6a8",
+    "partial": "24a17e698a09986d585446da9a53bc92cb44f094a54fe9d7038c63247b81f42d",
+    "research": "0e86537d5bc66dd6bf41120dce8b242bbe99f8cfeca1b07615d01539d56f477f",
+    "reserved": "79d68ea4a80dc62f26bea71c0b0ca38441ae84be29c2c1e2c3c71b4ce6beded2",
+    "start": {
+      "event_steps": 4443,
+      "stage": 1,
+      "start_event": 2352,
+      "start_text": 25879,
+      "text_steps": 44702
+    },
+    "steps": 27208,
+    "targets": 944656384,
+    "update": 76369,
+    "validation_seconds": 411.09383582804,
+    "work": "a797c381ebb05ddfa1ef7cbadb82d89cad6170e0eec63ba6407def617e08732b"
+  }
+}

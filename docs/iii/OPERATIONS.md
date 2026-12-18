@@ -4,9 +4,25 @@
 
 Use a clean detached checkout of the registered source, the frozen Python environment and the original campaign home. Prevent imports from any other checkout. During compute use only `python -m scripts.deliberation status`. Its latest job, heartbeat, applied and durable updates are observational. Do not start a second process on a busy host.
 
-Before first admission, inspect the output of `python -m scripts.deliberation draft`. One `register --approve` consumes the verified window digest. Use `inspect` at idle, then `propose JOB` and inspect the full signed scope, exposure, schedule, release, prior evidence, prefix, phase, execution source, reserve, costs and physical storage. Confirm power with `pmset -g batt`. Only then use `caffeinate -i python -m scripts.deliberation run --approve DECISION` with that fresh digest. Keep logs outside the checkout. Reconcile the receipt and restored head after each closure. The [protocol](DELIBERATION_PROTOCOL.md) defines all jobs and limits.
+The [registered source and schedule](DELIBERATION_DATA.md) are fixed. Registration is spent. Never repeat `register`, baseline observation or migration. Use `inspect` at idle, then `propose JOB` and inspect the full signed scope, exposure, schedule, release, prior evidence, prefix, phase, execution source, reserve, costs and physical storage. Confirm power with `pmset -g batt`. Only then use `caffeinate -i python -m scripts.deliberation run --approve DECISION` with that fresh digest. Keep logs outside the checkout. Reconcile the receipt and restored head after each closure. The [protocol](DELIBERATION_PROTOCOL.md) defines all jobs and limits.
 
 The existing repair mechanisms distinguish a missing final receipt (`settle`), an abandoned open charge (`propose JOB --recover` after checking worker absence and locks) and an unfinished signed publication (`repair` first). A bounded close or managed pause needs no abandoned-row recovery. Keep every original generation and journal. Never roll back, replay spent approvals or issue a new window for the same trajectory.
+
+### Reproducing Deliberation milestones
+
+Use a separate reporting checkout. The public path uses only aggregate inputs. The private mode takes both locks, verifies the prior sources and complete ledger, checks the migration pin and journal, and reconstructs each selected report. Never run it during a live job.
+
+```sh
+set -e
+set -o pipefail
+for name in preparation baseline migration qualification
+do
+  uv run --frozen python -m scripts.iii_deliberation_report "$name" | cmp - "docs/figures/iii-deliberation-$name.json"
+done
+uv run --frozen python -m unittest tests.iii.test_deliberation_report
+```
+
+Add `--private` after the report name for idle reconstruction. These commands have no admission or inference path. They use the original records without changing earlier scoring thresholds. The [read-only baseline](DELIBERATION_BASELINE.md), [input audit](DELIBERATION_DATA.md) and [native checks](PERFORMANCE.md#deliberation-migration-and-qualification) have separate scopes.
 
 ## Deliberation transition
 

@@ -1,5 +1,30 @@
 # Cahokia III engineering measurements
 
+## Deliberation migration and qualification
+
+The [registered comparison](DELIBERATION_PROTOCOL.md) uses a 3,166.8931 targets/s reference. It rephases the last 8,000 incoming applications to the actual migration cut. The first 128 applications form part of the first performance block. None of the 400-update blocks is complete at this early snapshot.
+
+| Ledger | Work | Charged seconds | Peak MLX GiB |
+| ---: | --- | ---: | ---: |
+| 454 | [Prepare](DELIBERATION_DATA.md) | 73.980 | 1.201 |
+| 455 | [Transition review](DELIBERATION_BASELINE.md) | 973.342 | 1.262 |
+| 456 | [Migrate](../figures/iii-deliberation-migration.json) | 29.440 | 1.892 |
+| 457 | [Qualify](../figures/iii-deliberation-qualification.json) | 181.987 | 2.442 |
+
+The model and optimizer gained 8,334,916 and 16,669,832 raw bytes respectively, for a combined 718,021,092 bytes. The original weights and moments reproduced exactly. In the causal test on a real state request, one invocation occurred after pass one at depth one and pass two at the longer depths. The largest full versus cached writer difference was 0.07774 across two prefill partitions at all three depths. Relative marker and next-token differences were at most 0.00434. Changing the supplied result left pre-call states and writer scores unchanged. Every new tensor received a finite nonzero gradient on an actual procedural batch without stepping the optimizer.
+
+Across 97 elapsed-time situations, the old and new projected bfloat16 signals had **zero** identical adjacent pairs at the boundary. Median vector distances were 0.49790 and 0.51073. The maximum error reconstructing elapsed seconds from the normalized FP32 signal was 0.04297 seconds. These measurements establish available information. They cannot show a correct decision or establish that input precision caused earlier failures.
+
+The worker applied 115 text batches (471,040 targets) and 13 procedural batches (208 presentations). It spent 146.258 synchronized seconds, yielding 3,220.60 targets/s. The 181.987 charged seconds include 1.401 seconds for restoration, 7.753 for covering and closing saves, a fresh reload, the health screen, resource checks and closure. Charged throughput was 2,588.31 targets/s. All 115 text and 11/13 procedural gradients clipped. Refiner gradients were nonzero on all 13 procedural updates. The closing reading showed AC, no thermal warning, 799.06 MiB swap and 145.12 GiB free on the volume.
+
+| Depth | Text batches | Warm median ms | Procedural batches | Warm median ms |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 30 | 1,022.16 | 3 | 669.88 |
+| 2 | 56 | 1,177.21 | 6 | 740.74 |
+| 3 | 29 | 1,331.90 | 4 | 789.07 |
+
+A warm median excludes the first use of that stream and depth in the process. The full timing and clipped gradient records are in the linked qualification aggregate. This small check read all 24 verified payloads and terminated on all 41 autonomous requests. It tests for gross regression. Use the fixed assessment for any capability claim.
+
 ## Binding closure on row 453
 
 [All complete intervals](BINDING_TRAINING.md) ran below their matching historical blocks. Median warm speed was 96.08% of control. The second half recovered to 96.58% from 95.53% in the first half. This is a persistent modest slowdown with no evidence of a progressive collapse. Forward and backward work on identical warm text accounted for 276.05 of 359.51 extra synchronized text seconds. Optimizer work added 65.38 seconds. All 17 cold stream and depth starts fell in the first block. No sampled thermal warning or AC loss was observed. The data cannot attribute the difference to the operating system, swap or a specific kernel.
