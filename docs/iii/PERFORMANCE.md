@@ -1,5 +1,11 @@
 # Cahokia III engineering measurements
 
+## Deliberation at one quarter
+
+The [06:04 UTC observation on December 18](../figures/iii-deliberation-quarter.json) combines the 34 closed timing blocks below with three more signed readings. Blocks 35, 36 and 37 measured 3,258.27, 3,255.12 and 3,234.98 synchronized text targets/s. The median across all 37 was 3,204.97. The minimum was 3,150.61. None reached the 95% diagnostic threshold. The last complete block ended at 63,961, leaving 151 more updates outside this series.
+
+Since 62,761 the worker had completed 1,216 text batches and 135 practice batches, including 2,160 practice presentations. The 4,980,736 new text targets took 1,587.70 worker seconds, approximately 3,137/s. The last ledger heartbeat recorded 1,590.98 seconds on row 459. Those readings have different sampling times. Final charged throughput requires closure. MLX reported a 2.443 GiB peak. The Mac was on AC with 57% free memory, 775.19 MiB swap, 145.09 GiB physically free and no thermal warning.
+
 ## Deliberation through update 62,761
 
 The [closed training record](DELIBERATION_TRAINING.md) reconciles all 34 speed blocks, paired timings at each depth, 17 saves, eight health checks, gradient concentration and allocation. Speed averaged 3,215.33 targets per synchronized second and 3,134.40 per charged second. All blocks cleared the reference guard. The successor took 1.82% longer than the historical III.1 control on matched warm positions. Forward and backward work on text contributed the largest measured difference. The first 11 rates below matched exactly.

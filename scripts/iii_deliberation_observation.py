@@ -1,4 +1,4 @@
-"""One dated, status-only observation. Never read an open training journal."""
+"""Dated, status-only observations. Never read an open training journal."""
 
 import argparse
 from datetime import datetime, timezone
@@ -17,12 +17,39 @@ ARCHIVE = "260d93228674db6740b3927e1550aeeb22f54fc4852f7e1feecdd5fadb7a65d2"
 DECISION = "f30623aee97045eee4b40c447453f5adf400aeebf2523f26e6be845ca6c77c1a"
 
 
-def collect(archive):
+QUARTER = "iii-deliberation-quarter"
+SECOND_ARCHIVE = "bc3adfb96b007b260f4169447afa1454d3fdc3c93accff7ebb77d5c0d6c2354c"
+SECOND_DECISION = "c9b5c98a10c10c2dcd31e01902c90fb892b7832160491f5e5a2626fe557321a0"
+
+
+def quarter_steps(previous, durable, applied):
+    """Recover the first complete batch covering one quarter of the natural plan."""
+    cfg = spec.config()
+    cursor = spec.Cursor(**previous["cursor"])
+    result = {}
+    if (
+        4 * 4096 * cursor.text_steps >= spec.TARGETS
+        or not previous["through"] < durable <= applied < spec.END
+    ):
+        raise ValueError("observation outside the quarter interval")
+    for i in range(previous["through"] + 1, applied + 1):
+        cursor = cursor.applied(cfg)
+        targets = cursor.text_steps * 4096
+        if not result and targets * 4 >= spec.TARGETS:
+            result.update(first=i, targets=targets)
+        if i == durable:
+            if not result:
+                raise ValueError("quarter not covered by a durable generation")
+            result["saved_targets"] = targets
+    return dict(result, applied_targets=targets)
+
+
+def collect(archive, *, quarter=False):
     s = archive["status"]
     w = check(s["worker"])
     row = s["latest"]
     if (
-        fingerprint(archive) != ARCHIVE
+        fingerprint(archive) != (SECOND_ARCHIVE if quarter else ARCHIVE)
         or not s["registered"]
         or s["closed"]
         or s["open_rows"] != [row["id"]]
@@ -35,7 +62,16 @@ def collect(archive):
     ):
         raise ValueError("wrong worker, locks or archive")
     rates = []
-    for i, v in enumerate(archive["reports"], 1):
+    extra = {}
+    if quarter:
+        prior = core.public("segment")
+        rates = [b["rate"] for b in prior["blocks"]]
+        extra = dict(
+            segment=prior["identity"],
+            start_utc=row["start_utc"],
+            quarter=quarter_steps(prior, w["durable"], w["applied"]),
+        )
+    for i, v in enumerate(archive["reports"], len(rates) + 1):
         if (
             check(v)["phase"] != "training"
             or v["ledger"] != w["ledger"]
@@ -49,8 +85,9 @@ def collect(archive):
     instant = s["deadline"] - s["clock"]["elapsed_left"]
     return sign(
         dict(
-            version=NAME,
-            archive=ARCHIVE,
+            version=QUARTER if quarter else NAME,
+            archive=fingerprint(archive),
+            **extra,
             sampled=datetime.fromtimestamp(instant, timezone.utc).isoformat(),
             **core.fields(s, "candidate window revision start end deadline"),
             **core.fields(
@@ -69,9 +106,9 @@ def collect(archive):
     )
 
 
-def verify(record):
+def verify(record, *, quarter=False):
     z = check(record)
-    q = core.public("qualification")
+    q = core.public("segment" if quarter else "qualification")
     incoming = core.public("preparation")
     k = z["applied"] - spec.BASE
     n = (spec.START.local + k) // 10 - spec.START.local // 10
@@ -81,14 +118,14 @@ def verify(record):
         for label in ("preparation", "baseline", "migration")
     )
     if (
-        z["version"] != NAME
-        or z["archive"] != ARCHIVE
-        or z["decision"] != DECISION
+        z["version"] != (QUARTER if quarter else NAME)
+        or z["archive"] != (SECOND_ARCHIVE if quarter else ARCHIVE)
+        or z["decision"] != (SECOND_DECISION if quarter else DECISION)
         or z["candidate"] != q["run"]
         or z["window"] != core.WINDOW
         or z["revision"] != core.REVISION
         or z["start"] != q["through"]
-        or z["end"] != spec.BASE + 13600
+        or z["end"] != (spec.END if quarter else spec.BASE + 13600)
         or z["deadline"] != spec.DEADLINE
         or z["ledger"] != q["attempts"][-1]["ledger"] + 1
         or not z["start"] < z["durable"] <= z["applied"] < z["end"]
@@ -116,9 +153,24 @@ def verify(record):
             abs_tol=1e-6,
         )
         or not isfinite(z["elapsed"])
-        or not 0 < z["row_seconds"] <= z["elapsed"]
+        or min(z["row_seconds"], z["elapsed"]) <= 0
+        or (not quarter and z["row_seconds"] > z["elapsed"])
     ):
         raise ValueError("inconsistent observation")
+    if quarter:
+        age = (
+            datetime.fromisoformat(z["sampled"]) - datetime.fromisoformat(z["start_utc"])
+        ).total_seconds()
+        if (
+            z["segment"] != q["identity"]
+            or z["rates"][: len(q["blocks"])] != [b["rate"] for b in q["blocks"]]
+            or z["quarter"] != quarter_steps(q, z["durable"], z["applied"])
+            or z["quarter"]["applied_targets"] != z["natural"]
+            or not 0 <= age - z["row_seconds"] <= 15
+            or not 0 <= age - z["elapsed"] <= 15
+        ):
+            raise ValueError("different closed prefix or inconsistent quarter observation")
+        return check(z, "99a0b84591e70669eac613d4b6e084889bf5ee2ecaf64155e2ea8f6ba822982a")
     return check(z, "7797c30356d84e8475d422e887e0e7277a3393dff4e5d7b2d4f0a874614e3667")
 
 
@@ -127,6 +179,16 @@ if __name__ == "__main__":
     p.add_argument(
         "--saved", type=Path, help="The dated, private archive of status and signed timing reports"
     )
+    p.add_argument(
+        "--quarter",
+        action="store_true",
+        help="Include row 459 observations at one quarter of the plan",
+    )
     a = p.parse_args()
-    data = collect(read_json(a.saved)) if a.saved else read_json(core.FIGURES / f"{NAME}.json")
-    print(json.dumps(verify(data), sort_keys=True, indent=2, allow_nan=False))
+    name = QUARTER if a.quarter else NAME
+    data = (
+        collect(read_json(a.saved), quarter=a.quarter)
+        if a.saved
+        else read_json(core.FIGURES / f"{name}.json")
+    )
+    print(json.dumps(verify(data, quarter=a.quarter), sort_keys=True, indent=2, allow_nan=False))

@@ -2,6 +2,10 @@
 
 **Binding closed at 49,161.** The operator authorized III.2 on December 17, 2026 at 23:37:58 UTC, then directed an earlier stop. Row 453 closed at 00:25:13 UTC on December 18. The [old results](BINDING_TRAINING.md) establish exposure and training cost. Binding did not reach its fixed endpoint. No pass or failure can be assigned.
 
+## Quarter milestone
+
+At 06:04:23 UTC on December 18, [row 459](../figures/iii-deliberation-quarter.json) was training at update **64,112**. The latest save at **63,803** covered 237,076,480 text targets. The worker identified checkpoint `d3dba2f0f01c76fc48bd41819a5dfe7205e6f2828e8457be7b59962aa6367bd1`. This dated reading leaves 309 applied updates beyond that save. Later reports supersede it. Keep observing the existing worker and use the live ledger for all decisions.
+
 ## Latest closed ticket
 
 **Row 458 closed normally at 62,761 on December 18 at 05:33:02 UTC.** [All 13,600 applications since migration](DELIBERATION_TRAINING.md) are covered, including the [qualification](../figures/iii-deliberation-qualification.json) on row 457. The last two generations at closure were 62,663 and 62,761. Checkpoint `dd9f8d37cb31411fab5d3625e8a87511f6d84a730d56cebab45649892da1042e` matches the complete journal. The ledger digest was `caccfb46fc399d5a87525e4d7609b134b53c5c75fa1bc795c465d8c3b3b52bd4`. At closure 17,071.879 successor seconds had been charged, leaving 62,128.121 before the next job.

@@ -21,7 +21,7 @@ class Paper(TestCase):
     def test_reproducible_charts(self):
         html = paper.manuscript()
         self.assertEqual(html, paper.manuscript())
-        self.assertEqual(html.count("<section "), 18)
+        self.assertEqual(html.count("<section "), 19)
         self.assertGreaterEqual(html.count("<svg "), 8)
         self.assertEqual(html.count("<section "), html.count("<footer>"))
         self.assertIn("1,472 / 1,472", html)
@@ -73,6 +73,15 @@ class Paper(TestCase):
         self.assertEqual([b["rate"] for b in t["blocks"][:11]], obs["rates"])
         with self.assertRaises(ValueError):
             paper.training_page(dict(t, added=t["added"] + 4096))
+
+    def test_quarter_progress(self):
+        z = paper.load("iii-deliberation-quarter")
+        t = paper.load("iii-deliberation-segment")
+        fragment = paper.quarter_page(z, t)
+        for key in ("25.22%", "84.06%", "54.95%", "63,556", "63,803", "64,112", "12,257"):
+            self.assertIn(key, fragment)
+        with self.assertRaises(ValueError):
+            paper.quarter_page(dict(z, segment=z["candidate"]), t)
 
     def test_raw_counts_and_uncertainty(self):
         parent, result, training, end, audit, coverage, models, z = paper.read()

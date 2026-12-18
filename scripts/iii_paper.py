@@ -32,6 +32,7 @@ SOURCES = {
 HISTORY = tuple(SOURCES)
 SOURCES.update(
     {
+        "iii-deliberation-quarter": "99a0b84591e70669eac613d4b6e084889bf5ee2ecaf64155e2ea8f6ba822982a",
         "iii-deliberation-segment": "73d96063bfbb9594a9889b8da3f4eb7fcb000320468871ba0ca41b0819ae74f4",
         "iii-deliberation-observation": "7797c30356d84e8475d422e887e0e7277a3393dff4e5d7b2d4f0a874614e3667",
         "iii-deliberation-preparation": "266597601e82a2bcec7f48ee9fbb97051eb545b815cfa94a882954694004944e",
@@ -1350,10 +1351,96 @@ def training_page(t):
     )
 
 
+def quarter_page(s, previous):
+    """The first quarter by text exposure. Work and cost have different denominators."""
+    plan, milestone = 944656384, 283398144
+    q = s["quarter"]
+    text = s["natural"]
+    applied = s["applied"]
+    added = text - previous["targets"]
+    complete = [b["rate"] for b in previous["blocks"]]
+    recent = s["rates"][len(complete) :]
+    require(
+        s["segment"] == previous["identity"]
+        and s["candidate"] == previous["run"]
+        and s["start"] == previous["through"]
+        and s["end"] == 76369
+        and q["targets"] - 4096 < plan / 4 <= q["targets"] <= q["saved_targets"]
+        and q["first"] <= s["durable"] <= applied
+        and q["applied_targets"] == text
+        and text == 4096 * s["cursor"]["text_steps"]
+        and text < milestone
+        and s["rates"][: len(complete)] == complete
+        and len(recent) == 3
+        and s["median"] == median(s["rates"])
+        and min(s["rates"]) > 0.95 * s["reference"]
+    )
+    picture = ""
+    for j, (title, value, total) in enumerate(
+        (
+            ("All planned text training", text, plan),
+            ("Text needed for the next evaluation", text, milestone),
+            ("Updates since the switch to III.2", applied - 49161, 76369 - 49161),
+        )
+    ):
+        y = 17 + 57 * j
+        picture += txt(1, y, title, INK, 15, "start", 600)
+        picture += txt(610, y, f"{value:,} of {total:,}", SOFT, 14, "end")
+        picture += rect(1, y + 10, 609, 13, "#e0ebea", 3)
+        picture += rect(1, y + 10, 609 * value / total, 13, TEAL if j != 2 else INK, 3)
+        picture += txt(698, y + 21, f"{100 * value / total:.2f}%", INK, 16, "end", 600)
+    return (
+        header(
+            "16 &nbsp; / &nbsp; Progress on December 18 at 06:04 UTC",
+            "One quarter of the text plan",
+            "Training crossed the quarter mark at update 63,556. That tells us how much text the model has seen. How well it can use that experience remains open.",
+        )
+        + svg(
+            162,
+            picture,
+            "Progress against the full plan, the next assessment and the III.2 training interval",
+        )
+        + caption(
+            "The first two bars include earlier training. The last starts at the migration checkpoint and counts text and practice updates together."
+        )
+        + "<h3>What was saved?</h3>"
+        + table(
+            ("Checkpoint or reading", "Update", "Cumulative text targets"),
+            [
+                (
+                    "Last closed training ticket",
+                    number(previous["through"]),
+                    number(previous["targets"]),
+                ),
+                ("First whole batch past 25%", number(q["first"]), number(q["targets"])),
+                (
+                    "Latest saved state at this reading",
+                    number(s["durable"]),
+                    number(q["saved_targets"]),
+                ),
+                ("Latest completed update", number(applied), number(text)),
+                ("Planned assessment", number(s["end"]), number(milestone)),
+            ],
+        )
+        + caption(
+            f"The saved state already covers a quarter of the plan. At this reading {number(applied - s['durable'])} more updates had run since that save. Training was continuing."
+        )
+        + stats(
+            (number(s["end"] - applied), "Updates to assessment"),
+            (f"{(milestone - text) / 1e6:.2f} M", "Text targets to assessment"),
+            (f"{s['median']:,.0f} / s", "Median across all 37 blocks"),
+        )
+        + f"<p>Since the previous page’s measurements, the laptop completed three more blocks at {recent[0]:,.0f}, {recent[1]:,.0f} and {recent[2]:,.0f} text targets per second. All 37 cleared the speed threshold.</p>"
+        + note(
+            f"<strong>Work in progress.</strong> Including overhead, the open ticket averaged about {added / s['elapsed']:,.0f} text targets per second. At that pace the remaining training would take about four hours, followed by separate tests."
+        )
+    )
+
+
 def method_page():
     return (
         header(
-            "16 &nbsp; / &nbsp; Prospective test",
+            "17 &nbsp; / &nbsp; Prospective test",
             "What would count as progress?",
             "The successor must learn new tasks and keep its old skills on the same laptop. An independent panel targets gaps in the earlier tests.",
         )
@@ -1431,7 +1518,7 @@ def sources_page():
     href = [(title, reference(path, label)) for title, path, label in docs]
     return (
         header(
-            "17 &nbsp; / &nbsp; Research record",
+            "18 &nbsp; / &nbsp; Research record",
             "How to check the findings",
             "Use the links below to inspect the methods, data summaries and code.",
         )
@@ -1465,7 +1552,7 @@ def pages():
             "Working paper",
             cover(
                 "18 December 2026",
-                "What the new model inherited and the cost of training through update 62,761.",
+                "What the new model inherited and its progress through 25% of the text plan.",
             ),
         ),
         ("Background", history()),
@@ -1483,6 +1570,10 @@ def pages():
         ("Weight transfer", migration_page(move, q)),
         ("Practice and text", curriculum_page(data)),
         ("III.2 training", training_page(load("iii-deliberation-segment"))),
+        (
+            "One quarter",
+            quarter_page(load("iii-deliberation-quarter"), load("iii-deliberation-segment")),
+        ),
         ("Evaluation design", method_page()),
         ("Notes and references", sources_page()),
     ]
