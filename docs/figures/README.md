@@ -326,3 +326,17 @@ CAHOKIA_PREFIX_RECEIPTS=1 python -m unittest tests.test_ii23b_prefix
 ```
 
 The aggregate SHA-256 is `d2c0f70c013f814d048bb23d1c3d3e3fdd73b4eb7d938140a2982827cead4f74`. Private decision rows lack separate root IDs. Their order is bound by the original evaluator, ordered panel checks and intact receipt hashes. The reducer also checks canonical scores against each corresponding observation. It emits no prompt, reply, root record or token sequence.
+
+## Deliberation research draft
+
+The [paper](../Cahokia-III-Deliberation.pdf) follows the model from earlier generations through III.1 and the transition to III.2. It separates development evidence, interpretation and prospective tests. All figures use local vector graphics. The [builder](../../scripts/iii_paper.py) verifies the full identities of its aggregate inputs and checks counts, denominators, paired changes, costs and checkpoint links. It has no private mode.
+
+From the repository root, render the source and optionally print a PDF.
+
+```sh
+uv run --frozen python -m scripts.iii_paper --html /tmp/cahokia-paper.html
+uv run --frozen python -m scripts.iii_paper --pdf /tmp/cahokia-paper.pdf
+uv run --frozen python -m unittest discover -s tests/iii -p test_paper.py
+```
+
+The HTML is self-contained and deterministic. PDF production uses a local Chromium browser with GPU disabled and Poppler's `pdftotext`. Use `--browser` for a nonstandard executable. Rendering can vary with browser, fonts and print timestamps. The builder checks page fit, page count and private path leakage before writing the PDF. A historical checkpoint may be linked to several questions with different denominators. The charts keep those tests separate.

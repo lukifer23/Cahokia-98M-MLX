@@ -1,0 +1,1142 @@
+"""Typeset the public Cahokia research draft from checked aggregate records only.
+
+Run as a module. --html writes a single self-contained source for inspection.
+--pdf invokes a local Chromium browser in a fresh profile, with no remote assets.
+"""
+
+import argparse
+from hashlib import sha256
+from html import escape
+import json
+from pathlib import Path
+from shutil import which
+from statistics import median
+import subprocess
+import tempfile
+
+from cahokia.iii.artifacts import check
+
+ROOT = Path(__file__).resolve().parents[1]
+PUBLIC = ROOT / "docs/figures"
+REPO = "https://github.com/lukifer23/Cahokia-98M-MLX"
+SOURCES = {
+    "iii-confluence-elementary-result": "d7444c81d78dfa9f3e3dd27d39ed70e6620359c474b71d1b226e9383c088545a",
+    "iii-retention-development": "5719ddfb9b5abed74c67928c59703249b934fef598c248270635b30641dd62e7",
+    "iii-retention-result": "03909707b725920d0fd35efa8e6eb656c9fa0b29bd3e39fb8b47769f85644d81",
+    "iii-extension-training": "21b657cc6b516a7ea31d09d2808dfb580cbf2001ad0a5edeb231f85da64c720c",
+    "iii-extension-result": "0e923f7b502df6c1e374ddab86d8a30480312ef67e483cbd6b073e975b682ebb",
+    "iii-reduction-audit": "ad83c0b22da84d1fc81bdbaa8dac2aa286e72bbe8de2473b10a97ba3f1abbd6c",
+    "iii-binding-training": "37a4e16de9d0ff2f0f5270227dc1e9cc75d929ba471ef4edd2cde422c1872b59",
+    "iii-binding-coverage": "290912858f787d24c87e6d0a9de618c070a5b552f51f669652fc54d794f83027",
+}
+
+
+def load(name):
+    return check(json.loads((PUBLIC / (name + ".json")).read_text()), SOURCES[name])
+
+
+def require(value):
+    if not value:
+        raise ValueError("paper and source evidence disagree")
+
+
+INK, TEAL, RUST, SOFT = "#123947", "#087970", "#b44923", "#57717b"
+LINE, PAPER = "#cbdbdb", "#f3f7f5"
+CSS = """
+@page { margin:0;size:letter }
+*{box-sizing:border-box}
+body{margin:0;background:#e6ecec;color:#193b47;font:15.5px/1.37 'Helvetica Neue',Arial,sans-serif;
+-webkit-print-color-adjust:exact;print-color-adjust:exact;font-variant-numeric:tabular-nums;
+text-rendering:optimizeLegibility}
+section{width:816px;height:1056px;margin:0 auto;background:#fff;position:relative;
+padding:43px 58px 78px;break-after:page;overflow:visible}
+section:last-child{break-after:auto}
+header,footer{display:flex;justify-content:space-between;align-items:center}
+header{font-size:12px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;
+border-bottom:1.5px solid #b0c7c8;padding-bottom:12px;color:#41606a}
+header strong{color:#143948;letter-spacing:2.7px;font-size:13px}
+header i{display:inline-block;width:11px;height:11px;background:#b44923;border-radius:50%;margin-right:8px}
+footer{position:absolute;bottom:32px;left:58px;right:58px;color:#506971;
+border-top:1px solid #c1d1d1;padding-top:10px;font-size:12px}
+footer b{color:#123947;font-size:13px;letter-spacing:1px}
+h1,h2,h3{margin:0;color:#103440}
+h1,h2,.serif{font-family:Georgia,'Times New Roman',serif;font-weight:normal}
+h1{font-size:61px;line-height:1.045;letter-spacing:-1.85px}
+h2{font-size:38px;letter-spacing:-1.05px;line-height:1.12;margin:9px 0 13px}
+h3{font-size:18px;letter-spacing:-.28px;line-height:1.25;margin:16px 0 6px}
+.tag{font-weight:700;letter-spacing:1.7px;color:#a44320;text-transform:uppercase;
+font-size:12px;margin:22px 0 6px}
+p{margin:0 0 11px}p.lead{font-size:17px;color:#325460;line-height:1.37;margin:0 0 15px}
+.caption,.refs{font-size:13.5px;line-height:1.33;color:#4e6873;margin:6px 0 10px}
+.fine{font-size:14.5px;line-height:1.43}
+h3+.caption{margin:2px 0 10px}
+figure{margin:14px 0 12px;padding:0}
+svg{width:100%;display:block;overflow:visible;font-variant-numeric:tabular-nums}
+svg text{font-family:'Helvetica Neue',Arial,sans-serif}
+.side{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.side p{font-size:15.5px}
+aside{border-left:4px solid #087970;padding:11px 16px;background:#eef6f3;margin:14px 0 0;line-height:1.34;font-size:15px}
+aside strong{color:#05665f}
+aside.warn{border-color:#b44923;background:#fbf3eb}aside.warn strong{color:#a1401f}
+table{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.23;margin:10px 0}
+th,td{text-align:right;border-bottom:1px solid #d3dfe0;padding:6px 7px;vertical-align:top}
+th{color:#40616a;font-size:12.5px;letter-spacing:.25px;font-weight:600;background:#f0f5f5;border-bottom:1px solid #9cb6bb}
+td:first-child,th:first-child{text-align:left}
+.left td,.left th{text-align:left}
+.left td:first-child{font-weight:600;color:#143949}
+.compact td{padding:4px 7px;font-size:14px}
+b.good{color:#076d64}b.bad{color:#a24020}
+.key{display:flex;gap:20px;font-size:13px;margin:10px 0 0;color:#40616a}
+.key span:before{content:'';display:inline-block;height:10px;width:10px;background:var(--c);margin-right:7px}
+.stats{display:flex;margin:15px 0 8px;border-top:1px solid #b1c8ca;padding:10px 0 5px;gap:18px}
+.cover .stats{margin:22px 0 10px;padding:17px 0}
+section:last-child .left td{padding:4px 7px}
+section:last-child .fine{font-size:14px;line-height:1.34}
+section:last-child .keyline{font-size:14px}
+.index{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;margin:8px 0 12px}
+.index a{padding:5px 0 6px;color:#1f5b60;border-bottom:1px solid #cfdddb;display:flex;justify-content:space-between;
+gap:4px;align-items:baseline;font-size:13.6px;text-decoration:none}
+.index code{letter-spacing:-.25px;color:#345566;font-size:11.9px}
+.stats>div{flex:1;color:#45636c;font-size:14px;line-height:1.34}
+.stats b{font-size:34px;line-height:1.22;font-weight:500;letter-spacing:-1px;display:block;color:#133845;margin:0 0 5px}
+ol{padding-left:22px}li{padding-left:7px;margin:0 0 9px}li::marker{color:#087970;font-weight:bold}
+a{color:#086861;text-decoration:underline;text-decoration-color:#82b4b0;text-underline-offset:2px}
+code{font:13px/1.3 Menlo,Consolas,monospace}
+.cover{background:#f6f6ef}
+.cover .tag{margin:38px 0 16px}
+.cover .lead{font-size:20px;margin-top:18px;max-width:670px}
+.cover .summary{font:21px/1.43 Georgia,serif;color:#183b46;margin-top:15px}
+.cover .keyline{font-size:13px;color:#425e67;margin-top:20px}
+.cover .stats b{font-size:39px}
+.toc{color:#087970;text-transform:uppercase;letter-spacing:1.2px;font-weight:600;font-size:11.5px}
+@media screen {section{margin:24px auto;box-shadow:0 6px 24px #132e3820}}
+@media print {.bad-fit{outline:8px solid red}.bad-fit header:after{content:"LAYOUT OVERFLOW"}}
+"""
+
+
+def txt(x, y, label, color=INK, size=14, anchor="start", weight=400):
+    return (
+        f'<text x="{x}" y="{y}" text-anchor="{anchor}" fill="{color}" '
+        f'font-weight="{weight}" font-size="{size}">{escape(str(label))}</text>'
+    )
+
+
+def rect(x, y, w, h, c, r=0):
+    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{c}" rx="{r}"/>'
+
+
+def line(x, y, u, v, c=LINE, w=1, dash=""):
+    return f'<line x1="{x}" y1="{y}" x2="{u}" y2="{v}" stroke="{c}" stroke-width="{w}" stroke-dasharray="{dash or "none"}"/>'
+
+
+def dot(x, y, r=4, c=TEAL):
+    return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{c}"/>'
+
+
+def svg(h, body, label):
+    return f'<svg viewBox="0 0 700 {h}" role="img" aria-label="{escape(label)}">{body}</svg>'
+
+
+def legend(*items):
+    return (
+        '<div class="key">'
+        + "".join(f'<span style="--c:{c}">{t}</span>' for c, t in items)
+        + "</div>"
+    )
+
+
+def table(headers, data, style=""):
+    head = "".join(f"<th>{x}</th>" for x in headers)
+    rows = "".join("<tr>" + "".join(f"<td>{n}</td>" for n in cells) + "</tr>" for cells in data)
+    return f'<table class="{style}"><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table>'
+
+
+def stats(*pairs):
+    return '<div class="stats">' + "".join(f"<div><b>{v}</b>{t}</div>" for v, t in pairs) + "</div>"
+
+
+def caption(s):
+    return f'<p class="caption">{s}</p>'
+
+
+def note(s, warn=False):
+    return f'<aside class="{"warn" if warn else ""}">{s}</aside>'
+
+
+def reference(path, text):
+    return f'<a href="{REPO}/blob/main/{path}">{text}</a>'
+
+
+def header(kicker, heading, lead):
+    return f'<div class="tag">{kicker}</div><h2>{heading}</h2><p class="lead">{lead}</p>'
+
+
+def number(n):
+    return f"{n:,}"
+
+
+def signed(n, decimals=1):
+    return f"{100 * n:+.{decimals}f}".replace("-", "−")
+
+
+def ratio(n, d):
+    require(0 <= n <= d and d > 0)
+    return f"{n:,} / {d:,}"
+
+
+def bars(rows, colors=(SOFT, TEAL), pitch=53):
+    """Display paired counts and keep both scales fixed at 0 to 100 percent."""
+    x, width = 215, 352
+    h = len(rows) * pitch + 25
+    s = ""
+    for percent in range(0, 101, 25):
+        p = x + width * percent / 100
+        s += line(p, 22, p, h - 7) + txt(p, 13, f"{percent}%", SOFT, 12, "middle")
+    for i, (title, a, b, d) in enumerate(rows):
+        y = 27 + i * pitch
+        s += txt(0, y + 19, title, INK, 14.5, "start", 500)
+        for j, n in enumerate((a, b)):
+            t = y + j * 16
+            s += rect(x, t, width * n / d, 10, colors[j], 1)
+            if n == 0:
+                s += dot(x, t + 5, 2, colors[j])
+            s += txt(695, t + 10, ratio(n, d), colors[j], 13, "end", 600)
+    return svg(h, s, "Paired success counts using identical denominators")
+
+
+def forest(rows):
+    """Paired percentage point effects. One bootstrap draw retains the entire scenario."""
+
+    def scale(f):
+        return 222 + (f + 0.4) * 321 / 1.2
+
+    s = ""
+    h = 28 + 35 * len(rows)
+    for i in range(-2, 5):
+        x = scale(i / 5)
+        s += line(x, 22, x, h - 7, INK if i == 0 else LINE, 1.4 if i == 0 else 1)
+        s += txt(x, 12, str(i * 20).replace("-", "−"), SOFT, 12, "middle")
+    s += txt(698, 12, "Change  [95% range]", SOFT, 12, "end")
+    for i, (label, r) in enumerate(rows):
+        a, b = r["interval"]
+        d = r["delta"]
+        require(-0.4 <= a <= d <= b <= 0.8)
+        c = TEAL if a > 0 else RUST if b < 0 else SOFT
+        y = 37 + i * 35
+        s += txt(0, y + 5, label, INK, 14.5)
+        s += line(scale(a), y, scale(b), y, c, 2.5) + dot(scale(d), y, 4.5, c)
+        for p in (a, b):
+            s += line(scale(p), y - 5, scale(p), y + 5, c, 1.7)
+        s += txt(698, y + 5, f"{signed(d)}  [{signed(a)}, {signed(b)}]", c, 13, "end", 600)
+    return svg(h, s, "Paired changes in percentage points with 95 percent intervals")
+
+
+def spark(values, low, high, ticks, title, threshold=(), step=1, height=208):
+    """Draw a complete series in order. No interpolation of missing measurements."""
+    x0, y0, w, h = 63, 15, 617, height - 49
+
+    def px(i):
+        return x0 + i * w / (len(values) - 1)
+
+    def py(v):
+        return y0 + h * (high - v) / (high - low)
+
+    s = ""
+    for v in ticks:
+        y = py(v)
+        s += line(x0, y, x0 + w, y) + txt(x0 - 10, y + 4, f"{v:,}", SOFT, 12.5, "end")
+    for n, c in threshold:
+        s += line(x0, py(n), x0 + w, py(n), c, 1.6, "6 4")
+    for i, v in enumerate(values):
+        require(low <= v <= high)
+        x, y = px(i), py(v)
+        if i:
+            s += line(px(i - 1), py(values[i - 1]), x, y, TEAL, 2)
+        bad = threshold and v <= threshold[0][0]
+        s += dot(x, y, 3.3 if bad or len(values) < 40 else 2, RUST if bad else TEAL)
+        if i == 0 or (i + 1) % step == 0 and len(values) - i > 2 or i == len(values) - 1:
+            s += txt(x, height - 9, str(i + 1), SOFT, 12.5, "middle")
+    return svg(height, s, title)
+
+
+def read():
+    original, parent, result, training, end, audit, transition, coverage = (
+        load(n) for n in SOURCES
+    )
+    require(
+        parent["identity"] == result["panels"]["review"]
+        and end["training"] == training["identity"]
+        and end["checkpoint"] == training["checkpoint"]
+        and end["source"] == result["verified"]
+        and end["draws"] == 2000
+        and transition["control"] == end["checkpoint"]
+        and transition["parent"] == parent["standard"]["checkpoint"] == result["verified"]
+    )
+    models = (original["standard"], parent["standard"], end["development"]["standard"])
+    for m, update, direct, clean, joint, current, reg, read in zip(
+        models,
+        (40783, 40783, 76369),
+        (524, 651, 553),
+        (524, 747, 759),
+        (545, 900, 843),
+        (3, 90, 55),
+        (20, 252, 256),
+        (1452, 1471, 1472),
+        strict=True,
+    ):
+        totals = m["counts"]["total"]
+        by = m["counts"]["family"]
+        require(
+            m["update"] == update
+            and totals["joint"] == joint
+            and totals["clean"] == clean
+            and totals["direct"] == 1216
+            and totals["required"] == 1408
+            and m["numeric"]["direct"]["all"]["n"] == 896
+            and m["numeric"]["direct"]["all"]["exact"] == direct
+            and by["records"]["joint"] == current
+            and by["records"]["required"] == 128
+            and by["register"]["joint"] == reg
+            and by["register"]["required"] == 256
+            and m["conditions"]["verified"]["exact"] == read
+            and m["conditions"]["verified"]["n"] == 1472
+        )
+    before, after = (v["counts"]["total"] for v in models[1:])
+    arithmetic = end["arithmetic"]["counts"]["autonomous/all"]
+    transfer = end["transfer"]["standard"]
+    gains = result["comparisons"]["transfer"]["rates"]
+    require(
+        before["false"] == 0
+        and after["false"] == 24
+        and after["called"] == after["valid"] == 1048
+        and after["wrong_value"] == 203
+        and after["accidental"] == 2
+        and after["supported"] == after["joint"]
+        and arithmetic["n"] == arithmetic["supported_exact"] == 896
+        and transfer["numeric"]["direct"]["all"]["exact"] == 555
+        and transfer["counts"]["total"]["joint"] == 897
+        and gains["direct/clean"]["delta"] == (708 - 511) / 1216
+        and gains["required/supported_exact"]["delta"] == (937 - 576) / 1408
+    )
+    return parent, result, training, end, audit, coverage, models, transition
+
+
+def cover(status, summary):
+    # The peaks echo the three passes through the same recurrent pair.
+    s = rect(0, 0, 700, 191, INK, 6)
+    for col in range(39):
+        for row in range(7):
+            s += dot(27 + col * 17, 28 + row * 17, 1.1, "#365969")
+    for j in range(3):
+        x = 67 + 110 * j
+        s += f'<path d="M{x},119 C{x + 10},{103 - j * 27} {x + 84},{103 - j * 27} {x + 98},119" fill="none" stroke="#8bdbcb" stroke-width="3.5" />'
+        s += dot(x + 49, 107 - 20.25 * j, 5, "#a9e6d6")
+    s += line(27, 119, 673, 119, "#e6f2ea", 2.4)
+    for x in (67, 171, 281, 385, 640):
+        s += dot(x, 119, 5, "#e6f2ea")
+    s += rect(430, 88, 135, 62, "#f1b393", 4)
+    s += txt(497, 116, "WASM", INK, 18, "middle", 600)
+    s += txt(497, 135, "bounded math", INK, 13, "middle")
+    s += txt(27, 161, "Read", PAPER, 15, "start", 500)
+    s += txt(225, 161, "Reuse two layers", PAPER, 15, "middle", 500)
+    s += txt(385, 161, "Write", PAPER, 15, "middle", 500)
+    s += txt(673, 161, "Answer", PAPER, 15, "end", 500)
+    s += txt(27, 34, "THE COMPUTATION PATH", "#b5d2d5", 11, "start", 600)
+    return (
+        f'<div class="tag">Research draft &nbsp; / &nbsp; {status}</div>'
+        "<h1>When should a small<br>language model calculate?</h1>"
+        '<p class="lead">Cahokia III.2 · Deliberation<br>Learning to choose the right numbers before calling a calculator.</p>'
+        + svg(191, s, "The recurrent model writes one bounded program and reads its return")
+        + '<p class="summary">On a single laptop, Cahokia learned to read a correct numerical return almost perfectly. Its harder problem was deciding when to call the calculator and which values still applied after a correction.</p>'
+        + stats(
+            ("1,472 / 1,472", "Correct answers with a verified number supplied"),
+            ("843 / 1,408", "Supported exact answers when the model had to compute"),
+            ("0 / 64", "Current sums correct in both orders of the same facts"),
+        )
+        + caption(
+            "Three different tests of the historical III.1 model at update 76,369. Each score uses its own denominator. The first measures reading, the second the entire task and the third stability under reversal."
+        )
+        + '<p class="fine"><b>Goal</b> &nbsp; Build a useful language and Python model on one laptop. The next milestone covers 283,398,144 of 944,656,384 planned text targets. Each target is one opportunity to predict the next token, a piece of text.</p>'
+        + f'<p class="keyline"><b>In this edition</b> &nbsp; {summary}</p>'
+    )
+
+
+def history():
+    return (
+        header(
+            "01 &nbsp; / &nbsp; Research history",
+            "How we got here",
+            "A model can get better at predicting written text while still making unreliable decisions about numbers. We followed those two abilities separately.",
+        )
+        + table(
+            ("Generation", "Checkpoint", "What the experiment established"),
+            [
+                (
+                    "I",
+                    "90,668",
+                    "A shared pair of layers could be reused at different depths. Longer training did not guarantee better Python predictions.",
+                ),
+                (
+                    "II.1",
+                    "76,804",
+                    "Of 16 questions requiring a call, the model tried 11 and calculated three correct values. It gave none of those three as an exact, finished answer.",
+                ),
+                (
+                    "III",
+                    "25,175",
+                    "A new model learned to read numbers from the calculator. On the larger development set, 208 of 1,408 required computations succeeded end to end.",
+                ),
+                (
+                    "III.1",
+                    "28,247",
+                    "Adding a learned selector and changing training together raised that count to 610. Some changes in wording still broke the model.",
+                ),
+            ],
+            "left",
+        )
+        + caption(
+            "An update is one change to the learned weights. Each generation has its own training history. The first two generations used different tests, so their scores are historical context."
+        )
+        + "<h3>Where the III.1 training path split</h3>"
+        + lineage()
+        + caption(
+            "Boxes identify actual checkpoints. Branches represent separate training paths. The two 40,783 models used the same natural text in the same order. The 49,161 milestone has had less exposure than the 76,369 control."
+        )
+        + note(
+            "<strong>Why keep the earlier model?</strong> The revised 40,783 checkpoint cleared the previous retention tests. The later model lost important state and routing skills. We kept both and used the earlier one to start the Binding branch."
+        )
+    )
+
+
+def lineage():
+    s = ""
+    nodes = [
+        (0, 81, 147, "28,247", "Foundation", False),
+        (204, 10, 175, "40,783", "First curriculum", False),
+        (204, 143, 175, "40,783", "Revised curriculum", True),
+        (470, 72, 226, "76,369", "Extended III.1 control", False),
+        (470, 178, 226, "49,161", "Binding transition", True),
+    ]
+    for a, b, x, y in (
+        (147, 113, 204, 42),
+        (147, 113, 204, 175),
+        (379, 175, 470, 104),
+        (379, 175, 470, 210),
+    ):
+        mid = (a + x) / 2
+        s += f'<path d="M{a},{b} H{mid} V{y} H{x}" fill="none" stroke="#779398" stroke-width="2"/>'
+    for x, y, w, n, name, on in nodes:
+        s += rect(x, y, w, 64, TEAL if on else "#e8f0ef", 4)
+        s += txt(x + 14, y + 26, n, "white" if on else INK, 21, "start", 600)
+        s += txt(x + 14, y + 48, name, "white" if on else INK, 14)
+    return svg(
+        248, s, "Two 40,783 checkpoints, and two subsequent paths from the revised checkpoint"
+    )
+
+
+def path_page(e):
+    model = e["development"]["standard"]
+    t = model["counts"]["total"]
+    require(
+        (t["called"], t["valid"], t["wrong_value"], t["supported"], t["joint"])
+        == (1048, 1048, 203, 843, 843)
+    )
+    layers = [
+        ("Required questions", t["required"], "All computations"),
+        ("Chose to calculate", t["called"], "360 missed calls"),
+        ("Returned a number", t["valid"], "No execution errors"),
+        ("Returned the right value", t["valid"] - t["wrong_value"], "203 wrong values"),
+        ("Supported and exact", t["joint"], "2 chance matches"),
+    ]
+    s = ""
+    for i, (name, n, right) in enumerate(layers):
+        y = 8 + i * 47
+        s += txt(0, y + 20, name, INK, 15, "start", 500)
+        s += rect(191, y, 312, 29, PAPER, 2)
+        c = TEAL if i == 4 else INK
+        s += rect(191, y, 312 * n / 1408, 29, c, 2)
+        s += txt(203, y + 20, number(n), "white", 15, "start", 600)
+        s += txt(516, y + 20, right, SOFT, 14)
+    return (
+        header(
+            "02 &nbsp; / &nbsp; Measurement",
+            "Five steps behind a correct answer",
+            "Imagine an inventory sheet with a correction. First decide whether to look up a value or calculate. For a calculation, choose the operation and the entries, then read the answer back.",
+        )
+        + "<h3>Where the historical 76,369 model lost 565 answers</h3>"
+        + caption("Standard development · Required computations, counted on the same questions")
+        + svg(239, s, "From 1,408 required computations to 843 supported exact answers")
+        + caption(
+            "A supported answer requires the correct value from a program that passes the historical checks, the exact requested text and a normal stop. A correct guess without the required call receives no credit."
+        )
+        + '<div class="side"><div><h3>What the model learns</h3><p>It chooses whether to call, writes up to eight instructions and selects the numbers by their positions in the prompt or in working registers. A small numerical reader helps the ordinary output layer spell the result.</p></div>'
+        "<div><h3>What the calculator guarantees</h3><p>WebAssembly (WASM) runs the selected instructions in a bounded environment. It can faithfully calculate the wrong thing if the model picks an old value. No rule selects the answer for the model.</p></div></div>"
+        + note(
+            "<strong>A useful distinction.</strong> When we supplied a verified result, the model gave 1,472 correct, finished answers out of 1,472. This separate test bypasses program choice. It cannot show how often the model writes a correct program."
+        )
+        + caption(
+            "The 565 losses split into 360 missed calls, 203 wrong values and two unsupported matches. In this review every historically supported value was read correctly."
+        )
+    )
+
+
+def matched_page(parent, result, m):
+    a, b, _ = m
+
+    def f(v, k):
+        return v["counts"]["family"][k]["joint"]
+
+    def t(v, k):
+        return v["counts"]["total"][k]
+
+    rows = [
+        ("Clean direct answers", t(a, "clean"), t(b, "clean"), 1216),
+        ("Supported computations", t(a, "joint"), t(b, "joint"), 1408),
+        ("Corrected records", f(a, "records"), f(b, "records"), 128),
+        ("Working registers", f(a, "register"), f(b, "register"), 256),
+        ("Long arithmetic", 26, 396, 400),
+    ]
+    paired = parent["records"]["elementary"]["computations"]
+    long = result["comparisons"]["probe"]["by_width"]["long"]
+    require(long["presentations"] == 400 and long["delta"] == 370 / 400 and paired["n"] == 64)
+    return (
+        header(
+            "03 &nbsp; / &nbsp; Matched training",
+            "What better practice changed",
+            "We trained two versions from the same foundation. Both saw the same 11,283 batches of natural text and used the same model and optimizer. The mix of practice questions changed.",
+        )
+        + "<h3>Two models at update 40,783</h3>"
+        + legend((SOFT, "First curriculum"), (TEAL, "Revised curriculum"))
+        + bars(rows, pitch=47)
+        + caption(
+            "Each pair uses the same questions. The long arithmetic challenge tests five- and six-digit results. A register is a place where the program can store a result for a later instruction."
+        )
+        + "<h3>Did the gains extend beyond the familiar questions?</h3>"
+        + table(
+            ("Separate transfer panel", "First", "Revised", "Change"),
+            [
+                ("Clean direct answers", "511 / 1,216", "708 / 1,216", "+197"),
+                ("Supported computations", "576 / 1,408", "937 / 1,408", "+361"),
+            ],
+        )
+        + "<p>The revision mixed long signed numbers, corrections, paired lookups and calculations, and programs that reuse earlier results. Both scores also rose on transfer.</p>"
+        + note(
+            f"<strong>Check the same cases.</strong> On the 64 record scenarios, {paired['gains']} improved, {paired['losses']} regressed and {paired['ties']} tied. Each scenario contributed two computations. The estimated gain was 68.0 percentage points, with a paired 95% interval of 59.4 to 75.8 points."
+        )
+        + caption(
+            "These results compare two whole curricula on one trajectory per version. They cannot identify the contribution of any one type of practice."
+        )
+    )
+
+
+def longer_page(parent, e):
+    first = parent["paired"]["elementary"]["rates"]
+    later = e["paired"]["standard"]["rates"]
+    effects = [
+        ("Matched · direct", first["direct/clean"]),
+        ("Matched · computation", first["required/supported_exact"]),
+        ("Matched · records", parent["records"]["elementary"]["computations"]),
+        ("Longer · direct", later["direct/clean"]),
+        ("Longer · computation", later["required/supported_exact"]),
+        ("Longer · records", e["paired"]["records"]["computations"]),
+    ]
+    return (
+        header(
+            "04 &nbsp; / &nbsp; The extension",
+            "More training had a cost",
+            "Starting from the revised checkpoint, we trained for 35,586 more updates. Arithmetic became exceptionally accurate on a focused test. Several other skills went backwards.",
+        )
+        + "<h3>Matched curriculum change and subsequent training</h3>"
+        + caption(
+            "Change in percentage points · Right of zero means improvement · Bars show paired 95% intervals"
+        )
+        + forest(effects)
+        + caption(
+            "“Matched” compares the two 40,783 models. “Longer” compares revised 40,783 with its 76,369 extension. Each interval resamples whole scenarios 2,000 times, preserving linked questions. It measures uncertainty over the tested examples."
+        )
+        + table(
+            ("Standard development", "Revised 40,783", "Extended 76,369", "Change"),
+            [
+                ("Clean direct, all", "747 / 1,216", "759 / 1,216", "+12"),
+                ("Of these, numerical", "651 / 896", "553 / 896", "−98"),
+                ("Current computations", "90 / 128", "55 / 128", "−35"),
+                ("All supported computations", "900 / 1,408", "843 / 1,408", "−57"),
+                ("Unnecessary calls", "0 / 1,216", "24 / 1,216", "+24"),
+            ],
+        )
+        + note(
+            "<strong>The combined score hid a reversal.</strong> The model gained 110 clean answers on the other direct questions, largely through time and missing-clock responses. That outweighed 98 lost numerical answers. On transfer it also lost 57 numerical answers and 40 supported computations.",
+            True,
+        )
+        + caption(
+            "The extended checkpoint reached 896/896 on a separate crossed arithmetic challenge. It failed its retention requirement because it made unnecessary calls."
+        )
+    )
+
+
+def state_page(r, e, coverage):
+    before = r["followup"]["candidate"]["summary"]["display"]
+    after = e["contrasts"]["display"]
+    counts = []
+    for name, model in (("Revised 40,783", before), ("Extended 76,369", after)):
+        for k, v in (("Sum", "sum"), ("Difference", "difference")):
+            d = model[v]
+            require(d["n"] == 64 and d["original"] + d["swapped"] - d["both"] <= 64)
+            counts.append((name, k, d["original"], d["swapped"], f"<b>{d['both']}</b>"))
+    require(coverage["panels"]["development"]["revised"] == {"role/2/left": 64, "role/3/right": 64})
+    require(
+        before["sum"]["fixed_slots"] == 64
+        and before["sum"]["original_only"] == 32
+        and before["sum"]["swapped_only"] == 32
+        and before["sum"]["both"] == after["sum"]["both"] == after["sum"]["fixed_slots"] == 0
+        and e["contrasts"]["time"]["crosses"] == 0
+        and e["development"]["standard"]["temporal_and_state"]["time/missing"]["clean"] == 64
+    )
+    boxes = ""
+    for i in range(64):
+        x = 4 + 10.75 * i
+        for j in (0, 1):
+            boxes += rect(x, 10 + 22 * j, 8, 16, TEAL if (i < 32) == (j == 0) else "#dce7e5", 1.5)
+    boxes += txt(5, 70, "32 succeeded only in the original order", TEAL, 14, "start", 500)
+    boxes += txt(695, 70, "32 succeeded only after reversal", TEAL, 14, "end", 500)
+    return (
+        header(
+            "05 &nbsp; / &nbsp; State and time",
+            "A small edit can change the answer",
+            "If the facts stay the same, switching the order of two entries should leave a sum unchanged. Asking both ways exposed a weakness that was invisible in a single score.",
+        )
+        + "<h3>Each column shows one scenario in both orders</h3>"
+        + caption(
+            "Revised checkpoint · Current sums · Top row shows original order, bottom row shows reversal"
+        )
+        + svg(81, boxes, "Disjoint sets of 32 successful sums in each display order")
+        + "<p>The revised model always used the first and third numbers. Each order scored 32/64, with no overlap. The extended model never repeated that exact pattern across both orders, yet still solved zero both ways.</p>"
+        + table(("Model", "Task", "Original", "Reversed", "Both of 64"), counts)
+        + caption(
+            "The original test always updates the left operand for sums and the right one for differences. It cannot establish how well the model identifies an arbitrary revised entity."
+        )
+        + "<h3>Detecting a clock is easier than comparing times</h3>"
+        + stats(
+            ("64 / 64", "Missing elapsed times identified"),
+            ("0 / 64", "Full before, equal and after groups solved"),
+            ("0 / 64", "Decision margins crossing at the correct boundary"),
+        )
+        + "<p>At 76,369 the model recognized missing time. Its first decision still failed to switch at the threshold. A strategy that notices missing time and always gives the more frequent answer otherwise can score 192/256 while missing every complete transition.</p>"
+        + note(
+            "<strong>What we changed.</strong> III.2 separately tests left, right and unrelated edits. It also changes elapsed time while holding the question fixed. Numerical comparisons include both near and distant values on each side of equality."
+        )
+    )
+
+
+def language_page(parent, e, m):
+    a, b = (v["language"] for v in m[1:])
+    diff = e["paired"]["standard"]["language"]
+    domains = (
+        "educational",
+        "python",
+        "math",
+        "records",
+        "science",
+        "dialogue",
+        "encyclopedic",
+        "pooled",
+    )
+    data = []
+    s = ""
+    for i, k in enumerate(domains):
+        j = diff[k]
+        d = j["pooled_relative"]
+        require(abs(b[k]["bpb"] / a[k]["bpb"] - 1 - d) < 1e-10 and b[k]["groups"] == a[k]["groups"])
+        data.append(
+            (
+                k.capitalize(),
+                f"{a[k]['bpb']:.4f}",
+                f"{b[k]['bpb']:.4f}",
+                f"{j['improved']} / {a[k]['groups']}",
+                f"{signed(d, 2)}%",
+            )
+        )
+        x = 465
+        y = 43 + i * 27
+        color = RUST if d > 0 else TEAL
+        s += txt(0, y + 5, k.capitalize(), INK, 14, weight=600 if k == "pooled" else 400)
+        s += rect(min(x, x + d * 8000), y - 7, abs(d) * 8000, 14, color, 1.5)
+        s += txt(696, y + 5, signed(d, 2) + "%", color, 14, "end", 600)
+    for i in range(-3, 3):
+        x = 465 + i * 80
+        s += line(x, 20, x, 246, INK if i == 0 else LINE, 1.4 if i == 0 else 0.65)
+        s += txt(x, 13, f"{i}%".replace("-", "−"), SOFT, 12, "middle")
+    return (
+        header(
+            "06 &nbsp; / &nbsp; Natural text and Python",
+            "Language improved modestly",
+            "We measured how much information the model needed to predict an unseen byte of text. A smaller number means the model was less surprised by what came next.",
+        )
+        + "<h3>Change in bits per byte from 40,783 to 76,369</h3>"
+        + caption("Percentage change on the same development documents · Lower is better")
+        + svg(249, s, "Signed relative changes by source, with pooled result")
+        + table(("Source", "Before", "After", "Groups improved", "Change"), data, "compact")
+        + caption(
+            "Each source contributes 24 document groups. The pooled score weights bytes, so longer documents contribute more. Groups improved counts each group once."
+        )
+        + note(
+            "<strong>How much confidence?</strong> The average change giving each group equal weight was −0.0086 bits per byte. Its paired 95% interval ran from −0.0193 to +0.0017. Better average prediction alone cannot establish that the model can write working Python."
+        )
+        + caption(
+            "The same 209,164 prediction targets and 785,826 bytes were scored at depth two. Generated Python is never executed."
+        )
+    )
+
+
+def audit_page(audit, coverage):
+    counts = [audit["panels"][p]["counts"]["all"] for p in ("development", "transfer")]
+    require(
+        all(
+            (c["requests"], c["load_probed"], c["any_omission_probed"], c["reversed_proved"])
+            == (128, 35, 121, 128)
+            for c in counts
+        )
+    )
+    required = coverage["historical"]["development"]
+    require([required[s]["calls_without"]["reduction"] for s in ("parent", "control")] == [69, 1])
+    return (
+        header(
+            "07 &nbsp; / &nbsp; Evaluation audit",
+            "A correct number can be a fluke",
+            "A program that always takes the first entry can appear to find a minimum. Small changes to the other entries may leave the same winner. A stronger test forces each entry to win in turn.",
+        )
+        + "<h3>Could a deliberately wrong program get credit?</h3>"
+        + caption("Minimum and maximum tasks · Same design in two namespaces · Real WASM execution")
+        + table(
+            ("Stress test", "Standard", "Transfer"),
+            [
+                ("Load the winning entry and ignore the rest", "35 / 128", "35 / 128"),
+                ("At least one losing entry can be omitted", "121 / 128", "121 / 128"),
+                ("Valid reverse order proved equivalent", "128 / 128", "128 / 128"),
+            ],
+        )
+        + "<p>The first two rows count cases where the historical numerical checks accepted a constructed shortcut. The last row is a positive control for the stronger checker. These counts measure the evaluator’s vulnerability. They do not measure model behavior.</p>"
+        + '<div class="side"><div><h3>What counts as proof</h3><p>For pure minima and maxima, compare the complete sets of input addresses in the result trees. Legal changes in order or grouping can preserve meaning. Check every intermediate operation that could overflow.</p></div>'
+        "<div><h3>What a test can rule out</h3><p>One counterexample disproves equivalence. Finite agreement still leaves uncertainty. We report stronger tests alongside the historical score and preserve signed values, ties and separate addresses.</p></div></div>"
+        + "<h3>Wording can also hide a weak decision rule</h3>"
+        + table(
+            ("Standard required calls", "Revised 40,783", "Extended 76,369"),
+            [
+                ("Contains the tracked arithmetic cue", "1,004 / 1,004", "963 / 1,004"),
+                ("No cue, edited program", "84 / 84", "84 / 84"),
+                ("No cue, reduction", "69 / 128", "1 / 128"),
+                ("No cue, time with calculation", "0 / 192", "0 / 192"),
+            ],
+            "compact",
+        )
+        + note(
+            "<strong>An association has several explanations.</strong> None of the 1,216 direct questions contained the cue. The earlier panel cannot isolate the effect of the words from the kind of task. The successor panel varies an irrelevant quoted word while keeping the request fixed."
+        )
+    )
+
+
+def cost_page(t):
+    blocks = t["blocks"]
+    rates = [v["rate"] for v in blocks]
+    require(
+        len(rates) == 89
+        and t["counts"]["natural"] == 131182592
+        and abs(t["charged_rate"] * t["charged"] - t["counts"]["natural"]) < 0.1
+    )
+    threshold = t["control_rate"] * 0.95
+    peak = max(v["closure"]["peak"] for v in t["attempts"]) / 2**30
+    cost = sum(seconds for row in t["attempts"] for _, seconds in row["closure"]["saves"])
+    rank = t["rank"]["event"]
+
+    def share(name):
+        top = sum(rank["upper"][name].values())
+        return 100 * top / (top + sum(rank["rest"][name].values()))
+
+    return (
+        header(
+            "08 &nbsp; / &nbsp; Cost and optimization",
+            "What one laptop delivered",
+            "The historical extension ran on an Apple M3 Pro with 18 GB of unified memory. It trained on 131,182,592 additional natural targets and 56,944 procedural examples.",
+        )
+        + stats(
+            (f"{t['charged'] / 3600:.2f} h", "Charged training time, including recovery and saves"),
+            (f"{t['charged_rate']:,.0f} / s", "Natural targets per charged second"),
+            (f"{peak:.2f} GiB", "Peak MLX allocation during training"),
+        )
+        + "<h3>Throughput over 89 consecutive blocks</h3>"
+        + caption(
+            "Natural targets per synchronized second · Horizontal axis shows 400-update block number"
+        )
+        + spark(
+            rates,
+            3150,
+            3350,
+            [3150, 3200, 3250, 3300, 3350],
+            "III.1 historical extension block speeds",
+            [(threshold, RUST)],
+            10,
+        )
+        + caption(
+            f"The dashed line marks 95% of the {t['control_rate']:,.0f} reference. The first block includes earlier training. The charged rate above covers only the extension. The synchronized rate, which measures the update loop, was {t['synchronized_rate']:,.0f} targets per second."
+        )
+        + '<div class="side"><div><h3>Cost of keeping recovery safe</h3>'
+        + f"<p>Checkpoint saves took {cost:.1f} seconds, {100 * cost / t['charged']:.2f}% of training time. Restoring and checking the next work protects against wasting hours on a bad resume.</p></div>"
+        + "<div><h3>Why clipping matters</h3>"
+        + f"<p>The largest eighth of procedural gradients held {share('pre'):.1f}% of squared gradient size before clipping and {share('post'):.1f}% after. Clipping limits unusually large changes.</p></div></div>"
+        + note(
+            "<strong>What this does not tell us.</strong> A gradient measures a proposed direction. The optimizer also uses previous steps. These shares cannot establish how much each skill changed or whether a smaller gradient meant weaker learning."
+        )
+        + caption(
+            "The training charge excludes separate evaluation tickets. MLX allocation is a device measure, distinct from whole-system memory use."
+        )
+    )
+
+
+def transition_page(z):
+    q = z["attempts"][-1]
+    require(
+        z["disposition"] == "operator-transition"
+        and not z["fixed_endpoint_reached"]
+        and q["ledger"] == 453
+        and q["applied"] == z["publications"][-1]["update"] == z["update"] == 49161
+        and q["checkpoint"] == z["publications"][-1]["state"] == z["checkpoint"]
+        and z["targets"] == 183099392
+        and z["changed"] == 763
+    )
+    blocks = z["blocks"]
+    rates = [v["rate"] for v in blocks]
+    reference = z["control_rate"]
+    require(
+        len(blocks) == 21
+        and sum(v["inherited"] for v in blocks) == 136
+        and sum(r <= reference * 0.95 for r in rates) == 11
+        and min(rates) > reference * 0.90
+    )
+
+    def warm(first):
+        group = blocks[first : first + 10]
+        require(
+            len(group) == 10
+            and all(v["ledgers"] == [453] and v["cold_text"] + v["cold_event"] == 0 for v in group)
+        )
+        return (
+            f"{median(v['rate'] for v in group):,.2f}",
+            f"{sum(v['diagnostic'] for v in group)} / 10",
+        )
+
+    left, right = warm(1), warm(11)
+    return (
+        header(
+            "09 &nbsp; / &nbsp; Binding and state correction",
+            "Where the old run ended",
+            "A second branch practiced tracking changes to the same facts. We ended it early to move to Deliberation. The last saved state is the starting point for III.2.",
+        )
+        + stats(
+            ("49,161", "Updates completed and saved"),
+            ("183.10 M", "Text targets seen since training began"),
+            (f"{z['charged'] / 3600:.2f} h", "Charged training time on this branch"),
+        )
+        + "<h3>Processing speed during the shorter run</h3>"
+        + legend(
+            (TEAL, "Targets per second"),
+            (RUST, "At or below 95% of reference"),
+            (SOFT, "Reference"),
+        )
+        + spark(
+            rates,
+            2975,
+            3360,
+            (3000, 3100, 3200, 3300),
+            "All complete blocks of 400 updates",
+            ((reference * 0.95, RUST), (reference, SOFT)),
+            step=2,
+            height=178,
+        )
+        + caption(
+            "Each dot covers 400 updates. The first includes 136 inherited updates and both qualifications. The next 20 fall within one ticket. The last 114 updates fall outside these blocks."
+        )
+        + table(
+            ("Comparison", "First ten warm blocks", "Last ten warm blocks"),
+            [
+                ("Median text targets per second", left[0], right[0]),
+                (f"Blocks at or below 95% of {reference:,.2f}", left[1], right[1]),
+                ("Blocks at or below 90%", "0 / 10", "0 / 10"),
+            ],
+        )
+        + "<h3>The slowdown lasted beyond startup</h3>"
+        + f"<p>Every block ran slower than the corresponding part of the historical extension. Most of the extra time came from calculating gradients on text. Speed recovered somewhat in the second half. Including saves and other overhead, the run processed {z['charged_rate']:,.0f} text targets per second.</p>"
+        + note(
+            "<strong>What we can conclude.</strong> We changed 763 of 838 practice batches and completed 8,378 of the intended 35,586 updates. This leaves the original comparison unanswered. A measurement at this transition has a different training history and less text than the longer run."
+        )
+    )
+
+
+def architecture_page():
+    s = ""
+    for i, (name, commit, depth) in enumerate(
+        [
+            ("III.1 · three passes", 1, 3),
+            ("III.2 · one pass", 1, 1),
+            ("III.2 · two passes", 2, 2),
+            ("III.2 · three passes", 2, 3),
+        ]
+    ):
+        y = 7 + i * 49
+        s += txt(0, y + 22, name, INK, 15, weight=500)
+        x = 166
+        for k in range(1, depth + 1):
+            fill = INK if k <= commit else TEAL
+            s += rect(x, y, 103, 34, fill, 3) + txt(
+                x + 51, y + 22, f"Pass {k}", "white", 14, "middle", 500
+            )
+            x += 109
+            if k == commit:
+                s += rect(x, y, 75, 34, "#f5d2bb", 3) + txt(
+                    x + 37.5, y + 22, "Run", RUST, 14, "middle", 600
+                )
+                x += 81
+        s += rect(x, y, 116, 34, "#e2ebeb", 3) + txt(
+            x + 58, y + 22, "Read out", INK, 14, "middle", 500
+        )
+    return (
+        header(
+            "10 &nbsp; / &nbsp; Successor design",
+            "A second look before execution",
+            "Cahokia III.1 commits its program after the first pass through the shared layers. Once the calculator has run, later passes can use the returned number but cannot revise that program.",
+        )
+        + "<h3>When the model commits to a program</h3>"
+        + legend(
+            (INK, "Before execution"), ("#f5d2bb", "One WASM call"), (TEAL, "After the return")
+        )
+        + svg(201, s, "Commitment after pass one or pass two, retaining overall depth")
+        + caption(
+            "Each pass uses the same two learned layers. The diagram shows an actual call path. A direct answer skips execution. At depth two in III.2 the return goes straight into the final layers and reader."
+        )
+        + '<div class="side"><div><h3>Which number belongs here?</h3><p>The model looks at the words around each number and at the question. A small learned component adjusts scores for the left and right inputs at every instruction. Earlier results and repeated numbers remain possible choices.</p></div>'
+        "<div><h3>How much time has passed?</h3><p>A clock can be present without being useful. We add signals that vary over several time scales and keep the existing elapsed reading. The model still has to compare that reading with the question.</p></div></div>"
+        + stats(
+            ("79.97 M", "Parameters carried over by design"),
+            ("+2.08 M", "New learned parameters for state and time"),
+            ("82.05 M", "Total in the III.2 architecture"),
+        )
+        + note(
+            "<strong>The trade-off.</strong> At depth three, one more pass before writing leaves one fewer to process the return. We test both ends of the exchange. Changing the training examples at the same time limits what we can attribute to the architecture."
+        )
+    )
+
+
+def method_page():
+    return (
+        header(
+            "11 &nbsp; / &nbsp; Prospective test",
+            "What would count as progress?",
+            "The successor must learn new tasks and keep its old skills on the same laptop. An independent panel targets gaps in the earlier tests.",
+        )
+        + table(
+            ("Independent test", "Scenarios", "Questions", "Need a call"),
+            [
+                ("Updated facts, new names and order", 32, "2,304", 768),
+                ("Irrelevant arithmetic words", 64, 256, 128),
+                ("Numbers around a threshold", 32, 640, 0),
+                ("Time boundaries and irrelevant time", 32, 960, 0),
+                ("Lists and working registers", 32, 512, 512),
+                ("<b>Total</b>", 192, "4,672", "1,408"),
+            ],
+        )
+        + caption(
+            "For required calls we also supply the marker or the correct number in two diagnostic tests. Neither earns autonomous credit."
+        )
+        + "<h3>First, test the same situation several ways</h3>"
+        "<p>Each scenario tests sums and differences after left, right and unrelated corrections. Each case must pass both fact orders with familiar and unfamiliar names. We keep all six cases together when estimating uncertainty.</p>"
+        + "<h3>Then, protect existing abilities</h3>"
+        + table(
+            ("Selected advancement requirements", "Minimum or limit"),
+            [
+                ("Independent state cases", "96 / 192 and ≥10 points gained"),
+                ("Standard numerical lookups and current computations", "651 / 896 and 90 / 128"),
+                ("Both orders, sums and differences", "32 / 64 and 54 / 64"),
+                ("Unnecessary calls on either historical set", "Zero"),
+                ("Crossed arithmetic and verified reading", "888 / 896 and 1,470 / 1,472"),
+                ("Relative increase in pooled and Python bits per byte", "At most 1% each"),
+            ],
+            "compact",
+        )
+        + note(
+            "<strong>One trajectory, two kinds of evidence.</strong> We compare the trained model with the historical model at equal text exposure. We also move the call earlier on the same frozen weights to test sensitivity to timing. This cannot substitute for two independently trained timing variants."
+        )
+        + caption(
+            "The protocol also checks paired gains, edits, registers, transfer and latency. The final set stays sealed."
+        )
+    )
+
+
+def sources_page():
+    docs = [
+        ("History", "MODEL_CARD.md", "Model card and earlier generations"),
+        (
+            "Matched comparison",
+            "docs/iii/RETENTION_RESULTS.md",
+            "Training design and results through update 40,783",
+        ),
+        (
+            "Longer training",
+            "docs/iii/EXTENSION_REVIEW.md",
+            "The 76,369 review, error analysis and paired changes",
+        ),
+        (
+            "Training costs",
+            "docs/iii/EXTENSION_TRAINING.md",
+            "Update timings, device usage and checkpoint costs",
+        ),
+        ("Measurement", "docs/iii/PROGRAM_AUDIT.md", "Semantic verification with real WebAssembly"),
+        ("Transition", "docs/iii/BINDING_TRAINING.md", "Binding training and its early conclusion"),
+        (
+            "Successor",
+            "docs/iii/DELIBERATION_PROTOCOL.md",
+            "Prospective criteria, migration and independent tests",
+        ),
+    ]
+    href = [(title, reference(path, label)) for title, path, label in docs]
+    return (
+        header(
+            "12 &nbsp; / &nbsp; Research record",
+            "How to check the findings",
+            "Use the links below to inspect the methods, data summaries and code.",
+        )
+        + table(("Evidence", "Open the project record"), href, "left")
+        + "<h3>Reading the evidence</h3>"
+        '<p class="fine">Standard measures development progress. Transfer changes inputs. We resample linked questions together. Repeated use of these tests can shape later research choices.</p>'
+        '<p class="fine">We used Apple MLX, tied input and output weights, recurrent transformer layers, Muon and AdamW. Our contribution combines these methods with a learned writer and reader around a bounded executor. '
+        + reference("docs/training-plan.md", "Training plan and research references")
+        + ".</p>"
+        + "<h3>Public inputs and identity prefixes</h3>"
+        + '<div class="index">'
+        + "".join(
+            f'<a href="{REPO}/blob/main/docs/figures/{name}.json"><span>{name.removeprefix("iii-")}</span><code>{v[:16]}</code></a>'
+            for name, v in SOURCES.items()
+        )
+        + "</div>"
+        + caption(
+            "The paper builder checks the full identities shown here in abbreviated form. Repeating training or inference requires the private corpus, model, optimizer and records."
+        )
+        + f'<p class="keyline"><a href="{REPO}">github.com/lukifer23/Cahokia-98M-MLX</a> &nbsp; · &nbsp; '
+        + reference("scripts/iii_paper.py", "Paper source")
+        + "</p>"
+    )
+
+
+def pages():
+    p, r, t, e, a, b, m, z = read()
+    return [
+        (
+            "Working paper",
+            cover(
+                "18 December 2026",
+                "Measured III.1 results, the early stop and the test planned for III.2.",
+            ),
+        ),
+        ("Background", history()),
+        ("Model and task", path_page(e)),
+        ("Matched evidence", matched_page(p, r, m)),
+        ("Longitudinal evidence", longer_page(p, e)),
+        ("Counterfactuals", state_page(r, e, b)),
+        ("Language quality", language_page(p, e, m)),
+        ("Verification", audit_page(a, b)),
+        ("Machine and cost", cost_page(t)),
+        ("The transition", transition_page(z)),
+        ("Deliberation", architecture_page()),
+        ("Evaluation design", method_page()),
+        ("Notes and references", sources_page()),
+    ]
+
+
+def manuscript():
+    parts = pages()
+    full = []
+    for i, (title, body) in enumerate(parts, 1):
+        full.append(
+            f'<section class="{"cover" if i == 1 else ""}"><header><strong><i></i>Cahokia</strong>'
+            f"<span>{title}</span><span>III.2 &nbsp;/&nbsp; Draft</span></header><main>{body}</main>"
+            f"<footer><span>Cahokia Research &nbsp; / &nbsp; Deliberation</span>"
+            f"<b>{i:02} &nbsp; / &nbsp; {len(parts):02}</b></footer></section>"
+        )
+    return (
+        f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Cahokia III.2 — Deliberation | Research draft</title><style>{CSS}</style></head><body>'
+        + "".join(full)
+        + """
+<script>
+function checkLayout() {
+  for (const s of document.querySelectorAll("section")) {
+    const main=s.querySelector("main"), f=s.querySelector("footer").getBoundingClientRect();
+    const edge=main.getBoundingClientRect(), extra=edge.bottom-f.top+8;
+    const bad=Array.from(main.querySelectorAll("svg text,table,td,p")).some(el=>{
+       const b=el.getBoundingClientRect();return b.right>edge.right+5 || b.left<edge.left-5;
+    });
+    s.dataset.spare=Math.floor(-extra);
+    s.classList.toggle("bad-fit", extra>0 || bad);
+  }
+}
+window.addEventListener("load",checkLayout);
+window.addEventListener("beforeprint",checkLayout);
+</script>
+</body></html>"""
+    )
+
+
+def print_pdf(html, dest, browser):
+    browser = (
+        browser
+        or which("chromium")
+        or which("google-chrome")
+        or "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+    )
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        source = root / "paper.html"
+        source.write_text(html)
+        output = root / "paper.pdf"
+        subprocess.run(
+            [
+                str(browser),
+                "--headless",
+                "--disable-gpu",
+                "--disable-background-networking",
+                "--disable-extensions",
+                "--no-first-run",
+                "--no-default-browser-check",
+                "--no-pdf-header-footer",
+                f"--user-data-dir={root / 'profile'}",
+                f"--print-to-pdf={output}",
+                source.as_uri(),
+            ],
+            check=True,
+            timeout=75,
+        )
+        proof = subprocess.check_output(["pdftotext", "-layout", str(output), "-"]).decode()
+        data = output.read_bytes()
+        require(proof.count("\f") == html.count("<section ") and "LAYOUT OVERFLOW" not in proof)
+        require(data.startswith(b"%PDF-") and len(data) < 2_000_000)
+        require(
+            not any(w in data for w in (b"file://", b"/Users/", b"/JavaScript", b"/EmbeddedFiles"))
+        )
+        dest.write_bytes(data)
+        print(dest.name, len(data), sha256(data).hexdigest())
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--html", type=Path)
+    parser.add_argument("--pdf", type=Path)
+    parser.add_argument("--browser", type=Path)
+    args = parser.parse_args()
+    if not args.html and not args.pdf:
+        parser.error("choose --html or --pdf")
+    html = manuscript()
+    if args.html:
+        args.html.write_text(html)
+    if args.pdf:
+        print_pdf(html, args.pdf, args.browser)
+
+
+if __name__ == "__main__":
+    main()

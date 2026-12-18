@@ -2,6 +2,8 @@
 
 **December 18 · [Cahokia III.2 Deliberation](docs/iii/DELIBERATION.md).** The last [III.1 training ticket](docs/iii/BINDING_TRAINING.md) closed early at **49,161 applied and saved**. The trajectory added 30,883,840 natural targets at 3,069.89 per charged second. The operator ended the Binding comparison before its planned endpoint. It has no scientific verdict. Preserve that checkpoint for migration to a model that can refine a program before running it. [Handoff](docs/iii/PROGRESS.md) · [Operations](docs/iii/OPERATIONS.md)
 
+[**Read the illustrated research draft (PDF)**](docs/Cahokia-III-Deliberation.pdf) · [Figures, sources and reproduction](docs/figures/README.md#deliberation-research-draft)
+
 ## Completed elementary control
 
 **[III.1 at 76,369](docs/iii/EXTENSION_RESULTS.md) completed the 30% review.** After [35,586 additional updates](docs/iii/EXTENSION_TRAINING.md), the model answered all 896 crossed arithmetic questions with supported exact computations. It solved all 256 register and 256 edit requests. Standard supported exact computation nevertheless fell from 900 to **843/1,408**. Unnecessary calls rose from zero to **24/1,216**, failing the companion requirement. Composition remains closed.
