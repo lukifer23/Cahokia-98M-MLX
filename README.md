@@ -6,7 +6,9 @@
 
 **Historical transition.** The last [III.1 training ticket](docs/iii/BINDING_TRAINING.md) closed early at **49,161 applied and saved**. The trajectory added 30,883,840 natural targets at 3,069.89 per charged second. The operator ended the Binding comparison before its planned endpoint. It has no scientific verdict. That checkpoint is now the immutable migration source.
 
-[**Read the illustrated research draft (PDF)**](docs/Cahokia-III-Deliberation.pdf) · [Figures, sources and reproduction](docs/figures/README.md#deliberation-research-draft)
+[**Read the illustrated research draft (PDF, 18 pages)**](docs/Cahokia-III-Deliberation.pdf) · [Figures, sources and reproduction](docs/figures/README.md#deliberation-research-draft)
+
+Pages 11–12 show why the incoming model can choose addition correctly and still use an outdated number. Pages 13–16 explain the new calculation path, what survived migration, which tasks are in training and the speed on one laptop as cumulative training crossed 200 million text targets. Page 17 sets out the tests the new model must pass.
 
 ## Completed elementary control
 

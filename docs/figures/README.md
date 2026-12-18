@@ -331,7 +331,7 @@ The aggregate SHA-256 is `d2c0f70c013f814d048bb23d1c3d3e3fdd73b4eb7d938140a29828
 
 ## Deliberation research draft
 
-The [paper](../Cahokia-III-Deliberation.pdf) follows the model from earlier generations through III.1 and the transition to III.2. It separates development evidence, interpretation and prospective tests. All figures use local vector graphics. The [builder](../../scripts/iii_paper.py) verifies the full identities of its aggregate inputs and checks counts, denominators, paired changes, costs and checkpoint links. It has no private mode.
+The [December 18 paper](../Cahokia-III-Deliberation.pdf) follows the model from earlier generations through migration, qualification and the [200-million-target observation](iii-deliberation-observation.json). Pages 11–12 compare the incoming model with the parent and longer control, with uncertainty across scenarios and the actual addresses selected. Pages 13–16 show the new architecture, exact parameter transfer, practice mix and measured speed. The [next evaluation](../iii/DELIBERATION_PROTOCOL.md) remains prospective. All figures use local vector graphics. The [builder](../../scripts/iii_paper.py) verifies the full identities of its aggregate inputs and checks counts, denominators, paired changes, costs and checkpoint links. It has no private mode.
 
 From the repository root, render the source and optionally print a PDF.
 

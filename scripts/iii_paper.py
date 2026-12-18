@@ -29,6 +29,16 @@ SOURCES = {
     "iii-binding-training": "37a4e16de9d0ff2f0f5270227dc1e9cc75d929ba471ef4edd2cde422c1872b59",
     "iii-binding-coverage": "290912858f787d24c87e6d0a9de618c070a5b552f51f669652fc54d794f83027",
 }
+HISTORY = tuple(SOURCES)
+SOURCES.update(
+    {
+        "iii-deliberation-observation": "7797c30356d84e8475d422e887e0e7277a3393dff4e5d7b2d4f0a874614e3667",
+        "iii-deliberation-preparation": "266597601e82a2bcec7f48ee9fbb97051eb545b815cfa94a882954694004944e",
+        "iii-deliberation-baseline": "0aebf4f35ef814842b4f47a81e57386b44e81394d048ed51dfe10f44130dc1f2",
+        "iii-deliberation-migration": "cc24b207ddd6fc4c343eb1097d454e6b9b27ea60d2cd0f9b3fbcdef6de49a1dc",
+        "iii-deliberation-qualification": "e43a83d2eaf33f72cfbf0568f4006d5c65970047b7d8414f70520b5281ba8c55",
+    }
+)
 
 
 def load(name):
@@ -254,14 +264,20 @@ def spark(values, low, high, ticks, title, threshold=(), step=1, height=208):
             s += line(px(i - 1), py(values[i - 1]), x, y, TEAL, 2)
         bad = threshold and v <= threshold[0][0]
         s += dot(x, y, 3.3 if bad or len(values) < 40 else 2, RUST if bad else TEAL)
-        if i == 0 or (i + 1) % step == 0 and len(values) - i > 2 or i == len(values) - 1:
+        if (
+            i == 0
+            or step == 1
+            or (i + 1) % step == 0
+            and len(values) - i > 2
+            or i == len(values) - 1
+        ):
             s += txt(x, height - 9, str(i + 1), SOFT, 12.5, "middle")
     return svg(height, s, title)
 
 
 def read():
     original, parent, result, training, end, audit, transition, coverage = (
-        load(n) for n in SOURCES
+        load(n) for n in HISTORY
     )
     require(
         parent["identity"] == result["panels"]["review"]
@@ -871,6 +887,177 @@ def transition_page(z):
     )
 
 
+def transition_records(z):
+    """Follow the closed branch, measurement, copy and successful first applications."""
+    p, base, move, q = (
+        load("iii-deliberation-" + k)
+        for k in ("preparation", "baseline", "migration", "qualification")
+    )
+    require(
+        p["transition"] == z["identity"]
+        and p["incoming"]["checkpoint"]
+        == z["checkpoint"]
+        == base["attempt"]["checkpoint"]
+        == move["parent"]
+        and p["incoming"]["tensors"] == move["copied"]["copied"]
+        and p["incoming"]["proof"] == move["next"]
+        and p["material"] == base["material"] == q["material"]
+        and p["window"] == base["window"] == move["window"] == q["window"]
+        and q["run"] == move["lineage"]
+        and q["origin"] == move["checkpoint"]
+        and p["incoming"]["run"] != move["lineage"]
+        and p["pending"]["remaining"] == 0
+        and p["pending"]["pending"] == 1
+        and p["pending"]["carry"] == p["work"]["carry"]
+        and p["work"]["added_targets"] == 100298752
+        and p["changed"] == 2721
+        and p["counts"]["rows"] == 43536
+    )
+    last = p["incoming"]["prefix"]
+    for i, ticket in enumerate(
+        (p["attempt"], base["attempt"], move["attempt"], *q["attempts"]), 454
+    ):
+        require(
+            ticket["before"] == last
+            and ticket["ledger"] == i
+            and ticket["applied"] == ticket["durable"]
+        )
+        last = ticket["after"]
+    require(q["targets"] == z["targets"] + q["added"] == 183570432)
+    return p, base, move, q
+
+
+def baseline_page(base):
+    effects = []
+    for split, title in (("standard", "Standard"), ("transfer", "Transfer")):
+        observed = base["comparisons"][split]["parent"]["pairs"]
+        for k, label, n, roots in (
+            ("numeric", "lookups", 896, 336),
+            ("current", "current math", 128, 64),
+        ):
+            row = observed[k]
+            require(row["rows"]["n"] == n and row["roots"]["n"] == roots)
+            effects.append((f"{title} · {label}", row["roots"]))
+    rows = []
+    for split, title in (("standard", "Standard"), ("transfer", "Transfer")):
+        p = base["panels"][split]
+        for metric, den, key in (
+            ("number lookups", 896, lambda a: a["numeric"]["exact"]),
+            ("current math", 128, lambda a: a["families"]["records"]["joint"]),
+            ("supported answers", 1408, lambda a: a["counts"]["joint"]),
+            ("unnecessary calls", 1216, lambda a: a["counts"]["false"]),
+        ):
+            rows.append(
+                (
+                    title + " · " + metric,
+                    number(den),
+                    *(number(key(p[arm])) for arm in ("parent", "transition", "control")),
+                )
+            )
+    require(
+        base["panels"]["standard"]["transition"]["numeric"]["exact"] == 686
+        and base["panels"]["standard"]["transition"]["families"]["records"]["joint"] == 68
+        and base["panels"]["transfer"]["transition"]["counts"]["false"] == 164
+    )
+    return (
+        header(
+            "10 &nbsp; / &nbsp; Transition assessment",
+            "Better lookup, weaker transfer",
+            "Before changing the model, we tested the saved weights once. The shorter branch retrieved more numbers on familiar questions. It struggled when we changed the wording and values.",
+        )
+        + table(
+            (
+                "Same questions",
+                "Out of",
+                "Parent<br>40,783",
+                "Transition<br>49,161",
+                "Control<br>76,369",
+            ),
+            rows,
+            "compact",
+        )
+        + caption(
+            "The parent is the starting point for two different branches. The final column has seen more text than the transition. A lower count is better only for unnecessary calls."
+        )
+        + "<h3>How uncertain are the changes?</h3>"
+        + forest(effects)
+        + caption(
+            "Transition minus parent, in percentage points. Each 95% interval uses 2,000 resamples, keeping all questions from a scenario together. There are 336 lookup scenarios and 64 current calculation scenarios per panel."
+        )
+        + note(
+            "<strong>The main warning was the decision to call.</strong> On transfer, the model tried to calculate on 164 questions that needed a direct answer. None of those calls produced a correct, finished answer. The revised parent made zero such calls.",
+            True,
+        )
+        + caption(
+            "These are measurements of one branch at a lower exposure. They cannot settle the planned full-length Binding comparison."
+        )
+    )
+
+
+def address_page(base):
+    a = base["panels"]["standard"]["transition"]
+    seen = a["address"]["sum/autonomous"]
+    display = base["display_and_clock"]["display"]["sum"]
+    require(
+        seen["old"] == 52
+        and seen["found"] == seen["n"] == seen["opcode"] == 64
+        and (display["original"], display["swapped"], display["both"]) == (12, 9, 0)
+    )
+    s = ""
+    for i, (name, key) in enumerate(
+        (
+            ("First + second", "slots/0/1"),
+            ("First + third", "slots/0/2"),
+            ("Third + second", "slots/2/1"),
+        )
+    ):
+        y = 12 + i * 36
+        n = seen[key]
+        col = RUST if i < 2 else TEAL
+        s += txt(0, y + 14, name, INK, 15)
+        s += rect(153, y, 458, 17, PAPER, 2) + rect(153, y, 458 * n / 64, 17, col, 2)
+        s += txt(698, y + 14, ratio(n, 64), col, 14, "end", 600)
+    require(seen["slots/0/1"] + seen["slots/0/2"] == seen["old"] and seen["slots/2/1"] == 12)
+    rows = []
+    for arm, label in (("parent", "Parent"), ("transition", "Transition"), ("control", "Control")):
+        row = [label]
+        for split in ("standard", "transfer"):
+            record = base["panels"][split][arm]
+            p = record["proof"]["autonomous/all"]
+            lost = p.get("exact/inequivalent", 0)
+            require(p["joint"] == record["counts"]["joint"] and lost == p.get("probed_exact", 0))
+            row += [p["joint"], lost, p["joint"] - lost]
+        rows.append(row)
+    require(a["all_programs"]["autonomous/all"]["proven"] == rows[1][3] == 859)
+    return (
+        header(
+            "11 &nbsp; / &nbsp; Examining individual decisions",
+            "Right operation, wrong numbers",
+            "At the transition, all 64 original current-sum questions triggered a call. Every program chose addition. The model still used an outdated value 52 times.",
+        )
+        + "<h3>Which numbers went into the addition?</h3>"
+        + legend((RUST, "Used the old value"), (TEAL, "Used the updated pair"))
+        + svg(119, s, "Operand positions on the original display, out of 64 sums")
+        + caption(
+            "First, second and third refer to the order in which numbers appeared. A test for a single known position shortcut missed this preference for the first pair."
+        )
+        + stats(
+            ("12 / 64", "Correct in the original order"),
+            ("9 / 64", "Correct in the reversed order"),
+            ("0 / 64", "Correct on both versions"),
+        )
+        + "<h3>Some correct results came from the wrong program</h3>"
+        + "<p>We changed the numbers and reran the same instructions. A single disagreement proves the program can fail. A list of matching answers alone cannot prove it works for all inputs.</p>"
+        + table(("Model", "Standard", "Disproved", "Left", "Transfer", "Disproved", "Left"), rows)
+        + caption(
+            "Each panel has 1,408 required computations. The first column for each panel keeps the historical count. ‘Left’ subtracts cases with a counterexample. For older checkpoints the audit covers only programs accepted through numerical probes."
+        )
+        + note(
+            "<strong>Stronger evidence at the transition.</strong> We retained every called program. Of 871 Standard successes, 856 matched the reference and three had a different but provably equivalent structure. We found a counterexample for each of the remaining 12."
+        )
+    )
+
+
 def architecture_page():
     s = ""
     for i, (name, commit, depth) in enumerate(
@@ -900,7 +1087,7 @@ def architecture_page():
         )
     return (
         header(
-            "10 &nbsp; / &nbsp; Successor design",
+            "12 &nbsp; / &nbsp; Successor design",
             "A second look before execution",
             "Cahokia III.1 commits its program after the first pass through the shared layers. Once the calculator has run, later passes can use the returned number but cannot revise that program.",
         )
@@ -915,7 +1102,7 @@ def architecture_page():
         + '<div class="side"><div><h3>Which number belongs here?</h3><p>The model looks at the words around each number and at the question. A small learned component adjusts scores for the left and right inputs at every instruction. Earlier results and repeated numbers remain possible choices.</p></div>'
         "<div><h3>How much time has passed?</h3><p>A clock can be present without being useful. We add signals that vary over several time scales and keep the existing elapsed reading. The model still has to compare that reading with the question.</p></div></div>"
         + stats(
-            ("79.97 M", "Parameters carried over by design"),
+            ("79.97 M", "Parameters copied exactly"),
             ("+2.08 M", "New learned parameters for state and time"),
             ("82.05 M", "Total in the III.2 architecture"),
         )
@@ -925,10 +1112,231 @@ def architecture_page():
     )
 
 
+def migration_page(move, q):
+    inv = move["copied"]
+    m = move["inventory"]["model"]
+    test = q["qualification"]
+    require(
+        inv["retained"] == m["retained/scalars"] == 79968063
+        and inv["initialized"] == m["fresh/scalars"] == 2083729
+        and inv["slots"] == 174
+        and inv["weights"] == 126
+        and inv["new_moments"] == 20
+        and len(move["activity"]) == m["fresh/leaves"] == 10
+        and min(move["activity"].values()) > 0
+        and all(move["paths"][d]["dispatched"] == 1 for d in ("1", "2", "3"))
+        and [move["paths"][d]["commit"] for d in ("1", "2", "3")] == [1, 2, 2]
+        and test["passed"]
+        and test["verified"] == test["read"] == 24
+        and test["terminated"] == test["autonomous"] == 41
+        and test["updates"] == 128
+        and q["counts"]["rows"] == 16 * test["events"] == 208
+        and q["added"] == 115 * 4096
+        and q["through"] == 49289
+    )
+    for stage in ("source", "migrated"):
+        pair = move["elapsed"][stage]["bf16"]["boundary"]
+        require(pair["aliases"] == 0 and pair["n"] == 97 and pair["minimum"] > 0)
+    return (
+        header(
+            "13 &nbsp; / &nbsp; Migration and qualification",
+            "What survived the move?",
+            "We copied the old weights and the optimizer history that guides their next change. The new parts joined at the same training step.",
+        )
+        + table(
+            ("At migration", "Retained", "New", "Total"),
+            [
+                (
+                    "Learned parameters",
+                    number(inv["retained"]),
+                    number(inv["initialized"]),
+                    number(inv["retained"] + inv["initialized"]),
+                ),
+                ("Parameter arrays", 126, 10, 136),
+                ("Optimizer state arrays and counters", 174, 20, 194),
+            ],
+        )
+        + caption(
+            f"All retained arrays matched byte for byte. The old and new models gave the same loss of {move['next']['loss']:.6f} on the next text batch at depth one. We also reloaded the new saved state and checked that result again."
+        )
+        + "<h3>What the engineering checks tell us</h3>"
+        + '<div class="side"><div><p><b>Program timing.</b> Each tested call ran once. Changing a later answer could not change the earlier program. All ten new arrays received a learning signal during a real practice calculation.</p></div>'
+        + "<div><p><b>Clock precision.</b> The two time readings produced distinct signals in all 97 pairs for both models. Whether those differences change an answer is a separate question.</p></div></div>"
+        + "<h3>First 128 updates with the new model</h3>"
+        + stats(
+            ("115", "Text batches of 4,096 targets each"),
+            ("13", "Practice batches with 208 examples"),
+            ("49,289", "Global update saved and reloaded"),
+        )
+        + table(
+            ("Qualification measurement", "Result"),
+            [
+                (
+                    "Correct when supplied with a verified number",
+                    ratio(test["read"], test["verified"]),
+                ),
+                (
+                    "Autonomous answers with a normal stop",
+                    ratio(test["terminated"], test["autonomous"]),
+                ),
+                ("Charged time including startup and checks", f"{q['charged']:.1f} seconds"),
+                (
+                    "Peak MLX allocation",
+                    f"{max(t['memory']['peak'] for t in q['attempts']) / 2**30:.2f} GiB",
+                ),
+            ],
+            "compact",
+        )
+        + note(
+            "<strong>What remains open.</strong> A complete answer can still be wrong. The full tests measure how well the new model uses the skills it inherited."
+        )
+    )
+
+
+def curriculum_page(p):
+    corpus = p["corpus"]
+    interval = corpus["intervals"]["matched"]
+    sources = sorted(interval, key=lambda k: -interval[k]["targets"])
+    total = sum(v["targets"] for v in interval.values())
+    require(
+        total == p["work"]["added_targets"]
+        and total // 4096 == 24487
+        and sum(v["documents"] for v in corpus["stream"].values()) == 595182
+        and sum(v["targets"] for v in corpus["stream"].values())
+        == p["work"]["targets"]
+        == 944656384
+        and corpus["dev_overlap"] == corpus["exact_repeats"] == 0
+        and interval["python"]["targets"] == 12043132
+        and p["cells"]["routing"] == {"0/0": 17020, "0/1": 1022, "1/0": 4454, "1/1": 15612}
+        and p["counts"]["returns"] == 25494
+        and p["counts"]["returns"] - p["counts"]["calls"] == p["cells"]["families"]["echo"] == 5428
+        and p["counts"]["routing"] == 38108
+    )
+    s = ""
+    for i, domain in enumerate(sources):
+        y = 3 + 26 * i
+        n = interval[domain]["targets"]
+        c = TEAL if domain == "python" else SOFT
+        s += txt(0, y + 12, domain.capitalize(), INK, 14, weight=500)
+        s += rect(125, y, 370, 14, PAPER, 2) + rect(125, y, 370 * n / total, 14, c, 2)
+        s += txt(554, y + 12, f"{n / total:.0%}", c, 14, "end", 600)
+        s += txt(697, y + 12, number(n), INK, 14, "end")
+    return (
+        header(
+            "14 &nbsp; / &nbsp; Training material",
+            "What the new model practices",
+            "Both models see the same text at the same point in training. We changed the practice questions interleaved with that text, about one batch in ten.",
+        )
+        + "<h3>100,298,752 additional text targets in the successor schedule</h3>"
+        + svg(
+            182,
+            s,
+            "Seven sources of text. Each full bar represents 100 percent of the additional training targets.",
+        )
+        + caption(
+            "We checked the full index of 595,182 training documents. No exact document repeats or shared development documents appeared. Similar passages can still occur. The tokenizer and text order stayed fixed."
+        )
+        + "<h3>43,536 practice questions and demonstrations</h3>"
+        + "<p>In a single situation the model may see a correction to either quantity or to an unrelated one. We change the order of the facts and ask for the old or new value. Other examples ask it to compare a number with a cutoff or to track time when a second can change the answer.</p>"
+        + "<p>Longer programs combine up to eight values, reuse intermediate results and make later corrections. We check each step with the same bounded calculator used by the model.</p>"
+        + table(
+            ("What the model should do", "No tracked word", "With a tracked word"),
+            [("Answer directly", "17,020", "1,022"), ("Call the calculator", "4,454", "15,612")],
+        )
+        + caption(
+            "These 38,108 choices exclude 5,428 demonstrations where we supplied a numerical return. The word list is fixed. Wording remains associated with calling, even with the added exceptions."
+        )
+        + note(
+            "<strong>Keeping related examples together.</strong> At the early stop, one two-part situation was incomplete. The new run used the four missing questions at their original position. It did not repeat the four already seen."
+        )
+    )
+
+
+def progress_page(s, q):
+    rates = s["rates"]
+    reference_rate = s["reference"]
+    guard = reference_rate * 0.95
+    updates = s["applied"] - 49161
+    added = s["natural"] - q["targets"]
+    seconds = s["elapsed"]
+    group = s["cursor"]
+    events = group["event_steps"] - 4443
+    text = group["text_steps"] - 44702
+    require(
+        s["candidate"] == q["run"]
+        and s["start"] == q["through"]
+        and s["window"] == q["window"]
+        and s["ledger"] == q["attempts"][-1]["ledger"] + 1
+        and s["start"] < s["durable"] < s["applied"] < s["end"]
+        and s["natural"] == group["text_steps"] * 4096
+        and text + events == updates
+        and added == (text - 115) * 4096
+        and len(rates) == s["blocks"] == updates // 400
+        and median(rates) == s["median"]
+        and reference_rate == q["reference"]
+        and min(rates) > guard
+        and 0 < s["row_seconds"] <= seconds
+    )
+    return (
+        header(
+            "15 &nbsp; / &nbsp; Deliberation on the M3 Pro",
+            "Past 200 million text targets",
+            "All 11 complete blocks cleared the speed threshold. Choosing the right numbers is a separate test.",
+        )
+        + stats(
+            (number(updates), "Updates since migration"),
+            (f"{s['natural'] / 1e6:.2f} M", "Cumulative text targets"),
+            (f"{100 * s['natural'] / 944656384:.2f}%", "Share of the full text plan"),
+        )
+        + "<h3>Text targets per second in each complete 400-update block</h3>"
+        + legend(
+            (TEAL, "Measured rate"), (SOFT, "Incoming reference"), (RUST, "Investigation threshold")
+        )
+        + spark(
+            rates,
+            2950,
+            3250,
+            range(2950, 3251, 50),
+            "Eleven consecutive speed measurements from the new model",
+            ((guard, RUST), (reference_rate, SOFT)),
+            step=1,
+            height=195,
+        )
+        + caption(
+            f"Each point includes 360 text and 40 practice updates. The first spans qualification and regular training. The other ten are from regular training. The incoming reference is {reference_rate:,.1f} targets/s. The chart zooms in to show small changes in speed."
+        )
+        + table(
+            ("Measurement at 02:38 UTC on December 18", "Observed"),
+            [
+                (
+                    "Slowest, median and latest complete block",
+                    f"{min(rates):,.1f}  /  {median(rates):,.1f}  /  {rates[-1]:,.1f}",
+                ),
+                (
+                    "Blocks at or below 95% of the reference",
+                    f"{sum(x <= guard for x in rates)} / {len(rates)}",
+                ),
+                (
+                    "Text batches and practice batches since migration",
+                    f"{number(text)}  /  {number(events)}",
+                ),
+                ("Updates applied and saved", f"{number(s['applied'])}  /  {number(s['durable'])}"),
+                ("Peak memory allocated by MLX", f"{s['memory']['peak'] / 2**30:.3f} GiB"),
+            ],
+        )
+        + caption(
+            f"The last block ended at {number(49161 + 400 * len(rates))}. The following {number(updates % 400)} updates had yet to form a complete block. The worker was on AC power with no thermal warning."
+        )
+        + note(
+            f"<strong>Including overhead.</strong> After qualification the worker added {number(added)} text targets in {seconds:,.1f} seconds, about {added / seconds:,.0f} per second. This is a snapshot from an open run. The final training charge will include closure."
+        )
+    )
+
+
 def method_page():
     return (
         header(
-            "11 &nbsp; / &nbsp; Prospective test",
+            "16 &nbsp; / &nbsp; Prospective test",
             "What would count as progress?",
             "The successor must learn new tasks and keep its old skills on the same laptop. An independent panel targets gaps in the earlier tests.",
         )
@@ -996,28 +1404,35 @@ def sources_page():
             "Prospective criteria, migration and independent tests",
         ),
     ]
+    docs.append(
+        (
+            "Measurement at 49,161",
+            "docs/iii/DELIBERATION_BASELINE.md",
+            "Incoming performance and stronger program checks",
+        )
+    )
     href = [(title, reference(path, label)) for title, path, label in docs]
     return (
         header(
-            "12 &nbsp; / &nbsp; Research record",
+            "17 &nbsp; / &nbsp; Research record",
             "How to check the findings",
             "Use the links below to inspect the methods, data summaries and code.",
         )
         + table(("Evidence", "Open the project record"), href, "left")
         + "<h3>Reading the evidence</h3>"
         '<p class="fine">Standard measures development progress. Transfer changes inputs. We resample linked questions together. Repeated use of these tests can shape later research choices.</p>'
-        '<p class="fine">We used Apple MLX, tied input and output weights, recurrent transformer layers, Muon and AdamW. Our contribution combines these methods with a learned writer and reader around a bounded executor. '
+        '<p class="fine">We combined recurrent layers and a learned writer and reader in Apple MLX. Muon and AdamW updated the weights. '
         + reference("docs/training-plan.md", "Training plan and research references")
         + ".</p>"
         + "<h3>Public inputs and identity prefixes</h3>"
         + '<div class="index">'
         + "".join(
-            f'<a href="{REPO}/blob/main/docs/figures/{name}.json"><span>{name.removeprefix("iii-")}</span><code>{v[:16]}</code></a>'
+            f'<a href="{REPO}/blob/main/docs/figures/{name}.json"><span>{name.removeprefix("iii-").replace("deliberation-", "III.2 · ")}</span><code>{v[:16]}</code></a>'
             for name, v in SOURCES.items()
         )
         + "</div>"
         + caption(
-            "The paper builder checks the full identities shown here in abbreviated form. Repeating training or inference requires the private corpus, model, optimizer and records."
+            "The builder checks each full digest. Repeating the experiments requires private data and model files."
         )
         + f'<p class="keyline"><a href="{REPO}">github.com/lukifer23/Cahokia-98M-MLX</a> &nbsp; · &nbsp; '
         + reference("scripts/iii_paper.py", "Paper source")
@@ -1027,12 +1442,13 @@ def sources_page():
 
 def pages():
     p, r, t, e, a, b, m, z = read()
+    data, base, move, q = transition_records(z)
     return [
         (
             "Working paper",
             cover(
                 "18 December 2026",
-                "Measured III.1 results, the early stop and the test planned for III.2.",
+                "What the new model inherited and how training went through 200 million text targets.",
             ),
         ),
         ("Background", history()),
@@ -1044,7 +1460,12 @@ def pages():
         ("Verification", audit_page(a, b)),
         ("Machine and cost", cost_page(t)),
         ("The transition", transition_page(z)),
+        ("Baseline", baseline_page(base)),
+        ("Error analysis", address_page(base)),
         ("Deliberation", architecture_page()),
+        ("Weight transfer", migration_page(move, q)),
+        ("Practice and text", curriculum_page(data)),
+        ("III.2 training", progress_page(load("iii-deliberation-observation"), q)),
         ("Evaluation design", method_page()),
         ("Notes and references", sources_page()),
     ]

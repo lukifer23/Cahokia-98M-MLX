@@ -21,7 +21,7 @@ class Paper(TestCase):
     def test_reproducible_charts(self):
         html = paper.manuscript()
         self.assertEqual(html, paper.manuscript())
-        self.assertGreaterEqual(html.count("<section "), 13)
+        self.assertEqual(html.count("<section "), 18)
         self.assertGreaterEqual(html.count("<svg "), 8)
         self.assertEqual(html.count("<section "), html.count("<footer>"))
         self.assertIn("1,472 / 1,472", html)
@@ -43,6 +43,35 @@ class Paper(TestCase):
                 self.assertTrue(url.startswith(prefix))
                 path = (paper.ROOT / url.removeprefix(prefix).split("#")[0]).resolve()
                 self.assertTrue(path.is_relative_to(paper.ROOT) and path.is_file())
+
+    def test_measured_migration_and_transition(self):
+        _, _, _, _, _, _, _, z = paper.read()
+        plan, base, move, q = paper.transition_records(z)
+        self.assertEqual(q["attempts"][-1]["durable"], 49289)
+        self.assertEqual(move["copied"]["initialized"] + move["copied"]["retained"], 82051792)
+        self.assertEqual(128, q["through"] - z["update"])
+        self.assertEqual(plan["counts"]["returns"] - plan["counts"]["calls"], 5428)
+        self.assertEqual(plan["counts"]["routing"] + 5428, plan["counts"]["rows"])
+        self.assertEqual(plan["work"]["added_targets"] + z["targets"], 283398144)
+        for split, proven in (("standard", 859), ("transfer", 903)):
+            m = base["panels"][split]["transition"]
+            audit = m["all_programs"]["autonomous/all"]
+            self.assertEqual(audit["proven"], proven)
+            self.assertEqual(audit["historical"] - audit["probed/inequivalent"], proven)
+        self.assertIn("164", paper.baseline_page(base))
+        self.assertIn("12 / 64", paper.address_page(base))
+        self.assertIn("82,051,792", paper.migration_page(move, q))
+        self.assertIn("12,043,132", paper.curriculum_page(plan))
+
+    def test_signed_progress_chart(self):
+        sample = paper.load("iii-deliberation-observation")
+        q = paper.load("iii-deliberation-qualification")
+        fragment = paper.progress_page(sample, q)
+        for label in ("4,606", "200.08 M", "53,767", "53,374", "3,191.7", "3,108"):
+            self.assertIn(label, fragment)
+        self.assertEqual(fragment.count("<circle"), sample["blocks"])
+        with self.assertRaises(ValueError):
+            paper.progress_page(dict(sample, natural=q["targets"]), q)
 
     def test_raw_counts_and_uncertainty(self):
         parent, result, training, end, audit, coverage, models, z = paper.read()
