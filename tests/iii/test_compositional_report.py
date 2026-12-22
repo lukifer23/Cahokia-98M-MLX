@@ -32,6 +32,47 @@ class Material(TestCase):
         self.assertEqual(s["audit"]["tables"]["focused/keyword"]["accuracy"], 0.5)
         self.assertEqual(s["audit"]["coverage"]["word_rule"]["total"], 38108)
 
+    def test_evaluation_guide_matches_the_seals(self):
+        from scripts.compositional import fresh
+        from scripts.deliberation import panel
+
+        text = (report.FIGURES.parent / "iii/EVALUATION.md").read_text()
+        d = self.record["data"]
+        for scope, module, titles, key in (
+            (
+                "independent",
+                panel,
+                ("Updated records", "Routing", "Signed thresholds", "Elapsed time", "Lists"),
+                "research",
+            ),
+            (
+                "new",
+                fresh,
+                (
+                    "Revised accounts",
+                    "Request and inactive label",
+                    "Elapsed rates",
+                    "Signed journals",
+                ),
+                "fresh",
+            ),
+        ):
+            seal = d[scope]
+            self.assertIn(d[key], text)
+            self.assertEqual(seal["space"], module.SPACE)
+            for label, (n, variants, calls) in zip(titles, module.COUNTS.values(), strict=True):
+                self.assertIn(
+                    f"| {label} | {n} | {variants} | {n * (variants - calls):,} | "
+                    f"{n * calls:,} | {n * variants:,} |",
+                    text,
+                )
+            total, required = seal["autonomous"], seal["required"]
+            self.assertIn(
+                f"| Total | {seal['roots']} | Varies | {total - required:,} | "
+                f"{required:,} | {total:,} |",
+                text,
+            )
+
     def test_reject_relabelled_exposure(self):
         for key in ("bounded/1", "fields", "rows", "routing"):
             v = deepcopy(self.record)

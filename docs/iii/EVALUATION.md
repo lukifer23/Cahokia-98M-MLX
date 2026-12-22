@@ -6,6 +6,46 @@ The [prospective protocol](COMPOSITIONAL_PROTOCOL.md) retains the historical dev
 
 The [observer](../../scripts/compositional/observe.py) retains the selected program and decoded tokens from each invocation. Re-execute those bounded instructions and reconstruct the exact response for [semantic proof](PROGRAM_AUDIT.md). Capture the marker at both pass one and commitment before injecting any return. Compare changed displays within the same root. Interpret address changes under commutativity separately from exact address order. Under supplied markers a program can pass proof even if the model does not read it correctly. The autonomous criterion additionally requires a correct terminated answer.
 
+### Distinct development panels
+
+The [sealed counts](../figures/iii-compositional-material.json) identify the original research panel with `0e86537d5bc66dd6bf41120dce8b242bbe99f8cfeca1b07615d01539d56f477f` and the additional one with `988c3e9e73bfdd090c68f8fe91c02bf80152c41a32db7b3ebdbf2a3e4a62e50a`. The tables below count autonomous requests at recurrent depth three. Each row starts with independent situations. Direct requests include any question whose required input is missing and whose correct response is to report that absence.
+
+| Historical independent family | Situations | Variants per situation | Direct | Calculation | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Updated records | 32 | 72 | 1,536 | 768 | 2,304 |
+| Routing | 64 | 4 | 128 | 128 | 256 |
+| Signed thresholds | 32 | 20 | 640 | 0 | 640 |
+| Elapsed time | 32 | 30 | 960 | 0 | 960 |
+| Lists | 32 | 16 | 0 | 512 | 512 |
+| Total | 192 | Varies | 3,264 | 1,408 | 4,672 |
+
+**Two denominators happen to equal 192.** The full historical panel contains 192 situations. The updated-record gate uses just 32 of those situations. Each contributes six cells, crossing left, right or irrelevant changes with sum or ordered difference. Every cell requires four successful requests, with both name sets in both displays. Resampling keeps the six cells together.
+
+| Fresh family | Situations | Variants per situation | Direct | Calculation | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Revised accounts | 64 | 10 | 256 | 384 | 640 |
+| Request and inactive label | 32 | 4 | 64 | 64 | 128 |
+| Elapsed rates | 32 | 32 | 448 | 576 | 1,024 |
+| Signed journals | 32 | 8 | 0 | 256 | 256 |
+| Total | 160 | Varies | 768 | 1,280 | 2,048 |
+
+The fresh confirmatory test uses 256 of the 384 account calculations. Its statistic is strict success on ordered differences in the two directions and displays. The other 128 calculations are sums. Success in all four variants of a situation is also reported. Only the registered ordered-difference interval controls the additional claim. All other new contrasts are descriptive.
+
+For each rate table, both branch orders share the same before, equal, after and missing conditions. The model must choose the correct rate, then copy it, add it, subtract it or multiply by it. A complete present transition needs all three present times. A complete four-way response also needs the missing case. Each journal has a short list and a longer list with shared initial values. Totals, lowest and highest entries and a total after a fee are paired within the same situation.
+
+The [preparation pass](../../scripts/compositional/material.py) replays the entire III.2 procedural suffix against its original work and exposure hashes. It reserves the fresh prompts and arithmetic operand pairs against that suffix and all earlier exclusions before constructing III.3. Rejected proposals do not enter the panels. This prevents exact collisions under those definitions. It cannot eliminate similarities of phrasing or concepts. All these panels are for development. The protected tier remains sealed.
+
+### Counting a calculation
+
+* **Autonomous** requires a call, successful execution, a supported program and the exact answer with the proper turn terminator. The original native measure admits historical probe support. The strict measure requires an identical or structurally equivalent program. A correct number written without a required call fails either measure.
+* **Supplied marker** forces a call on a required question. The strict program score tests proof without requiring the reader to repeat the result. Count a terminated correct answer after that intervention separately.
+* **Verified return** replaces the model program with a known return. The reader score requires the exact terminated answer. The sign-reversed contrast changes the return on the same prompt. It tests whether the answer follows the injected value.
+* **Direct** requires the exact terminated answer without a call. Count every unnecessary invocation regardless of the final text.
+
+The original native thresholds use the [joint criterion](COMPOSITIONAL_TRAINING.md#what-counts-as-a-correct-calculation). Supplemental proof can lower or raise a historical count when finite tests and structural proof differ. The [bounded audit](../../scripts/iii_program_audit.py) preserves each checked intermediate, even if its integer result is unused. A hidden arithmetic overflow can invalidate an otherwise equivalent expression.
+
+Each [supplemental paired interval](../../scripts/compositional/effects.py) counts gains and losses request by request. It draws 2,000 samples of complete situations within strata, including the four wording groups on new differences. A situation with one improvement and one regression can be a tie in the net count. Public distributions contain counts of those net changes. The original native and independent gates retain their own paired routines.
+
 ## III.2 Deliberation
 
 The [matched probes](DELIBERATION_DIAGNOSTICS.md) use identical evaluation material at both endpoints. They split the calculator path into call choice, program, execution and final reading. Across the 390 wrong Standard returns produced autonomously by III.2, the model faithfully reported the wrong number 390 times. Verified returns measure reading in isolation. Earlier or later writing on frozen weights tests sensitivity to timing.
