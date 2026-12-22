@@ -1,25 +1,32 @@
 """Reconstruct signed public III.3 aggregates. Private replay requires idle, closed rows."""
 
 import argparse
+from collections import Counter
 from contextlib import contextmanager
 from datetime import datetime
 import json
-from math import isclose
+from math import isclose, isfinite
+from statistics import fmean, median
 
 from cahokia.campaign import artifact_home, iii_budget
 from cahokia.iii.accounting import entries, budget, exclusive
 from cahokia.iii.admission import run_path
 from cahokia.iii.artifacts import check, read_json, sign
 from cahokia.iii.config import fingerprint
-from scripts import iii_deliberation_review as review
+from cahokia.iii.protocol import validate, verify_scope
+from cahokia.iii.schedule import rate_fraction
+from scripts import iii_binding_training as timing, iii_extension_report as base
+from scripts import iii_deliberation_training as prior, iii_deliberation_review as review
 from scripts.compositional import custody, policy, release, teacher, judgement
-from scripts.deliberation import spec, material as old, judgement as historical
+from scripts.confluence_analysis import concentration
+from scripts.deliberation import runtime, spec, material as old, judgement as historical
 from scripts.retention import judgment
-from scripts.retention import book
+from scripts.retention import book, progress
 from scripts.retention.custody import wire
 
 FIGURES = custody.ROOT / "docs/figures"
-JOBS = {"material": "prepare", "origin": "baseline"}
+THROUGH = {"qualification": policy.COVER, "midpoint": policy.SLICES[0], "training": spec.END}
+JOBS = {"material": "prepare", "origin": "baseline", "native": "review"}
 
 
 def require(condition, detail):
@@ -77,7 +84,7 @@ def item(row):
             data.update(
                 reason=d["reason"],
                 reconstructed=d["replayed"],
-                saves=len(d["saves"]),
+                saves=d["saves"],
                 save_seconds=sum(v for u, v in d["saves"]),
             )
     elif row["outcome"] == "failed":
@@ -156,6 +163,312 @@ def preparation(x):
             deliberation=x.frozen.prepared["summary"]["natural"],
         ),
         matching_text_batches=24487,
+    )
+
+
+def health(x):
+    idx = x.history.done["qualify"]
+    p = release.ticket(idx)
+    d = release.evidence(idx, p)["data"]
+    q = d["qualification"]
+    record = q["health"]
+    validate(record)
+    verify_scope(record, p["evaluation"]["health"])
+    require(
+        record["binding"]
+        == dict(run=p["run"], ledger=idx, decision=p["identity"], checkpoint=d["checkpoint"]),
+        "incorrect qualification source",
+    )
+    observed = [r for g in record["roots"] for r in g["rows"]]
+    plain = [v for v in observed if v["condition"] == "autonomous"]
+    known = [v for v in observed if v["condition"] == "verified"]
+    require(
+        q["read"] == sum(v["exact"] for v in known) and q["verified"] == len(known),
+        "reading result changed",
+    )
+    return dict(
+        ledger=idx,
+        **select(q, "checks", "passed", "updates", "events", "verified", "read", "mean_event_loss"),
+        roots=len(record["roots"]),
+        documents=len(record["documents"]),
+        terminated=sum(v["stopped"] for v in plain),
+        autonomous=len(plain),
+    )
+
+
+def measured(rows):
+    nll = Counter()
+    counts = Counter()
+    for r in rows:
+        for k, t in r["losses"].items():
+            nll[k] += t["nll"]
+            counts[k] += t["count"]
+    return {k: dict(n=v, nll=nll[k], mean=nll[k] / v if v else None) for k, v in counts.items()}
+
+
+def trends(rows):
+    """Keep each complete timing block intact, including the part before the first save."""
+    out = []
+    for start in range(0, len(rows), runtime.BLOCK):
+        block = rows[start : start + runtime.BLOCK]
+        group = {}
+        for stream in ("text", "event"):
+            part = [r for r in block if r["stream"] == stream]
+            group[stream] = dict(
+                n=len(part),
+                loss=fmean(r["loss"] for r in part),
+                norm=fmean(r["gradient_norm"] for r in part),
+                clipped=sum(r["clip_multiplier"] < 1 for r in part),
+                multiplier=fmean(r["clip_multiplier"] for r in part),
+            )
+        out.append(
+            dict(start=block[0]["update"], end=block[-1]["update"], losses=measured(block), **group)
+        )
+    return out
+
+
+def restarts(x, rows):
+    """Join each fresh process to its restored checkpoint and the first new work it applied."""
+    starts = []
+    for i, r in enumerate(rows):
+        ledger = r["ledger"]
+        if i and rows[i - 1]["ledger"] == ledger:
+            continue
+        p = x.history.attempts[ledger]
+        b = p["boundary"]
+        restore = check(read_json(x.folder / "restored" / f"{ledger}.json"))
+        require(
+            restore["ledger"] == ledger
+            and restore["checkpoint"] == b["checkpoint"]
+            and restore["run"] == x.parent.run["identity"]
+            and restore["decision"] == p["identity"]
+            and restore["tensors"] == b["tensors"]
+            and restore["proof"] == b["next"]
+            and b["applied"] == p["start"] == r["update"] - 1
+            and r["previous"] == b["continuity"]
+            and b["durable"] + len(b["tail"]) == b["applied"],
+            "unverified process restart",
+        )
+        first = rows[b["durable"] - spec.BASE]
+        require(
+            first["work"] == b["next"]["work"]
+            and first["lr_fraction"] == b["next"]["fraction"]
+            and first["depth"] == b["next"]["schedule"][2]
+            and first["stream"] == b["next"]["schedule"][0],
+            "different first applied work",
+        )
+        starts.append(
+            dict(
+                ledger=ledger,
+                checkpoint=restore["checkpoint"],
+                tensors=restore["tensors"],
+                durable=b["durable"],
+                recovered=len(b["tail"]),
+                first=r["update"],
+                work=r["work"],
+                scheduled=b["next"],
+                measured_loss=first["loss"],
+                prior_chain=b["continuity"],
+                first_chain=r["identity"],
+            )
+        )
+    return starts
+
+
+def training(x, through):
+    suffix = x.trail.rows[: through - spec.BASE]
+    coverage = prior.boundary(x, through)
+    require(
+        coverage["durable"] == through and coverage["applied"] == through and not coverage["tail"],
+        "missing published boundary",
+    )
+    publications = base.publications(x.folder, through, x.parent.state["identity"])
+    tail = publications[-1]["ledger"]
+    charge = sum(
+        r["seconds"]
+        for r in entries()
+        if policy.TAIL < r["id"] <= tail and release.ticket(r["id"])["job"] in book.TRAIN
+    )
+    cursor = spec.START
+    total = Counter()
+    controls = x.frozen.trail.rows[: len(suffix)]
+    # The read-only no-gradient proof uses a different kernel than an application.
+    # The two *training* kernels must match before the first changed work item.
+    require(
+        all(
+            r["stream"] == "text"
+            and all(
+                r[k] == s[k]
+                for k in (
+                    "update",
+                    "work",
+                    "loss",
+                    "gradient_norm",
+                    "depth",
+                    "lr_fraction",
+                    "clip_multiplier",
+                )
+            )
+            for r, s in zip(suffix[:5], controls[:5], strict=True)
+        )
+        and suffix[5]["stream"] == "event"
+        and suffix[5]["work"] != controls[5]["work"],
+        "premature difference from frozen Deliberation",
+    )
+    natural = []
+    health_checks = []
+    last = x.parent.state["chain"]
+    elapsed = x.prepared["summary"]["validation_seconds"]
+    for n, (r, before) in enumerate(zip(suffix, controls, strict=True)):
+        cfg = x.parent.config
+        stream, index, d = cursor.next(cfg)
+        decision = x.history.attempts[r["ledger"]]
+        require(
+            r["previous"] == last
+            and r["decision"] == decision["identity"]
+            and decision["start"] < r["update"] <= decision["end"]
+            and isfinite(r["loss"])
+            and r["loss"] >= 0
+            and 0 < r["gradient_norm"] < float("inf")
+            and r["clip_multiplier"] == min(1.0, cfg.training.clip_norm / r["gradient_norm"])
+            and r["lr_fraction"]
+            == before["lr_fraction"]
+            == rate_fraction(cfg, cursor, spec.TARGETS, opening=16)
+            and (("movement" in r) == (stream == "event" and cursor.event_steps % 32 == 0))
+            and (bool(r["health"]) == (elapsed >= cfg.training.validation_seconds))
+            and 0 < r["synchronized_seconds"] <= r["active_seconds"] < float("inf"),
+            "incorrect optimizer step, clock, periodic or displacement sample",
+        )
+        last = r["identity"]
+        elapsed = (0.0 if r["health"] else elapsed) + r["active_seconds"]
+        require(
+            r["stream"] == stream
+            and r["depth"] == d
+            and r["work"] == x.prepared["work"][n]
+            and (stream == "text") == (r["work"] == before["work"])
+            and r["update"] == spec.BASE + n + 1,
+            "mismatched stream or control",
+        )
+        if stream == "event":
+            require(
+                fingerprint(r["exposure"]) == x.prepared["events"][index - 2091], "changed event"
+            )
+        else:
+            natural.append(r["work"])
+        if r["health"]:
+            path = x.folder / "periodic" / f"{r['ledger']}-{r['update'] - 1}.json"
+            v = check(read_json(path), r["health"])["review"]
+            health_checks.append(
+                select(
+                    base.sample(v),
+                    "update",
+                    "clean",
+                    "false",
+                    "calls",
+                    "joint",
+                    "exact",
+                    "pooled",
+                    "python",
+                )
+            )
+        cursor = cursor.applied(x.parent.config)
+        total.update(r["exposure"])
+    streams = progress.streams(suffix)
+    seconds = sum(r["times"]["synchronized_seconds"] for r in streams.values())
+    for k in streams:
+        mult = [r["clip_multiplier"] for r in suffix if r["stream"] == k]
+        streams[k]["clip"] = dict(minimum=min(mult), median=median(mult), mean=fmean(mult))
+    require(
+        coverage["checkpoint"] == publications[-1]["state"]
+        and coverage["continuity"] == suffix[-1]["identity"] == publications[-1]["chain"]
+        and coverage["next"]["schedule"] == list(cursor.next(x.parent.config)),
+        "different durable proof",
+    )
+    blocks = runtime.blocks(suffix, x.origin["rate"]["rate"])
+    if through > policy.COVER:
+        for observed in public("progress")["observations"]:
+            if observed["applied"] <= through:
+                actual = suffix[observed["applied"] - spec.BASE - 1]
+                require(
+                    observed["journal"] == actual["identity"]
+                    and all(
+                        observed[key] == actual[key]
+                        for key in (
+                            "decision",
+                            "ledger",
+                            "stream",
+                            "loss",
+                            "gradient_norm",
+                            "clip_multiplier",
+                        )
+                    ),
+                    "live observation and signed journal differ",
+                )
+    outcomes = {row["id"]: row["outcome"] for row in entries()}
+    for i, p in x.history.attempts.items():
+        if i > tail or outcomes[i] != "completed":
+            continue
+        measurement = release.evidence(i, p)["data"]
+        count = (measurement["applied"] - spec.BASE) // runtime.BLOCK
+        require(
+            measurement["blocks"] == blocks[:count]
+            and p["schedule"]
+            == fingerprint(x.prepared["work"][p["start"] - spec.BASE : p["end"] - spec.BASE]),
+            "registered speed or work does not match the journal",
+        )
+    for timing_record, screen in zip(
+        timing.health_clocks(x.folder, suffix), health_checks, strict=True
+    ):
+        require(timing_record["update"] == screen["update"], "unmatched health clock")
+        screen.update(select(timing_record, "documents", "decoding"))
+    for k, b in enumerate(blocks):
+        part = slice(k * runtime.BLOCK, (k + 1) * runtime.BLOCK)
+        b["ledgers"] = sorted({r["ledger"] for r in suffix[part]})
+        b["cold_text"] = sum(r["cold"] for r in suffix[part] if r["stream"] == "text")
+        b["cold_event"] = b["cold"] - b["cold_text"]
+        if b["diagnostic"]:
+            b["strata"] = timing.compare_timing(suffix[part], controls[part])
+    saves = [
+        select(p, "update", "parent", "state", "chain", "ledger", "seconds") for p in publications
+    ]
+    return tail, dict(
+        through=through,
+        applied=len(suffix),
+        checkpoint=coverage["checkpoint"],
+        chain=coverage["continuity"],
+        next=coverage["next"],
+        cursor=vars(cursor),
+        origin=x.parent.state["identity"],
+        origin_next=x.parent.state["next"],
+        origin_tensors=x.parent.state["tensors"],
+        targets=4096 * cursor.text_steps,
+        added=total["natural"],
+        counts=dict(total),
+        natural=fingerprint(natural),
+        work=fingerprint([r["work"] for r in suffix]),
+        qualification=health(x),
+        restarts=restarts(x, suffix),
+        publications=saves,
+        periodic=health_checks,
+        reference=x.origin["rate"]["rate"],
+        streams=streams,
+        losses=measured(suffix),
+        charged=charge,
+        charged_rate=total["natural"] / charge,
+        synchronized_seconds=seconds,
+        synchronized_rate=total["natural"] / seconds,
+        blocks=blocks,
+        movement=timing.movement(suffix) if any("movement" in r for r in suffix) else None,
+        timing=timing.timing(suffix),
+        depths=base.breakdown(suffix),
+        warm=timing.matched_warm(suffix, controls),
+        validation_seconds=elapsed,
+        trends=trends(suffix),
+        previous_losses=measured(controls),
+        paired=timing.compare_timing(suffix, controls),
+        rank=concentration.summarize({"candidate": suffix})["candidate"],
+        practice=prior.practice_strata(suffix),
+        remaining=spec.TARGETS - cursor.text_steps * 4096,
     )
 
 
@@ -393,6 +706,225 @@ def verify_material(d):
     )
 
 
+def verify_trends(d):
+    totals = Counter()
+    nll = Counter()
+    last = spec.BASE
+    for i, segment in enumerate(d["trends"]):
+        start = last + 1
+        end = segment["end"]
+        require(
+            segment["start"] == start
+            and end == min(d["through"], last + 400)
+            and segment["event"]["n"] == (end - last + 4) // 10
+            and segment["text"]["n"] + segment["event"]["n"] == end - last,
+            "non-contiguous trend",
+        )
+        for k, v in segment["losses"].items():
+            require(
+                v["n"] >= 0
+                and 0 <= v["nll"] < float("inf")
+                and v["mean"] == (v["nll"] / v["n"] if v["n"] else None),
+                "invalid loss",
+            )
+            totals[k] += v["n"]
+            nll[k] += v["nll"]
+        last = end
+    require(last == d["through"], "incomplete loss history")
+    for stream, s in d["streams"].items():
+        rows = [r[stream] for r in d["trends"]]
+        require(
+            sum(r["n"] for r in rows) == s["n"]
+            and sum(r["clipped"] for r in rows) == s["clipped"]
+            and isclose(sum(r["n"] * r["loss"] for r in rows) / s["n"], s["mean_loss"])
+            and isclose(sum(r["n"] * r["multiplier"] for r in rows) / s["n"], s["clip"]["mean"]),
+            "trend statistics disagree with stream",
+        )
+        concentration.verify_stream(stream, d["rank"][stream], s, loss=s["mean_loss"])
+        for k, count in s["labels"].items():
+            v = d["losses"][k]
+            require(
+                v["n"] == totals[k] == count
+                and isclose(nll[k], v["nll"])
+                and v["mean"] == (v["nll"] / count if count else None),
+                "unaccounted label",
+            )
+    require(
+        sum(totals[k] for k in ("opcode", "left", "right")) == totals["fields"]
+        and isclose(sum(nll[k] for k in ("opcode", "left", "right")), nll["fields"], rel_tol=2e-6)
+        and totals["termination"] == d["counts"]["rows"],
+        "instruction or stop loss mismatch",
+    )
+
+
+def verify_training(d, t, stage):
+    through = THROUGH[stage]
+    q = d["qualification"]
+    require(
+        d["through"] == through
+        and d["applied"] == through - spec.BASE
+        and d["origin"] == FORK
+        and d["origin_tensors"] == dict(model=policy.MODEL, optimizer=policy.OPTIMIZER)
+        and d["origin_next"]["schedule"] == ["text", 18823, 1]
+        and q["passed"]
+        and set(q["checks"])
+        == {
+            "applications",
+            "depth",
+            "gradients",
+            "payloads",
+            "procedural",
+            "recovery",
+            "termination",
+            "text",
+        }
+        and all(v is True for v in q["checks"].values())
+        and (q["updates"], q["events"], q["roots"], q["documents"]) == (128, 13, 12, 14)
+        and q["verified"] == 24
+        and 0.75 * q["verified"] <= q["read"] <= q["verified"]
+        and q["autonomous"] == 41
+        and 0.60 * q["autonomous"] <= q["terminated"] <= q["autonomous"],
+        "failed restoration or qualification",
+    )
+    c = d["counts"]
+    teacher.validate_counts(c)
+    prior.verify_exposure(d)
+    training_attempts = [
+        a for a in t["attempts"] if a["job"] in book.TRAIN and a["outcome"] == "completed"
+    ]
+    require(
+        training_attempts
+        and training_attempts[0]["job"] == "qualify"
+        and training_attempts[0]["id"] == q["ledger"]
+        and training_attempts[0]["goal"] == policy.COVER,
+        "missing initial training ticket",
+    )
+    for attempt in training_attempts:
+        saved = [p for p in d["publications"] if p["ledger"] == attempt["id"]]
+        require(
+            [p["update"] for p in saved] == [u for u, _ in attempt["saves"]]
+            and all(v > 0 for u, v in attempt["saves"])
+            and sum(v for u, v in attempt["saves"]) == attempt["save_seconds"],
+            "save clocks or publications disagree",
+        )
+    prior.verify_performance(dict(d, attempts=training_attempts))
+    verify_trends(d)
+    cursor = spec.START
+    cfg = spec.config()
+    for _ in range(d["applied"]):
+        cursor = cursor.applied(cfg)
+    text = cursor.text_steps - spec.START.text_steps
+    events = cursor.event_steps - spec.START.event_steps
+    require(
+        d["cursor"] == vars(cursor)
+        and d["next"]["schedule"] == list(cursor.next(spec.config()))
+        and len(d["blocks"]) == d["applied"] // runtime.BLOCK
+        and c["natural"] == d["added"] == text * 4096
+        and d["targets"] == 4096 * cursor.text_steps
+        and d["remaining"] == spec.TARGETS - d["targets"]
+        and d["streams"]["text"]["n"] == text
+        and d["streams"]["event"]["n"] == events
+        and c["rows"] == 16 * events
+        and d["losses"]["fields"]["n"] == c["fields"]
+        and d["losses"]["assistant"]["n"] == c["assistant"]
+        and d["losses"]["places"]["n"] == c["places"],
+        "training exposure or denominators differ",
+    )
+    require(
+        isclose(d["charged"], sum(v["seconds"] for v in t["attempts"] if v["job"] in book.TRAIN))
+        and isclose(
+            d["synchronized_seconds"],
+            sum(v["times"]["synchronized_seconds"] for v in d["streams"].values()),
+        )
+        and d["charged_rate"] == d["added"] / d["charged"]
+        and d["synchronized_rate"] == d["added"] / d["synchronized_seconds"],
+        "training rate mismatch",
+    )
+    last = spec.BASE
+    parent = d["origin"]
+    for r in d["publications"]:
+        require(
+            last < r["update"] <= through and r["parent"] == parent and r["seconds"] > 0,
+            "broken publication",
+        )
+        last, parent = r["update"], r["state"]
+    require(
+        last == through
+        and parent == d["checkpoint"] == t["attempts"][-1]["checkpoint"]
+        and d["publications"][-1]["chain"] == d["chain"]
+        and d["publications"][0]["update"] == spec.BASE + 1,
+        "wrong head or first save",
+    )
+    by_ledger = {a["id"]: a for a in t["attempts"] if a["job"] in book.TRAIN}
+    states = {spec.BASE: d["origin"]} | {s["update"]: s["state"] for s in d["publications"]}
+    entries = d["restarts"]
+    require(
+        entries
+        and entries[0]["scheduled"] == d["origin_next"]
+        and entries[0]["tensors"] == d["origin_tensors"]
+        and [r["ledger"] for r in entries]
+        == sorted(
+            i for i, row in by_ledger.items() if row.get("applied", row["start"]) > row["start"]
+        ),
+        "missing process boundary",
+    )
+    for r in entries:
+        item = by_ledger[r["ledger"]]
+        require(
+            item["start"] + 1 == r["first"] == r["durable"] + r["recovered"] + 1
+            and item["restored"] == r["checkpoint"] == states[r["durable"]]
+            and (r["recovered"] or r["scheduled"]["work"] == r["work"])
+            and 0 <= r["measured_loss"] < float("inf"),
+            "lost or duplicated application",
+        )
+    for i, b in enumerate(d["blocks"]):
+        require(
+            b["start"] == spec.BASE + 1 + 400 * i
+            and b["end"] == b["start"] + 399
+            and b["rate"] == 360 * 4096 / b["seconds"]
+            and b["ratio"] == b["rate"] / d["reference"]
+            and b["diagnostic"] == (b["rate"] <= 0.95 * d["reference"])
+            and b["slow"] == (b["rate"] <= 0.9 * d["reference"])
+            and b["diagnostic"] == ("strata" in b),
+            "wrong timing block",
+        )
+    if through > policy.COVER:
+        from scripts import iii_compositional_progress as snapshots
+
+        predecessor = "qualification" if stage == "midpoint" else "midpoint"
+        closed = published(predecessor)
+        attempts = closed["accounting"]["attempts"]
+        prev = closed["data"]
+        boundary = d["restarts"][len(prev["restarts"])]
+        require(
+            t["attempts"][: len(attempts)] == attempts
+            and t["attempts"][len(attempts)]["prior"] == closed["accounting"]["after"]["digest"]
+            and d["qualification"] == prev["qualification"]
+            and boundary["scheduled"] == prev["next"]
+            and boundary["prior_chain"] == prev["chain"]
+            and boundary["checkpoint"] == prev["checkpoint"]
+            and boundary["first"] == prev["through"] + 1
+            and all(
+                d[k][: len(prev[k])] == prev[k]
+                for k in ("publications", "periodic", "blocks", "restarts")
+            ),
+            "changed preceding qualification or sustained boundary",
+        )
+        for observed in public("progress")["observations"]:
+            if observed["applied"] <= through:
+                snapshots.reconcile(observed, dict(data=d, accounting=t))
+    if stage == "training":
+        a = public("material")["data"]
+        require(
+            d["work"] == a["work"]
+            and d["natural"] == a["natural"]
+            and Counter(c) == Counter(a["counts"], natural=a["added_targets"])
+            and d["targets"] == 283398144
+            and d["remaining"] == 661258240,
+            "endpoint differs from seal",
+        )
+
+
 def native_references(origin):
     """Bind both halves of each published paired result to the actual measured panels."""
     historical_base = check(
@@ -482,7 +1014,7 @@ def validate_report(obj, stage):
     check(obj)
     t = obj["accounting"]
     d = obj["data"]
-    job = JOBS[stage]
+    job = ("train" if stage != "qualification" else "qualify") if stage in THROUGH else JOBS[stage]
     require(
         obj["version"] == policy.VERSION
         and obj["stage"] == stage
@@ -514,25 +1046,47 @@ def validate_report(obj, stage):
                 attempts[-1]["restored"] == attempts[-1]["checkpoint"] == FORK,
                 "wrong comparator origin",
             )
-        verify_native(d, job)
+        elif stage == "native":
+            require(
+                d["observed"] == attempts[-1]["checkpoint"] == attempts[-1]["restored"],
+                "wrong native endpoint",
+            )
+        if stage in THROUGH:
+            verify_training(d, t, stage)
+        elif stage in ("origin", "native"):
+            verify_native(d, job)
+        else:
+            raise ValueError("unknown evidence type")
     return obj
 
 
 PUBLISHED = {
     "material": "48462b111a61aeab5bbbfdf60c20a17b9c421d342bde34e1506c2d501f2fd4f0",
     "origin": "eef317667b5f44a3cb1c08af287fe1026b88137e0b788c5040624d238d0642b4",
+    "qualification": "95838d6b6c3538a80ab365a4e2733b08339a4472f392bb1e51c2bdd09adf7148",
+    "progress": "f397cdcaf6e431fcca7dd546d0658c54296876e4fb6df788a795d288264171b0",
 }
 
 
+def published(stage):
+    return check(read_json(FIGURES / f"iii-compositional-{stage}.json"), PUBLISHED[stage])
+
+
 def public(stage):
-    obj = check(read_json(FIGURES / f"iii-compositional-{stage}.json"), PUBLISHED[stage])
-    return validate_report(obj, stage)
+    if stage == "progress":
+        from scripts import iii_compositional_progress
+
+        return iii_compositional_progress.public()
+    return validate_report(published(stage), stage)
 
 
 def rebuild(rows, w, x, stage):
-    job = JOBS[stage]
-    tail = x.history.done[job]
-    d = preparation(x) if stage == "material" else native(x, job)
+    if stage in THROUGH:
+        tail, d = training(x, THROUGH[stage])
+    else:
+        job = JOBS[stage]
+        tail = x.history.done[job]
+        d = preparation(x) if stage == "material" else native(x, job)
     info = accounting(rows, tail)
     return validate_report(
         sign(
@@ -581,9 +1135,11 @@ def reconstruct(stages):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("stage", choices=JOBS)
+    cli.add_argument("stage", choices=PUBLISHED)
     cli.add_argument("--private", action="store_true")
     args = cli.parse_args()
+    if args.stage == "progress" and args.private:
+        cli.error("use scripts.iii_compositional_progress --saved with the archived status files")
     z = reconstruct([args.stage])[0] if args.private else public(args.stage)
     print(json.dumps(z, indent=2, sort_keys=True, allow_nan=False))
 

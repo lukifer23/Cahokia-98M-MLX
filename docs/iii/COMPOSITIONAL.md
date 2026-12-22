@@ -1,12 +1,14 @@
 # Cahokia III.3 — Compositional Generalization
 
-**[Origin assessment](COMPOSITIONAL_TRAINING.md) verified on row 469.** The operator authorized a single matched successor on December 22, 2026 at 21:02:20 UTC. [Deliberation](DELIBERATION_RESULTS.md) remains closed. At handoff both compute locks were free. The verified ledger through 465 had digest `685655831bbe1292771746bb111d6f8ebea97844ddb2789445d3e98468c74c8f`. The incoming campaign had 244,342.262 broad seconds and 173,991.795 other seconds left, including 26,314.477 data seconds.
+**[Qualification passed](COMPOSITIONAL_TRAINING.md#qualification-at-49289) on row 470.** The first sustained segment restored update 49,289 and covered 49,290 on row 471. Its registered boundary is 62,761. Always check live status before taking action. The operator authorized a single matched successor on December 22, 2026 at 21:02:20 UTC. [Deliberation](DELIBERATION_RESULTS.md) remains closed. At handoff both compute locks were free. The verified ledger through 465 had digest `685655831bbe1292771746bb111d6f8ebea97844ddb2789445d3e98468c74c8f`. The incoming campaign had 244,342.262 broad seconds and 173,991.795 other seconds left, including 26,314.477 data seconds.
 
 [Prospective protocol](COMPOSITIONAL_PROTOCOL.md) · [Curriculum and packing](COMPOSITIONAL_DATA.md) · [Admission policy](../../scripts/compositional/policy.py) · [Verified source](../../scripts/compositional/custody.py)
 
 The [accepted distribution](COMPOSITIONAL_DATA.md#realized-material) passed the real packing, exclusion, coverage and text-order audits. The corrected executable is [23d7e6e](https://github.com/lukifer23/Cahokia-98M-MLX/commit/23d7e6ebed6097b6cbe15afeac5650217064c2b9), with preparation amendment `541b65e6e0b75252bf73eceadef397fefd7c664df7dddbcdf4a5e5e2c6df9bdc`. Rows 466 and 467 together cost 121.077 seconds. This is the same release and time allowance.
 
 The new lineage is `69b0c126d5f63ed93bb2ec34b1bac170b2c38d13cac0f263ecfcaf3bdf47279e`. The forked origin at 49,161 is `17764255832ebb57bbe5694a1d73199b7111e2f8d751e4a847e39c83431f4b48`. It uses the two historical migrated tensor files by hard link under distinct metadata. Row 468 restored all weights, optimizer leaves and learning rates and reproduced the next text loss of 3.5240988731384277 at local index 18,823, depth one. It applied no updates. This checkpoint is the only permitted starting point for III.3.
+
+The [origin assessment](COMPOSITIONAL_TRAINING.md#origin-assessment) on row 469 used the migrated model. Through qualification the release spent 1,301.057 seconds, including the failed preparation. All 128 applications count toward the one trajectory. No selection is made on the health panel.
 
 ## Authority
 

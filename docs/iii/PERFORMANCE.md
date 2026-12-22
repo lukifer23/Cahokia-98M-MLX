@@ -1,5 +1,13 @@
 # Cahokia III engineering measurements
 
+## Compositional Generalization
+
+[Qualification](COMPOSITIONAL_TRAINING.md#qualification-at-49289) covered 128 optimizer applications in 183.928 charged seconds. The first five text losses and gradient norms exactly reproduced III.2. The first procedural update then changed. The two saves cost 7.759 seconds. Each subsequent ticket restores the latest published generation in a new process.
+
+For [sustained timing](../figures/iii-compositional-progress.json) use the incoming median of 3,166.89 natural targets/s across 20 warm blocks ending before the fork. A full block counts 360 natural and 40 procedural applications. Divide 1,474,560 natural targets by all 400 synchronized durations. Include the 128 qualification steps in the first block, then form successive nonoverlapping blocks without regard to ticket boundaries. At the final boundary eight more applications count toward exposure and overall throughput. They have no standalone block rate.
+
+The registered investigation level is 95% of the incoming median. The safety stop is two consecutive complete blocks at or below 90%. The [observations](OPERATIONS.md#dated-iii3-observations) are snapshots between applications. The charged rate at a closed boundary includes reload, health, serialization and closing work.
+
 ## Deliberation at 30%
 
 Training speed and response speed give different answers. In the [matched depth comparison](DELIBERATION_DIAGNOSTICS.md#depth-and-practical-language), the median depth-two response across 288 requests took 30.90 ms on III.2 and 23.75 ms on the control. The two models chose different routes. The median includes both the extra work per call and how often each model called. At depth three the new model improved text prediction, lost two direct answers relative to depth two and made no net gain in supported calculations. The separate [research assessment](DELIBERATION_RESULTS.md#independent-evaluation) at depth three measured 34.90 ms for the control and 43.22 ms for III.2 over 4,672 autonomous questions per checkpoint. The 23.8% increase exceeded the registered 10% limit.

@@ -41,3 +41,37 @@ A gain is a request that first succeeds after migration. A loss is the reverse. 
 | Transfer · Current calculation | 1 | 3 | 124 | -1.56 | [-4.69, +1.56] |
 
 This measurement combines every change present at the III.2 migration, including the writer commitment point. Comparing III.3 with [frozen III.2](DELIBERATION_RESULTS.md) at 76,369 holds that migration fixed. The two origin models have similar scores here. The much larger Standard retrieval deficit observed at the III.2 endpoint developed over the subsequent trajectory. These data cannot isolate its cause.
+
+## Qualification at 49,289
+
+[Row 470](../figures/iii-compositional-qualification.json) applied the first 128 updates once. Its 115 text batches added 471,040 targets. Its 13 procedural batches supplied 208 presentations at all three depths, with 188 routing decisions, 95 required calls and 20 supplied returns. That brought cumulative text exposure to 183,570,432. The health screen correctly read 24 of 24 verified returns, terminated all 41 autonomous responses and produced finite language losses on 14 documents. All eight qualification checks passed.
+
+The first five text updates agree exactly with the III.2 journal in work identity, depth, loss, gradient norm, clipping multiplier and rate fraction. The first different work is the scheduled procedural update at 49,167. On the first text batch both trajectories report 3.5244956016540527 from the compiled value-and-gradient path. The no-gradient parity check above uses a separate forward call. Its value is identical across restores. Comparing the two different calls would introduce a spurious discrepancy of about 0.000397.
+
+The counters below show mean negative log likelihood in nats per label. The three field rows sum to the combined field count. Routing and termination are views of the answer objective. Do not add them as separate losses.
+
+| Measurement | Labels | Mean loss |
+| --- | ---: | ---: |
+| Natural text | 471,040 | 3.464712 |
+| Assistant | 954 | 0.164091 |
+| Routing | 188 | 0.727833 |
+| Opcode including halt | 190 | 0.505114 |
+| Left address | 95 | 0.277615 |
+| Right address | 95 | 0.423806 |
+| All program fields | 380 | 0.427912 |
+| Reader positions | 527 | 0.000026 |
+| Termination | 208 | 0.000302 |
+
+All 128 gradient norms exceeded the unchanged clipping threshold. The median multiplier was 0.4901 on text and 0.1615 on procedures. All 13 procedures activated the writer, selector, refiner, clock, bridge, reader and shared core. These early batches contained only one-write targets. The full-width gradient test on row 468 used an actual later batch without applying it. Neither measurement establishes that the model can produce longer programs independently.
+
+### Restore and clocks
+
+The two independent rolling generations after qualification were 49,162 (`0f56dcd3befc292188493314cbc2dc7da3d28f2b44dce170d6a3e0a83eb90c6f`) and 49,289 (`ce08308aaeb7001e4377908e21b1bcd4506e7f9debc9527531fdf2a95c2b045b`). The second generation points to the first. The checkpoint, serialization pointer and journal agreed. The restored proof for the next batch was text index 18,938 at depth two with loss 3.9197301864624023. Subsequent rotations retain the newest two generations. These identifiers describe the observed boundary.
+
+The native worker used 183.928 charged seconds including restoration, saves and qualification. Synchronized steps took 146.224 seconds, yielding 3,221.4 natural targets/s. The charged rate was 2,561.0 targets/s. Saves took 7.759 seconds total and MLX peak allocation was 2,622,545,499 bytes. All 18 hardware samples showed AC power, full CPU speed and no thermal warning. This short segment contributes to the first complete 400-application block. Its standalone rate has no stopping authority.
+
+## Sustained training observations
+
+The fresh process on row 471 restored the qualification head and published a covering save for 49,290. The [first two archived readings](../figures/iii-compositional-progress.json) show a procedural update at 49,297 and the first complete timing block by 49,577. The block covers 49,162 through 49,561. It combines 128 qualification applications with 272 subsequent applications. Its 360 natural and 40 procedural batches yielded 3,224.78 synchronized natural targets/s against the incoming warm median of 3,166.89. This was 1.83% above the reference. The 95% investigation rule did not trigger.
+
+At the second observation, 184,631,296 targets had been applied and 183,574,528 were covered by the save at 49,290. These are readings from an open row. The settled ledger determines the charged rate. See [timing definitions](PERFORMANCE.md#compositional-generalization) and [observation verification](OPERATIONS.md#dated-iii3-observations).

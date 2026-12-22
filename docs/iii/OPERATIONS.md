@@ -8,7 +8,17 @@ The command group is `python -m scripts.compositional`. Use the pinned detached 
 
 ### III.3 evidence
 
-The reporting checkout can verify [public aggregates](../figures/README.md#iii3-compositional-generalization) without any model access. For the signed training material run `uv run --frozen python -m scripts.iii_compositional_report material`. Its sorted output should match `docs/figures/iii-compositional-material.json` byte for byte. Use `origin` to check the migrated model at 49,161 and its paired comparisons with Binding, the revised parent, the extension and Deliberation. With compute idle, the original home and both locks available, add `--private` to reconstruct the aggregate from the signed work schedule, control journals and receipts. The closing verification separately regenerates the training material from source. Never use an aggregate to restore a checkpoint.
+The reporting checkout can verify [public aggregates](../figures/README.md#iii3-compositional-generalization) without any model access. For the signed training material run `uv run --frozen python -m scripts.iii_compositional_report material`. Its sorted output should match `docs/figures/iii-compositional-material.json` byte for byte. Use `origin` to check the migrated model at 49,161 and its paired comparisons with Binding, the revised parent, the extension and Deliberation. Use `qualification` for the first 128 applications. The independent pre-training check measures the no-gradient forward loss. The published first applied loss comes from the compiled gradient path. Compare each with its counterpart in the frozen history.
+
+With compute idle, the original home and both locks available, add `--private` to reconstruct the aggregate from the signed work schedule, control journals and receipts. The closing verification separately regenerates the training material from source. Never use an aggregate to restore a checkpoint.
+
+### Dated III.3 observations
+
+Use `uv run --frozen python -m scripts.iii_compositional_report progress` to verify the [observations](../figures/iii-compositional-progress.json) published during training. These are dated readings. The powered worker, published checkpoints, applied journal and ledger determine the live state.
+
+For a private observation capture one JSON response from `python -m scripts.compositional status` in the registered checkout while the worker reports `training`. Retain the original file outside Git. From the reporting checkout use `python -m scripts.iii_compositional_progress --saved` followed by the chronological status file paths to reproduce the public series. The reader checks the worker signature, locks, ledger, exact schedule, remaining authority and the distinction between applied and durable work. It reports the most recent completed block at that instant. A null rate means the first block was still incomplete.
+
+After an operation closes, the private training replay requires a matching journal digest and the same recorded step for every observation through the selected milestone. The public check compares each new durable generation and timing block with the settled report. No observation is used to select a model or authorize another step.
 
 ## Running III.2
 

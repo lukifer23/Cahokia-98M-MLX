@@ -1,0 +1,115 @@
+{
+  "identity": "f397cdcaf6e431fcca7dd546d0658c54296876e4fb6df788a795d288264171b0",
+  "observations": [
+    {
+      "applied": 49297,
+      "blocks": 0,
+      "checkpoint": "8fa4da232ba7681a87ef84788a8817f04aae35e41ed4fab369dca455895978e9",
+      "clip_multiplier": 0.14301370711238065,
+      "clock": {
+        "elapsed_left": 80944.41178798676,
+        "interrupted_reserve": 15,
+        "left": 77853.93846933299,
+        "spent": 1331.0615306670006
+      },
+      "deadline": 1798059740,
+      "decision": "fd9cdb91738da9fe973f1fc7ef7849ff9b98242e0a3d38dd0bb294b8dbc8b8c7",
+      "durable": 49290,
+      "elapsed": 31.560672542000248,
+      "end": 62761,
+      "gradient_norm": 6.992336750030518,
+      "identity": "e7de7a0cfd42e317f5ab555d5cc59b93be22347139d90f2a844ca25a7d013b8d",
+      "journal": "8f1d279c45349f5e01967290dc07882f2064bfc4d62362939248923e22238e19",
+      "ledger": 471,
+      "loss": 5.285605430603027,
+      "memory": {
+        "active": 718089700,
+        "cache": 2147617259,
+        "peak": 2621466295
+      },
+      "natural": 183599104,
+      "next": [
+        "text",
+        18945,
+        1
+      ],
+      "rate": null,
+      "reference": 3166.89309673513,
+      "resources": {
+        "cpu_speed_limit": 100,
+        "free_disk_gib": 133.5184440612793,
+        "memory_free_percent": 55,
+        "on_ac": true,
+        "swap_used_mib": 1712.25,
+        "thermal_warning": false
+      },
+      "revision": "23d7e6ebed6097b6cbe15afeac5650217064c2b9",
+      "row_seconds": 30.004134583999985,
+      "run": "69b0c126d5f63ed93bb2ec34b1bac170b2c38d13cac0f263ecfcaf3bdf47279e",
+      "saved_natural": 183574528,
+      "start": 49289,
+      "start_utc": "2026-12-22T22:32:40.713470+00:00",
+      "status": "dc6d6883317cd044d1a50e385d0dac5ae10a7ea9d1ed3b4a4b03f69f989f2258",
+      "stream": "event",
+      "utc": "2026-12-22T22:33:15.588212+00:00",
+      "window": "541b65e6e0b75252bf73eceadef397fefd7c664df7dddbcdf4a5e5e2c6df9bdc",
+      "worker": "cb7a683501f6230bcf04141c2064abc3b5ac4f6a78a1e82aa2d0ce6089f5c37b"
+    },
+    {
+      "applied": 49577,
+      "blocks": 1,
+      "checkpoint": "8fa4da232ba7681a87ef84788a8817f04aae35e41ed4fab369dca455895978e9",
+      "clip_multiplier": 0.13962288973001274,
+      "clock": {
+        "elapsed_left": 80619.66335320473,
+        "interrupted_reserve": 15,
+        "left": 77538.810768875,
+        "spent": 1646.1892311250003
+      },
+      "deadline": 1798059740,
+      "decision": "fd9cdb91738da9fe973f1fc7ef7849ff9b98242e0a3d38dd0bb294b8dbc8b8c7",
+      "durable": 49290,
+      "elapsed": 357.28055304200007,
+      "end": 62761,
+      "gradient_norm": 7.162149429321289,
+      "identity": "37999e4b728b739d06e7652cc9535f1ad2f9d7a8c5ea306099cc0ba2d17e38f1",
+      "journal": "4ba673876deadbb09c3cc319670ff2a91d3f24eae221af33099ebe88f4df7705",
+      "ledger": 471,
+      "loss": 0.8161625862121582,
+      "memory": {
+        "active": 718074956,
+        "cache": 2147594922,
+        "peak": 2622655157
+      },
+      "natural": 184631296,
+      "next": [
+        "text",
+        19197,
+        2
+      ],
+      "rate": 3224.7827029069485,
+      "reference": 3166.89309673513,
+      "resources": {
+        "cpu_speed_limit": 100,
+        "free_disk_gib": 133.53652954101562,
+        "memory_free_percent": 51,
+        "on_ac": true,
+        "swap_used_mib": 1640.25,
+        "thermal_warning": false
+      },
+      "revision": "23d7e6ebed6097b6cbe15afeac5650217064c2b9",
+      "row_seconds": 345.1318350419997,
+      "run": "69b0c126d5f63ed93bb2ec34b1bac170b2c38d13cac0f263ecfcaf3bdf47279e",
+      "saved_natural": 183574528,
+      "start": 49289,
+      "start_utc": "2026-12-22T22:32:40.713470+00:00",
+      "status": "db84719034881a0a4af41f1ee08220f33329a42cf58fc6550e383aea2893ac45",
+      "stream": "event",
+      "utc": "2026-12-22T22:38:40.336647+00:00",
+      "window": "541b65e6e0b75252bf73eceadef397fefd7c664df7dddbcdf4a5e5e2c6df9bdc",
+      "worker": "ad4323a254d15c88859c530544240171421d3289b4169ab8b0353514948d7659"
+    }
+  ],
+  "stage": "progress",
+  "version": "compositional-status-v1"
+}

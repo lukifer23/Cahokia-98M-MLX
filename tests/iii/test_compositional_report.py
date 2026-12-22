@@ -134,3 +134,83 @@ class MigratedOrigin(TestCase):
                     f"{100 * m['roots']['delta']:+.2f} | [{100 * a:+.2f}, {100 * b:+.2f}] |",
                     text,
                 )
+
+
+class Qualification(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.artifact = report.public("qualification")
+
+    def test_count_once(self):
+        o = report.public("origin")
+        v = self.artifact
+        d = v["data"]
+        p = d["restarts"]
+        a = v["accounting"]["attempts"]
+        self.assertEqual(a[:-1], o["accounting"]["attempts"])
+        self.assertEqual(a[-1]["prior"], o["accounting"]["after"]["digest"])
+        self.assertEqual(a[-1]["job"], "qualify")
+        self.assertEqual((a[-1]["start"], a[-1]["goal"]), (49161, 49289))
+        self.assertEqual(p[0]["first"], 49162)
+        self.assertEqual(p[0]["scheduled"], o["data"]["fork"]["next"])
+        self.assertEqual(p[0]["recovered"], 0)
+        self.assertEqual(p[0]["checkpoint"], report.FORK)
+        self.assertEqual([z["update"] for z in d["publications"]], [49162, 49289])
+        self.assertEqual(d["streams"]["text"]["n"], 115)
+        self.assertEqual(d["added"], 115 * 4096)
+        self.assertEqual(d["streams"]["event"]["n"], 13)
+        self.assertEqual(d["counts"]["rows"], 13 * 16)
+        self.assertEqual(d["blocks"], [])
+        self.assertEqual(d["qualification"]["events"], 13)
+        self.assertTrue(all(d["qualification"]["checks"].values()))
+        self.assertEqual(d["next"]["schedule"], ["text", 18938, 2])
+
+    def test_reject_changed_boundary_or_supervision(self):
+        for field, subkey in (("restarts", "first"), ("publications", "update")):
+            v = deepcopy(self.artifact)
+            v["data"][field][0][subkey] += 1
+            with self.assertRaises(ValueError):
+                report.validate_report(resign(v), "qualification")
+        for k in ("opcode", "left", "right", "places", "termination", "natural"):
+            v = deepcopy(self.artifact)
+            v["data"]["losses"][k]["n"] += 1
+            with self.assertRaises(ValueError):
+                report.validate_report(resign(v), "qualification")
+
+    def test_reject_spurious_pass(self):
+        for k in ("read", "terminated"):
+            v = deepcopy(self.artifact)
+            v["data"]["qualification"][k] = 0
+            with self.assertRaises(ValueError):
+                report.validate_report(resign(v), "qualification")
+
+    def test_qualification_reported_losses(self):
+        d = self.artifact["data"]
+        text = (report.FIGURES.parent / "iii/COMPOSITIONAL_TRAINING.md").read_text()
+        for label, k in (
+            ("Natural text", "natural"),
+            ("Assistant", "assistant"),
+            ("Routing", "routing"),
+            ("Opcode including halt", "opcode"),
+            ("Left address", "left"),
+            ("Right address", "right"),
+            ("All program fields", "fields"),
+            ("Reader positions", "places"),
+            ("Termination", "termination"),
+        ):
+            loss = d["losses"][k]
+            self.assertIn(f"| {label} | {loss['n']:,} | {loss['mean']:.6f} |", text)
+        for section in ("writer", "selector", "refiner", "clock", "bridge", "reader", "shared"):
+            self.assertEqual(d["streams"]["event"]["components"][section]["nonzero"], 13)
+        self.assertEqual(d["counts"]["op/1/0"], d["counts"]["calls"])
+        self.assertIn(str(d["restarts"][0]["measured_loss"]), text)
+        self.assertIn(str(d["next"]["loss"]), text)
+        for save in d["publications"]:
+            self.assertIn(save["state"], text)
+
+    def test_save_durations_count_once(self):
+        v = deepcopy(self.artifact)
+        a = v["accounting"]["attempts"][-1]
+        a["saves"][0][1] = 0.0
+        with self.assertRaisesRegex(ValueError, "save clocks"):
+            report.validate_report(resign(v), "qualification")
