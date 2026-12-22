@@ -29,6 +29,21 @@ Row 469 evaluated the [migrated model](../figures/iii-compositional-origin.json)
 | Transfer · Binding | 567 | 71 | 164 | 914 | 1,472 | 1.402536 | 1.264767 |
 | Transfer · Migrated | 567 | 69 | 164 | 911 | 1,472 | 1.402536 | 1.264767 |
 
+### What counts as a correct calculation
+
+The native evaluator records three distinct outcomes for each of the 1,408 required requests. **Supported** means the invoked program returned the right value and passed the original support test. **Joint** also requires the exact answer and a correct stop. The registered native gates use joint success. **Proven** requires that same terminated answer and a reference or structurally equivalent program. Finite agreement alone earns no strict credit. Every column uses autonomous calls. A separate supplied marker tests the writer without the routing decision.
+
+| Panel and checkpoint | Supported | Joint | Proven | Exact reference tape | Structural alternative | Probed and disproved |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Standard · Binding | 871 | 871 | 859 | 856 | 3 | 12 |
+| Standard · Migrated | 876 | 876 | 863 | 861 | 2 | 13 |
+| Standard · III.2 | 848 | 847 | 846 | 832 | 15 | 1 |
+| Transfer · Binding | 914 | 914 | 903 | 903 | 0 | 11 |
+| Transfer · Migrated | 911 | 911 | 901 | 901 | 0 | 10 |
+| Transfer · III.2 | 896 | 896 | 886 | 881 | 5 | 10 |
+
+The last three columns concern programs alone. One [III.2 Standard](../figures/iii-deliberation-review.json) response failed to convey a proven return correctly, so the 832 reference tapes and 15 structural alternatives give 846 completed, proven computations. The separate [semantic audit](PROGRAM_AUDIT.md) disproved another program that passed the original probes. The [independent panel](DELIBERATION_RESULTS.md) has a different task distribution and its own counterexample counts. Never subtract those cases from this table.
+
 ### Paired change at migration
 
 A gain is a request that first succeeds after migration. A loss is the reverse. The changes and intervals are in percentage points. Intervals use 2,000 resamples of whole scenarios in the registered strata. Each retrieval contrast covers 336 roots and each calculation contrast covers 64.

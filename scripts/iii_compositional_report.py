@@ -522,6 +522,15 @@ def native(x, job):
     if job == "baseline":
         fork = judgement.read(x, "fork")
         out["fork"] = select(fork, "next", "tensors", "rates", "linked", "engineering")
+    else:
+        out.update(
+            patterns=r["patterns"],
+            previous=r["paired"],
+            transitions=r["transitions"],
+            corrected_records=r["records"]["corrected"],
+            records=r["records"]["elementary"],
+            focus_change={key: r["focus"][key]["paired"] for key in ("base3", "names3")},
+        )
     return out
 
 
@@ -952,6 +961,76 @@ def native_references(origin):
     return before
 
 
+def verify_proof(panel):
+    """Keep a supported return, a terminated answer and an all-input proof distinct."""
+    counts = panel["all_programs"]
+    families = {k for k, r in panel["families"].items() if k != "echo" and r["required"]}
+    expected = {f"{m}/{k}" for m in ("autonomous", "marker") for k in families | {"all"}}
+    require(set(counts) == expected, "missing native proof strata")
+    for mode in ("autonomous", "marker"):
+        require(
+            sum((Counter(counts[mode + "/" + k]) for k in families), Counter())
+            == Counter(counts[mode + "/all"]),
+            "program audit lost a family",
+        )
+        for key in families | {"all"}:
+            v = panel["counts"] if key == "all" else panel["families"][key]
+            name = mode + "/" + key
+            legacy = Counter(panel["proof"][name])
+            audited = Counter(counts[name])
+            n = v["required"]
+            calls = v["called"] if mode == "autonomous" else n
+            classes = ("inequivalent", "unresolved", "counterfactual", "reference", "structural")
+            require(
+                n == legacy["n"] == audited["n"]
+                and all(type(x) is int and 0 <= x <= n for x in audited.values())
+                and audited["audit/declined"] == n - calls
+                and sum(audited["audit/" + c] for c in classes) == calls
+                and audited["proven"] <= audited["audit/reference"] + audited["audit/structural"]
+                and audited["finite"] <= audited["audit/counterfactual"]
+                and audited["historical"] == legacy["joint"] <= legacy["registered"] <= calls
+                and all(
+                    audited["probed/" + c] == legacy["result/" + c] <= audited["audit/" + c]
+                    for c in classes
+                ),
+                "wrong or incomplete proof classes",
+            )
+            if mode == "autonomous":
+                require(
+                    v["joint"] == legacy["joint"]
+                    and v["supported"] == legacy["registered"]
+                    and v["joint"] <= v["supported"] <= v["valid"] <= calls,
+                    "registered return confused with joint success",
+                )
+
+
+def endpoint_view(d):
+    """Use the existing longitudinal verifier with the terminal native measurements."""
+    return dict(d, panels={k: {"candidate": v} for k, v in d["panels"].items()})
+
+
+def verify_display(d):
+    dev = d["panels"]["standard"]
+    contrasts = d["display_and_clock"]["display"]
+    require(
+        d["arithmetic"]["groups"] == 64
+        and d["arithmetic"]["counts"]["autonomous/all"]["n"] == 896
+        and set(contrasts) == {"base", "edit", "sum", "difference"}
+        and all(
+            row["n"] == 64
+            and row["original"] == row["both"] + row["original_only"]
+            and row["swapped"] == row["both"] + row["swapped_only"]
+            and row["original_only"] + row["swapped"] <= 64
+            for row in contrasts.values()
+        )
+        and sum(contrasts[k]["original"] for k in ("sum", "difference"))
+        == dev["families"]["records"]["joint"]
+        and set(d["state"]) == {"development", "transfer"}
+        and all(r["n"] == 256 for r in d["state"].values()),
+        "wrong display or crossed arithmetic denominator",
+    )
+
+
 def verify_native(d, job):
     from scripts import iii_native_pairs
 
@@ -962,10 +1041,12 @@ def verify_native(d, job):
         and (d["observed"] == policy.ORIGIN) == origin,
         "unmatched assessment",
     )
+    verify_display(d)
     references = native_references(origin)
     for k, split in (("standard", "development"), ("transfer", "transfer")):
         v = d["panels"][k]
         review.validate_panel(v, split)
+        verify_proof(v)
         require(
             review.clean_numeric(v) == v["clean_numeric"]
             and v["checkpoint"] == d["observed"]
@@ -981,10 +1062,22 @@ def verify_native(d, job):
                 require(
                     info["pairs"]["numeric"]["rows"][role] == review.clean_numeric(panel)
                     and info["pairs"]["current"]["rows"][role]
-                    == panel["families"]["records"]["supported"],
+                    == panel["families"]["records"]["joint"],
                     "paired success counts disagree with native margins",
                 )
-    if origin:
+    if not origin:
+        review.inherited(endpoint_view(d))
+        for name, key, n in (
+            ("foundation", "criteria", 10),
+            ("elementary", "criteria", 14),
+            ("companion", "checks", 13),
+        ):
+            gates = d[name][key]
+            require(
+                len(gates) == n and d[name]["passed"] == all(gates.values()),
+                "wrong prior acceptance criteria",
+            )
+    else:
         fork = d["fork"]
         for depth, commit in zip(("1", "2", "3"), (1, 2, 2), strict=True):
             path = fork["engineering"]["paths"][depth]

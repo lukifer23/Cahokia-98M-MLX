@@ -109,6 +109,49 @@ class MigratedOrigin(TestCase):
         with self.assertRaisesRegex(ValueError, "native source"):
             report.validate_report(resign(v), "origin")
 
+    def test_separate_supported_return_answer_and_proof(self):
+        sources = report.native_references(True)
+        for panel, refs in sources.items():
+            report.verify_proof(self.record["data"]["panels"][panel])
+            for name in ("deliberation", "binding"):
+                report.verify_proof(refs[name])
+        dev = sources["standard"]["deliberation"]
+        total = dev["counts"]
+        audit = dev["all_programs"]["autonomous/all"]
+        self.assertEqual((total["supported"], total["joint"], audit["proven"]), (848, 847, 846))
+        changed = deepcopy(dev)
+        changed["counts"]["joint"] = total["supported"]
+        with self.assertRaisesRegex(ValueError, "joint success"):
+            report.verify_proof(changed)
+
+    def test_reject_reassigned_programs_and_displays(self):
+        bad = deepcopy(self.record)
+        scores = bad["data"]["panels"]["standard"]["all_programs"]
+        for name in ("autonomous/reduction", "autonomous/all"):
+            scores[name]["proven"] = scores[name]["historical"]
+        with self.assertRaisesRegex(ValueError, "proof classes"):
+            report.validate_report(resign(bad), "origin")
+        bad = deepcopy(self.record)
+        bad["data"]["display_and_clock"]["display"]["sum"]["both"] += 1
+        with self.assertRaisesRegex(ValueError, "display"):
+            report.validate_report(resign(bad), "origin")
+
+    def test_program_table_uses_the_same_request(self):
+        text = (report.FIGURES.parent / "iii/COMPOSITIONAL_TRAINING.md").read_text()
+        for split, refs in report.native_references(True).items():
+            for label, panel in (
+                ("Binding", refs["binding"]),
+                ("Migrated", self.record["data"]["panels"][split]),
+                ("III.2", refs["deliberation"]),
+            ):
+                p = panel["all_programs"]["autonomous/all"]
+                self.assertIn(
+                    f"| {split.title()} · {label} | {panel['counts']['supported']} | "
+                    f"{p['historical']} | {p['proven']} | {p['audit/reference']} | "
+                    f"{p.get('audit/structural', 0)} | {p['probed/inequivalent']} |",
+                    text,
+                )
+
     def test_migration_table_from_both_reviews(self):
         text = (report.FIGURES.parent / "iii/COMPOSITIONAL_TRAINING.md").read_text()
         d = self.record["data"]
@@ -120,7 +163,7 @@ class MigratedOrigin(TestCase):
             ):
                 self.assertIn(
                     f"| {split.title()} · {tag} | {report.review.clean_numeric(panel)} | "
-                    f"{panel['families']['records']['supported']} | {panel['counts']['false']} | "
+                    f"{panel['families']['records']['joint']} | {panel['counts']['false']} | "
                     f"{panel['counts']['supported']} | {panel['verified']['exact']:,} | "
                     f"{panel['language']['pooled']['bpb']:.6f} | {panel['language']['python']['bpb']:.6f} |",
                     text,
