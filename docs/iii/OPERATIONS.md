@@ -4,6 +4,8 @@
 
 Use the [III.3 handoff](COMPOSITIONAL.md) for the new authority, current state, execution and verification. Keep the original campaign home and frozen environment. All earlier instructions below apply to archival reproduction of their own releases.
 
+The command group is `python -m scripts.compositional`. Use the pinned detached checkout with `PYTHONPATH` set to that checkout and its `src`, the original frozen interpreter, and the original campaign home. Never start with an empty replacement home. Keep the reporting checkout separate. See [admission and interrupted work](COMPOSITIONAL.md#recovery) for the exact procedure.
+
 ## Running III.2
 
 **Deliberation closed on row 465 at 11:10:37 UTC on December 18, 2026.** [Final results](DELIBERATION_RESULTS.md) failed advancement. All twelve tickets are spent. No job is pending. Do not propose, register or resume. The commands below describe the completed procedure for custody and reproduction.

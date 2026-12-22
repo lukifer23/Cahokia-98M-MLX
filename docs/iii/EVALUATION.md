@@ -1,5 +1,11 @@
 # III development review
 
+## III.3 Compositional Generalization
+
+The [prospective protocol](COMPOSITIONAL_PROTOCOL.md) retains the historical development, intervention, preservation and independent criteria. The [new held-out contrasts](../../scripts/compositional/fresh.py) test one further claim about ordered differences. In the new comparison both checkpoints use the same 2,048 autonomous requests, 1,280 markers and 1,280 verified returns at depth three. The same 256 differences also receive a sign-reversed return and autonomous and supplied-marker measurements at depths one and two. Ten practical requests add four marker and four reading controls. Four raw document continuations use depth two. All controls have their own labels. None count toward autonomous success.
+
+The [observer](../../scripts/compositional/observe.py) retains the selected program and decoded tokens from each invocation. Re-execute those bounded instructions and reconstruct the exact response for [semantic proof](PROGRAM_AUDIT.md). Capture the marker at both pass one and commitment before injecting any return. Compare changed displays within the same root. Interpret address changes under commutativity separately from exact address order. Under supplied markers a program can pass proof even if the model does not read it correctly. The autonomous criterion additionally requires a correct terminated answer.
+
 ## III.2 Deliberation
 
 The [matched probes](DELIBERATION_DIAGNOSTICS.md) use identical evaluation material at both endpoints. They split the calculator path into call choice, program, execution and final reading. Across the 390 wrong Standard returns produced autonomously by III.2, the model faithfully reported the wrong number 390 times. Verified returns measure reading in isolation. Earlier or later writing on frozen weights tests sensitivity to timing.

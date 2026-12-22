@@ -1,0 +1,376 @@
+"""One prospective release tied to the closed 465 prefix and the immutable migrated origin."""
+
+from datetime import datetime
+from time import time
+
+from cahokia.campaign import artifact_home
+from cahokia.iii.accounting import entries, exclusive, admit_time, budget, require_completed
+from cahokia.iii.admission import item
+from cahokia.iii.artifacts import check, read_json, sha, sign, write_json
+from cahokia.iii.config import fingerprint
+from cahokia.iii.provenance import clean_revision
+from scripts.binding import custody as binding, storage as disk
+from scripts.confluence_analysis import interruption
+from scripts.confluence_next import recovery
+from scripts.deliberation import custody as closed, runtime, spec, panel
+from scripts.retention import book
+from scripts.retention.custody import wire
+from . import custody as c, policy as rules, fresh, material
+
+RECEIPT = "2c813bff610bd7b4dd3d77154ed06615c6895d9af2b2bcb3bb032ede161fbc5e"
+
+
+def source():
+    files = [
+        *c.ROOT.joinpath("scripts", "compositional").glob("*.py"),
+        c.ROOT / "docs/iii/COMPOSITIONAL_PROTOCOL.md",
+    ]
+    return dict(
+        inherited=fingerprint(closed.source_hashes()),
+        files={p.relative_to(c.ROOT).as_posix(): sha(p) for p in files},
+    )
+
+
+def window(x, revision):
+    if len(revision) != 40 or int(revision, 16) <= 0:
+        raise ValueError("exact source required")
+    review = x.matched.seal["data"]
+    return sign(
+        wire(
+            dict(
+                version=rules.VERSION,
+                receipt=check(rules.receipt(), RECEIPT),
+                revision=revision,
+                source=source(),
+                start=rules.RECEIVED,
+                deadline=rules.DEADLINE,
+                active=rules.ACTIVE,
+                tail=rules.TAIL,
+                origin=x.origin,
+                architecture=spec.architecture(),
+                targets=spec.TARGETS,
+                control=binding.CONTROL,
+                parent=binding.PARENT,
+                stage=1,
+                cadence=10,
+                qualification=rules.COVER,
+                slices=rules.SLICES,
+                final=vars(spec.FINAL),
+                research=panel.SPACE,
+                fresh=fresh.SPACE,
+                evaluation=review["evaluation"],
+                development=fingerprint(review["development"]),
+                comparison=rules.COMPARATOR,
+                retained=fingerprint(x.frozen.prepared["research"]),
+                historical_work=x.frozen.prepared["summary"]["natural"],
+                maximum=disk.MAXIMUM,
+                jobs={k: vars(v) for k, v in rules.JOBS.items()},
+            )
+        )
+    )
+
+
+def read_window(*, pinned=True):
+    w = check(read_json(c.folder() / "window.json"))
+    if (
+        (pinned and clean_revision() != w["revision"])
+        or w["source"] != source()
+        or check(w["receipt"], RECEIPT) != rules.receipt()
+    ):
+        raise ValueError("different executable, treatment, receipt or deadline")
+    return w
+
+
+def ticket(i):
+    d = c.folder()
+    header = check(read_json(d / "tickets" / f"{i}.json"))
+    key = header["decision"]
+    p = check(read_json(item(d / "plans", key)), key)
+    if (
+        header["ledger"] != i
+        or i <= rules.TAIL
+        or p["budget"]["tail"] != i - 1
+        or header["approved_by"] != rules.DELEGATE
+        or header["window"] != p["window"]
+        or p["authority"] != RECEIPT
+        or p["phase"] != rules.JOBS[p["job"]].phase
+    ):
+        raise ValueError("wrong ledger, approval or phase")
+    return p
+
+
+def measured(i, p):
+    d = c.folder()
+    row = require_completed(i, p["phase"])
+    ref = check(read_json(d / "measured" / f"{i}.json"))
+    key = ref["result"]
+    obj = check(read_json(item(d / "evidence", key)), key)
+    data = obj["data"]
+    proof = check(read_json(d / "restored" / f"{i}.json"), data["restore"])
+    b = p["boundary"]
+    if (
+        any(v["ledger"] != i or v["decision"] != p["identity"] for v in (ref, obj, proof))
+        or not 0 < row["seconds"] <= p["seconds"]
+        or obj["job"] != p["job"]
+        or proof["run"] != p["run"]
+        or proof["checkpoint"] != b["checkpoint"]
+        or proof["proof"] != b["next"]
+        or proof["tensors"] != b["tensors"]
+        or not p["start"] <= data["applied"] <= p["end"]
+        or p["job"] in book.TRAIN
+        and data["applied"] != data["durable"]
+        or p["job"] not in book.TRAIN
+        and any(
+            data[k] != b[j]
+            for k, j in (
+                ("durable", "durable"),
+                ("checkpoint", "checkpoint"),
+                ("chain", "continuity"),
+            )
+        )
+        or not 0 < data["memory"]["peak"] <= 11 * 2**30
+        or not obj["resources"]["on_ac"]
+    ):
+        raise ValueError("unbound result, restoration, resource or expense")
+    return obj, sign(
+        dict(
+            ledger=i,
+            decision=p["identity"],
+            result=key,
+            seconds=row["seconds"],
+            finished=row["finish_utc"],
+        )
+    )
+
+
+def evidence(i, p=None):
+    obj, expected = measured(i, p or ticket(i))
+    if check(read_json(c.folder() / "receipts" / f"{i}.json")) != expected:
+        raise ValueError("incorrect settlement")
+    return obj
+
+
+def finish(i):
+    p = ticket(i)
+    obj, receipt = measured(i, p)
+    if p["job"] == "fork":
+        run = check(obj["data"]["lineage"])
+        if (
+            run["experiment"]["decision"] != p["identity"]
+            or run["experiment"]["parent"] != rules.ORIGIN
+        ):
+            raise ValueError("unattributed fork")
+        book.ensure(c.folder() / "lineage.json", run)
+    return book.ensure(c.folder() / "receipts" / f"{i}.json", receipt)
+
+
+def decision(x, w, job, seconds, b, prefix, space, recover, pending):
+    j = rules.JOBS[job]
+    start, end = rules.scope(job, seconds, prefix, x.history.done, b, pending)
+    if (
+        job in rules.PRE[:-1]
+        and b != x.trail.describe()
+        or job == "repair"
+        and (pending["ledger"] not in x.history.partial or pending["state"] != b["checkpoint"])
+        or space["reserved_ceiling"] > w["maximum"]
+    ):
+        raise PermissionError("wrong checkpoint, interrupted intent or allocation")
+    data = x.prepared
+    return sign(
+        wire(
+            dict(
+                window=w["identity"],
+                authority=RECEIPT,
+                revision=w["revision"],
+                deadline=w["deadline"],
+                source=fingerprint(w["source"]),
+                job=job,
+                phase=j.phase,
+                seconds=seconds,
+                reserve=j.reserve,
+                prior=x.history.chain,
+                run=x.parent.run["identity"],
+                origin=x.parent.state["identity"],
+                incoming=rules.ORIGIN,
+                control=w["control"],
+                parent=w["parent"],
+                comparison=w["comparison"],
+                boundary=b,
+                recovery=recover,
+                repair=pending,
+                budget=prefix,
+                storage=space,
+                start=start,
+                end=end,
+                material=fingerprint(data) if data else None,
+                research=data["summary"]["research"] if data else None,
+                fresh=data["summary"]["fresh"] if data else None,
+                schedule=fingerprint(data["work"][start - spec.BASE : end - spec.BASE])
+                if data
+                else None,
+                evaluation=w["evaluation"],
+                control_rate=x.origin["rate"]["rate"],
+            )
+        )
+    )
+
+
+def interrupted(row, rows, p, x, recover):
+    h = x.history
+    i = row["id"]
+    h.partial.add(i)
+    if row["outcome"] == "failed":
+        rec = check(read_json(x.folder / "failed" / f"{i}.json"))
+        if rec["ledger"] != i or rec["decision"] != p["identity"]:
+            raise ValueError("different failure")
+        return rec
+    if not row["finish_utc"] and recover and row == rows[-1]:
+        h.recovery = interruption.witness(x.folder, row, p)
+        return h.recovery
+    if row["outcome"] == "interrupted" and i < rows[-1]["id"]:
+        prior = ticket(i + 1)["recovery"]
+        if prior and prior == interruption.witness(x.folder, prior["open_row"], p):
+            return prior
+    raise PermissionError("review interrupted heartbeat or settle measured work")
+
+
+def accept(x, p, i, data):
+    job = p["job"]
+    if job == "prepare":
+        x.prepared = data["prepared"]
+        material.verify(x, x.prepared)
+    elif job == "fork":
+        origin = c.linked(x, p, i)
+        if (
+            check(read_json(x.folder / "lineage.json")) != origin.run
+            or data["lineage"] != origin.run
+            or data["linked"] != origin.state["identity"]
+            or data["next"] != origin.state["next"]
+            or data["tensors"] != origin.state["tensors"]
+        ):
+            raise ValueError("different origin or roster")
+        x.parent = origin
+        x.trail = recovery.Trail(origin.state, x.trail.progress, (), (), spec.BASE)
+    elif job == "qualify":
+        if data["applied"] < rules.COVER:
+            return
+        if not data["qualification"]["passed"] or not all(data["qualification"]["checks"].values()):
+            raise PermissionError("native qualification did not pass")
+    if job not in ("train", "repair"):
+        x.history.done[job] = i
+
+
+def context(rows, w, recover=False):
+    """Replay all historical decisions and the current applied and durable histories."""
+    x = c.initial(rows)
+    if window(x, w["revision"]) != w or recover != (rows[-1]["finish_utc"] is None):
+        raise PermissionError("different release or abandoned row")
+    rules.clock(rows, time())
+    h = x.history
+    for row in rows:
+        i = row["id"]
+        if i <= rules.TAIL:
+            continue
+        p = ticket(i)
+        job = p["job"]
+        before = interruption.before(rows, row, p["recovery"])
+        if (
+            row["phase"] != p["phase"]
+            or decision(
+                x,
+                w,
+                job,
+                p["seconds"],
+                p["boundary"],
+                budget(before),
+                p["storage"],
+                p["recovery"],
+                p["repair"],
+            )
+            != p
+        ):
+            raise ValueError("changed decision")
+        rules.clock(
+            before, datetime.fromisoformat(row["start_utc"]).timestamp(), p["seconds"], p["reserve"]
+        )
+        if job in book.TRAIN:
+            h.attempts[i] = p
+        if row["outcome"] == "completed":
+            obj = evidence(i, p)
+            accept(x, p, i, obj["data"])
+        else:
+            obj = interrupted(row, rows, p, x, recover)
+        h.chain[str(i)] = obj["identity"]
+    if "fork" in h.done:
+        from .history import verify
+
+        verify(x)
+    elif h.attempts or x.intent or (x.folder / "lineage.json").exists():
+        raise ValueError("unbound training lineage")
+    return x
+
+
+def propose(job, seconds=None, recover=False):
+    j = rules.JOBS[job]
+    seconds = j.cap if seconds is None else seconds
+    with exclusive(artifact_home() / "compute.lock"):
+        w = read_window()
+        rows = entries()
+        rules.clock(rows, time(), seconds, j.reserve)
+        x = context(rows, w, recover)
+        if job in book.TRAIN and (x.folder / "pins" / "endpoint").exists():
+            raise PermissionError("immutable candidate")
+        space = runtime.allocation(x.folder, bool(x.intent))
+    available = admit_time(j.phase.removeprefix("iii-"), seconds, recover=recover)
+    if available != budget(rows) or read_window() != w:
+        raise ValueError("changed source or ledger")
+    rules.clock(rows, time(), seconds, j.reserve)
+    p = decision(
+        x, w, job, seconds, x.trail.describe(), available, space, x.history.recovery, x.intent
+    )
+    return p, x
+
+
+def preflight(action, approval):
+    rows = entries()
+    if not rows or any(not r["finish_utc"] for r in rows):
+        raise PermissionError("open campaign ledger")
+    revision = clean_revision()
+    if action == "inspect":
+        w = read_window()
+        x = context(rows, w)
+        b = x.trail.describe()
+        result = dict(
+            window=w["identity"],
+            revision=revision,
+            boundary=b,
+            run=x.parent.run["identity"],
+            origin=x.origin,
+            clock=rules.clock(rows, time()),
+            storage=runtime.allocation(x.folder, bool(x.intent)),
+            ledger=budget(rows),
+            done=x.history.done,
+            next_job=rules.next_job(x.history.done, b, x.intent),
+            material=x.prepared and fingerprint(x.prepared),
+            publication=x.intent,
+        )
+    else:
+        if (
+            action not in ("draft", "register")
+            or c.folder().exists()
+            or rows[-1]["id"] != rules.TAIL
+        ):
+            raise PermissionError("only one successor after row 465")
+        x = c.initial(rows)
+        result = window(x, revision)
+        runtime.allocation(x.folder)
+        j = rules.JOBS["prepare"]
+        rules.clock(rows, time(), j.cap, j.reserve)
+    if clean_revision() != revision or entries() != rows:
+        raise ValueError("source or ledger changed")
+    if action == "register":
+        if approval != result["identity"]:
+            raise PermissionError("exact release decision required")
+        write_json(c.folder() / "window.json", result)
+        read_window()
+    return result
