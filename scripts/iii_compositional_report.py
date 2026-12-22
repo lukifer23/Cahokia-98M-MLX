@@ -1,22 +1,25 @@
 """Reconstruct signed public III.3 aggregates. Private replay requires idle, closed rows."""
 
 import argparse
+from contextlib import contextmanager
 from datetime import datetime
 import json
 from math import isclose
 
-from cahokia.campaign import artifact_home
+from cahokia.campaign import artifact_home, iii_budget
 from cahokia.iii.accounting import entries, budget, exclusive
 from cahokia.iii.admission import run_path
 from cahokia.iii.artifacts import check, read_json, sign
 from cahokia.iii.config import fingerprint
-from scripts.compositional import custody, policy, release, teacher
-from scripts.deliberation import material as old
+from scripts import iii_deliberation_review as review
+from scripts.compositional import custody, policy, release, teacher, judgement
+from scripts.deliberation import spec, material as old, judgement as historical
+from scripts.retention import judgment
 from scripts.retention import book
 from scripts.retention.custody import wire
 
 FIGURES = custody.ROOT / "docs/figures"
-JOBS = {"material": "prepare"}
+JOBS = {"material": "prepare", "origin": "baseline"}
 
 
 def require(condition, detail):
@@ -156,7 +159,62 @@ def preparation(x):
     )
 
 
+def native(x, job):
+    d, dev, held = judgement.records(x, job)
+    subjects, _ = review.historical(x)
+    subjects["deliberation"] = historical.records(x.frozen)[1:]
+    if job == "review":
+        subjects["origin"] = judgement.records(x, "baseline")[1:]
+    else:
+        subjects["binding"] = historical.records(x.frozen, "baseline")[1:]
+    panels = {}
+    comparisons = {}
+    for i, (name, r, split, folder, s) in enumerate(
+        (
+            ("standard", dev, "development", "reviews", d["development"]["standard"]),
+            ("transfer", held, "transfer", "transfer", d["transfer"]),
+        )
+    ):
+        observed = d["semantic"][folder]
+        programs = {key: tuple(map(tuple, tape)) for key, tape in observed["programs"].items()}
+        require(all(fingerprint(v) == k for k, v in programs.items()), "different program in audit")
+        panels[name] = review.native(r, split, s, programs, observed)
+        panels[name]["clean_numeric"] = review.clean_numeric(panels[name])
+        comparisons[name] = {k: review.compare(v[i], r) for k, v in subjects.items()}
+    r = d["development"]
+    out = dict(
+        panels=panels,
+        comparisons=comparisons,
+        observed=d["observed"],
+        arithmetic=d["arithmetic"],
+        display_and_clock=d["contrasts"]["summary"],
+        state={split: judgment.state_counts(v) for split, v in d["state"].items()},
+        elementary=r["longitudinal"],
+        transition=d["transition"],
+        composition=d["composition"],
+        foundation=r["standard"]["official"],
+        companion=select(
+            r["companion"], "checks", "passed", "language", "verified_long", "joint_per_scenario"
+        ),
+        strata={
+            k: select(
+                v, "action_pairs", "competency", "conditions", "numeric", "temporal_and_state"
+            )
+            for k, v in (("standard", r["standard"]), ("transfer", d["transfer"]))
+        },
+        focus={
+            k: select(v, "by_width", "complete", "counts", "groups") for k, v in r["focus"].items()
+        },
+    )
+    if job == "baseline":
+        fork = judgement.read(x, "fork")
+        out["fork"] = select(fork, "next", "tensors", "rates", "linked", "engineering")
+    return out
+
+
 MATERIAL = "8ba78f46f069195e9d98159ed6dfdf5199a2a04a2d4fb52bc00df78ae074ff1f"
+LINEAGE = "69b0c126d5f63ed93bb2ec34b1bac170b2c38d13cac0f263ecfcaf3bdf47279e"
+FORK = "17764255832ebb57bbe5694a1d73199b7111e2f8d751e4a847e39c83431f4b48"
 WINDOW = "541b65e6e0b75252bf73eceadef397fefd7c664df7dddbcdf4a5e5e2c6df9bdc"
 REVISION = "23d7e6ebed6097b6cbe15afeac5650217064c2b9"
 SOURCE = "f2cd609407fa22d0c154136c61828674d92cbf609cdaf9e4f0e8b8ba9786e421"
@@ -184,6 +242,15 @@ def verify_accounting(t, job):
         and t["limit"] == policy.ACTIVE,
         "unmatched ledger prefix or tail",
     )
+    increment = iii_budget(a)
+    for pool in ("data", "broad", "other"):
+        used = pool + "_seconds"
+        left = pool + "_remaining_seconds"
+        require(
+            isclose(t["after"][used] - t["before"][used], increment[used], abs_tol=1e-7)
+            and isclose(t["before"][left] - t["after"][left], increment[used], abs_tol=1e-7),
+            "disagreement with the campaign pool",
+        )
     balance = policy.ACTIVE
     last = policy.RECEIVED
     for i, r in enumerate(a, policy.TAIL + 1):
@@ -202,6 +269,10 @@ def verify_accounting(t, job):
             "invalid job clock",
         )
         if r["outcome"] == "completed":
+            require(
+                r["device"]["device"] == "Apple M3 Pro" and r["device"]["mlx"] == "0.32.5",
+                "different backend",
+            )
             require(
                 0 < r["peak"] <= 11 * 2**30
                 and r["ac"]
@@ -322,6 +393,91 @@ def verify_material(d):
     )
 
 
+def native_references(origin):
+    """Bind both halves of each published paired result to the actual measured panels."""
+    historical_base = check(
+        read_json(FIGURES / "iii-deliberation-baseline.json"),
+        "0aebf4f35ef814842b4f47a81e57386b44e81394d048ed51dfe10f44130dc1f2",
+    )
+    historical_end = check(
+        read_json(FIGURES / "iii-deliberation-review.json"),
+        "3fc942413c513f57d412740495f96a318672badd1586a0ffc162aaf94f305300",
+    )
+    before = {}
+    migrated = None if origin else public("origin")["data"]["panels"]
+    for key in ("standard", "transfer"):
+        a = historical_base["panels"][key]
+        refs = dict(
+            parent=a["parent"],
+            control=a["control"],
+            deliberation=historical_end["panels"][key]["candidate"],
+        )
+        if origin:
+            refs["binding"] = a["transition"]
+        else:
+            refs["origin"] = migrated[key]
+        before[key] = refs
+    return before
+
+
+def verify_native(d, job):
+    from scripts import iii_native_pairs
+
+    origin = job == "baseline"
+    require(
+        d["transition"] == origin
+        and not d["composition"]
+        and (d["observed"] == policy.ORIGIN) == origin,
+        "unmatched assessment",
+    )
+    references = native_references(origin)
+    for k, split in (("standard", "development"), ("transfer", "transfer")):
+        v = d["panels"][k]
+        review.validate_panel(v, split)
+        require(
+            review.clean_numeric(v) == v["clean_numeric"]
+            and v["checkpoint"] == d["observed"]
+            and v["update"] == (spec.BASE if origin else spec.END),
+            "unmatched native source",
+        )
+        controls = d["comparisons"][k]
+        require(set(controls) == set(references[k]), "missing reference")
+        for name, info in controls.items():
+            iii_native_pairs.verify(info["distribution"], info["pairs"])
+            ref = references[k][name]
+            for role, panel in (("before", ref), ("after", v)):
+                require(
+                    info["pairs"]["numeric"]["rows"][role] == review.clean_numeric(panel)
+                    and info["pairs"]["current"]["rows"][role]
+                    == panel["families"]["records"]["supported"],
+                    "paired success counts disagree with native margins",
+                )
+    if origin:
+        fork = d["fork"]
+        for depth, commit in zip(("1", "2", "3"), (1, 2, 2), strict=True):
+            path = fork["engineering"]["paths"][depth]
+            require(
+                path["commit"] == commit
+                and path["dispatched"] == 1
+                and len(path["cached"]) == 2
+                and all(
+                    v["writer"] <= 0.25 and max(v["next"], v["marker"]) < 0.10
+                    for v in path["cached"]
+                ),
+                "changed commitment or failed causal cache check",
+            )
+        g = fork["engineering"]["gradients"]
+        require(
+            fork["linked"] == FORK
+            and fork["tensors"] == dict(model=policy.MODEL, optimizer=policy.OPTIMIZER)
+            and fork["next"]["schedule"] == ["text", 18823, 1]
+            and fork["next"]["loss"] == 3.5240988731384277
+            and all(v > 0 for v in g["bounded"]["eighth"].values())
+            and all(v > 0 for v in g["elapsed"]["activity"].values()),
+            "changed incoming tensors or gradients",
+        )
+
+
 def validate_report(obj, stage):
     check(obj)
     t = obj["accounting"]
@@ -334,17 +490,38 @@ def validate_report(obj, stage):
         and obj["revision"] == REVISION
         and obj["source"] == SOURCE
         and obj["material"] == MATERIAL
+        and obj["lineage"] == (policy.LINEAGE if stage == "material" else LINEAGE)
         and obj["receipt"] == release.RECEIPT
         and obj["origin"] == policy.ORIGIN
         and obj["previous"] == policy.COMPARATOR,
         "wrong treatment, control or operator scope",
     )
     verify_accounting(t, job)
-    verify_material(d)
+    if stage == "material":
+        verify_material(d)
+    else:
+        material = public("material")
+        attempts = t["attempts"]
+        first = material["accounting"]["attempts"]
+        require(
+            attempts[: len(first)] == first
+            and attempts[len(first)]["prior"] == material["accounting"]["after"]["digest"]
+            and obj["material"] == material["material"],
+            "different source or ledger prefix",
+        )
+        if stage == "origin":
+            require(
+                attempts[-1]["restored"] == attempts[-1]["checkpoint"] == FORK,
+                "wrong comparator origin",
+            )
+        verify_native(d, job)
     return obj
 
 
-PUBLISHED = {"material": "48462b111a61aeab5bbbfdf60c20a17b9c421d342bde34e1506c2d501f2fd4f0"}
+PUBLISHED = {
+    "material": "48462b111a61aeab5bbbfdf60c20a17b9c421d342bde34e1506c2d501f2fd4f0",
+    "origin": "eef317667b5f44a3cb1c08af287fe1026b88137e0b788c5040624d238d0642b4",
+}
 
 
 def public(stage):
@@ -353,8 +530,9 @@ def public(stage):
 
 
 def rebuild(rows, w, x, stage):
-    tail = x.history.done[JOBS[stage]]
-    d = preparation(x)
+    job = JOBS[stage]
+    tail = x.history.done[job]
+    d = preparation(x) if stage == "material" else native(x, job)
     info = accounting(rows, tail)
     return validate_report(
         sign(
@@ -379,7 +557,9 @@ def rebuild(rows, w, x, stage):
     )
 
 
-def reconstruct(stages):
+@contextmanager
+def idle():
+    """Open one internally consistent prefix for any group of private measurements."""
     with exclusive(run_path() / "run.lock"), exclusive(artifact_home() / "compute.lock"):
         rows = entries()
         require(all(r["finish_utc"] for r in rows), "unsettled campaign")
@@ -388,11 +568,15 @@ def reconstruct(stages):
         require(
             not x.intent and not x.trail.pending and not x.trail.partial, "incomplete checkpoint"
         )
-        observed = [rebuild(rows, w, x, stage) for stage in stages]
+        yield rows, w, x
         require(
             entries() == rows and release.read_window(pinned=False) == w, "source or ledger changed"
         )
-        return observed
+
+
+def reconstruct(stages):
+    with idle() as state:
+        return [rebuild(*state, stage) for stage in stages]
 
 
 def main():

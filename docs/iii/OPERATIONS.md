@@ -8,7 +8,7 @@ The command group is `python -m scripts.compositional`. Use the pinned detached 
 
 ### III.3 evidence
 
-The reporting checkout can verify [public aggregates](../figures/README.md#iii3-compositional-generalization) without any model access. For the signed training material run `uv run --frozen python -m scripts.iii_compositional_report material`. Its sorted output should match `docs/figures/iii-compositional-material.json` byte for byte. With compute idle, the original home and both locks available, add `--private` to reconstruct the aggregate from the signed work schedule, control journals and receipts. The closing verification separately regenerates the training material from source. Never use an aggregate to restore a checkpoint.
+The reporting checkout can verify [public aggregates](../figures/README.md#iii3-compositional-generalization) without any model access. For the signed training material run `uv run --frozen python -m scripts.iii_compositional_report material`. Its sorted output should match `docs/figures/iii-compositional-material.json` byte for byte. Use `origin` to check the migrated model at 49,161 and its paired comparisons with Binding, the revised parent, the extension and Deliberation. With compute idle, the original home and both locks available, add `--private` to reconstruct the aggregate from the signed work schedule, control journals and receipts. The closing verification separately regenerates the training material from source. Never use an aggregate to restore a checkpoint.
 
 ## Running III.2
 

@@ -1,6 +1,6 @@
 # Cahokia III.3 — Compositional Generalization
 
-**Origin verified on row 468.** The operator authorized a single matched successor on December 22, 2026 at 21:02:20 UTC. [Deliberation](DELIBERATION_RESULTS.md) remains closed. At handoff both compute locks were free. The verified ledger through 465 had digest `685655831bbe1292771746bb111d6f8ebea97844ddb2789445d3e98468c74c8f`. The incoming campaign had 244,342.262 broad seconds and 173,991.795 other seconds left, including 26,314.477 data seconds.
+**[Origin assessment](COMPOSITIONAL_TRAINING.md) verified on row 469.** The operator authorized a single matched successor on December 22, 2026 at 21:02:20 UTC. [Deliberation](DELIBERATION_RESULTS.md) remains closed. At handoff both compute locks were free. The verified ledger through 465 had digest `685655831bbe1292771746bb111d6f8ebea97844ddb2789445d3e98468c74c8f`. The incoming campaign had 244,342.262 broad seconds and 173,991.795 other seconds left, including 26,314.477 data seconds.
 
 [Prospective protocol](COMPOSITIONAL_PROTOCOL.md) · [Curriculum and packing](COMPOSITIONAL_DATA.md) · [Admission policy](../../scripts/compositional/policy.py) · [Verified source](../../scripts/compositional/custody.py)
 

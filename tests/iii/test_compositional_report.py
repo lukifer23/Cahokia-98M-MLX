@@ -62,3 +62,75 @@ class Material(TestCase):
             cell[next(iter(cell))] += 1
             with self.assertRaises(ValueError):
                 report.validate_report(resign(v), "material")
+
+
+class MigratedOrigin(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.record = report.public("origin")
+
+    def test_three_sources_at_one_cursor(self):
+        d = self.record["data"]
+        before = report.native_references(True)["standard"]
+        self.assertEqual(before["binding"]["checkpoint"], report.spec.TRANSITION)
+        self.assertEqual(before["binding"]["update"], 49161)
+        self.assertEqual(d["observed"], policy.ORIGIN)
+        self.assertEqual(d["fork"]["linked"], report.FORK)
+        self.assertEqual(
+            len({d["observed"], d["fork"]["linked"], before["binding"]["checkpoint"]}), 3
+        )
+        self.assertEqual(d["fork"]["next"]["schedule"], ["text", 18823, 1])
+        self.assertEqual(d["panels"]["standard"]["update"], 49161)
+        self.assertEqual(before["deliberation"]["checkpoint"], policy.COMPARATOR)
+        self.assertEqual(before["deliberation"]["update"], 76369)
+        self.assertEqual(report.review.clean_numeric(before["deliberation"]), 523)
+        self.assertEqual(report.review.clean_numeric(before["parent"]), 651)
+        self.assertEqual(report.review.clean_numeric(before["control"]), 553)
+
+    def test_migration_and_full_width_activity(self):
+        for name in ("opcode", "left", "right"):
+            v = deepcopy(self.record)
+            v["data"]["fork"]["engineering"]["gradients"]["bounded"]["eighth"][name] = 0
+            with self.assertRaisesRegex(ValueError, "incoming tensors or gradients"):
+                report.validate_report(resign(v), "origin")
+        v = deepcopy(self.record)
+        v["data"]["fork"]["engineering"]["paths"]["3"]["commit"] = 1
+        with self.assertRaisesRegex(ValueError, "commitment"):
+            report.validate_report(resign(v), "origin")
+
+    def test_cannot_swap_an_entire_reference(self):
+        v = deepcopy(self.record)
+        c = v["data"]["comparisons"]["standard"]
+        c["control"], c["deliberation"] = c["deliberation"], c["control"]
+        with self.assertRaisesRegex(ValueError, "native margins"):
+            report.validate_report(resign(v), "origin")
+        v = deepcopy(self.record)
+        v["data"]["panels"]["transfer"]["checkpoint"] = report.FORK
+        with self.assertRaisesRegex(ValueError, "native source"):
+            report.validate_report(resign(v), "origin")
+
+    def test_migration_table_from_both_reviews(self):
+        text = (report.FIGURES.parent / "iii/COMPOSITIONAL_TRAINING.md").read_text()
+        d = self.record["data"]
+        base = report.native_references(True)
+        for split in ("standard", "transfer"):
+            for tag, panel in (
+                ("Binding", base[split]["binding"]),
+                ("Migrated", d["panels"][split]),
+            ):
+                self.assertIn(
+                    f"| {split.title()} · {tag} | {report.review.clean_numeric(panel)} | "
+                    f"{panel['families']['records']['supported']} | {panel['counts']['false']} | "
+                    f"{panel['counts']['supported']} | {panel['verified']['exact']:,} | "
+                    f"{panel['language']['pooled']['bpb']:.6f} | {panel['language']['python']['bpb']:.6f} |",
+                    text,
+                )
+            for k, label in (("numeric", "Retrieval"), ("current", "Current calculation")):
+                m = d["comparisons"][split]["binding"]["pairs"][k]
+                s = m["rows"]
+                a, b = m["roots"]["interval"]
+                self.assertIn(
+                    f"| {split.title()} · {label} | {s['gains']} | {s['losses']} | {s['ties']} | "
+                    f"{100 * m['roots']['delta']:+.2f} | [{100 * a:+.2f}, {100 * b:+.2f}] |",
+                    text,
+                )

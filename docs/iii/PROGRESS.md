@@ -2,7 +2,7 @@
 
 ## III.3 Compositional Generalization
 
-[Current handoff and authority](COMPOSITIONAL.md) · The new matched comparison begins from the migrated origin at 49,161. The closed III.2 endpoint is a frozen comparator.
+[Current handoff and authority](COMPOSITIONAL.md) · [Training and the initial paired assessment](COMPOSITIONAL_TRAINING.md) begin at the migrated 49,161 origin. The closed III.2 endpoint is a frozen comparator.
 
 ## III.2 Deliberation
 
