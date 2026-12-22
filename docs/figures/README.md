@@ -4,7 +4,7 @@
 
 [Dated training observations](iii-compositional-progress.json) · [Qualification](iii-compositional-qualification.json) · [Migrated origin](iii-compositional-origin.json) · [Paired migration checks](../iii/COMPOSITIONAL_TRAINING.md) · [Realized material](iii-compositional-material.json) · [Interpretation and limitations](../iii/COMPOSITIONAL_DATA.md#realized-material) · [Replay](../iii/OPERATIONS.md#iii3-evidence)
 
-[Routing shortcuts](iii-compositional-routing.svg) · [Program length and final writer slot](iii-compositional-capacity.svg). Regenerate all III.3 figures with `uv run --frozen python -m scripts.iii_compositional_figures --output docs/figures`. The figures consume only checked public aggregates.
+[Inference and commitment](iii-compositional-inference.svg) · [Routing shortcuts](iii-compositional-routing.svg) · [Program length and final writer slot](iii-compositional-capacity.svg). Regenerate all III.3 figures with `uv run --frozen python -m scripts.iii_compositional_figures --output docs/figures`. The figures consume only checked public aggregates.
 
 ## Earlier releases
 

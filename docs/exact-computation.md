@@ -1,5 +1,11 @@
 # Exact computation and instruction transcripts
 
+## Cahokia III.3
+
+The [III.3 teacher](../scripts/compositional/teacher.py) and the [bounded decoder](../src/cahokia/compute/program.py) share an eight-instruction limit. A shorter program teaches an explicit halt. At capacity the eighth slot teaches an instruction with its actual argument fields and decoding ends at the bound. Unary writes mask the unused argument. Nine writes are invalid. Historical releases keep their original encoder.
+
+The [native review](../scripts/deliberation/semantic.py) binds each selected program to the invocation and the resulting answer. A verified numerical return tests reading. A supplied marker tests execution after a forced call. Both are distinct from an autonomous answer with proof. See the [support audit](iii/PROGRAM_AUDIT.md) for cases where numerical agreement is insufficient and the [new measurement procedure](iii/EVALUATION.md#iii3-compositional-generalization) for the development panels.
+
 ## Cahokia II
 
 The bounded module and verifier are unchanged in II.1. The [return codec](cahokia-ii.md#ii1-numerical-interface) is versioned with the checkpoint. Reconstruct results from the actual executed program. Preserve the original binary representation on older checkpoints. A supplied result tests readout and cannot count as autonomous tool use.

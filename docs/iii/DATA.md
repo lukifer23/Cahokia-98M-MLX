@@ -1,5 +1,9 @@
 # III data contract
 
+## Compositional Generalization
+
+[Row 467](COMPOSITIONAL_DATA.md#realized-material) sealed the complete successor curriculum before qualification. Each of its 24,487 natural batches matches both equal-exposure controls by work identity, including depth and targets. The 2,721 procedural updates change the examples while retaining family allocations and the exact unfinished Binding carry. The [exposure audit](../figures/iii-compositional-material.json) includes the source composition, exclusion checks, route counts, remaining shortcut baselines and real eight-slot label coverage. The original III.2 material remains frozen.
+
 ## Deliberation schedule
 
 [Row 454](DELIBERATION_DATA.md) sealed 24,487 natural and 2,721 procedural batches after auditing the 595,182-document index. It preserved the single pending linked group from the early stop. The measured supervision includes only two same-literal address pairs, a specific retention risk.

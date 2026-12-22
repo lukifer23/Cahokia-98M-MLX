@@ -140,9 +140,91 @@ def capacity(data):
     )
 
 
+def inference(record):
+    """Two generation routes and the measured commitment point at each depth."""
+    from cahokia.iii.config import ADDRESSES, SLOTS
+
+    paths = record["fork"]["engineering"]["paths"]
+    require(ADDRESSES == 40 and SLOTS == 8 and len(paths) == 3)
+    heading = "One learned choice before the computation"
+    art = title(
+        heading, "The model can answer directly or emit a marker that invokes its program writer."
+    )
+
+    def card(x, y, label, a, b, active=False):
+        fill, tone = (MINT, TEAL) if active else (PAPER, INK)
+        return (
+            rect(x, y, 192, 96, fill, 6)
+            + txt(x + 13, y + 27, label, tone, 15, "start", 650)
+            + txt(x + 13, y + 53, a, INK, 13)
+            + txt(x + 13, y + 73, b, INK, 13)
+        )
+
+    def arrow(x, y, u, v, c):
+        require((x == u) != (y == v))
+        dx, dy = int(u > x) - int(u < x), int(v > y) - int(v < y)
+        return (
+            line(x, y, u, v, c, 1.9)
+            + line(u, v, u - dx * 7 - dy * 5, v - dy * 7 + dx * 5, c, 1.9)
+            + line(u, v, u - dx * 7 + dy * 5, v - dy * 7 - dx * 5, c, 1.9)
+        )
+
+    art += card(12, 67, "Prompt", "Tokens, UTC, elapsed", "and availability")
+    art += card(254, 67, "Recurrent decoder", "Shared layers predict", "the next token", True)
+    art += card(496, 67, "Response", "Generate answer tokens", "and end the turn")
+    art += card(
+        12, 220, "Program writer", "Choose operations and", "refine literal addresses", True
+    )
+    art += card(254, 220, "Bounded execution", "Run up to eight integer", "instructions in WASM")
+    art += card(496, 220, "Numerical reader", "Use the returned features", "at the marker", True)
+    for x in (207, 449):
+        art += arrow(x, 115, x + 44, 115, SOFT)
+        art += arrow(x, 268, x + 44, 268, TEAL)
+    art += line(350, 166, 350, 192, TEAL, 1.9) + line(350, 192, 108, 192, TEAL, 1.9)
+    art += arrow(108, 192, 108, 216, TEAL) + arrow(592, 217, 592, 167, TEAL)
+    art += txt(228, 185, "Call marker", TEAL, 13, "middle", 600)
+    art += txt(471, 104, "Direct", SOFT, 11, "middle", 550)
+    art += line(12, 337, 688, 337)
+    art += txt(12, 362, "When the writer commits", INK, 15, "start", 650)
+    for j, path in enumerate(paths[str(i)] for i in (1, 2, 3)):
+        depth = j + 1
+        commit = path["commit"]
+        require(
+            1 <= commit <= depth and path["following"] == depth - commit and path["dispatched"] == 1
+        )
+        x = 12 + j * 242
+        art += txt(x, 389, f"Depth {depth}", INK, 14, "start", 600)
+        for i in range(depth):
+            selected = i + 1 == commit
+            art += rect(x + 64 * i, 402, 58, 29, TEAL if selected else PAPER, 3)
+            art += txt(
+                x + 64 * i + 29,
+                421,
+                f"Pass {i + 1}",
+                WHITE if selected else SOFT,
+                12,
+                "middle",
+                550,
+            )
+    art += rect(12, 451, 11, 11, TEAL, 2) + txt(30, 461, "Program committed", SOFT, 12)
+    art += txt(
+        689, 461, "Only depth three has another shared pass after the call.", SOFT, 12, "end"
+    )
+    return canvas(
+        heading,
+        "Rows show the direct route and the optional call. The call commits once on pass one, two or two at depths one, two and three.",
+        476,
+        art,
+    )
+
+
 def figures():
     d = report.public("material")["data"]
-    return {"routing": routing(d), "capacity": capacity(d)}
+    return {
+        "routing": routing(d),
+        "capacity": capacity(d),
+        "inference": inference(report.public("origin")["data"]),
+    }
 
 
 def main():

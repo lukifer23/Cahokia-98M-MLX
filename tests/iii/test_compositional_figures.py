@@ -72,3 +72,18 @@ class Figures(TestCase):
             self.assertIn(
                 f"| {name} | {v['targets']:,} | {v['targets'] / d['added_targets']:.0%} |", text
             )
+
+    def test_measured_commitment_layout(self):
+        contents = figures.figures()["inference"]
+        svg = ElementTree.fromstring(contents)
+        paths = report.public("origin")["data"]["fork"]["engineering"]["paths"]
+        slots = [v for v in svg.findall("{*}text") if v.text and v.text.startswith("Pass ")]
+        self.assertEqual(len(slots), 6)
+        self.assertEqual(
+            [v.text for v in slots if v.attrib["fill"] == figures.WHITE],
+            [f"Pass {paths[str(i)]['commit']}" for i in (1, 2, 3)],
+        )
+        self.assertIn(
+            "iii-compositional-inference.svg",
+            (report.FIGURES.parent / "architecture.md").read_text(),
+        )

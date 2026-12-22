@@ -1,5 +1,17 @@
 # Recurrent decoder
 
+## Cahokia III.3
+
+[Compositional Generalization](iii/COMPOSITIONAL.md) restores the 82,051,792-parameter [Deliberation model](../scripts/deliberation/model.py). The comparison changes supervised examples and instruction labels. It adds no parameter, clock, register or inference rule.
+
+![Direct and computational paths and the point of commitment at each depth](figures/iii-compositional-inference.svg)
+
+The [recurrent language model](../src/cahokia/iii/model.py) supplies the next-token distribution. It can reply directly or choose the call marker. A call uses the cached causal prefix and a learned writer. At depths one, two and three the writer commits at passes one, two and two respectively. The original selector and the learned refiner adjust scores for literal addresses. The refiner leaves the opcode and register logits intact. A wrong operation can therefore survive correct address selection. Both the first and commitment passes are observed separately in the [revised-record probe](../scripts/compositional/observe.py).
+
+The [bounded execution path](exact-computation.md#cahokia-iii3) returns numerical features to the network. The reader must generate a faithful answer and stop. A correct reference program can supervise learning or isolate reading in a diagnostic. Only the chosen program from the actual autonomous request establishes what the model computed. Elapsed-time conditioning keeps the existing multiscale projection and availability mask. Distinguishable elapsed representations alone do not establish that a learned threshold comparison succeeds.
+
+See the [protocol](iii/COMPOSITIONAL_PROTOCOL.md), [teacher interface](iii/COMPOSITIONAL_DATA.md) and [checkpoint identities](iii/COMPOSITIONAL_TRAINING.md#three-identities-at-49161) for the matched history.
+
 ## Cahokia II
 
 The [Cahokia II decoder](../src/cahokia/model/ii.py) uses the ordered operators `CSCGS (DG) SCGCG`. The parenthesized pair repeats with a new cache slot per invocation. C is a four-tap gated convolution, S is 256-position sliding attention, D is a gated delta memory and G is global attention. See the [equations, clock, typed return and parameter ledger](cahokia-ii.md#implemented-model) and [source attribution](research-report.md#cahokia-ii-methods-and-attribution). The historical dimensions below cannot load the successor.

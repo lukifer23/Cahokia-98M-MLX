@@ -1,5 +1,9 @@
 # Campaign plan
 
+## Cahokia III.3
+
+Read [current status and custody](iii/COMPOSITIONAL.md) and the [master plan](iii/MASTER_PLAN.md). The III.3 allowance is charged against the existing III pools, preserving all previous expenditure. Its total allocated storage ceiling already includes the entire contingency. Check both global and III ownership before acting. The time and space limits below describe historical campaigns.
+
 ## Cahokia II
 
 **Paused after the [II.3b comparison](progress.md#ii3b-handoff).** The II broad worker stopped at update 77,604. The separate readout comparisons used frozen II.1 weights. There is no open training or assessment allocation. The 24-hour II review is historical. An early intervention superseded the planned 48-hour review.

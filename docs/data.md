@@ -1,5 +1,9 @@
 # Data and tokenizer
 
+## Cahokia III.3
+
+The [III data contract](iii/DATA.md) and [realized successor curriculum](iii/COMPOSITIONAL_DATA.md) govern this comparison. It retains the tokenizer, text batches in their original order and recurring depth schedule. The changed procedures use one update in ten. The signed [distribution](figures/iii-compositional-material.json) separates labels from presentations, counts the four remaining members of the inherited situation once and accounts for endings at full instruction capacity. The earlier corpus and schedules below belong to other lineages.
+
 ## Cahokia II
 
 The base corpus and BPE below are reused in place. All 24 parts passed startup verification. The [event generator](../src/cahokia/data/events.py) derives per-example randomness from the generator version, split and index. It produces arithmetic, register, expiry, variable binding, lookup, clock, conditional and chained programs locally. Some families share underlying skills across splits. Distinct templates and seed spaces support development checks, not proof of generalization to unseen algorithms. No sealed examples enter training.

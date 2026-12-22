@@ -1,8 +1,10 @@
 # Campaign progress
 
-**December 14, 2026 · [Cahokia III](iii/MASTER_PLAN.md) approved for active development.** The [III progress record](iii/PROGRESS.md) is the current handoff. I, II, II.1, II.2, II.3 and II.3b are closed. The II.3b position diagnostic is deferred. Preserve the existing ledger, model artifacts and evidence. The operator authorized implementation, bounded engineering checks and publication of verified III engineering increments. No new training window is open.
+[Cahokia III.3](iii/COMPOSITIONAL.md) is the current research record. The [III progress log](iii/PROGRESS.md) and [operating procedure](iii/OPERATIONS.md) distinguish the qualified fallback and frozen controls from the current study.
 
 ## Historical record
+
+**December 14, 2026 · [Cahokia III](iii/MASTER_PLAN.md) approved for active development.** The [III progress record](iii/PROGRESS.md) took over as the handoff. I, II, II.1, II.2, II.3 and II.3b are closed. The II.3b position diagnostic is deferred. Preserve the existing ledger, model artifacts and evidence. The operator authorized implementation, bounded engineering checks and publication of verified III engineering increments. No training window was open at that handoff.
 
 **II.3b closed · Neither reader qualified.** [Latest handoff](#ii3b-handoff) · [Results](research-report.md#ii3b-results) · [Preservation](checkpoints.md#ii3b-isolation) · [Public evidence](figures/README.md#ii3b-aggregates) · [Conditional clean start](cahokia-ii.md#clean-start-after-ii3)
 
