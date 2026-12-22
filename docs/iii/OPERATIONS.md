@@ -26,6 +26,16 @@ For a private observation capture one JSON response from `python -m scripts.comp
 
 After an operation closes, the private training replay requires a matching journal digest and the same recorded step for every observation through the selected milestone. The public check compares each new durable generation and timing block with the settled report. No observation is used to select a model or authorize another step.
 
+### Recovering a guard stop
+
+Read the [stop observations](COMPOSITIONAL_TRAINING.md#guard-stop-after-52688) alongside the private journal. An update may have reached the journal between the last status display and an exception. With both locks free inspect the ledger, failure record, process identity, available storage, both generations and outstanding serialization intents. Keep every charge and retained sample. Restore only after the fault has cleared, including a check for continuing swap growth or other machine pressure.
+
+A failed ledger row with a signed failure has already closed. The next proposal for normal training uses `propose train` with a fresh decision. The `--recover` flag is for an abandoned open ledger row. A signed pending publication would require `repair` first. Never infer either state just from a stale heartbeat. During reconstruction the display can remain at `restored` until the next save. Never start a replacement while a process or either lock is still active.
+
+The worker restores the last complete state. It recomputes each recorded update with the same work, stream, depth and learning-rate fraction. It checks exposure, losses, gradient groups, norm and clipping exactly. The existing application times and periodic-review clock remain in force. A reconstructed save at the original journal head must carry its original digest. Only later applications extend the trajectory. A second interruption before that save preserves the same suffix.
+
+During a job the reporting checkout can reproduce the observations from archived files with `--saved`. It retains the published stop records. With compute idle, add `--stopped 471 472` to reconstruct those rows from their private failure records, restorations, journals and publications. The signed end of each application journal must agree with the next decision and the subsequent reconstructed save. See the [progress checks](../../scripts/iii_compositional_progress.py) and [training replay](../../scripts/iii_compositional_report.py).
+
 ## Running III.2
 
 **Deliberation closed on row 465 at 11:10:37 UTC on December 18, 2026.** [Final results](DELIBERATION_RESULTS.md) failed advancement. All twelve tickets are spent. No job is pending. Do not propose, register or resume. The commands below describe the completed procedure for custody and reproduction.

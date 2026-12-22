@@ -1,5 +1,5 @@
 {
-  "identity": "4681a9eb5268371ec3d938276b2ac6aad1a4ffb5197ed57c564ddf0121fa05a3",
+  "identity": "341e5808d1c76a7ed4dac2f5adb64753ec40a3f35e61c44580b08025b0de0b9e",
   "observations": [
     {
       "applied": 49297,
@@ -216,8 +216,333 @@
       "utc": "2026-12-22T22:54:16.120475+00:00",
       "window": "541b65e6e0b75252bf73eceadef397fefd7c664df7dddbcdf4a5e5e2c6df9bdc",
       "worker": "3bb9200cf25b8a999158ec8e42578dd745a92e5c9ee45a1c83abba07134d9ef2"
+    },
+    {
+      "applied": 50768,
+      "blocks": 4,
+      "checkpoint": "0d5e5aeb5b754443fe3f25bc66440049e5996f8279b28f52a47ea052357d0763",
+      "clip_multiplier": 0.5320526095168484,
+      "clock": {
+        "elapsed_left": 79220.82878804207,
+        "interrupted_reserve": 15,
+        "left": 76127.960967458,
+        "spent": 3057.0390325420003
+      },
+      "deadline": 1798059740,
+      "decision": "fd9cdb91738da9fe973f1fc7ef7849ff9b98242e0a3d38dd0bb294b8dbc8b8c7",
+      "durable": 50319,
+      "elapsed": 1757.5608594589994,
+      "end": 62761,
+      "gradient_norm": 1.8795133829116821,
+      "identity": "5e92125e8318c582ee9c6614f028bd0e8844a366cd207e1c11cec99bc994bc95",
+      "journal": "e93969f21c3f02c4ca59f0f14c7685e09ff72fef7c80116c8cb02af87448c962",
+      "ledger": 471,
+      "loss": 3.0259788036346436,
+      "memory": {
+        "active": 718090456,
+        "cache": 2147815948,
+        "peak": 2622669057
+      },
+      "natural": 189022208,
+      "next": [
+        "text",
+        20269,
+        1
+      ],
+      "rate": 3216.739407347593,
+      "reference": 3166.89309673513,
+      "resources": {
+        "cpu_speed_limit": 100,
+        "free_disk_gib": 133.37483596801758,
+        "memory_free_percent": 51,
+        "on_ac": true,
+        "swap_used_mib": 1608.25,
+        "thermal_warning": false
+      },
+      "revision": "23d7e6ebed6097b6cbe15afeac5650217064c2b9",
+      "row_seconds": 1755.9816364589997,
+      "run": "69b0c126d5f63ed93bb2ec34b1bac170b2c38d13cac0f263ecfcaf3bdf47279e",
+      "saved_natural": 187367424,
+      "start": 49289,
+      "start_utc": "2026-12-22T22:32:40.713470+00:00",
+      "status": "a2d72f00c35aa5f965c3e084a5a62157b88d04ab20340d1c2bfa70bee0714858",
+      "stream": "text",
+      "utc": "2026-12-22T23:01:59.171212+00:00",
+      "window": "541b65e6e0b75252bf73eceadef397fefd7c664df7dddbcdf4a5e5e2c6df9bdc",
+      "worker": "36efc622c511ff5466a4830d63e2ca7400b115a7056024af87beb2cd2d8d1dad"
+    },
+    {
+      "applied": 51352,
+      "blocks": 5,
+      "checkpoint": "c19d7e50cdd235fcc696f657ae8f43777ee39535e22758c1202ddaf28682fc1a",
+      "clip_multiplier": 0.2706341135191041,
+      "clock": {
+        "elapsed_left": 78534.61739397049,
+        "interrupted_reserve": 15,
+        "left": 75452.499279042,
+        "spent": 3732.500720958001
+      },
+      "deadline": 1798059740,
+      "decision": "fd9cdb91738da9fe973f1fc7ef7849ff9b98242e0a3d38dd0bb294b8dbc8b8c7",
+      "durable": 51344,
+      "elapsed": 2442.522212709,
+      "end": 62761,
+      "gradient_norm": 3.695025682449341,
+      "identity": "ce46dbb3da5e93347bcb889a78df64a256db25c9d20c36faa79215123fd902cb",
+      "journal": "55e1cc5043c45b12993df0c00f2c8f6dd78ecfc865a6b8caec7cb27e39666af8",
+      "ledger": 471,
+      "loss": 2.2039997577667236,
+      "memory": {
+        "active": 718086352,
+        "cache": 2148030946,
+        "peak": 2622669057
+      },
+      "natural": 191176704,
+      "next": [
+        "text",
+        20795,
+        3
+      ],
+      "rate": 3214.2825265930383,
+      "reference": 3166.89309673513,
+      "resources": {
+        "cpu_speed_limit": 100,
+        "free_disk_gib": 133.3971405029297,
+        "memory_free_percent": 46,
+        "on_ac": true,
+        "swap_used_mib": 1584.25,
+        "thermal_warning": false
+      },
+      "revision": "23d7e6ebed6097b6cbe15afeac5650217064c2b9",
+      "row_seconds": 2431.443324875,
+      "run": "69b0c126d5f63ed93bb2ec34b1bac170b2c38d13cac0f263ecfcaf3bdf47279e",
+      "saved_natural": 191148032,
+      "start": 49289,
+      "start_utc": "2026-12-22T22:32:40.713470+00:00",
+      "status": "e3524b78dd93d4a02a294fcc3f8be9d7cfcd7410d724b51ff9c53d1acecacaee",
+      "stream": "text",
+      "utc": "2026-12-22T23:13:25.382606+00:00",
+      "window": "541b65e6e0b75252bf73eceadef397fefd7c664df7dddbcdf4a5e5e2c6df9bdc",
+      "worker": "1a9f31c91072c4482dad0ffa099344fa2aae4c07efc0bc4a65510b57f2630781"
+    },
+    {
+      "applied": 51747,
+      "blocks": 6,
+      "checkpoint": "c19d7e50cdd235fcc696f657ae8f43777ee39535e22758c1202ddaf28682fc1a",
+      "clip_multiplier": 0.06364172011131669,
+      "clock": {
+        "elapsed_left": 78072.41377401352,
+        "interrupted_reserve": 15,
+        "left": 74987.235630833,
+        "spent": 4197.764369167001
+      },
+      "deadline": 1798059740,
+      "decision": "fd9cdb91738da9fe973f1fc7ef7849ff9b98242e0a3d38dd0bb294b8dbc8b8c7",
+      "durable": 51344,
+      "elapsed": 2903.4817900420003,
+      "end": 62761,
+      "gradient_norm": 15.712963104248047,
+      "identity": "7e1980ed6f9f17c607127ddb4ee7fc9184a7dc8d8c35a168548a33d5c8b16971",
+      "journal": "7f23c5ee11c5f30c7fef5617f2dbb13e41f924c03dd10b5dfbfaab313dc57f0d",
+      "ledger": 471,
+      "loss": 1.4509642124176025,
+      "memory": {
+        "active": 718072076,
+        "cache": 2148309414,
+        "peak": 2622669057
+      },
+      "natural": 192630784,
+      "next": [
+        "text",
+        21150,
+        2
+      ],
+      "rate": 3221.7159482077213,
+      "reference": 3166.89309673513,
+      "resources": {
+        "cpu_speed_limit": 100,
+        "free_disk_gib": 133.31085968017578,
+        "memory_free_percent": 49,
+        "on_ac": true,
+        "swap_used_mib": 1568.25,
+        "thermal_warning": false
+      },
+      "revision": "23d7e6ebed6097b6cbe15afeac5650217064c2b9",
+      "row_seconds": 2896.7069730840003,
+      "run": "69b0c126d5f63ed93bb2ec34b1bac170b2c38d13cac0f263ecfcaf3bdf47279e",
+      "saved_natural": 191148032,
+      "start": 49289,
+      "start_utc": "2026-12-22T22:32:40.713470+00:00",
+      "status": "969a70668e300de937bcd5826c4eea6725a6135d233ddf7a942c075587b74848",
+      "stream": "event",
+      "utc": "2026-12-22T23:21:07.586226+00:00",
+      "window": "541b65e6e0b75252bf73eceadef397fefd7c664df7dddbcdf4a5e5e2c6df9bdc",
+      "worker": "5655d7592131c5d30e8f15ecb91e9b1e2ca6e07dac10da6b17e390ad428bfc72"
+    },
+    {
+      "applied": 52337,
+      "blocks": 7,
+      "checkpoint": "923335c0b0a3601eec9e54e1c0ae81df615128fd87c81cec7215ff726bf2327a",
+      "clip_multiplier": 1.0,
+      "clock": {
+        "elapsed_left": 77299.86472201347,
+        "interrupted_reserve": 15,
+        "left": 74206.911585167,
+        "spent": 4978.088414833
+      },
+      "deadline": 1798059740,
+      "decision": "fd9cdb91738da9fe973f1fc7ef7849ff9b98242e0a3d38dd0bb294b8dbc8b8c7",
+      "durable": 52307,
+      "elapsed": 3672.1847632499994,
+      "end": 62761,
+      "gradient_norm": 0.9804465770721436,
+      "identity": "f1c1c2114dc36cb2043ac36d94ab076a3ab73488847b143170e8ad356ac4bb17",
+      "journal": "0a56d95639f7144b5827a3f06f8711b77defcf24cad116cf5394413d822cb785",
+      "ledger": 471,
+      "loss": 0.20327407121658325,
+      "memory": {
+        "active": 718072396,
+        "cache": 2148842716,
+        "peak": 2622669057
+      },
+      "natural": 194805760,
+      "next": [
+        "text",
+        21681,
+        2
+      ],
+      "rate": 3109.664134864201,
+      "reference": 3166.89309673513,
+      "resources": {
+        "cpu_speed_limit": 100,
+        "free_disk_gib": 129.94332885742188,
+        "memory_free_percent": 60,
+        "on_ac": true,
+        "swap_used_mib": 2415.56,
+        "thermal_warning": false
+      },
+      "revision": "23d7e6ebed6097b6cbe15afeac5650217064c2b9",
+      "row_seconds": 3677.031018749999,
+      "run": "69b0c126d5f63ed93bb2ec34b1bac170b2c38d13cac0f263ecfcaf3bdf47279e",
+      "saved_natural": 194695168,
+      "start": 49289,
+      "start_utc": "2026-12-22T22:32:40.713470+00:00",
+      "status": "89cc1090682e85113be9c7f7f541114f9ef871cbc19773f19248d561a8ac12dc",
+      "stream": "event",
+      "utc": "2026-12-22T23:34:00.135278+00:00",
+      "window": "541b65e6e0b75252bf73eceadef397fefd7c664df7dddbcdf4a5e5e2c6df9bdc",
+      "worker": "d9dbe0d575a57df89b1a28b1d9577f22029965f22e7b83213b919704909e48f2"
     }
   ],
   "stage": "progress",
+  "stops": [
+    {
+      "ac": true,
+      "allocated": 39161020416,
+      "applied": 52688,
+      "checkpoint": "923335c0b0a3601eec9e54e1c0ae81df615128fd87c81cec7215ff726bf2327a",
+      "continuity": "812f0ffcde017a42b69b442909bc6bf97e13532933f97642fbec7b8cddffe0b0",
+      "decision": "fd9cdb91738da9fe973f1fc7ef7849ff9b98242e0a3d38dd0bb294b8dbc8b8c7",
+      "durable": 52307,
+      "error": "LimitExceeded",
+      "evidence": "2eb95bf8815d5ff42da69e275704be06bfd2c16a60d05e3dcf0fd015a2d68629",
+      "finish_utc": "2026-12-22T23:41:21.264777+00:00",
+      "first_swap_mib": 1712.25,
+      "forecast": 44982982144,
+      "free": 127977963520,
+      "goal": 62761,
+      "id": 471,
+      "job": "train",
+      "last_two_swap_mib": [
+        2832.0,
+        3016.94
+      ],
+      "max_swap_mib": 3016.94,
+      "maximum": 21600,
+      "minimum_free_percent": 29,
+      "minimum_speed": 100,
+      "outcome": "failed",
+      "pending": 381,
+      "phase": "iii-train",
+      "prior": "720f56225e85e2b19c279333323d4fc1a6cc2e97cf3cb80ce3a9720850c4759e",
+      "reserve": 22800,
+      "restore_seconds": 1.500384082999517,
+      "restored": "ce08308aaeb7001e4377908e21b1bcd4506e7f9debc9527531fdf2a95c2b045b",
+      "sampled_memory": 2622669057,
+      "samples": 391,
+      "schedule": "159b0d7fb9f3b0a7f5574c727b675aefa8b3c1b215b852f655e96c88e7205d45",
+      "seconds": 4120.539056667,
+      "serialized": [
+        [
+          49290,
+          2.6147833750001155
+        ],
+        [
+          50319,
+          2.6405966250003985
+        ],
+        [
+          51344,
+          2.661665042000095
+        ],
+        [
+          52307,
+          2.6031124589990213
+        ]
+      ],
+      "source": "23d7e6ebed6097b6cbe15afeac5650217064c2b9",
+      "start": 49289,
+      "start_utc": "2026-12-22T22:32:40.713470+00:00",
+      "swap_growth_mib": 1304.69,
+      "tail_digest": "bfc48dbf2454e6937760dd012cbd6f59fb96ca2ec89bc0a429a25f35f4c554e0",
+      "thermal": 0,
+      "window": "541b65e6e0b75252bf73eceadef397fefd7c664df7dddbcdf4a5e5e2c6df9bdc"
+    },
+    {
+      "ac": true,
+      "allocated": 39161171968,
+      "applied": 52688,
+      "checkpoint": "923335c0b0a3601eec9e54e1c0ae81df615128fd87c81cec7215ff726bf2327a",
+      "continuity": "812f0ffcde017a42b69b442909bc6bf97e13532933f97642fbec7b8cddffe0b0",
+      "decision": "ee9b708fd409d8ab241df63a6e899b867ba6a4af256a0c0e4cb29163ad5cf013",
+      "durable": 52307,
+      "error": "LimitExceeded",
+      "evidence": "9e9af1db42d037293b2031f6219eb416cafe3a612b15ca63fd731e664163f8f0",
+      "finish_utc": "2026-12-22T23:46:38.817557+00:00",
+      "first_swap_mib": 2377.81,
+      "forecast": 44988225024,
+      "free": 124619640832,
+      "goal": 62761,
+      "id": 472,
+      "job": "train",
+      "last_two_swap_mib": [
+        3564.75,
+        3556.75
+      ],
+      "max_swap_mib": 3564.75,
+      "maximum": 21600,
+      "minimum_free_percent": 35,
+      "minimum_speed": 100,
+      "outcome": "failed",
+      "pending": 381,
+      "phase": "iii-train",
+      "prior": "3e001926c9dea2f3afcc0e9a6f99bc218f858d6a460ac31199a70635850a5c76",
+      "reserve": 22800,
+      "restore_seconds": 2.2966375420000986,
+      "restored": "923335c0b0a3601eec9e54e1c0ae81df615128fd87c81cec7215ff726bf2327a",
+      "sampled_memory": 2621884267,
+      "samples": 4,
+      "schedule": "e62fa65b3579e453e0914ebe1fc34285d5b280ff5e7f2b5715f628732370c094",
+      "seconds": 50.65758816700145,
+      "serialized": [],
+      "source": "23d7e6ebed6097b6cbe15afeac5650217064c2b9",
+      "start": 52688,
+      "start_utc": "2026-12-22T23:45:48.158380+00:00",
+      "swap_growth_mib": 1186.94,
+      "tail_digest": "bfc48dbf2454e6937760dd012cbd6f59fb96ca2ec89bc0a429a25f35f4c554e0",
+      "thermal": 0,
+      "window": "541b65e6e0b75252bf73eceadef397fefd7c664df7dddbcdf4a5e5e2c6df9bdc"
+    }
+  ],
   "version": "compositional-status-v1"
 }

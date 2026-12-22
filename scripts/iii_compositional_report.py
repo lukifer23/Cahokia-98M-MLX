@@ -38,6 +38,87 @@ def select(data, *keys):
     return {k: data[k] for k in keys}
 
 
+def stopped(row, plan, failure):
+    """Read the signed applications and completed publications even without a closing save."""
+    from cahokia.iii.manager import receipts
+
+    folder = custody.folder()
+    i = row["id"]
+    b = plan["boundary"]
+    path = folder / "steps" / f"{i}.jsonl"
+    steps = list(receipts(path, incomplete=True)) if path.exists() else []
+    saves = [
+        pub
+        for file in sorted((folder / "published").glob("*.json"))
+        if (pub := check(read_json(file)))["ledger"] == i
+    ]
+    applied = plan["start"] + len(steps)
+    durable = int(saves[-1]["generation"][1:13]) if saves else b["durable"]
+    checkpoints = [b["checkpoint"]] + [s["state"] for s in saves]
+    tail = b["tail"] + [r["identity"] for r in steps]
+    pending = tail[durable - b["durable"] :]
+    require(
+        (not steps or steps[0]["previous"] == b["continuity"])
+        and all(
+            r["ledger"] == i and r["decision"] == plan["identity"] and r["update"] == j
+            for j, r in enumerate(steps, plan["start"] + 1)
+        )
+        and all(
+            p["parent"] == checkpoints[j]
+            and b["durable"] < (u := int(p["generation"][1:13])) <= applied
+            and p["chain"] == tail[u - b["durable"] - 1]
+            for j, p in enumerate(saves)
+        )
+        and len(pending) == applied - durable
+        and applied <= plan["end"],
+        "invalid halted training journal or publication",
+    )
+    record = dict(
+        applied=applied,
+        durable=durable,
+        checkpoint=checkpoints[-1],
+        continuity=steps[-1]["identity"] if steps else b["continuity"],
+        pending=len(pending),
+        tail_digest=fingerprint(pending),
+        serialized=[[int(s["generation"][1:13]), s["seconds"]] for s in saves],
+    )
+    restore = folder / "restored" / f"{i}.json"
+    if restore.exists():
+        result = check(read_json(restore))
+        require(
+            result["ledger"] == i
+            and result["decision"] == plan["identity"]
+            and result["checkpoint"] == b["checkpoint"]
+            and result["run"] == plan["run"]
+            and result["tensors"] == b["tensors"]
+            and result["proof"] == b["next"],
+            "lost incoming proof for interrupted ticket",
+        )
+        record.update(restored=result["checkpoint"], restore_seconds=result["seconds"])
+    else:
+        require(not steps and not saves, "applied without a restoration proof")
+    # A guard raises before Monitor can append its stopping observation. Publish
+    # only the completed samples and the exception class, with no imputed values.
+    samples, sizes = failure["samples"], failure["storage"]
+    if samples:
+        swap = [v["swap_used_mib"] for v in samples]
+        record.update(
+            ac=all(v["on_ac"] for v in samples),
+            thermal=sum(v["thermal_warning"] for v in samples),
+            minimum_speed=min(v["cpu_speed_limit"] for v in samples),
+            minimum_free_percent=min(v["memory_free_percent"] for v in samples),
+            max_swap_mib=max(swap),
+            swap_growth_mib=max(swap) - swap[0],
+            first_swap_mib=swap[0],
+            last_two_swap_mib=swap[-2:],
+        )
+    if sizes:
+        record.update(
+            allocated=max(v["allocated"] for v in sizes), free=min(v["free"] for v in sizes)
+        )
+    return record
+
+
 def item(row):
     i = row["id"]
     p = release.ticket(i)
@@ -96,6 +177,8 @@ def item(row):
             samples=len(failed["samples"]),
             sampled_memory=max((r["memory"] for r in failed["samples"]), default=0),
         )
+        if p["job"] in book.TRAIN:
+            data.update(stopped(row, p, failed))
     return data
 
 
@@ -264,6 +347,7 @@ def restarts(x, rows):
                 tensors=restore["tensors"],
                 durable=b["durable"],
                 recovered=len(b["tail"]),
+                **({"recovered_digest": fingerprint(b["tail"])} if b["tail"] else {}),
                 first=r["update"],
                 work=r["work"],
                 scheduled=b["next"],
@@ -766,6 +850,46 @@ def verify_trends(d):
     )
 
 
+def verify_recovery(attempts, restarts, publications):
+    """Match the first reconstructed save to the terminal digest of the preceding journal."""
+    for i, a in attempts.items():
+        if a["outcome"] == "failed":
+            completed = [[r["update"], r["seconds"]] for r in publications if r["ledger"] == i]
+            require(
+                a["serialized"] == completed
+                and a["start"] <= a["applied"] <= a["goal"]
+                and a["applied"] - a["durable"] == a["pending"] >= 0
+                and (not completed or a["durable"] == completed[-1][0])
+                and 0 <= a["sampled_memory"] <= 11 * 2**30,
+                "inconsistent halted ticket",
+            )
+    for x in restarts:
+        a = attempts[x["ledger"]]
+        require(
+            a.get("reconstructed", x["recovered"]) == x["recovered"],
+            "reconstruction count mismatch",
+        )
+        if not x["recovered"]:
+            continue
+        # When an interrupted replay stops before making a new application, its
+        # successor still has to bind the same applied head.
+        prior = max(i for i in attempts if i < x["ledger"])
+        prev = attempts[prior]
+        rebuilt = [
+            r for r in publications if r["ledger"] == x["ledger"] and r["update"] == a["start"]
+        ]
+        require(
+            prev["outcome"] == "failed"
+            and prev["pending"] == x["recovered"]
+            and prev["tail_digest"] == x["recovered_digest"]
+            and prev["checkpoint"] == x["checkpoint"]
+            and prev["applied"] == a["start"] == x["first"] - 1
+            and len(rebuilt) == 1
+            and rebuilt[0]["chain"] == prev["continuity"] == x["prior_chain"],
+            "reconstructed save or first new application changed",
+        )
+
+
 def verify_training(d, t, stage):
     through = THROUGH[stage]
     q = d["qualification"]
@@ -886,6 +1010,7 @@ def verify_training(d, t, stage):
             and 0 <= r["measured_loss"] < float("inf"),
             "lost or duplicated application",
         )
+    verify_recovery(by_ledger, entries, d["publications"])
     for i, b in enumerate(d["blocks"]):
         require(
             b["start"] == spec.BASE + 1 + 400 * i
@@ -919,7 +1044,11 @@ def verify_training(d, t, stage):
             ),
             "changed preceding qualification or sustained boundary",
         )
-        for observed in public("progress")["observations"]:
+        readings = public("progress")
+        for stopped_row in readings.get("stops", []):
+            if stopped_row["id"] <= t["tail"]:
+                require(stopped_row == by_ledger[stopped_row["id"]], "resource stop changed")
+        for observed in readings["observations"]:
             if observed["applied"] <= through:
                 snapshots.reconcile(observed, dict(data=d, accounting=t))
     if stage == "training":
@@ -1157,7 +1286,7 @@ PUBLISHED = {
     "material": "48462b111a61aeab5bbbfdf60c20a17b9c421d342bde34e1506c2d501f2fd4f0",
     "origin": "eef317667b5f44a3cb1c08af287fe1026b88137e0b788c5040624d238d0642b4",
     "qualification": "95838d6b6c3538a80ab365a4e2733b08339a4472f392bb1e51c2bdd09adf7148",
-    "progress": "4681a9eb5268371ec3d938276b2ac6aad1a4ffb5197ed57c564ddf0121fa05a3",
+    "progress": "341e5808d1c76a7ed4dac2f5adb64753ec40a3f35e61c44580b08025b0de0b9e",
     "storage": "83ac2120bc06eddd4df91b2a6e3900d481faa3e02bca8d5388a3224dcbf4c905",
 }
 

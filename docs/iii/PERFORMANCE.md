@@ -8,6 +8,10 @@ For [sustained timing](../figures/iii-compositional-progress.json) use the incom
 
 The registered investigation level is 95% of the incoming median. The safety stop is two consecutive complete blocks at or below 90%. The [observations](OPERATIONS.md#dated-iii3-observations) are snapshots between applications. The charged rate at a closed boundary includes reload, health, serialization and closing work.
 
+### First timing investigation
+
+Block eight covered 51,962 through 52,361 at 2,884.64 natural targets/s (91.09% of reference). This crossed the investigation threshold. It stayed above the 90% stop threshold. There were no cold calls in this block. The mean synchronized times on text and procedural applications were 1.3315 s and 0.7961 s, compared with 1.1974 s and 0.7355 s across the preceding seven blocks' warm calls. Both streams slowed. The [resource stop](COMPOSITIONAL_TRAINING.md#guard-stop-after-52688) happened later in block nine. That block must include its original recorded steps across the restart. Recovery work increases charged time and earns no extra targets.
+
 ## Deliberation at 30%
 
 Training speed and response speed give different answers. In the [matched depth comparison](DELIBERATION_DIAGNOSTICS.md#depth-and-practical-language), the median depth-two response across 288 requests took 30.90 ms on III.2 and 23.75 ms on the control. The two models chose different routes. The median includes both the extra work per call and how often each model called. At depth three the new model improved text prediction, lost two direct answers relative to depth two and made no net gain in supported calculations. The separate [research assessment](DELIBERATION_RESULTS.md#independent-evaluation) at depth three measured 34.90 ms for the control and 43.22 ms for III.2 over 4,672 autonomous questions per checkpoint. The 23.8% increase exceeded the registered 10% limit.

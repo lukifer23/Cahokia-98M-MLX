@@ -75,3 +75,46 @@ class Observations(TestCase):
         v["rate"] = None
         with self.assertRaises(ValueError):
             status.verify(resign(v))
+
+    def test_stops_bind_the_same_suffix(self):
+        first, second = self.series["stops"][:2]
+        self.assertEqual(first["id"], 471)
+        self.assertEqual(second["id"], 472)
+        self.assertEqual(first["applied"], 52688)
+        self.assertEqual(first["durable"], 52307)
+        self.assertEqual(first["pending"], 381)
+        self.assertEqual(first["restored"], report.public("qualification")["data"]["checkpoint"])
+        self.assertEqual(first["checkpoint"], second["restored"])
+        self.assertEqual(first["continuity"], second["continuity"])
+        self.assertEqual(first["tail_digest"], second["tail_digest"])
+        self.assertEqual(second["serialized"], [])
+        self.assertEqual(status.targets(first["applied"]), 196100096)
+        a, b = [status.position(first[k]) for k in ("applied", "durable")]
+        self.assertEqual(a.text_steps - b.text_steps, 343)
+        self.assertEqual(a.event_steps - b.event_steps, 38)
+        doc = (report.FIGURES.parent / "iii/COMPOSITIONAL_TRAINING.md").read_text()
+        for row in (first, second):
+            self.assertEqual(row["error"], "LimitExceeded")
+            self.assertTrue(row["ac"])
+            self.assertEqual(row["thermal"], 0)
+            self.assertGreaterEqual(row["minimum_free_percent"], 15)
+            self.assertGreater(min(row["last_two_swap_mib"]) - row["first_swap_mib"], 1024)
+            self.assertIn(
+                f"| {row['id']} | {row['seconds']:,.3f} | {row['applied']:,} | "
+                f"{row['durable']:,} | {row['first_swap_mib']:,.2f} | "
+                f"{row['max_swap_mib']:,.2f} | {row['samples']} |",
+                doc,
+            )
+
+    def test_reject_changed_head_and_duplicated_recovery_ticket(self):
+        for key in ("checkpoint", "continuity", "restored", "tail_digest", "decision"):
+            record = deepcopy(self.series)
+            a, b = record["stops"][:2]
+            b[key] = a["decision"] if key == "decision" else a["evidence"]
+            with self.assertRaises(ValueError):
+                status.verify_series(resign(record))
+        for key in ("applied", "pending", "start", "max_swap_mib"):
+            record = deepcopy(self.series)
+            record["stops"][1][key] += 1
+            with self.assertRaises(ValueError):
+                status.verify_series(resign(record))

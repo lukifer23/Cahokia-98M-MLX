@@ -120,3 +120,16 @@ On December 22 at 22:54:16 UTC the worker reported 50,368 applied and 50,319 dur
 | 49,962–50,361 | 3 | 3,209.75 |
 
 At this reading the worker remained on AC, with no thermal warning and 133.38 GiB physically free. Device peak was 2,622,669,057 bytes. These are observations at a particular time. The final training report uses the complete telemetry for each operation.
+
+### Guard stop after 52,688
+
+The first sustained ticket closed on December 22 at 23:41:21 UTC on a resource guard. Its last displayed update was 52,687. The authenticated step journal included one more application. The last two complete checkpoints were 51,344 and 52,307. The latter was `923335c0b0a3601eec9e54e1c0ae81df615128fd87c81cec7215ff726bf2327a`. No publication intent was outstanding.
+
+| Ledger row | Charged seconds | Applied through | Saved through | Swap at start, MiB | Peak observed swap, MiB | Retained samples |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 471 | 4,120.539 | 52,688 | 52,307 | 1,712.25 | 3,016.94 | 391 |
+| 472 | 50.658 | 52,688 | 52,307 | 2,377.81 | 3,564.75 | 4 |
+
+Both rows retain their failed outcome, charge and signed [stop observations](../figures/iii-compositional-progress.json). The last two retained swap readings of each exceeded the ticket baseline by more than 1,024 MiB. Power, thermal, MLX allocation and memory-free readings stayed within limits in these observations. A guard exception occurs before the stopping sample can be appended. The values in the table are measured maxima over the retained samples. A concurrent build was observed during the investigations. There was no controlled isolation of external workloads.
+
+The cursor at 52,688 represents 3,174 new text batches and 353 procedures, reaching 196,100,096 natural targets. The 381 recorded updates beyond the last save consist of 343 text and 38 procedural applications. The incomplete recovery on row 472 created no new journal or save. Its terminal journal digest and checkpoint agree with row 471. [Recovery checks](OPERATIONS.md#recovering-a-guard-stop) bind the whole suffix to its original decision and work. Compute spent rebuilding state is charged separately from unique exposure.

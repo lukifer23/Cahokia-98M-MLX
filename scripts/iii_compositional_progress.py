@@ -162,9 +162,92 @@ def reconcile(sample, training):
         and a["goal"] == r["end"]
         and r["applied"] <= a["applied"]
         and r["elapsed"] <= a["seconds"]
-        and r["memory"]["peak"] <= a["peak"],
+        and r["memory"]["peak"]
+        <= (a["peak"] if a["outcome"] == "completed" else a["sampled_memory"]),
         "observation does not match settled training",
     )
+
+
+def verify_stops(rows, items):
+    """A closed resource stop can leave a longer journal than the last heartbeat."""
+    previous = None
+    for r in rows:
+        i = r["id"]
+        require(
+            r["job"] == "train"
+            and r["outcome"] == "failed"
+            and r["source"] == report.REVISION
+            and r["window"] == report.WINDOW
+            and all(
+                SHA.fullmatch(r[k])
+                for k in ("evidence", "checkpoint", "continuity", "tail_digest", "decision")
+            )
+            and r["start"] <= r["applied"] <= r["goal"]
+            and r["pending"] == r["applied"] - r["durable"] >= 0
+            and r["samples"] >= len(r["last_two_swap_mib"]) == 2
+            and max(r["last_two_swap_mib"]) <= r["max_swap_mib"]
+            and r["swap_growth_mib"] == r["max_swap_mib"] - r["first_swap_mib"]
+            and 0 < r["seconds"] <= r["maximum"]
+            and 0 < r["sampled_memory"] <= 11 * 2**30
+            and all(
+                s["applied"] <= r["applied"]
+                and s["durable"] <= r["durable"]
+                and s["decision"] == r["decision"]
+                and s["elapsed"] <= r["seconds"]
+                for s in items
+                if s["ledger"] == i
+            ),
+            "unmatched resource stop",
+        )
+        if previous is not None:
+            require(i > previous["id"], "out of order stops")
+            if i == previous["id"] + 1:
+                require(
+                    previous["applied"] == r["start"]
+                    and previous["checkpoint"] == r["restored"]
+                    and previous["decision"] != r["decision"],
+                    "incorrect stop boundary or reused decision",
+                )
+                if r["start"] == r["applied"] and not r["serialized"]:
+                    require(
+                        all(
+                            r[k] == previous[k]
+                            for k in (
+                                "durable",
+                                "checkpoint",
+                                "continuity",
+                                "pending",
+                                "tail_digest",
+                            )
+                        ),
+                        "replay without a save changed the head",
+                    )
+        later = next((s for s in items if s["ledger"] == i + 1), None)
+        if later:
+            require(
+                later["start"] == r["applied"]
+                and later["durable"] > r["applied"]
+                and later["decision"] != r["decision"]
+                and later["start_utc"] >= r["finish_utc"],
+                "observation overlaps failed attempt",
+            )
+        previous = r
+
+
+def stopped_rows(ids):
+    """Recover only the digests, clocks and counts from closed guard stops while idle."""
+    from cahokia.campaign import artifact_home
+    from cahokia.iii.accounting import entries, exclusive
+    from cahokia.iii.admission import run_path
+
+    with exclusive(run_path() / "run.lock"), exclusive(artifact_home() / "compute.lock"):
+        ledger = entries()
+        require(all(t["finish_utc"] for t in ledger), "busy campaign")
+        policy.history(ledger)
+        index = {t["id"]: t for t in ledger}
+        jobs = [report.item(index[i]) for i in ids]
+        require(entries() == ledger, "ledger changed")
+        return jobs
 
 
 def verify_series(record):
@@ -181,16 +264,18 @@ def verify_series(record):
         and all(verify(s)["reference"] == reference for s in items),
         "invalid reference or observation order",
     )
+    verify_stops(record.get("stops", []), items)
     return record
 
 
-def series(states):
+def series(states, stops=()):
     return verify_series(
         sign(
             dict(
                 stage="progress",
                 version="compositional-status-v1",
                 observations=[sample(s) for s in states],
+                **({"stops": list(stops)} if stops else {}),
             )
         )
     )
@@ -208,8 +293,20 @@ def public():
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--saved", nargs="+", type=Path, help="ordered private snapshots from status")
+    cli.add_argument(
+        "--stopped",
+        nargs="+",
+        type=int,
+        help="read closed resource stops by row number under both locks",
+    )
     args = cli.parse_args()
-    data = series(read_json(p) for p in args.saved) if args.saved else public()
+    if args.stopped and not args.saved:
+        cli.error("--stopped requires --saved observations")
+    if args.saved:
+        stops = stopped_rows(args.stopped) if args.stopped else public().get("stops", [])
+        data = series((read_json(p) for p in args.saved), stops)
+    else:
+        data = public()
     print(json.dumps(data, sort_keys=True, indent=2, allow_nan=False))
 
 
