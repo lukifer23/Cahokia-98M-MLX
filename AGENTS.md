@@ -6,6 +6,8 @@ Luke authorized [one III.3 comparison](docs/iii/COMPOSITIONAL.md) on December 22
 
 Read [current status and recovery](docs/iii/COMPOSITIONAL.md) first. Preserve every closed release and private artifact. Fork the immutable migrated III.2 origin at 49,161 exactly once under a new identity. Keep the 82,051,792 parameters, optimizer, cursor, text order and depth schedule. Count qualification once. End at 76,369, assess even on scientific failure, verify and publish only sanitized evidence from a separate checkout. No stage promotion, protected tier, second training arm or follow-on run. During compute leave the clean executable untouched and use its status command. Never infer permission from a historical inspector.
 
+The first preparation stopped before any updates on row 466. Keep that charge and the [approved replenishment correction](docs/iii/COMPOSITIONAL.md#preparation-correction). Material and fork are sealed on rows 467 and 468. Use the clean executable at `23d7e6ebed6097b6cbe15afeac5650217064c2b9` for the registered trajectory. Never recreate the origin. Preserve the original registration and its amendment. The current handoff above is authoritative for progress and closure.
+
 ## Historical release · III.2 Deliberation closed
 
 **Deliberation closed on row 465 at 11:10:37 UTC on December 18, 2026.** Both locks were free and no charge was open. The [verified decision](docs/iii/DELIBERATION_RESULTS.md) precludes composition. No further work is authorized on this release. Preserve the [trained milestone](docs/iii/DELIBERATION_TRAINING.md) at 76,369, its 75,349 rollback, origin, journals, receipts, 49,161 source, distinct 76,369 control and qualified 40,783 fallback. Keep the protected final tier sealed.

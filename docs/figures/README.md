@@ -1,5 +1,11 @@
 # Cahokia research figures
 
+## III.3 Compositional Generalization
+
+[Realized material](iii-compositional-material.json) · [Interpretation and limitations](../iii/COMPOSITIONAL_DATA.md#realized-material) · [Replay](../iii/OPERATIONS.md#iii3-evidence)
+
+## Earlier releases
+
 **III.2 final comparison.** [Findings and decision](../iii/DELIBERATION_RESULTS.md) · [Matched diagnostics](../iii/DELIBERATION_DIAGNOSTICS.md) · [Combined evidence](iii-deliberation-result.json) · [Closing storage](iii-deliberation-result-storage.json) · [Outcome chart](iii-deliberation-result.svg) · [Replay](../iii/OPERATIONS.md#reproducing-deliberation-milestones).
 
 **III.2 native assessment at 76,369.** [Findings and paired comparisons](../iii/DELIBERATION_REVIEW.md) · [Aggregate](iii-deliberation-review.json) · [Replay](../iii/OPERATIONS.md#reproducing-deliberation-milestones).

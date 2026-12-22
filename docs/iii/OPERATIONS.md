@@ -6,6 +6,10 @@ Use the [III.3 handoff](COMPOSITIONAL.md) for the new authority, current state, 
 
 The command group is `python -m scripts.compositional`. Use the pinned detached checkout with `PYTHONPATH` set to that checkout and its `src`, the original frozen interpreter, and the original campaign home. Never start with an empty replacement home. Keep the reporting checkout separate. See [admission and interrupted work](COMPOSITIONAL.md#recovery) for the exact procedure.
 
+### III.3 evidence
+
+The reporting checkout can verify [public aggregates](../figures/README.md#iii3-compositional-generalization) without any model access. For the signed training material run `uv run --frozen python -m scripts.iii_compositional_report material`. Its sorted output should match `docs/figures/iii-compositional-material.json` byte for byte. With compute idle, the original home and both locks available, add `--private` to reconstruct the aggregate from the signed work schedule, control journals and receipts. The closing verification separately regenerates the training material from source. Never use an aggregate to restore a checkpoint.
+
 ## Running III.2
 
 **Deliberation closed on row 465 at 11:10:37 UTC on December 18, 2026.** [Final results](DELIBERATION_RESULTS.md) failed advancement. All twelve tickets are spent. No job is pending. Do not propose, register or resume. The commands below describe the completed procedure for custody and reproduction.

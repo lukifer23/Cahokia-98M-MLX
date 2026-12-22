@@ -6,6 +6,54 @@ The [scheduler](../../scripts/compositional/curriculum.py) consumes the previous
 
 The target allocation is 10,884 groups of four including 5,428 rows with supplied returns. There are 20,066 calls and 18,042 direct answers. The 169 integrated worlds now include a lookup on every temporal contrast. [Elementary rehearsal](../../scripts/compositional/practice.py) restores the total call count with independent action and invariance quotas. The procedural loss still uses the actual assistant, instruction-field and reader-position counts across the whole batch. The exposure budget does not fix the number of answer digits or instructions.
 
+## Realized material
+
+[Production aggregate](../figures/iii-compositional-material.json) · [Verification](OPERATIONS.md#iii3-evidence)
+
+Row 467 sealed manifest `8ba78f46f069195e9d98159ed6dfdf5199a2a04a2d4fb52bc00df78ae074ff1f` with the production tokenizer, DecimalEngine, clock inputs and four MLX microbatches per procedural application. Among the 27,208 work identities, all 24,487 text batches match both controls. All 2,721 procedural batch identities changed. Four previously undelivered conditional presentations complete the one linked situation crossing 49,161. The two complete schedules have identical routing, supplied and required counts.
+
+| Label or exposure | III.2 | III.3 |
+|---|---:|---:|
+| Presentations | 43,536 | 43,536 |
+| Routing decisions | 38,108 | 38,108 |
+| Required calls | 20,066 | 20,066 |
+| Supplied returns | 5,428 | 5,428 |
+| Supervised assistant tokens | 204,989 | 211,015 |
+| Supervised program fields | 116,543 | 119,206 |
+| Numerical reader positions | 118,135 | 122,831 |
+
+The new wording, values and program shapes change the amount of supervision within batches. Actual labels determine the three original denominators. There were 43,535 distinct combinations of rendered text, clock features and supplied payload, with one repeat and no conflicting targets. Excluding payloads gives 39,463 contexts. An echo can deliberately use the same prompt with a different numerical return. Rejection totals count replacement draws, including 524 reserved record draws. They do not count as presentations.
+
+### Shortcuts after packing
+
+Each of 676 focused situations contributed four decisions. The 336 uses of “Give only” split 168 direct and 168 required. Both inactive keyword strata and all other measured focused nuisance levels split equally. On the full stream 4,804 direct requests had arithmetic keywords and 6,815 required requests lacked them. The simple keyword rule fell from 32,632 to 26,489 correct out of 38,108 decisions (85.63% to 69.51%).
+
+Substantial cues remain. The best in-sample decision for each literal count was right 74.81% of the time. First-word grouping achieved 65.23%, while time availability, depth and curriculum quarter each gave 52.66%, the constant-call baseline. An analyst given the family could achieve 81.27%, or 85.17% together with the keyword. Family labels are invisible to the model, though surface forms can suggest family membership. These figures measure opportunities for shortcuts. They do not establish which ones a network uses.
+
+The 1,360 original and current lookup pairs split into 454 changed and 906 untouched keys. Of 2,372 current computations, 1,554 used the revision and 818 excluded it. All 348 original computations excluded it. The corrected value and the final literal can occupy different positions. The last literal was a target in 91 original calculations. All four time availability states occurred under every record directive. Each integrated offset included 169 requests each for retrieval, sum, ordered subtraction and multiplication. The missing offset requires an unknown answer in all four cases.
+
+| Writes | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Required programs | 14,878 | 3,012 | 336 | 308 | 382 | 342 | 378 | 430 |
+
+Of the 430 bounded endings, depths one through three saw 108, 215 and 107. The last slot held 86 additions, 172 subtractions, 86 minima, 86 maxima and 378 explicit halts for the seven-write programs. Every quarter included all eight lengths. For reductions, the best length prediction from the setting was 21.03%, from the directive 19.63% and from the quarter 15.81%. The observed number of entries provided meaningful evidence at 78.16%. Across all families a single write remains the majority case.
+
+### Natural work
+
+The 24,487 batches cover 100,298,752 next-token targets across 62,389 document intersections. The paired natural identity is `ef14755fbb329482a84ae0db283beeb76cb8cfdec55b8cf5f05b1260b77c4207`. Source order, depth, optimizer schedule and the incoming validation clock match the historical comparison.
+
+| Domain | Targets | Approximate share |
+|---|---:|---:|
+| Educational | 50,145,570 | 50% |
+| Encyclopedic | 15,045,744 | 15% |
+| Python | 12,043,132 | 12% |
+| Mathematics | 10,028,667 | 10% |
+| Science | 7,020,853 | 7% |
+| Records | 4,009,858 | 4% |
+| Dialogue | 2,004,928 | 2% |
+
+The index audit found no exact document duplicates or development overlap. All domains have remaining targets. Decoded prefixes from 360 sampled documents had no empty, short or replacement-character cases. Of 32,717 chunks of at most 40 characters, 33 repeated within a sample, including 24 in Python. The five largest Python groups supplied 1,527,883 targets. Group concentration, near duplication and content quality remain limitations of this inherited corpus. Exact identity and these limited checks do not establish semantic quality.
+
 ## Contrasts
 
 * [Revised records](../../scripts/compositional/worlds.py) ask for the same key at both dates. Change a left, right or unrelated key and swap primary display positions. Include additions, products, reversed subtraction, repeated roles, equal values, renaming and original-value calculations. The independent checker reads chronological assignments back from the rendered prompt and verifies every requested version and address.
