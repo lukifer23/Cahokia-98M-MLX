@@ -1,5 +1,9 @@
 # Cahokia III master plan
 
+**[III.3 Compositional Generalization](COMPOSITIONAL.md)** tests a joint curriculum and supervision change on the migrated III.2 origin. It has separate authority after row 465 and stops at the 30% milestone for a full assessment. Keep the revised III.1 fallback at 40,783.
+
+## History through row 465
+
 **[III.2 Deliberation closed](DELIBERATION_RESULTS.md).** Binding stopped early at 49,161. Its successor completed the [30% milestone](DELIBERATION_TRAINING.md) and failed the recovery requirements. Preserve the 40,783 fallback and both distinct 76,369 checkpoints. The [next proposed test](DELIBERATION_RESULTS.md#next-experiment) needs separate authorization. No composition or protected evaluation. The plan below is historical.
 
 ## Next decision after row 449

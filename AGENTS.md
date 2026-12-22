@@ -1,6 +1,12 @@
 # Cahokia operating contract
 
-## Current status · III.2 Deliberation closed
+## Current release · III.3 Compositional Generalization
+
+Luke authorized [one III.3 comparison](docs/iii/COMPOSITIONAL.md) on December 22, 2026 at 21:02:20 UTC. The delegated operator may inspect and approve each exact decision for this release. Use the original III pools, both locks, one native Metal worker on AC, the 11 GiB device limit and all pressure, swap and thermal protections. Charge at most 79,200 seconds after row 465. The 30-hour authority ends December 24 at 03:02:20 UTC. This assignment has an earlier operational cutoff on December 23 at 21:02:20 UTC. Never reset either clock. Count inode allocation against one total 52,580,963,840-byte ceiling and preserve 15 GiB free plus 2 GiB working reserve. Reserve rotation, rollback, pins, evidence and terminal assessment before training.
+
+Read [current status and recovery](docs/iii/COMPOSITIONAL.md) first. Preserve every closed release and private artifact. Fork the immutable migrated III.2 origin at 49,161 exactly once under a new identity. Keep the 82,051,792 parameters, optimizer, cursor, text order and depth schedule. Count qualification once. End at 76,369, assess even on scientific failure, verify and publish only sanitized evidence from a separate checkout. No stage promotion, protected tier, second training arm or follow-on run. During compute leave the clean executable untouched and use its status command. Never infer permission from a historical inspector.
+
+## Historical release · III.2 Deliberation closed
 
 **Deliberation closed on row 465 at 11:10:37 UTC on December 18, 2026.** Both locks were free and no charge was open. The [verified decision](docs/iii/DELIBERATION_RESULTS.md) precludes composition. No further work is authorized on this release. Preserve the [trained milestone](docs/iii/DELIBERATION_TRAINING.md) at 76,369, its 75,349 rollback, origin, journals, receipts, 49,161 source, distinct 76,369 control and qualified 40,783 fallback. Keep the protected final tier sealed.
 

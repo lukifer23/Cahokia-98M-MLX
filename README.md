@@ -1,5 +1,9 @@
 # Cahokia · Recurrent language modeling on Apple Silicon
 
+**[III.3 Compositional Generalization](docs/iii/COMPOSITIONAL.md)** is the current study. It tests whether redesigned examples and full-length program supervision improve transfer with the same model and text stream.
+
+## Previous results
+
 **[Cahokia III.2 Deliberation](docs/iii/DELIBERATION_RESULTS.md) reached 30% of its text goal. The revised III.1 model at 40,783 remains the fallback.** Both 76,369 models solved 896/896 arithmetic questions. III.2 made fewer unnecessary calls, down from 24 to 2 on Standard and 11 to 4 on transfer. Clean Standard number lookups fell from 553 to 523 out of 896. It solved 54/128 current calculations and no complete Standard time transitions.
 
 [**Read the illustrated research draft (PDF, 35 pages)**](docs/Cahokia-III-Deliberation.pdf) · [Native results](docs/iii/DELIBERATION_REVIEW.md) · [Matched diagnostics](docs/iii/DELIBERATION_DIAGNOSTICS.md) · [Figures and reproduction](docs/figures/README.md#deliberation-research-draft)

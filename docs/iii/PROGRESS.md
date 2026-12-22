@@ -1,5 +1,9 @@
 # Cahokia III engineering record
 
+## III.3 Compositional Generalization
+
+[Current handoff and authority](COMPOSITIONAL.md) · The new matched comparison begins from the migrated origin at 49,161. The closed III.2 endpoint is a frozen comparator.
+
 ## III.2 Deliberation
 
 **Deliberation closed on row 465 at 11:10:37 UTC on December 18, 2026.** The [matched diagnostics](DELIBERATION_DIAGNOSTICS.md) and [independent comparison](DELIBERATION_RESULTS.md) are complete. The worker regenerated the material and reproduced the decision. The archived milestone remains at 76,369 applied and durable. No open job, no promotion and no further training under this release. Keep 40,783 as the fallback. [Illustrated draft](../Cahokia-III-Deliberation.pdf) · [Reproduction](OPERATIONS.md#reproducing-deliberation-milestones)

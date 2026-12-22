@@ -1,0 +1,22 @@
+# Cahokia III.3 — Compositional Generalization
+
+**Preparation.** The operator authorized a single matched successor on December 22, 2026 at 21:02:20 UTC. [Deliberation](DELIBERATION_RESULTS.md) remains closed. At handoff both compute locks were free. The verified ledger through 465 had digest `685655831bbe1292771746bb111d6f8ebea97844ddb2789445d3e98468c74c8f`. The incoming campaign had 244,342.262 broad seconds and 173,991.795 other seconds left, including 26,314.477 data seconds.
+
+[Prospective protocol](COMPOSITIONAL_PROTOCOL.md) · [Admission policy](../../scripts/compositional/policy.py) · [Verified source](../../scripts/compositional/custody.py)
+
+## Authority
+
+The operator delegated inspection of each exact release and job digest. Record automated inspection as delegated. Each attempt including failures counts against 79,200 charged seconds from the existing pools. The operator's 30 hours end December 24 at 03:02:20 UTC. Enforce the earlier assignment cutoff of December 23 at 21:02:20 UTC. The deadline never moves. No inherited tickets, second arm, stage transition or access to protected material.
+
+Use one native Metal owner on AC with the III and campaign locks, power and thermal protections, sustained pressure and swap checks and 11 GiB MLX allocation limit. Count by allocated inode against 52,580,963,840 bytes total. Include simultaneous serialization, verified rolling pair, production rollback, evidence and endpoint pinning. Preserve 15 GiB physically free and 2 GiB separate working space. Keep the admitted checkout clean. Use a separate reporting checkout and publish only verified public code and aggregates.
+
+## Implementation sequence
+
+1. Authenticate the closed [III.2 registration](DELIBERATION.md), its original 49,161 migration, optimizer, next-work proof, partial linked situation and speed reference. Protect all previous pins and journals.
+2. Freeze new development scenarios and a practical sample. Build the complete 43,536 presentations. Audit the realized tokenization, masking, execution, nuisance factors and text identities. Allow an eighth supervised instruction with implicit bounded termination.
+3. Link the migrated tensors into an independent lineage and qualify through 49,289. Preserve the exact natural order and all 27,208 optimizer applications including qualification. Continue through 62,761 and 76,369, subject to safety, recovery and assessment reserves.
+4. Compare the frozen endpoint with III.2 at equal exposure. Retain the III.1 control and all original gates. Check unfamiliar ordered differences separately. Complete the diagnostics, semantic audit and independent replay regardless of advancement. The revised 40,783 model remains the fallback pending a decision.
+
+## Recovery
+
+Begin with the ledger and both locks. During an active job read status only. On interruption reconcile the latest applied journal with durable generations, any signed publication intent and the exact next-work proof. Never rewind or spend an old decision. Keep private data, weights, prompts, traces, answers and receipts outside Git.

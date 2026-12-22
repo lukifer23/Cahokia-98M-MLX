@@ -65,13 +65,15 @@ def prior():
 def idle():
     """Never take an observation or open a new scientific ticket."""
     with exclusive(run_path() / "run.lock"), exclusive(artifact_home() / "compute.lock"):
-        rows = entries()
-        require(rows and all(r["finish_utc"] for r in rows), "unsettled account")
+        complete = entries()
+        require(complete and all(r["finish_utc"] for r in complete), "unsettled account")
+        # Later campaigns share the account. Deliberation ended on its verified row.
+        rows = [r for r in complete if r["id"] <= 465]
         w = check(release.read_window(pinned=False), WINDOW)
         x = release.context(rows, w)
         require(not x.intent and not x.trail.pending and not x.trail.partial, "unresolved work")
         yield rows, w, x
-        require(entries() == rows and release.read_window(pinned=False) == w, "changed evidence")
+        require(entries() == complete and release.read_window(pinned=False) == w, "changed evidence")
 
 
 def closed(rows, i):
