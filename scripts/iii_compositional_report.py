@@ -1157,7 +1157,8 @@ PUBLISHED = {
     "material": "48462b111a61aeab5bbbfdf60c20a17b9c421d342bde34e1506c2d501f2fd4f0",
     "origin": "eef317667b5f44a3cb1c08af287fe1026b88137e0b788c5040624d238d0642b4",
     "qualification": "95838d6b6c3538a80ab365a4e2733b08339a4472f392bb1e51c2bdd09adf7148",
-    "progress": "f397cdcaf6e431fcca7dd546d0658c54296876e4fb6df788a795d288264171b0",
+    "progress": "4681a9eb5268371ec3d938276b2ac6aad1a4ffb5197ed57c564ddf0121fa05a3",
+    "storage": "83ac2120bc06eddd4df91b2a6e3900d481faa3e02bca8d5388a3224dcbf4c905",
 }
 
 
@@ -1170,6 +1171,10 @@ def public(stage):
         from scripts import iii_compositional_progress
 
         return iii_compositional_progress.public()
+    if stage == "storage":
+        from scripts import iii_compositional_storage
+
+        return iii_compositional_storage.checked(published(stage))
     return validate_report(published(stage), stage)
 
 
@@ -1233,6 +1238,8 @@ def main():
     args = cli.parse_args()
     if args.stage == "progress" and args.private:
         cli.error("use scripts.iii_compositional_progress --saved with the archived status files")
+    if args.stage == "storage" and args.private:
+        cli.error("use scripts.iii_compositional_storage --saved with the closed inventories")
     z = reconstruct([args.stage])[0] if args.private else public(args.stage)
     print(json.dumps(z, indent=2, sort_keys=True, allow_nan=False))
 

@@ -44,6 +44,26 @@ class Observations(TestCase):
         with self.assertRaises(ValueError):
             status.verify_series(resign(v))
 
+    def test_first_rotation_and_blocks(self):
+        rows = self.series["observations"]
+        page = (report.FIGURES.parent / "iii/COMPOSITIONAL_TRAINING.md").read_text()
+        for i, row in enumerate(rows[1:4], 1):
+            self.assertEqual(i, row["blocks"])
+            end = spec.BASE + 400 * i
+            self.assertIn(f"| {end - 399:,}–{end:,} | {i} | {row['rate']:,.2f} |", page)
+        r = rows[3]
+        self.assertGreater(r["durable"], rows[2]["durable"])
+        self.assertEqual(r["applied"] - r["durable"], 49)
+        self.assertEqual(r["natural"] - r["saved_natural"], 44 * 4096)
+        for n in (
+            r["applied"],
+            r["durable"],
+            r["natural"],
+            r["saved_natural"],
+            r["memory"]["peak"],
+        ):
+            self.assertIn(f"{n:,}", page)
+
     def test_published_first_block(self):
         z = self.series["observations"][1]
         doc = (report.FIGURES.parent / "iii/COMPOSITIONAL_TRAINING.md").read_text()

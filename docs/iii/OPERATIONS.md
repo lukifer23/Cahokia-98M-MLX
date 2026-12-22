@@ -12,6 +12,12 @@ The reporting checkout can verify [public aggregates](../figures/README.md#iii3-
 
 With compute idle, the original home and both locks available, add `--private` to reconstruct the aggregate from the signed work schedule, control journals and receipts. The closing verification separately regenerates the training material from source. Never use an aggregate to restore a checkpoint.
 
+### III.3 rolling generations and storage
+
+To verify the [closed inventories](../figures/iii-compositional-storage.json) use `uv run --frozen python -m scripts.iii_compositional_report storage`. Each observation reconciles two complete rolling generations against the publication chain, the historical control, storage by unique inode and the original job's minimum measured free space. The incoming fork is linked to the original migrated tensor files. The review worker pins the final checkpoint before native assessment. A reading taken at training closure can therefore precede the endpoint link.
+
+With both locks free the reporting checkout can record a new inventory using `python -m scripts.iii_compositional_storage --live`. This performs an independent hash check on the published tensors. Keep its output private. The measured allocated space can change with time, rotation and subsequent evidence. To reproduce the dated series use `python -m scripts.iii_compositional_storage --saved` followed by the original closed inventories in order. The private files must be aggregate inventory records, never checkpoint manifests or raw receipts.
+
 ### Dated III.3 observations
 
 Use `uv run --frozen python -m scripts.iii_compositional_report progress` to verify the [observations](../figures/iii-compositional-progress.json) published during training. These are dated readings. The powered worker, published checkpoints, applied journal and ledger determine the live state.

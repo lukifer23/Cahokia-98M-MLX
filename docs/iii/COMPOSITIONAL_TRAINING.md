@@ -85,8 +85,38 @@ The two independent rolling generations after qualification were 49,162 (`0f56dc
 
 The native worker used 183.928 charged seconds including restoration, saves and qualification. Synchronized steps took 146.224 seconds, yielding 3,221.4 natural targets/s. The charged rate was 2,561.0 targets/s. Saves took 7.759 seconds total and MLX peak allocation was 2,622,545,499 bytes. All 18 hardware samples showed AC power, full CPU speed and no thermal warning. This short segment contributes to the first complete 400-application block. Its standalone rate has no stopping authority.
 
+### Measured storage at qualification
+
+The [physical inventory](../figures/iii-compositional-storage.json) counts distinct device and inode pairs. After row 470 the home contained 2,567 file paths and 2,485 inodes. The apparent file sizes across paths totaled 52,809,614,126 bytes. The campaign occupied 39,155,458,048 allocated bytes. The difference includes repeated links and filesystem allocation effects. The 52,580,963,840-byte ceiling applies to allocation.
+
+III.3 occupied 1,455,812,608 additional bytes including 1,436,114,944 for two separate pairs of model and optimizer files. The fork also referenced 718,057,472 bytes of immutable migrated tensors through existing inodes. The inventory confirmed the historical III.2 generations at 75,349 and 76,369 against the [prior archive](../figures/iii-deliberation-result-storage.json). No space credit is taken for deleting historical evidence.
+
+The following are simultaneous reserves at this observation. The original production rollback, a future pinned head, rotation and serialization each have space in addition to the 2 GiB working allowance. The forecast rounds additional capacity up to a whole MiB. It retains a separate 15 GiB physical floor. The minimum physical free space during the ticket was 143,396,507,648 bytes.
+
+| Forecast item | Bytes |
+| --- | ---: |
+| Original production rollback | 1,387,606,088 |
+| Successor rotation | 719,069,668 |
+| Serialization | 719,069,668 |
+| Future pin | 719,069,668 |
+| Evidence | 134,217,728 |
+| Temporary work | 2,147,483,648 |
+| Total projected ceiling including current use | 44,982,982,144 |
+
 ## Sustained training observations
 
 The fresh process on row 471 restored the qualification head and published a covering save for 49,290. The [first two archived readings](../figures/iii-compositional-progress.json) show a procedural update at 49,297 and the first complete timing block by 49,577. The block covers 49,162 through 49,561. It combines 128 qualification applications with 272 subsequent applications. Its 360 natural and 40 procedural batches yielded 3,224.78 synchronized natural targets/s against the incoming warm median of 3,166.89. This was 1.83% above the reference. The 95% investigation rule did not trigger.
 
 At the second observation, 184,631,296 targets had been applied and 183,574,528 were covered by the save at 49,290. These are readings from an open row. The settled ledger determines the charged rate. See [timing definitions](PERFORMANCE.md#compositional-generalization) and [observation verification](OPERATIONS.md#dated-iii3-observations).
+
+### First sustained rotation
+
+On December 22 at 22:54:16 UTC the worker reported 50,368 applied and 50,319 durable. The corresponding cumulative text counts were 187,547,648 and 187,367,424. The 49 applications between the two counters included 44 text batches and five procedural batches. The latest save covered the first two complete timing blocks. No inference was run for this report.
+
+| Applications in the block | Complete blocks since fork | Synchronized targets/s |
+| --- | ---: | ---: |
+| 49,162–49,561 | 1 | 3,224.78 |
+| 49,562–49,961 | 2 | 3,220.60 |
+| 49,962–50,361 | 3 | 3,209.75 |
+
+At this reading the worker remained on AC, with no thermal warning and 133.38 GiB physically free. Device peak was 2,622,669,057 bytes. These are observations at a particular time. The final training report uses the complete telemetry for each operation.
