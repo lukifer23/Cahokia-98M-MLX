@@ -4,6 +4,8 @@
 
 [Realized material](iii-compositional-material.json) · [Interpretation and limitations](../iii/COMPOSITIONAL_DATA.md#realized-material) · [Replay](../iii/OPERATIONS.md#iii3-evidence)
 
+[Routing shortcuts](iii-compositional-routing.svg) · [Program length and final writer slot](iii-compositional-capacity.svg). Regenerate all III.3 figures with `uv run --frozen python -m scripts.iii_compositional_figures --output docs/figures`. The figures consume only checked public aggregates.
+
 ## Earlier releases
 
 **III.2 final comparison.** [Findings and decision](../iii/DELIBERATION_RESULTS.md) · [Matched diagnostics](../iii/DELIBERATION_DIAGNOSTICS.md) · [Combined evidence](iii-deliberation-result.json) · [Closing storage](iii-deliberation-result-storage.json) · [Outcome chart](iii-deliberation-result.svg) · [Replay](../iii/OPERATIONS.md#reproducing-deliberation-milestones).

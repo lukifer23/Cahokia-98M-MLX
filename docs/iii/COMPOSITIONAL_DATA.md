@@ -28,6 +28,8 @@ The new wording, values and program shapes change the amount of supervision with
 
 Each of 676 focused situations contributed four decisions. The 336 uses of “Give only” split 168 direct and 168 required. Both inactive keyword strata and all other measured focused nuisance levels split equally. On the full stream 4,804 direct requests had arithmetic keywords and 6,815 required requests lacked them. The simple keyword rule fell from 32,632 to 26,489 correct out of 38,108 decisions (85.63% to 69.51%).
 
+![Routing by arithmetic vocabulary on both realized schedules](../figures/iii-compositional-routing.svg)
+
 Substantial cues remain. The best in-sample decision for each literal count was right 74.81% of the time. First-word grouping achieved 65.23%, while time availability, depth and curriculum quarter each gave 52.66%, the constant-call baseline. An analyst given the family could achieve 81.27%, or 85.17% together with the keyword. Family labels are invisible to the model, though surface forms can suggest family membership. These figures measure opportunities for shortcuts. They do not establish which ones a network uses.
 
 The 1,360 original and current lookup pairs split into 454 changed and 906 untouched keys. Of 2,372 current computations, 1,554 used the revision and 818 excluded it. All 348 original computations excluded it. The corrected value and the final literal can occupy different positions. The last literal was a target in 91 original calculations. All four time availability states occurred under every record directive. Each integrated offset included 169 requests each for retrieval, sum, ordered subtraction and multiplication. The missing offset requires an unknown answer in all four cases.
@@ -37,6 +39,8 @@ The 1,360 original and current lookup pairs split into 454 changed and 906 untou
 | Required programs | 14,878 | 3,012 | 336 | 308 | 382 | 342 | 378 | 430 |
 
 Of the 430 bounded endings, depths one through three saw 108, 215 and 107. The last slot held 86 additions, 172 subtractions, 86 minima, 86 maxima and 378 explicit halts for the seven-write programs. Every quarter included all eight lengths. For reductions, the best length prediction from the setting was 21.03%, from the directive 19.63% and from the quarter 15.81%. The observed number of entries provided meaningful evidence at 78.16%. Across all families a single write remains the majority case.
+
+![Every quarter contains short and long reductions. The last slot includes both halts and four arithmetic operations.](../figures/iii-compositional-capacity.svg)
 
 ### Natural work
 
