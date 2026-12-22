@@ -19,6 +19,7 @@ CUES = ("sum", "plus", "minus", "times", "add", "subtract")
 NEUTRAL = ("review", "keep", "file", "record", "copy", "draft")
 OPERATIONS = {2: add, 3: sub, 4: mul, 5: lambda a, b: int(a > b) - int(a < b), 6: min, 7: max}
 FRAMES = ("", "Inventory. ", "Ledger. ", "Daily report. ", "Readings. ", "Field notes. ")
+WIDEN_AFTER = 12
 SCALES = ((6, 55), (60, 950), (1800, 8000), (30000, 76000))
 
 
@@ -134,6 +135,10 @@ class World:
 
     def values(self, n):
         maximum = self.pick("number range", (19, 59, 83, 167, 390, 1220))
+        # Historical equal-operand exclusions can exhaust a whole narrow range.
+        # Keep the assigned task fixed and replenish all its values together.
+        if self.retry >= WIDEN_AFTER and maximum <= 83:
+            maximum = self.draw("expanded support").choice((167, 390, 1220))
         # Include both signs without correlating a sign or range with an address.
         values = self.draw("magnitudes").sample(range(2, maximum + 1), n)
         polarity = self.draw("signs")

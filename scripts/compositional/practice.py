@@ -7,7 +7,7 @@ from cahokia.iii.schedule import rng
 from scripts.confluence_next import visible
 from scripts.deliberation import curriculum as prior
 from .policy import VERSION
-from .worlds import OPERATIONS, facts, request, expression, revision
+from .worlds import OPERATIONS, WIDEN_AFTER, facts, request, expression, revision
 
 
 @lru_cache(maxsize=2)
@@ -112,7 +112,10 @@ def edit(w):
 
 
 def register(w):
-    a, b, c = w.draw("short values").sample(range(-82, 83), 3)
+    # A square may require an admissible repeated intermediate. Even 166**4
+    # stays in signed i32 for the product followed by reuse.
+    bound = 82 if w.retry < WIDEN_AFTER else 166
+    a, b, c = w.draw("short values").sample(range(-bound, bound + 1), 3)
     op = w.pick("base", (2, 3, 4))
     other = w.draw("alternate").choice(tuple(k for k in (2, 3, 4) if k != op))
     tail = w.pick("tail", (2, 3, 4, 6, 7))

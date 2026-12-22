@@ -21,6 +21,12 @@ Check all rendered operands and independently execute the reference with the fix
 
 The [audit](../../scripts/compositional/audit.py) operates on accepted batches. It checks contradictions, matched contrasts, side and version references, elapsed branches, address reuse and register and list coverage. It records contingency tables and optimistic one-feature majority accuracy. These are in-sample shortcut diagnostics. A setting or clock category may be incidental, whereas the number of entries genuinely informs the required list length. The admission checks require an exactly balanced focused route for each measured nuisance value, all four availability states for every record directive, every length in each curriculum quarter, a whole-stream keyword majority rate below 80%, and no more than 35% list length accuracy from each of setting, directive, surface, depth, clock or quarter.
 
+## Replenishment
+
+The public BPE pass with no reserved pairs did not expose the first production failure. The sealed historical exclusions left a single usable equal-operand pair among 36 possible signed values with magnitude between 2 and 19. A repeated-role situation needed different admissible equal pairs before and after revision. Varying the seed within the same interval could never succeed.
+
+After twelve failed draws in a narrow interval the generator now samples a wider interval from the existing magnitude choices. It replaces all values in the linked situation together. Register inputs can also widen to ±166, keeping even the fourth power inside signed 32-bit range. The ordinary prompt, arithmetic and length checks apply on every attempt. The regression test excludes the entire small diagonal through magnitude 83 and verifies six linked groups, chronological references, deterministic replacement and surviving repeated operands. [Preparation history](COMPOSITIONAL.md#preparation-correction)
+
 ## Public checks
 
 Run `CAHOKIA_III_MLX_CPU=1 uv run --frozen python -m unittest -v tests.iii.test_compositional_curriculum` with compute idle. This builds a public byte BPE, exercises real bounded execution and checks the entire allocation without private exclusions. Production uses the signed tokenizer, exact historical exclusions, additional sealed cases and both real text journals. Its manifest and measured counts must be verified separately.

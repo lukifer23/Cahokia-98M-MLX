@@ -102,6 +102,30 @@ class Curriculum(TestCase):
             with self.assertRaises(ValueError):
                 stream.batch(outside)
 
+    def test_exhausted_equal_pairs_replenish_the_whole_world(self):
+        # Same scheduled situation as the failed preflight, with the entire
+        # narrow diagonal excluded. Do not consume any private panel values.
+        blocked = [(i, i) for i in range(-83, 84)]
+        stream = curriculum.Stream(
+            spec.config(), tokenizer(), DecimalEngine(), dict(blocked=blocked, forbidden=[])
+        )
+        parts, counts = stream.bundle("records", 10, 6)
+        self.assertGreaterEqual(counts["records/reserved"], worlds.WIDEN_AFTER)
+        self.assertEqual((parts, counts), stream._bundle("records", 10, 6))
+        self.assertEqual(len(parts), 6)
+        repeated = 0
+        for group in parts:
+            self.assertEqual(len(group), 4)
+            for ex, tags in group:
+                self.assertEqual(tags["identity"], "repeat")
+                audit.record(ex.event, tags)
+                for _, a, b in old.arithmetic(ex.event):
+                    self.assertNotIn((a, b), blocked)
+                    if a == b:
+                        self.assertGreater(abs(a), 83)
+                        repeated += 1
+        self.assertEqual(repeated, 6)
+
     def test_semantic_check_catches_an_internally_executable_swap(self):
         rows, _ = public_stream().bundle("records", 0, 6)
         e, t = next(

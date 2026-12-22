@@ -70,8 +70,66 @@ def window(x, revision):
     )
 
 
+# A single pre-material amendment. No application, data seal or lineage existed
+# on this exact failed row. The original decision must still replay byte-for-byte.
+INITIAL = "4f6df9b09e958087d349c737d6574c3aaa78eb210b7fba7d018e83c72704b574"
+FAILURE = "9431be8dc38ed74c0cb29e79a7f9c38efc2af9b7cf812a34a2faeeaf4432b59a"
+FAILED_PREFIX = "98950f70f489be0c921cf3a3c432328aa59b75abc8a291d37b6f235b5b37e5c3"
+AMENDMENT = "replenishment.json"
+
+
+def original():
+    return check(read_json(c.folder() / "window.json"), INITIAL)
+
+
+def correction(candidate, rows):
+    previous = original()
+    failed = check(read_json(c.folder() / "failed" / "466.json"), FAILURE)
+    p = ticket(466)
+    prefix = [r for r in rows if r["id"] <= 466]
+    old, new = previous["source"], candidate["source"]
+    changed = sorted(k for k in new["files"] if old["files"].get(k) != new["files"][k])
+
+    def stable(data):
+        return {k: v for k, v in data.items() if k not in ("identity", "source", "revision")}
+
+    if (
+        budget(prefix)["digest"] != FAILED_PREFIX
+        or prefix[-1]["outcome"] != "failed"
+        or p["window"] != INITIAL
+        or p["identity"] != failed["decision"]
+        or p["job"] != "prepare"
+        or p["material"] is not None
+        or p["start"] != p["end"]
+        or p["end"] != spec.BASE
+        or previous["revision"] == candidate["revision"]
+        or stable(previous) != stable(check(candidate))
+        or old["inherited"] != new["inherited"]
+        or old["files"].keys() != new["files"].keys()
+        or changed
+        != [
+            f"scripts/compositional/{name}.py"
+            for name in ("__main__", "practice", "release", "worlds")
+        ]
+    ):
+        raise PermissionError("only the failed preparation can be amended")
+    amendment = dict(
+        initial=INITIAL,
+        ledger=466,
+        prefix=FAILED_PREFIX,
+        failure=FAILURE,
+        approved_by=rules.DELEGATE,
+        changes=changed,
+        purpose="Expand the signed operand range on exhausted whole-world retries",
+    )
+    return sign(
+        dict(stable(candidate), revision=candidate["revision"], source=new, amendment=amendment)
+    )
+
+
 def read_window(*, pinned=True):
-    w = check(read_json(c.folder() / "window.json"))
+    original()
+    w = check(read_json(c.folder() / AMENDMENT))
     if (
         (pinned and clean_revision() != w["revision"])
         or w["source"] != source()
@@ -263,7 +321,9 @@ def accept(x, p, i, data):
 def context(rows, w, recover=False):
     """Replay all historical decisions and the current applied and durable histories."""
     x = c.initial(rows)
-    if window(x, w["revision"]) != w or recover != (rows[-1]["finish_utc"] is None):
+    if correction(window(x, w["revision"]), rows) != w or recover != (
+        rows[-1]["finish_utc"] is None
+    ):
         raise PermissionError("different release or abandoned row")
     rules.clock(rows, time())
     h = x.history
@@ -278,7 +338,7 @@ def context(rows, w, recover=False):
             row["phase"] != p["phase"]
             or decision(
                 x,
-                w,
+                original() if i == 466 else w,
                 job,
                 p["seconds"],
                 p["boundary"],
@@ -336,7 +396,39 @@ def preflight(action, approval):
     if not rows or any(not r["finish_utc"] for r in rows):
         raise PermissionError("open campaign ledger")
     revision = clean_revision()
-    if action == "inspect":
+    if action in ("correction", "amend"):
+        path = c.folder() / AMENDMENT
+        if (
+            path.exists()
+            or rows[-1]["id"] != 466
+            or any(
+                (c.folder() / k).exists()
+                for k in ("origin", "lineage.json", "checkpoints", "steps", "measured", "receipts")
+            )
+        ):
+            raise PermissionError("correction requires the untrained, unsealed preparation failure")
+        x = c.initial(rows)
+        result = correction(window(x, revision), rows)
+        p = ticket(466)
+        if (
+            decision(
+                x,
+                original(),
+                "prepare",
+                p["seconds"],
+                x.trail.describe(),
+                budget(rules.history(rows)),
+                p["storage"],
+                None,
+                None,
+            )
+            != p
+        ):
+            raise PermissionError("unverified original scope")
+        runtime.allocation(x.folder)
+        j = rules.JOBS["prepare"]
+        rules.clock(rows, time(), j.cap, j.reserve)
+    elif action == "inspect":
         w = read_window()
         x = context(rows, w)
         b = x.trail.describe()
@@ -355,22 +447,12 @@ def preflight(action, approval):
             publication=x.intent,
         )
     else:
-        if (
-            action not in ("draft", "register")
-            or c.folder().exists()
-            or rows[-1]["id"] != rules.TAIL
-        ):
-            raise PermissionError("only one successor after row 465")
-        x = c.initial(rows)
-        result = window(x, revision)
-        runtime.allocation(x.folder)
-        j = rules.JOBS["prepare"]
-        rules.clock(rows, time(), j.cap, j.reserve)
+        raise ValueError("the original registration has been spent")
     if clean_revision() != revision or entries() != rows:
         raise ValueError("source or ledger changed")
-    if action == "register":
+    if action == "amend":
         if approval != result["identity"]:
-            raise PermissionError("exact release decision required")
-        write_json(c.folder() / "window.json", result)
+            raise PermissionError("exact preparation correction required")
+        write_json(c.folder() / AMENDMENT, result)
         read_window()
     return result

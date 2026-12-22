@@ -34,7 +34,8 @@ def status():
         policy.history(rows)
         result["clock"] = policy.clock(rows, time())
     if path.exists():
-        w = check(read_json(path))
+        changed = d / release.AMENDMENT
+        w = check(read_json(changed if changed.exists() else path))
         result.update(revision=w["revision"], window=w["identity"], deadline=w["deadline"])
         i = rows[-1]["id"]
         if i > policy.TAIL:
@@ -204,9 +205,9 @@ def execute(digest):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     sub = cli.add_subparsers(dest="action", required=True)
-    for a in ("status", "inspect", "draft", "settle"):
+    for a in ("status", "inspect", "correction", "settle"):
         sub.add_parser(a)
-    for a in ("register", "run"):
+    for a in ("amend", "run"):
         sub.add_parser(a).add_argument("--approve", required=True)
     sp = sub.add_parser("propose")
     sp.add_argument("job", choices=policy.JOBS)
