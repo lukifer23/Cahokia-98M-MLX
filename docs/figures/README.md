@@ -6,6 +6,10 @@
 
 [Inference and commitment](iii-compositional-inference.svg) · [Routing shortcuts](iii-compositional-routing.svg) · [Program length and final writer slot](iii-compositional-capacity.svg). Regenerate all III.3 figures with `uv run --frozen python -m scripts.iii_compositional_figures --output docs/figures`. The figures consume only checked public aggregates.
 
+### III.3 illustrated draft
+
+The [18-page draft](../Cahokia-III-Compositional-Generalization.pdf) covers the methods, control comparisons, early checks and interrupted recovery through row 478. Figures use the signed public records above and the published Deliberation controls. [Reproduce the inputs](../iii/OPERATIONS.md#independent-public-review) before typesetting. Use `uv run --frozen python -m scripts.iii_compositional_paper --html /tmp/cahokia-iii3.html` for the standalone manuscript. Use `--pdf docs/Cahokia-III-Compositional-Generalization.pdf` with Chromium or Chrome and `pdftotext` to render and check the PDF. The HTML is deterministic. Browser and font versions can affect the PDF, as can creation timestamps.
+
 ## Earlier releases
 
 **III.2 final comparison.** [Findings and decision](../iii/DELIBERATION_RESULTS.md) · [Matched diagnostics](../iii/DELIBERATION_DIAGNOSTICS.md) · [Combined evidence](iii-deliberation-result.json) · [Closing storage](iii-deliberation-result-storage.json) · [Outcome chart](iii-deliberation-result.svg) · [Replay](../iii/OPERATIONS.md#reproducing-deliberation-milestones).

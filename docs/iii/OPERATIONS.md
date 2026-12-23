@@ -36,7 +36,7 @@ PY
 uv run --frozen python -m unittest \
   tests.iii.test_compositional_report tests.iii.test_compositional_figures \
   tests.iii.test_compositional_progress tests.iii.test_compositional_storage \
-  tests.iii.test_compositional_recovery
+  tests.iii.test_compositional_recovery tests.iii.test_compositional_paper
 ```
 
 These checks establish internal consistency. Independent confirmation of the gradients, parameter states, work identities and original model outputs requires the private campaign on the training machine with both locks free. Keep it out of public review checkouts. The small development screens reuse linked questions. Only the prespecified endpoint tests can support a transfer claim.

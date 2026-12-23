@@ -2,6 +2,8 @@
 
 **[III.3 Compositional Generalization](docs/iii/COMPOSITIONAL.md)** is the current study. It tests whether redesigned examples and full-length program supervision improve transfer with the same model and text stream. [Inference paths](docs/architecture.md#cahokia-iii3) · [Teacher and curriculum](docs/iii/COMPOSITIONAL_DATA.md) · [Training evidence](docs/iii/COMPOSITIONAL_TRAINING.md) · [Independent review](docs/iii/OPERATIONS.md#independent-public-review)
 
+[**Illustrated III.3 methods and early evidence (PDF, 18 pages)**](docs/Cahokia-III-Compositional-Generalization.pdf) covers the experiment through row 478. On the third small check, both models answered 10 of 18 direct requests correctly without a call. Only five successes overlapped. [Matched gains and losses](docs/iii/COMPOSITIONAL_TRAINING.md#what-the-matching-totals-hide) · [Current status](docs/iii/COMPOSITIONAL.md)
+
 ## Previous results
 
 **[Cahokia III.2 Deliberation](docs/iii/DELIBERATION_RESULTS.md) reached 30% of its text goal. The revised III.1 model at 40,783 remains the fallback.** Both 76,369 models solved 896/896 arithmetic questions. III.2 made fewer unnecessary calls, down from 24 to 2 on Standard and 11 to 4 on transfer. Clean Standard number lookups fell from 553 to 523 out of 896. It solved 54/128 current calculations and no complete Standard time transitions.

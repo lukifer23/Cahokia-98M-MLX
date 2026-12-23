@@ -201,6 +201,18 @@ At 01:12:00 UTC the worker reported 53,784 applied, past the first 200 million c
 
 The third check preceded the save. The four unnecessary calls disappeared and register calculations recovered to four out of four. The earlier gains on list and record calculations also disappeared. Both models answered constantly across the three present times. The small Python sample was 1.82% worse than the nearby control, while pooled BPB improved by 0.58%. The registered language tests use the full development documents at a fixed endpoint.
 
+### What the matching totals hide
+
+A gain means III.3 succeeded on the same autonomous request that III.2 missed. A tie includes both successes and both failures. Direct success requires a correct terminated answer without a call. Joint success requires historical program support and a correct terminated answer. These are [matched observations](../../scripts/iii_compositional_health.py) on repeated questions.
+
+| III.2 | III.3 | Direct gains | Losses | Ties | Joint gains | Losses | Ties |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 50,356 | 50,365 | 3 | 5 | 10 | 0 | 2 | 21 |
+| 51,903 | 51,922 | 3 | 3 | 12 | 2 | 2 | 19 |
+| 53,456 | 53,399 | 5 | 5 | 8 | 0 | 1 | 22 |
+
+Both models had ten clean direct answers at the third comparison. Only five were correct on both, and three were wrong on both. The five gains came from action, conditional and time questions. The five losses came from binding, conditional, record and time questions. The one lost joint success was on records. These twelve situations recur at each check, so pooling all three checks as independent samples would understate uncertainty.
+
 ### Interrupted reconstruction
 
 The AC guard stopped row 478 at 01:46:31 UTC on December 23. Its 46 completed samples all showed AC. The new failure sample separately recorded battery operation. Both compute locks released. The [signed stop summary](../figures/iii-compositional-progress.json) distinguishes the original application journal from this interrupted rebuild.
