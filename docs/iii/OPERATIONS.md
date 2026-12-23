@@ -8,6 +8,8 @@ The command group is `python -m scripts.compositional`. Use the pinned detached 
 
 ### Portable operation
 
+**Use [native Metal](../../src/cahokia/iii/device.py) for training on both AC and battery.** The [worker entry point](../../scripts/compositional/__main__.py) checks Apple Silicon and Metal availability and selects the GPU before loading the model. A power-source change alone causes no stop, backend switch or new approval. CPU-only public checks have no training authority.
+
 After the AC stop on row 480 the operator explicitly permitted battery operation for the remaining III.3 jobs. The previous executable still requires AC. Preserve its [second numerical recovery](COMPOSITIONAL_TRAINING.md#recovery-of-the-53722-checkpoint-suffix), both rolls and the row 480 guard record. A separate one-use `portable-scope` and `authorize-portable --approve` bind the existing release, ledger prefix, inherited source and limited operational change. Check that the command's registration and source agree with the live handoff before proposing work. The comparison, optimizer, training data, cadence, qualification, deadlines, scientific gates and assessment reserve are unchanged.
 
 The [amendment](../../scripts/compositional/portable.py) records AC and battery honestly. It keeps the existing low-battery stop at 25% off AC, 11 GiB MLX ceiling, repeated memory, swap and thermal checks and storage projection. Sustained training also asks for a managed boundary save at 27% or below off AC. Do not disable OS safeguards.

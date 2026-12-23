@@ -4,6 +4,8 @@
 
 [**Illustrated III.3 methods and early evidence (PDF, 18 pages)**](docs/Cahokia-III-Compositional-Generalization.pdf) covers the experiment through row 478. On the third small check, both models answered 10 of 18 direct requests correctly without a call. Only five successes overlapped. [Matched gains and losses](docs/iii/COMPOSITIONAL_TRAINING.md#what-the-matching-totals-hide) · [Current status](docs/iii/COMPOSITIONAL.md)
 
+**[Cahokia IV — Assembly](docs/iv/ASSEMBLY.md)** is the next design. Its first test asks whether a model can choose the right operation and ordered operands together when the wording and fact order change. [Migration, curriculum, cost and acceptance tests](docs/iv/BUILD.md) · [Tensor inventory](scripts/iv_budget.py). No IV training has started. III.3 is the final III study. [Training requires Metal on AC or battery](docs/iii/OPERATIONS.md#portable-operation).
+
 ## Previous results
 
 **[Cahokia III.2 Deliberation](docs/iii/DELIBERATION_RESULTS.md) reached 30% of its text goal. The revised III.1 model at 40,783 remains the fallback.** Both 76,369 models solved 896/896 arithmetic questions. III.2 made fewer unnecessary calls, down from 24 to 2 on Standard and 11 to 4 on transfer. Clean Standard number lookups fell from 553 to 523 out of 896. It solved 54/128 current calculations and no complete Standard time transitions.

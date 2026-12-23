@@ -17,7 +17,15 @@ from cahokia.iii.protocol import validate, verify_scope
 from cahokia.iii.schedule import rate_fraction
 from scripts import iii_binding_training as timing, iii_extension_report as base
 from scripts import iii_deliberation_training as prior, iii_deliberation_review as review
-from scripts.compositional import custody, policy, release, teacher, judgement, reconstitution
+from scripts.compositional import (
+    custody,
+    policy,
+    release,
+    teacher,
+    judgement,
+    reconstitution,
+    portable,
+)
 from scripts.confluence_analysis import concentration
 from scripts.deliberation import runtime, spec, material as old, judgement as historical
 from scripts.retention import judgment
@@ -203,6 +211,25 @@ def item(row):
         )
         if p["job"] in book.TRAIN:
             data.update(stopped(row, p, failed))
+    if "supply" in p and row["outcome"] in ("completed", "failed"):
+        require(p["supply"] == portable.SUPPLY, "different power admission")
+        samples = obj["samples"] if row["outcome"] == "completed" else failed["samples"]
+        data.update(supply=p["supply"], battery=sum(not s["on_ac"] for s in samples))
+        if row["outcome"] == "failed":
+            if failed["error"] == "ArithmeticError" and failed["detail"] in {
+                "interrupted replay mismatch in " + k for k in reconstitution.NUMERICAL
+            }:
+                data.update(fault=failed["detail"])
+            elif portable.guard_stop(failed):
+                data.update(fault=failed["detail"])
+            elif portable.device_reset(failed):
+                data.update(fault="Metal command buffer reset")
+                if "interval" in p:
+                    from .iii_compositional_recovery import interrupted_rows
+
+                    data["partial"] = interrupted_rows(i, p)
+        if p.get("interval"):
+            data.update(interval=p["interval"])
     return data
 
 
@@ -485,11 +512,13 @@ def training(x, through):
         total.update(r["exposure"])
     from scripts import iii_compositional_recovery as reconstruction
 
-    numerical = reconstruction.numerical_path(x, suffix)
+    replacements = []
+    numerical = reconstruction.numerical_path(x, suffix, replacements)
     extra = {}
     if through > policy.COVER:
         extra = dict(
             early=screens.early(suffix, controls),
+            replacements=replacements,
             effective_early=screens.early(numerical, controls)["candidate"],
             previous_windows=[
                 measured(controls[i : i + runtime.BLOCK])
@@ -672,12 +701,26 @@ POWER_REVISION = "e7fdea34a2d118768ec8fbd75e844859cce45bbc"
 POWER_SOURCE = "943eb38fafcdffced0dcdd2974a834ee942268db2ae8546fa70769bb715faa9b"
 
 
+PORTABLE_WINDOW = "825cd5e038d4e099343f3ee736e33baad0141bd9f9ae9e694a277baeb07c9c29"
+PORTABLE_REVISION = "35b43894b27821bd89180f67638c1b13a34ee3af"
+PORTABLE_SOURCE = "7f1bc6ef28448290ea0fe30ff68fcbb298f934c2c75f6196a52d6d4199964775"
+LAST_AC_TICKET = 480
+DEVICE_WINDOW = "2c0eba49742ddd43ec15e9ed4f682d0a9621d43342ffc41552f68db1250951a3"
+DEVICE_REVISION = "82080befe04158bed723c21027048dcb14cb92f7"
+DEVICE_SOURCE = "19ed263dafd1e8dc81fdbdff7dea17ba889baef936a5981e5415a49c5ed7043d"
+LAST_PORTABLE_TICKET = 482
+
+
 def executable(ledger):
     if ledger <= reconstitution.LAST:
         return WINDOW, REVISION, SOURCE
     if ledger <= reconstitution.POWER.replay:
         return RECOVERY_WINDOW, RECOVERY_REVISION, RECOVERY_SOURCE
-    return POWER_WINDOW, POWER_REVISION, POWER_SOURCE
+    if ledger <= LAST_AC_TICKET:
+        return POWER_WINDOW, POWER_REVISION, POWER_SOURCE
+    if ledger <= LAST_PORTABLE_TICKET:
+        return PORTABLE_WINDOW, PORTABLE_REVISION, PORTABLE_SOURCE
+    return DEVICE_WINDOW, DEVICE_REVISION, DEVICE_SOURCE
 
 
 def verify_accounting(t, job):
@@ -728,6 +771,13 @@ def verify_accounting(t, job):
             and r["forecast"] <= policy.receipt()["maximum_allocated"],
             "invalid job clock",
         )
+        if i > LAST_AC_TICKET and r["outcome"] != "interrupted":
+            require(
+                r["supply"] == portable.SUPPLY
+                and 0 <= r["battery"] <= r["samples"]
+                and (not r["samples"] or r["ac"] == (r["battery"] == 0)),
+                "incorrect power source summary",
+            )
         if r["outcome"] == "completed":
             require(
                 r["device"]["device"] == "Apple M3 Pro" and r["device"]["mlx"] == "0.32.5",
@@ -735,7 +785,7 @@ def verify_accounting(t, job):
             )
             require(
                 0 < r["peak"] <= 11 * 2**30
-                and r["ac"]
+                and (i > LAST_AC_TICKET or r["ac"])
                 and r["samples"] > 0
                 and r["free"] >= 17 * 2**30
                 and 0 < r["allocated"] <= r["forecast"]
@@ -1401,7 +1451,7 @@ PUBLISHED = {
     "material": "48462b111a61aeab5bbbfdf60c20a17b9c421d342bde34e1506c2d501f2fd4f0",
     "origin": "eef317667b5f44a3cb1c08af287fe1026b88137e0b788c5040624d238d0642b4",
     "qualification": "95838d6b6c3538a80ab365a4e2733b08339a4472f392bb1e51c2bdd09adf7148",
-    "progress": "942c943e92d97f17295ecadee37850dd530adde53aecae558c16816279c6820a",
+    "progress": "dcc37b6feefb9ed2ef02c8a590173aad82fc3e4162d379269cac4a02cabbe79e",
     "storage": "83ac2120bc06eddd4df91b2a6e3900d481faa3e02bca8d5388a3224dcbf4c905",
     "recovery": "ad14f139217a840437fc8bdf13b83c9f0d02b67bb1b4b46a7b2c2c2fd77e11fa",
     "power": "e0f11c73277842f4e984089eca421487c29ea9a428477ee2d281cbd8aec9782c",

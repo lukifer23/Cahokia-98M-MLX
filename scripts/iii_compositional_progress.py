@@ -135,7 +135,8 @@ def verify(r):
         and r["clip_multiplier"] == min(1.0, spec.config().training.clip_norm / r["gradient_norm"])
         and 0 < m["active"] <= m["peak"] <= 11 * 2**30
         and 0 <= m["cache"] <= 11 * 2**30
-        and t["on_ac"]
+        and type(t["on_ac"]) is bool
+        and (t["on_ac"] or r["ledger"] > report.LAST_AC_TICKET)
         and t["free_disk_gib"] >= 17
         and 0 <= t["memory_free_percent"] <= 100
         and t["swap_used_mib"] >= 0,

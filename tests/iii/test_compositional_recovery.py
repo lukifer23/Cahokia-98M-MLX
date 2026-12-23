@@ -231,9 +231,18 @@ class PowerInterval(TestCase):
             self.assertLess(row["id"], rebuild.POWER.stop)
             self.assertNotIn(row["evidence"], rebuild.POWER_FAILURES)
             self.assertNotEqual(row["prior"], rebuild.POWER_PREFIX)
+        head = report.public("power")["accounting"]["attempts"][-1]
         for record in report.public("progress")["observations"]:
-            self.assertLess(record["applied"], rebuild.POWER.applied)
+            if record["ledger"] <= rebuild.POWER.stop:
+                self.assertLess(record["applied"], rebuild.POWER.applied)
+            else:
+                self.assertGreater(record["ledger"], head["id"])
+                self.assertGreater(record["durable"], rebuild.POWER.applied)
+                self.assertGreaterEqual(record["start"], head["applied"])
+                self.assertNotEqual(record["decision"], head["decision"])
             self.assertNotEqual(record["checkpoint"], rebuild.POWER.boundary)
+            with self.assertRaises(PermissionError):
+                rebuild.scope(record, (), rebuild.POWER)
 
 
 class PhysicalPowerHistory(TestCase):

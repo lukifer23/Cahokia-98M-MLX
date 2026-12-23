@@ -4,6 +4,8 @@
 
 [Compositional Generalization](docs/iii/COMPOSITIONAL.md) starts at the migrated 49,161 checkpoint with the complete 82,051,792-parameter III.2 network and optimizer. It changes the procedural examples and admits an eighth instruction during supervision. No deployment release is authorized. The revised III.1 model at 40,783 remains the qualified fallback pending full assessment. [Prospective decision](docs/iii/COMPOSITIONAL_PROTOCOL.md) · [Training material](docs/iii/COMPOSITIONAL_DATA.md) · [Migration measurements](docs/iii/COMPOSITIONAL_TRAINING.md)
 
+[Cahokia IV — Assembly](docs/iv/ASSEMBLY.md) is a proposed successor with a [98,939,487-parameter design](docs/iv/BUILD.md). There is no trained IV checkpoint. III.3 uses native Metal on either AC or battery.
+
 ## III.2 Deliberation at 30% exposure
 
 **Keep the qualified 40,783 checkpoint as the fallback.** The [native evaluation](docs/iii/DELIBERATION_REVIEW.md) measured 523/896 clean Standard lookups and 54/128 correct current computations. Both missed the recovery targets. Against the equal-exposure control III.2 made fewer unnecessary calls and kept 896/896 crossed arithmetic results. On Standard it read 1,471/1,472 supplied numbers, yet solved no autonomous reduction with proven support and no complete clock transition. It can repeat the latest number in place of a second operand. These failures limit use for records, time-sensitive decisions and multi-step arithmetic.

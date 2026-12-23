@@ -262,3 +262,11 @@ This view follows the weights saved before the first AC disconnect. It uses the 
 | 49,162–53,722 | 3.40524 | 0.58269 | 0.53560 | 0.59338 | 0.52451 | 0.35662 | 0.05022 | 0.01770 |
 
 The same 16,814,080 natural targets gave 3.40519 on III.2. The larger procedural changes are harder to interpret. In the third window opcode, right-address and routing losses fell while left-address and direct-answer losses rose. The examples and number of labels per application changed. None of these movements estimates transfer by itself.
+
+### Return to training at 54,472
+
+Row 480 saved 54,316 and applied through 54,472 before the last AC-only guard stop. The [portable amendment](OPERATIONS.md#portable-operation) took effect before row 481. Ordinary replay on battery restored the exact stored state and rejected a changed gradient norm. On row 482 a Metal command buffer was discarded during a GPU reset. Its four completed numerical records agreed with the original journal. No checkpoint was published. The cause of the device reset is unresolved.
+
+Row 483 began on battery and completed on AC. All 156 work identities matched, spanning 140 natural batches and 16 event batches. Only 29 matched every recorded numerical summary. The first difference was in the gradient groups at 54,337. No clipping decision changed. Preserve both histories. No unsaved tensors can be checked for bitwise equality. Reconstruction cost 208.990 seconds and added zero exposure. The release had used 9,784.204 charged seconds through row 483.
+
+The two independently verified generations were 54,316 and 54,472. The latter was `2ff7bfc1e485f3decda90a9f819bd7f513d53849d4fa0c5a8c97838aad5091a9`. Row 484 resumed at text index 23,603, depth three, then saved 54,473. The [signed observation](../figures/iii-compositional-progress.json) at 03:02:32 UTC recorded 54,544 applications and 202,944,512 natural targets. The thirteenth complete block delivered 3,235.11 synchronized targets/s. The comparison still requires the held-out endpoint evaluations.

@@ -8,7 +8,7 @@ from cahokia.iii.artifacts import SHA, check, read_json
 from cahokia.iii.config import fingerprint
 from scripts import iii_compositional_report as report
 from scripts import iii_compositional_progress as status, iii_compositional_health as health
-from scripts.compositional import reconstitution as repair, release, teacher
+from scripts.compositional import reconstitution as repair, release, teacher, portable
 from scripts.confluence_analysis import concentration, training
 from scripts.deliberation import spec
 from scripts.iii_compositional_report import require
@@ -673,15 +673,42 @@ def verify(d, accounting, section=repair.PRESSURE):
         )
 
 
-def numerical_path(x, suffix):
+def numerical_path(x, suffix, replacements=None):
     """Use actual lost-state replacement measurements, keeping the original timing per position."""
     output = list(suffix)
-    for stage in ("recovery", "power"):
-        section = interval(stage)
+    stages = {"recovery": repair.PRESSURE, "power": repair.POWER}
+    for section in (*stages.values(), *portable.additional(x)):
         if suffix[-1]["update"] <= section.saved:
             continue
         actual = repair.audit(x, section)
-        data = report.public(stage)["data"]
+        if section in stages.values():
+            stage = next(k for k, v in stages.items() if section == v)
+            data = report.public(stage)["data"]
+        else:
+            original = repair.original(x, section)
+            ledger = actual[-1]["ledger"]
+            closed = release.evidence(ledger)["data"]
+            proof = check(
+                read_json(x.folder / "reexecution" / f"{ledger}.json"), closed["reconstitution"]
+            )
+            for pair in (original, actual):
+                for row in pair:
+                    concentration.terms(row)
+            data = dict(
+                ledger=ledger,
+                journal=proof["journal"],
+                proof=proof["identity"],
+                summary=proof["summary"],
+                prior=x.history.attempts[ledger]["boundary"]["checkpoint"],
+                checkpoint=closed["checkpoint"],
+                next=proof["next"],
+                tensors=proof["tensors"],
+                screens_on_original=[r["update"] - 1 for r in original if r["health"]],
+                original=report.measured(original),
+                actual=report.measured(actual),
+            )
+            if replacements is not None:
+                replacements.append(data)
         require(
             data["journal"] == actual[-1]["identity"]
             and data["actual"] == report.measured(actual)
@@ -730,7 +757,152 @@ def link_restart(d, t, stage):
     return r
 
 
+def interrupted_rows(i, plan):
+    from cahokia.iii.manager import receipts
+    from scripts.compositional import custody
+
+    root = custody.folder()
+    section = repair.interval_for(plan)
+    before = [
+        v for v in receipts(root / "steps" / f"{section.stop}.jsonl") if v["update"] > section.saved
+    ]
+    path = root / "reexecution" / "steps" / f"{i}.jsonl"
+    after = list(receipts(path)) if path.exists() else []
+    require(
+        len(after) <= len(before)
+        and [r["identity"] for r in before] == plan["boundary"]["tail"]
+        and (not after or after[0]["previous"] == before[0]["previous"])
+        and all(
+            r["ledger"] == i
+            and r["decision"] == plan["identity"]
+            and r["original"] == before[j]["identity"]
+            for j, r in enumerate(after)
+        ),
+        "unbound interrupted physical journal",
+    )
+    exact = sum(not repair.compare(before[j], r, 1.0) for j, r in enumerate(after))
+    return dict(
+        n=len(after),
+        through=section.saved + len(after),
+        positions=0,
+        exact=exact,
+        journal=after[-1]["identity"] if after else None,
+        seconds=sum(r["synchronized_seconds"] for r in after),
+    )
+
+
+def verify_replacements(d, t):
+    by_id = {a["id"]: a for a in t["attempts"]}
+    for halted in by_id.values():
+        if "partial" not in halted:
+            continue
+        failed = halted["partial"]
+        trial = halted["interval"]
+        require(
+            halted["outcome"] == "failed"
+            and halted["fault"] == "Metal command buffer reset"
+            and halted["error"] == "RuntimeError"
+            and not halted["serialized"]
+            and halted["start"] == halted["goal"] == trial["applied"]
+            and halted["durable"] == trial["saved"]
+            and 0 <= failed["exact"] <= failed["n"] <= halted["pending"]
+            and failed["through"] == trial["saved"] + failed["n"]
+            and failed["positions"] == 0
+            and 0 <= failed["seconds"] < halted["seconds"]
+            and (SHA.fullmatch(failed["journal"]) if failed["n"] else failed["journal"] is None),
+            "invalid abandoned physical journal",
+        )
+    expected = [a["id"] for a in by_id.values() if "interval" in a and a["outcome"] == "completed"]
+    require([v["ledger"] for v in d["replacements"]] == expected, "missing numerical journal")
+    prior = repair.POWER.applied
+    for v in d["replacements"]:
+        row = by_id[v["ledger"]]
+        a = repair.Interval(**row["interval"], probes=())
+        n = a.applied - a.saved
+        orig, trial = by_id[a.stop], by_id[a.replay]
+        (pub,) = [p for p in d["publications"] if p["ledger"] == v["ledger"]]
+        restart = next(k for k in d["restarts"] if k["ledger"] > v["ledger"])
+        require(
+            repair.portable_interval(a)
+            and prior <= a.saved
+            and a.replay < row["id"]
+            and a.previous == trial["window"] == row["window"]
+            and all(SHA.fullmatch(k) for k in (v["proof"], v["journal"], a.boundary, a.work))
+            and orig["outcome"] == trial["outcome"] == "failed"
+            and (
+                (orig["fault"] in portable.STOPS and orig["error"] == "LimitExceeded")
+                or (
+                    orig["fault"] == "Metal command buffer reset"
+                    and orig["error"] == "RuntimeError"
+                )
+            )
+            and trial["error"] == "ArithmeticError"
+            and trial["fault"] in {"interrupted replay mismatch in " + k for k in repair.NUMERICAL}
+            and orig["applied"] == trial["applied"] == trial["start"] == a.applied
+            and orig["durable"] == trial["durable"] == a.saved
+            and orig["pending"] == trial["pending"] == row["reconstructed"] == n
+            and orig["tail_digest"] == trial["tail_digest"]
+            and row["maximum"] == repair.SECONDS
+            and row["schedule"] == fingerprint([])
+            and pub["parent"]
+            == v["prior"]
+            == orig["checkpoint"]
+            == trial["restored"]
+            == row["restored"]
+            and row["start"] == row["goal"] == row["durable"] == pub["update"] == a.applied
+            and row["checkpoint"] == v["checkpoint"] == pub["state"] == restart["checkpoint"]
+            and pub["chain"] == orig["continuity"] == trial["continuity"] == restart["prior_chain"]
+            and restart["first"] == a.applied + 1
+            and restart["tensors"] == v["tensors"]
+            and restart["scheduled"] == v["next"]
+            and restart["work"] == v["next"]["work"]
+            and v["screens_on_original"]
+            == [s["update"] for s in d["periodic"] if a.saved <= s["update"] < a.applied],
+            "broken portable recovery or continuation",
+        )
+        require(
+            v["original"].keys() == v["actual"].keys()
+            and all(
+                v["original"][k]["n"] == y["n"]
+                and isfinite(y["nll"])
+                and y["mean"] == (y["nll"] / y["n"] if y["n"] else None)
+                for k, y in v["actual"].items()
+            ),
+            "changed supervision or invalid loss",
+        )
+        s = v["summary"]
+        different = n - s["exact"]
+        require(
+            0 <= different <= n
+            and 0 < s["synchronized"] < row["seconds"]
+            and (
+                a.saved < s["first_difference"] <= a.applied
+                if different
+                else s["first_difference"] is None
+            )
+            and set(s["changed"]) <= set(repair.NUMERICAL)
+            and all(0 < z <= different for z in s["changed"].values())
+            and sum(s["changed"].values()) >= different
+            and {k: w["n"] for k, w in s["streams"].items()}
+            == {k: q for k, q in (("text", n - a.events), ("event", a.events)) if q}
+            and status.position(a.applied).event_steps - status.position(a.saved).event_steps
+            == a.events,
+            "changed replay or exposure counts",
+        )
+        for key, field in (
+            ("loss", "loss"),
+            ("gradient_norm", "gradient"),
+            ("clip_multiplier", "multiplier"),
+        ):
+            require(
+                sum(w[field]["changed"] for w in s["streams"].values()) == s["changed"].get(key, 0),
+                "changed numerical history",
+            )
+        prior = a.applied
+
+
 def continued(d, t):
+    verify_replacements(d, t)
     power = link_restart(d, t, "power")
     require(d["blocks"][:12] == power["blocks"], "pre-disconnect speed investigation changed")
     for w in power["windows"][:3]:

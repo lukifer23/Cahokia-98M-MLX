@@ -1,6 +1,6 @@
 # Cahokia III.3 — Compositional Generalization
 
-**Row 480 saved 54,316 and recorded applications through 54,472 before the AC guard stopped training.** The [portable procedure](OPERATIONS.md#portable-operation) accepts AC and battery. Row 481 restored the checkpoint on battery and rejected a numerical difference in ordinary replay. A Metal reset on row 482 interrupted the same 156-position reconstruction. It created no new position or checkpoint. [Recovery to 54,315](COMPOSITIONAL_TRAINING.md#recovery-of-the-53722-checkpoint-suffix) verified on row 479. Both earlier exceptions are spent. The registered milestones remain 62,761 and 76,369. Use live status to determine actual progress.
+**Row 484 resumed training on native Metal after the [verified recovery to 54,472](COMPOSITIONAL_TRAINING.md#return-to-training-at-54472).** The [03:02 UTC observation](../figures/iii-compositional-progress.json) on December 23 shows 54,544 applied and 54,473 durable. The [portable procedure](OPERATIONS.md#portable-operation) accepts AC and battery. The registered milestones remain 62,761 and 76,369. Use live status for the latest progress. [Cahokia IV — Assembly](../iv/ASSEMBLY.md) is in design.
 
 [Recovery through 52,688](COMPOSITIONAL_TRAINING.md#physical-reconstruction) was verified on row 475. All 381 scheduled updates matched the seal, and 29 matched every original numerical summary. Preserve both records.
 
@@ -50,6 +50,8 @@ The [AC stop](COMPOSITIONAL_TRAINING.md#power-stop-after-54315) and strict recon
 The [earlier executable](https://github.com/lukifer23/Cahokia-98M-MLX/commit/e7fdea34a2d118768ec8fbd75e844859cce45bbc) for rows 478–480 has source fingerprint `943eb38fafcdffced0dcdd2974a834ee942268db2ae8546fa70769bb715faa9b` and registration `b44803e7d38fb2769d12c7480433e0f44e82de0ad8158538e5b725befced03ef`. The original 30-hour window and earlier operational cutoff remain fixed. Through row 479 the release used 9,305.019 charged seconds, including the failures.
 
 The operator permitted battery operation after row 480. The [portable executable](https://github.com/lukifer23/Cahokia-98M-MLX/commit/35b43894b27821bd89180f67638c1b13a34ee3af) has source fingerprint `7f1bc6ef28448290ea0fe30ff68fcbb298f934c2c75f6196a52d6d4199964775` and registration `825cd5e038d4e099343f3ee736e33baad0141bd9f9ae9e694a277baeb07c9c29`. The battery observation is retained even when the job succeeds. All previous power decisions remain as recorded.
+
+The [device restart amendment](OPERATIONS.md#portable-operation) from row 483 uses [82080be](https://github.com/lukifer23/Cahokia-98M-MLX/commit/82080befe04158bed723c21027048dcb14cb92f7), source `19ed263dafd1e8dc81fdbdff7dea17ba889baef936a5981e5415a49c5ed7043d` and registration `2c0eba49742ddd43ec15e9ed4f682d0a9621d43342ffc41552f68db1250951a3`. It preserves the same outstanding interval and battery policy.
 
 ### Admission and interrupted work
 

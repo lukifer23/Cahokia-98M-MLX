@@ -1,5 +1,5 @@
 {
-  "identity": "942c943e92d97f17295ecadee37850dd530adde53aecae558c16816279c6820a",
+  "identity": "dcc37b6feefb9ed2ef02c8a590173aad82fc3e4162d379269cac4a02cabbe79e",
   "observations": [
     {
       "applied": 49297,
@@ -648,6 +648,168 @@
       "utc": "2026-12-23T01:12:00.795536+00:00",
       "window": "bcb00c416cd8577a5d04db801a79b12ae174946273f7eed9188c39f3dd63c3c2",
       "worker": "a4a1487cf9f6aa4cf87667525547108fc462f2a992c62d36a1c743b861a5fbfe"
+    },
+    {
+      "applied": 54337,
+      "blocks": 12,
+      "checkpoint": "d75071762ce13446c503ee712ca017a42d1b4654bfa09c8e7ac512f11ef1f722",
+      "clip_multiplier": 0.6663838103666966,
+      "clock": {
+        "elapsed_left": 66850.93683886528,
+        "interrupted_reserve": 15,
+        "left": 69834.963711875,
+        "spent": 9350.036288124997
+      },
+      "deadline": 1798059740,
+      "decision": "83b99364c0308453400ff0d6c99f97c950d0c7fca1c842ceaa2924ef0af0453f",
+      "durable": 54316,
+      "elapsed": 47.735251124999195,
+      "end": 62761,
+      "gradient_norm": 1.5006366968154907,
+      "identity": "b0bf059b526d16e0e3f5dbd8013262a7bcd3c07550a7d2ef3bf85bccb8a61079",
+      "journal": "cea51711f28ec565ac054ad0468c441921043420224bfa814a67341040fec5b6",
+      "ledger": 480,
+      "loss": 0.16542303562164307,
+      "memory": {
+        "active": 718072384,
+        "cache": 2197693732,
+        "peak": 2622084951
+      },
+      "natural": 202178560,
+      "next": [
+        "text",
+        23481,
+        3
+      ],
+      "rate": 3208.102968707647,
+      "reference": 3166.89309673513,
+      "resources": {
+        "cpu_speed_limit": 100,
+        "free_disk_gib": 103.01908111572266,
+        "memory_free_percent": 56,
+        "on_ac": true,
+        "swap_used_mib": 1023.06,
+        "thermal_warning": false
+      },
+      "revision": "e7fdea34a2d118768ec8fbd75e844859cce45bbc",
+      "row_seconds": 45.017300624997006,
+      "run": "69b0c126d5f63ed93bb2ec34b1bac170b2c38d13cac0f263ecfcaf3bdf47279e",
+      "saved_natural": 202104832,
+      "start": 54315,
+      "start_utc": "2026-12-23T02:27:12.960009+00:00",
+      "status": "c7d06b4ce4d1fb93063401ce79989314d991b5760a13e5cf505a0c7a62cb0582",
+      "stream": "event",
+      "utc": "2026-12-23T02:28:09.063161+00:00",
+      "window": "b44803e7d38fb2769d12c7480433e0f44e82de0ad8158538e5b725befced03ef",
+      "worker": "6f9a29c2d7e0c8a8b370bba206b38cd6af2f7fabef0172cc2c4854cc40dbe799"
+    },
+    {
+      "applied": 54477,
+      "blocks": 13,
+      "checkpoint": "5a3abcf6b4259d4bf213e6e172480c978e60b4627a9408b3e7b17bef0b6d1ad8",
+      "clip_multiplier": 0.1058599775413412,
+      "clock": {
+        "elapsed_left": 64866.16453003883,
+        "interrupted_reserve": 15,
+        "left": 69385.788407584,
+        "spent": 9799.211592415999
+      },
+      "deadline": 1798059740,
+      "decision": "5a2089f2901297f05bf62a7e9f2615e0bf60bf244554646e9aa8f1b3c1be25ad",
+      "durable": 54473,
+      "elapsed": 28.2325274169998,
+      "end": 62761,
+      "gradient_norm": 9.446440696716309,
+      "identity": "a424054e11124f45f473c5b2c60759cfb796b87fa102c31f028758105bc61650",
+      "journal": "7a00b6a41adf524de0cf5d5e91a7fa4c628bfe4ae0e326a02f26a95c629b540b",
+      "ledger": 484,
+      "loss": 0.5493393540382385,
+      "memory": {
+        "active": 718072802,
+        "cache": 2148306561,
+        "peak": 2621274833
+      },
+      "natural": 202694656,
+      "next": [
+        "text",
+        23607,
+        1
+      ],
+      "rate": 3235.1118559031606,
+      "reference": 3166.89309673513,
+      "resources": {
+        "cpu_speed_limit": 100,
+        "free_disk_gib": 99.3882827758789,
+        "memory_free_percent": 46,
+        "on_ac": true,
+        "swap_used_mib": 968.06,
+        "thermal_warning": false
+      },
+      "revision": "82080befe04158bed723c21027048dcb14cb92f7",
+      "row_seconds": 15.007240082999488,
+      "run": "69b0c126d5f63ed93bb2ec34b1bac170b2c38d13cac0f263ecfcaf3bdf47279e",
+      "saved_natural": 202682368,
+      "start": 54472,
+      "start_utc": "2026-12-23T03:00:45.096178+00:00",
+      "status": "0db5ae87c749719fb6bcc86dd59fa1bee5de9385623e54fdadb58613645e0fb8",
+      "stream": "event",
+      "utc": "2026-12-23T03:01:13.835470+00:00",
+      "window": "2c0eba49742ddd43ec15e9ed4f682d0a9621d43342ffc41552f68db1250951a3",
+      "worker": "dd5c4d57029883d9ed45b27d250f5b147f114597c7dd9020b5e3adc4ad99da82"
+    },
+    {
+      "applied": 54544,
+      "blocks": 13,
+      "checkpoint": "5a3abcf6b4259d4bf213e6e172480c978e60b4627a9408b3e7b17bef0b6d1ad8",
+      "clip_multiplier": 0.3087733040140197,
+      "clock": {
+        "elapsed_left": 64787.87281417847,
+        "interrupted_reserve": 15,
+        "left": 69295.760265751,
+        "spent": 9889.239734249
+      },
+      "deadline": 1798059740,
+      "decision": "5a2089f2901297f05bf62a7e9f2615e0bf60bf244554646e9aa8f1b3c1be25ad",
+      "durable": 54473,
+      "elapsed": 106.11166545800006,
+      "end": 62761,
+      "gradient_norm": 3.238621950149536,
+      "identity": "de6d961bc1175b24dfd5887c69707bca2fbf21800c3b1c37df0eba3046eefdb4",
+      "journal": "cfe97cecef38c589b7770977bdbde8534ec1f08177764f1673daff2eb192afc0",
+      "ledger": 484,
+      "loss": 3.287217140197754,
+      "memory": {
+        "active": 718090620,
+        "cache": 2148212209,
+        "peak": 2621736119
+      },
+      "natural": 202944512,
+      "next": [
+        "text",
+        23668,
+        2
+      ],
+      "rate": 3235.1118559031606,
+      "reference": 3166.89309673513,
+      "resources": {
+        "cpu_speed_limit": 100,
+        "free_disk_gib": 99.37849426269531,
+        "memory_free_percent": 53,
+        "on_ac": true,
+        "swap_used_mib": 968.06,
+        "thermal_warning": false
+      },
+      "revision": "82080befe04158bed723c21027048dcb14cb92f7",
+      "row_seconds": 105.03538191600092,
+      "run": "69b0c126d5f63ed93bb2ec34b1bac170b2c38d13cac0f263ecfcaf3bdf47279e",
+      "saved_natural": 202682368,
+      "start": 54472,
+      "start_utc": "2026-12-23T03:00:45.096178+00:00",
+      "status": "8f6326e7df6b602c8c9a02e96f75721fb4d771ef97439aeb660f2701aca4addc",
+      "stream": "text",
+      "utc": "2026-12-23T03:02:32.127186+00:00",
+      "window": "2c0eba49742ddd43ec15e9ed4f682d0a9621d43342ffc41552f68db1250951a3",
+      "worker": "245c191941ad7ff37e6356b352204bfd4cb34f3ed2ee2b9b25e670017585f36c"
     }
   ],
   "stage": "progress",

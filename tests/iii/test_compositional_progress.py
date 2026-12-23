@@ -223,3 +223,21 @@ class Observations(TestCase):
                 t = next(t for t in bad["stops"] if t["id"] == 478)
                 t["abandoned"][key] = wrong
                 status.verify_series(resign(bad))
+
+    def test_training_after_the_portable_amendment(self):
+        rows = self.series["observations"]
+        old = next(r for r in rows if r["ledger"] == report.LAST_AC_TICKET)
+        new = next(r for r in rows if r["ledger"] > report.LAST_PORTABLE_TICKET)
+        self.assertEqual(old["start"], report.public("power")["data"]["through"])
+        self.assertEqual((old["durable"], new["start"], new["durable"]), (54316, 54472, 54473))
+        self.assertEqual(new["revision"], report.DEVICE_REVISION)
+        self.assertNotEqual(new["decision"], old["decision"])
+        self.assertGreater(new["natural"], new["saved_natural"])
+        self.assertEqual(new["saved_natural"], status.targets(new["start"]) + 4096)
+        for key in ("window", "revision"):
+            with self.subTest(key), self.assertRaises(ValueError):
+                status.verify(resign(dict(new, **{key: old[key]})))
+        for record, flag in ((old, False), (new, 1)):
+            resources = dict(record["resources"], on_ac=flag)
+            with self.assertRaises(ValueError):
+                status.verify(resign(dict(record, resources=resources)))
