@@ -400,7 +400,10 @@ def training(x, through):
         "premature difference from frozen Deliberation",
     )
     natural = []
+    from scripts import iii_compositional_health as screens
+
     health_checks = []
+    references = screens.historical()
     last = x.parent.state["chain"]
     elapsed = x.prepared["summary"]["validation_seconds"]
     for n, (r, before) in enumerate(zip(suffix, controls, strict=True)):
@@ -442,19 +445,7 @@ def training(x, through):
         if r["health"]:
             path = x.folder / "periodic" / f"{r['ledger']}-{r['update'] - 1}.json"
             v = check(read_json(path), r["health"])["review"]
-            health_checks.append(
-                select(
-                    base.sample(v),
-                    "update",
-                    "clean",
-                    "false",
-                    "calls",
-                    "joint",
-                    "exact",
-                    "pooled",
-                    "python",
-                )
-            )
+            health_checks.append(screens.measure(v, references))
         cursor = cursor.applied(x.parent.config)
         total.update(r["exposure"])
     streams = progress.streams(suffix)
@@ -534,6 +525,7 @@ def training(x, through):
         restarts=restarts(x, suffix),
         publications=saves,
         periodic=health_checks,
+        **({"early": screens.early(suffix, controls)} if through > policy.COVER else {}),
         reference=x.origin["rate"]["rate"],
         streams=streams,
         losses=measured(suffix),
@@ -1023,7 +1015,12 @@ def verify_training(d, t, stage):
             "wrong timing block",
         )
     if through > policy.COVER:
-        from scripts import iii_compositional_progress as snapshots
+        from scripts import (
+            iii_compositional_progress as snapshots,
+            iii_compositional_health as screens,
+        )
+
+        screens.check_series(d)
 
         predecessor = "qualification" if stage == "midpoint" else "midpoint"
         closed = published(predecessor)

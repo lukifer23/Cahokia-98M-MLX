@@ -133,3 +133,22 @@ The first sustained ticket closed on December 22 at 23:41:21 UTC on a resource g
 Both rows retain their failed outcome, charge and signed [stop observations](../figures/iii-compositional-progress.json). The last two retained swap readings of each exceeded the ticket baseline by more than 1,024 MiB. Power, thermal, MLX allocation and memory-free readings stayed within limits in these observations. A guard exception occurs before the stopping sample can be appended. The values in the table are measured maxima over the retained samples. A concurrent build was observed during the investigations. There was no controlled isolation of external workloads.
 
 The cursor at 52,688 represents 3,174 new text batches and 353 procedures, reaching 196,100,096 natural targets. The 381 recorded updates beyond the last save consist of 343 text and 38 procedural applications. The incomplete recovery on row 472 created no new journal or save. Its terminal journal digest and checkpoint agree with row 471. [Recovery checks](OPERATIONS.md#recovering-a-guard-stop) bind the whole suffix to its original decision and work. Compute spent rebuilding state is charged separately from unique exposure.
+
+### What the first two screens measured
+
+Both screens preceded the last durable checkpoint. The same 12 scenarios produced 18 direct questions, 23 required computations and 24 verified returns. The closest III.2 observation by update is the reference for each [paired comparison](../../scripts/iii_compositional_health.py). These repeated development prompts are too few for a transfer decision. The historical computation measure here requires a robust result and correct answer together. The endpoint has a separate structural audit.
+
+| Model and update | Clean direct /18 | Unnecessary calls | Required calls /23 | Joint successes /23 | Verified /24 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| III.2 at 50,356 | 11 | 1 | 23 | 16 | 24 |
+| III.3 at 50,365 | 9 | 0 | 18 | 14 | 22 |
+| III.2 at 51,903 | 9 | 0 | 18 | 14 | 24 |
+| III.3 at 51,922 | 9 | 4 | 20 | 14 | 24 |
+
+At the second pair, III.3 gained one reduction and one revised sum and lost both register questions. The four extra calls all came from one time scenario. Its mean marker probability increased from 0.094 at the first III.3 screen to 0.453 at the second. Three of the four direct responses in this scenario had also failed clean retrieval on III.2. Treat these four calls as one linked failure.
+
+Across the 13,000,704 matching natural targets first processed through 52,688, mean training loss was 3.37397 for III.3 and 3.37384 for III.2. In successive windows of 1,600 updates, III.3 opcode loss declined from 0.87362 to 0.46344 and routing loss from 0.54953 to 0.51264. Label counts and task mix changed between windows. These measurements describe optimization. They establish neither improved transfer nor futility. Keep the original curriculum and decision rules.
+
+### Exact replay investigation
+
+After swap stabilized the ordinary reconstruction check failed on rows 473 and 474. On the instrumented second attempt all checked quantities matched for 29 steps. At update 52,337 the procedural objective was 0.20327407121658325 both times. The original gradient norm was 0.9804465770721436 and the replay norm was 0.9804611802101135. Both clipping multipliers were one. Six component norms changed. The strict comparison rejected that replay. Neither attempt added a scheduled application or published weights. The old process had never written its final tensors. Preserve both outcomes and the original journal.
