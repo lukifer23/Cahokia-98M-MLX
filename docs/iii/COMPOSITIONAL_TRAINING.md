@@ -200,3 +200,11 @@ At 01:12:00 UTC the worker reported 53,784 applied, past the first 200 million c
 | III.3 at 53,399 | 10 | 0 | 18 | 14 | 24 | 1.365280 | 1.253967 |
 
 The third check preceded the save. The four unnecessary calls disappeared and register calculations recovered to four out of four. The earlier gains on list and record calculations also disappeared. Both models answered constantly across the three present times. The small Python sample was 1.82% worse than the nearby control, while pooled BPB improved by 0.58%. The registered language tests use the full development documents at a fixed endpoint.
+
+### Interrupted reconstruction
+
+The AC guard stopped row 478 at 01:46:31 UTC on December 23. Its 46 completed samples all showed AC. The new failure sample separately recorded battery operation. Both compute locks released. The [signed stop summary](../figures/iii-compositional-progress.json) distinguishes the original application journal from this interrupted rebuild.
+
+Of 593 positions requiring reconstruction, 405 had been re-executed through 54,127. All 364 text and 41 procedural entries matched the original work, label counts, learning rates and depth. The first 84 numerical summaries matched. The first difference was at 53,807, the same position as on the earlier strict replay. The charge was 483.554 seconds, including 459.707 synchronized seconds. Cumulative III.3 compute through row 478 was 8,571.423 seconds.
+
+The worker published no replacement weights, added no scheduled applications and ran no new development screen. Both roll identities and the original 593 work identities verified after closure. A future reconstruction can start only from the 53,722 checkpoint. The 405 entries remain evidence of charged work. They cannot advance a cursor.

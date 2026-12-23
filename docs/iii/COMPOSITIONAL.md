@@ -1,12 +1,12 @@
 # Cahokia III.3 — Compositional Generalization
 
-**[Power stop on row 476](COMPOSITIONAL_TRAINING.md#power-stop-after-54315).** The worker stopped when AC disconnected. The signed journal ends at 54,315. The latest verified checkpoint at 53,722 covers the third development screen. Both locks were free after closure. Check AC and live status before admission. Preserve the 593 uncovered updates and all charges. Do not reuse a previous decision.
+**[Power stop on row 478](COMPOSITIONAL_TRAINING.md#interrupted-reconstruction).** The AC guard stopped the reconstruction at 01:46:31 UTC on December 23. The applied journal ends at 54,315. Both rolls at 52,689 and 53,722 verified. The 405 entries on the interrupted reconstruction ticket produced no checkpoint. All 593 positions still require recovery with stable AC and a fresh inspected decision. Both locks released. Check live status before admission.
 
 [Recovery through 52,688](COMPOSITIONAL_TRAINING.md#physical-reconstruction) was verified on row 475. All 381 scheduled updates matched the seal, and 29 matched every original numerical summary. Preserve both records.
 
 [Qualification passed](COMPOSITIONAL_TRAINING.md#qualification-at-49289) on row 470. The operator authorized a single matched successor on December 22, 2026 at 21:02:20 UTC. [Deliberation](DELIBERATION_RESULTS.md) remains closed. Both compute locks were free at the original III.2 handoff. The verified ledger through 465 had digest `685655831bbe1292771746bb111d6f8ebea97844ddb2789445d3e98468c74c8f`. The incoming campaign had 244,342.262 broad seconds and 173,991.795 other seconds left, including 26,314.477 data seconds.
 
-[Prospective protocol](COMPOSITIONAL_PROTOCOL.md) · [Curriculum and packing](COMPOSITIONAL_DATA.md) · [Admission policy](../../scripts/compositional/policy.py) · [Verified source](../../scripts/compositional/custody.py)
+[Prospective protocol](COMPOSITIONAL_PROTOCOL.md) · [Curriculum and packing](COMPOSITIONAL_DATA.md) · [Admission policy](../../scripts/compositional/policy.py) · [Verified source](../../scripts/compositional/custody.py) · [Independent public review](OPERATIONS.md#independent-public-review)
 
 The [accepted distribution](COMPOSITIONAL_DATA.md#realized-material) passed the real packing, exclusion, coverage and text-order audits. The preparation and qualification executable is [23d7e6e](https://github.com/lukifer23/Cahokia-98M-MLX/commit/23d7e6ebed6097b6cbe15afeac5650217064c2b9), with preparation amendment `541b65e6e0b75252bf73eceadef397fefd7c664df7dddbcdf4a5e5e2c6df9bdc`. Rows 466 and 467 together cost 121.077 seconds. This is the same release and time allowance.
 

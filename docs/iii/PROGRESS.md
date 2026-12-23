@@ -2,7 +2,7 @@
 
 ## III.3 Compositional Generalization
 
-[Current handoff and authority](COMPOSITIONAL.md) · [Training and the initial paired assessment](COMPOSITIONAL_TRAINING.md) begin at the migrated 49,161 origin. Qualification through 49,289 counted 128 applications once. [Reconstruction after the guard stop](COMPOSITIONAL_TRAINING.md#physical-reconstruction) closed row 475 at 52,688. It restored the registered exposure with a documented numerical difference. The next registered boundaries are 62,761 and 76,369. The closed III.2 endpoint is a frozen comparator.
+[Current handoff and authority](COMPOSITIONAL.md) · [Training and the initial paired assessment](COMPOSITIONAL_TRAINING.md) begin at the migrated 49,161 origin. Qualification through 49,289 counted 128 applications once. [Reconstruction after the guard stop](COMPOSITIONAL_TRAINING.md#physical-reconstruction) closed row 475 at 52,688. It restored the registered exposure with a documented numerical difference. [Two AC interruptions](COMPOSITIONAL_TRAINING.md#interrupted-reconstruction) left the 54,315 journal beyond the last save at 53,722 on row 478. The next registered boundaries are 62,761 and 76,369. The closed III.2 endpoint is a frozen comparator.
 
 ## III.2 Deliberation
 

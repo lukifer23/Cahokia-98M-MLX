@@ -193,3 +193,33 @@ class Observations(TestCase):
             bad = deepcopy(self.series)
             bad["stops"][2]["periodic"][0]["false"] += 1
             status.verify_series(resign(bad))
+
+    def test_interrupted_reconstruction_preserves_scope_and_battery_observation(self):
+        r = next(t for t in self.series["stops"] if t["id"] == 478)
+        q = next(t for t in self.series["stops"] if t["id"] == 476)
+        self.assertTrue(r["ac"])
+        a = r["abandoned"]
+        self.assertIs(a["on_ac"], False)
+        self.assertEqual((a["positions"], a["through"], a["count"]), (0, 54127, 405))
+        self.assertEqual((a["exact"], a["first_difference"]), (84, 53807))
+        self.assertEqual(a["streams"], dict(text=364, event=41))
+        self.assertEqual(r["pending"], 593)
+        self.assertEqual(r["checkpoint"], q["checkpoint"])
+        self.assertEqual(a["changes"]["loss"], 320)
+        self.assertEqual(a["changes"]["gradient_norm"], 321)
+        doc = (report.FIGURES.parent / "iii/COMPOSITIONAL_TRAINING.md").read_text()
+        for seconds in (r["seconds"], a["synchronized"]):
+            self.assertIn(f"{seconds:,.3f}", doc)
+        for key, wrong in (
+            ("on_ac", True),
+            ("positions", 405),
+            ("count", 593),
+            ("through", 54315),
+            ("work", r["schedule"]),
+            ("exact", 405),
+        ):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                bad = deepcopy(self.series)
+                t = next(t for t in bad["stops"] if t["id"] == 478)
+                t["abandoned"][key] = wrong
+                status.verify_series(resign(bad))

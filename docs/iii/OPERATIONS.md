@@ -12,6 +12,35 @@ The reporting checkout can verify [public aggregates](../figures/README.md#iii3-
 
 With compute idle, the original home and both locks available, add `--private` to reconstruct the aggregate from the signed work schedule, control journals and receipts. The closing verification separately regenerates the training material from source. Never use an aggregate to restore a checkpoint.
 
+### Independent public review
+
+Use a clean checkout at the commit being reviewed. Record `git rev-parse HEAD` and compare it with the [executable history](COMPOSITIONAL.md#recovery). The reporting checkout advances between worker revisions. Each closed report identifies its own source, release and ledger prefix.
+
+Start at the [registered criteria](COMPOSITIONAL_PROTOCOL.md) and [decision implementation](../../scripts/compositional/judgement.py). Compare the [realized data](COMPOSITIONAL_DATA.md#realized-material) with the [supervised fields](../../scripts/compositional/teacher.py). For the interruptions, examine the [restricted scopes](../../scripts/compositional/reconstitution.py), [numerical journals](../../scripts/iii_compositional_recovery.py) and [two loss histories](COMPOSITIONAL_TRAINING.md#physical-reconstruction). The [progress observations](../figures/iii-compositional-progress.json) cover sampled times. The ledger includes unsuccessful tickets as well as successful ones.
+
+The following commands require the frozen Python environment and public checkout only. They validate the registered aggregate digests, cross-check each report and reproduce every byte of the JSON. The tests exercise reporting, figure generation, custody, recovery and rejection of inconsistent evidence.
+
+```sh
+uv run --frozen python - <<'PY'
+import json
+from scripts import iii_compositional_report as report
+
+for stage in report.PUBLISHED:
+    record = report.public(stage)
+    actual = json.dumps(record, indent=2, sort_keys=True, allow_nan=False) + "\n"
+    path = report.FIGURES / f"iii-compositional-{stage}.json"
+    if path.read_bytes() != actual.encode():
+        raise SystemExit(f"Report differs from {path}")
+    print(stage, record["identity"])
+PY
+uv run --frozen python -m unittest \
+  tests.iii.test_compositional_report tests.iii.test_compositional_figures \
+  tests.iii.test_compositional_progress tests.iii.test_compositional_storage \
+  tests.iii.test_compositional_recovery
+```
+
+These checks establish internal consistency. Independent confirmation of the gradients, parameter states, work identities and original model outputs requires the private campaign on the training machine with both locks free. Keep it out of public review checkouts. The small development screens reuse linked questions. Only the prespecified endpoint tests can support a transfer claim.
+
 ### III.3 rolling generations and storage
 
 To verify the [closed inventories](../figures/iii-compositional-storage.json) use `uv run --frozen python -m scripts.iii_compositional_report storage`. Each observation reconciles two complete rolling generations against the publication chain, the historical control, storage by unique inode and the original job's minimum measured free space. The incoming fork is linked to the original migrated tensor files. The review worker pins the final checkpoint before native assessment. A reading taken at training closure can therefore precede the endpoint link.
@@ -34,7 +63,7 @@ A failed ledger row with a signed failure has already closed. The next proposal 
 
 For ordinary replay the worker restores the last complete state. It recomputes each recorded update with the same work, stream, depth and learning-rate fraction. It checks exposure, losses, gradient groups, norm and clipping exactly. The existing application times and periodic-review clock remain in force. A reconstructed save at the original journal head must carry its original digest. Only later applications extend the trajectory. A second interruption before that save preserves the same suffix.
 
-During a job the reporting checkout can reproduce the observations from archived files with `--saved`. It retains the published stop records. With compute idle, add `--stopped 471 472 476` to reconstruct the stops from private failures, restorations, journals and publications. This also verifies the third health screen and its original controls. The signed end of each application journal must agree with the next decision and the subsequent reconstructed save. See the [progress checks](../../scripts/iii_compositional_progress.py) and [training replay](../../scripts/iii_compositional_report.py).
+During a job the reporting checkout can reproduce the observations from archived files with `--saved`. It retains the published stop records. With compute idle, add `--stopped 471 472 476 478` to reconstruct the stops from private failures, restorations, journals and publications. This also verifies the third health screen and its original controls. The signed end of each application journal must agree with the next decision and the subsequent reconstructed save. See the [progress checks](../../scripts/iii_compositional_progress.py) and [training replay](../../scripts/iii_compositional_report.py).
 
 ### Reconstructing the 52,307 checkpoint suffix
 
@@ -51,8 +80,9 @@ During a job the reporting checkout can reproduce the observations from archived
 Row 476 [stopped on AC loss](COMPOSITIONAL_TRAINING.md#power-stop-after-54315). After power returned, row 477 verified both saved generations and the next loss at 53,722. It reproduced the recorded summaries through 53,806. On 53,807 both forward losses were 0.493455171585083. Gradient norm changed from 2.7592451572418213 to 2.7592551708221436. The clip multiplier changed from 0.36241795962763 to 0.362416644380897. The equality gate stopped that attempt after 118.742 seconds. No new application or save was recorded.
 
 * Preserve the complete journal, the 52,689 and 53,722 rolls until normal rotation, the failed attempt and the prior recovery. Keep AC connected. Verify the 477 ledger prefix and both locks. The prior executable remains pinned for replay.
-* Use `power-scope` on the new registered source, inspect the exact revision, [bounded interval](../../scripts/compositional/reconstitution.py), predecessor and two failure digests. Only that digest can be used with `authorize-power --approve`. Confirm all four changed source files concern operational admission, evidence and replay. The prior five fixed-state gradient comparisons are preserved and are not repeated.
+* Registration is complete. The `power-scope` inspection covered the exact revision, [bounded interval](../../scripts/compositional/reconstitution.py), predecessor and two failure digests. The `authorize-power --approve` decision is spent. All four changed source files concern operational admission, evidence and replay. The prior five fixed-state gradient comparisons are preserved and are not repeated.
 * With native power and resource checks satisfied, inspect `propose train --seconds 1800`. The dedicated reconstruction must specify 54,315 as both start and end, no new scheduled applications and exactly 593 old work identities. Use a fresh job approval. Require the same work, depth, counts, schedule and clipping rule as on row 476. Preserve both sets of numerical observations. Require a covering save, a checked rolling pair and an independent reload before continuing at 54,316.
+* If the AC guard interrupts reconstruction before any save, preserve the [failed numerical journal](COMPOSITIONAL_TRAINING.md#interrupted-reconstruction). Match it to the corresponding prefix of row 476 and verify both generations, the unchanged 593-position boundary and absence of any pending publication. When AC is stable, a fresh decision covers the same complete interval from the last durable weights. No partial journal is a restorable model. Never reuse a ticket or choose among reconstructions by loss.
 * The resource guard still stops on loss of AC. The new monitor additionally captures its latest sample on failure. This does not grant any right to run on battery power. No trajectory, horizon, material, model, optimizer, scientific test or compute reserve changed.
 
 ## Running III.2

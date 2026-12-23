@@ -29,7 +29,7 @@ THROUGH = {"qualification": policy.COVER, "midpoint": policy.SLICES[0], "trainin
 JOBS = {"material": "prepare", "origin": "baseline", "native": "review"}
 
 
-JOBS["recovery"] = "train"
+JOBS["recovery"] = JOBS["power"] = "train"
 
 
 def require(condition, detail):
@@ -90,6 +90,10 @@ def stopped(row, plan, failure):
 
         require(failure["error"] == "LimitExceeded", "invalid power stop")
         record.update(fault="AC disconnected", periodic=[])
+        if "reconstitution" in plan:
+            from scripts.iii_compositional_recovery import abandoned
+
+            record["abandoned"] = abandoned(folder, plan, failure)
         for step in steps:
             if not step["health"]:
                 continue
@@ -477,6 +481,7 @@ def training(x, through):
             early=screens.early(suffix, controls),
             effective_early=screens.early(numerical, controls)["candidate"],
             recovery=published("recovery")["identity"],
+            power=published("power")["identity"],
         )
     streams = progress.streams(numerical)
     seconds = sum(r["times"]["synchronized_seconds"] for r in streams.values())
@@ -653,10 +658,17 @@ RECOVERY_REVISION = "dcbed7de19404176ebc48dca3b5283f51f38506c"
 RECOVERY_SOURCE = "a70c843ee0c2fb819eda296dedf16b358828daf562a18bea62c983349b3bf398"
 
 
+POWER_WINDOW = "b44803e7d38fb2769d12c7480433e0f44e82de0ad8158538e5b725befced03ef"
+POWER_REVISION = "e7fdea34a2d118768ec8fbd75e844859cce45bbc"
+POWER_SOURCE = "943eb38fafcdffced0dcdd2974a834ee942268db2ae8546fa70769bb715faa9b"
+
+
 def executable(ledger):
     if ledger <= reconstitution.LAST:
         return WINDOW, REVISION, SOURCE
-    return RECOVERY_WINDOW, RECOVERY_REVISION, RECOVERY_SOURCE
+    if ledger <= reconstitution.POWER.replay:
+        return RECOVERY_WINDOW, RECOVERY_REVISION, RECOVERY_SOURCE
+    return POWER_WINDOW, POWER_REVISION, POWER_SOURCE
 
 
 def verify_accounting(t, job):
@@ -1317,10 +1329,10 @@ def validate_report(obj, stage):
             )
         if stage in THROUGH:
             verify_training(d, t, stage)
-        elif stage == "recovery":
+        elif stage in ("recovery", "power"):
             from scripts import iii_compositional_recovery as reconstruction
 
-            reconstruction.verify(d, t)
+            reconstruction.verify(d, t, reconstruction.interval(stage))
         elif stage in ("origin", "native"):
             verify_native(d, job)
         else:
@@ -1332,7 +1344,7 @@ PUBLISHED = {
     "material": "48462b111a61aeab5bbbfdf60c20a17b9c421d342bde34e1506c2d501f2fd4f0",
     "origin": "eef317667b5f44a3cb1c08af287fe1026b88137e0b788c5040624d238d0642b4",
     "qualification": "95838d6b6c3538a80ab365a4e2733b08339a4472f392bb1e51c2bdd09adf7148",
-    "progress": "d300aebcec9233a6a29e60893bb05d9782215e86444a955f1d5aafea3f8be0f2",
+    "progress": "942c943e92d97f17295ecadee37850dd530adde53aecae558c16816279c6820a",
     "storage": "83ac2120bc06eddd4df91b2a6e3900d481faa3e02bca8d5388a3224dcbf4c905",
     "recovery": "ad14f139217a840437fc8bdf13b83c9f0d02b67bb1b4b46a7b2c2c2fd77e11fa",
 }
@@ -1357,17 +1369,16 @@ def public(stage):
 def rebuild(rows, w, x, stage):
     if stage in THROUGH:
         tail, d = training(x, THROUGH[stage])
-    elif stage == "recovery":
+    elif stage in ("recovery", "power"):
         from scripts import iii_compositional_recovery as reconstruction
 
-        tail, d = reconstruction.collect(x)
+        tail, d = reconstruction.collect(x, reconstruction.interval(stage))
     else:
         job = JOBS[stage]
         tail = x.history.done[job]
         d = preparation(x) if stage == "material" else native(x, job)
     info = accounting(rows, tail)
-    if tail <= reconstitution.LAST:
-        w = release.preparation()
+    w = release.registration_at(w, tail)
     return validate_report(
         sign(
             wire(

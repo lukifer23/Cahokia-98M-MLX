@@ -211,6 +211,18 @@ def verify_stops(rows, items):
                 health.verify(s, health.historical())
                 require(prior < s["update"] < r["applied"], "misplaced periodic screen")
                 prior = s["update"]
+        if (
+            i > report.reconstitution.POWER.replay
+            and r["start"] == r["goal"] == report.reconstitution.POWER.applied
+        ):
+            from scripts.iii_compositional_recovery import verify_abandoned
+
+            require("abandoned" in r, "missing interrupted physical journal")
+            original = next((x for x in rows if x["id"] == report.reconstitution.POWER.stop), None)
+            require(original is not None, "missing original AC stop")
+            verify_abandoned(r, original)
+        else:
+            require("abandoned" not in r, "unexpected physical journal")
         if previous is not None:
             require(i > previous["id"], "out of order stops")
             if i == previous["id"] + 1:

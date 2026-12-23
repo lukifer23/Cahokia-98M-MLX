@@ -1,6 +1,6 @@
 # Cahokia · Recurrent language modeling on Apple Silicon
 
-**[III.3 Compositional Generalization](docs/iii/COMPOSITIONAL.md)** is the current study. It tests whether redesigned examples and full-length program supervision improve transfer with the same model and text stream. [Inference paths](docs/architecture.md#cahokia-iii3) · [Teacher and curriculum](docs/iii/COMPOSITIONAL_DATA.md) · [Training evidence](docs/iii/COMPOSITIONAL_TRAINING.md)
+**[III.3 Compositional Generalization](docs/iii/COMPOSITIONAL.md)** is the current study. It tests whether redesigned examples and full-length program supervision improve transfer with the same model and text stream. [Inference paths](docs/architecture.md#cahokia-iii3) · [Teacher and curriculum](docs/iii/COMPOSITIONAL_DATA.md) · [Training evidence](docs/iii/COMPOSITIONAL_TRAINING.md) · [Independent review](docs/iii/OPERATIONS.md#independent-public-review)
 
 ## Previous results
 

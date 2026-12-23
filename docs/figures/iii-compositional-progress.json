@@ -1,5 +1,5 @@
 {
-  "identity": "d300aebcec9233a6a29e60893bb05d9782215e86444a955f1d5aafea3f8be0f2",
+  "identity": "942c943e92d97f17295ecadee37850dd530adde53aecae558c16816279c6820a",
   "observations": [
     {
       "applied": 49297,
@@ -981,6 +981,75 @@
       "tail_digest": "e6bd8f3ad75d361d15672966a0cf5ae984e5f1b713489e3f1a688aa6bcff721e",
       "thermal": 0,
       "window": "bcb00c416cd8577a5d04db801a79b12ae174946273f7eed9188c39f3dd63c3c2"
+    },
+    {
+      "abandoned": {
+        "changes": {
+          "clip_multiplier": 320,
+          "gradient_groups": 321,
+          "gradient_norm": 321,
+          "loss": 320,
+          "losses": 320
+        },
+        "count": 405,
+        "exact": 84,
+        "first_difference": 53807,
+        "journal": "302ef8896793da0f46b3f988fe3a4dbd3fc0d83d992fd823cf63b84d1b4a44db",
+        "on_ac": false,
+        "positions": 0,
+        "streams": {
+          "event": 41,
+          "text": 364
+        },
+        "synchronized": 459.7070710469998,
+        "through": 54127,
+        "work": "3744e2192079a303830e3e66f138be13018a176057c24c221d0c8faa59d3a64e"
+      },
+      "ac": true,
+      "allocated": 39165284352,
+      "applied": 54315,
+      "checkpoint": "de7d2542633341ee3fd0d4b7dbd85768963980ececf03c025559187c056073f5",
+      "continuity": "4502f133681e436aba24c99b35ddfe0406074bbe660c7eb7fc8fd7cfd11e60d3",
+      "decision": "f7392dbb2f870ee3783ac6a2f438276c46bf65aaf9f884e433114cff76b41a65",
+      "durable": 53722,
+      "error": "LimitExceeded",
+      "evidence": "1896b2acfbc0dd3502918c6d0fe6d02b90050aa27fcfd04eb0d74eca17071b72",
+      "fault": "AC disconnected",
+      "finish_utc": "2026-12-23T01:46:31.968548+00:00",
+      "first_swap_mib": 1847.62,
+      "forecast": 44991370752,
+      "free": 109746053120,
+      "goal": 54315,
+      "id": 478,
+      "job": "train",
+      "last_two_swap_mib": [
+        1823.62,
+        1823.62
+      ],
+      "max_swap_mib": 1847.62,
+      "maximum": 1800,
+      "minimum_free_percent": 55,
+      "minimum_speed": 100,
+      "outcome": "failed",
+      "pending": 593,
+      "periodic": [],
+      "phase": "iii-train",
+      "prior": "0caae6d114d9af609758f1cb6975e27d858a0e517e98d138388ad5f05c7b0767",
+      "reserve": 22800,
+      "restore_seconds": 1.377973499998916,
+      "restored": "de7d2542633341ee3fd0d4b7dbd85768963980ececf03c025559187c056073f5",
+      "sampled_memory": 2622621795,
+      "samples": 46,
+      "schedule": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "seconds": 483.55434179099757,
+      "serialized": [],
+      "source": "e7fdea34a2d118768ec8fbd75e844859cce45bbc",
+      "start": 54315,
+      "start_utc": "2026-12-23T01:38:28.412052+00:00",
+      "swap_growth_mib": 0.0,
+      "tail_digest": "e6bd8f3ad75d361d15672966a0cf5ae984e5f1b713489e3f1a688aa6bcff721e",
+      "thermal": 0,
+      "window": "b44803e7d38fb2769d12c7480433e0f44e82de0ad8158538e5b725befced03ef"
     }
   ],
   "version": "compositional-status-v1"

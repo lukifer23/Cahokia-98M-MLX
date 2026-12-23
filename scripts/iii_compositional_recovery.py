@@ -47,9 +47,106 @@ def interim(x):
     )
 
 
-def collect(x):
-    actual = repair.audit(x)
-    original = repair.original(x)
+def interval(stage):
+    return {"recovery": repair.PRESSURE, "power": repair.POWER}[stage]
+
+
+def abandoned(folder, plan, failure):
+    """A failed reconstruction has no scientific successor, even if its journal is long."""
+    from cahokia.iii.manager import receipts
+
+    section = repair.interval_for(plan)
+    i = failure["ledger"]
+    root = folder / "reexecution"
+    path = root / "steps" / f"{i}.jsonl"
+    before = list(receipts(folder / "steps" / f"{section.stop}.jsonl"))[
+        -(section.applied - section.saved) :
+    ]
+    rows = list(receipts(path))
+    sample = failure["latest_sample"]
+    b = plan["boundary"]
+    require(
+        section == repair.POWER
+        and failure["detail"] == "AC disconnected"
+        and sample["on_ac"] is False
+        and failure["samples"][-1]["at"] < sample["at"]
+        and not (root / f"{i}.json").exists()
+        and not (root / f"{i}-state.json").exists()
+        and fingerprint(b) == section.boundary
+        and b["tail"] == [r["identity"] for r in before]
+        and fingerprint([r["work"] for r in before]) == section.work
+        and path.resolve() == path
+        and 0 < len(rows) < len(before)
+        and rows[0]["previous"] == before[0]["previous"]
+        and all(
+            v["ledger"] == i
+            and v["decision"] == plan["identity"]
+            and v["original"] == before[j]["identity"]
+            and v["update"] == section.saved + j + 1
+            for j, v in enumerate(rows)
+        ),
+        "wrong interrupted physical journal",
+    )
+    summary = repair.compare_all(before[: len(rows)], rows, spec.config())
+    return dict(
+        through=rows[-1]["update"],
+        journal=rows[-1]["identity"],
+        count=len(rows),
+        positions=0,
+        work=section.work,
+        on_ac=sample["on_ac"],
+        synchronized=summary["synchronized"],
+        streams=dict(Counter(v["stream"] for v in rows)),
+        exact=summary["exact"],
+        first_difference=summary["first_difference"],
+        changes=summary["changed"],
+    )
+
+
+def verify_abandoned(row, prior):
+    section = repair.POWER
+    a = row["abandoned"]
+    end = a["through"]
+    n = end - section.saved
+    text = status.position(end).text_steps - status.position(section.saved).text_steps
+    require(
+        row["fault"] == "AC disconnected"
+        and row["job"] == "train"
+        and row["start"] == row["applied"] == row["goal"] == section.applied
+        and row["durable"] == section.saved
+        and row["schedule"] == fingerprint([])
+        and row["maximum"] == repair.SECONDS
+        and row["serialized"] == []
+        and row["periodic"] == []
+        and row["restored"] == row["checkpoint"]
+        and row["id"] > section.replay
+        and prior["id"] == section.stop
+        and all(prior[k] == row[k] for k in ("checkpoint", "continuity", "tail_digest", "pending"))
+        and a["on_ac"] is False
+        and a["positions"] == 0
+        and 0 < n == a["count"] < row["pending"]
+        and a["work"] == section.work
+        and SHA.fullmatch(a["journal"])
+        and a["streams"] == dict(text=text, event=n - text)
+        and 0 < a["synchronized"] < row["seconds"]
+        and set(a["changes"]) <= set(repair.NUMERICAL)
+        and all(0 < k <= n - a["exact"] for k in a["changes"].values())
+        and 0 <= a["exact"] <= n
+        and n - a["exact"] <= sum(a["changes"].values())
+        and (
+            (not a["changes"] and a["first_difference"] is None)
+            or (
+                a["changes"]
+                and section.saved < a["first_difference"] <= section.saved + a["exact"] + 1
+            )
+        ),
+        "inconsistent interrupted reconstruction",
+    )
+
+
+def collect(x, section=repair.PRESSURE):
+    actual = repair.audit(x, section)
+    original = repair.original(x, section)
     ledger = actual[-1]["ledger"]
     p = x.history.attempts[ledger]
     d = release.evidence(ledger, p)["data"]
@@ -112,12 +209,16 @@ def collect(x):
         intervals.append(dict(first=a[0]["update"], last=a[-1]["update"], **streams))
     return ledger, dict(
         intervals=intervals,
-        interim=interim(x),
+        **(
+            dict(interim=interim(x))
+            if section == repair.PRESSURE
+            else dict(recovery=report.public("recovery")["identity"])
+        ),
         ledger=ledger,
-        through=repair.APPLIED,
+        through=section.applied,
         prior=p["boundary"]["checkpoint"],
         checkpoint=d["checkpoint"],
-        work=repair.WORK,
+        work=section.work,
         proof=record["identity"],
         chain=d["chain"],
         journal=record["journal"],
@@ -137,9 +238,7 @@ def collect(x):
     )
 
 
-def verify(d, accounting):
-    rows = {x["id"]: x for x in accounting["attempts"]}
-    job = rows[d["ledger"]]
+def verify_first(d, rows):
     health.check_series(d["interim"])
     require(
         d["interim"]["through"] == repair.APPLIED
@@ -163,6 +262,51 @@ def verify(d, accounting):
         and rows[475]["prior"] == repair.PREFIX,
         "different interrupted prefix",
     )
+
+
+def verify_second(d, rows, accounting):
+    prior = report.public("recovery")
+    t = prior["accounting"]
+    a = repair.POWER
+    stop, replay = rows[a.stop], rows[a.replay]
+    require(
+        d["recovery"] == prior["identity"]
+        and "interim" not in d
+        and accounting["attempts"][: len(t["attempts"])] == t["attempts"]
+        and stop["prior"] == t["after"]["digest"]
+        and stop == next(v for v in report.public("progress")["stops"] if v["id"] == a.stop)
+        and stop["fault"] == "AC disconnected"
+        and stop["restored"] == prior["data"]["checkpoint"]
+        and [stop["evidence"], replay["evidence"]] == list(repair.POWER_FAILURES)
+        and replay["error"] == "ArithmeticError"
+        and replay["serialized"] == []
+        and replay["restored"] == d["prior"]
+        and replay["start"] == a.applied
+        and all(
+            r["checkpoint"] == d["prior"]
+            and r["continuity"] == d["chain"]
+            and r["tail_digest"] == stop["tail_digest"]
+            and r["applied"] == a.applied
+            and r["durable"] == a.saved
+            and r["pending"] == a.applied - a.saved
+            for r in (stop, replay)
+        )
+        and rows[a.replay + 1]["prior"] == repair.POWER_PREFIX,
+        "different power stop, predecessor or pending work",
+    )
+
+
+def verify(d, accounting, section=repair.PRESSURE):
+    rows = {x["id"]: x for x in accounting["attempts"]}
+    job = rows[d["ledger"]]
+    if section == repair.PRESSURE:
+        verify_first(d, rows)
+    elif section == repair.POWER:
+        verify_second(d, rows, accounting)
+    else:
+        raise ValueError("unknown interval")
+    old = rows[section.stop]
+    n = section.applied - section.saved
     require(
         job["reason"] == "reconstitution"
         and job["id"] == accounting["tail"]
@@ -173,15 +317,15 @@ def verify(d, accounting):
         == job["durable"]
         == job["applied"]
         == d["through"]
-        == repair.APPLIED
+        == section.applied
         and d["positions"] == 0
-        and job["reconstructed"] == 381
+        and job["reconstructed"] == n
         and job["schedule"] == fingerprint([])
-        and d["work"] == repair.WORK
+        and d["work"] == section.work
         and job["restored"] == d["prior"] == old["checkpoint"]
         and job["checkpoint"] == d["checkpoint"] != d["prior"]
         and len(job["saves"]) == 1
-        and job["saves"][0] == [repair.APPLIED, job["save_seconds"]]
+        and job["saves"][0] == [section.applied, job["save_seconds"]]
         and 0 < job["save_seconds"] < job["seconds"]
         and all(
             SHA.fullmatch(v)
@@ -195,18 +339,17 @@ def verify(d, accounting):
             ]
         )
         and d["journal"] != d["chain"]
-        and d["natural"] == status.targets(repair.APPLIED)
-        and d["next"]["schedule"] == list(status.position(repair.APPLIED).next(spec.config()))
+        and d["natural"] == status.targets(section.applied)
+        and d["next"]["schedule"] == list(status.position(section.applied).next(spec.config()))
         and d["next"]["fraction"] == 1
         and 0 < d["next"]["loss"] < float("inf"),
         "wrong reconstructed save",
     )
-    n = repair.APPLIED - repair.SAVED
     v = d["exposure"]
     teacher.validate_counts(v)
     require(
-        v["natural"] == 343 * 4096
-        and v["rows"] == 38 * 16
+        v["natural"] == (n - section.events) * 4096
+        and v["rows"] == section.events * 16
         and {k: x["n"] for k, x in d["original"].items()}
         == {k: x["n"] for k, x in d["actual"].items()}
         and 0 <= d["movement"]["changed"] <= d["movement"]["n"],
@@ -224,7 +367,7 @@ def verify(d, accounting):
     limits = Counter()
     for k, shape in inventory.items():
         limits[k.split(".")[0]] += prod(shape)
-    require([p["update"] for p in d["probes"]] == list(repair.PROBES), "missing fixed-state test")
+    require([p["update"] for p in d["probes"]] == list(section.probes), "missing fixed-state test")
     for pair in d["probes"]:
         counts = Counter()
         for name, values in pair["by_tensor"].items():
@@ -262,7 +405,7 @@ def verify(d, accounting):
         and max(changed.values(), default=0) <= n - summary["exact"] <= sum(changed.values())
         and all(
             (v["first"] is None) == (v["count"] == 0)
-            and (not v["count"] or repair.SAVED < v["first"] <= repair.APPLIED - v["count"] + 1)
+            and (not v["count"] or section.saved < v["first"] <= section.applied - v["count"] + 1)
             for v in d["changes"].values()
         )
         and summary["first_difference"]
@@ -272,8 +415,8 @@ def verify(d, accounting):
         "incorrect timing or scientific mismatch count",
     )
     for j, group in zip(range(0, n, 50), d["intervals"], strict=True):
-        first = repair.SAVED + j + 1
-        last = min(first + 49, repair.APPLIED)
+        first = section.saved + j + 1
+        last = min(first + 49, section.applied)
         text = status.position(last).text_steps - status.position(first - 1).text_steps
         require(
             (group["first"], group["last"]) == (first, last)
@@ -281,7 +424,7 @@ def verify(d, accounting):
             and group["event"]["n"] == last - first + 1 - text,
             "lost trajectory interval",
         )
-    for stream, count in (("text", 343), ("event", 38)):
+    for stream, count in (("text", n - section.events), ("event", section.events)):
         part = summary["streams"][stream]
         require(
             part["n"] == count and 0 <= part["clip_switches"] <= part["multiplier"]["changed"],
@@ -326,35 +469,37 @@ def verify(d, accounting):
 
 def numerical_path(x, suffix):
     """Use actual lost-state replacement measurements, keeping the original timing per position."""
-    if suffix[-1]["update"] <= repair.SAVED:
-        return suffix
-    actual = repair.audit(x)
-    published = report.public("recovery")
-    data = published["data"]
-    require(
-        data["journal"] == actual[-1]["identity"]
-        and data["actual"] == report.measured(actual)
-        and data["original"] == report.measured(repair.original(x)),
-        "numerical records changed",
-    )
     output = list(suffix)
-    for r in actual:
-        i = r["update"] - spec.BASE - 1
-        old = suffix[i]
+    for stage in ("recovery", "power"):
+        section = interval(stage)
+        if suffix[-1]["update"] <= section.saved:
+            continue
+        actual = repair.audit(x, section)
+        data = report.public(stage)["data"]
         require(
-            old["identity"] == r["original"] and ("movement" in old) == ("movement" in r),
-            "applied position differs",
+            data["journal"] == actual[-1]["identity"]
+            and data["actual"] == report.measured(actual)
+            and data["original"] == report.measured(repair.original(x, section)),
+            "numerical records changed",
         )
-        # Output rows are for summary statistics only. They carry no signed identity.
-        values = {k: r[k] for k in (*repair.NUMERICAL, "movement") if k in r}
-        observation = dict(old, **values)
-        del observation["identity"]
-        output[i] = observation
+        for r in actual:
+            i = r["update"] - spec.BASE - 1
+            old = output[i]
+            require(
+                old.get("identity") == r["original"] and ("movement" in old) == ("movement" in r),
+                "position differs or has been replaced twice",
+            )
+            # These combinations have no signed identity. Only used for summary statistics.
+            values = {k: r[k] for k in (*repair.NUMERICAL, "movement") if k in r}
+            observation = dict(old, **values)
+            del observation["identity"]
+            output[i] = observation
     return output
 
 
-def continued(d, t):
-    prior = report.public("recovery")
+def link_restart(d, t, stage):
+    section = interval(stage)
+    prior = report.public(stage)
     a = prior["accounting"]["attempts"]
     r = prior["data"]
     tail = prior["accounting"]["tail"]
@@ -366,17 +511,25 @@ def continued(d, t):
         and len(saved) == 1
         and saved[0]["state"] == r["checkpoint"]
         and saved[0]["chain"] == r["chain"]
-        and saved[0]["update"] == repair.APPLIED
+        and saved[0]["update"] == section.applied
         and saved[0]["parent"] == r["prior"]
         and first["checkpoint"] == r["checkpoint"]
         and first["tensors"] == r["tensors"]
-        and first["first"] == repair.APPLIED + 1
+        and first["first"] == section.applied + 1
         and first["prior_chain"] == r["chain"]
         and first["scheduled"] == r["next"]
-        and d["recovery"] == prior["identity"]
-        and d["early"] == r["interim"]["early"]
-        and d["periodic"][:2] == r["interim"]["periodic"],
+        and d[stage] == prior["identity"],
         "missing physical journal or fresh-process proof",
+    )
+    return r
+
+
+def continued(d, t):
+    link_restart(d, t, "power")
+    r = link_restart(d, t, "recovery")
+    require(
+        d["early"] == r["interim"]["early"] and d["periodic"][:2] == r["interim"]["periodic"],
+        "early loss or periodic record changed",
     )
     for k, old in d["early"]["candidate"][-1].items():
         before, after = r["original"][k], r["actual"][k]
