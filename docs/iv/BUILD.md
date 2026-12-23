@@ -6,6 +6,8 @@
 
 ## Current execution
 
+**Mixed pretraining.** [Qualification](#native-qualification) passed on December 23, 2026 at 04:43 UTC. A new worker restored the checkpoint and applied update 513. The executable is pinned at [bee756a](https://github.com/lukifer23/Cahokia-98M-MLX/tree/bee756a7a5fc53f9b666aa1c6a77c976f89f77a9), lineage `0763b643fad9d1cf58232416ad44d3261236e1a4166c8532094ee7afd5aa3223`. Later reports on main do not change the trainer.
+
 Status comes from `python -m cahokia.iv.campaign` under the frozen environment. The [material](DATA.md#the-procedural-pool), [initial native observations](../figures/iv-engineering.json) and [full-size export test](../../tests/iv/integration.py) cover preparation. The test reloads the fresh model with all optimizer clocks at zero and exercises the CLI in a new process. It does not establish answer quality. Check the private ledger and committed head for actual progress. The latest public observation may be older.
 
 Use the verified interpreter and a **clean detached checkout of the lineage revision**. From that checkout with the original private artifact home, these commands inspect and run the trajectory. `PYTHON` must be the absolute path to the frozen Python 3.12 interpreter. The owner records the package versions and lockfile identity. Never change a running checkout or install into its environment.
@@ -21,6 +23,37 @@ The last command is also the resume command, only after the supervisor, global a
 [The supervisor](../../src/cahokia/iv/run.py) runs one child at a time. A clean restart follows update 32. The first 512 updates count toward the trajectory. Qualification checks finite active gradients, the direct gain and downstream projection, frozen event state over text, real learning, and the restored next microbatch. It selects a single natural target from the measured text and event times, including a conservative allowance for later shapes and overhead. Pretraining keeps 34 hours reserved for reviews, recovery, supervised work and delivery. The supervisor advances on durable boundaries only. An unexpected exit requires inspection of status, ledger, journal and head. No score selects a rolling generation.
 
 [Pretraining and supervised endpoints](../../src/cahokia/iv/delivery.py) retain independently checked files with hard links for tensor custody. An inference bundle includes its own model, BPE, configuration, fixed program interpreter, Python source and lockfile. From a verified bundle use `PYTHONPATH="$PWD/src" "$PYTHON" -m cahokia.iv --interactive` or pass one quoted prompt. Add `--trace`, `--depth 1`, `--utc` and `--elapsed` in seconds as needed. `--complete` requests plain text continuation. No host wall time enters the model. Keep bundles and output private.
+
+## Native qualification
+
+[Measured at update 512](../figures/iv-qualification.json) · [Public checks](../figures/README.md#iv-assembly) · [Exposure selection](../../src/cahokia/iv/course.py)
+
+Rows 39 and 40 applied 448 text batches and 64 event batches, starting from zero. The checkpoint contains 1,835,008 natural targets and 1,024 procedural presentations. All three common optimizer clocks reached 512 and the fourth reached 64. There were no abandoned applications. Fresh processes verified both generations, exact stored state and next-work continuity after updates 32 and 512. The latter generation is `39ab9a59344ae40303021ccd661d773c79b74d22ded54fc428b3bee82fcdb370`. The update 513 work digest matched its recorded successor.
+
+**Early evidence.** On the same 16,985 held-out bytes at depth two, pooled bits per byte went from 4.443 at initialization to 2.707. Python went from 4.810 to 3.059 on just 3,134 bytes. These are small monitoring samples. All other measurements in this table are on successive training batches, before their updates. The writer sees the marker and the reference prefix. False calls and recall use the uncalibrated gate.
+
+| Measured during training | Updates 1–128 | Updates 385–512 |
+| --- | ---: | ---: |
+| Text loss per target | 7.593 | 5.913 |
+| Routing loss per decision | 0.864 | 0.362 |
+| Required calls selected | 45/111 | 89/112 |
+| Unnecessary calls | 46/121 | 24/120 |
+| Action loss per supervised write | 7.084 | 4.657 |
+| Correct first action | 2/111 | 8/112 |
+| Correct writes over all slots | 3/166 | 11/155 |
+
+All required components received gradients. The zero-initialized direct gain had gradient norm 0.11590 on the first event. Its projection went from zero to 0.00004029 on the second. Four natural steps preserved event weights and moments bit for bit. **All 512 updates clipped.** Mean multipliers were 0.373 on text and 0.025 on events. The joint action and decoder groups accounted for 47.8% of mean squared gradient share on events. Only 18/445 first writes and 0/8 eighth writes were right over qualification. Monitor whether binding and writing improve as warmup ends. These observations justify continued training and cannot establish autonomous accuracy.
+
+**Cost.** The trajectory delivered 3,119 natural targets/s across 588.34 synchronized application seconds and 3,042/s over 603.23 charged training seconds. The five serialization and verification intervals, including both origin copies, totaled 3.91 s. Peak MLX allocation in production was 2.62 GiB. The 61 readings showed no thermal warnings or swap growth. Total IV charges reached 4,107.51 s at row 40 after 4,949.81 s elapsed. Warm 1,024-position text updates averaged 1.198 s and 128-position events averaged 0.791 s.
+
+**Selected exposure.** Allowing for longer contexts, the higher event share and 12% overhead, the forecast was 1.713 s per natural batch including intervening events. This left room for 268,480 text batches plus 62,056 events while reserving 34 hours. The resulting pretraining target is 1,099,694,080 natural labels and 992,896 procedural presentations. Qualification is included. These counts are prospective until verified at the endpoint.
+
+| Review | Cumulative natural labels | Planned update |
+| --- | ---: | ---: |
+| Opening development sample | 109,969,408 | 30,683 |
+| Main continuation decision | 283,000,832 | 81,068 |
+| Late review | 769,785,856 | 228,514 |
+| Pretraining endpoint | 1,099,694,080 | 330,536 |
 
 ## Retirement and fresh inputs
 
@@ -68,7 +101,7 @@ Use fresh Muon velocities for eligible block matrices. Start all AdamW moments a
 
 [Available natural work](../figures/iv-corpus.json) covers 1,199,964,160 targets at 30% explanatory or general prose, 20% narrative or dialogue, 15% technical Q&A, 20% permissively labeled Python and 15% quantitative text. A separate 6,623,156 answer targets are available for instruction tuning. See [source limits, encoding and the final 5%](DATA.md#verified-material).
 
-Target 900M–1.1B natural labels subject to measured throughput and quality. Start near 12.5–15% event applications, increase to 20–25% during intensive composition, then consolidate. Progress from 128 toward 1,024 structured positions, and from 1,024 toward 2,048 natural positions with selected longer contexts up to 8,192 only after verified device checks. Record actual trained and effective length separately. Maintain language, numerical reading, direct and computational rehearsal across all phases.
+The [selected schedule](../../src/cahokia/iv/schedule.py) starts at 12.5% event applications, rises to 16.7%, 20% and 25%, then consolidates at 14.3%. Progress from 128 toward 1,024 structured positions, and from 1,024 toward 2,048 natural positions with selected longer contexts up to 8,192 only after verified device checks. Record actual trained and effective length separately. Maintain language, numerical reading, direct and computational rehearsal across all phases.
 
 * Begin with many one-step decisions, including all operations, matched retrieval and abstention. Keep every length present throughout. Balance lengths **within reductions**, including seven plus halt and eight with no halt. Expose the same numbers under changed syntax, requested time, role and operation. Change the first write while maintaining a valid continuation. Include expressions that require an earlier nonfinal register. Use the bounded verifier and counterfactual inputs to check dependence.
 * Mix plain requests with direct numbers, short answers, missing information and corrections. Teach calls without arithmetic keywords and no-calls with them. Separate the semantic question from display choices. In III.3, [literal count alone](../iii/COMPOSITIONAL_DATA.md#realized-material) predicted 74.81% of the route labels. Balance matched routes exactly within each comparable count, syntax and metadata cell. Report cross-validated shortcut rates for the entire stream, including prompt length, count, last literal, opening and their interactions. Keep one world in one fold. Report exclusions and any unavoidable semantic dependence.

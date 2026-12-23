@@ -2,7 +2,7 @@
 
 ## IV Assembly
 
-[Assembly](docs/iv/ASSEMBLY.md) is under active development from a fresh initialization. [Training status](docs/iv/BUILD.md). The implemented model has 98,939,487 trainable scalars. Its [fresh public-source corpus](docs/iv/DATA.md) and 16,384-entry byte vocabulary have been checked. The instruction set skews toward technical and community Q&A. No earlier model, tokenizer, optimizer state or corpus cursor is a dependency. No IV quality rating is available yet.
+[Assembly](docs/iv/ASSEMBLY.md) entered mixed pretraining from a fresh initialization. [Training status](docs/iv/BUILD.md). The implemented model has 98,939,487 trainable scalars. Its [fresh public-source corpus](docs/iv/DATA.md) and 16,384-entry byte vocabulary have been checked. The instruction set skews toward technical and community Q&A. No earlier model, tokenizer, optimizer state or corpus cursor is a dependency. [Engineering qualification](docs/iv/BUILD.md#native-qualification) at 512 updates confirmed optimization and restart. The small held-out language check improved, while first-instruction selection remained weak in training. Autonomous computation, instruction following and effective context remain unestablished.
 
 ## III.3 operator retirement
 

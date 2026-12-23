@@ -1,0 +1,670 @@
+"""Read only committed Assembly work and publish aggregate training diagnostics.
+
+No model loads or inference. Uncommitted applications do not enter exposure.
+"""
+
+import argparse
+from collections import Counter
+from contextlib import closing
+from datetime import datetime, timezone
+import json
+import math
+from pathlib import Path
+import sqlite3
+import statistics
+import zlib
+
+from cahokia.iii.config import fingerprint
+from cahokia.iv.campaign import AUTHORITY, home, read, rows
+from cahokia.iv.corpus import work, NATURAL
+from cahokia.iv.schedule import Cursor, phases
+
+FIGURES = Path(__file__).resolve().parents[1] / "docs" / "figures"
+ZERO = "0" * 64
+
+
+def checked(path, expected=None):
+    d = read(path)
+    h = d.pop("identity")
+    if h != fingerprint(d) or expected and h != expected:
+        raise ValueError("receipt mismatch")
+    return dict(d, identity=h)
+
+
+def stamp(value):
+    return datetime.fromtimestamp(value, timezone.utc).isoformat()
+
+
+class Window:
+    """Keep only counts and sums. A public summary cannot reconstruct a prompt."""
+
+    def __init__(self):
+        self.rows = 0
+        self.stats = Counter()
+        self.labels = Counter()
+        self.losses = Counter()
+        self.signals = Counter()
+        self.components = Counter()
+        self.maxima = Counter()
+        self.samples = Counter()
+        self.displacement = Counter()
+        self.depths = Counter()
+        self.contexts = Counter()
+        self.domains = Counter()
+
+    def observe(self, r):
+        self.rows += 1
+        self.labels.update(r["counts"])
+        self.signals.update(r["signals"])
+        self.depths[str(r["depth"])] += 1
+        self.contexts[str(r["context"])] += 1
+        if r["domain"]:
+            self.domains[r["domain"]] += 1
+        s = self.stats
+        s.update(
+            {k: r[k] for k in ("loss", "optimizer", "synchronized", "cold", "preclip", "clip")}
+        )
+        s["clipped"] += int(r["clip"] < 1)
+        s["cold_seconds"] += r["synchronized"] * r["cold"]
+        s["max_norm"] = max(s["max_norm"], r["preclip"])
+        s["peak"] = max(s["peak"], r["peak"])
+        s["inactive"] += int(r.get("inactive_verified", False))
+        for k, v in r["losses"].items():
+            self.losses[k] += v * r["counts"][k]
+        for k, v in r["gradients"].items():
+            self.components[k] += (v / r["preclip"]) ** 2
+            self.maxima[k] = max(self.maxima[k], v)
+        for k, (norm, delta) in r.get("weight_delta", {}).items():
+            if norm:
+                self.displacement[k] += delta / norm
+                self.samples[k] += 1
+
+    def summary(self):
+        n = self.rows
+        if not n:
+            raise ValueError("empty stream")
+        s = self.stats
+        counts = self.labels
+        measures = {
+            "recall": ("true_call", counts["calls"]),
+            "false_call": ("false_call", counts["route"] - counts["calls"]),
+            "saturation": ("route_saturated", counts["route"]),
+            "token": ("token_correct", counts["answer"]),
+            "first": ("first_correct", counts["calls"]),
+            "write": ("action_correct", counts["action"]),
+            "operation": ("operation_correct", counts["action"]),
+            "eighth": ("last_write_correct", counts["eighth"]),
+        }
+        return dict(
+            applications=n,
+            counts=dict(counts),
+            mean_loss=s["loss"] / n,
+            losses={k: v / counts[k] for k, v in self.losses.items()},
+            teacher={k: [int(self.signals[key]), den] for k, (key, den) in measures.items() if den},
+            clipped=s["clipped"],
+            mean_clip=s["clip"] / n,
+            preclip_mean=s["preclip"] / n,
+            max_preclip=s["max_norm"],
+            mean_squared_gradient_share={k: v / n for k, v in self.components.items()},
+            gradient_maximum=dict(self.maxima),
+            sampled_relative_motion={
+                k: dict(mean=v / self.samples[k], samples=self.samples[k])
+                for k, v in self.displacement.items()
+            },
+            synchronized=s["synchronized"],
+            optimizer=s["optimizer"],
+            cold=s["cold"],
+            warm_seconds=(s["synchronized"] - s["cold_seconds"]) / (n - s["cold"])
+            if n > s["cold"]
+            else None,
+        )
+
+
+def aggregate(db, state, line, root):
+    streams = {"text": Window(), "event": Window()}
+    n = state["update"]
+    width = 128 if n <= 1024 else 2048
+    blocks = []
+    speeds = []
+    health = []
+    checks = {}
+    for p in (root / "health").glob("*.json"):
+        q = read(p)
+        if q["update"] <= n:
+            checks[q["update"], q["job"]] = q["language"]
+    first = second = None
+    block = []
+    speed = Counter()
+    for r in history(db, state, line):
+        i = r["update"]
+        streams[r["stream"]].observe(r)
+        key = i, r["job"]
+        if key in checks:
+            health.append(dict(update=i, language=checks[key]))
+        if r["stream"] == "event":
+            first, second = r, first
+        if i <= n // width * width:
+            block.append(r)
+            if len(block) == width:
+                blocks.append(compact(block[::-1]))
+                block.clear()
+        if i <= n // 400 * 400:
+            speed["labels"] += r["counts"].get("natural", 0)
+            speed["seconds"] += r["synchronized"]
+            if i % 400 == 1:
+                speeds.append(speed["labels"] / speed["seconds"])
+                speed.clear()
+    if block or speed or not first or not second:
+        raise ValueError("incomplete aggregation")
+    totals = Counter()
+    for stat in streams.values():
+        totals.update(stat.labels)
+    if dict(totals) != state["run"]["totals"]:
+        raise ValueError("label accounting")
+    a, b = streams["text"], streams["event"]
+    synced = a.stats["synchronized"] + b.stats["synchronized"]
+    labels = totals["natural"]
+    return dict(
+        position=n,
+        clocks=state["clocks"],
+        labels=labels,
+        totals=dict(totals),
+        domains=dict(a.domains),
+        depths={k: dict(v.depths) for k, v in streams.items()},
+        contexts={k: dict(v.contexts) for k, v in streams.items()},
+        text=a.summary(),
+        events=b.summary(),
+        clipping=a.stats["clipped"] + b.stats["clipped"],
+        peak=max(a.stats["peak"], b.stats["peak"]),
+        application_seconds=synced,
+        cold_seconds=a.stats["cold_seconds"] + b.stats["cold_seconds"],
+        targets_per_second=labels / synced,
+        blocks_of_400=dict(
+            count=len(speeds),
+            first=speeds[-1] if speeds else None,
+            last=speeds[0] if speeds else None,
+            minimum=min(speeds, default=None),
+            median=statistics.median(speeds) if speeds else None,
+        ),
+        event_gain=[first["gradients"]["answer.gain"], second["gradients"]["answer.gain"]],
+        event_projection=[
+            first["gradients"]["answer.output"],
+            second["gradients"]["answer.output"],
+        ],
+        inactive_verified=a.stats["inactive"],
+        health=health[::-1],
+        block_size=width,
+        blocks=blocks[::-1],
+    )
+
+
+def compact(records):
+    """Compare nonoverlapping equal spans with identical counting and weighting."""
+    counts = Counter()
+    losses = Counter()
+    signals = Counter()
+    for r in records:
+        counts.update(r["counts"])
+        signals.update(r["signals"])
+        for k, v in r["losses"].items():
+            losses[k] += v * r["counts"][k]
+    return dict(
+        first=records[0]["update"],
+        last=records[-1]["update"],
+        text=counts["natural"],
+        event=counts["presentations"],
+        synchronized=sum(r["synchronized"] for r in records),
+        clipped=sum(r["clip"] < 1 for r in records),
+        losses={k: v / counts[k] for k, v in losses.items()},
+        route_recall=[int(signals["true_call"]), counts["calls"]],
+        false_calls=[int(signals["false_call"]), counts["route"] - counts["calls"]],
+        first_correct=[int(signals["first_correct"]), counts["calls"]],
+        write_correct=[int(signals["action_correct"]), counts["action"]],
+        token_correct=[int(signals["token_correct"]), counts["answer"]],
+    )
+
+
+def history(db, state, line):
+    ident, digest = state["journal"]
+    cursor = Cursor(**state["cursor"])
+    if cursor.update != state["update"] or state["clocks"] != cursor.clocks:
+        raise ValueError("head cursor")
+    if cursor.replay or cursor.instruction:
+        raise ValueError("pretraining reporter only")
+    while cursor.update:
+        # Individual short-lived reads. Do not hold a read transaction over an owner's write.
+        position, parent, h, raw, job = db.execute(
+            "select position,parent,identity,detail,job from work where id=?", (ident,)
+        ).fetchone()
+        r = json.loads(zlib.decompress(raw))
+        if (
+            h != digest
+            or h != fingerprint(r)
+            or cursor.update != position
+            or r["update"] != position
+            or r["parent"] != parent
+            or r["job"] != job
+            or cursor.clocks != r["clocks"]
+            or (r["text"], r["events"]) != (cursor.text, cursor.events)
+        ):
+            raise ValueError("journal discontinuity")
+        text = r["stream"] == "text"
+        cursor = Cursor(cursor.text - int(text), cursor.events - int(not text))
+        item = cursor.next(state["run"]["target"], long_context=line["capacity"])
+        if (
+            (item.phase, item.index, item.stream, item.depth)
+            != (r["phase"], r["index"], r["stream"], r["depth"])
+            or not (item.context == r["context"] or (item.context, r["context"]) == (4096, 8192))
+            or text
+            and r["domain"] != work(item.index)[0]
+            or r["preclip"] <= 0
+            or not math.isclose(min(1, 1 / r["preclip"]), r["clip"])
+            or len(r["work"]) != 64
+        ):
+            raise ValueError("wrong work or optimizer")
+        yield r
+        ident, digest = parent, r["previous"]
+    if (ident, digest) != (0, ZERO):
+        raise ValueError("wrong start")
+
+
+def samples(path, jobs, until):
+    """Only observations in training jobs, no device identifiers or job metadata."""
+    identifiers = {r["id"] for r in jobs}
+    high = {}
+    low = {}
+    count = warnings = battery = 0
+    with path.open("rb") as f:
+        for line in f:
+            if not line.endswith(b"\n"):
+                raise ValueError("unfinished telemetry append, retry after publication")
+            row = json.loads(line)
+            if row["job"] not in identifiers or row["at"] > until:
+                continue
+            count += 1
+            warnings += int(row["thermal_warning"])
+            battery += int(not row["on_ac"])
+            for field in (
+                "cpu_speed_limit",
+                "memory_free_percent",
+                "free_disk_gib",
+                "swap_used_mib",
+                "battery_percent",
+            ):
+                low[field] = min(row[field], low.get(field, row[field]))
+                high[field] = max(row[field], high.get(field, row[field]))
+    if count == 0:
+        raise ValueError("missing telemetry")
+    return dict(
+        samples=count, minimum=low, maximum=high, on_battery=battery, thermal_warnings=warnings
+    )
+
+
+def measurement(through=None):
+    root = home()
+    line = checked(root / "lineage.json")
+    head = checked(root / "head.json")
+    if line["authority"] != fingerprint(AUTHORITY) or head["lineage"] != line["identity"]:
+        raise ValueError("wrong authority")
+    for key in (head["current"], head["previous"]):
+        if not key or len(key) != 64 or not set(key) <= set("0123456789abcdef"):
+            raise ValueError("bad generation")
+        state = checked(root / "rolls" / key / "state.json", key)
+        if through in (None, state["update"]):
+            break
+    else:
+        raise ValueError("requested milestone has rotated")
+    if not state["update"] or state["lineage"] != line["identity"]:
+        raise ValueError("uncommitted training")
+    with closing(sqlite3.connect((root / "work.sqlite3").as_uri() + "?mode=ro", uri=True)) as db:
+        save = db.execute("select id,utc from saves where generation=?", (key,)).fetchone()
+        if not save:
+            raise ValueError("checkpoint publication not completed")
+        ident, at = save
+        commits = db.execute(
+            "select job,position,generation from saves where id<=? order by id", (ident,)
+        ).fetchall()
+        if commits[-1] != (state["job"], state["update"], key):
+            raise ValueError("nonmatching checkpoint row")
+        cost = db.execute(
+            "select count(*),sum(seconds),max(seconds) from saves where id<=?", (ident,)
+        ).fetchone()
+        stats = aggregate(db, state, line, root)
+        # An immediately following work attempt may attest to restoration. Its
+        # metrics, time and exposure are outside the requested boundary.
+        next_row = db.execute(
+            "select job,identity,detail from work where id>? order by id limit 1",
+            (state["journal"][0],),
+        ).fetchone()
+        continuation = None
+        if next_row and state["next"]:
+            job, digest, detail = next_row
+            attempt = json.loads(zlib.decompress(detail))
+            if [attempt["parent"], attempt["previous"]] == state["journal"]:
+                if (
+                    attempt["work"] != state["next"]["work"]
+                    or fingerprint(attempt) != digest
+                    or attempt["update"] != state["update"] + 1
+                    or attempt["job"] != job
+                ):
+                    raise ValueError("continuation mismatch")
+                continuation = dict(
+                    position=attempt["update"],
+                    work=attempt["work"],
+                    job=job,
+                    clocks=attempt["clocks"],
+                )
+        attempts = db.execute(
+            "select count(*) from work where id<=?", (state["journal"][0],)
+        ).fetchone()[0]
+        if attempts < state["update"]:
+            raise ValueError("missing attempts")
+    ledger = rows()[: state["job"]]
+    if ledger[-1]["id"] != state["job"] or any(r["authority"] != line["authority"] for r in ledger):
+        raise ValueError("wrong ledger")
+    if any(r["end"] is None for r in ledger[:-1]):
+        raise ValueError("unclosed earlier job")
+    live = ledger[-1]
+    ended = live["end"] is not None and live["end"] - at < 2
+    # Ledger-only charges are exact for closed jobs. For an active job the preceding
+    # heartbeat may lag the save, so give the observed ledger position explicitly.
+    charge = sum(r["seconds"] for r in ledger)
+    jobs = [r for r in ledger if r["phase"] == "mixed-training"]
+    if not jobs or any(r["dirty"] or r["revision"] != line["revision"] for r in jobs):
+        raise ValueError("unreconciled executable")
+    train = sum(r["seconds"] for r in jobs)
+    origin = checked(root / "origin.json")
+    if (
+        origin["lineage"] != line["identity"]
+        or origin["update"]
+        or origin["identity"] != commits[1][2]
+        or line["origin"] != "fresh"
+        or line["revision"] != jobs[0]["revision"]
+    ):
+        raise ValueError("origin mismatch")
+    labels = stats["labels"]
+    initial = checked(root / "engineering.json", line["engineering"])
+    target = state["run"]["target"]
+    qualified = state["run"]["qualified"]
+    qualification = checked(root / "exposure.json") if qualified else None
+    if qualified and (
+        qualification["target"] != target or qualification["lineage"] != line["identity"]
+    ):
+        raise ValueError("exposure drift")
+    return dict(
+        version=1,
+        revision=line["revision"],
+        lineage=line["identity"],
+        corpus=line["corpus"],
+        material=line["material"],
+        instruction=line["instruction"],
+        generation=key,
+        previous=state["parent"],
+        updated=stamp(at),
+        ledger_row=state["job"],
+        next_attempt=continuation,
+        job_count=len(jobs),
+        fresh=True,
+        origin=origin["identity"],
+        initial_model=origin["files"]["model.safetensors"],
+        resource_readings=samples(root / "readings.jsonl", jobs, at),
+        qualified=qualified,
+        **stats,
+        attempts=attempts,
+        abandoned=attempts - stats["position"],
+        target=target * NATURAL,
+        planned_events=sum(phases(target)),
+        remaining_schedule_seconds=qualification["remaining"] if qualified else None,
+        planning_seconds=qualification["mean_planning_seconds"] if qualified else None,
+        qualification={
+            k: qualification[k]
+            for k in (
+                "labels",
+                "phases",
+                "source",
+                "text_seconds",
+                "event_seconds",
+                "early_loss",
+                "late_loss",
+                "event_early",
+                "event_late",
+                "clipped",
+                "application_seconds",
+                "peak",
+            )
+        }
+        if qualified
+        else None,
+        ledger=dict(
+            closed_at_boundary=ended,
+            as_of=stamp(live["heartbeat"]),
+            campaign_seconds=charge,
+            training_seconds=train,
+            charged_targets_per_second=labels / train if ended else None,
+            elapsed_wall_to_save=at - AUTHORITY["received"],
+            phase_seconds={
+                phase: sum(r["seconds"] for r in ledger if r["phase"] == phase)
+                for phase in sorted({r["phase"] for r in ledger})
+            },
+        ),
+        saves=dict(
+            count=cost[0],
+            seconds=cost[1],
+            longest=cost[2],
+            through_qualification=[[n, h] for job, n, h in commits if n <= line["qualification"]],
+        ),
+        baseline=initial["initial"],
+    )
+
+
+def check(data):
+    """Recompute the exposure arithmetic and cross-check published material and timings."""
+
+    def demand(value, reason):
+        if not value:
+            raise ValueError(reason)
+
+    def near(a, b):
+        return math.isclose(a, b, rel_tol=1e-7, abs_tol=1e-7)
+
+    natural = read(FIGURES / "iv-corpus.json")
+    events = read(FIGURES / "iv-events.json")
+    initial = read(FIGURES / "iv-engineering.json")
+    for name, source in (("corpus", natural), ("material", events)):
+        demand(data[name] == initial[name] == source["identity"], name)
+    demand(data["baseline"] == initial["initial"], "baseline")
+    demand(
+        data["instruction"] == initial["instruction"] == natural["instruction"]["identity"], "SFT"
+    )
+    n = data["position"]
+    t = data["text"]
+    p = data["events"]
+    counts = data["totals"]
+    clock = Cursor(t["applications"], p["applications"])
+    demand(data["clocks"] == clock.clocks and n == clock.update, "optimizer groups")
+    demand(data["attempts"] == n + data["abandoned"] and data["abandoned"] >= 0, "attempts")
+    demand(data["labels"] == clock.labels == counts["natural"], "natural labels")
+    demand(data["target"] % NATURAL == 0 and data["target"] >= clock.labels, "target")
+    target = data["target"] // NATURAL
+    demand(data["planned_events"] == sum(phases(target)), "planned events")
+    item = clock.next(target)
+    continuation = data["next_attempt"]
+    if continuation:
+        demand(
+            item
+            and continuation["position"] == n + 1
+            and continuation["clocks"] == clock.advance(item).clocks
+            and len(continuation["work"]) == 64,
+            "continuation",
+        )
+    expected = Counter(t["counts"])
+    expected.update(p["counts"])
+    demand(counts == dict(expected), "loss denominators")
+    demand(
+        counts["route"] + counts["supplied"] == counts["presentations"] == 16 * clock.events,
+        "event masks",
+    )
+    demand(counts["halt"] + counts["eighth"] == counts["action"], "halts")
+    demand(all(0 <= a <= b and b > 0 for a, b in p["teacher"].values()), "diagnostic range")
+    for name, field in (
+        ("first", "calls"),
+        ("recall", "calls"),
+        ("write", "action"),
+        ("token", "answer"),
+        ("eighth", "eighth"),
+    ):
+        demand(p["teacher"].get(name, [0, 0])[1] == counts[field], "teacher denominators")
+    demand(p["teacher"]["false_call"][1] == counts["route"] - counts["calls"], "no-call")
+    for k, w in (("text", t), ("event", p)):
+        demand(
+            sum(data["depths"][k].values())
+            == sum(data["contexts"][k].values())
+            == w["applications"],
+            "geometry",
+        )
+        demand(
+            abs(sum(w["mean_squared_gradient_share"].values()) - 1) < 0.00001
+            and 0 < w["mean_clip"] <= 1
+            and w["clipped"] <= w["applications"],
+            "clipping",
+        )
+    demand(data["clipping"] == t["clipped"] + p["clipped"], "clipped total")
+    demand(
+        data["inactive_verified"] > 0
+        and data["event_projection"][0] == 0
+        and data["event_projection"][1] > 0
+        and min(data["event_gain"]) > 0,
+        "gradient transition",
+    )
+    demand(0 < data["peak"] <= 11 << 30, "device limit")
+    tele = data["resource_readings"]
+    demand(
+        0 <= tele["on_battery"] <= tele["samples"]
+        and 0 <= tele["thermal_warnings"] <= tele["samples"],
+        "readings",
+    )
+    demand(all(value <= tele["maximum"][k] for k, value in tele["minimum"].items()), "extrema")
+    commits = data["saves"]["through_qualification"]
+    demand(
+        commits[1] == [0, data["origin"]]
+        and data["fresh"]
+        and len(commits) <= data["saves"]["count"],
+        "origin",
+    )
+    if data["qualified"]:
+        demand(
+            n >= 512 and commits[-1][0] == 512 and data["health"][0]["update"] == 512,
+            "qualification",
+        )
+        if n == 512:
+            demand(
+                commits[-1][1] == data["generation"] and commits[-2][1] == data["previous"],
+                "generation",
+            )
+    for field in ("origin", "initial_model", "generation", "previous", "lineage", "revision"):
+        value = data[field]
+        demand(
+            len(value) == (40 if field == "revision" else 64)
+            and set(value) <= set("0123456789abcdef"),
+            "digest",
+        )
+    demand(
+        data["domains"] == dict(Counter(work(i)[0] for i in range(clock.text))), "domain exposure"
+    )
+    duration = data["application_seconds"]
+    demand(
+        near(t["synchronized"] + p["synchronized"], duration)
+        and near(duration * data["targets_per_second"], clock.labels),
+        "synchronized speed",
+    )
+    demand(data["blocks_of_400"]["count"] == n // 400, "speed blocks")
+    ledger = data["ledger"]
+    phases_cost = ledger["phase_seconds"]
+    demand(
+        near(sum(phases_cost.values()), ledger["campaign_seconds"])
+        and phases_cost["mixed-training"] == ledger["training_seconds"]
+        and ledger["campaign_seconds"] <= AUTHORITY["seconds"],
+        "charged time",
+    )
+    if ledger["closed_at_boundary"]:
+        demand(
+            near(ledger["charged_targets_per_second"] * ledger["training_seconds"], clock.labels),
+            "charged speed",
+        )
+    else:
+        demand(ledger["charged_targets_per_second"] is None, "open job")
+    width = data["block_size"]
+    blocks = data["blocks"]
+    demand(len(blocks) == n // width, "loss blocks")
+    for i, b in enumerate(blocks):
+        demand(
+            b["first"] == i * width + 1
+            and b["last"] == (i + 1) * width
+            and b["text"] // NATURAL + b["event"] // 16 == width,
+            "block bounds",
+        )
+    if n % width == 0:
+        demand(
+            sum(x["text"] for x in blocks) == clock.labels
+            and sum(x["event"] for x in blocks) == counts["presentations"]
+            and near(sum(x["synchronized"] for x in blocks), duration),
+            "block totals",
+        )
+    if data["qualified"]:
+        q = data["qualification"]
+        demand(
+            q["labels"] == data["target"]
+            and q["phases"] == list(phases(target))
+            and q["source"] == 512,
+            "exposure decision",
+        )
+        demand(
+            q["early_loss"] > q["late_loss"] or q["event_early"] > q["event_late"],
+            "initial learning",
+        )
+        if n == 512:
+            demand(
+                near(q["application_seconds"], duration)
+                and q["clipped"] == data["clipping"]
+                and q["peak"] == data["peak"],
+                "qualification diagnostics",
+            )
+    for value in (data["baseline"], *[entry["language"] for entry in data["health"]]):
+        demand(
+            all(value[k] == data["baseline"][k] for k in ("bytes", "context", "depth", "split")),
+            "language sample",
+        )
+        for k, v in value["domains"].items():
+            demand(
+                v["bytes"] == data["baseline"]["domains"][k]["bytes"]
+                and near(v["nll"], v["bpb"] * v["bytes"] * math.log(2)),
+                "language domain",
+            )
+        domains = list(value["domains"].values())
+        demand(
+            sum(d["bytes"] for d in domains) == value["bytes"]
+            and near(sum(d["nll"] for d in domains), value["bpb"] * value["bytes"] * math.log(2)),
+            "held-out byte denominator",
+        )
+    return n
+
+
+def main():
+    args = argparse.ArgumentParser(description=__doc__)
+    args.add_argument(
+        "--live", action="store_true", help="assemble a committed summary from the local journal"
+    )
+    args.add_argument("--through", type=int, help="require a specific retained generation position")
+    args.add_argument("--check", type=Path, default=FIGURES / "iv-qualification.json")
+    choice = args.parse_args()
+    if choice.live:
+        data = measurement(through=choice.through)
+        check(data)
+        print(json.dumps(data, sort_keys=True, allow_nan=False, indent=2))
+    else:
+        data = json.loads(choice.check.read_bytes())
+        print("Verified committed optimizer applications", check(data))
+
+
+if __name__ == "__main__":
+    main()
