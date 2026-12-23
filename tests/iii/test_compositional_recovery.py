@@ -195,3 +195,42 @@ class NumericalJournal(TestCase):
         self.assertEqual(replacement["n"], 343 * 4096)
         mean = (x["nll"] - original["nll"] + replacement["nll"]) / x["n"]
         self.assertIn(f"{mean:.5f} on III.3", doc)
+
+
+class PowerInterval(TestCase):
+    def test_unique_volatile_suffix(self):
+        a = rebuild.POWER
+        record = report.public("progress")
+        stop = next(row for row in record["stops"] if row["id"] == a.stop)
+        first = report.public("recovery")
+        self.assertEqual(stop["start"], rebuild.APPLIED)
+        self.assertEqual(stop["restored"], first["data"]["checkpoint"])
+        self.assertEqual(stop["window"], first["window"])
+        self.assertEqual(stop["evidence"], rebuild.POWER_FAILURES[0])
+        self.assertEqual(stop["fault"], "AC disconnected")
+        self.assertEqual(a.previous, first["window"])
+        self.assertEqual((a.saved, a.applied), (stop["durable"], stop["applied"]))
+        self.assertGreater(a.saved, rebuild.PRESSURE.applied)
+        self.assertEqual(a.probes, ())
+        self.assertEqual(a.replay, a.stop + 1)
+        self.assertNotEqual(a.work, rebuild.WORK)
+        self.assertNotEqual(a.boundary, rebuild.BOUNDARY)
+        start = position(a.saved)
+        end = position(a.applied)
+        self.assertEqual(end.event_steps - start.event_steps, a.events)
+        self.assertEqual(end.text_steps - start.text_steps, 534)
+        self.assertEqual(end.event_steps - start.event_steps, 59)
+        self.assertEqual(end.text_steps * 4096, 202100736)
+        self.assertTrue(all(s["update"] < a.saved for s in stop["periodic"]))
+        for r in record["stops"]:
+            with self.assertRaises(PermissionError):
+                rebuild.scope(r, (), a)
+
+    def test_preceding_decisions_cannot_reconstruct_the_power_stop(self):
+        for row in report.public("recovery")["accounting"]["attempts"]:
+            self.assertLess(row["id"], rebuild.POWER.stop)
+            self.assertNotIn(row["evidence"], rebuild.POWER_FAILURES)
+            self.assertNotEqual(row["prior"], rebuild.POWER_PREFIX)
+        for record in report.public("progress")["observations"]:
+            self.assertLess(record["applied"], rebuild.POWER.applied)
+            self.assertNotEqual(record["checkpoint"], rebuild.POWER.boundary)

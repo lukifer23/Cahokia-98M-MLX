@@ -136,9 +136,15 @@ def read_window(*, pinned=True):
     w = preparation()
     path = c.folder() / rebuild.REGISTRATION
     if path.exists():
-        w = check(read_json(path))
+        w = rebuild.previous_registration()
         if w["reconstitution"]["previous"] != rebuild.PRIOR:
             raise ValueError("different predecessor")
+        path = c.folder() / rebuild.POWER_REGISTRATION
+        if path.exists():
+            newer = check(read_json(path))
+            if newer["power_recovery"]["previous"] != w["identity"]:
+                raise ValueError("different AC predecessor")
+            w = newer
     if (
         (pinned and clean_revision() != w["revision"])
         or w["source"] != source()
@@ -244,11 +250,21 @@ def decision(x, w, job, seconds, b, prefix, space, recover, pending):
         raise PermissionError("wrong checkpoint, interrupted intent or allocation")
     data = x.prepared
     operation = {}
-    if "reconstitution" in w and job == "train" and b["durable"] == rebuild.SAVED:
-        if seconds != rebuild.SECONDS:
-            raise PermissionError("propose the dedicated reconstruction duration")
-        operation["reconstitution"] = rebuild.scope(b, data["work"])
-        end = start
+    if job == "train":
+        for kind, interval in (
+            ("reconstitution", rebuild.PRESSURE),
+            ("power_recovery", rebuild.POWER),
+        ):
+            if kind not in w or b["durable"] != interval.saved:
+                continue
+            if seconds != rebuild.SECONDS or prefix["tail"] < interval.replay:
+                raise PermissionError(
+                    "propose the dedicated reconstruction duration at the right cut"
+                )
+            if interval == rebuild.PRESSURE and "power_recovery" in w:
+                raise PermissionError("first reconstruction has been spent")
+            operation["reconstitution"] = rebuild.scope(b, data["work"], interval)
+            end = start
     return sign(
         wire(
             dict(
@@ -338,9 +354,22 @@ def context(rows, w, recover=False):
     """Replay all historical decisions and the current applied and durable histories."""
     x = c.initial(rows)
     validate = rebuild.maintenance if "reconstitution" in w else correction
+    if "power_recovery" in w:
+        validate = rebuild.power_maintenance
     if validate(window(x, w["revision"]), rows) != w:
         raise PermissionError("different release")
     return replay(rows, w, x, recover)
+
+
+def registration_at(w, i):
+    """Reconstruct each historical decision using only its own registered executable."""
+    if i == 466:
+        return original()
+    if i <= rebuild.LAST:
+        return preparation()
+    if i <= rebuild.POWER.replay:
+        return rebuild.previous_registration()
+    return w
 
 
 def replay(rows, w, x, recover):
@@ -359,7 +388,7 @@ def replay(rows, w, x, recover):
             row["phase"] != p["phase"]
             or decision(
                 x,
-                original() if i == 466 else preparation() if i <= rebuild.LAST else w,
+                registration_at(w, i),
                 job,
                 p["seconds"],
                 p["boundary"],
@@ -388,6 +417,8 @@ def replay(rows, w, x, recover):
         verify(x)
         if "reconstitution" in w:
             rebuild.audit(x)
+        if "power_recovery" in w:
+            rebuild.audit(x, rebuild.POWER)
     elif h.attempts or x.intent or (x.folder / "lineage.json").exists():
         raise ValueError("unbound training lineage")
     return x
@@ -451,17 +482,17 @@ def preflight(action, approval):
         runtime.allocation(x.folder)
         j = rules.JOBS["prepare"]
         rules.clock(rows, time(), j.cap, j.reserve)
-    elif action in ("recovery-scope", "authorize-recovery"):
-        path = c.folder() / rebuild.REGISTRATION
-        if path.exists() or rows[-1]["id"] != rebuild.LAST:
-            raise PermissionError("only the closed row 474 prefix can be amended")
+    elif action in ("power-scope", "authorize-power"):
+        path = c.folder() / rebuild.POWER_REGISTRATION
+        if path.exists() or rows[-1]["id"] != rebuild.POWER.replay:
+            raise PermissionError("only the closed row 477 prefix can be amended")
         x = c.initial(rows)
-        result = rebuild.maintenance(window(x, revision), rows)
+        result = rebuild.power_maintenance(window(x, revision), rows)
         replay(rows, result, x, False)
         if (
             x.intent
             or x.history.done.get("qualify") != 470
-            or x.trail.describe() != ticket(rebuild.LAST)["boundary"]
+            or x.trail.describe() != ticket(rebuild.POWER.replay)["boundary"]
         ):
             raise PermissionError("different qualification, checkpoint or intent")
         j = rules.JOBS["train"]
@@ -499,10 +530,10 @@ def preflight(action, approval):
         raise ValueError("the original registration has been spent")
     if clean_revision() != revision or entries() != rows:
         raise ValueError("source or ledger changed")
-    if action == "authorize-recovery":
+    if action == "authorize-power":
         if approval != result["identity"]:
-            raise PermissionError("exact reconstruction registration required")
-        write_json(c.folder() / rebuild.REGISTRATION, result)
+            raise PermissionError("exact power recovery registration required")
+        write_json(c.folder() / rebuild.POWER_REGISTRATION, result)
         read_window()
     if action == "amend":
         if approval != result["identity"]:

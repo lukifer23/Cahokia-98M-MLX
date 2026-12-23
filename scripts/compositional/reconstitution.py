@@ -1,6 +1,7 @@
-"""One charged reconstruction of the lost III.3 state. Never edit an applied receipt."""
+"""Closed intervals of volatile III.3 state. Never edit an applied receipt."""
 
 from collections import Counter
+from dataclasses import dataclass
 from math import isfinite
 from statistics import fmean
 
@@ -32,25 +33,73 @@ FIXED = ("update", "work", "stream", "depth", "exposure", "lr_fraction")
 NUMERICAL = ("loss", "losses", "gradient_norm", "gradient_groups", "clip_multiplier")
 
 
-def scope(boundary, schedule):
+@dataclass(frozen=True)
+class Interval:
+    saved: int
+    applied: int
+    stop: int
+    replay: int
+    previous: str
+    boundary: str
+    work: str
+    events: int
+    probes: tuple[int, ...]
+
+
+PRESSURE = Interval(SAVED, APPLIED, 471, LAST, PRIOR, BOUNDARY, WORK, 38, PROBES)
+POWER = Interval(
+    53722,
+    54315,
+    476,
+    477,
+    "bcb00c416cd8577a5d04db801a79b12ae174946273f7eed9188c39f3dd63c3c2",
+    "f5aafd12b4f4e83e0924b6d8b7df66bb044a16158a4baf62f6c7f94cc5e2281e",
+    "3744e2192079a303830e3e66f138be13018a176057c24c221d0c8faa59d3a64e",
+    59,
+    (),
+)
+POWER_REGISTRATION = "power-recovery.json"
+POWER_PREFIX = "0caae6d114d9af609758f1cb6975e27d858a0e517e98d138388ad5f05c7b0767"
+POWER_FAILURES = (
+    "c4cb8a4073e03cd2cdd3c8a37f260b46416a5bdb9b0eb8fe70a8116f04bc4b7f",
+    "c8e2ef714b7bf1ad052489409b81407b7ad3689a531be0d9fcda275f0a440c6a",
+)
+
+
+def scope(boundary, schedule, interval=PRESSURE):
+    a = interval
     if (
-        fingerprint(boundary) != BOUNDARY
+        a not in (PRESSURE, POWER)
+        or fingerprint(boundary) != a.boundary
         or boundary["incomplete"]
-        or (boundary["durable"], boundary["applied"]) != (SAVED, APPLIED)
-        or len(boundary["tail"]) != APPLIED - SAVED
-        or fingerprint(schedule[SAVED - spec.BASE : APPLIED - spec.BASE]) != WORK
+        or (boundary["durable"], boundary["applied"]) != (a.saved, a.applied)
+        or len(boundary["tail"]) != a.applied - a.saved
+        or fingerprint(schedule[a.saved - spec.BASE : a.applied - spec.BASE]) != a.work
     ):
-        raise PermissionError("reconstruction requires the intact row 471 suffix")
+        raise PermissionError("reconstruction requires the exact sealed suffix")
     return dict(
-        first=SAVED + 1,
-        last=APPLIED,
-        boundary=BOUNDARY,
-        work=WORK,
-        probes=list(PROBES),
-        prior=PRIOR,
+        first=a.saved + 1,
+        last=a.applied,
+        boundary=a.boundary,
+        work=a.work,
+        probes=list(a.probes),
+        prior=a.previous,
         new_positions=0,
         seconds=SECONDS,
     )
+
+
+def interval_for(plan):
+    for section in (PRESSURE, POWER):
+        if (
+            plan["start"] == plan["end"] == section.applied
+            and plan["reconstitution"]["boundary"] == section.boundary
+            and plan["job"] == "train"
+            and plan["seconds"] == SECONDS
+            and plan["schedule"] == fingerprint([])
+        ):
+            return section
+    raise ValueError("unknown reconstruction interval")
 
 
 def restricted(previous, candidate):
@@ -124,15 +173,97 @@ def maintenance(candidate, rows):
     )
 
 
-def original(x):
-    rows = x.trail.rows[SAVED - spec.BASE : APPLIED - spec.BASE]
-    t = x.history.attempts[LAST]
-    scope(t["boundary"], x.prepared["work"])
+def previous_registration():
+    return check(read_json(custody.folder() / REGISTRATION), POWER.previous)
+
+
+def power_maintenance(candidate, rows):
+    """Preserve the spent recovery and permit only the failure pair at 476–477."""
+    from . import release
+
+    previous = previous_registration()
+    base = sign(
+        {k: v for k, v in previous.items() if k not in ("identity", "amendment", "reconstitution")}
+    )
+    prefix = [r for r in rows if r["id"] <= POWER.replay]
+    a, b = base["source"], check(candidate)["source"]
+    changed = sorted(k for k in b["files"] if a["files"].get(k) != b["files"][k])
+    if (
+        maintenance(base, rows) != previous
+        or budget(prefix)["digest"] != POWER_PREFIX
+        or [r["outcome"] for r in prefix[-3:]] != ["completed", "failed", "failed"]
+        or check(base)
+        != sign(
+            dict(
+                {k: v for k, v in candidate.items() if k != "identity"},
+                revision=previous["revision"],
+                source=a,
+            )
+        )
+        or previous["revision"] == candidate["revision"]
+        or a["inherited"] != b["inherited"]
+        or a["files"].keys() != b["files"].keys()
+        or changed
+        != [
+            f"scripts/compositional/{name}.py"
+            for name in ("__main__", "reconstitution", "reexecute", "release")
+        ]
+    ):
+        raise PermissionError("unrelated change after the power stop")
+    reasons = (
+        ("LimitExceeded", "AC disconnected"),
+        ("ArithmeticError", "interrupted replay mismatch in gradient_norm"),
+    )
+    for i, (expected, reason) in enumerate(zip(POWER_FAILURES, reasons, strict=True), POWER.stop):
+        failed = check(read_json(custody.folder() / "failed" / f"{i}.json"), expected)
+        p = release.ticket(i)
+        if (
+            failed["ledger"] != i
+            or (failed["error"], failed["detail"]) != reason
+            or failed["decision"] != p["identity"]
+            or p["window"] != POWER.previous
+            or p["job"] != "train"
+            or p["end"] != policy.SLICES[0]
+            or p["start"] != (PRESSURE.applied if i == POWER.stop else POWER.applied)
+            or i == POWER.replay
+            and fingerprint(p["boundary"]) != POWER.boundary
+        ):
+            raise PermissionError("power or exact-replay failure changed")
+    change = dict(
+        previous=POWER.previous,
+        ledger=POWER.replay,
+        prefix=POWER_PREFIX,
+        failures=list(POWER_FAILURES),
+        changes=changed,
+        approved_by=policy.DELEGATE,
+        boundary=POWER.boundary,
+        work=POWER.work,
+        first=POWER.saved + 1,
+        last=POWER.applied,
+        seconds=SECONDS,
+        purpose="Reconstruct the AC interruption once and retain both records",
+    )
+    return sign(
+        dict(
+            {k: v for k, v in candidate.items() if k != "identity"},
+            amendment=previous["amendment"],
+            reconstitution=previous["reconstitution"],
+            power_recovery=change,
+        )
+    )
+
+
+def original(x, interval=PRESSURE):
+    a = interval
+    rows = x.trail.rows[a.saved - spec.BASE : a.applied - spec.BASE]
+    t = x.history.attempts[a.replay]
+    scope(t["boundary"], x.prepared["work"], a)
     if (
         [r["identity"] for r in rows] != t["boundary"]["tail"]
-        or any(r["health"] or r["ledger"] != 471 for r in rows)
-        or fingerprint([r["work"] for r in rows]) != WORK
-        or Counter(r["stream"] for r in rows) != dict(text=343, event=38)
+        or any(r["health"] or r["ledger"] != a.stop for r in rows)
+        or fingerprint([r["work"] for r in rows]) != a.work
+        or Counter(r["stream"] for r in rows)
+        != dict(text=a.applied - a.saved - a.events, event=a.events)
     ):
         raise ValueError("different original work, health duty or stream")
     return rows
@@ -210,7 +341,10 @@ def logs(x, i, plan):
     if path.resolve() != path:
         raise ValueError("redirected reconstruction")
     rows = list(receipts(path))
-    before = original(x)
+    interval = interval_for(plan)
+    before = original(x, interval)
+    if plan["reconstitution"] != scope(plan["boundary"], x.prepared["work"], interval):
+        raise ValueError("changed recovery plan")
     if (
         len(rows) != len(before)
         or rows[0]["previous"] != before[0]["previous"]
@@ -223,14 +357,14 @@ def logs(x, i, plan):
     return rows, compare_all(before, rows, x.parent.config)
 
 
-def audit(x):
+def audit(x, interval=PRESSURE):
     """Retain the actual numerical path even after both checkpoint files rotate away."""
     from . import release
 
-    old = original(x)
+    old = original(x, interval)
     rebuilt = None
     for i, p in x.history.attempts.items():
-        if "reconstitution" not in p:
+        if "reconstitution" not in p or interval_for(p) != interval:
             continue
         path = x.folder / "reexecution" / f"{i}.json"
         if not path.exists():
@@ -244,8 +378,10 @@ def audit(x):
             or proof["decision"] != p["identity"]
             or proof["journal"] != rows[-1]["identity"]
             or proof["summary"] != summary
-            or [v["update"] for v in proof["probes"]] != list(PROBES)
-            or any(v["work"] != old[v["update"] - SAVED - 1]["work"] for v in proof["probes"])
+            or [v["update"] for v in proof["probes"]] != list(interval.probes)
+            or any(
+                v["work"] != old[v["update"] - interval.saved - 1]["work"] for v in proof["probes"]
+            )
         ):
             raise ValueError("different reconstruction evidence")
         for pair in proof["probes"]:
@@ -272,17 +408,17 @@ def audit(x):
         if (
             rebuilt is not None
             or state["ledger"] != i
-            or progress.update != APPLIED
+            or progress.update != interval.applied
             or state["decision"] != p["identity"]
             or state["parent"] != p["boundary"]["checkpoint"]
             or state["chain"] != old[-1]["identity"]
             or state["tensors"] != proof["tensors"]
             or state["reason"] != "reconstitution-" + proof["identity"]
             or state["next"] != proof["next"]
-            or state["next"]["work"] != x.prepared["work"][APPLIED - spec.BASE]
+            or state["next"]["work"] != x.prepared["work"][interval.applied - spec.BASE]
         ):
             raise ValueError("reconstruction is not the physical successor")
         rebuilt = rows
-    if (x.trail.state["update"] >= APPLIED) != (rebuilt is not None):
+    if (x.trail.state["update"] >= interval.applied) != (rebuilt is not None):
         raise ValueError("unverified re-execution of the interrupted range")
     return rebuilt

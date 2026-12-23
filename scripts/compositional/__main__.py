@@ -36,9 +36,8 @@ def status():
     if path.exists():
         changed = d / release.AMENDMENT
         recovery = d / release.rebuild.REGISTRATION
-        w = check(
-            read_json(recovery if recovery.exists() else changed if changed.exists() else path)
-        )
+        power = d / release.rebuild.POWER_REGISTRATION
+        w = check(read_json(next(p for p in (power, recovery, changed, path) if p.exists())))
         result.update(revision=w["revision"], window=w["identity"], deadline=w["deadline"])
         i = rows[-1]["id"]
         if i > policy.TAIL:
@@ -70,12 +69,22 @@ class Monitor(runtime.Guard):
     """Retain observed power, pressure, thermal and allocation extrema for publication."""
 
     def __init__(self, *args):
+        self.latest_sample = None
         self.readings = []
         self.allocations = []
         super().__init__(*args)
 
     def check(self, memory=0, *, margin=0):
-        obs = super().check(memory, margin=margin)
+        # A failing sample is evidence too. Keep it distinct from successful samples
+        # and propagate every guard exception without launching another batch.
+        at = self.guard.last_at
+        try:
+            obs = super().check(memory, margin=margin)
+        finally:
+            if self.guard.last_at != at:
+                self.latest_sample = dict(
+                    at=self.guard.last_at, memory=memory, **vars(self.guard.last)
+                )
         if obs is not None:
             self.readings.append(dict(at=self.clock(), memory=memory, **obs))
         return obs
@@ -196,6 +205,7 @@ def execute(digest):
                         **base,
                         error=type(exc).__name__,
                         detail=str(exc),
+                        latest_sample=limits.latest_sample,
                         samples=limits.readings,
                         storage=limits.allocations,
                     )
@@ -208,9 +218,9 @@ def execute(digest):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     sub = cli.add_subparsers(dest="action", required=True)
-    for a in ("status", "inspect", "correction", "settle", "recovery-scope"):
+    for a in ("status", "inspect", "correction", "settle", "power-scope"):
         sub.add_parser(a)
-    for a in ("amend", "run", "authorize-recovery"):
+    for a in ("amend", "run", "authorize-power"):
         sub.add_parser(a).add_argument("--approve", required=True)
     sp = sub.add_parser("propose")
     sp.add_argument("job", choices=policy.JOBS)

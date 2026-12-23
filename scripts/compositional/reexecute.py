@@ -67,13 +67,14 @@ def run(plan, i, x, baseline, practice, stepper, p, guard, limits, show):
     cfg = practice.cfg
     state = x.trail.state
     scheduled = x.prepared["work"]
+    interval = audit.interval_for(plan)
     if (
-        plan["reconstitution"] != audit.scope(x.trail.describe(), scheduled)
+        plan["reconstitution"] != audit.scope(x.trail.describe(), scheduled, interval)
         or plan["start"] != plan["end"]
         or plan["job"] != "train"
         or x.intent
-        or p.update != audit.SAVED
-        or x.trail.pending != audit.original(x)
+        or p.update != interval.saved
+        or x.trail.pending != audit.original(x, interval)
     ):
         raise PermissionError("different physical reconstruction")
     root = x.folder / "reexecution"
@@ -88,7 +89,7 @@ def run(plan, i, x, baseline, practice, stepper, p, guard, limits, show):
         for old in x.trail.pending:
             guard(90)
             update = p.update + 1
-            if update in audit.PROBES:
+            if update in interval.probes:
                 pair = repeat(stepper, practice.work(p), update, guard)
                 probes.append(pair)
                 book.ensure(
@@ -100,13 +101,13 @@ def run(plan, i, x, baseline, practice, stepper, p, guard, limits, show):
             changes = audit.compare(old, row, cfg.training.clip_norm)
             if changes and first is None:
                 first = update
-            if update == audit.SAVED + 1 and row["loss"] != old["loss"]:
+            if update == interval.saved + 1 and row["loss"] != old["loss"]:
                 raise ArithmeticError("first loss after restore changed")
-            if update in audit.PROBES and row["loss"] != probes[-1]["loss"]:
+            if update in interval.probes and row["loss"] != probes[-1]["loss"]:
                 raise ArithmeticError("different forward when applying")
             # Keep the original, authenticated time to the next health observation.
             p = recovery.advance(cfg, practice.total, scheduled, p, old, base=spec.BASE)
-            if update % 16 == 0 or update in audit.PROBES or update == audit.APPLIED:
+            if update % 16 == 0 or update in interval.probes or update == interval.applied:
                 show(
                     "re-executing",
                     rebuilt=update,
