@@ -85,6 +85,23 @@ def stopped(row, plan, failure):
         tail_digest=fingerprint(pending),
         serialized=[[int(s["generation"][1:13]), s["seconds"]] for s in saves],
     )
+    if failure["detail"] == "AC disconnected":
+        from scripts import iii_compositional_health as health
+
+        require(failure["error"] == "LimitExceeded", "invalid power stop")
+        record.update(fault="AC disconnected", periodic=[])
+        for step in steps:
+            if not step["health"]:
+                continue
+            path = folder / "periodic" / f"{i}-{step['update'] - 1}.json"
+            review = check(read_json(path), step["health"])
+            require(
+                review["chain"] == step["previous"] and review["decision"] == plan["identity"],
+                "unbound screen before power stop",
+            )
+            validate(review["review"])
+            verify_scope(review["review"], plan["evaluation"]["health"])
+            record["periodic"].append(health.measure(review["review"], health.historical()))
     restore = folder / "restored" / f"{i}.json"
     if restore.exists():
         result = check(read_json(restore))
@@ -1072,6 +1089,9 @@ def verify_training(d, t, stage):
         for stopped_row in readings.get("stops", []):
             if stopped_row["id"] <= t["tail"]:
                 require(stopped_row == by_ledger[stopped_row["id"]], "resource stop changed")
+                for screen in stopped_row.get("periodic", []):
+                    actual = next(s for s in d["periodic"] if s["update"] == screen["update"])
+                    require(select(actual, *screen) == screen, "screen preceding a stop changed")
         for observed in readings["observations"]:
             if observed["applied"] <= through:
                 snapshots.reconcile(observed, dict(data=d, accounting=t))
@@ -1312,7 +1332,7 @@ PUBLISHED = {
     "material": "48462b111a61aeab5bbbfdf60c20a17b9c421d342bde34e1506c2d501f2fd4f0",
     "origin": "eef317667b5f44a3cb1c08af287fe1026b88137e0b788c5040624d238d0642b4",
     "qualification": "95838d6b6c3538a80ab365a4e2733b08339a4472f392bb1e51c2bdd09adf7148",
-    "progress": "ee65a48c25726eeba99d379574a331f1af9bcec08451f05b98887f8551635c1e",
+    "progress": "d300aebcec9233a6a29e60893bb05d9782215e86444a955f1d5aafea3f8be0f2",
     "storage": "83ac2120bc06eddd4df91b2a6e3900d481faa3e02bca8d5388a3224dcbf4c905",
     "recovery": "ad14f139217a840437fc8bdf13b83c9f0d02b67bb1b4b46a7b2c2c2fd77e11fa",
 }

@@ -149,6 +149,24 @@ At the second pair, III.3 gained one reduction and one revised sum and lost two 
 
 Across the 13,000,704 matching natural targets first processed through 52,688, mean training loss was 3.37397 for III.3 and 3.37384 for III.2. In successive windows of 1,600 updates, III.3 opcode loss declined from 0.87362 to 0.46344 and routing loss from 0.54953 to 0.51264. Label counts and task mix changed between windows. These measurements describe optimization. They establish neither improved transfer nor futility. Keep the original curriculum and decision rules.
 
+#### Learning within the first two windows
+
+These are the first recorded losses on updates 49,162–50,761 and 50,762–52,361. The second interval includes the first 54 updates of the [reconstructed suffix](#physical-reconstruction). Each mean divides summed negative log likelihood by the actual number of labels in that window. The change is relative to the first window. A negative change means lower loss.
+
+| III.3 signal | Labels, first | Labels, second | Mean, first | Mean, second | Change | III.2 change |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Opcode and halt | 3,074 | 3,153 | 0.87362 | 0.46344 | -47.0% | -91.6% |
+| Left address | 1,912 | 1,999 | 0.72198 | 0.41858 | -42.0% | -59.6% |
+| Right address | 1,912 | 1,999 | 0.80883 | 0.50093 | -38.1% | -47.1% |
+| Routing | 2,252 | 2,240 | 0.54953 | 0.51264 | -6.7% | -34.3% |
+| Direct tokens | 4,057 | 3,985 | 0.37699 | 0.34076 | -9.6% | +4.0% |
+| Returned tokens | 7,183 | 7,266 | 0.09422 | 0.03260 | -65.4% | -81.0% |
+| Termination | 2,560 | 2,560 | 0.03810 | 0.00104 | -97.3% | -42.7% |
+
+Opcode and address losses fell faster than routing loss. III.2 had different procedural inputs and labels. Its larger opcode decline could reflect learning easier cues, but the loss curves cannot identify the cause. The [paired checks](#what-the-first-two-screens-measured) show why register errors and unnecessary time calls merit attention. They have too few situations to assess transfer. Returned tokens include the sign when present, digits and the stop. Termination counts the stop on every answer. These measures overlap.
+
+The two histories used the same natural text. Substituting the 343 recomputed text batches for the lost numerical state gives a mean training loss of 3.37399 on III.3 versus 3.37384 on III.2 through 52,688. This small difference measures training on the same text. Language retention uses fixed, held-out documents.
+
 ### Exact replay investigation
 
 After swap stabilized the ordinary reconstruction check failed on rows 473 and 474. On the instrumented second attempt all checked quantities matched for 29 steps. At update 52,337 the procedural objective was 0.20327407121658325 both times. The original gradient norm was 0.9804465770721436 and the replay norm was 0.9804611802101135. Both clipping multipliers were one. Six component norms changed. The strict comparison rejected that replay. Neither attempt added a scheduled application or published weights. The old process had never written its final tensors. Preserve both outcomes and the original journal.
@@ -169,3 +187,16 @@ The [two numerical records](../figures/iii-compositional-recovery.json) agree on
 | Procedural | 38 | 0.512640 | 0.488454 | 0.040595 | 0.431185 |
 
 The small change in mean text loss does not establish trajectory equivalence. The reduction in procedural training loss says little about transfer. No model was selected by these values. [Timing and recovery](PERFORMANCE.md#timing-and-numerical-recovery) explains the cost convention and the limits of kernel attribution.
+
+### Power stop after 54,315
+
+Row 476 ended on December 23 at 01:22:13 UTC when the AC guard detected a disconnect. Both locks released. The guard throws before the monitor records a failing sample, so the preceding 183 completed observations all showed AC. The [stop record](../figures/iii-compositional-progress.json) identifies the exception separately. The row cost 1,915.388 seconds.
+
+At 01:12:00 UTC the worker reported 53,784 applied, past the first 200 million cumulative targets at 53,746. Its save at 53,722 covered 199,913,472 targets. The last status before the stop showed 54,312. The signed journal closed at 54,315 with 202,100,736 targets. The two verified generations were 52,689 and 53,722. There was no outstanding write. The missing numerical state covers 534 text and 59 procedural updates, with no health evaluation in that interval. Neither the 200 million crossing nor the last 593 journal positions had a covering save when the worker exited.
+
+| Model and update | Clean direct /18 | Unnecessary calls | Required calls /23 | Joint successes /23 | Verified /24 | Pooled BPB | Python BPB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| III.2 at 53,456 | 10 | 0 | 19 | 15 | 24 | 1.373276 | 1.231579 |
+| III.3 at 53,399 | 10 | 0 | 18 | 14 | 24 | 1.365280 | 1.253967 |
+
+The third check preceded the save. The four unnecessary calls disappeared and register calculations recovered to four out of four. The earlier gains on list and record calculations also disappeared. Both models answered constantly across the three present times. The small Python sample was 1.82% worse than the nearby control, while pooled BPB improved by 0.58%. The registered language tests use the full development documents at a fixed endpoint.

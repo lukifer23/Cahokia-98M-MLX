@@ -1,5 +1,5 @@
 {
-  "identity": "ee65a48c25726eeba99d379574a331f1af9bcec08451f05b98887f8551635c1e",
+  "identity": "d300aebcec9233a6a29e60893bb05d9782215e86444a955f1d5aafea3f8be0f2",
   "observations": [
     {
       "applied": 49297,
@@ -594,6 +594,60 @@
       "utc": "2026-12-23T01:00:28.583066+00:00",
       "window": "bcb00c416cd8577a5d04db801a79b12ae174946273f7eed9188c39f3dd63c3c2",
       "worker": "aac88ae87bee67c296b6a24db6e3b8028d51e66240cdec3588b17860fd96c0d7"
+    },
+    {
+      "applied": 53784,
+      "blocks": 11,
+      "checkpoint": "de7d2542633341ee3fd0d4b7dbd85768963980ececf03c025559187c056073f5",
+      "clip_multiplier": 0.5335083582006019,
+      "clock": {
+        "elapsed_left": 71419.20446419716,
+        "interrupted_reserve": 15,
+        "left": 71840.778962958,
+        "spent": 7344.2210370420025
+      },
+      "deadline": 1798059740,
+      "decision": "ef2dd91974bb38b3c7304453b256130935443c47b46fb11d222694ba5617d8ee",
+      "durable": 53722,
+      "elapsed": 1301.1079651250002,
+      "end": 62761,
+      "gradient_norm": 1.874384880065918,
+      "identity": "9c1292945d28a3f3ab890fb64a49720bea0b2f90c5f8f1ed64649b76484fc97d",
+      "journal": "b38d4e82d149e379cf91cf9cf0cc38ab4873d6245efe52634f561ce4a1a86314",
+      "ledger": 476,
+      "loss": 3.4985363483428955,
+      "memory": {
+        "active": 718074060,
+        "cache": 2147864658,
+        "peak": 2622654471
+      },
+      "natural": 200142848,
+      "next": [
+        "text",
+        22984,
+        2
+      ],
+      "rate": 3270.8211645614733,
+      "reference": 3166.89309673513,
+      "resources": {
+        "cpu_speed_limit": 100,
+        "free_disk_gib": 103.82255172729492,
+        "memory_free_percent": 55,
+        "on_ac": true,
+        "swap_used_mib": 1991.69,
+        "thermal_warning": false
+      },
+      "revision": "dcbed7de19404176ebc48dca3b5283f51f38506c",
+      "row_seconds": 1290.4825794169992,
+      "run": "69b0c126d5f63ed93bb2ec34b1bac170b2c38d13cac0f263ecfcaf3bdf47279e",
+      "saved_natural": 199913472,
+      "start": 52688,
+      "start_utc": "2026-12-23T00:50:17.970948+00:00",
+      "status": "87fc784a8070913f485d1521303a58abe548e1c4e00469a4b2befff864e6fada",
+      "stream": "text",
+      "utc": "2026-12-23T01:12:00.795536+00:00",
+      "window": "bcb00c416cd8577a5d04db801a79b12ae174946273f7eed9188c39f3dd63c3c2",
+      "worker": "a4a1487cf9f6aa4cf87667525547108fc462f2a992c62d36a1c743b861a5fbfe"
     }
   ],
   "stage": "progress",
@@ -704,6 +758,229 @@
       "tail_digest": "bfc48dbf2454e6937760dd012cbd6f59fb96ca2ec89bc0a429a25f35f4c554e0",
       "thermal": 0,
       "window": "541b65e6e0b75252bf73eceadef397fefd7c664df7dddbcdf4a5e5e2c6df9bdc"
+    },
+    {
+      "ac": true,
+      "allocated": 39164559360,
+      "applied": 54315,
+      "checkpoint": "de7d2542633341ee3fd0d4b7dbd85768963980ececf03c025559187c056073f5",
+      "continuity": "4502f133681e436aba24c99b35ddfe0406074bbe660c7eb7fc8fd7cfd11e60d3",
+      "decision": "ef2dd91974bb38b3c7304453b256130935443c47b46fb11d222694ba5617d8ee",
+      "durable": 53722,
+      "error": "LimitExceeded",
+      "evidence": "c4cb8a4073e03cd2cdd3c8a37f260b46416a5bdb9b0eb8fe70a8116f04bc4b7f",
+      "fault": "AC disconnected",
+      "finish_utc": "2026-12-23T01:22:13.365121+00:00",
+      "first_swap_mib": 1565.88,
+      "forecast": 44988225024,
+      "free": 96318582784,
+      "goal": 62761,
+      "id": 476,
+      "job": "train",
+      "last_two_swap_mib": [
+        1967.69,
+        1967.69
+      ],
+      "max_swap_mib": 2199.75,
+      "maximum": 21600,
+      "minimum_free_percent": 33,
+      "minimum_speed": 100,
+      "outcome": "failed",
+      "pending": 593,
+      "periodic": [
+        {
+          "calls": 18,
+          "clean": 10,
+          "clock": {
+            "boundary": 0,
+            "constant": 1,
+            "integrated_missing_calls": 0,
+            "missing": 0,
+            "n": 1,
+            "transition": 0
+          },
+          "clock_marker": {
+            "maximum": 0.00020648272766266018,
+            "mean": 0.00018699029897106811,
+            "minimum": 0.00017662833852227777
+          },
+          "exact": 24,
+          "false": 0,
+          "false_cases": [],
+          "joint": 14,
+          "nearby": 53456,
+          "paired": {
+            "direct/action": {
+              "after": 2,
+              "before": 1,
+              "gains": 1,
+              "losses": 0,
+              "n": 2,
+              "ties": 1
+            },
+            "direct/binding": {
+              "after": 2,
+              "before": 3,
+              "gains": 0,
+              "losses": 1,
+              "n": 4,
+              "ties": 3
+            },
+            "direct/conditional": {
+              "after": 2,
+              "before": 2,
+              "gains": 2,
+              "losses": 2,
+              "n": 4,
+              "ties": 0
+            },
+            "direct/copy": {
+              "after": true,
+              "before": true,
+              "gains": false,
+              "losses": false,
+              "n": 1,
+              "ties": true
+            },
+            "direct/integrated": {
+              "after": false,
+              "before": false,
+              "gains": false,
+              "losses": false,
+              "n": 1,
+              "ties": true
+            },
+            "direct/records": {
+              "after": 1,
+              "before": 2,
+              "gains": 0,
+              "losses": 1,
+              "n": 2,
+              "ties": 1
+            },
+            "direct/time": {
+              "after": 2,
+              "before": 1,
+              "gains": 2,
+              "losses": 1,
+              "n": 4,
+              "ties": 1
+            },
+            "required/action": {
+              "after": 2,
+              "before": 2,
+              "gains": 0,
+              "losses": 0,
+              "n": 2,
+              "ties": 2
+            },
+            "required/edit": {
+              "after": 4,
+              "before": 4,
+              "gains": 0,
+              "losses": 0,
+              "n": 4,
+              "ties": 4
+            },
+            "required/integrated": {
+              "after": 0,
+              "before": 0,
+              "gains": 0,
+              "losses": 0,
+              "n": 3,
+              "ties": 3
+            },
+            "required/invariance": {
+              "after": 4,
+              "before": 4,
+              "gains": 0,
+              "losses": 0,
+              "n": 4,
+              "ties": 4
+            },
+            "required/records": {
+              "after": 0,
+              "before": 1,
+              "gains": 0,
+              "losses": 1,
+              "n": 2,
+              "ties": 1
+            },
+            "required/reduction": {
+              "after": 0,
+              "before": 0,
+              "gains": 0,
+              "losses": 0,
+              "n": 4,
+              "ties": 4
+            },
+            "required/register": {
+              "after": 4,
+              "before": 4,
+              "gains": 0,
+              "losses": 0,
+              "n": 4,
+              "ties": 4
+            }
+          },
+          "pooled": 1.3652796051976681,
+          "python": 1.2539666752959173,
+          "records": {
+            "both": 0,
+            "changed": 0,
+            "newest_twice": 0,
+            "other": 1
+          },
+          "routing": {
+            "binding": {
+              "calls": 0,
+              "margin": -13.99755859375,
+              "n": 4,
+              "probability": 8.227142274108701e-07
+            },
+            "other_direct": {
+              "calls": 0,
+              "margin": -10.271205357142858,
+              "n": 14,
+              "probability": 0.0008691153780130888
+            },
+            "required": {
+              "calls": 18,
+              "margin": 3.7472826086956523,
+              "n": 23,
+              "probability": 0.7757139479673123
+            }
+          },
+          "supported": 14,
+          "update": 53399
+        }
+      ],
+      "phase": "iii-train",
+      "prior": "27069de5189eeebaeb93d0ecb6dabcf9e7cc5ac581502509a126db22733dc3cc",
+      "reserve": 22800,
+      "restore_seconds": 1.4735972920007043,
+      "restored": "5dc044da19d0a5ae7215dbfc84b9b08f2a44e90d194ca32c7340d8883c5b6993",
+      "sampled_memory": 2622654471,
+      "samples": 183,
+      "schedule": "e62fa65b3579e453e0914ebe1fc34285d5b280ff5e7f2b5715f628732370c094",
+      "seconds": 1915.3882279169993,
+      "serialized": [
+        [
+          52689,
+          2.4804293329998472
+        ],
+        [
+          53722,
+          2.7822595840007125
+        ]
+      ],
+      "source": "dcbed7de19404176ebc48dca3b5283f51f38506c",
+      "start": 52688,
+      "start_utc": "2026-12-23T00:50:17.970948+00:00",
+      "swap_growth_mib": 633.8699999999999,
+      "tail_digest": "e6bd8f3ad75d361d15672966a0cf5ae984e5f1b713489e3f1a688aa6bcff721e",
+      "thermal": 0,
+      "window": "bcb00c416cd8577a5d04db801a79b12ae174946273f7eed9188c39f3dd63c3c2"
     }
   ],
   "version": "compositional-status-v1"

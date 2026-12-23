@@ -168,3 +168,30 @@ class NumericalJournal(TestCase):
         self.assertIn(f"{self.article['accounting']['attempts'][-1]['seconds']:.3f}", doc)
         self.assertIn(str(d["next"]["loss"]), doc)
         self.assertIn("iii-compositional-recovery.svg", doc)
+
+    def test_first_windows_and_loss_on_saved_path(self):
+        doc = (report.FIGURES.parent / "iii" / "COMPOSITIONAL_TRAINING.md").read_text()
+        d = self.article["data"]
+        windows = d["interim"]["early"]
+        for key, label in (
+            ("opcode", "Opcode and halt"),
+            ("left", "Left address"),
+            ("right", "Right address"),
+            ("routing", "Routing"),
+            ("direct", "Direct tokens"),
+            ("returned", "Returned tokens"),
+            ("termination", "Termination"),
+        ):
+            a, b = (w[key] for w in windows["candidate"][:2])
+            p, q = (w[key] for w in windows["previous"][:2])
+            self.assertIn(
+                f"| {label} | {a['n']:,} | {b['n']:,} | {a['mean']:.5f} | {b['mean']:.5f} | "
+                f"{b['mean'] / a['mean'] - 1:+.1%} | {q['mean'] / p['mean'] - 1:+.1%} |",
+                doc,
+            )
+        x = windows["candidate"][-1]["natural"]
+        original, replacement = (d[k]["natural"] for k in ("original", "actual"))
+        self.assertEqual(original["n"], replacement["n"])
+        self.assertEqual(replacement["n"], 343 * 4096)
+        mean = (x["nll"] - original["nll"] + replacement["nll"]) / x["n"]
+        self.assertIn(f"{mean:.5f} on III.3", doc)

@@ -160,3 +160,36 @@ class Observations(TestCase):
                 f"{row['rate']:,.2f} | {ratio:.2%} |",
                 page,
             )
+
+    def test_power_stop_and_preceding_screen(self):
+        from scripts import iii_compositional_health as health
+
+        record = next(r for r in self.series["stops"] if r["id"] == 476)
+        self.assertEqual(record["fault"], "AC disconnected")
+        self.assertEqual(record["pending"], 593)
+        self.assertEqual((record["applied"], record["durable"]), (54315, 53722))
+        self.assertEqual([p[0] for p in record["serialized"]], [52689, 53722])
+        self.assertEqual(record["restored"], report.public("recovery")["data"]["checkpoint"])
+        a, b = (status.position(record[k]) for k in ("applied", "durable"))
+        self.assertEqual((a.text_steps - b.text_steps, a.event_steps - b.event_steps), (534, 59))
+        doc = (report.FIGURES.parent / "iii/COMPOSITIONAL_TRAINING.md").read_text()
+        self.assertIn(f"{record['seconds']:,.3f} seconds", doc)
+        for k in ("durable", "applied"):
+            self.assertIn(f"{status.targets(record[k]):,}", doc)
+        (recent,) = record["periodic"]
+        self.assertLess(recent["update"], record["durable"])
+        self.assertEqual(recent["paired"]["required/register"]["after"], 4)
+        self.assertEqual(recent["false"], 0)
+        old = health.nearest(health.historical(), recent["update"])
+        for label, s in (("III.2", old), ("III.3", recent)):
+            self.assertIn(
+                f"| {label} at {s['update']:,} | {s['clean']} | {s['false']} | {s['calls']} | "
+                f"{s['joint']} | {s['exact']} | {s['pooled']:.6f} | {s['python']:.6f} |",
+                doc,
+            )
+        for k in ("python", "pooled"):
+            self.assertIn(f"{abs(recent[k] / old[k] - 1):.2%}", doc)
+        with self.assertRaises(ValueError):
+            bad = deepcopy(self.series)
+            bad["stops"][2]["periodic"][0]["false"] += 1
+            status.verify_series(resign(bad))

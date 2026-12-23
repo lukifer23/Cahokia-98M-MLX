@@ -197,6 +197,20 @@ def verify_stops(rows, items):
             ),
             "unmatched resource stop",
         )
+        if "fault" in r or "periodic" in r:
+            from scripts import iii_compositional_health as health
+
+            require(
+                r["error"] == "LimitExceeded"
+                and r.get("fault") == "AC disconnected"
+                and "periodic" in r,
+                "incorrect power stop",
+            )
+            prior = r["start"]
+            for s in r["periodic"]:
+                health.verify(s, health.historical())
+                require(prior < s["update"] < r["applied"], "misplaced periodic screen")
+                prior = s["update"]
         if previous is not None:
             require(i > previous["id"], "out of order stops")
             if i == previous["id"] + 1:

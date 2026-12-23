@@ -1,6 +1,6 @@
 # Cahokia III.3 — Compositional Generalization
 
-**[Training resumed on row 476](PERFORMANCE.md#speed-after-recovery).** On December 23 at 01:00:28 UTC, 53,192 updates were applied and 52,689 were saved. The first complete block after recovery measured 3,204.77 natural targets/s. The next scheduled milestone is 62,761. Always check live status before acting.
+**[Power stop on row 476](COMPOSITIONAL_TRAINING.md#power-stop-after-54315).** The worker stopped when AC disconnected. The signed journal ends at 54,315. The latest verified checkpoint at 53,722 covers the third development screen. Both locks were free after closure. Check AC and live status before admission. Preserve the 593 uncovered updates and all charges. Do not reuse a previous decision.
 
 [Recovery through 52,688](COMPOSITIONAL_TRAINING.md#physical-reconstruction) was verified on row 475. All 381 scheduled updates matched the seal, and 29 matched every original numerical summary. Preserve both records.
 
