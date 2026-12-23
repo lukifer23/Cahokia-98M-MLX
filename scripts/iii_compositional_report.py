@@ -383,6 +383,17 @@ def restarts(x, rows):
     return starts
 
 
+def block_details(blocks, suffix, controls):
+    for k, b in enumerate(blocks):
+        part = slice(k * runtime.BLOCK, (k + 1) * runtime.BLOCK)
+        b["ledgers"] = sorted({r["ledger"] for r in suffix[part]})
+        b["cold_text"] = sum(r["cold"] for r in suffix[part] if r["stream"] == "text")
+        b["cold_event"] = b["cold"] - b["cold_text"]
+        if b["diagnostic"]:
+            b["strata"] = timing.compare_timing(suffix[part], controls[part])
+    return blocks
+
+
 def training(x, through):
     suffix = x.trail.rows[: through - spec.BASE]
     coverage = prior.boundary(x, through)
@@ -480,6 +491,10 @@ def training(x, through):
         extra = dict(
             early=screens.early(suffix, controls),
             effective_early=screens.early(numerical, controls)["candidate"],
+            previous_windows=[
+                measured(controls[i : i + runtime.BLOCK])
+                for i in range(0, len(controls), runtime.BLOCK)
+            ],
             recovery=published("recovery")["identity"],
             power=published("power")["identity"],
         )
@@ -531,13 +546,7 @@ def training(x, through):
     ):
         require(timing_record["update"] == screen["update"], "unmatched health clock")
         screen.update(select(timing_record, "documents", "decoding"))
-    for k, b in enumerate(blocks):
-        part = slice(k * runtime.BLOCK, (k + 1) * runtime.BLOCK)
-        b["ledgers"] = sorted({r["ledger"] for r in suffix[part]})
-        b["cold_text"] = sum(r["cold"] for r in suffix[part] if r["stream"] == "text")
-        b["cold_event"] = b["cold"] - b["cold_text"]
-        if b["diagnostic"]:
-            b["strata"] = timing.compare_timing(suffix[part], controls[part])
+    block_details(blocks, suffix, controls)
     saves = [
         select(p, "update", "parent", "state", "chain", "ledger", "seconds") for p in publications
     ]
@@ -844,6 +853,47 @@ def verify_material(d):
     )
 
 
+def verify_control_losses(d):
+    """Natural batches match one for one. Procedure comparisons have different labels."""
+    totals, costs = Counter(), Counter()
+    windows = d["previous_windows"]
+    series = d["trends"]
+    reference = d["previous_losses"]
+    require(len(windows) == len(series), "missing III.2 loss interval")
+    for before, after in zip(windows, series, strict=True):
+        require(
+            set(before) == set(reference)
+            and before["natural"]["n"] == after["losses"]["natural"]["n"]
+            and before["termination"]["n"] == after["losses"]["termination"]["n"],
+            "incorrect matched targets or presentation counts",
+        )
+        for name, loss in before.items():
+            count, cost = loss["n"], loss["nll"]
+            require(
+                type(count) is int
+                and count >= 0
+                and isfinite(cost)
+                and cost >= 0
+                and (count > 0 or cost == 0)
+                and loss["mean"] == (cost / count if count else None),
+                "invalid preceding-control loss",
+            )
+            totals[name] += count
+            costs[name] += cost
+    for k, v in reference.items():
+        require(
+            totals[k] == v["n"] and isclose(costs[k], v["nll"]) and v["mean"] == v["nll"] / v["n"],
+            "III.2 loss totals disagree",
+        )
+        for i, w in enumerate(d["early"]["previous"][:2]):
+            group = windows[4 * i : 4 * i + 4]
+            require(
+                sum(u[k]["n"] for u in group) == w[k]["n"]
+                and isclose(sum(u[k]["nll"] for u in group), w[k]["nll"]),
+                "different early III.2 losses",
+            )
+
+
 def verify_trends(d):
     totals = Counter()
     nll = Counter()
@@ -932,6 +982,20 @@ def verify_recovery(attempts, restarts, publications):
             and len(rebuilt) == 1
             and rebuilt[0]["chain"] == prev["continuity"] == x["prior_chain"],
             "reconstructed save or first new application changed",
+        )
+
+
+def verify_blocks(blocks, reference):
+    for i, b in enumerate(blocks):
+        require(
+            b["start"] == spec.BASE + 1 + 400 * i
+            and b["end"] == b["start"] + 399
+            and b["rate"] == 360 * 4096 / b["seconds"]
+            and b["ratio"] == b["rate"] / reference
+            and b["diagnostic"] == (b["rate"] <= 0.95 * reference)
+            and b["slow"] == (b["rate"] <= 0.9 * reference)
+            and b["diagnostic"] == ("strata" in b),
+            "wrong timing block",
         )
 
 
@@ -1056,17 +1120,7 @@ def verify_training(d, t, stage):
             "lost or duplicated application",
         )
     verify_recovery(by_ledger, entries, d["publications"])
-    for i, b in enumerate(d["blocks"]):
-        require(
-            b["start"] == spec.BASE + 1 + 400 * i
-            and b["end"] == b["start"] + 399
-            and b["rate"] == 360 * 4096 / b["seconds"]
-            and b["ratio"] == b["rate"] / d["reference"]
-            and b["diagnostic"] == (b["rate"] <= 0.95 * d["reference"])
-            and b["slow"] == (b["rate"] <= 0.9 * d["reference"])
-            and b["diagnostic"] == ("strata" in b),
-            "wrong timing block",
-        )
+    verify_blocks(d["blocks"], d["reference"])
     if through > policy.COVER:
         from scripts import (
             iii_compositional_progress as snapshots,
@@ -1077,6 +1131,7 @@ def verify_training(d, t, stage):
 
         reconstruction.continued(d, t)
         screens.check_series(d)
+        verify_control_losses(d)
 
         predecessor = "qualification" if stage == "midpoint" else "midpoint"
         closed = published(predecessor)
@@ -1108,6 +1163,8 @@ def verify_training(d, t, stage):
             if observed["applied"] <= through:
                 snapshots.reconcile(observed, dict(data=d, accounting=t))
     if stage == "training":
+        for k in ("trends", "previous_windows"):
+            require(d[k][: len(prev[k])] == prev[k], "midpoint loss windows changed")
         a = public("material")["data"]
         require(
             d["work"] == a["work"]
@@ -1347,6 +1404,7 @@ PUBLISHED = {
     "progress": "942c943e92d97f17295ecadee37850dd530adde53aecae558c16816279c6820a",
     "storage": "83ac2120bc06eddd4df91b2a6e3900d481faa3e02bca8d5388a3224dcbf4c905",
     "recovery": "ad14f139217a840437fc8bdf13b83c9f0d02b67bb1b4b46a7b2c2c2fd77e11fa",
+    "power": "e0f11c73277842f4e984089eca421487c29ea9a428477ee2d281cbd8aec9782c",
 }
 
 

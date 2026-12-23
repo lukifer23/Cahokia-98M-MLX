@@ -15,7 +15,7 @@ from scripts.confluence_next import recovery
 from scripts.deliberation import custody as closed, runtime, spec, panel
 from scripts.retention import book
 from scripts.retention.custody import wire
-from . import custody as c, policy as rules, fresh, material, reconstitution as rebuild
+from . import custody as c, policy as rules, fresh, material, reconstitution as rebuild, portable
 
 RECEIPT = "2c813bff610bd7b4dd3d77154ed06615c6895d9af2b2bcb3bb032ede161fbc5e"
 
@@ -145,6 +145,12 @@ def read_window(*, pinned=True):
             if newer["power_recovery"]["previous"] != w["identity"]:
                 raise ValueError("different AC predecessor")
             w = newer
+            path = c.folder() / portable.REGISTRATION
+            if path.exists():
+                newer = check(read_json(path))
+                if newer["portable"]["previous"] != w["identity"] or w != portable.previous():
+                    raise ValueError("different portable predecessor")
+                w = newer
     if (
         (pinned and clean_revision() != w["revision"])
         or w["source"] != source()
@@ -202,7 +208,7 @@ def measured(i, p):
             )
         )
         or not 0 < data["memory"]["peak"] <= 11 * 2**30
-        or not obj["resources"]["on_ac"]
+        or not portable.supply_ok(p, obj)
     ):
         raise ValueError("unbound result, restoration, resource or expense")
     return obj, sign(
@@ -250,7 +256,19 @@ def decision(x, w, job, seconds, b, prefix, space, recover, pending):
         raise PermissionError("wrong checkpoint, interrupted intent or allocation")
     data = x.prepared
     operation = {}
-    if job == "train":
+    if "portable" in w:
+        operation["supply"] = w["portable"]["supply"]
+    if job == "train" and "portable" in w:
+        if b["durable"] < rebuild.POWER.applied:
+            raise PermissionError("historical recovery already spent")
+        interval = portable.replacement(x, b, prefix["tail"])
+        if interval is not None:
+            if seconds != rebuild.SECONDS or recover or pending:
+                raise PermissionError("separate numerical recovery decision required")
+            operation["interval"] = portable.packet(interval)
+            operation["reconstitution"] = rebuild.scope(b, data["work"], interval)
+            end = start
+    elif job == "train":
         for kind, interval in (
             ("reconstitution", rebuild.PRESSURE),
             ("power_recovery", rebuild.POWER),
@@ -356,7 +374,13 @@ def context(rows, w, recover=False):
     validate = rebuild.maintenance if "reconstitution" in w else correction
     if "power_recovery" in w:
         validate = rebuild.power_maintenance
-    if validate(window(x, w["revision"]), rows) != w:
+    actual = window(x, w["revision"])
+    expected = (
+        portable.amendment(actual, rows, w["portable"]["ledger"])
+        if "portable" in w
+        else validate(actual, rows)
+    )
+    if expected != w:
         raise PermissionError("different release")
     return replay(rows, w, x, recover)
 
@@ -369,6 +393,8 @@ def registration_at(w, i):
         return preparation()
     if i <= rebuild.POWER.replay:
         return rebuild.previous_registration()
+    if "portable" in w and i <= w["portable"]["ledger"]:
+        return portable.previous()
     return w
 
 
@@ -419,6 +445,8 @@ def replay(rows, w, x, recover):
             rebuild.audit(x)
         if "power_recovery" in w:
             rebuild.audit(x, rebuild.POWER)
+        for interval in portable.additional(x):
+            rebuild.audit(x, interval)
     elif h.attempts or x.intent or (x.folder / "lineage.json").exists():
         raise ValueError("unbound training lineage")
     return x
@@ -482,6 +510,34 @@ def preflight(action, approval):
         runtime.allocation(x.folder)
         j = rules.JOBS["prepare"]
         rules.clock(rows, time(), j.cap, j.reserve)
+    elif action in ("portable-scope", "authorize-portable"):
+        path = c.folder() / portable.REGISTRATION
+        if path.exists():
+            raise PermissionError("portable amendment already registered")
+        x = c.initial(rows)
+        result = portable.amendment(window(x, revision), rows, rows[-1]["id"])
+        replay(rows, result, x, False)
+        if (
+            x.intent
+            or x.history.done.get("qualify") != 470
+            or x.trail.partial
+            or not rebuild.POWER.applied <= x.trail.state["update"] < spec.END
+            or rebuild.audit(x, rebuild.POWER) is None
+        ):
+            raise PermissionError("unverified portable boundary")
+        j = rules.JOBS["train"]
+        rules.clock(rows, time(), rebuild.SECONDS, j.reserve)
+        decision(
+            x,
+            result,
+            "train",
+            rebuild.SECONDS,
+            x.trail.describe(),
+            budget(rows),
+            runtime.allocation(x.folder),
+            None,
+            None,
+        )
     elif action in ("power-scope", "authorize-power"):
         path = c.folder() / rebuild.POWER_REGISTRATION
         if path.exists() or rows[-1]["id"] != rebuild.POWER.replay:
@@ -530,6 +586,11 @@ def preflight(action, approval):
         raise ValueError("the original registration has been spent")
     if clean_revision() != revision or entries() != rows:
         raise ValueError("source or ledger changed")
+    if action == "authorize-portable":
+        if approval != result["identity"]:
+            raise PermissionError("exact portable amendment required")
+        write_json(c.folder() / portable.REGISTRATION, result)
+        read_window()
     if action == "authorize-power":
         if approval != result["identity"]:
             raise PermissionError("exact power recovery registration required")

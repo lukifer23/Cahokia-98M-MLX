@@ -2,7 +2,7 @@
 
 ## III.3 Compositional Generalization
 
-[Numerical recovery](iii-compositional-recovery.json) · [Gradient repeatability and loss differences](iii-compositional-recovery.svg) · [Dated training observations](iii-compositional-progress.json) · [Verified rolling generations and allocated storage](iii-compositional-storage.json) · [Qualification](iii-compositional-qualification.json) · [Migrated origin](iii-compositional-origin.json) · [Paired migration checks](../iii/COMPOSITIONAL_TRAINING.md) · [Realized material](iii-compositional-material.json) · [Interpretation and limitations](../iii/COMPOSITIONAL_DATA.md#realized-material) · [Replay](../iii/OPERATIONS.md#iii3-evidence)
+[Recovery after loss of AC](iii-compositional-power.json) · [Recovery after swap growth](iii-compositional-recovery.json) · [Gradient repeatability and loss differences](iii-compositional-recovery.svg) · [Dated training observations](iii-compositional-progress.json) · [Verified rolling generations and allocated storage](iii-compositional-storage.json) · [Qualification](iii-compositional-qualification.json) · [Migrated origin](iii-compositional-origin.json) · [Paired migration checks](../iii/COMPOSITIONAL_TRAINING.md) · [Realized material](iii-compositional-material.json) · [Interpretation and limitations](../iii/COMPOSITIONAL_DATA.md#realized-material) · [Replay](../iii/OPERATIONS.md#iii3-evidence)
 
 [Inference and commitment](iii-compositional-inference.svg) · [Routing shortcuts](iii-compositional-routing.svg) · [Program length and final writer slot](iii-compositional-capacity.svg). Regenerate all III.3 figures with `uv run --frozen python -m scripts.iii_compositional_figures --output docs/figures`. The figures consume only checked public aggregates.
 

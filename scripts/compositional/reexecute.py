@@ -97,6 +97,9 @@ def run(plan, i, x, baseline, practice, stepper, p, guard, limits, show):
                     sign(dict(ledger=i, decision=plan["identity"], **pair)),
                 )
             row = dict(native.apply(practice, stepper, p), health=None, original=old["identity"])
+            if old["health"] is not None:
+                # This observation belongs only to the abandoned state.
+                row["prior_health"] = old["health"]
             journal.append(row)
             changes = audit.compare(old, row, cfg.training.clip_norm)
             if changes and first is None:

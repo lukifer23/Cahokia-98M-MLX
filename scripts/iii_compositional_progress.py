@@ -276,19 +276,20 @@ def stopped_rows(ids):
 
 def verify_chronology(items):
     """A new process has a fresh decision and clock. A rotation may only advance."""
-    recovery = report.published("recovery")["accounting"]
-    after = recovery["tail"] + 1
-    head = recovery["attempts"][-1]
-    for r in items:
-        if r["ledger"] == after:
-            require(
-                r["start"] == head["durable"] == head["applied"]
-                and r["start_utc"] >= head["finish_utc"]
-                and isclose(r["clock"]["spent"] - r["row_seconds"], recovery["charged"])
-                and r["checkpoint"] != head["checkpoint"]
-                and r["decision"] != head["decision"],
-                "different opening after physical recovery",
-            )
+    for section in ("recovery", "power"):
+        recovery = report.published(section)["accounting"]
+        after = recovery["tail"] + 1
+        head = recovery["attempts"][-1]
+        for r in items:
+            if r["ledger"] == after:
+                require(
+                    r["start"] == head["durable"] == head["applied"]
+                    and r["start_utc"] >= head["finish_utc"]
+                    and isclose(r["clock"]["spent"] - r["row_seconds"], recovery["charged"])
+                    and r["checkpoint"] != head["checkpoint"]
+                    and r["decision"] != head["decision"],
+                    "different opening after physical recovery",
+                )
     for a, b in zip(items, items[1:]):
         require(
             a["applied"] < b["applied"]

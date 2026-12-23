@@ -66,10 +66,19 @@ POWER_FAILURES = (
 )
 
 
+def portable_interval(a):
+    return (
+        POWER.applied <= a.saved < a.applied < spec.END
+        and POWER.replay < a.stop < a.replay
+        and 0 <= a.events <= a.applied - a.saved
+        and a.probes == ()
+    )
+
+
 def scope(boundary, schedule, interval=PRESSURE):
     a = interval
     if (
-        a not in (PRESSURE, POWER)
+        (a not in (PRESSURE, POWER) and not portable_interval(a))
         or fingerprint(boundary) != a.boundary
         or boundary["incomplete"]
         or (boundary["durable"], boundary["applied"]) != (a.saved, a.applied)
@@ -90,7 +99,16 @@ def scope(boundary, schedule, interval=PRESSURE):
 
 
 def interval_for(plan):
-    for section in (PRESSURE, POWER):
+    if "interval" in plan:
+        from .portable import SUPPLY
+
+        section = Interval(**plan["interval"], probes=())
+        if plan.get("supply") != SUPPLY or not portable_interval(section):
+            raise ValueError("ineligible portable recovery")
+        sections = (section,)
+    else:
+        sections = (PRESSURE, POWER)
+    for section in sections:
         if (
             plan["start"] == plan["end"] == section.applied
             and plan["reconstitution"]["boundary"] == section.boundary
@@ -260,7 +278,7 @@ def original(x, interval=PRESSURE):
     scope(t["boundary"], x.prepared["work"], a)
     if (
         [r["identity"] for r in rows] != t["boundary"]["tail"]
-        or any(r["health"] or r["ledger"] != a.stop for r in rows)
+        or any((r["health"] and not portable_interval(a)) or r["ledger"] != a.stop for r in rows)
         or fingerprint([r["work"] for r in rows]) != a.work
         or Counter(r["stream"] for r in rows)
         != dict(text=a.applied - a.saved - a.events, event=a.events)
@@ -273,7 +291,7 @@ def compare(old, new, clip):
     """Classify every numerical difference. An inexact replay can never count as exact."""
     if (
         any(old[k] != new[k] for k in FIXED)
-        or old["health"] is not None
+        or old["health"] != new.get("prior_health")
         or new["health"] is not None
         or new["gradient_groups"].keys() != old["gradient_groups"].keys()
         or {k: v["count"] for k, v in new["losses"].items()}
@@ -306,6 +324,9 @@ def compare_all(original_rows, rebuilt, cfg):
         pairs = [
             (a, b) for a, b in zip(original_rows, rebuilt, strict=True) if a["stream"] == stream
         ]
+
+        if not pairs:
+            continue
 
         def difference(k):
             diff = [abs(b[k] - a[k]) for a, b in pairs]

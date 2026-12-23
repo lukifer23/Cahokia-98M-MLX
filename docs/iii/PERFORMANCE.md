@@ -24,6 +24,17 @@ The first complete block after reopening cleared the incoming reference. Blocks 
 
 The new process published a covering checkpoint at 52,689. At 53,192, the [worker observation](../figures/iii-compositional-progress.json) showed AC, no thermal warning, 58% free memory and 2,111.69 MiB swap. The device peak in that process was 2,622,608,821 bytes. A complete block measures synchronized training speed. The wall time of the interruption and the ledger charges for re-execution are separate costs.
 
+### Investigation of III.3 blocks 8 and 9
+
+Two of the [first twelve synchronized blocks](../figures/iii-compositional-power.json) reached the 95% investigation threshold. Compare the same application positions at the same depths. The time columns show total synchronized seconds on positions marked warm for both models. The last column counts positions cold on either model, excluded from those time columns and included in the official block rates.
+
+| Block | Text batches | III.2 text | III.3 text | Procedures | III.2 procedure | III.3 procedure | Cold pairs |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 8 | 360 | 432.56 | 479.33 | 40 | 29.43 | 31.84 | 0 |
+| 9 | 357 | 429.42 | 462.57 | 37 | 27.22 | 29.06 | 6 |
+
+Every position in block 8 was warm. Text was 46.77 seconds slower on III.3 at identical text inputs, much larger than the 2.41-second difference on changed procedural batches. The slowdown remained on warm text in block 9. Compilation at restart cannot explain the whole effect. Swap growth and other workloads coincided with the slowdown, which leaves its cause uncertain. Blocks 10 through 12 reached 3,204.77, 3,270.82, 3,208.10 targets per synchronized second respectively, all above the incoming reference. None of the twelve blocks crossed the 90% threshold.
+
 ### Timing and numerical recovery
 
 The original block clock counts each registered position once. Timing includes the original 381 applications after 52,307. Recovery, including every failed attempt, increases charged time. Its synchronized time is shown separately. For training losses and gradients use the complete optimizer path that produced the saved weights. The earlier observations and the two original 1,600-step windows remain available for comparison. No original record is overwritten.

@@ -1,6 +1,6 @@
 # Cahokia III master plan
 
-**[III.3 Compositional Generalization](COMPOSITIONAL.md)** tests a joint curriculum and supervision change on the migrated III.2 origin. It has separate authority after row 465 and stops at the 30% milestone for a full assessment. Keep the revised III.1 fallback at 40,783.
+**[III.3 Compositional Generalization](COMPOSITIONAL.md)** tests a joint curriculum and supervision change on the migrated III.2 origin. It has separate authority after row 465 and stops at the 30% milestone for a full assessment. Keep the revised III.1 fallback at 40,783. The operator designated III.3 as the last III experiment. The next architecture is Cahokia IV — Assembly, currently authorized for research and design only.
 
 ## History through row 465
 

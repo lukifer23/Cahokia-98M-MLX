@@ -220,3 +220,45 @@ The AC guard stopped row 478 at 01:46:31 UTC on December 23. Its 46 completed sa
 Of 593 positions requiring reconstruction, 405 had been re-executed through 54,127. All 364 text and 41 procedural entries matched the original work, label counts, learning rates and depth. The first 84 numerical summaries matched. The first difference was at 53,807, the same position as on the earlier strict replay. The charge was 483.554 seconds, including 459.707 synchronized seconds. Cumulative III.3 compute through row 478 was 8,571.423 seconds.
 
 The worker published no replacement weights, added no scheduled applications and ran no new development screen. Both roll identities and the original 593 work identities verified after closure. A future reconstruction can start only from the 53,722 checkpoint. The 405 entries remain evidence of charged work. They cannot advance a cursor.
+
+### Recovery of the 53,722 checkpoint suffix
+
+The [ordinary replay](OPERATIONS.md#power-interruption-at-54315) stopped at 53,807 on row 477. The [dedicated recovery](../figures/iii-compositional-power.json) on row 479 cost 733.596 seconds. It restored 53,722 and re-executed the same 593 scheduled positions. It added no new position or health observation. This time the first numerical difference appeared at 53,797. Across the interval, 83 application records matched all recorded numerical summaries. The model cannot be compared with the original unsaved tensors.
+
+| Stream | Applications | Original mean loss | Re-executed mean loss | Mean absolute change | Largest change | Changes in clipping status |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Text | 534 | 3.423202 | 3.423054 | 0.002812 | 0.030844 | 0 |
+| Procedural | 59 | 0.473397 | 0.436813 | 0.136728 | 0.887564 | 4 |
+
+The replacement checkpoint at 54,315 is `22ce1443d517108141609e465b9464b05cca8251ec93c833c6aa4a664389d9a3`. Both rolling generations verified independently. The next work item was text batch 23,462 at depth 2. Its no-gradient loss was 3.467935085296631. The checkpoint covers 202,100,736 cumulative natural targets. Each unique position counts once. The two reconstruction tickets together covered 974 positions and cost 1,205.902 seconds in addition to failed attempts. These include row 478, which preserved its own 405 application records and no new state. The total for reconstruction attempts after the two original training stops was 1,968.034 seconds.
+
+Reconstruction affects how closely this experiment can reproduce an uninterrupted run. For timing, the original synchronized applications remain in their 400-update blocks. For losses, gradients, clipping and displacement, the reconstructed intervals replace the lost numerical states. The closing replay checks both histories.
+
+### What training preceded each screen
+
+The [signed applications](../figures/iii-compositional-power.json) give cumulative presentations and instruction fields starting after 49,161. Each development screen runs before the following application. The last two rows give the two sides of the second interrupted interval. Re-execution contributes no extra exposures.
+
+| Through | Presented | Calls taught | Fields | Focused routing | Records | Reductions | Integrated time | Eight writes |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 49,289 | 208 | 95 | 380 | 0 | 32 | 0 | 0 | 0 |
+| 50,365 | 1,920 | 886 | 5,104 | 112 | 252 | 112 | 112 | 12 |
+| 51,922 | 4,416 | 2,032 | 12,000 | 268 | 556 | 272 | 268 | 40 |
+| 53,399 | 6,784 | 3,120 | 18,436 | 416 | 860 | 416 | 416 | 68 |
+| 53,722 | 7,296 | 3,350 | 19,828 | 448 | 924 | 448 | 448 | 70 |
+| 54,315 | 8,240 | 3,789 | 22,492 | 504 | 1,032 | 512 | 504 | 80 |
+
+Qualification used no full-length programs in optimizer steps. The eighth-slot gradient test on row 468 was a separate check with fixed weights. By the third screen the model had received 68 of the 430 planned eight-write targets, including 16 at depth one, 34 at depth two and 18 at depth three. The small screen measures none of the fresh ordered-difference scenarios. Its totals give limited evidence on program length and transfer.
+
+### Learning through the 53,722 checkpoint
+
+This view follows the weights saved before the first AC disconnect. It uses the reconstructed numerical records after the swap stop. The [first two windows](#learning-within-the-first-two-windows) above retain the original observations. For example, the second opcode mean moves from 0.46344 to 0.46347. Loss is negative log likelihood per relevant target. The first three windows contain four, four and three complete 400-update blocks. The fourth is the remaining 161 updates. The last row summarizes the entire period using the actual number of labels.
+
+| III.3 updates | Text | Opcode | Left | Right | Route | Direct | Return | Stop |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 49,162–50,761 | 3.38587 | 0.87362 | 0.72198 | 0.80883 | 0.54953 | 0.37699 | 0.09422 | 0.03810 |
+| 50,762–52,361 | 3.35927 | 0.46347 | 0.41858 | 0.50093 | 0.51264 | 0.34076 | 0.03260 | 0.00104 |
+| 52,362–53,561 | 3.45760 | 0.38674 | 0.48465 | 0.48040 | 0.49681 | 0.35885 | 0.00922 | 0.00072 |
+| 53,562–53,722 | 3.66407 | 0.33298 | 0.23824 | 0.20275 | 0.59793 | 0.29791 | 0.09982 | 0.10774 |
+| 49,162–53,722 | 3.40524 | 0.58269 | 0.53560 | 0.59338 | 0.52451 | 0.35662 | 0.05022 | 0.01770 |
+
+The same 16,814,080 natural targets gave 3.40519 on III.2. The larger procedural changes are harder to interpret. In the third window opcode, right-address and routing losses fell while left-address and direct-answer losses rose. The examples and number of labels per application changed. None of these movements estimates transfer by itself.

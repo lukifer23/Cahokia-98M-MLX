@@ -144,6 +144,195 @@ def verify_abandoned(row, prior):
     )
 
 
+def exposure_by_check(x):
+    """Count only work already applied at each screen and each side of the interruption."""
+    from scripts.compositional import curriculum
+
+    a = repair.POWER
+    first = x.trail.rows[: a.applied - spec.BASE]
+    events = Counter()
+    result = []
+    cursor = spec.START
+    slots = curriculum.plan()
+    cfg = spec.config()
+    totals = Counter()
+    for i, step in enumerate(first):
+        stream, offset, depth = cursor.next(cfg)
+        require(
+            step["update"] == spec.BASE + i + 1
+            and step["work"] == x.prepared["work"][i]
+            and step["stream"] == stream
+            and step["depth"] == depth,
+            "unmatched work before AC loss",
+        )
+        if stream == "event":
+            require(
+                fingerprint(step["exposure"]) == x.prepared["events"][offset - 2091],
+                "changed batch",
+            )
+            for family, *_ in slots[offset]:
+                events[family] += 4
+        totals.update(step["exposure"])
+        cursor = cursor.applied(cfg)
+        step_id = step["update"]
+        screen = i + 1 < len(first) and first[i + 1]["health"]
+        if screen or step_id in (report.policy.COVER, a.saved, a.applied):
+            teacher.validate_counts(totals)
+            observed = Counter()
+            for k, v in totals.items():
+                if k.startswith("depth/"):
+                    observed[k.rsplit("/", 1)[1]] += v
+            require(observed == events, "rendered family slots disagree")
+            result.append(
+                dict(
+                    update=step_id,
+                    families=dict(observed),
+                    bounded=[totals[f"bounded/{d}"] for d in (1, 2, 3)],
+                    **report.select(totals, "natural", "rows", "calls", "routing", "fields"),
+                )
+            )
+    return result
+
+
+def verify_exposure_by_check(series, stops, suffix):
+    from scripts.compositional import curriculum
+
+    slots = curriculum.plan()
+    first = report.published("recovery")["data"]["interim"]["periodic"]
+    checkpoints = [s["update"] for s in first + stops["periodic"]]
+    totals = Counter()
+    offset = min(slots)
+    last = Counter()
+    prev = [0, 0, 0]
+    for update, r in zip(
+        (report.policy.COVER, *checkpoints, repair.POWER.saved, repair.POWER.applied),
+        series,
+        strict=True,
+    ):
+        cursor = status.position(update)
+        while offset < cursor.event_steps - cursor.start_event:
+            for family, *_ in slots[offset]:
+                totals[family] += 4
+            offset += 1
+        require(
+            r["update"] == update
+            and r["families"] == dict(totals)
+            and r["rows"]
+            == sum(totals.values())
+            == 16 * (cursor.event_steps - spec.START.event_steps)
+            and r["natural"] == 4096 * (cursor.text_steps - spec.START.text_steps)
+            and all(last[k] <= r[k] for k in ("routing", "fields", "calls"))
+            and sum(r["bounded"]) <= r["calls"] <= r["routing"] <= r["rows"]
+            and 3 * r["calls"] <= r["fields"] <= 24 * r["calls"]
+            and len(r["bounded"]) == 3
+            and all(a <= b for a, b in zip(prev, r["bounded"], strict=True)),
+            "wrong exposure at health or save boundary",
+        )
+        prev, last = r["bounded"], r
+    require(
+        all(
+            series[-1][k] - series[-2][k] == suffix[k]
+            for k in ("natural", "rows", "calls", "routing", "fields")
+        )
+        and [a - b for a, b in zip(series[-1]["bounded"], series[-2]["bounded"], strict=True)]
+        == [suffix.get(f"bounded/{d}", 0) for d in (1, 2, 3)],
+        "wrong re-executed exposure",
+    )
+
+
+def covered(x):
+    """Freeze losses through the last pre-disconnect save and the original timing record."""
+    a = repair.POWER
+    rows = x.trail.rows[: a.applied - spec.BASE]
+    ctrl = x.frozen.trail.rows[: len(rows)]
+    for actual, historical in zip(rows, ctrl, strict=True):
+        require(
+            all(actual[k] == historical[k] for k in ("update", "stream", "depth", "lr_fraction"))
+            and (actual["work"] == historical["work"]) == (actual["stream"] == "text"),
+            "different ordering from the frozen control",
+        )
+    n = a.saved - spec.BASE
+    path = numerical_path(x, rows[:n])
+    times = report.runtime.blocks(rows, x.origin["rate"]["rate"])
+    return dict(
+        screens=exposure_by_check(x),
+        blocks=report.block_details(times, rows, ctrl),
+        windows=[
+            dict(
+                start=spec.BASE + low + 1,
+                end=spec.BASE + high,
+                candidate=report.measured(path[low:high]),
+                previous=report.measured(ctrl[low:high]),
+            )
+            for low, high in ((0, 1600), (1600, 3200), (3200, 4400), (4400, n), (0, n))
+        ],
+    )
+
+
+def verify_covered(d, stop):
+    verify_exposure_by_check(d["screens"], stop, d["exposure"])
+    blocks = d["blocks"]
+    observations = report.public("progress")["observations"]
+    report.verify_blocks(blocks, observations[0]["reference"])
+    require(
+        len(blocks) == 12
+        and all(
+            blocks[o["blocks"] - 1]["rate"] == o["rate"]
+            for o in observations
+            if o["blocks"] and o["ledger"] <= stop["id"]
+        ),
+        "different recorded speeds",
+    )
+    for block in blocks:
+        if block["diagnostic"]:
+            cells = block["strata"]
+            for stream, n in (("text", 360), ("event", 40)):
+                report.prior.verify_strata(cells, stream, n, {"cold": block["cold_" + stream]})
+            require(
+                isclose(
+                    sum(v["candidate"]["synchronized_seconds"] for v in cells.values()),
+                    block["seconds"],
+                ),
+                "unreconciled diagnostic time",
+            )
+    previous = spec.BASE
+    *parts, whole = d["windows"]
+    require(
+        [v["end"] for v in parts] == [50761, 52361, 53561, repair.POWER.saved]
+        and whole["start"] == spec.BASE + 1
+        and whole["end"] == repair.POWER.saved,
+        "incorrect pre-disconnect comparison",
+    )
+    for window in parts:
+        require(window["start"] == previous + 1, "overlapping loss intervals")
+        previous = window["end"]
+    for w in d["windows"]:
+        before, after = status.position(w["start"] - 1), status.position(w["end"])
+        for arm in ("candidate", "previous"):
+            v = w[arm]
+            require(
+                v["natural"]["n"] == 4096 * (after.text_steps - before.text_steps)
+                and v["termination"]["n"] == 16 * (after.event_steps - before.event_steps)
+                and sum(v[k]["n"] for k in ("opcode", "left", "right")) == v["fields"]["n"]
+                and all(
+                    m["n"] > 0 and 0 <= m["nll"] < float("inf") and m["mean"] == m["nll"] / m["n"]
+                    for m in v.values()
+                ),
+                "incorrect count or loss in covered windows",
+            )
+    for arm in ("candidate", "previous"):
+        for k, t in whole[arm].items():
+            require(
+                sum(w[arm][k]["n"] for w in parts) == t["n"]
+                and isclose(sum(w[arm][k]["nll"] for w in parts), t["nll"]),
+                "pre-disconnect losses disagree",
+            )
+    require(
+        whole["candidate"]["fields"]["n"] == d["screens"][-2]["fields"],
+        "different supervised fields",
+    )
+
+
 def collect(x, section=repair.PRESSURE):
     actual = repair.audit(x, section)
     original = repair.original(x, section)
@@ -212,7 +401,7 @@ def collect(x, section=repair.PRESSURE):
         **(
             dict(interim=interim(x))
             if section == repair.PRESSURE
-            else dict(recovery=report.public("recovery")["identity"])
+            else dict(recovery=report.public("recovery")["identity"], **covered(x))
         ),
         ledger=ledger,
         through=section.applied,
@@ -269,6 +458,23 @@ def verify_second(d, rows, accounting):
     t = prior["accounting"]
     a = repair.POWER
     stop, replay = rows[a.stop], rows[a.replay]
+    verify_covered(d, stop)
+    # A guard may stop a rebuild before it publishes a state. Such rows must be
+    # charged, preserved, and excluded from the numerical path used for losses.
+    stopped = {s["id"]: s for s in report.public("progress")["stops"]}
+    abandoned = [rows[i] for i in range(a.replay + 1, d["ledger"])]
+    require(
+        abandoned
+        and all(
+            stopped.get(r["id"]) == r
+            and r["outcome"] == "failed"
+            and r["abandoned"]["journal"] != d["journal"]
+            and r["restored"] == d["prior"]
+            and r["decision"] != rows[d["ledger"]]["decision"]
+            for r in abandoned
+        ),
+        "missing or substituted interrupted re-execution",
+    )
     require(
         d["recovery"] == prior["identity"]
         and "interim" not in d
@@ -525,7 +731,21 @@ def link_restart(d, t, stage):
 
 
 def continued(d, t):
-    link_restart(d, t, "power")
+    power = link_restart(d, t, "power")
+    require(d["blocks"][:12] == power["blocks"], "pre-disconnect speed investigation changed")
+    for w in power["windows"][:3]:
+        start = (w["start"] - spec.BASE - 1) // 400
+        end = (w["end"] - spec.BASE) // 400
+        for arm, cells in (
+            ("candidate", [u["losses"] for u in d["trends"]]),
+            ("previous", d["previous_windows"]),
+        ):
+            for k, v in w[arm].items():
+                require(
+                    sum(a[k]["n"] for a in cells[start:end]) == v["n"]
+                    and isclose(sum(a[k]["nll"] for a in cells[start:end]), v["nll"]),
+                    "pre-disconnect objective changed",
+                )
     r = link_restart(d, t, "recovery")
     require(
         d["early"] == r["interim"]["early"] and d["periodic"][:2] == r["interim"]["periodic"],

@@ -14,7 +14,7 @@ from scripts.confluence import release as production
 from scripts.confluence_analysis import interruption
 from scripts.deliberation import runtime
 from scripts.retention import book
-from . import custody as c, policy, release
+from . import custody as c, policy, release, portable
 
 
 def status():
@@ -37,7 +37,10 @@ def status():
         changed = d / release.AMENDMENT
         recovery = d / release.rebuild.REGISTRATION
         power = d / release.rebuild.POWER_REGISTRATION
-        w = check(read_json(next(p for p in (power, recovery, changed, path) if p.exists())))
+        latest = d / portable.REGISTRATION
+        w = check(
+            read_json(next(p for p in (latest, power, recovery, changed, path) if p.exists()))
+        )
         result.update(revision=w["revision"], window=w["identity"], deadline=w["deadline"])
         i = rows[-1]["id"]
         if i > policy.TAIL:
@@ -68,18 +71,23 @@ def status():
 class Monitor(runtime.Guard):
     """Retain observed power, pressure, thermal and allocation extrema for publication."""
 
-    def __init__(self, *args):
+    def __init__(self, folder, plan, deadline):
+        self.portable = plan.get("supply") == portable.SUPPLY
         self.latest_sample = None
         self.readings = []
         self.allocations = []
-        super().__init__(*args)
+        super().__init__(folder, plan, deadline)
 
     def check(self, memory=0, *, margin=0):
         # A failing sample is evidence too. Keep it distinct from successful samples
         # and propagate every guard exception without launching another batch.
         at = self.guard.last_at
         try:
-            obs = super().check(memory, margin=margin)
+            obs = (
+                portable.monitor(self, memory, margin)
+                if self.portable
+                else super().check(memory, margin=margin)
+            )
         finally:
             if self.guard.last_at != at:
                 self.latest_sample = dict(
@@ -218,9 +226,9 @@ def execute(digest):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     sub = cli.add_subparsers(dest="action", required=True)
-    for a in ("status", "inspect", "correction", "settle", "power-scope"):
+    for a in ("status", "inspect", "correction", "settle", "power-scope", "portable-scope"):
         sub.add_parser(a)
-    for a in ("amend", "run", "authorize-power"):
+    for a in ("amend", "run", "authorize-power", "authorize-portable"):
         sub.add_parser(a).add_argument("--approve", required=True)
     sp = sub.add_parser("propose")
     sp.add_argument("job", choices=policy.JOBS)

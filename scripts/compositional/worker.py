@@ -182,7 +182,9 @@ def sustained(plan, i, x, practice, stepper, p, guard, limits, show):
     def monitor(margin=20):
         nonlocal warning
         memory = guard(margin)
-        if limits.guard.strikes and warning is None:
+        reading = limits.last_reading
+        landing = not reading["on_ac"] and reading["battery_percent"] <= 27
+        if (limits.guard.strikes or landing) and warning is None:
             # The inherited train loop installs a managed pause handler for
             # the duration of training. No signal is sent to another process.
             pause = signal.getsignal(signal.SIGTERM)
@@ -195,7 +197,7 @@ def sustained(plan, i, x, practice, stepper, p, guard, limits, show):
 
     data, saved, rows = worker.train(plan, i, x, practice, stepper, p, monitor, limits, show)
     if warning is not None:
-        data["pressure_warning"] = warning
+        data["pressure_warning" if limits.guard.strikes else "resource_warning"] = warning
         if data["reason"] == "operator-pause":
             data["reason"] = "resource-pause"
     return data, saved, rows
