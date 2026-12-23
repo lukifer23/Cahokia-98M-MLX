@@ -1,10 +1,12 @@
 # Cahokia model card
 
-## III.3 study
+## IV Assembly
 
-[Compositional Generalization](docs/iii/COMPOSITIONAL.md) starts at the migrated 49,161 checkpoint with the complete 82,051,792-parameter III.2 network and optimizer. It changes the procedural examples and admits an eighth instruction during supervision. No deployment release is authorized. The revised III.1 model at 40,783 remains the qualified fallback pending full assessment. [Prospective decision](docs/iii/COMPOSITIONAL_PROTOCOL.md) · [Training material](docs/iii/COMPOSITIONAL_DATA.md) · [Migration measurements](docs/iii/COMPOSITIONAL_TRAINING.md)
+[Assembly](docs/iv/ASSEMBLY.md) is under active development from a fresh initialization. [Training status](docs/iv/BUILD.md). The target shape has 98,939,487 trainable scalars. No earlier model, tokenizer, optimizer state or corpus cursor is a dependency. No IV quality rating is available yet.
 
-[Cahokia IV — Assembly](docs/iv/ASSEMBLY.md) is a proposed successor with a [98,939,487-parameter design](docs/iv/BUILD.md). There is no trained IV checkpoint. III.3 uses native Metal on either AC or battery.
+## III.3 operator retirement
+
+[III.3](docs/iii/COMPOSITIONAL.md) closed at 55,494 before its registered endpoint. Its [observations](docs/iii/COMPOSITIONAL_TRAINING.md) cannot establish a scientific pass or failure. All earlier models below are historical. Their weight files are subject to authorized retirement.
 
 ## III.2 Deliberation at 30% exposure
 

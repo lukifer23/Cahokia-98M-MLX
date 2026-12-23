@@ -2,7 +2,7 @@
 
 ## III.3 Compositional Generalization
 
-[Current handoff and authority](COMPOSITIONAL.md) · [Training and the initial paired assessment](COMPOSITIONAL_TRAINING.md) begin at the migrated 49,161 origin. Qualification through 49,289 counted 128 applications once. [Reconstruction after the guard stop](COMPOSITIONAL_TRAINING.md#physical-reconstruction) closed row 475 at 52,688. A [second recovery](COMPOSITIONAL_TRAINING.md#recovery-of-the-53722-checkpoint-suffix) after loss of AC covered 54,315. The [third recovery](COMPOSITIONAL_TRAINING.md#return-to-training-at-54472) reached 54,472 on row 483. All three restored the registered exposure with documented numerical differences. Training continues on Metal on either power source. The next registered boundaries are 62,761 and 76,369. The closed III.2 endpoint is a frozen comparator.
+[Operator retirement](COMPOSITIONAL.md) closed row 484 at 55,494 applied and durable. No III work remains authorized. The [active IV handoff](../iv/BUILD.md) supersedes this archive.
 
 ## III.2 Deliberation
 

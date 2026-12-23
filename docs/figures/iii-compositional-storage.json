@@ -1,5 +1,5 @@
 {
-  "identity": "83ac2120bc06eddd4df91b2a6e3900d481faa3e02bca8d5388a3224dcbf4c905",
+  "identity": "10a58020f33fe0a4181074c298d8f55f1242b3e767156fe9a1ec1265d3fc80ec",
   "lineage": "69b0c126d5f63ed93bb2ec34b1bac170b2c38d13cac0f263ecfcaf3bdf47279e",
   "snapshots": {
     "qualification": {
@@ -184,6 +184,191 @@
         "rolling_bytes": 1436114944,
         "rolling_tensors": 4,
         "unique_logical": 39148796841
+      }
+    },
+    "retirement": {
+      "areas": {
+        "evidence": 10948608,
+        "health": 540672,
+        "journal": 9158656,
+        "migrated source": 16384,
+        "other": 3346432,
+        "publication history": 172032,
+        "reviews": 8425472,
+        "rolling pair": 1436160000,
+        "serialization": 4096
+      },
+      "current": {
+        "records": [
+          {
+            "chain": "64e3ac0f4b03fb3b687e5032bd77debd14cf5ce7622c9f514cbef2d6060e2c92",
+            "identity": "5a3abcf6b4259d4bf213e6e172480c978e60b4627a9408b3e7b17bef0b6d1ad8",
+            "next": {
+              "fraction": 1.0,
+              "loss": 2.98177433013916,
+              "schedule": [
+                "text",
+                23604,
+                2
+              ],
+              "work": "67aa356363a7a684eed2ba6a332a33897873e6b4b9706e168fe289399d0fdc13"
+            },
+            "parent": "2ff7bfc1e485f3decda90a9f819bd7f513d53849d4fa0c5a8c97838aad5091a9",
+            "rates": [
+              0.007499999832361937,
+              0.0005000000237487257,
+              0.0005000000237487257
+            ],
+            "tensors": {
+              "model": "019227b449068aaaa8616a0f3ee82d310e4a57c1ecdde2180e6a34e2484189ea",
+              "optimizer": "2dd6ea2c80f053add4b6ddf0ef9a1ecd1df2120eda0f1d7d5e2a114945db3a8a"
+            },
+            "update": 54473
+          },
+          {
+            "chain": "5ff409489b1a01db81fc86c3de2355279e59e7668981071f9fb36cd1c6df24c0",
+            "identity": "b6b227431fceba43094763019748e084eef4b7bf0e4b7e96b3ea8e73d3961090",
+            "next": {
+              "fraction": 1.0,
+              "loss": 3.1744112968444824,
+              "schedule": [
+                "text",
+                24523,
+                2
+              ],
+              "work": "3830c48c8c06176722d252e77e1fd920e475c1364446a3cd62cd27ed4fafcfee"
+            },
+            "parent": "5a3abcf6b4259d4bf213e6e172480c978e60b4627a9408b3e7b17bef0b6d1ad8",
+            "rates": [
+              0.007499999832361937,
+              0.0005000000237487257,
+              0.0005000000237487257
+            ],
+            "tensors": {
+              "model": "2de0773f7d8797c11b4d55ac748783b18754f8d8551f90a60a5808ca6cb6b822",
+              "optimizer": "5de9981cd1b74d015c9594c5cd1b1839160513a3d82bd7cd06d9611840eb47aa"
+            },
+            "update": 55494
+          }
+        ],
+        "summary": {
+          "checkpoint": "b6b227431fceba43094763019748e084eef4b7bf0e4b7e96b3ea8e73d3961090",
+          "durable": 55494,
+          "journal": "5ff409489b1a01db81fc86c3de2355279e59e7668981071f9fb36cd1c6df24c0",
+          "latest_publication": "99e7e857cf3c4671577020a9ec8e2f08d4b53b02061e8075124c8c78ffe39ccb",
+          "pinned": false,
+          "previous": 54473,
+          "publications": 14,
+          "serialization_pointer_tracks_publication": true,
+          "staging_entries": 0
+        }
+      },
+      "evidence": "6f8fd8771a2381e5aacf82279698fa08eb1231d14c3c178c6d637952370359e5",
+      "forecast": {
+        "active_growth": 719069668,
+        "base": 41843545600,
+        "evidence": 134217728,
+        "future_pin": 719069668,
+        "physical_floor": 16106127360,
+        "production": 1387606088,
+        "reserved_ceiling": 44995565056,
+        "serialization": 719069668,
+        "temporary": 2147483648
+      },
+      "free": 106664947712,
+      "ledger": 484,
+      "lineage": "69b0c126d5f63ed93bb2ec34b1bac170b2c38d13cac0f263ecfcaf3bdf47279e",
+      "origin": "17764255832ebb57bbe5694a1d73199b7111e2f8d751e4a847e39c83431f4b48",
+      "owners": {
+        "Binding": 1404628992,
+        "III prepared inputs": 1965920256,
+        "III raw inputs": 4091981824,
+        "III.3": 1468772352,
+        "legacy checkpoints": 4158439424,
+        "legacy data": 2129453056,
+        "legacy milestones": 5824638976,
+        "legacy runs": 280645632,
+        "other legacy and shared": 10973184,
+        "prior III and shared": 17832964096
+      },
+      "previous": {
+        "records": [
+          {
+            "chain": "b22dec56922a51f8ce462fc39056b1af39d46bd5f44e243030667cea67bf12b6",
+            "identity": "04ffdd0a5168b024c4f12e7e49d485bb72b25df9bbb95b332147aab86d1e3ad1",
+            "next": {
+              "fraction": 1.0,
+              "loss": 2.336723804473877,
+              "schedule": [
+                "text",
+                42392,
+                2
+              ],
+              "work": "ed8e1468db80b23038c6f277befc1d444f2e75ff73d07caf236b1d1d6ba18f21"
+            },
+            "parent": "993f3fc0a6f8ff7fda7d605cfe2ffd6bcf82ff5f1fa26056deb2ad63d265ff91",
+            "rates": [
+              0.007499999832361937,
+              0.0005000000237487257,
+              0.0005000000237487257
+            ],
+            "tensors": {
+              "model": "3f3b787159b084c41cd196956f81241feb4ce53250fbcd77ade4c561eccca0f7",
+              "optimizer": "1be92ad2223e28a45507f943bf997ed1df38307ed2a05b1d4d1744bacac321f5"
+            },
+            "update": 75349
+          },
+          {
+            "chain": "65c8520fff140ec3310fbd808dd944604f0b403f493a1d851a7c681deca6b58f",
+            "identity": "741905a59353bddb3a23ab5b6575ae2c687957e52a489e6e7b6e35f256cc2505",
+            "next": {
+              "fraction": 1.0,
+              "loss": 3.6328024864196777,
+              "schedule": [
+                "text",
+                43310,
+                3
+              ],
+              "work": "08bf4d1b03a683e98dfd680e45ce7b0214245cb204769e950a940d46e82b2759"
+            },
+            "parent": "04ffdd0a5168b024c4f12e7e49d485bb72b25df9bbb95b332147aab86d1e3ad1",
+            "rates": [
+              0.007499999832361937,
+              0.0005000000237487257,
+              0.0005000000237487257
+            ],
+            "tensors": {
+              "model": "dd77cd6fd59828133e0534f579c17cc352df7b910345d9ae597b52eb2b7d929e",
+              "optimizer": "ba13d8357aed181197522da6a4d6cf5e6fc2454099dda1dee84063e2ece7c0e4"
+            },
+            "update": 76369
+          }
+        ],
+        "summary": {
+          "checkpoint": "741905a59353bddb3a23ab5b6575ae2c687957e52a489e6e7b6e35f256cc2505",
+          "durable": 76369,
+          "journal": "65c8520fff140ec3310fbd808dd944604f0b403f493a1d851a7c681deca6b58f",
+          "latest_publication": "b1f8c85a8bb9700fbc9baa0dcf5b81b25b4c3f87d0d4b915304e1cd292524ac8",
+          "pinned": true,
+          "previous": 75349,
+          "publications": 31,
+          "serialization_pointer_tracks_publication": true,
+          "staging_entries": 0
+        }
+      },
+      "shared": {
+        "origin": 718057472
+      },
+      "totals": {
+        "allocated": 39168417792,
+        "inodes": 2629,
+        "linked_bytes": 13660995584,
+        "links": 82,
+        "logical": 52821312873,
+        "paths": 2711,
+        "rolling_bytes": 1436114944,
+        "rolling_tensors": 4,
+        "unique_logical": 39160495588
       }
     }
   },

@@ -33,7 +33,7 @@ from scripts.retention import book, progress
 from scripts.retention.custody import wire
 
 FIGURES = custody.ROOT / "docs/figures"
-THROUGH = {"qualification": policy.COVER, "midpoint": policy.SLICES[0], "training": spec.END}
+THROUGH = {"qualification": policy.COVER, "retirement": 55494}
 JOBS = {"material": "prepare", "origin": "baseline", "native": "review"}
 
 
@@ -1183,7 +1183,7 @@ def verify_training(d, t, stage):
         screens.check_series(d)
         verify_control_losses(d)
 
-        predecessor = "qualification" if stage == "midpoint" else "midpoint"
+        predecessor = "qualification"
         closed = published(predecessor)
         attempts = closed["accounting"]["attempts"]
         prev = closed["data"]
@@ -1212,17 +1212,15 @@ def verify_training(d, t, stage):
         for observed in readings["observations"]:
             if observed["applied"] <= through:
                 snapshots.reconcile(observed, dict(data=d, accounting=t))
-    if stage == "training":
-        for k in ("trends", "previous_windows"):
-            require(d[k][: len(prev[k])] == prev[k], "midpoint loss windows changed")
-        a = public("material")["data"]
+    if stage == "retirement":
         require(
-            d["work"] == a["work"]
-            and d["natural"] == a["natural"]
-            and Counter(c) == Counter(a["counts"], natural=a["added_targets"])
-            and d["targets"] == 283398144
-            and d["remaining"] == 661258240,
-            "endpoint differs from seal",
+            t["tail"] == 484
+            and t["attempts"][-1]["reason"] == "operator-pause"
+            and through < spec.END
+            and d["applied"] == 6333
+            and d["targets"] == 206446592
+            and d["counts"]["rows"] == 10128,
+            "changed operator retirement",
         )
 
 
@@ -1452,9 +1450,10 @@ PUBLISHED = {
     "origin": "eef317667b5f44a3cb1c08af287fe1026b88137e0b788c5040624d238d0642b4",
     "qualification": "95838d6b6c3538a80ab365a4e2733b08339a4472f392bb1e51c2bdd09adf7148",
     "progress": "dcc37b6feefb9ed2ef02c8a590173aad82fc3e4162d379269cac4a02cabbe79e",
-    "storage": "83ac2120bc06eddd4df91b2a6e3900d481faa3e02bca8d5388a3224dcbf4c905",
+    "storage": "10a58020f33fe0a4181074c298d8f55f1242b3e767156fe9a1ec1265d3fc80ec",
     "recovery": "ad14f139217a840437fc8bdf13b83c9f0d02b67bb1b4b46a7b2c2c2fd77e11fa",
     "power": "e0f11c73277842f4e984089eca421487c29ea9a428477ee2d281cbd8aec9782c",
+    "retirement": "e5dbb76007a67570a2d25e1b196244d6795442df50b5e9955a4799d0dca59e20",
 }
 
 

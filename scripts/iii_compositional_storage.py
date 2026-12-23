@@ -172,7 +172,7 @@ def verify(z, checkpoint, chain, pinned=True):
             raise ValueError("unverified rolling generations")
 
 
-STAGES = ("qualification", "midpoint", "training", "result")
+STAGES = ("qualification", "retirement")
 
 
 def checked(series):

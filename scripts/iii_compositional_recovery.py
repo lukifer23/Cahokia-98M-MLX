@@ -791,6 +791,65 @@ def interrupted_rows(i, plan):
     )
 
 
+def verify_replacement_authority(row, by_id):
+    """An interval preserves its strict replay's registration across a device restart."""
+    a = repair.Interval(**row["interval"], probes=())
+    trial = by_id[a.replay]
+    require(
+        repair.portable_interval(a)
+        and a.replay < row["id"]
+        and a.previous == trial["window"] == report.executable(a.replay)[0]
+        and row["window"] == report.executable(row["id"])[0]
+        and row["supply"] == trial["supply"] == portable.SUPPLY,
+        "wrong recovery registration",
+    )
+    last = trial
+    for i in range(a.replay + 1, row["id"]):
+        failed = by_id[i]
+        require(
+            failed["outcome"] == "failed"
+            and failed.get("interval") == row["interval"]
+            and failed["window"] == report.executable(i)[0]
+            and failed["decision"] != last["decision"]
+            and failed.get("supply") == portable.SUPPLY
+            and failed["maximum"] == repair.SECONDS
+            and failed["schedule"] == fingerprint([])
+            and failed["restored"] == trial["restored"]
+            and all(
+                failed[k] == trial[k]
+                for k in (
+                    "checkpoint",
+                    "continuity",
+                    "tail_digest",
+                    "durable",
+                    "applied",
+                    "pending",
+                )
+            )
+            and (
+                (failed["fault"] in portable.STOPS and failed["error"] == "LimitExceeded")
+                or ("partial" in failed and failed["fault"] == "Metal command buffer reset")
+            ),
+            "abandoned recovery changed the original scope",
+        )
+        last = failed
+    require(
+        row["decision"] != last["decision"]
+        and (
+            row["window"] == trial["window"]
+            or (
+                trial["window"] == report.PORTABLE_WINDOW
+                and row["window"] == report.DEVICE_WINDOW
+                and a.replay < report.LAST_PORTABLE_TICKET < row["id"]
+                and by_id[report.LAST_PORTABLE_TICKET].get("fault") == "Metal command buffer reset"
+                and "partial" in by_id[report.LAST_PORTABLE_TICKET]
+            )
+        ),
+        "missing device restart evidence or repeated decision",
+    )
+    return a
+
+
 def verify_replacements(d, t):
     by_id = {a["id"]: a for a in t["attempts"]}
     for halted in by_id.values():
@@ -817,16 +876,13 @@ def verify_replacements(d, t):
     prior = repair.POWER.applied
     for v in d["replacements"]:
         row = by_id[v["ledger"]]
-        a = repair.Interval(**row["interval"], probes=())
+        a = verify_replacement_authority(row, by_id)
         n = a.applied - a.saved
         orig, trial = by_id[a.stop], by_id[a.replay]
         (pub,) = [p for p in d["publications"] if p["ledger"] == v["ledger"]]
         restart = next(k for k in d["restarts"] if k["ledger"] > v["ledger"])
         require(
-            repair.portable_interval(a)
-            and prior <= a.saved
-            and a.replay < row["id"]
-            and a.previous == trial["window"] == row["window"]
+            prior <= a.saved
             and all(SHA.fullmatch(k) for k in (v["proof"], v["journal"], a.boundary, a.work))
             and orig["outcome"] == trial["outcome"] == "failed"
             and (

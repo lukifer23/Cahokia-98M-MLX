@@ -1,6 +1,12 @@
 # Cahokia III.3 — Compositional Generalization
 
-**Row 484 resumed training on native Metal after the [verified recovery to 54,472](COMPOSITIONAL_TRAINING.md#return-to-training-at-54472).** The [03:02 UTC observation](../figures/iii-compositional-progress.json) on December 23 shows 54,544 applied and 54,473 durable. The [portable procedure](OPERATIONS.md#portable-operation) accepts AC and battery. The registered milestones remain 62,761 and 76,369. Use live status for the latest progress. [Cahokia IV — Assembly](../iv/ASSEMBLY.md) is in design.
+**Retired by Luke on December 23, 2026 at 03:21:17 UTC.** The managed stop saved 55,494 of the planned 76,369 applications. Both locks released, no publication remained pending and the unsaved tail was zero. The single-use launcher and worker exited. No further III training, reconstruction, assessment or restart is authorized. The scientific outcome remains **incomplete**.
+
+The [retirement record](../figures/iii-compositional-retirement.json) accounts for all 6,333 new applications since 49,161, including 5,700 text batches and 633 procedural batches. [Last rolling pair](../figures/iii-compositional-storage.json) · [Results through the stop](COMPOSITIONAL_TRAINING.md#operator-retirement) · [Active IV campaign](../iv/BUILD.md)
+
+## Historical instructions and evidence
+
+The operator subsequently authorized deletion of historical private weights and derived data after evidence verification. Earlier preservation and execution instructions below are archival. The old status field for completed assessment remains false.
 
 [Recovery through 52,688](COMPOSITIONAL_TRAINING.md#physical-reconstruction) was verified on row 475. All 381 scheduled updates matched the seal, and 29 matched every original numerical summary. Preserve both records.
 

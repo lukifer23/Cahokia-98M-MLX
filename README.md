@@ -1,10 +1,8 @@
 # Cahokia · Recurrent language modeling on Apple Silicon
 
-**[III.3 Compositional Generalization](docs/iii/COMPOSITIONAL.md)** is the current study. It tests whether redesigned examples and full-length program supervision improve transfer with the same model and text stream. [Inference paths](docs/architecture.md#cahokia-iii3) · [Teacher and curriculum](docs/iii/COMPOSITIONAL_DATA.md) · [Training evidence](docs/iii/COMPOSITIONAL_TRAINING.md) · [Independent review](docs/iii/OPERATIONS.md#independent-public-review)
+**[Cahokia IV — Assembly](docs/iv/BUILD.md) is the active generation.** Luke authorized a fresh corpus, byte BPE, model, optimizer and training campaign. The [architecture](docs/iv/ASSEMBLY.md) combines a recurrent language model, learned occurrence memory and a causal program decoder with the bounded numerical executor. Native MLX uses Metal on AC or battery. No earlier weights or tokenizer are imported.
 
-[**Illustrated III.3 methods and early evidence (PDF, 18 pages)**](docs/Cahokia-III-Compositional-Generalization.pdf) covers the experiment through row 478. On the third small check, both models answered 10 of 18 direct requests correctly without a call. Only five successes overlapped. [Matched gains and losses](docs/iii/COMPOSITIONAL_TRAINING.md#what-the-matching-totals-hide) · [Current status](docs/iii/COMPOSITIONAL.md)
-
-**[Cahokia IV — Assembly](docs/iv/ASSEMBLY.md)** is the next design. Its first test asks whether a model can choose the right operation and ordered operands together when the wording and fact order change. [Migration, curriculum, cost and acceptance tests](docs/iv/BUILD.md) · [Tensor inventory](scripts/iv_budget.py). No IV training has started. III.3 is the final III study. [Training requires Metal on AC or battery](docs/iii/OPERATIONS.md#portable-operation).
+**[III.3 retired](docs/iii/COMPOSITIONAL.md) at update 55,494.** Row 484 closed at operator request with all applied updates saved. The registered 76,369 comparison was never scored. [Training evidence](docs/iii/COMPOSITIONAL_TRAINING.md) · [Interim paper through row 478](docs/Cahokia-III-Compositional-Generalization.pdf) · [Public closure record](docs/figures/iii-compositional-retirement.json)
 
 ## Previous results
 

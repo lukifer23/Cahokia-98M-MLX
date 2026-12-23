@@ -1,5 +1,7 @@
 # Cahokia III operating procedure
 
+All procedures here are historical. [III.3 retired](COMPOSITIONAL.md) on row 484. No attempt, replay, reconstruction or assessment may restart. Refer to [IV Assembly](../iv/BUILD.md) for current operations. Public reports remain verifiable after the authorized removal of private tensors.
+
 ## III.3 operations
 
 Use the [III.3 handoff](COMPOSITIONAL.md) for the new authority, current state, execution and verification. Keep the original campaign home and frozen environment. All earlier instructions below apply to archival reproduction of their own releases.
