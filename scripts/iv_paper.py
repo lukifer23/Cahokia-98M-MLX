@@ -30,6 +30,7 @@ from scripts.iii_paper import (
     require,
 )
 from scripts.iv_learning import figure
+from scripts.iv_review import check_report
 from scripts.iv_health import validate as health_check
 from scripts.iv_forecast import forecast
 from scripts.iv_material_report import check_events, check_natural
@@ -70,7 +71,8 @@ def date(d):
     return datetime.fromisoformat(d["updated"]).strftime("%d %b %Y · %H:%M UTC")
 
 
-def cover(d):
+def cover(d, opening):
+    auto = opening["dev"]["autonomous"]
     latest = d["blocks"][-1]
     score = d["health"][-1]["language"]
     return (
@@ -85,7 +87,7 @@ def cover(d):
             f"<b>The operation is only part of a write.</b> In updates {latest['first']:,}–{latest['last']:,}, the model chose the correct operation on {percent(latest['operation_correct'])} of supervised writes. Requiring the correct addresses as well reduced that figure to {percent(latest['write_correct'])}. The difference identifies a binding problem even when earlier instructions are supplied."
         )
         + note(
-            "<strong>Scope.</strong> The charts measure a development language sample and training decisions. Autonomous success requires a separate test of routing, the exact selected program, execution, reading and termination on the same request."
+            f"<strong>Opening review.</strong> The model solved {fraction(auto['strict'])} calculations under strict proof. It read {fraction(opening['diagnostics']['verified'])} supplied results faithfully. Half of its correct numerical results from autonomous calls came from programs disproved by counterexamples."
         )
         + '<p class="keyline">Single trajectory &nbsp; / &nbsp; Native MLX and Metal &nbsp; / &nbsp; Fresh byte vocabulary &nbsp; / &nbsp; Private weights</p>'
     )
@@ -732,7 +734,128 @@ def evaluation(e):
     )
 
 
+def fraction(m):
+    return ratio(m["count"], m["total"])
+
+
+def opening_result(report):
+    dev = report["dev"]
+    a, m = dev["autonomous"], dev["marker"]
+    x = report["exploratory"]
+    n = a["recall"]["total"]
+    delta = dev["marker_changes"]["strict"]
+    low, high = delta["interval95"]
+    rows = (
+        ("Required calculations", n, INK),
+        ("Valid programs executed", a["valid"]["count"], TEAL),
+        ("Correct numerical result", a["numeric_agreement"]["count"], TEAL),
+        ("Proved and answered", a["strict"]["count"], RUST),
+    )
+    art = ""
+    for j, (label, value, color) in enumerate(rows):
+        y = 8 + j * 33
+        art += txt(4, y + 14, label, INK, 15)
+        art += rect(202, y, 391, 17, "#edf3f2", 3)
+        art += rect(202, y, round(391 * value / n, 2), 17, color, 3)
+        art += txt(694, y + 14, f"{value} / {n}", color, 15, "end", 650)
+    details = (
+        ("First operation on calls", "first_operation"),
+        ("First operand pair on calls", "first_pair"),
+        ("Complete first instruction", "first"),
+        ("Exact program up to valid swaps", "exact_sequence"),
+        ("Numerical agreement", "numeric_agreement"),
+        ("Strict autonomous or supplied success", "strict"),
+    )
+    return (
+        header(
+            "Opening review · 10% of natural exposure",
+            "The reader can repeat a mistake",
+            f"At update {report['update']:,}, the model answered {a['requests']} requests in {a['roots']} unfamiliar worlds. Its own call, selected program, execution, reply and termination must agree on the same request.",
+        )
+        + "<figure>"
+        + svg(137, art, "Outcomes on required computations under autonomous routing")
+        + "</figure>"
+        + caption(
+            f"Nine programs matched the reference and one was structurally equivalent. Input changes disproved {x['correct_number_disproved']} other programs that happened to get the right number. "
+            + source("iv-opening", "Verified development evidence")
+        )
+        + stats(
+            (fraction(a["clean_retrieval"]), "Clean numerical lookups"),
+            (fraction(a["false_calls"]), "Unnecessary calls"),
+            (fraction(report["diagnostics"]["verified"]), "Verified results read"),
+        )
+        + table(
+            ("Required computations", "Autonomous", "Marker supplied"),
+            [(name, fraction(a[key]), fraction(m[key])) for name, key in details],
+            "compact",
+        )
+        + caption(
+            f"The marker preserved {fraction(x['programs_equal_when_called'])} programs when both called. Across {delta['roots']} roots the paired result was {delta['gains']} gains, {delta['losses']} losses and {delta['ties']} ties. Strict success rose {100 * delta['difference']:.2f} percentage points, with a 95% interval of {100 * low:+.2f} to {100 * high:+.2f}."
+        )
+        + topic(
+            "What the gate changes",
+            f"The default gate recalled {fraction(a['default_recall'])} required calls and made {fraction(a['default_false'])} false calls. The calibrated threshold of {report['policy']['threshold']:.4f} gained one strict success and introduced four unnecessary calls. No change was made to the policy.",
+        )
+        + note(
+            f"<strong>Reader limit.</strong> The model faithfully repeated {fraction(a['wrong_read_faithfully'])} incorrect results. Verified returns include supplied-only requests. All {a['requests']} autonomous answers terminated."
+        )
+    )
+
+
+def opening_diagnosis(report):
+    a = report["dev"]["autonomous"]
+    x = report["exploratory"]
+    diag = report["diagnostics"]
+    lang = report["language"]
+    group = diag["register"]
+    ordered = diag["ordered"]
+    rows = [
+        ("Unfamiliar ordered pairs", ordered["ordered"]["addresses"]),
+        ("Of these, pairs with revisions", ordered["revised_ordered"]["addresses"]),
+        ("Strict computations with corrections", a["correction"]),
+        ("Any reuse of a previous write when needed", group["any_reuse"]),
+        ("Correct register dependency edges", group["registers"]),
+        ("Correct eighth write at full length", a["eighth"]),
+    ]
+    choices = x["instructions"]
+    return (
+        header(
+            "Opening review · mechanism checks",
+            "Where selection breaks down",
+            f"The parser found the expected number of literals on {fraction(a['extraction'])} eligible prompts. The first operation was wrong on {a['errors']['operation']} calls. Among calls with the correct operation, only {fraction(a['pair_by_operation'])} used the right pair.",
+        )
+        + table(
+            ("Autonomous measurement", "Correct or present", "Rate"),
+            [(label, fraction(v), f"{v['rate']:.1%}") for label, v in rows],
+            "compact",
+        )
+        + topic(
+            "Transfer across wording",
+            f"On unfamiliar forms, {choices['op2.5']['selected']['4']} of {choices['op2.5']['strict']['total']} additions began with multiplication. A load began {choices['op3.5']['selected']['1']} of {choices['op3.5']['strict']['total']} subtractions. Commerce supplied {a['by_family']['commerce']['count']} of {a['strict']['count']} strict successes. These exploratory groups are small.",
+        )
+        + topic(
+            "Does a correct prefix rescue the sequence?",
+            f"Both reference and generated prefixes produced an exact sequence on the same {fraction(diag['prefix']['complete'])} called requests. A correct prefix cannot repair the initial action. Greedy-prefix training had yet to begin. The role probe improved on {a['repaired']} requests between first pass and commitment and regressed on {a['damaged']}. Its paired interval includes zero.",
+        )
+        + topic(
+            "Do clock changes change decisions?",
+            f"Scoring the comparison head at the relevant indices gave {fraction(x['time_order'])} correct temporal relations. Gate logits moved on all ten matched clock pairs. No calculation pair changed the marker program. One lookup pair changed text alongside a false call. No pair completed the transition correctly.",
+        )
+        + topic(
+            "A language baseline for the main decision",
+            f"At depth two and context 1,024, prediction cost was {lang['bpb']:.4f} bits per byte across {lang['bytes']:,} bytes. Python cost was {lang['domains']['python']['bpb']:.4f} on {lang['domains']['python']['bytes']:,} bytes. This sample is larger than the monitoring series. Compare identical bytes at the next review.",
+        )
+        + note(
+            "<strong>Decision.</strong> Continue. Strict computation and clock behavior triggered follow-up. Persistence requires the next review on the same worlds and the expanded panel."
+        )
+    )
+
+
 def reproducibility(d):
+    extra = read(FIGURES / "iv-practical-extra.json")
+    require(
+        extra["lineage"] == d["lineage"] and extra["requests"] == sum(extra["domains"].values())
+    )
     remaining = d["target"] - d["labels"]
     return (
         header(
@@ -742,7 +865,7 @@ def reproducibility(d):
         )
         + topic(
             "What we can conclude",
-            "The full-size model optimizes on the target laptop. A fresh process restored the model, grouped optimizer state and next input. Held-out byte prediction improved. The supervised writer still loses correct decisions when the task requires choosing addresses along with operations. These observations provide a reason to continue the registered comparison.",
+            "The full-size model optimizes on the target laptop. Fresh processes restored both the model and optimizer. Held-out byte prediction improved. On unfamiliar development requests the reader reproduced supplied values accurately while the writer struggled with both operations and addresses.",
         )
         + topic(
             "What still needs testing",
@@ -750,7 +873,8 @@ def reproducibility(d):
         )
         + topic(
             "Practical use",
-            "The study reserves 47 practical prompts, including edited facts, rates, missing information, prose generation and short Python continuations. Final review requires real bounded generation on the private export. A clean startup test on initial weights establishes packaging only. No generated code is executed.",
+            f"Alongside 47 original practical prompts we reserved {extra['requests']} more in {extra['roots']} situations. Compare both exports on development before using blind results. Judge prose and Python against frozen rubrics. No generated code is executed. "
+            + source("iv-practical-extra", "Practical reservation"),
         )
         + table(
             ("Public record", "What can be checked"),
@@ -839,8 +963,16 @@ def manuscript(d):
     eng = read(FIGURES / "iv-engineering.json")
     require(check_natural(corpus) >= d["target"])
     require(check_events(events, corpus) == d["planned_events"] * 16)
+    opening = read(FIGURES / "iv-opening.json")
+    require(check_report(opening) == 30683 and opening["lineage"] == d["lineage"])
+    require(d["position"] >= opening["update"])
+    if d["position"] == opening["update"]:
+        require(
+            opening["generation"] == d["generation"]
+            and opening["continuity"]["clocks"] == d["clocks"]
+        )
     pages = [
-        ("Overview", cover(d)),
+        ("Overview", cover(d, opening)),
         ("Historical evidence", motivation()),
         ("The model", architecture(eng)),
         ("Program construction", example()),
@@ -852,6 +984,8 @@ def manuscript(d):
         ("Training and recovery", performance(d, eng)),
         ("Schedule and cost", outlook(d)),
         ("Evaluation", evaluation(events)),
+        ("Autonomous results", opening_result(opening)),
+        ("Development diagnostics", opening_diagnosis(opening)),
         ("Interpretation", reproducibility(d)),
     ]
     return typeset(pages, d)

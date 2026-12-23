@@ -33,9 +33,35 @@ Call a trigger persistent only when it occurs at opening, on the overlap at main
 
 Continue healthy training while examining evidence. The triggers are diagnostic. Only a demonstrated defect, collapse, native hold or resource problem warrants intervention. Use the existing managed boundary and preserve provenance and a regression test for a genuine repair. Do not tune on these worlds.
 
+## Opening results
+
+**Continue the single trajectory.** [At update 30,683](../figures/iv-opening.json) the native evaluator and supplementary review used 64 development roots. The main concerns are transfer of the first instruction and use of clock information. The opening evidence does not establish persistent collapse or justify a training change.
+
+| Development judgment | Autonomous | Supplied marker |
+| --- | ---: | ---: |
+| Computation invoked | 107/111 | 111/111 |
+| First operation correct among calls | 40/107 | 44/111 |
+| First pair correct among calls | 38/107 | 42/111 |
+| Correct first instruction | 18/111 | 22/111 |
+| Exact program with permitted swaps | 9/111 | 13/111 |
+| Correct result from execution | 20/111 | 24/111 |
+| Proved program, correct result and terminated answer | 10/111 | 14/111 |
+
+**Routing and reading.** All 107 autonomous programs on required calls executed successfully. Of the ten strict successes, nine matched the reference and one had a structural proof. Counterexamples disproved ten other programs that produced the correct number. The reader repeated all 87 wrong returns and read 135/135 verified returns faithfully. Supplying a marker preserved every already selected tape and solved the four declines. The change was +3.60 percentage points, paired 95% interval +0.89 to +7.27, with four gains, no losses and 107 ties in 56 roots.
+
+The model produced 70/121 exact direct answers without calling, including 60/111 numerical lookups. The default gate recalled 106/111 with no unnecessary calls. Calibration selected a threshold of 0.03872 at temperature 1.179. On development the lower threshold gained one strict success and introduced four unnecessary calls. Extraction covered 224/224 requests containing literals. All 232 autonomous outputs terminated.
+
+**Binding and sequence.** The writer chose the correct first pair on 1/17 unfamiliar ordered cases, including 0/7 with revisions. It solved 0/24 calculations involving revised state. Across the 35 programs requiring earlier writes, the writer used a previous write in 33, matched the dependency edges in five and solved four. Both required eight-write programs failed. The exact program count on the called subset stayed 9/107 with reference or generated prefixes, on the same requests. There is little room for a better prefix to repair a wrong first decision.
+
+**Exploratory findings.** For the unfamiliar formulations, all 15 additions started with multiplication, nine of 12 subtractions started with a load and 14 of 18 maxima started with minimum. Seven of ten strict successes came from commerce. Recurrent commitment improved the auxiliary role prediction from 67 to 72 of 222 cases with 11 gains and six losses. Its paired interval spans zero.
+
+**Time.** The comparison head classified all 32 temporal relations correctly when scored at the relevant pair. That test gives the evaluator the pair indices. It cannot establish that the model selected the right evidence. Changing one clock changed the gate logit on all ten eligible pairs. On five calculation pairs the supplied-marker programs never changed. One lookup pair changed the text alongside an unnecessary call. No lookup pair changed the answer while avoiding calls on both sides. Neither set had a complete transition. The predeclared clock flag describes the missing behavioral response under those conditions.
+
+**Language and continuity.** At depth two on 227,782 held-out bytes, pooled cost was 1.4825 bits per byte. Python cost was 1.2120 on 44,300 bytes. Match these same bytes at main. Row 42 used 21.05 seconds. Before rotation we verified matching tensor file digests, clocks, cursor and journal across the trained and accepted generations. Row 43 applied the recorded next input at 30,684. See [training cost and optimization](BUILD.md#after-both-warmups).
+
 ## Checking an actual review
 
-Use the reporting checkout with the frozen interpreter. Capture the journal and cost reports as described in the [guide](../figures/README.md#iv-assembly). Run `python -m scripts.iv_review opening --progress "$REPORT/iv-progress.json"`, replacing `opening` with `main`, `late` or `pretrained` as appropriate. The script checks the public design, private development seal, executable, generation, review receipt, private trace hash, case identities and recomputed counts. It can use a later authenticated progress capture. In that case, only complete windows ending by the review contribute to the training exposure floor. Keep private traces outside Git.
+Use the reporting checkout with the frozen interpreter. Capture the journal and cost reports as described in the [guide](../figures/README.md#iv-assembly). Run `python -m scripts.iv_review opening --progress "$REPORT/iv-progress.json"`, replacing `opening` with `main`, `late` or `pretrained` as appropriate. The script checks the public design, private development seal, executable, generation, review receipt, private trace hash, case identities and recomputed counts. Use `python -m scripts.iv_review opening --check` to reconcile the public arithmetic without private inputs. The private review can use a later authenticated progress capture. In that case, only complete windows ending by the review contribute to the training exposure floor. Keep private traces outside Git.
 
 ## Completion protection
 

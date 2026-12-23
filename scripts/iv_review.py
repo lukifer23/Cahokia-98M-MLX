@@ -2,12 +2,16 @@
 
 from collections import Counter, defaultdict
 from contextlib import closing
+from datetime import datetime
 import argparse
 import json
+import math
 from pathlib import Path
 import sqlite3
 
+from cahokia.compute.decimal import DecimalEngine, DecimalReturn
 from cahokia.iii.config import fingerprint
+from scripts.iii_program_audit import audit
 from cahokia.iv.campaign import home, file_hash, rows
 from cahokia.iv.material import location, unpack_case
 from cahokia.iv.schedule import Cursor
@@ -126,6 +130,25 @@ def concentration(tapes):
     )
 
 
+def replay(engine, c, result):
+    """Replay the selected tape. Exact payload and trace must agree with the original request."""
+    if not result["called"]:
+        return "none", 0
+    tape = tuple(map(tuple, result["program"]))
+    returned = (
+        engine.run(tape, c.values) if result["extraction"] == "ok" else DecimalReturn("unavailable")
+    )
+    if fingerprint(vars(returned)) != fingerprint(result["execution"]):
+        raise ValueError("different bounded execution")
+    if not c.required or returned.status != "ok":
+        return "none", 0
+    finding = audit(engine, c.tape, tape, c.values)
+    if finding.category == "inequivalent" and str(returned.value) == c.answer:
+        if finding.witness is None or finding.trials < 2:
+            raise ValueError("missing counterexample for coincident result")
+    return finding.category, finding.trials
+
+
 def read_review(name, cases, progress):
     """Check custody, then relate each judgment to its own autonomous trace."""
     root = home()
@@ -168,6 +191,9 @@ def read_review(name, cases, progress):
     ):
         raise ValueError("wrong intervention cohort")
     policy = record["policy"]
+    engine = DecimalEngine()
+    marker_proof = Counter()
+    marker_successes = 0
     for k, s in scores.items():
         c = panel[k]
         a = primary[k]
@@ -176,6 +202,8 @@ def read_review(name, cases, progress):
         called = bool(tape)
         exact = a["terminated"] and a["text"] == c.answer
         correct = bool(value and value["status"] == "ok" and str(value["value"]) == c.answer)
+        if replay(engine, c, a) != (s["proof"], s["trials"]):
+            raise ValueError("independent proof mismatch")
         first = bool(c.required and called and equal_action(tape[0], c.tape[0]))
         strict = bool(
             c.required and called and s["extracted"] and exact and correct and s["proof"] in PROVED
@@ -215,9 +243,20 @@ def read_review(name, cases, progress):
             program = m["program"]
             if not program or m["source"] != "marker" or not m["called"]:
                 raise ValueError("missing marker dispatch")
+            proof, _ = replay(engine, c, m)
+            marker_proof[proof] += 1
+            correct_marker = bool(
+                proof in PROVED
+                and m["terminated"]
+                and m["text"] == c.answer
+                and str(m["execution"]["value"]) == c.answer
+            )
+            marker_successes += correct_marker
             expected = c.tape[0]
             uses = register_use(program)
             s.update(
+                marker_strict=correct_marker,
+                marker_same_tape=called and tape == program,
                 marker_pair=equal_action(expected, (expected[0], *program[0][1:])),
                 marker_first=equal_action(expected, program[0]),
                 marker_reuse=bool(uses),
@@ -227,6 +266,11 @@ def read_review(name, cases, progress):
                 unfamiliar_subtraction=c.wording == "op3.5" and expected[1] != expected[2],
                 any_reuse=bool(s["register_uses"]),
             )
+    if (
+        dict(marker_proof) != dev["marker"]["proof"]
+        or marker_successes != dev["marker"]["strict"]["count"]
+    ):
+        raise ValueError("marker proof disagreement")
     verified = []
     for k, r in reader.items():
         c = panel[k]
@@ -264,6 +308,10 @@ def read_review(name, cases, progress):
                 index=left[1],
                 family=c.family,
                 needed=c.required,
+                logit_changed=a["logit"] != b["logit"],
+                call_changed=a["called"] != b["called"],
+                text_changed=a["text"] != b["text"],
+                order_both=bool(scores[left]["order_correct"] and scores[right]["order_correct"]),
                 changed=changed,
                 selected=chosen,
                 complete=scores[left]["ok"] and scores[right]["ok"],
@@ -331,6 +379,62 @@ def subset(data, panel, limit):
             if any(metrics[key1][k] != v for k, v in dev[source][key2].items()):
                 raise ValueError("cohort count mismatch")
     return metrics
+
+
+def inspection(data):
+    """Exploratory follow-up to the opening review. No effect on the predeclared decision."""
+    signed = data["scores"]
+    needed = [s for s in signed if s["needed"]]
+    invoked = [s for s in needed if s["called"]]
+    wording = defaultdict(list)
+    for s in needed:
+        wording[s["wording"]].append(s)
+    timed = data["temporal"]
+    return dict(
+        clock_pairs={
+            task: {
+                field: sample([s for s in timed if s["needed"] == need], field)
+                for field in ("logit_changed", "call_changed", "text_changed", "order_both")
+            }
+            for task, need in (("lookup", False), ("calculation", True))
+        },
+        time_order=sample([s for s in signed if s["family"] == "temporal"], "order_correct"),
+        programs_equal_when_called=sample(invoked, "marker_same_tape"),
+        matched_prefix=paired(
+            [dict(s, complete=s["force_complete"]) for s in invoked], invoked, "complete"
+        )
+        if invoked
+        else None,
+        instructions={
+            name: dict(
+                selected=dict(Counter(str(x["selected_op"]) for x in cases)),
+                expected=dict(Counter(str(x["operation"]) for x in cases)),
+                ordered_or_equivalent=sample(cases, "addresses"),
+                opcode=sample(cases, "opcode"),
+                strict=sample(cases, "strict"),
+            )
+            for name, cases in sorted(wording.items())
+        },
+        equivalent_but_different=sum(s["strict"] and not s["complete"] for s in invoked),
+        reference_without_proof=sum(s["complete"] and s["proof"] not in PROVED for s in invoked),
+        correct_number_disproved=sum(
+            s["math"] and s["proof"] == "inequivalent" and s["trials"] > 1 for s in invoked
+        ),
+        added_calls=sample([s for s in signed if s["called"] and not s["default"]], "needed"),
+        added_strict=sample([s for s in needed if s["called"] and not s["default"]], "strict"),
+        commit_vs_early_role=paired(
+            [dict(s, named_role=s["early_role"]) for s in signed], signed, "named_role"
+        )
+        if any(s["named_role"] is not None for s in signed)
+        else None,
+        revised_lookup={
+            name: sample(
+                [s for s in signed if s["family"] == "revision" and s["assignment"] == name],
+                "clean",
+            )
+            for name in ("original", "current")
+        },
+    )
 
 
 def trend(left, right):
@@ -465,6 +569,7 @@ def review(name, d):
         seconds=r["seconds"],
         peak=r["peak"],
         diagnostics=sample_all,
+        exploratory=inspection(data),
         screen=flags(sample_all),
     )
     if name in ("main", "late"):
@@ -493,12 +598,156 @@ def review(name, d):
     return result
 
 
+def check_report(report):
+    """Public reconciliation of the denominator, proof, paired and continuity arithmetic."""
+
+    def require(ok):
+        if not ok:
+            raise ValueError("inconsistent development report")
+
+    def verify(value):
+        if isinstance(value, list):
+            for x in value:
+                verify(x)
+        elif isinstance(value, dict):
+            if {"count", "total", "rate"} <= value.keys():
+                n, k = value["total"], value["count"]
+                require(0 <= k <= n and value["rate"] == (k / n if n else None))
+                if "roots" in value:
+                    require(0 <= value["roots"] <= n)
+            if "interval95" in value:
+                v = value
+                require(0 < v["roots"] <= v["n"])
+                require(0 <= v["gains"] <= min(v["right"], v["n"] - v["left"]))
+                require(0 <= v["losses"] <= min(v["left"], v["n"] - v["right"]))
+                require(v["gains"] + v["losses"] + v["ties"] == v["n"])
+                require(v["right"] - v["left"] == v["gains"] - v["losses"])
+                require(
+                    v["resamples"] == 2000 and (v["right"] - v["left"]) / v["n"] == v["difference"]
+                )
+                require(-1 <= v["interval95"][0] <= v["interval95"][1] <= 1)
+            for item in value.values():
+                verify(item)
+
+    verify(report)
+    n = STAGES[report["name"]]
+    prereg = read(FIGURES / "iv-review-design.json")
+    q = read(FIGURES / "iv-qualification.json")
+    require(prereg["thresholds"] == THRESHOLDS and fingerprint(prereg) == report["design"])
+    require(report["lineage"] == q["lineage"])
+    spec = prereg["counts"][str(n)]
+    dev = report["dev"]
+    auto = dev["autonomous"]
+    marker = dev["marker"]
+    diag = report["diagnostics"]
+    x = report["exploratory"]
+    require(report["screen"] == flags(diag) and auto["roots"] == n)
+    require(auto["requests"] == spec["required"] + spec["direct"])
+    require(marker["requests"] == auto["strict"]["total"] == spec["required"])
+    require(auto["false_calls"]["total"] == spec["direct"])
+    require(dev["reader"]["verified"]["faithful"]["total"] == spec["reader"])
+    require(diag["register"]["marker_reuse"]["total"] == spec["register"])
+    for key, name in (("ordered", "ordered"), ("revised_ordered", "ordered_revised")):
+        require(diag["ordered"][key]["strict"]["total"] == spec[name])
+    for task, metrics in diag["temporal"].items():
+        require(metrics["changed"]["total"] == spec["temporal_" + task])
+        require(x["clock_pairs"][task]["logit_changed"]["total"] == spec["temporal_" + task])
+    for mode in (auto, marker):
+        require(sum(mode["errors"].values()) == mode["requests"])
+        require(sum(mode["proof"].values()) == spec["required"])
+        require(
+            mode["first"]["count"] <= mode["first_operation"]["count"] <= mode["recall"]["count"]
+        )
+        require(mode["strict"]["count"] <= sum(mode["proof"].get(k, 0) for k in PROVED))
+        require(
+            mode["strict"]["count"] + mode["direct"]["count"] == mode["errors"].get("success", 0)
+        )
+        require(sum(mode["op_confusion"].values()) == spec["required"])
+        for table in ("by_op", "by_length", "by_family"):
+            require(
+                all(
+                    sum(z[k] for z in mode[table].values()) == mode["strict"][k]
+                    for k in ("count", "total")
+                )
+            )
+    require(auto["correct_by_chance"] == x["correct_number_disproved"])
+    require(x["programs_equal_when_called"]["total"] == auto["recall"]["count"])
+    for label, r in x["instructions"].items():
+        require(sum(r["expected"].values()) == sum(r["selected"].values()) == r["strict"]["total"])
+        require(all(r["strict"][k] == auto["by_wording"][label][k] for k in ("count", "total")))
+    require(sum(r["strict"]["total"] for r in x["instructions"].values()) == spec["required"])
+    changes = dev["marker_changes"]["strict"]
+    require(
+        (changes["left"], changes["right"], changes["n"])
+        == (auto["strict"]["count"], marker["strict"]["count"], spec["required"])
+    )
+    lang = report["language"]
+    require(lang["split"] == "dev" and lang["context"] == 1024 and lang["depth"] == 2)
+    require(lang["bytes"] == sum(v["bytes"] for v in lang["domains"].values()))
+    for v in lang["domains"].values():
+        require(math.isclose(v["bpb"] * v["bytes"] * math.log(2), v["nll"]))
+    require(
+        math.isclose(
+            lang["bpb"] * lang["bytes"] * math.log(2),
+            sum(v["nll"] for v in lang["domains"].values()),
+        )
+    )
+    if "continuity" in report:
+        b = report["continuity"]
+        require(
+            set(b)
+            == set(
+                "name lineage revision position clocks generation accepted review owners "
+                "started finished charged review_peak save_seconds payloads_equal "
+                "committed_journal_unchanged first_resumed".split()
+            )
+        )
+        first = b["first_resumed"]
+        require(set(first) == {"work", "update", "clocks"})
+        for digest in (b["accepted"], b["generation"], b["review"], first["work"]):
+            require(len(digest) == 64 and all(c in "0123456789abcdef" for c in digest))
+        require(len(b["owners"]) == 3 and all(type(v) is int and v > 0 for v in b["owners"]))
+        require(len(b["save_seconds"]) == 2 and all(v > 0 for v in b["save_seconds"]))
+        start, stop = (datetime.fromisoformat(b[k]) for k in ("started", "finished"))
+        require(datetime.fromisoformat(report["saved"]) <= start < stop)
+        require(
+            b["name"] == report["name"]
+            and b["lineage"] == report["lineage"]
+            and b["revision"] == q["revision"]
+        )
+        require(b["generation"] == report["generation"] and b["review"] == report["receipt"])
+        require(
+            b["payloads_equal"]
+            and b["committed_journal_unchanged"]
+            and b["accepted"] != b["generation"]
+        )
+        require(b["charged"] >= report["seconds"] and b["review_peak"] >= report["peak"])
+        require(b["position"] == report["update"] and b["owners"] == sorted(set(b["owners"])))
+        c = Cursor(b["position"] - b["clocks"][3], b["clocks"][3])
+        require(c.clocks == b["clocks"] and first["update"] == c.update + 1)
+        successor = c.next(q["target"] // 4096)
+        require(successor is not None and c.advance(successor).clocks == first["clocks"])
+    return report["update"]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("name", choices=["design", *STAGES])
     parser.add_argument("--progress", type=Path, default=FIGURES / "iv-progress.json")
+    parser.add_argument(
+        "--continuity", type=Path, help="verified boundary comparison from the retained pair"
+    )
+    parser.add_argument("--check", action="store_true", help="verify the public report only")
     args = parser.parse_args()
+    if args.check:
+        report = read(FIGURES / f"iv-{args.name}.json")
+        print("Verified review at", check_report(report))
+        return
     out = design(development()) if args.name == "design" else review(args.name, read(args.progress))
+    if args.continuity:
+        out["continuity"] = read(args.continuity)
+    if args.name != "design":
+        check_report(out)
     print(json.dumps(out, indent=2, sort_keys=True, allow_nan=False))
 
 

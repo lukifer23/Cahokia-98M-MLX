@@ -63,11 +63,24 @@ class Group(Window):
         self.motion = defaultdict(list)
         self.at_zero = Counter()
         self.end = None
+        self.peak_event = None
         self.low = [math.inf] * 4
         self.high = [0.0] * 4
 
     def add(self, r):
         self.observe(r)
+        if r["stream"] == "event" and (
+            self.peak_event is None or self.peak_event["norm"] < r["preclip"]
+        ):
+            dominant = max(r["gradients"], key=r["gradients"].get)
+            self.peak_event = dict(
+                update=r["update"],
+                norm=r["preclip"],
+                loss=r["loss"],
+                largest=dominant,
+                share=(r["gradients"][dominant] / r["preclip"]) ** 2,
+                motion_sampled=bool(r.get("weight_delta")),
+            )
         self.norms.append(r["preclip"])
         self.clips.append(r["clip"])
         for name, norm in r["gradients"].items():
@@ -121,6 +134,7 @@ class Group(Window):
                 fraction=w["clipped"] / rows,
                 multiplier=distribution(self.clips),
             ),
+            **(dict(event_tail=event_tail(self.norms, self.peak_event)) if self.peak_event else {}),
             components=signals,
             labels=w["counts"],
             losses=w["losses"],
@@ -133,6 +147,24 @@ class Group(Window):
             if self.labels["route"]
             else None,
         )
+
+
+def event_tail(norms, peak):
+    # Entries arrive newest first. Do not treat missing successors as recovery.
+    chronological = np.asarray(norms[::-1], dtype=np.float64)
+    high = chronological > 300
+    above = np.flatnonzero(high)
+    following = above[above + 1 < len(chronological)] + 1
+    i = len(norms) - 1 - norms.index(peak["norm"])
+    return dict(
+        over_100=int(np.sum(chronological > 100)),
+        over_300=len(above),
+        with_successor=len(following),
+        successor_over_100=int(np.sum(chronological[following] > 100)),
+        successor_over_300=int(np.sum(high[following])),
+        peak=peak,
+        next_four=chronological[i + 1 : i + 5].tolist(),
+    )
 
 
 class Diagnostics:
@@ -177,7 +209,7 @@ class Diagnostics:
         for (key, stream), stat in self.groups.items():
             groups[key][stream] = stat.result(self.parameters)
         return dict(
-            version=1,
+            version=2,
             generation=d["generation"],
             position=self.end,
             optimizer_groups=list(GROUPS),
@@ -266,6 +298,28 @@ def validate(h, d):
                 ]
                 if values != sorted(values) or not 0 < values[0] <= dist["mean"] <= values[-1]:
                     raise ValueError("invalid distribution")
+            if stream == "event" and h["version"] >= 2:
+                tail = w["event_tail"]
+                peak = tail["peak"]
+                close(peak["norm"], w["preclip"]["max"])
+                if not (
+                    0
+                    <= tail["successor_over_300"]
+                    <= tail["successor_over_100"]
+                    <= tail["with_successor"]
+                    <= tail["over_300"]
+                    <= tail["over_100"]
+                    <= w["applications"]
+                    and tail["over_300"] - tail["with_successor"] <= 1
+                    and bool(tail["over_100"]) == (peak["norm"] > 100)
+                    and bool(tail["over_300"]) == (peak["norm"] > 300)
+                    and 0 < peak["share"] <= 1.00001
+                    and peak["largest"] in w["components"]
+                    and w["start"]["update"] <= peak["update"] <= w["end"]["update"]
+                    and len(tail["next_four"]) <= 4
+                    and all(0 < x <= peak["norm"] for x in tail["next_four"])
+                ):
+                    raise ValueError("event tail")
             if w["clipping"]["multiplier"]["max"] > 1:
                 raise ValueError("invalid clip")
             close(w["clipping"]["fraction"] * w["applications"], w["clipping"]["count"])

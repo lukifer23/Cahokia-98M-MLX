@@ -2,7 +2,7 @@
 
 ## IV Assembly
 
-[Illustrated interim study](../Cahokia-IV-Assembly.pdf) · [Learning figure](iv-learning.svg) · [Training](iv-progress.json) · [Gradients and motion](iv-health.json) · [Cost forecast](iv-forecast.json) · [Development review policy](../iv/REVIEW.md) · [Current handoff](../iv/BUILD.md#current-execution).
+[Illustrated interim study](../Cahokia-IV-Assembly.pdf) · [Learning figure](iv-learning.svg) · [Training](iv-progress.json) · [Gradients and motion](iv-health.json) · [Cost forecast](iv-forecast.json) · [Opening review](iv-opening.json) · [Development review policy](../iv/REVIEW.md) · [Current handoff](../iv/BUILD.md#current-execution).
 
 The paper reads the committed training record, material summaries, engineering checks and historical aggregates. The learning figure uses completed, disjoint training windows and a fixed language sample. A trailing partial window appears separately in the data. To verify these reports without a checkpoint, run the following from the repository root.
 
@@ -10,6 +10,7 @@ The paper reads the committed training record, material summaries, engineering c
 uv run --frozen python -m scripts.iv_progress --check docs/figures/iv-progress.json
 uv run --frozen python -m scripts.iv_health
 uv run --frozen python -m scripts.iv_forecast
+uv run --frozen python -m scripts.iv_review opening --check
 uv run --frozen python -m unittest tests.iv.test_progress
 uv run --frozen python -m scripts.iv_learning > /tmp/iv-learning.svg
 cmp docs/figures/iv-learning.svg /tmp/iv-learning.svg
@@ -18,7 +19,9 @@ uv run --frozen python -m scripts.iv_paper --html /tmp/iv.html --pdf /tmp/iv.pdf
 
 On the training machine, set `REPORT` to an existing private directory outside the executable. From the separate reporting checkout run `nice -n 15 python -m scripts.iv_health --capture "$REPORT"` and `nice -n 15 python -m scripts.iv_forecast --capture "$REPORT"` with the frozen environment. Use a heartbeat that covers the checkpoint. This reads the authenticated parent chain and verifies natural training index hashes without opening the blind split or loading a model. Review the resulting aggregates before publication.
 
-The health report separates the shared ramp, remaining event ramp, all work after both ramps, and two disjoint 2,048-step comparisons. Phase numbers follow the zero-based schedule. Each component's RMS is the square root of summed preclip squared norms divided by applications and parameter count. Tensor-level gradients within a pooled component are unavailable. Motion is the observed change norm divided by the pre-update norm on instrumented steps. Missing samples stay missing. Each loss uses its actual eligible labels. A joint write conditional on the right operation allows valid commutative swaps. Standalone ordered pairs require the scheduled evaluation.
+Public review replay checks the [frozen denominators](iv-review-design.json), proof counts, paired changes, language arithmetic and checkpoint transition. The [private verification](../iv/REVIEW.md#checking-an-actual-review) also reruns the selected programs and checks their traces and semantic evidence. The opening report separates the predeclared screen from exploratory wording and clock diagnostics. Its continuity section records the verified transition to update 30,684. The training and forecast snapshots end immediately before the 21.05-second review.
+
+The health report separates the shared ramp, remaining event ramp, all work after both ramps, and two disjoint 2,048-step comparisons. Phase numbers follow the zero-based schedule. Each component's RMS is the square root of summed preclip squared norms divided by applications and parameter count. Tensor-level gradients within a pooled component are unavailable. Motion is the observed change norm divided by the pre-update norm on instrumented steps. Missing samples stay missing. Each loss uses its actual eligible labels. A joint write conditional on the right operation allows valid commutative swaps. The review measures first-instruction operand pairs separately. For each event group the tail diagnostics use chronological successors in that same group. A peak at the end of a group has no observed successor.
 
 The cost report uses all actual 400-step blocks and cumulative warm timings by stream, depth, context and generated prefix. With fewer than eight warm examples it uses a depth-three gradient probe scaled by the measured depth ratio of gradient times, plus the actual mean optimizer cost for that stream. For unmeasured generated prefixes it shows added costs of 0, 1 and 3 seconds per update as sensitivity cases. The single cold prefix probe cannot identify sustained cost. Overhead uses at least 1% or the observed training charge relative to synchronized work, whichever is larger. The ledger heartbeat can include post-checkpoint work. Public replay takes the 8K eligibility counts from the authenticated private index audit and checks them against the deterministic candidate bounds.
 

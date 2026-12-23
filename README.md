@@ -2,7 +2,7 @@
 
 **[Cahokia IV — Assembly](docs/iv/BUILD.md) is the active generation.** Luke authorized a fresh corpus, byte BPE, model, optimizer and training campaign. The [architecture](docs/iv/ASSEMBLY.md) combines a recurrent language model, learned occurrence memory and a causal program decoder with the bounded numerical executor. Native MLX uses Metal on AC or battery. No earlier weights or tokenizer are imported.
 
-[Verified material](docs/iv/DATA.md#verified-material) supplies up to 1,199,964,160 balanced natural targets and 6,623,156 separate answer targets. [IV passed native qualification](docs/iv/BUILD.md#native-qualification) on M3 Pro Metal at 512 updates. Mixed pretraining continued from that checkpoint toward 1,099,694,080 natural targets. The [first development review](docs/iv/REVIEW.md) is due at 10%.
+[Verified material](docs/iv/DATA.md#verified-material) supplies up to 1,199,964,160 balanced natural targets and 6,623,156 separate answer targets. [IV passed native qualification](docs/iv/BUILD.md#native-qualification) on M3 Pro Metal at 512 updates. Mixed pretraining continued from that checkpoint toward 1,099,694,080 natural targets. The [opening review](docs/iv/REVIEW.md#opening-results) is complete. The next major decision comes at 283,000,832 natural labels.
 
 **[III.3 retired](docs/iii/COMPOSITIONAL.md) at update 55,494.** Row 484 closed at operator request with all applied updates saved. The registered 76,369 comparison was never scored. [Training evidence](docs/iii/COMPOSITIONAL_TRAINING.md) · [Interim paper through row 478](docs/Cahokia-III-Compositional-Generalization.pdf) · [Public closure record](docs/figures/iii-compositional-retirement.json)
 
@@ -10,9 +10,9 @@
 
 ### Review Assembly
 
-**At [7,166 saved updates](docs/iv/BUILD.md#sustained-pretraining)** the model had seen 25,686,016 natural labels. After both warmups all 639 procedural updates clipped. [Measured component changes](docs/figures/iv-health.json) and improving supervised writes support continuing the existing optimizer.
+**First autonomous results.** At [30,683 saved updates](docs/iv/BUILD.md#after-both-warmups) the model had seen 109,969,408 natural labels. It solved **10/111 calculations** with proven programs, gave 60/111 clean numerical lookups, made 4 unnecessary calls on 121 direct requests and read 135/135 supplied results correctly. Of 20 calculations with the right number, counterexamples disproved 10 programs.
 
-**Early training signal.** Over updates 4,097–6,144 the learned gate selected 1,734 of 1,779 required calls and made 37 unnecessary calls on 1,933 direct requests. With the reference program prefix, the writer chose the right operation on 2,109 of 2,505 writes. Only 674 also chose the right operands. This gap makes address selection a priority for the independent review.
+**The biggest obstacle is choosing the computation.** The first operation was wrong on 67 of 107 required calls. Of the 40 with the correct operation, only 18 used the correct addresses. The model solved no revised calculations in 24 tries. Supplying the call marker raised strict success to 14/111. The [opening evidence](docs/figures/iv-opening.json) supports continuing the registered trajectory and checking whether those errors persist on the same requests.
 
 [Illustrated interim study (PDF)](docs/Cahokia-IV-Assembly.pdf) · [Measurements and reproduction](docs/figures/README.md#iv-assembly) · [Operating guide](docs/iv/BUILD.md#current-execution) · [Export and CLI](docs/export.md#cahokia-iv)
 
@@ -24,6 +24,7 @@ To verify the public IV evidence without private data, use Python 3.12 and the l
 uv run --frozen python -m scripts.iv_budget
 uv run --frozen python -m scripts.iv_material_report
 uv run --frozen python -m scripts.iv_progress --check docs/figures/iv-progress.json
+uv run --frozen python -m scripts.iv_review opening --check
 uv run --frozen python -m unittest discover -s tests/iv -p 'test_*.py'
 ```
 

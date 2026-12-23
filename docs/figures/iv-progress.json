@@ -1,7 +1,7 @@
 {
   "abandoned": 0,
-  "application_seconds": 8274.6364182422,
-  "attempts": 7166,
+  "application_seconds": 35479.42539128817,
+  "attempts": 30683,
   "baseline": {
     "bpb": 4.442529298359281,
     "bytes": 16985,
@@ -274,51 +274,898 @@
         674,
         2505
       ]
+    },
+    {
+      "clip_sum": {
+        "event": 25.063449820651936,
+        "text": 1607.1456381995624
+      },
+      "clipped": 1305,
+      "counts": {
+        "action": 2499,
+        "answer": 15383,
+        "calls": 1780,
+        "eighth": 16,
+        "halt": 2483,
+        "improve": 792,
+        "natural": 7340032,
+        "order": 2382,
+        "place": 9097,
+        "presentations": 4096,
+        "previous": 14136,
+        "role": 5279,
+        "route": 3712,
+        "same": 24300,
+        "supplied": 384,
+        "version": 28272
+      },
+      "eighth_correct": [
+        0,
+        16
+      ],
+      "event": 4096,
+      "event_clipped": 256,
+      "false_calls": [
+        41,
+        1932
+      ],
+      "first": 6145,
+      "first_correct": [
+        443,
+        1780
+      ],
+      "last": 8192,
+      "losses": {
+        "action": 2.6829900270273517,
+        "answer": 0.3175385428724182,
+        "halt": 0.22027512843991798,
+        "improve": 0.01600063584669672,
+        "natural": 3.921981688021333,
+        "order": 0.3346508149758269,
+        "place": 0.15194537396665272,
+        "previous": 0.22271643278430703,
+        "role": 1.116238034026689,
+        "route": 0.08196428145706235,
+        "same": 0.7630818465119036,
+        "version": 0.22130446579153415
+      },
+      "operation_correct": [
+        2026,
+        2499
+      ],
+      "route_recall": [
+        1725,
+        1780
+      ],
+      "saturated": [
+        2492,
+        3712
+      ],
+      "synchronized": 2362.0544175682735,
+      "text": 7340032,
+      "token_correct": [
+        13947,
+        15383
+      ],
+      "write_correct": [
+        684,
+        2499
+      ]
+    },
+    {
+      "clip_sum": {
+        "event": 25.220201505241704,
+        "text": 1565.78220603536
+      },
+      "clipped": 1553,
+      "counts": {
+        "action": 2470,
+        "answer": 15427,
+        "calls": 1778,
+        "eighth": 16,
+        "halt": 2454,
+        "improve": 768,
+        "natural": 7340032,
+        "order": 2352,
+        "place": 9045,
+        "presentations": 4096,
+        "previous": 14104,
+        "role": 5269,
+        "route": 3712,
+        "same": 24320,
+        "supplied": 384,
+        "version": 28208
+      },
+      "eighth_correct": [
+        1,
+        16
+      ],
+      "event": 4096,
+      "event_clipped": 256,
+      "false_calls": [
+        35,
+        1934
+      ],
+      "first": 8193,
+      "first_correct": [
+        448,
+        1778
+      ],
+      "last": 10240,
+      "losses": {
+        "action": 2.4460391192301083,
+        "answer": 0.2772699120581448,
+        "halt": 0.2044573208978247,
+        "improve": 0.017066631543760497,
+        "natural": 3.8479595403186977,
+        "order": 0.2505181751033405,
+        "place": 0.07615539271934313,
+        "previous": 0.2591950969740349,
+        "role": 1.1020426475972327,
+        "route": 0.08171631287781377,
+        "same": 0.7364334094681237,
+        "version": 0.24415644006808915
+      },
+      "operation_correct": [
+        2115,
+        2470
+      ],
+      "route_recall": [
+        1724,
+        1778
+      ],
+      "saturated": [
+        2041,
+        3712
+      ],
+      "synchronized": 2331.8215228820263,
+      "text": 7340032,
+      "token_correct": [
+        14182,
+        15427
+      ],
+      "write_correct": [
+        740,
+        2470
+      ]
+    },
+    {
+      "clip_sum": {
+        "event": 26.323428957986774,
+        "text": 1503.877857425279
+      },
+      "clipped": 1796,
+      "counts": {
+        "action": 2485,
+        "answer": 15205,
+        "calls": 1779,
+        "eighth": 14,
+        "halt": 2471,
+        "improve": 818,
+        "natural": 7340032,
+        "order": 2378,
+        "place": 8934,
+        "presentations": 4096,
+        "previous": 14204,
+        "role": 5275,
+        "route": 3712,
+        "same": 24648,
+        "supplied": 384,
+        "version": 28408
+      },
+      "eighth_correct": [
+        0,
+        14
+      ],
+      "event": 4096,
+      "event_clipped": 256,
+      "false_calls": [
+        36,
+        1933
+      ],
+      "first": 10241,
+      "first_correct": [
+        503,
+        1779
+      ],
+      "last": 12288,
+      "losses": {
+        "action": 2.454428722489048,
+        "answer": 0.2667165900170509,
+        "halt": 0.1990403989254554,
+        "improve": 0.014377069356680499,
+        "natural": 3.7910217052225823,
+        "order": 0.15612483176514758,
+        "place": 0.0501518389466547,
+        "previous": 0.24710383605128391,
+        "role": 1.1177212918539183,
+        "route": 0.07457886314785292,
+        "same": 0.7298848237050349,
+        "version": 0.23175970221767625
+      },
+      "operation_correct": [
+        2139,
+        2485
+      ],
+      "route_recall": [
+        1738,
+        1779
+      ],
+      "saturated": [
+        2162,
+        3712
+      ],
+      "synchronized": 2337.0528809640455,
+      "text": 7340032,
+      "token_correct": [
+        14030,
+        15205
+      ],
+      "write_correct": [
+        816,
+        2485
+      ]
+    },
+    {
+      "clip_sum": {
+        "event": 25.047109558514666,
+        "text": 1427.1387442319315
+      },
+      "clipped": 1959,
+      "counts": {
+        "action": 2549,
+        "answer": 15284,
+        "calls": 1775,
+        "eighth": 18,
+        "halt": 2531,
+        "improve": 834,
+        "natural": 7340032,
+        "order": 2336,
+        "place": 8939,
+        "presentations": 4096,
+        "previous": 14164,
+        "role": 5268,
+        "route": 3712,
+        "same": 24508,
+        "supplied": 384,
+        "version": 28328
+      },
+      "eighth_correct": [
+        2,
+        18
+      ],
+      "event": 4096,
+      "event_clipped": 256,
+      "false_calls": [
+        34,
+        1937
+      ],
+      "first": 12289,
+      "first_correct": [
+        512,
+        1775
+      ],
+      "last": 14336,
+      "losses": {
+        "action": 2.354958746750339,
+        "answer": 0.23811432315210684,
+        "halt": 0.21777136415884882,
+        "improve": 0.019448181493676824,
+        "natural": 3.777920976015074,
+        "order": 0.1371675093606639,
+        "place": 0.03872548599333314,
+        "previous": 0.2124357088434588,
+        "role": 1.114698972499271,
+        "route": 0.06224214229060353,
+        "same": 0.7397870818222642,
+        "version": 0.22123731978277605
+      },
+      "operation_correct": [
+        2242,
+        2549
+      ],
+      "route_recall": [
+        1750,
+        1775
+      ],
+      "saturated": [
+        2542,
+        3712
+      ],
+      "synchronized": 2335.077452612015,
+      "text": 7340032,
+      "token_correct": [
+        14234,
+        15284
+      ],
+      "write_correct": [
+        831,
+        2549
+      ]
+    },
+    {
+      "clip_sum": {
+        "event": 26.514973080935462,
+        "text": 1420.904122365273
+      },
+      "clipped": 1976,
+      "counts": {
+        "action": 2479,
+        "answer": 15233,
+        "calls": 1776,
+        "eighth": 12,
+        "halt": 2467,
+        "improve": 848,
+        "natural": 7340032,
+        "order": 2405,
+        "place": 8947,
+        "presentations": 4096,
+        "previous": 14200,
+        "role": 5267,
+        "route": 3712,
+        "same": 24600,
+        "supplied": 384,
+        "version": 28400
+      },
+      "eighth_correct": [
+        5,
+        12
+      ],
+      "event": 4096,
+      "event_clipped": 256,
+      "false_calls": [
+        38,
+        1936
+      ],
+      "first": 14337,
+      "first_correct": [
+        508,
+        1776
+      ],
+      "last": 16384,
+      "losses": {
+        "action": 2.39861168655574,
+        "answer": 0.22640058573738678,
+        "halt": 0.1717140999919745,
+        "improve": 0.020447106083046715,
+        "natural": 3.7624282328678027,
+        "order": 0.09162869753868837,
+        "place": 0.02371614492473668,
+        "previous": 0.25224078720837523,
+        "role": 1.129116827065066,
+        "route": 0.06967204534297206,
+        "same": 0.7419285157831704,
+        "version": 0.22784026925832454
+      },
+      "operation_correct": [
+        2196,
+        2479
+      ],
+      "route_recall": [
+        1741,
+        1776
+      ],
+      "saturated": [
+        2456,
+        3712
+      ],
+      "synchronized": 2338.3102812470315,
+      "text": 7340032,
+      "token_correct": [
+        14265,
+        15233
+      ],
+      "write_correct": [
+        799,
+        2479
+      ]
+    },
+    {
+      "clip_sum": {
+        "event": 25.905824264573535,
+        "text": 1376.7459089029264
+      },
+      "clipped": 1993,
+      "counts": {
+        "action": 2455,
+        "answer": 15419,
+        "calls": 1776,
+        "eighth": 8,
+        "halt": 2447,
+        "improve": 786,
+        "natural": 7340032,
+        "order": 2331,
+        "place": 9064,
+        "presentations": 4096,
+        "previous": 14092,
+        "role": 5269,
+        "route": 3712,
+        "same": 23988,
+        "supplied": 384,
+        "version": 28184
+      },
+      "eighth_correct": [
+        1,
+        8
+      ],
+      "event": 4096,
+      "event_clipped": 256,
+      "false_calls": [
+        38,
+        1936
+      ],
+      "first": 16385,
+      "first_correct": [
+        552,
+        1776
+      ],
+      "last": 18432,
+      "losses": {
+        "action": 2.234147279665572,
+        "answer": 0.20334564091684723,
+        "halt": 0.15409891049917687,
+        "improve": 0.021278681115036398,
+        "natural": 3.6521683135069907,
+        "order": 0.05825205205626373,
+        "place": 0.014897966047519586,
+        "previous": 0.23999520207173622,
+        "role": 1.109305173899603,
+        "route": 0.0646048372352417,
+        "same": 0.7193666910238617,
+        "version": 0.23107314286179884
+      },
+      "operation_correct": [
+        2173,
+        2455
+      ],
+      "route_recall": [
+        1743,
+        1776
+      ],
+      "saturated": [
+        2456,
+        3712
+      ],
+      "synchronized": 2366.2510130080045,
+      "text": 7340032,
+      "token_correct": [
+        14549,
+        15419
+      ],
+      "write_correct": [
+        859,
+        2455
+      ]
+    },
+    {
+      "clip_sum": {
+        "event": 27.837809600118966,
+        "text": 1391.7804617698573
+      },
+      "clipped": 2010,
+      "counts": {
+        "action": 2567,
+        "answer": 15395,
+        "calls": 1778,
+        "eighth": 24,
+        "halt": 2543,
+        "improve": 826,
+        "natural": 7340032,
+        "order": 2384,
+        "place": 9096,
+        "presentations": 4096,
+        "previous": 14244,
+        "role": 5276,
+        "route": 3712,
+        "same": 25108,
+        "supplied": 384,
+        "version": 28488
+      },
+      "eighth_correct": [
+        7,
+        24
+      ],
+      "event": 4096,
+      "event_clipped": 256,
+      "false_calls": [
+        42,
+        1934
+      ],
+      "first": 18433,
+      "first_correct": [
+        490,
+        1778
+      ],
+      "last": 20480,
+      "losses": {
+        "action": 2.2258230242043746,
+        "answer": 0.20414173125678667,
+        "halt": 0.14647018395121109,
+        "improve": 0.03640601295102884,
+        "natural": 3.702194783503988,
+        "order": 0.05090565469477011,
+        "place": 0.01593632866868466,
+        "previous": 0.2426437050434947,
+        "role": 1.1495778430493335,
+        "route": 0.07908416449585086,
+        "same": 0.722362654555161,
+        "version": 0.2148967871117612
+      },
+      "operation_correct": [
+        2363,
+        2567
+      ],
+      "route_recall": [
+        1740,
+        1778
+      ],
+      "saturated": [
+        1856,
+        3712
+      ],
+      "synchronized": 2394.5400886470234,
+      "text": 7340032,
+      "token_correct": [
+        14504,
+        15395
+      ],
+      "write_correct": [
+        874,
+        2567
+      ]
+    },
+    {
+      "clip_sum": {
+        "event": 27.944154013994666,
+        "text": 1373.9088685202921
+      },
+      "clipped": 2011,
+      "counts": {
+        "action": 2504,
+        "answer": 15224,
+        "calls": 1776,
+        "eighth": 14,
+        "halt": 2490,
+        "improve": 850,
+        "natural": 7340032,
+        "order": 2345,
+        "place": 8982,
+        "presentations": 4096,
+        "previous": 14128,
+        "role": 5269,
+        "route": 3712,
+        "same": 24088,
+        "supplied": 384,
+        "version": 28256
+      },
+      "eighth_correct": [
+        5,
+        14
+      ],
+      "event": 4096,
+      "event_clipped": 256,
+      "false_calls": [
+        32,
+        1936
+      ],
+      "first": 20481,
+      "first_correct": [
+        552,
+        1776
+      ],
+      "last": 22528,
+      "losses": {
+        "action": 2.173789485289266,
+        "answer": 0.20917991141989803,
+        "halt": 0.1366159495863929,
+        "improve": 0.02909447158084196,
+        "natural": 3.659284310781264,
+        "order": 0.04625523065549827,
+        "place": 0.010590248686255046,
+        "previous": 0.21480329864953154,
+        "role": 1.146330829634117,
+        "route": 0.055313602047668796,
+        "same": 0.7150767921649194,
+        "version": 0.1981792727386155
+      },
+      "operation_correct": [
+        2270,
+        2504
+      ],
+      "route_recall": [
+        1747,
+        1776
+      ],
+      "saturated": [
+        2757,
+        3712
+      ],
+      "synchronized": 2396.991009977777,
+      "text": 7340032,
+      "token_correct": [
+        14314,
+        15224
+      ],
+      "write_correct": [
+        943,
+        2504
+      ]
+    },
+    {
+      "clip_sum": {
+        "event": 26.41159634665531,
+        "text": 1391.6055494745826
+      },
+      "clipped": 2007,
+      "counts": {
+        "action": 2394,
+        "answer": 15202,
+        "calls": 1773,
+        "eighth": 6,
+        "halt": 2388,
+        "improve": 898,
+        "natural": 7340032,
+        "order": 2393,
+        "place": 8867,
+        "presentations": 4096,
+        "previous": 14236,
+        "role": 5251,
+        "route": 3712,
+        "same": 24168,
+        "supplied": 384,
+        "version": 28472
+      },
+      "eighth_correct": [
+        0,
+        6
+      ],
+      "event": 4096,
+      "event_clipped": 256,
+      "false_calls": [
+        38,
+        1939
+      ],
+      "first": 22529,
+      "first_correct": [
+        543,
+        1773
+      ],
+      "last": 24576,
+      "losses": {
+        "action": 2.260776763970193,
+        "answer": 0.21702375148977202,
+        "halt": 0.16229061017723964,
+        "improve": 0.03504529170575811,
+        "natural": 3.6477677701041102,
+        "order": 0.03939856224837521,
+        "place": 0.009835716641979743,
+        "previous": 0.22594365831848545,
+        "role": 1.15668188751459,
+        "route": 0.06340640623803383,
+        "same": 0.7167314422402861,
+        "version": 0.24389568635689873
+      },
+      "operation_correct": [
+        2163,
+        2394
+      ],
+      "route_recall": [
+        1747,
+        1773
+      ],
+      "saturated": [
+        2289,
+        3712
+      ],
+      "synchronized": 2397.2011827748865,
+      "text": 7340032,
+      "token_correct": [
+        14255,
+        15202
+      ],
+      "write_correct": [
+        859,
+        2394
+      ]
+    },
+    {
+      "clip_sum": {
+        "event": 23.014405564981352,
+        "text": 1403.0174802003519
+      },
+      "clipped": 2003,
+      "counts": {
+        "action": 2482,
+        "answer": 14985,
+        "calls": 1774,
+        "eighth": 20,
+        "halt": 2462,
+        "improve": 862,
+        "natural": 7340032,
+        "order": 2352,
+        "place": 8781,
+        "presentations": 4096,
+        "previous": 14104,
+        "role": 5250,
+        "route": 3712,
+        "same": 24048,
+        "supplied": 384,
+        "version": 28208
+      },
+      "eighth_correct": [
+        8,
+        20
+      ],
+      "event": 4096,
+      "event_clipped": 256,
+      "false_calls": [
+        45,
+        1938
+      ],
+      "first": 24577,
+      "first_correct": [
+        565,
+        1774
+      ],
+      "last": 26624,
+      "losses": {
+        "action": 2.3679006105464473,
+        "answer": 0.19248098505310984,
+        "halt": 0.14394141322608575,
+        "improve": 0.029590176215304576,
+        "natural": 3.676187299956967,
+        "order": 0.021894113843904883,
+        "place": 0.004147818605241583,
+        "previous": 0.22866920809152647,
+        "role": 1.1312895976475308,
+        "route": 0.07965260998759638,
+        "same": 0.7188709181543199,
+        "version": 0.2152626289480529
+      },
+      "operation_correct": [
+        2097,
+        2482
+      ],
+      "route_recall": [
+        1736,
+        1774
+      ],
+      "saturated": [
+        2183,
+        3712
+      ],
+      "synchronized": 2396.27740899496,
+      "text": 7340032,
+      "token_correct": [
+        14177,
+        14985
+      ],
+      "write_correct": [
+        912,
+        2482
+      ]
+    },
+    {
+      "clip_sum": {
+        "event": 23.407272767855716,
+        "text": 1399.341610607347
+      },
+      "clipped": 2008,
+      "counts": {
+        "action": 2550,
+        "answer": 15315,
+        "calls": 1782,
+        "eighth": 10,
+        "halt": 2540,
+        "improve": 824,
+        "natural": 7340032,
+        "order": 2373,
+        "place": 9042,
+        "presentations": 4096,
+        "previous": 14368,
+        "role": 5276,
+        "route": 3712,
+        "same": 25376,
+        "supplied": 384,
+        "version": 28736
+      },
+      "eighth_correct": [
+        1,
+        10
+      ],
+      "event": 4096,
+      "event_clipped": 256,
+      "false_calls": [
+        40,
+        1930
+      ],
+      "first": 26625,
+      "first_correct": [
+        527,
+        1782
+      ],
+      "last": 28672,
+      "losses": {
+        "action": 2.2417529147279027,
+        "answer": 0.21329290656688515,
+        "halt": 0.17861102358493075,
+        "improve": 0.03771328336550194,
+        "natural": 3.6401550565580174,
+        "order": 0.01410610317051767,
+        "place": 0.00390851537676443,
+        "previous": 0.23063608506195296,
+        "role": 1.1580762902925736,
+        "route": 0.06585488091984408,
+        "same": 0.7159316936721567,
+        "version": 0.2125392188349187
+      },
+      "operation_correct": [
+        2248,
+        2550
+      ],
+      "route_recall": [
+        1746,
+        1782
+      ],
+      "saturated": [
+        2167,
+        3712
+      ],
+      "synchronized": 2392.5176611577335,
+      "text": 7340032,
+      "token_correct": [
+        14389,
+        15315
+      ],
+      "write_correct": [
+        923,
+        2550
+      ]
     }
   ],
   "blocks_of_400": {
-    "count": 17,
+    "count": 76,
     "first": 3121.205027833235,
-    "last": 3069.7486795435793,
-    "median": 3106.3805125469944,
-    "minimum": 3069.7486795435793
+    "last": 3060.603071433753,
+    "median": 3101.6899092494145,
+    "minimum": 3051.6338956569853
   },
-  "clipping": 4004,
+  "clipping": 25986,
   "clocks": [
-    7166,
-    7166,
-    7166,
-    895
+    30683,
+    30683,
+    30683,
+    3835
   ],
   "cold_seconds": 22.884952749005606,
   "contexts": {
     "event": {
-      "128": 797,
-      "256": 98
+      "128": 3386,
+      "256": 449
     },
     "text": {
-      "1024": 6271
+      "1024": 26848
     }
   },
   "corpus": "1aa399721187ece35048a13328ca8dadb553302d9110a25ef4d34e7ac2a168b8",
   "depths": {
     "event": {
-      "1": 224,
-      "2": 448,
-      "3": 223
+      "1": 959,
+      "2": 1917,
+      "3": 959
     },
     "text": {
-      "1": 1570,
-      "2": 3131,
-      "3": 1570
+      "1": 6715,
+      "2": 13422,
+      "3": 6711
     }
   },
   "domains": {
-    "narrative": 1251,
-    "prose": 1884,
-    "python": 1258,
-    "science": 940,
-    "technical": 938
+    "narrative": 5370,
+    "prose": 8054,
+    "python": 5370,
+    "science": 4027,
+    "technical": 4027
   },
   "event_gain": [
     0.11590210348367691,
@@ -329,253 +1176,253 @@
     4.0291124605573714e-05
   ],
   "events": {
-    "applications": 895,
+    "applications": 3835,
     "by_shape": {
       "128/depth-1": {
-        "applications": 199,
+        "applications": 850,
         "cold": 3,
         "cold_seconds": 2.320141333002539,
-        "seconds": 141.54567176001
+        "seconds": 605.2339671390582
       },
       "128/depth-2": {
-        "applications": 405,
+        "applications": 1694,
         "cold": 3,
         "cold_seconds": 2.505540791000385,
-        "seconds": 323.79033237001204
+        "seconds": 1357.3701627289665
       },
       "128/depth-3": {
-        "applications": 193,
+        "applications": 842,
         "cold": 3,
         "cold_seconds": 2.8743558740025037,
-        "seconds": 165.80093995694915
+        "seconds": 724.3310100850067
       },
       "256/depth-1": {
-        "applications": 25,
+        "applications": 109,
         "cold": 1,
         "cold_seconds": 1.0151907920007943,
-        "seconds": 24.808187830971292
+        "seconds": 107.87904149798487
       },
       "256/depth-2": {
-        "applications": 43,
+        "applications": 223,
         "cold": 1,
         "cold_seconds": 1.1748871660020086,
-        "seconds": 49.538480833987705
+        "seconds": 257.4154384240028
       },
       "256/depth-3": {
-        "applications": 30,
+        "applications": 117,
         "cold": 1,
         "cold_seconds": 1.3130644579978252,
-        "seconds": 38.01065708601891
+        "seconds": 149.01401341999372
       }
     },
-    "clipped": 895,
+    "clipped": 3835,
     "cold": 12,
     "counts": {
-      "action": 8790,
-      "answer": 53597,
-      "calls": 6219,
-      "eighth": 52,
-      "halt": 8738,
-      "improve": 2864,
-      "order": 8282,
-      "place": 31599,
-      "presentations": 14320,
-      "previous": 49740,
-      "role": 18455,
-      "route": 12979,
-      "same": 86580,
-      "supplied": 1341,
-      "version": 99480
+      "action": 37500,
+      "answer": 229124,
+      "calls": 26626,
+      "eighth": 218,
+      "halt": 37282,
+      "improve": 12438,
+      "order": 35422,
+      "place": 134785,
+      "presentations": 61360,
+      "previous": 212816,
+      "role": 78952,
+      "route": 55609,
+      "same": 368524,
+      "supplied": 5751,
+      "version": 425632
     },
     "gradient_maximum": {
       "action": 64.24764251708984,
       "answer": 0.4910459518432617,
-      "answer.gain": 0.6658690571784973,
-      "answer.output": 0.05321985110640526,
+      "answer.gain": 1.4565308094024658,
+      "answer.output": 0.17264704406261444,
       "answer.route": 9.899855613708496,
       "binding": 3.11371111869812,
       "bridge": 0.7743088603019714,
       "clock": 7.836925029754639,
-      "compare": 2.4799838066101074,
+      "compare": 2.9969916343688965,
       "decoder": 68.02713012695312,
-      "embedding": 87.18181610107422,
+      "embedding": 552.0226440429688,
       "final_norm": 0.6060918569564819,
-      "interface": 57.932289123535156,
-      "interface.carry": 1.0544288158416748,
+      "interface": 157.2857666015625,
+      "interface.carry": 12.899470329284668,
       "interface.periods": 7.826960563659668,
-      "memory": 56.817710876464844,
-      "message": 2.73528790473938,
-      "outer": 319.3841247558594,
-      "prefix": 18.898174285888672,
+      "memory": 260.1870422363281,
+      "message": 17.3585147857666,
+      "outer": 1942.0758056640625,
+      "prefix": 51.252044677734375,
       "reader": 23.183547973632812,
-      "shared": 73.11817169189453
+      "shared": 132.85772705078125
     },
     "losses": {
-      "action": 3.273578675750715,
-      "answer": 1.114927905707768,
-      "halt": 0.35846185329602337,
-      "improve": 0.010109841396938489,
-      "order": 0.6882749161107496,
-      "place": 0.6421633591444124,
-      "previous": 0.3170667163505946,
-      "role": 1.1775251667081614,
-      "route": 0.14264690046650388,
-      "same": 0.91140523748823,
-      "version": 0.2942832056973706
+      "action": 2.5539460559717813,
+      "answer": 0.43494611994633636,
+      "halt": 0.2166513692279428,
+      "improve": 0.02198056152806556,
+      "order": 0.22933109249287728,
+      "place": 0.17229012063709293,
+      "previous": 0.25378001174430886,
+      "role": 1.1419656044903685,
+      "route": 0.086221670097512,
+      "same": 0.7698937307177252,
+      "version": 0.2394599614401781
     },
-    "max_preclip": 344.7493896484375,
-    "mean_clip": 0.07853785946352544,
-    "mean_loss": 5.073313401398046,
+    "max_preclip": 2045.401123046875,
+    "mean_clip": 0.09539600532407667,
+    "mean_loss": 3.4486544529337926,
     "mean_squared_gradient_share": {
-      "action": 0.43964854065049824,
-      "answer": 2.188843418458922e-05,
-      "answer.gain": 0.00035793486749718386,
-      "answer.output": 2.451571645726333e-06,
-      "answer.route": 0.010469025860202447,
-      "binding": 0.0014377943528967884,
-      "bridge": 7.594650409620431e-08,
-      "clock": 9.796903426959304e-06,
-      "compare": 0.0025964532617337383,
-      "decoder": 0.03502361937655856,
-      "embedding": 0.18415842764892473,
-      "final_norm": 0.00014451415299112754,
-      "interface": 0.06272162655011067,
-      "interface.carry": 1.757541610710217e-05,
-      "interface.periods": 6.989421696973258e-06,
-      "memory": 0.09731836019626973,
-      "message": 9.110216543491328e-05,
-      "outer": 0.05713485805012073,
-      "prefix": 0.029789819288518454,
-      "reader": 0.0719559887306177,
-      "shared": 0.007093157181307799
+      "action": 0.375566038226083,
+      "answer": 1.7673338145821512e-05,
+      "answer.gain": 0.0007125682754514461,
+      "answer.output": 7.953482063753234e-06,
+      "answer.route": 0.009258640694906208,
+      "binding": 0.0012258038930643052,
+      "bridge": 1.8330680308668723e-08,
+      "clock": 3.029075995218503e-06,
+      "compare": 0.0012056351650263837,
+      "decoder": 0.010954074629745543,
+      "embedding": 0.19778336682722658,
+      "final_norm": 0.0001273071949831087,
+      "interface": 0.03642976897728043,
+      "interface.carry": 5.685558666156853e-05,
+      "interface.periods": 2.3079006656797924e-06,
+      "memory": 0.06044536733724722,
+      "message": 0.00015500905745683351,
+      "outer": 0.24574929645894458,
+      "prefix": 0.022433848888522977,
+      "reader": 0.027023392915035895,
+      "shared": 0.010842044697228293
     },
-    "optimizer": 248.83428812996135,
-    "preclip_mean": 20.258831237015112,
+    "optimizer": 1070.571878933959,
+    "preclip_mean": 20.027292465541944,
     "sampled_relative_motion": {
       "action": {
-        "mean": 0.002113331570548355,
-        "samples": 21
+        "mean": 0.0024890469144486583,
+        "samples": 90
       },
       "answer": {
-        "mean": 0.20128825052702956,
-        "samples": 20
+        "mean": 0.048194493689461014,
+        "samples": 89
       },
       "answer.gain": {
-        "mean": 0.06815351271844247,
-        "samples": 20
+        "mean": 0.018609078571210573,
+        "samples": 89
       },
       "answer.output": {
-        "mean": 0.001778048155833613,
-        "samples": 21
+        "mean": 0.0018892101313756802,
+        "samples": 90
       },
       "answer.route": {
-        "mean": 0.001606126287400189,
-        "samples": 21
+        "mean": 0.0021556167369803196,
+        "samples": 90
       },
       "binding": {
-        "mean": 0.0024152381720350955,
-        "samples": 21
+        "mean": 0.002638033870963659,
+        "samples": 90
       },
       "bridge": {
-        "mean": 0.0023235345589629275,
-        "samples": 21
+        "mean": 0.0012506627761510335,
+        "samples": 90
       },
       "clock": {
-        "mean": 0.0030143795995143698,
-        "samples": 21
+        "mean": 0.0019241493546287626,
+        "samples": 90
       },
       "compare": {
-        "mean": 0.0019103042333748071,
-        "samples": 21
+        "mean": 0.0015955878553873155,
+        "samples": 90
       },
       "decoder": {
-        "mean": 0.0019565903513889624,
-        "samples": 21
+        "mean": 0.0023000126487646294,
+        "samples": 90
       },
       "embedding": {
-        "mean": 0.002308569465028961,
-        "samples": 21
+        "mean": 0.0019465882568767572,
+        "samples": 90
       },
       "final_norm": {
-        "mean": 0.00022033404870345214,
-        "samples": 21
+        "mean": 0.00019293252993656996,
+        "samples": 90
       },
       "interface": {
-        "mean": 0.002004751007216265,
-        "samples": 21
+        "mean": 0.0021577708937737094,
+        "samples": 90
       },
       "interface.carry": {
-        "mean": 0.0009483467467634934,
-        "samples": 21
+        "mean": 0.0011244712093290718,
+        "samples": 90
       },
       "interface.periods": {
-        "mean": 0.06803780736349899,
-        "samples": 20
+        "mean": 0.019399811710207993,
+        "samples": 89
       },
       "memory": {
-        "mean": 0.002206291078041227,
-        "samples": 21
+        "mean": 0.00235182563321755,
+        "samples": 90
       },
       "message": {
-        "mean": 0.0020664905728383274,
-        "samples": 21
+        "mean": 0.00120723525723315,
+        "samples": 90
       },
       "outer": {
-        "mean": 0.003995728914640411,
-        "samples": 21
+        "mean": 0.003321094481521366,
+        "samples": 90
       },
       "prefix": {
-        "mean": 0.0011826351920036925,
-        "samples": 21
+        "mean": 0.0013033551877977409,
+        "samples": 90
       },
       "reader": {
-        "mean": 0.0019337832678119735,
-        "samples": 21
+        "mean": 0.001335179822094106,
+        "samples": 90
       },
       "shared": {
-        "mean": 0.0036973353245912423,
-        "samples": 21
+        "mean": 0.0030236673062943144,
+        "samples": 90
       }
     },
-    "synchronized": 743.4942698379491,
+    "synchronized": 3201.243633295013,
     "teacher": {
       "eighth": [
-        2,
-        52
+        32,
+        218
       ],
       "false_call": [
-        331,
-        6760
+        761,
+        28983
       ],
       "first": [
-        1194,
-        6219
+        7110,
+        26626
       ],
       "operation": [
-        6580,
-        8790
+        31635,
+        37500
       ],
       "recall": [
-        5814,
-        6219
+        25818,
+        26626
       ],
       "saturation": [
-        6882,
-        12979
+        33189,
+        55609
       ],
       "token": [
-        36425,
-        53597
+        200548,
+        229124
       ],
       "write": [
-        1804,
-        8790
+        11547,
+        37500
       ]
     },
-    "warm_seconds": 0.8293217320769457
+    "warm_seconds": 0.834433809280933
   },
   "fresh": true,
-  "generation": "73743c531aa110d97bea8600b3c5ce6eb7291b3872329814a5abd15d6616ea74",
+  "generation": "867b7e031ed0791df57a004f2a9b3e18ade58350398810d70518bf4d116dffda",
   "health": [
     {
       "language": {
@@ -748,19 +1595,492 @@
         "split": "dev"
       },
       "update": 6656
+    },
+    {
+      "language": {
+        "bpb": 1.7247451878984033,
+        "bytes": 16985,
+        "context": 1024,
+        "depth": 2,
+        "domains": {
+          "narrative": {
+            "bpb": 2.5732544421788632,
+            "bytes": 2403,
+            "labels": 1024,
+            "nll": 4286.0966796875
+          },
+          "prose": {
+            "bpb": 1.529663899001197,
+            "bytes": 4653,
+            "labels": 1024,
+            "nll": 4933.4931640625
+          },
+          "python": {
+            "bpb": 1.340117066773926,
+            "bytes": 3134,
+            "labels": 1023,
+            "nll": 2911.16748046875
+          },
+          "science": {
+            "bpb": 1.5358897691239604,
+            "bytes": 3412,
+            "labels": 1024,
+            "nll": 3632.4072265625
+          },
+          "technical": {
+            "bpb": 1.9371438635310567,
+            "bytes": 3383,
+            "labels": 1024,
+            "nll": 4542.44140625
+          }
+        },
+        "seconds": 0.3625292910001008,
+        "split": "dev"
+      },
+      "update": 8704
+    },
+    {
+      "language": {
+        "bpb": 1.6909117419462376,
+        "bytes": 16985,
+        "context": 1024,
+        "depth": 2,
+        "domains": {
+          "narrative": {
+            "bpb": 2.567598394132047,
+            "bytes": 2403,
+            "labels": 1024,
+            "nll": 4276.67578125
+          },
+          "prose": {
+            "bpb": 1.4614955748572696,
+            "bytes": 4653,
+            "labels": 1024,
+            "nll": 4713.6357421875
+          },
+          "python": {
+            "bpb": 1.3692889909820833,
+            "bytes": 3134,
+            "labels": 1023,
+            "nll": 2974.538330078125
+          },
+          "science": {
+            "bpb": 1.5041902366066715,
+            "bytes": 3412,
+            "labels": 1024,
+            "nll": 3557.437255859375
+          },
+          "technical": {
+            "bpb": 1.869999793380683,
+            "bytes": 3383,
+            "labels": 1024,
+            "nll": 4384.994140625
+          }
+        },
+        "seconds": 0.36498349999601487,
+        "split": "dev"
+      },
+      "update": 10752
+    },
+    {
+      "language": {
+        "bpb": 1.6814132569273035,
+        "bytes": 16985,
+        "context": 1024,
+        "depth": 2,
+        "domains": {
+          "narrative": {
+            "bpb": 2.5919548133281567,
+            "bytes": 2403,
+            "labels": 1024,
+            "nll": 4317.24462890625
+          },
+          "prose": {
+            "bpb": 1.4297186725949156,
+            "bytes": 4653,
+            "labels": 1024,
+            "nll": 4611.1484375
+          },
+          "python": {
+            "bpb": 1.3372226551728483,
+            "bytes": 3134,
+            "labels": 1023,
+            "nll": 2904.8798828125
+          },
+          "science": {
+            "bpb": 1.5077358744869795,
+            "bytes": 3412,
+            "labels": 1024,
+            "nll": 3565.82275390625
+          },
+          "technical": {
+            "bpb": 1.8748463387044827,
+            "bytes": 3383,
+            "labels": 1024,
+            "nll": 4396.35888671875
+          }
+        },
+        "seconds": 0.3617812089942163,
+        "split": "dev"
+      },
+      "update": 12800
+    },
+    {
+      "language": {
+        "bpb": 1.6647083846613158,
+        "bytes": 16985,
+        "context": 1024,
+        "depth": 2,
+        "domains": {
+          "narrative": {
+            "bpb": 2.5050060465232535,
+            "bytes": 2403,
+            "labels": 1024,
+            "nll": 4172.419921875
+          },
+          "prose": {
+            "bpb": 1.434471567244712,
+            "bytes": 4653,
+            "labels": 1024,
+            "nll": 4626.4775390625
+          },
+          "python": {
+            "bpb": 1.3356848655503608,
+            "bytes": 3134,
+            "labels": 1023,
+            "nll": 2901.539306640625
+          },
+          "science": {
+            "bpb": 1.4947617323472624,
+            "bytes": 3412,
+            "labels": 1024,
+            "nll": 3535.138671875
+          },
+          "technical": {
+            "bpb": 1.8607102518131053,
+            "bytes": 3383,
+            "labels": 1024,
+            "nll": 4363.2109375
+          }
+        },
+        "seconds": 0.3649080420000246,
+        "split": "dev"
+      },
+      "update": 14848
+    },
+    {
+      "language": {
+        "bpb": 1.6565497890248584,
+        "bytes": 16985,
+        "context": 1024,
+        "depth": 2,
+        "domains": {
+          "narrative": {
+            "bpb": 2.31002497380538,
+            "bytes": 2403,
+            "labels": 1024,
+            "nll": 3847.653076171875
+          },
+          "prose": {
+            "bpb": 1.496318241742309,
+            "bytes": 4653,
+            "labels": 1024,
+            "nll": 4825.9462890625
+          },
+          "python": {
+            "bpb": 1.3158281275484358,
+            "bytes": 3134,
+            "labels": 1023,
+            "nll": 2858.404052734375
+          },
+          "science": {
+            "bpb": 1.4794163990668148,
+            "bytes": 3412,
+            "labels": 1024,
+            "nll": 3498.8466796875
+          },
+          "technical": {
+            "bpb": 1.9070544695102438,
+            "bytes": 3383,
+            "labels": 1024,
+            "nll": 4471.88427734375
+          }
+        },
+        "seconds": 0.3631420000019716,
+        "split": "dev"
+      },
+      "update": 16896
+    },
+    {
+      "language": {
+        "bpb": 1.630201748654156,
+        "bytes": 16985,
+        "context": 1024,
+        "depth": 2,
+        "domains": {
+          "narrative": {
+            "bpb": 2.5196993418587224,
+            "bytes": 2403,
+            "labels": 1024,
+            "nll": 4196.8935546875
+          },
+          "prose": {
+            "bpb": 1.451002084573563,
+            "bytes": 4653,
+            "labels": 1024,
+            "nll": 4679.7919921875
+          },
+          "python": {
+            "bpb": 1.2546389805957971,
+            "bytes": 3134,
+            "labels": 1023,
+            "nll": 2725.4814453125
+          },
+          "science": {
+            "bpb": 1.4339869782042676,
+            "bytes": 3412,
+            "labels": 1024,
+            "nll": 3391.4052734375
+          },
+          "technical": {
+            "bpb": 1.7906663754251702,
+            "bytes": 3383,
+            "labels": 1024,
+            "nll": 4198.9638671875
+          }
+        },
+        "seconds": 0.3757046660030028,
+        "split": "dev"
+      },
+      "update": 18944
+    },
+    {
+      "language": {
+        "bpb": 1.6126602983393565,
+        "bytes": 16985,
+        "context": 1024,
+        "depth": 2,
+        "domains": {
+          "narrative": {
+            "bpb": 2.4257656752501764,
+            "bytes": 2403,
+            "labels": 1024,
+            "nll": 4040.4345703125
+          },
+          "prose": {
+            "bpb": 1.407197757881114,
+            "bytes": 4653,
+            "labels": 1024,
+            "nll": 4538.513671875
+          },
+          "python": {
+            "bpb": 1.2435933736618412,
+            "bytes": 3134,
+            "labels": 1023,
+            "nll": 2701.48681640625
+          },
+          "science": {
+            "bpb": 1.433081342162577,
+            "bytes": 3412,
+            "labels": 1024,
+            "nll": 3389.263427734375
+          },
+          "technical": {
+            "bpb": 1.8407135411563853,
+            "bytes": 3383,
+            "labels": 1024,
+            "nll": 4316.3203125
+          }
+        },
+        "seconds": 0.3671374580007978,
+        "split": "dev"
+      },
+      "update": 20992
+    },
+    {
+      "language": {
+        "bpb": 1.5820182580823978,
+        "bytes": 16985,
+        "context": 1024,
+        "depth": 2,
+        "domains": {
+          "narrative": {
+            "bpb": 2.0874672223395017,
+            "bytes": 2403,
+            "labels": 1024,
+            "nll": 3476.95361328125
+          },
+          "prose": {
+            "bpb": 1.4727239364740365,
+            "bytes": 4653,
+            "labels": 1024,
+            "nll": 4749.849609375
+          },
+          "python": {
+            "bpb": 1.2696086876875237,
+            "bytes": 3134,
+            "labels": 1023,
+            "nll": 2758.00048828125
+          },
+          "science": {
+            "bpb": 1.4535357303815113,
+            "bytes": 3412,
+            "labels": 1024,
+            "nll": 3437.638427734375
+          },
+          "technical": {
+            "bpb": 1.7923128473424756,
+            "bytes": 3383,
+            "labels": 1024,
+            "nll": 4202.82470703125
+          }
+        },
+        "seconds": 0.372705624999071,
+        "split": "dev"
+      },
+      "update": 23040
+    },
+    {
+      "language": {
+        "bpb": 1.581276282905498,
+        "bytes": 16985,
+        "context": 1024,
+        "depth": 2,
+        "domains": {
+          "narrative": {
+            "bpb": 2.2714859276524457,
+            "bytes": 2403,
+            "labels": 1024,
+            "nll": 3783.461181640625
+          },
+          "prose": {
+            "bpb": 1.421465222740539,
+            "bytes": 4653,
+            "labels": 1024,
+            "nll": 4584.529296875
+          },
+          "python": {
+            "bpb": 1.2378533263638125,
+            "bytes": 3134,
+            "labels": 1023,
+            "nll": 2689.017578125
+          },
+          "science": {
+            "bpb": 1.4064890064453102,
+            "bytes": 3412,
+            "labels": 1024,
+            "nll": 3326.3720703125
+          },
+          "technical": {
+            "bpb": 1.8052457832615258,
+            "bytes": 3383,
+            "labels": 1024,
+            "nll": 4233.1513671875
+          }
+        },
+        "seconds": 0.3714512919978006,
+        "split": "dev"
+      },
+      "update": 25088
+    },
+    {
+      "language": {
+        "bpb": 1.593611672064326,
+        "bytes": 16985,
+        "context": 1024,
+        "depth": 2,
+        "domains": {
+          "narrative": {
+            "bpb": 2.329442977670472,
+            "bytes": 2403,
+            "labels": 1024,
+            "nll": 3879.996337890625
+          },
+          "prose": {
+            "bpb": 1.4035567081159486,
+            "bytes": 4653,
+            "labels": 1024,
+            "nll": 4526.7705078125
+          },
+          "python": {
+            "bpb": 1.2591361414336133,
+            "bytes": 3134,
+            "labels": 1023,
+            "nll": 2735.250732421875
+          },
+          "science": {
+            "bpb": 1.431884184841765,
+            "bytes": 3412,
+            "labels": 1024,
+            "nll": 3386.43212890625
+          },
+          "technical": {
+            "bpb": 1.8053124167525514,
+            "bytes": 3383,
+            "labels": 1024,
+            "nll": 4233.3076171875
+          }
+        },
+        "seconds": 0.3815171250025742,
+        "split": "dev"
+      },
+      "update": 27136
+    },
+    {
+      "language": {
+        "bpb": 1.586940759468416,
+        "bytes": 16985,
+        "context": 1024,
+        "depth": 2,
+        "domains": {
+          "narrative": {
+            "bpb": 2.122096225533566,
+            "bytes": 2403,
+            "labels": 1024,
+            "nll": 3534.6328125
+          },
+          "prose": {
+            "bpb": 1.482527368344869,
+            "bytes": 4653,
+            "labels": 1024,
+            "nll": 4781.4677734375
+          },
+          "python": {
+            "bpb": 1.24085405594946,
+            "bytes": 3134,
+            "labels": 1023,
+            "nll": 2695.5361328125
+          },
+          "science": {
+            "bpb": 1.4441610089076624,
+            "bytes": 3412,
+            "labels": 1024,
+            "nll": 3415.467041015625
+          },
+          "technical": {
+            "bpb": 1.815039240604983,
+            "bytes": 3383,
+            "labels": 1024,
+            "nll": 4256.1162109375
+          }
+        },
+        "seconds": 0.36820808399352245,
+        "split": "dev"
+      },
+      "update": 29184
     }
   ],
-  "inactive_verified": 5,
+  "inactive_verified": 11,
   "initial_model": "cc57f798db062638a693e82eb60ae2d52c5f321c8fd14133e75be8e84ab8aa0b",
   "instruction": "67b8ca4f955afaf8179b25750fc8366c642e198b9f5b1bb5c34f0f0daa44b371",
   "job_count": 3,
-  "labels": 25686016,
+  "labels": 109969408,
   "ledger": {
-    "as_of": "2026-12-23T06:52:59.559386+00:00",
-    "campaign_seconds": 11893.66309574871,
-    "charged_targets_per_second": null,
-    "closed_at_boundary": false,
-    "elapsed_wall_to_save": 12730.286053180695,
+    "as_of": "2026-12-23T14:31:29.657635+00:00",
+    "campaign_seconds": 39403.71204020671,
+    "charged_targets_per_second": 3063.26272301582,
+    "closed_at_boundary": true,
+    "elapsed_wall_to_save": 40246.65350985527,
     "phase_seconds": {
       "acquire": 138.10353212599875,
       "bpe-pack": 883.0232297919974,
@@ -775,7 +2095,7 @@
       "material": 436.78036966700165,
       "material-report": 4.113837625001906,
       "metadata": 0.6981430830019235,
-      "mixed-training": 8389.388336499,
+      "mixed-training": 35899.437280957005,
       "native-checks": 2.339714375004405,
       "public-archive": 0.5107055830012541,
       "public-replay": 0.6294780420030293,
@@ -790,105 +2110,95 @@
       "rights-check": 6.94389779100311,
       "setup": 448.2301540374756
     },
-    "training_seconds": 8389.388336499
+    "training_seconds": 35899.437280957005
   },
   "ledger_row": 41,
   "lineage": "0763b643fad9d1cf58232416ad44d3261236e1a4166c8532094ee7afd5aa3223",
   "material": "c6c4e05bbe35a2df5314ba21ea835f1b607d8839d6fee64c6cf286363ac6c352",
-  "next_attempt": {
-    "clocks": [
-      7167,
-      7167,
-      7167,
-      895
-    ],
-    "job": 41,
-    "position": 7167,
-    "work": "7eb9775195532303845162285dde16623466e8cac618620e86712d20a764aa73"
-  },
+  "next_attempt": null,
   "origin": "569beccf4016b159ba571e88a522484be0742a20b69c2ea97817e8744336b2a6",
   "partial": {
     "clip_sum": {
-      "event": 12.962782887050738,
-      "text": 806.5225130985442
+      "event": 25.82485360351877,
+      "text": 1364.514685785163
     },
-    "clipped": 615,
+    "clipped": 1976,
     "counts": {
-      "action": 1208,
-      "answer": 7605,
-      "calls": 883,
-      "eighth": 4,
-      "halt": 1204,
-      "improve": 384,
-      "natural": 3665920,
-      "order": 1181,
-      "place": 4482,
-      "presentations": 2032,
-      "previous": 6952,
-      "role": 2617,
-      "route": 1843,
-      "same": 11676,
-      "supplied": 189,
-      "version": 13904
+      "action": 2484,
+      "answer": 15060,
+      "calls": 1743,
+      "eighth": 12,
+      "halt": 2472,
+      "improve": 852,
+      "natural": 7208960,
+      "order": 2290,
+      "place": 8874,
+      "presentations": 4016,
+      "previous": 14048,
+      "role": 5165,
+      "route": 3641,
+      "same": 24468,
+      "supplied": 375,
+      "version": 28096
     },
     "eighth_correct": [
       0,
-      4
+      12
     ],
-    "event": 2032,
-    "event_clipped": 127,
+    "event": 4016,
+    "event_clipped": 251,
     "false_calls": [
-      19,
-      960
+      30,
+      1898
     ],
-    "first": 6145,
+    "first": 28673,
     "first_correct": [
-      228,
-      883
+      501,
+      1743
     ],
-    "last": 7166,
+    "last": 30683,
     "losses": {
-      "action": 2.6043800384003597,
-      "answer": 0.3218668225405641,
-      "halt": 0.23343992796401644,
-      "improve": 0.017922908688584965,
-      "natural": 3.9154805271943522,
-      "order": 0.3760702733004073,
-      "place": 0.1674780111555434,
-      "previous": 0.21749973657383284,
-      "role": 1.1041830654676332,
-      "route": 0.07861201555293298,
-      "same": 0.7597086260522135,
-      "version": 0.22708414657892373
+      "action": 2.2954961211209137,
+      "answer": 0.2077775980055253,
+      "halt": 0.17207805080600022,
+      "improve": 0.024229021769174387,
+      "natural": 3.623792788183147,
+      "order": 0.010452973473233946,
+      "place": 0.007828044293454416,
+      "previous": 0.22896811382678375,
+      "role": 1.1289828897791934,
+      "route": 0.05490196480619624,
+      "same": 0.7137910897228595,
+      "version": 0.21284760558099436
     },
     "operation_correct": [
-      1011,
-      1208
+      2034,
+      2484
     ],
     "route_recall": [
-      856,
-      883
+      1723,
+      1743
     ],
     "saturated": [
-      1218,
-      1843
+      2124,
+      3641
     ],
-    "synchronized": 1189.778007107132,
-    "text": 3665920,
+    "synchronized": 2346.47206031932,
+    "text": 7208960,
     "token_correct": [
-      6878,
-      7605
+      14155,
+      15060
     ],
     "write_correct": [
-      344,
-      1208
+      847,
+      2484
     ]
   },
   "peak": 2882842276,
   "planned_events": 62056,
   "planning_seconds": 1.7133797357362945,
-  "position": 7166,
-  "previous": "948d11afc9fffb7d17703b1528745944f92894ae6c36fb3356ecd646734190eb",
+  "position": 30683,
+  "previous": "9294d939fa93da160cf8719b1856bc33fa6e76fc0dcc99b344e83fb490e8dd79",
   "qualification": {
     "application_seconds": 588.3398664120032,
     "clipped": 512,
@@ -922,19 +2232,19 @@
     "minimum": {
       "battery_percent": 75,
       "cpu_speed_limit": 100,
-      "free_disk_gib": 117.74238586425781,
+      "free_disk_gib": 116.89071655273438,
       "memory_free_percent": 52,
-      "swap_used_mib": 848.06
+      "swap_used_mib": 816.06
     },
-    "on_battery": 0,
-    "samples": 830,
+    "on_battery": 64,
+    "samples": 3549,
     "thermal_warnings": 0
   },
   "revision": "bee756a7a5fc53f9b666aa1c6a77c976f89f77a9",
   "saves": {
-    "count": 31,
+    "count": 124,
     "longest": 1.2645650419945014,
-    "seconds": 25.67017753901382,
+    "seconds": 94.85262991205309,
     "through_qualification": [
       [
         0,
@@ -959,58 +2269,58 @@
     ]
   },
   "target": 1099694080,
-  "targets_per_second": 3104.186661709124,
+  "targets_per_second": 3099.526184181172,
   "text": {
-    "applications": 6271,
+    "applications": 26848,
     "by_shape": {
       "1024/depth-1": {
-        "applications": 1570,
+        "applications": 6715,
         "cold": 3,
         "cold_seconds": 3.1618477080010052,
-        "seconds": 1638.4656997208112
+        "seconds": 7015.107932209543
       },
       "1024/depth-2": {
-        "applications": 3131,
+        "applications": 13422,
         "cold": 3,
         "cold_seconds": 4.330882750997262,
-        "seconds": 3766.521888651161
+        "seconds": 16161.8316089701
       },
       "1024/depth-3": {
-        "applications": 1570,
+        "applications": 6711,
         "cold": 3,
         "cold_seconds": 4.1890418760012835,
-        "seconds": 2126.154560032279
+        "seconds": 9101.242216813509
       }
     },
-    "clipped": 3109,
+    "clipped": 22151,
     "cold": 9,
     "counts": {
-      "natural": 25686016
+      "natural": 109969408
     },
     "gradient_maximum": {
       "clock": 0.5297166109085083,
       "embedding": 14.385883331298828,
-      "final_norm": 0.8672283887863159,
+      "final_norm": 1.6204041242599487,
       "message": 0.3457668125629425,
       "outer": 47.878196716308594,
       "shared": 8.466928482055664
     },
     "losses": {
-      "natural": 4.648846534312631
+      "natural": 3.9347485739334527
     },
     "max_preclip": 49.9632453918457,
-    "mean_clip": 0.8625130777244552,
-    "mean_loss": 4.648846534312631,
+    "mean_clip": 0.8130236937883427,
+    "mean_loss": 3.9347485739334527,
     "mean_squared_gradient_share": {
-      "clock": 7.1000892747945015e-06,
-      "embedding": 0.8295585311358235,
-      "final_norm": 0.0065264833988368165,
-      "message": 0.00028478809862076977,
-      "outer": 0.1530583987442757,
-      "shared": 0.010564699392341092
+      "clock": 1.9570207050676497e-06,
+      "embedding": 0.7972471940534415,
+      "final_norm": 0.00838197944625444,
+      "message": 0.00019556823917562486,
+      "outer": 0.18717886654251747,
+      "shared": 0.0069944347881261025
     },
-    "optimizer": 1676.0569608710866,
-    "preclip_mean": 1.3782247041561941,
+    "optimizer": 7204.671392918448,
+    "preclip_mean": 1.3313279541368075,
     "sampled_relative_motion": {
       "clock": {
         "mean": 0.00033464109647280744,
@@ -1037,28 +2347,28 @@
         "samples": 4
       }
     },
-    "synchronized": 7531.142148404251,
+    "synchronized": 32278.181757993152,
     "teacher": {},
-    "warm_seconds": 1.2008081086025633
+    "warm_seconds": 1.202224374442347
   },
   "totals": {
-    "action": 8790,
-    "answer": 53597,
-    "calls": 6219,
-    "eighth": 52,
-    "halt": 8738,
-    "improve": 2864,
-    "natural": 25686016,
-    "order": 8282,
-    "place": 31599,
-    "presentations": 14320,
-    "previous": 49740,
-    "role": 18455,
-    "route": 12979,
-    "same": 86580,
-    "supplied": 1341,
-    "version": 99480
+    "action": 37500,
+    "answer": 229124,
+    "calls": 26626,
+    "eighth": 218,
+    "halt": 37282,
+    "improve": 12438,
+    "natural": 109969408,
+    "order": 35422,
+    "place": 134785,
+    "presentations": 61360,
+    "previous": 212816,
+    "role": 78952,
+    "route": 55609,
+    "same": 368524,
+    "supplied": 5751,
+    "version": 425632
   },
-  "updated": "2026-12-23T06:52:53.286053+00:00",
+  "updated": "2026-12-23T14:31:29.653510+00:00",
   "version": 2
 }

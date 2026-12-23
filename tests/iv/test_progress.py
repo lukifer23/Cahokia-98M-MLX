@@ -5,7 +5,7 @@ from xml.etree import ElementTree as ET
 
 from scripts.iv_forecast import forecast, RESERVE
 from scripts.iv_health import validate
-from scripts.iv_review import THRESHOLDS, STAGES, language
+from scripts.iv_review import THRESHOLDS, STAGES, check_report, language
 from scripts.iv_learning import figure
 from scripts.iv_usefulness import DOMAINS
 
@@ -75,6 +75,12 @@ class Progress(unittest.TestCase):
         self.assertEqual(set(groups["post"]["event"]["components"]), set(h["parameters"]))
         for label in ("previous", "role", "action", "order", "place", "answer", "same"):
             self.assertGreater(groups["post"]["event"]["labels"][label], 0)
+        tail = groups["post"]["event"]["event_tail"]
+        self.assertEqual(tail["peak"]["norm"], groups["post"]["event"]["preclip"]["max"])
+        tail["peak"]["norm"] += 1
+        with self.assertRaises(ValueError):
+            validate(h, d)
+        tail["peak"]["norm"] -= 1
         groups["post"]["event"]["components"]["binding"]["share"] += 0.01
         with self.assertRaises(ValueError):
             validate(h, d)
@@ -87,9 +93,9 @@ class Progress(unittest.TestCase):
         self.assertEqual(sum(f["extended"].values()), 208)
         self.assertEqual(sum(f["remaining"].values()) + d["position"], 330536)
         self.assertEqual(sum(p["events"] for p in f["phase_plan"]), 62056)
-        self.assertAlmostEqual(
-            f["pretraining_seconds"] * f["minimum_future_targets_per_second"],
-            d["target"] - d["labels"],
+        self.assertEqual(
+            f["minimum_future_targets_per_second"],
+            (d["target"] - d["labels"]) / f["pretraining_seconds"],
         )
         self.assertAlmostEqual(
             f["scenarios"]["3"]["seconds"] - f["scenarios"]["0"]["seconds"],
@@ -118,6 +124,34 @@ class Progress(unittest.TestCase):
         last["domains"]["python"]["labels"] += 1
         with self.assertRaises(ValueError):
             language(start, last)
+
+    def test_opening_evidence(self):
+        r = read(FIGURES / "iv-opening.json")
+        self.assertEqual(check_report(r), 30_683)
+        self.assertEqual(r["continuity"]["clocks"], [30_683] * 3 + [3835])
+        self.assertTrue(r["native_continue"])
+        auto = r["dev"]["autonomous"]
+        self.assertEqual(auto["numeric_agreement"]["count"], 20)
+        self.assertEqual(auto["strict"]["count"], 10)
+        self.assertEqual(auto["correct_by_chance"], 10)
+        self.assertEqual(
+            r["diagnostics"]["verified"]["count"], r["diagnostics"]["verified"]["total"]
+        )
+        for section, key in (
+            (r["dev"]["marker_changes"]["strict"], "ties"),
+            (r["language"], "bytes"),
+            (r["continuity"]["first_resumed"], "update"),
+            (r["exploratory"], "correct_number_disproved"),
+            (auto["proof"], "reference"),
+        ):
+            with self.subTest(field=key):
+                section[key] += 1
+                with self.assertRaises(ValueError):
+                    check_report(r)
+                section[key] -= 1
+        r["continuity"]["first_resumed"]["private"] = True
+        with self.assertRaises(ValueError):
+            check_report(r)
 
     def test_extra_practical_reservation(self):
         extra = read(FIGURES / "iv-practical-extra.json")
