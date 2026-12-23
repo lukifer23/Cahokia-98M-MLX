@@ -131,7 +131,8 @@ def inventory(model=MODEL):
     weights, optimizer = {}, {}
     specialized = additions()
     for name, shape in model.inventory().items():
-        group = 3 if name in specialized else GROUPS.index(partition(name))
+        event_only = name in specialized or name.startswith(("reader.", "bridge."))
+        group = 3 if event_only else GROUPS.index(partition(name))
         weights[name] = ("initialize", shape, group)
         for moment in ("v",) if group == 0 else ("m", "v"):
             optimizer[f"states.{group}.{name}.{moment}"] = ("initialize", shape, "F32")

@@ -24,7 +24,7 @@ In a new stock record, a bin initially holds 18, a second holds 7 and the first 
 
 For the resulting lead, number addresses in appearance order. The first action could select `sub(2,1)`. The previous contents of register 32 are now replaced. A second action `add(32,3)` can read that new state. Only a halt or the eight-slot bound ends writing. A changed first action must change the decoder input even if the numbers coincide. The example illustrates a legal trace. No model output is implied.
 
-## Proposed data path
+## Implemented data path
 
 ```text
 user tokens + actual clock inputs
@@ -92,6 +92,8 @@ For decoder state `h` and current address vectors `z`, form a scalar logit `u_o(
 u_o(h) + qL_o(h)·kL(z_a)/8 + qR_o(h)·kR(z_b)/8
        + [U(z_a) ⊙ tanh(g_o(h))]·V(z_b)/√32
 ```
+
+[The joint decoder](../../src/cahokia/iv/decoder.py) subtracts `log(m)` from each unary score and `2 log(m)` from each binary score, where `m` counts occupied literals plus eight registers. With zero evidence the seven operations have equal marginal mass at every occupancy. Greedy tuple selection can still favor an individual unary action. Report operation probabilities and actual selected operations by literal count.
 
 Use a single conditional softmax over all legal continuations. LOAD contributes only its operation and left term and emits the engine's canonical right address 32. The maximum is `6 × 40² + 40 = 9,640` logits, with halt separate. Repeated addresses are legal. For training sum probability on a proven commutative swap when distinct. Use exact order for subtraction and comparison. Never identify two addresses just because they currently hold the same value. Use log-sum-exp in FP32. At inference greedily choose halt at probability ≥0.5 where legal, otherwise take the best legal tuple with fixed tie order. The joint normalization lets strong address evidence change the winning operation.
 

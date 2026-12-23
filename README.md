@@ -2,6 +2,8 @@
 
 **[Cahokia IV — Assembly](docs/iv/BUILD.md) is the active generation.** Luke authorized a fresh corpus, byte BPE, model, optimizer and training campaign. The [architecture](docs/iv/ASSEMBLY.md) combines a recurrent language model, learned occurrence memory and a causal program decoder with the bounded numerical executor. Native MLX uses Metal on AC or battery. No earlier weights or tokenizer are imported.
 
+[Verified material](docs/iv/DATA.md#verified-material) supplies up to 1,199,964,160 balanced natural targets and 6,623,156 separate answer targets. [Native engineering checks](docs/iv/BUILD.md#fresh-start) exercised the fresh model, sequential writer and recovery on M3 Pro Metal.
+
 **[III.3 retired](docs/iii/COMPOSITIONAL.md) at update 55,494.** Row 484 closed at operator request with all applied updates saved. The registered 76,369 comparison was never scored. [Training evidence](docs/iii/COMPOSITIONAL_TRAINING.md) · [Interim paper through row 478](docs/Cahokia-III-Compositional-Generalization.pdf) · [Public closure record](docs/figures/iii-compositional-retirement.json)
 
 **Historical availability.** The operator [retired all private I–III weights](docs/iv/BUILD.md#retirement-and-fresh-inputs), including the fallback. Prior results, reproduction from public aggregates and source definitions remain available. Historical operating instructions below are archival. For live status use `uv run --frozen python -m cahokia.iv.campaign`.

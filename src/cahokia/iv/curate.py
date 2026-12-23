@@ -149,6 +149,15 @@ def build(s):
     meta = dict(plan, blocks=[], complete=False, consumed={}, exhausted=[], bytes={}, metrics={})
     if manifest.exists():
         meta = read(manifest)
+        # Extra public shards may fill an exhausted domain only before the BPE is sealed.
+        base = {n: r for n, r in files.items() if not r.get("supplement")}
+        if len(base) < len(files) and meta["catalog"] == fingerprint(base):
+            if (home() / "corpus" / "bpe.json").exists() or not meta["complete"]:
+                raise ValueError("cannot extend a bound or incomplete corpus")
+            if any(meta[k] != v for k, v in plan.items() if k != "catalog"):
+                raise ValueError("supplement would change curation")
+            put(folder / "initial.json", meta)
+            meta.update(catalog=plan["catalog"], complete=False)
         if any(meta[k] != v for k, v in plan.items()):
             raise ValueError("changed curation plan")
         if meta["complete"]:
@@ -197,16 +206,21 @@ def build(s):
             scan.close()
 
     # Prioritize supervised questions during deduplication, before the BPE sample.
-    for domain in ("instruction", *DOMAINS):
+    jobs = [(domain, False) for domain in ("instruction", *DOMAINS)]
+    jobs.extend(
+        (d, True) for d in sorted({r["domain"] for r in files.values() if r.get("supplement")})
+    )
+    for domain, supplement in jobs:
         eligible = [
             n
             for n, r in files.items()
             if r["domain"] == domain
+            and bool(r.get("supplement")) == supplement
             and (domain != "instruction" or n.startswith("qa") or n == "oasst")
         ]
 
         def volume():
-            return sum(admitted[n] for n in eligible)
+            return sum(admitted[n] for n, r in files.items() if r["domain"] == domain)
 
         if volume() >= VOLUME[domain]:
             continue

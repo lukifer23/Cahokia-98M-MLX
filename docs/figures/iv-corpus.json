@@ -1,0 +1,371 @@
+{
+  "balanced": {
+    "batches": 292960,
+    "depths": {
+      "1": 73240,
+      "2": 146480,
+      "3": 73240
+    },
+    "order": "ad15b4ca0243d132a620713ce12574681fe39c50a4b448c308991eac5b5d6b47",
+    "tail": {
+      "narrative": 12001280,
+      "prose": 17993728,
+      "python": 12001280,
+      "science": 8998912,
+      "technical": 9003008
+    },
+    "targets": {
+      "narrative": 239992832,
+      "prose": 359989248,
+      "python": 239992832,
+      "science": 179994624,
+      "technical": 179994624
+    }
+  },
+  "blocks": 228,
+  "bpe": {
+    "digits": [
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34
+    ],
+    "minus": 22,
+    "policy": "assembly-byte-bpe-1",
+    "sha256": "628031772202ca2b89fadeab0e47238b9290aff22c6c25a56ed47b46a55ba920",
+    "tokenizers": "0.23.3",
+    "training_bytes": {
+      "narrative": 10200986,
+      "prose": 15127283,
+      "python": 10103428,
+      "science": 7567553,
+      "technical": 7629815
+    },
+    "training_sample": "712f7ebf3bb69e2353c42bc52a22f28bb857f6724a33cc1f08ff230ad92efbfe",
+    "vocab": 16384
+  },
+  "catalog": "4e212756a3becc3750cb6a8e2a1652bb20140251f73b963aee8c49a28f3848b2",
+  "collections": {
+    "instruction": {
+      "blind": {
+        "bytes": 416815,
+        "documents": 327,
+        "groups": 327,
+        "positions": 107370,
+        "targets": 68551
+      },
+      "dev": {
+        "bytes": 840952,
+        "documents": 633,
+        "groups": 633,
+        "positions": 215674,
+        "targets": 140120
+      },
+      "train": {
+        "bytes": 40085076,
+        "documents": 30310,
+        "groups": 30310,
+        "positions": 10293134,
+        "targets": 6623156
+      }
+    },
+    "narrative": {
+      "blind": {
+        "bytes": 12053547,
+        "documents": 389,
+        "groups": 34,
+        "positions": 3196969,
+        "targets": 3196580
+      },
+      "dev": {
+        "bytes": 16550624,
+        "documents": 537,
+        "groups": 51,
+        "positions": 4387896,
+        "targets": 4387359
+      },
+      "train": {
+        "bytes": 1200010786,
+        "documents": 38858,
+        "groups": 3416,
+        "positions": 319578487,
+        "targets": 319539629
+      }
+    },
+    "prose": {
+      "blind": {
+        "bytes": 19164335,
+        "documents": 4008,
+        "groups": 3165,
+        "positions": 5309593,
+        "targets": 5305585
+      },
+      "dev": {
+        "bytes": 35648683,
+        "documents": 7665,
+        "groups": 6357,
+        "positions": 9844520,
+        "targets": 9836855
+      },
+      "train": {
+        "bytes": 1728016481,
+        "documents": 373245,
+        "groups": 307962,
+        "positions": 483463435,
+        "targets": 483090190
+      }
+    },
+    "python": {
+      "blind": {
+        "bytes": 7281606,
+        "documents": 967,
+        "groups": 379,
+        "positions": 2203056,
+        "targets": 2202089
+      },
+      "dev": {
+        "bytes": 16833561,
+        "documents": 2361,
+        "groups": 787,
+        "positions": 5032349,
+        "targets": 5029988
+      },
+      "train": {
+        "bytes": 935675370,
+        "documents": 131322,
+        "groups": 37303,
+        "positions": 283195028,
+        "targets": 283063706
+      }
+    },
+    "science": {
+      "blind": {
+        "bytes": 8042522,
+        "documents": 2690,
+        "groups": 2690,
+        "positions": 2442745,
+        "targets": 2440055
+      },
+      "dev": {
+        "bytes": 16422532,
+        "documents": 5503,
+        "groups": 5503,
+        "positions": 5003166,
+        "targets": 4997663
+      },
+      "train": {
+        "bytes": 792005568,
+        "documents": 263916,
+        "groups": 263916,
+        "positions": 240490146,
+        "targets": 240226230
+      }
+    },
+    "technical": {
+      "blind": {
+        "bytes": 8113908,
+        "documents": 2154,
+        "groups": 2154,
+        "positions": 2207602,
+        "targets": 2205448
+      },
+      "dev": {
+        "bytes": 16743700,
+        "documents": 4300,
+        "groups": 4300,
+        "positions": 4536349,
+        "targets": 4532049
+      },
+      "train": {
+        "bytes": 810000366,
+        "documents": 210296,
+        "groups": 210296,
+        "positions": 220782587,
+        "targets": 220572291
+      }
+    }
+  },
+  "curated": 1079582,
+  "curation": "b0226aff8cea024b8c7074eb842f3ae778fb325940b66ca33962854e87cf6da6",
+  "dispositions": {
+    "accepted_answer": 38581,
+    "blind": 10535,
+    "code_license_or_generated": 171347,
+    "code_shape": 21194,
+    "conflicting_terms": 2743,
+    "contact": 1258,
+    "dev": 21003,
+    "exact_duplicate": 710,
+    "fragment_or_language": 2859,
+    "fragment_or_links": 2624,
+    "fragment_or_notice": 1369,
+    "generated_or_restricted": 4867,
+    "ineligible_pair": 6252,
+    "language_or_review": 71160,
+    "license": 584,
+    "linked_wikipedia": 31401,
+    "low_diversity": 25,
+    "markup": 23,
+    "near_duplicate": 46450,
+    "other_turn": 14039,
+    "path": 19858,
+    "quality": 34958,
+    "reserved": 4144,
+    "reserved_content": 41492,
+    "reserved_group": 31172,
+    "reserved_or_stub": 149595,
+    "revision_drift": 3432,
+    "rows": 1861290,
+    "size": 790,
+    "syntax": 31612,
+    "thread_rights": 70109,
+    "train": 1048044,
+    "unmatched": 2086,
+    "unsafe": 3486,
+    "unsuitable": 8803
+  },
+  "downloaded_bytes": 8062555910,
+  "files": 49,
+  "format": "assembly-u16-1",
+  "identity": "1aa399721187ece35048a13328ca8dadb553302d9110a25ef4d34e7ac2a168b8",
+  "instruction": {
+    "batches": 7196,
+    "identity": "67b8ca4f955afaf8179b25750fc8366c642e198b9f5b1bb5c34f0f0daa44b371",
+    "totals": {
+      "1024": 5251,
+      "128": 2729,
+      "256": 9474,
+      "512": 12856,
+      "empty": 21673,
+      "ok": 3073,
+      "pairs": 30310,
+      "targets": 6623156,
+      "unsupported": 5564
+    }
+  },
+  "instruction_excluded": 101,
+  "mix": {
+    "narrative": 20,
+    "prose": 30,
+    "python": 20,
+    "science": 15,
+    "technical": 15
+  },
+  "signals": {
+    "instruction": {
+      "chronology": 9574,
+      "docstring": 6,
+      "instructions": 689,
+      "number": 12738,
+      "record": 1908,
+      "revision": 2541,
+      "test": 2
+    },
+    "narrative": {
+      "chronology": 38425,
+      "instructions": 1714,
+      "number": 31771,
+      "record": 26516,
+      "revision": 21377,
+      "test": 142
+    },
+    "prose": {
+      "chronology": 184594,
+      "docstring": 50,
+      "instructions": 8477,
+      "number": 364092,
+      "record": 75518,
+      "revision": 47184,
+      "test": 3
+    },
+    "python": {
+      "chronology": 21321,
+      "docstring": 84899,
+      "instructions": 435,
+      "number": 122266,
+      "record": 20634,
+      "revision": 11822,
+      "test": 38125
+    },
+    "science": {
+      "chronology": 73443,
+      "docstring": 79,
+      "instructions": 17978,
+      "number": 235347,
+      "record": 28207,
+      "revision": 33909,
+      "test": 7
+    },
+    "technical": {
+      "chronology": 80237,
+      "docstring": 778,
+      "instructions": 24436,
+      "number": 185393,
+      "record": 30745,
+      "revision": 46707,
+      "test": 344
+    }
+  },
+  "sources": {
+    "instruction": {
+      "oasst": 227283,
+      "qaacademia": 1475660,
+      "qacooking": 1989757,
+      "qaell": 1871400,
+      "qaenglish": 2986105,
+      "qagardening": 601557,
+      "qahistory": 895415,
+      "qamatheducators": 245957
+    },
+    "narrative": {
+      "hansard4": 94469756,
+      "literature3": 112423465,
+      "literature6": 112685266
+    },
+    "prose": {
+      "books2": 58613510,
+      "libretexts": 56202354,
+      "oercommons": 9913248,
+      "pressbooks": 53438394,
+      "wiki13": 60926777,
+      "wiki17": 61909890,
+      "wiki24": 61323594,
+      "wiki31": 60998343,
+      "wiki36": 60137325
+    },
+    "python": {
+      "python0": 27931910,
+      "python1": 28324998,
+      "python2": 29179319,
+      "python3": 30267770,
+      "python4": 28734932,
+      "python5": 26053088,
+      "python6": 26238656,
+      "python7": 27054500,
+      "python8": 31232101,
+      "python9": 28177754
+    },
+    "science": {
+      "astronomy0": 10897209,
+      "biology0": 15623954,
+      "chemistry0": 28899918,
+      "math2": 106833079,
+      "physics0": 78235986
+    },
+    "technical": {
+      "cs0": 32169234,
+      "datascience0": 19754375,
+      "electronics0": 50723615,
+      "robotics0": 7553615,
+      "scicomp0": 10821151,
+      "softwareengineering0": 45802899,
+      "stats0": 53957698
+    }
+  }
+}

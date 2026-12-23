@@ -280,8 +280,9 @@ def initialize(db):
             raise RuntimeError("IV authority or ledger mismatch")
         last = previous[-1]
         if last["end"] is None:
-            # Both locks are held by this process. Charge the entire unobserved interval.
-            duration = max(last["seconds"], now - last["start"])
+            # Both locks prove this owner exited. Charge a full unobserved heartbeat,
+            # bounded by the recovery time. A closed laptop cannot spend active compute.
+            duration = max(last["seconds"], min(last["seconds"] + 10, now - last["start"]))
             db.execute(
                 "update attempts set end=?, seconds=?, outcome='abandoned' where id=?",
                 (now, duration, last["id"]),

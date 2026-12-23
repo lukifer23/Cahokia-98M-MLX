@@ -43,6 +43,7 @@ class Occurrences(unittest.TestCase):
             self.assertEqual(extract(s).status, "empty")
         self.assertEqual(extract("−2,147,483,648 or +2147483647").values, (-(2**31), 2**31 - 1))
         self.assertEqual(extract("🧮 18, 7, -2, 0").values, (18, 7, -2, 0))
+        self.assertEqual(extract("Rose46: 193. Blue4: -26.").values, (193, -26))
         self.assertEqual(len(extract(", ".join(map(str, range(32)))).spans), 32)
 
     def test_reject_whole_ambiguous_request(self):

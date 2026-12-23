@@ -2,7 +2,7 @@
 
 [Current status](BUILD.md) · [Immutable source list](../../configs/iv-sources.json) · [Acquisition](../../src/cahokia/iv/acquire.py) · [Eligibility](../../src/cahokia/iv/sources.py) · [Deduplication](../../src/cahokia/iv/curate.py)
 
-This campaign independently downloaded 46 public snapshots, including some collections used by earlier generations. It starts at physical row one with a new grouping, selection, tokenizer and order. No earlier token stream or trained merges enter IV.
+This campaign independently downloaded 49 public files, including some collections used by earlier generations. It starts at physical row one with a new grouping, selection, tokenizer and order. No earlier token stream or trained merges enter IV.
 
 ## Source decisions
 
@@ -29,3 +29,29 @@ Assign whole work or thread hashes to 97% training, 2% development and 1% blind 
 Interleave source files within a domain by accepted training bytes, preserve physical row IDs after rejection and write bounded compressed blocks with verified identities. On interruption resume the published block list and restore deduplication from its retained fingerprints. The byte budgets are curation limits. Token targets and shifted training exposure require separate measurement.
 
 Run `uv run --frozen python -m cahokia.iv.campaign` first. Acquisition and curation use `uv run --frozen python -m cahokia.iv.acquire` and `uv run --frozen python -m cahokia.iv.curate` on the authorized private host. Check the current status before running either. Keep the protected exclusions in place.
+
+## Verified material
+
+The [public aggregate](../figures/iv-corpus.json) binds 49 verified input files, 228 curated blocks, 1,079,582 retained records before token-length filtering and a 50,629,065-byte tokenizer sample. After the work split and exact document checks, the five natural training streams contain 1,017,637 records and 1,547,509,683 positions including boundaries. A balanced prefix supplies 1,199,964,160 shifted targets over 292,960 updates. This is available capacity. Realized exposure depends on the optimizer journal.
+
+| Natural domain | Train records | Packed positions | Targets in balanced prefix | Targets in its last 5% |
+| --- | ---: | ---: | ---: | ---: |
+| Explanatory and general prose | 373,245 | 483,463,435 | 359,989,248 | 17,993,728 |
+| Narrative and dialogue | 38,858 | 319,578,487 | 239,992,832 | 12,001,280 |
+| Technical Q&A | 210,296 | 220,782,587 | 179,994,624 | 9,003,008 |
+| Python | 131,322 | 283,195,028 | 239,992,832 | 12,001,280 |
+| Scientific and quantitative | 263,916 | 240,490,146 | 179,994,624 | 8,998,912 |
+
+Of the Python records, 38,125 match the test or assertion pattern and 84,899 match the docstring pattern. These are coverage indicators. The sources skew toward books, parliamentary speech and public discussion threads. There is little direct technical manual coverage. A rights label, syntax check or word match cannot establish correctness. The content filters rejected 710 exact duplicates and 46,450 near duplicates outside earlier exclusions.
+
+The separate instruction collection retains 30,310 training pairs with 10,293,134 positions and 6,623,156 answer targets over 7,196 response updates. Development and blind partitions contain 633 and 327 pairs. Another 101 pairs exceeded the 1,024-position training limit. Among training prompts, 21,673 have no detected numbers, 3,073 have supported numerical occurrences and 5,564 have unsupported forms. These statuses survive serialization, including the reason for rejecting a number. Stack Exchange accounts for most of the collection. This limits what tuning can establish about everyday chat.
+
+Recheck the public totals and each ordered position with `uv run --frozen python -m scripts.iv_material_report`. The private build uses `python -m cahokia.iv.corpus` after curation and `python -m scripts.iv_material_report --build corpus` after instruction packing. It rechecks the actual file identities. Never copy token streams, source records or panel examples into Git.
+
+## Vocabulary and ordering
+
+[Byte BPE](../../src/cahokia/iv/tokenizer.py) fits a domain-weighted sample of training documents spread across the curated blocks. It starts with the complete byte alphabet and learns 16,384 entries including the reserved controls. ASCII digits and signs are isolated before byte splitting. A load-time check binds the minus and digit IDs used by the reader. Text that spells out a control name is encoded as ordinary bytes. The [packer](../../src/cahokia/iv/corpus.py) checks exact decoding of every text and reply, preserves leading space, tabs and newlines, and checks the reloaded vocabulary. The fit uses no earlier merge files.
+
+The training streams use little-endian 16-bit token IDs with a separate fixed-width index for source row, work, partition, byte count and assistant boundary. Pack and index by whole document. Within each domain shuffle with a seeded independent permutation. Each 80-application tile contains 24 prose, 16 narrative, 12 technical, 16 Python and 12 science batches. Depths one, two and three occur in a 1:2:1 ratio within each domain. Each application shifts one stream by one token for 4,096 targets. The next batch reuses only the last input boundary and preserves order. A document control resets causal state. The longest windows can add an earlier unscored prefix from the same document.
+
+Instruction examples use a separate training split. Only the assistant reply and its turn boundary receive ordinary language targets. Only a prompt with an unambiguous empty operand set receives a no-call label from these unannotated answers. No answer defines a tool program. The supervised order uses each retained training pair once, including partially filled buckets. Each group of up to eight response updates also revisits one previously seen procedural batch and one previously seen natural batch. Record these separately from unique exposure.

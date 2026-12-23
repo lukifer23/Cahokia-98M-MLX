@@ -17,13 +17,15 @@ The [storage measurements](../figures/iv-storage-retirement.json) cover the same
 
 The measured allocation drop was 38,397,460,480 bytes. Free disk rose by 38,398,042,112 bytes. Filesystem activity and the private removal log account for differences between measurements. These measurements precede IV acquisition.
 
-**Acquisition.** The [fresh snapshot catalog](../../configs/iv-sources.json) fixes repository, revision, path, length and SHA-256. Both acquisition jobs together verified all 46 public files, 7,517,275,610 compressed bytes. See [corpus and rights](DATA.md) for selection rules. A downloaded byte does not count as a training position.
+**Acquisition.** The [fresh snapshot catalog](../../configs/iv-sources.json) fixes repository, revision, path, length and SHA-256. The initial 46 public files totaled 7,517,275,610 compressed bytes. After eligibility filters exhausted the seven initial Python shards, three additional pinned Python downloads brought the total to 49 files and 8,062,555,910 bytes. The additional files went through the same filters before tokenizer fitting. See [corpus and rights](DATA.md) for selection rules. A downloaded byte does not count as a training position.
 
 **Numerical input.** [The IV occurrence parser](../../src/cahokia/iv/spans.py) accepts all six operator examples, including both apostrophes, grammatical hyphens, corrected counts and dollar amounts. Four failed the unchanged historical parser. [Tests](../../tests/iv/test_spans.py) check independently chosen WASM tapes on those inputs. This is extraction and ABI evidence only. Each span has a distinct occurrence index and half-open codepoint offsets. Token alignment uses the encoding of the unmodified prompt. Unsupported forms invalidate the whole numeric list and leave prose available to the language path. An attempted call in that case remains an unavailable execution.
 
 ## Fresh start
 
-Build a new corpus, train a new byte BPE, initialize every learned tensor and optimizer group from scratch and use one training trajectory. The design target is 98,939,487 unique scalars, 214 model leaves and 352 optimizer leaves including rates and steps. No checkpoint import, tokenizer reuse or inherited cursor is permitted. No IV qualification or quality measurement has yet been recorded.
+The [fresh corpus and BPE](DATA.md#verified-material) passed private file checks. [Assembly](../../src/cahokia/iv/model.py) instantiated on M3 Pro Metal with MLX 0.32.5. The observed inventory matches the contract at 98,939,487 unique trainable scalars, 214 model leaves and 352 optimizer leaves including rates and steps. The fresh state contains 920,673,444 tensor bytes. Seed 20261223 determines initialization. No checkpoint import, tokenizer reuse or inherited cursor is permitted.
+
+[Native checks](../../tests/iv/native.py) compared the complete legal action distribution with independent enumeration at 0, 2 and 32 occupied literals. Full and incremental decoders agreed on forced prefixes through eight writes. Changing a future label left earlier distributions invariant. Changing a selected instruction changed downstream states and banks. Full versus cached event processing agreed at depths one through three and a future result could not change the route or writer. [Real process interruptions](../../tests/iv/interrupt.py) exercised the first backward pass, partial serialization, both sides of the atomic head replacement and rollback after corruption of a private test copy. Exact restored tensors and the next real input matched. These engineering checks at initialization make no capability claim.
 
 Initialize the 79,406,272 backbone, clock, bridge and reader parameters from a recorded seed and explicit initializer rules. Initialize the following 19,533,215 specialized scalars independently.
 
@@ -42,11 +44,11 @@ Each layer has eight 512 × 512 matrices for self- and cross-attention, three 51
 
 ### Optimizer and initialization
 
-Use fresh Muon velocities for eligible block matrices. Start all AdamW moments and group steps at zero. Use separate groups for tied embeddings, common auxiliary parameters and the event stack. Natural updates must leave the event group unchanged. Clip across active gradients once. Measure the learning-rate warmup and decay over the fresh trajectory. Check real state, gradients, cost and restart in the first 256–1,024 production updates. Count these updates once.
+Use fresh Muon velocities for eligible block matrices. Start all AdamW moments and group steps at zero. Use separate groups for tied embeddings, common auxiliary parameters and the event stack. The event group includes the return bridge and reader because ordinary text never receives a tool result. Natural updates must leave their weights, moments and clock byte-identical along with the specialized stacks. Clip across active gradients once. Measure the learning-rate warmup and decay over the fresh trajectory. Check real state, gradients, cost and restart in the first 256–1,024 production updates. Count these updates once.
 
 ## Data and progression
 
-Aim for 1.2 billion distinct natural targets with approximately 30% explanatory or general prose, 20% narrative or dialogue, 15% technical documentation and Q&A, 20% permissive Python and 15% quantitative text. Reserve 5–10 million instruction targets separately. Inspect actual retained rights, coverage, near duplication and order including the last 5%. Record revisions and file identities. Train a 16,384-entry byte BPE with verified control and numeric IDs, reversible Unicode and code indentation. Use whole-group exclusions across the splits.
+[Available natural work](../figures/iv-corpus.json) covers 1,199,964,160 targets at 30% explanatory or general prose, 20% narrative or dialogue, 15% technical Q&A, 20% permissively labeled Python and 15% quantitative text. A separate 6,623,156 answer targets are available for instruction tuning. See [source limits, encoding and the final 5%](DATA.md#verified-material).
 
 Target 900M–1.1B natural labels subject to measured throughput and quality. Start near 12.5–15% event applications, increase to 20–25% during intensive composition, then consolidate. Progress from 128 toward 1,024 structured positions, and from 1,024 toward 2,048 natural positions with selected longer contexts up to 8,192 only after verified device checks. Record actual trained and effective length separately. Maintain language, numerical reading, direct and computational rehearsal across all phases.
 
@@ -57,13 +59,13 @@ Use the staged quality and provenance approach of [SmolLM2](https://arxiv.org/ab
 
 ### Optimization contract
 
-Keep the language batch objective. For an event update, take a separate active-label mean over all four microbatches for each term. Supply the denominators up front. A term with zero eligible labels contributes zero. The following weights are starting proposals.
+Keep the language batch objective. For an event update, take a separate active-label mean over all microbatches in that application for each term. Supply the denominators up front. A term with zero eligible labels contributes zero. The [objective](../../src/cahokia/iv/objectives.py) uses the following weights.
 
 | Weight | Loss and eligible labels |
 | ---: | --- |
 | 1 each | Binary call decision, conditional answer tokens including end-turn, joint action likelihood per emitted write, binary halt decisions at legal positions only |
 | 0.25 | Existing occupied-place reader loss on successful supplied or reference returns |
-| 0.1 each | Same-entity binary labels, predecessor choice including null, role labels, numeric order, pass-two improvement penalty |
+| 0.1 each | Same-entity binary labels, predecessor choice including null, original and current assignment, role labels, numeric order, pass-two improvement penalty |
 | 0.1 | Additional compatible-prefix action and halt loss, using the same two normalizers on that branch |
 | 0.05 | Compatibility classification on the additional branch |
 

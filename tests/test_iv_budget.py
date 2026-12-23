@@ -19,7 +19,9 @@ class AssemblyInventory(unittest.TestCase):
         self.assertFalse({"writer", "selector", "blend"} & {k.split(".")[0] for k in weights})
         self.assertEqual(sum(group == 0 for _, _, group in weights.values()), 84)
         for name, (action, shape, group) in weights.items():
-            self.assertEqual(name in additions(), group == 3)
+            self.assertEqual(
+                name in additions() or name.startswith(("reader.", "bridge.")), group == 3
+            )
             for moment in ("v",) if group == 0 else ("m", "v"):
                 self.assertEqual(
                     optimizer[f"states.{group}.{name}.{moment}"], (action, shape, "F32")
@@ -35,7 +37,15 @@ class AssemblyInventory(unittest.TestCase):
             p, dict(weights=214, optimizer=352, parameters=98_939_487, bytes=920_673_444)
         )
         self.assertEqual(totals["donor_parameters"], 0)
-        self.assertEqual(totals["groups"]["event"]["parameters"], 19_533_215)
+        self.assertEqual(
+            totals["groups"]["event"]["parameters"],
+            19_533_215
+            + sum(
+                prod(s)
+                for k, s in MODEL.inventory().items()
+                if k.startswith(("reader.", "bridge."))
+            ),
+        )
         self.assertEqual(sum(prod(s) for s in additions().values()), 19_533_215)
         self.assertEqual(MODEL.summary()["state_bytes"], p["bytes"])
         self.assertEqual(MODEL.summary()["parameters"], p["parameters"])

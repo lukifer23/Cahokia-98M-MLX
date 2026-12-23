@@ -63,7 +63,10 @@ def extract(text):
         (c.isnumeric() and not c.isascii()) or unicodedata.category(c) == "Cf" for c in text
     ):
         return unsupported("noncanonical numeric glyph or hidden formatting")
-    if DATE.search(text) or AMBIGUOUS.search(text):
+    # Do not treat the final digit of an identifier in "Rose46: 193" as one
+    # side of a time or ratio. All offsets and signs still refer to the original.
+    quantities = IDENTIFIER.sub("ID", text)
+    if DATE.search(quantities) or AMBIGUOUS.search(quantities):
         return unsupported("ambiguous expression or date")
     # Ignore a bare identifier such as A17 or R2D2. A number with an attached unit,
     # a hyphenated numeric range, version or exponent remains unsupported.

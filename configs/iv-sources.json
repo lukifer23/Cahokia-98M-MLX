@@ -412,5 +412,35 @@
     "size": 35622451,
     "sha256": "7a21b3056b6e454de73ec27d331a641f57662a52e08a278ac302019c07d60de5",
     "local": "qaacademia.parquet"
+  },
+  "python5": {
+    "domain": "python",
+    "repo": "codeparrot/codeparrot-clean",
+    "revision": "9456261576d61e16b127fc97699663d6bf75b52a",
+    "path": "default/partial-train/0005.parquet",
+    "size": 182717183,
+    "sha256": "946398ef85c0b6cb670533f8a578a26cad2ffddfd35c178867187c4f98ae9086",
+    "local": "python5.parquet",
+    "supplement": true
+  },
+  "python6": {
+    "domain": "python",
+    "repo": "codeparrot/codeparrot-clean",
+    "revision": "9456261576d61e16b127fc97699663d6bf75b52a",
+    "path": "default/partial-train/0006.parquet",
+    "size": 180726755,
+    "sha256": "8c95758a1d3c2d8b5c71e1ff9807b875826f33e7e431e4b50db76e03887543a0",
+    "local": "python6.parquet",
+    "supplement": true
+  },
+  "python7": {
+    "domain": "python",
+    "repo": "codeparrot/codeparrot-clean",
+    "revision": "9456261576d61e16b127fc97699663d6bf75b52a",
+    "path": "default/partial-train/0007.parquet",
+    "size": 181836362,
+    "sha256": "786186e89038fb904493fb816b9472d2eba01522f4025382907873a7bddb468e",
+    "local": "python7.parquet",
+    "supplement": true
   }
 }
