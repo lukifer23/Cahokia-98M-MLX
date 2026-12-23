@@ -4,9 +4,11 @@
 
 **[III.3 retired](docs/iii/COMPOSITIONAL.md) at update 55,494.** Row 484 closed at operator request with all applied updates saved. The registered 76,369 comparison was never scored. [Training evidence](docs/iii/COMPOSITIONAL_TRAINING.md) · [Interim paper through row 478](docs/Cahokia-III-Compositional-Generalization.pdf) · [Public closure record](docs/figures/iii-compositional-retirement.json)
 
+**Historical availability.** The operator [retired all private I–III weights](docs/iv/BUILD.md#retirement-and-fresh-inputs), including the fallback. Prior results, reproduction from public aggregates and source definitions remain available. Historical operating instructions below are archival. For live status use `uv run --frozen python -m cahokia.iv.campaign`.
+
 ## Previous results
 
-**[Cahokia III.2 Deliberation](docs/iii/DELIBERATION_RESULTS.md) reached 30% of its text goal. The revised III.1 model at 40,783 remains the fallback.** Both 76,369 models solved 896/896 arithmetic questions. III.2 made fewer unnecessary calls, down from 24 to 2 on Standard and 11 to 4 on transfer. Clean Standard number lookups fell from 553 to 523 out of 896. It solved 54/128 current calculations and no complete Standard time transitions.
+**[Cahokia III.2 Deliberation](docs/iii/DELIBERATION_RESULTS.md) reached 30% of its text goal. III.1 at 40,783 was the last qualified fallback.** Both 76,369 models solved 896/896 arithmetic questions. III.2 made fewer unnecessary calls, down from 24 to 2 on Standard and 11 to 4 on transfer. Clean Standard number lookups fell from 553 to 523 out of 896. It solved 54/128 current calculations and no complete Standard time transitions.
 
 [**Read the illustrated research draft (PDF, 35 pages)**](docs/Cahokia-III-Deliberation.pdf) · [Native results](docs/iii/DELIBERATION_REVIEW.md) · [Matched diagnostics](docs/iii/DELIBERATION_DIAGNOSTICS.md) · [Figures and reproduction](docs/figures/README.md#deliberation-research-draft)
 
@@ -112,7 +114,7 @@ uv run --frozen python -m unittest discover -s tests/iii
 uv run --frozen python -m cahokia.iii check-model
 ```
 
-The public tests include real tokenization, packing and verified Wasmtime execution. See the matrix for the optional full-size CPU checks. The [worker](src/cahokia/iii/worker.py) implements bounded admission, fresh-process recovery, gated stage transitions and read-only assessment and export. Disposable CPU checks applied two full-size opening updates across a fresh interpreter, verified optimizer continuity and roll rotation, tested a separate export and rejected damaged state. The [production corpus](docs/iii/DATA.md#production-corpus--december-14-2026) has 944,656,384 shifted targets available. The [Metal proof](docs/iii/PERFORMANCE.md#production-metal-opening--december-14-2026) passed after 16 updates, including fresh-process restore and two verified recovery generations. The repeated opening tests learning on a fixed batch. See the [run record](docs/iii/PROGRESS.md) for actual consumption and development evidence.
+The public tests include real tokenization, packing and verified Wasmtime execution. See the matrix for the optional full-size CPU checks. The [worker](src/cahokia/iii/worker.py) implements bounded admission, fresh-process recovery, gated stage transitions and read-only assessment and export. Disposable CPU checks applied two full-size opening updates across a fresh interpreter, verified optimizer continuity and roll rotation, tested a separate export and rejected damaged state. The [production corpus](docs/iii/DATA.md#production-corpus--december-14-2026) provided 944,656,384 shifted targets. The [Metal proof](docs/iii/PERFORMANCE.md#production-metal-opening--december-14-2026) passed after 16 updates, including fresh-process restore and two verified recovery generations. The repeated opening tests learning on a fixed batch. See the [run record](docs/iii/PROGRESS.md) for actual consumption and development evidence.
 
 The operator expanded the **III storage allowance** by 15 GB. III measures the entire project against 41,843,545,600 bytes, keeps 2 GiB for temporary checkpoints and preserves 15 GiB of free system space. The archival CLI still reports the historical ceiling.
 

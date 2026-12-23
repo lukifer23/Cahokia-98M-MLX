@@ -1,5 +1,9 @@
 # Cahokia research figures
 
+## IV Assembly
+
+[Storage reclamation](iv-storage-retirement.json) · [Scope and limitations](../iv/BUILD.md#retirement-and-fresh-inputs) · [III.3 operator retirement](iii-compositional-retirement.json)
+
 ## III.3 Compositional Generalization
 
 [Recovery after loss of AC](iii-compositional-power.json) · [Recovery after swap growth](iii-compositional-recovery.json) · [Gradient repeatability and loss differences](iii-compositional-recovery.svg) · [Dated training observations](iii-compositional-progress.json) · [Verified rolling generations and allocated storage](iii-compositional-storage.json) · [Qualification](iii-compositional-qualification.json) · [Migrated origin](iii-compositional-origin.json) · [Paired migration checks](../iii/COMPOSITIONAL_TRAINING.md) · [Realized material](iii-compositional-material.json) · [Interpretation and limitations](../iii/COMPOSITIONAL_DATA.md#realized-material) · [Replay](../iii/OPERATIONS.md#iii3-evidence)

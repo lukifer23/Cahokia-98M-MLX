@@ -1,0 +1,57 @@
+{
+  "after": {
+    "allocated": 772169728,
+    "physical_free": 146954866688,
+    "projected": 2919653376
+  },
+  "allocation_drop": 38397460480,
+  "before": {
+    "allocated": 39169630208,
+    "physical_free": 108556824576,
+    "projected": 41317113856
+  },
+  "decoder_maps": 2,
+  "free_delta": 38398042112,
+  "inventory_sha256": "c6f5dade7cd25031c571f40b452d639df558b75f3d5ab9fc8ee493910cf0580d",
+  "kept": {
+    "allocated": {
+      "evidence": 768933888,
+      "protected": 1974272
+    },
+    "inodes": {
+      "evidence": 2431,
+      "protected": 7
+    },
+    "names": {
+      "evidence": 2469,
+      "protected": 7
+    }
+  },
+  "removed": {
+    "allocated": {
+      "auxiliaries": 761856,
+      "model": 14001725440,
+      "optimizer": 16208941056,
+      "processed": 4091908096,
+      "public_download": 4091908096,
+      "tokenizer": 2265088
+    },
+    "inodes": {
+      "auxiliaries": 3,
+      "model": 47,
+      "optimizer": 47,
+      "processed": 74,
+      "public_download": 18,
+      "tokenizer": 2
+    },
+    "names": {
+      "auxiliaries": 3,
+      "model": 69,
+      "optimizer": 69,
+      "processed": 74,
+      "public_download": 18,
+      "tokenizer": 2
+    }
+  },
+  "utc": 1797996794.245406
+}

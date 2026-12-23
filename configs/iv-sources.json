@@ -1,0 +1,416 @@
+{
+  "oercommons": {
+    "domain": "prose",
+    "repo": "common-pile/oercommons_filtered",
+    "revision": "506b6159dadcbc0dc67611cea024eedb04232fb2",
+    "path": "oercommons-0000.json.gz",
+    "size": 17028282,
+    "sha256": "e1c5fcbd9232183cbbd3d1967f637cc0371fcc6fce3e14d9da7f75ee2c66bec5",
+    "local": "oercommons.gz"
+  },
+  "libretexts": {
+    "domain": "prose",
+    "repo": "common-pile/libretexts_filtered",
+    "revision": "70388bca52b4a93515e14b1d56618fd7944988fd",
+    "path": "libretexts-0000.json.gz",
+    "size": 115037937,
+    "sha256": "71851a2b5acfccf80659729a0eccd07ab6ed737f0edc659a662aa9c1cd2194db",
+    "local": "libretexts.gz"
+  },
+  "pressbooks": {
+    "domain": "prose",
+    "repo": "common-pile/pressbooks_filtered",
+    "revision": "1a1d3b50d77f834370f8eb4c0d174668dd1676bb",
+    "path": "pressbooks-0000.json.gz",
+    "size": 191725499,
+    "sha256": "dd251acfa9b535a0aadeb7f61743a61934a1783bd1bdac947d4d136781b22d22",
+    "local": "pressbooks.gz"
+  },
+  "scicomp0": {
+    "domain": "technical",
+    "repo": "common-pile/stackexchange",
+    "revision": "5ec3aa2e65b7c61b7c18f1ff18ccbc4d3279a23c",
+    "path": "scicomp.stackexchange.com/documents/00000_se.jsonl.gz",
+    "size": 16842823,
+    "sha256": "1893b3e111f051fd5abcbe2eb72787ddd163b0185c7fe9e22b2c1c015ba78169",
+    "local": "scicomp0.gz"
+  },
+  "astronomy0": {
+    "domain": "science",
+    "repo": "common-pile/stackexchange",
+    "revision": "5ec3aa2e65b7c61b7c18f1ff18ccbc4d3279a23c",
+    "path": "astronomy.stackexchange.com/documents/00000_se.jsonl.gz",
+    "size": 22463358,
+    "sha256": "7e623ee7e3b91d505eab01aaf4fe71b6ce1011a725414108608870a8329df937",
+    "local": "astronomy0.gz"
+  },
+  "cooking0": {
+    "domain": "instruction",
+    "repo": "common-pile/stackexchange",
+    "revision": "5ec3aa2e65b7c61b7c18f1ff18ccbc4d3279a23c",
+    "path": "cooking.stackexchange.com/documents/00000_se.jsonl.gz",
+    "size": 37744179,
+    "sha256": "0ecaed02d30c45e0df08120a2080087c3527d8982e60cc877769f0d6264048b7",
+    "local": "cooking0.gz"
+  },
+  "python0": {
+    "domain": "python",
+    "repo": "codeparrot/codeparrot-clean",
+    "revision": "9456261576d61e16b127fc97699663d6bf75b52a",
+    "path": "default/partial-train/0000.parquet",
+    "size": 186107504,
+    "sha256": "bf0d419ec61bdf697fb44130dc610bba907be6ee0281fe296df67c2c2eb29ccc",
+    "local": "python0.parquet"
+  },
+  "wiki17": {
+    "domain": "prose",
+    "repo": "wikimedia/wikipedia",
+    "revision": "b04c8d1ceb2f5cd4588862100d08de323dccfbaa",
+    "path": "20231101.en/train-00017-of-00041.parquet",
+    "size": 230813705,
+    "sha256": "216cd1e4921cc884ebdaed94b61d3e15560f502f73752f3694ed05e6347a6562",
+    "local": "wiki17.parquet"
+  },
+  "literature3": {
+    "domain": "narrative",
+    "repo": "common-pile/project_gutenberg_filtered",
+    "revision": "3cdf6879c807f4e4e063f2ceb23bc268d8c29ab7",
+    "path": "project_gutenberg-dolma-0003.json.gz",
+    "size": 496881642,
+    "sha256": "b06aecef29b9277fd58008a7c16821eac3bf113fdc0faa8848d3925aab9127e0",
+    "local": "literature3.gz"
+  },
+  "literature6": {
+    "domain": "narrative",
+    "repo": "common-pile/project_gutenberg_filtered",
+    "revision": "3cdf6879c807f4e4e063f2ceb23bc268d8c29ab7",
+    "path": "project_gutenberg-dolma-0006.json.gz",
+    "size": 552605101,
+    "sha256": "a5ac0ad04cbe654d6a1786bddb9e381fce68b98268f70c5b70008c287942695d",
+    "local": "literature6.gz"
+  },
+  "cs0": {
+    "domain": "technical",
+    "repo": "common-pile/stackexchange",
+    "revision": "5ec3aa2e65b7c61b7c18f1ff18ccbc4d3279a23c",
+    "path": "cs.stackexchange.com/documents/00000_se.jsonl.gz",
+    "size": 55210117,
+    "sha256": "a2f1cd0c0e0bebcc48d2eb33a6a6e2cf19d8d44e55f1c96fe3e15834fcc7873f",
+    "local": "cs0.gz"
+  },
+  "softwareengineering0": {
+    "domain": "technical",
+    "repo": "common-pile/stackexchange",
+    "revision": "5ec3aa2e65b7c61b7c18f1ff18ccbc4d3279a23c",
+    "path": "softwareengineering.stackexchange.com/documents/00000_se.jsonl.gz",
+    "size": 147171279,
+    "sha256": "39add97772d3e7699a41bbf083415610da34154388fc5acfe7be16ef572e9a34",
+    "local": "softwareengineering0.gz"
+  },
+  "datascience0": {
+    "domain": "technical",
+    "repo": "common-pile/stackexchange",
+    "revision": "5ec3aa2e65b7c61b7c18f1ff18ccbc4d3279a23c",
+    "path": "datascience.stackexchange.com/documents/00000_se.jsonl.gz",
+    "size": 36768145,
+    "sha256": "51f4e89932446b6db5b635cd8929407b686a3349e768a1e641727a4e8111c630",
+    "local": "datascience0.gz"
+  },
+  "robotics0": {
+    "domain": "technical",
+    "repo": "common-pile/stackexchange",
+    "revision": "5ec3aa2e65b7c61b7c18f1ff18ccbc4d3279a23c",
+    "path": "robotics.stackexchange.com/documents/00000_se.jsonl.gz",
+    "size": 14096292,
+    "sha256": "cd21fab6e0a64e61f8ed0f9741e7e1b2123fa9bc7d6baa076ce166e114c028b9",
+    "local": "robotics0.gz"
+  },
+  "electronics0": {
+    "domain": "technical",
+    "repo": "common-pile/stackexchange",
+    "revision": "5ec3aa2e65b7c61b7c18f1ff18ccbc4d3279a23c",
+    "path": "electronics.stackexchange.com/documents/00000_se.jsonl.gz",
+    "size": 301560779,
+    "sha256": "72413fef8f48c74ca4b6d27a91197d115305daaf3e3e507ec9031ad5ab8136b8",
+    "local": "electronics0.gz"
+  },
+  "stats0": {
+    "domain": "technical",
+    "repo": "common-pile/stackexchange",
+    "revision": "5ec3aa2e65b7c61b7c18f1ff18ccbc4d3279a23c",
+    "path": "stats.stackexchange.com/documents/00000_se.jsonl.gz",
+    "size": 265583733,
+    "sha256": "9204ac238162b2faedc6643ec7364fd78d5332cc17603a3d744a489940bd24ad",
+    "local": "stats0.gz"
+  },
+  "biology0": {
+    "domain": "science",
+    "repo": "common-pile/stackexchange",
+    "revision": "5ec3aa2e65b7c61b7c18f1ff18ccbc4d3279a23c",
+    "path": "biology.stackexchange.com/documents/00000_se.jsonl.gz",
+    "size": 33049138,
+    "sha256": "88096b8ec167f138c9dcbe8bbf158b1d6ba74c8a8b24959098c070513ae514c2",
+    "local": "biology0.gz"
+  },
+  "chemistry0": {
+    "domain": "science",
+    "repo": "common-pile/stackexchange",
+    "revision": "5ec3aa2e65b7c61b7c18f1ff18ccbc4d3279a23c",
+    "path": "chemistry.stackexchange.com/documents/00000_se.jsonl.gz",
+    "size": 51493344,
+    "sha256": "95f29ff4f424b922545fab854e7ece84a5caad5ea273277a3ed97d3e3ad11f58",
+    "local": "chemistry0.gz"
+  },
+  "physics0": {
+    "domain": "science",
+    "repo": "common-pile/stackexchange",
+    "revision": "5ec3aa2e65b7c61b7c18f1ff18ccbc4d3279a23c",
+    "path": "physics.stackexchange.com/documents/00000_se.jsonl.gz",
+    "size": 308855084,
+    "sha256": "efd57b888ed32f576e1bbf8813f077d95d86b6885b8cf509233e26aa3857478d",
+    "local": "physics0.gz"
+  },
+  "math2": {
+    "domain": "science",
+    "repo": "common-pile/stackexchange",
+    "revision": "5ec3aa2e65b7c61b7c18f1ff18ccbc4d3279a23c",
+    "path": "math.stackexchange.com/documents/00002_se.jsonl.gz",
+    "size": 297781232,
+    "sha256": "58475676af190cb6ed205cd8ec62157287ccf87b14f9de31d6035d865cb67634",
+    "local": "math2.gz"
+  },
+  "english0": {
+    "domain": "instruction",
+    "repo": "common-pile/stackexchange",
+    "revision": "5ec3aa2e65b7c61b7c18f1ff18ccbc4d3279a23c",
+    "path": "english.stackexchange.com/documents/00000_se.jsonl.gz",
+    "size": 177101638,
+    "sha256": "bf7cac167b80640cd9d994b19aadb3eb89f2b4aca0f89ebd7a12c1d1eb075aca",
+    "local": "english0.gz"
+  },
+  "ell0": {
+    "domain": "instruction",
+    "repo": "common-pile/stackexchange",
+    "revision": "5ec3aa2e65b7c61b7c18f1ff18ccbc4d3279a23c",
+    "path": "ell.stackexchange.com/documents/00000_se.jsonl.gz",
+    "size": 97780698,
+    "sha256": "d2d3b43a667bf1677477ba784e55796eb12f53acda28f5a79e1e05e33d2fd219",
+    "local": "ell0.gz"
+  },
+  "history0": {
+    "domain": "instruction",
+    "repo": "common-pile/stackexchange",
+    "revision": "5ec3aa2e65b7c61b7c18f1ff18ccbc4d3279a23c",
+    "path": "history.stackexchange.com/documents/00000_se.jsonl.gz",
+    "size": 35856122,
+    "sha256": "6530c26339d35c9c6e659188e81209e50fcd11de31df637aeb91fe02dbd44953",
+    "local": "history0.gz"
+  },
+  "gardening0": {
+    "domain": "instruction",
+    "repo": "common-pile/stackexchange",
+    "revision": "5ec3aa2e65b7c61b7c18f1ff18ccbc4d3279a23c",
+    "path": "gardening.stackexchange.com/documents/00000_se.jsonl.gz",
+    "size": 19136230,
+    "sha256": "a9679ff4d8dbde02ebfac900d73e060c5d78af8f34d1c8c9a494abe8fd82974b",
+    "local": "gardening0.gz"
+  },
+  "matheducators0": {
+    "domain": "instruction",
+    "repo": "common-pile/stackexchange",
+    "revision": "5ec3aa2e65b7c61b7c18f1ff18ccbc4d3279a23c",
+    "path": "matheducators.stackexchange.com/documents/00000_se.jsonl.gz",
+    "size": 11714165,
+    "sha256": "de7d7e02c838b48a249c119904294f448d315acf5f0a922e8bdd6b15d2110c66",
+    "local": "matheducators0.gz"
+  },
+  "academia0": {
+    "domain": "instruction",
+    "repo": "common-pile/stackexchange",
+    "revision": "5ec3aa2e65b7c61b7c18f1ff18ccbc4d3279a23c",
+    "path": "academia.stackexchange.com/documents/00000_se.jsonl.gz",
+    "size": 90494560,
+    "sha256": "20de5f527e9b92957d7534747f203dab4ced1ab943e9d5f18f9f5d2426028068",
+    "local": "academia0.gz"
+  },
+  "python1": {
+    "domain": "python",
+    "repo": "codeparrot/codeparrot-clean",
+    "revision": "9456261576d61e16b127fc97699663d6bf75b52a",
+    "path": "default/partial-train/0001.parquet",
+    "size": 183017859,
+    "sha256": "831dbe2e7b1726bd8c545ad154bb8761cf5d4343ca34343bbb51cea955aebed6",
+    "local": "python1.parquet"
+  },
+  "python2": {
+    "domain": "python",
+    "repo": "codeparrot/codeparrot-clean",
+    "revision": "9456261576d61e16b127fc97699663d6bf75b52a",
+    "path": "default/partial-train/0002.parquet",
+    "size": 180492318,
+    "sha256": "c73b48bf8ebdf11a0d41cc9f2192d9550375af6afdb43b0d294fa514ab55772a",
+    "local": "python2.parquet"
+  },
+  "python3": {
+    "domain": "python",
+    "repo": "codeparrot/codeparrot-clean",
+    "revision": "9456261576d61e16b127fc97699663d6bf75b52a",
+    "path": "default/partial-train/0003.parquet",
+    "size": 183048720,
+    "sha256": "9b437e0b1aa9cf091cf9d5a0017ef625ecb33b0745dbb940effe45ef8058cd46",
+    "local": "python3.parquet"
+  },
+  "python4": {
+    "domain": "python",
+    "repo": "codeparrot/codeparrot-clean",
+    "revision": "9456261576d61e16b127fc97699663d6bf75b52a",
+    "path": "default/partial-train/0004.parquet",
+    "size": 178673077,
+    "sha256": "a0e6ce7a4c071165c1a99130ad881cbfa3fd3edd61c2fce8124ebce2eef9e4cb",
+    "local": "python4.parquet"
+  },
+  "python8": {
+    "domain": "python",
+    "repo": "codeparrot/codeparrot-clean",
+    "revision": "9456261576d61e16b127fc97699663d6bf75b52a",
+    "path": "default/partial-train/0008.parquet",
+    "size": 181222377,
+    "sha256": "bfaa205cd0f5067e4ca5290155a38d31579ea81cc8e80ae1e56d9a8afa51ce1c",
+    "local": "python8.parquet"
+  },
+  "python9": {
+    "domain": "python",
+    "repo": "codeparrot/codeparrot-clean",
+    "revision": "9456261576d61e16b127fc97699663d6bf75b52a",
+    "path": "default/partial-train/0009.parquet",
+    "size": 159811047,
+    "sha256": "17add5db0fef7de957696caaa6154e12a72cda7a5a8cf76dac3be95852f53836",
+    "local": "python9.parquet"
+  },
+  "wiki24": {
+    "domain": "prose",
+    "repo": "wikimedia/wikipedia",
+    "revision": "b04c8d1ceb2f5cd4588862100d08de323dccfbaa",
+    "path": "20231101.en/train-00024-of-00041.parquet",
+    "size": 220729597,
+    "sha256": "eb9818bff41110829f39f8100aee5936cf6088c72a5925c2b08bcd3c37ac0170",
+    "local": "wiki24.parquet"
+  },
+  "wiki31": {
+    "domain": "prose",
+    "repo": "wikimedia/wikipedia",
+    "revision": "b04c8d1ceb2f5cd4588862100d08de323dccfbaa",
+    "path": "20231101.en/train-00031-of-00041.parquet",
+    "size": 215470925,
+    "sha256": "55e58e33710b9326e1ce3aab1319377afd9ce18df089b08aba2ab9286228666e",
+    "local": "wiki31.parquet"
+  },
+  "wiki13": {
+    "domain": "prose",
+    "repo": "wikimedia/wikipedia",
+    "revision": "b04c8d1ceb2f5cd4588862100d08de323dccfbaa",
+    "path": "20231101.en/train-00013-of-00041.parquet",
+    "size": 241146961,
+    "sha256": "9abcab8c808952dc6a4822da1591db51de980a792ed37acd3bd243ebd99d200e",
+    "local": "wiki13.parquet"
+  },
+  "wiki36": {
+    "domain": "prose",
+    "repo": "wikimedia/wikipedia",
+    "revision": "b04c8d1ceb2f5cd4588862100d08de323dccfbaa",
+    "path": "20231101.en/train-00036-of-00041.parquet",
+    "size": 610276598,
+    "sha256": "7385c9f0482cd592578c1c22c5eaaad8bc3013bec4e3bfe394b441dc728f78a9",
+    "local": "wiki36.parquet"
+  },
+  "books2": {
+    "domain": "prose",
+    "repo": "common-pile/doab_filtered",
+    "revision": "defb24ca72ef6aba6ce0228b669eec06dcfbffbc",
+    "path": "doab-0002.json.gz",
+    "size": 771664304,
+    "sha256": "ed7b1e2c46b9d68a9c67b79c3bd9c9ff7b18356d39d7328898cf0336f9d4ab46",
+    "local": "books2.gz"
+  },
+  "hansard4": {
+    "domain": "narrative",
+    "repo": "common-pile/uk_hansard",
+    "revision": "05eeb43c6518f0eedbe1594d9683a100aedbce89",
+    "path": "uk_hansard/00004_ukhansard.jsonl.gz",
+    "size": 322453469,
+    "sha256": "100051a51abf820bc5da985c05c7208b9f5fdec09b5545fc66c923b4656a0ad4",
+    "local": "hansard4.gz"
+  },
+  "oasst": {
+    "domain": "instruction",
+    "repo": "OpenAssistant/oasst2",
+    "revision": "179dd21fc55192153d94adb0e0ce8f69e222bf75",
+    "path": "data/train-00000-of-00001-88ba0162028a73fc.parquet",
+    "size": 63494018,
+    "sha256": "9638227b41b0a4fb69afa5d5c4b52e3fb6abfd56c9870d81bae32c9981e769b1",
+    "local": "oasst.parquet"
+  },
+  "qaenglish": {
+    "domain": "instruction",
+    "repo": "HuggingFaceH4/stack-exchange-preferences",
+    "revision": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/english.stackexchange.com/train-00000-of-00003.parquet",
+    "size": 45303743,
+    "sha256": "26c1f4a988367a2a6cc91416a147f24bbd30ab00dfd767b6f138364923f3f33e",
+    "local": "qaenglish.parquet"
+  },
+  "qacooking": {
+    "domain": "instruction",
+    "repo": "HuggingFaceH4/stack-exchange-preferences",
+    "revision": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/cooking.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 30597785,
+    "sha256": "92f037fb6ff4c75c216540959179b4680cfb719baeabd24108acbe469ee3308a",
+    "local": "qacooking.parquet"
+  },
+  "qaell": {
+    "domain": "instruction",
+    "repo": "HuggingFaceH4/stack-exchange-preferences",
+    "revision": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/ell.stackexchange.com/train-00000-of-00002.parquet",
+    "size": 30459365,
+    "sha256": "e6a44233c6c74bb9ed2db6e66e01911aa1ec30d9ce64659e94a7e1307bf87311",
+    "local": "qaell.parquet"
+  },
+  "qahistory": {
+    "domain": "instruction",
+    "repo": "HuggingFaceH4/stack-exchange-preferences",
+    "revision": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/history.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 30594541,
+    "sha256": "e825c013f6c0e038b6303e1938bea7baf9e7c103c30d9ff7c136ad760c35cf89",
+    "local": "qahistory.parquet"
+  },
+  "qagardening": {
+    "domain": "instruction",
+    "repo": "HuggingFaceH4/stack-exchange-preferences",
+    "revision": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/gardening.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 11228316,
+    "sha256": "4418b1ec61bd412637334b25142cf90f453834b7fe36d8df6c76490ac83d581c",
+    "local": "qagardening.parquet"
+  },
+  "qamatheducators": {
+    "domain": "instruction",
+    "repo": "HuggingFaceH4/stack-exchange-preferences",
+    "revision": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/matheducators.stackexchange.com/train-00000-of-00001.parquet",
+    "size": 11065553,
+    "sha256": "4cd2c0a3e888dd5421d72ad54567e3aa9d8f0e01186bbe51494409b64e1932fe",
+    "local": "qamatheducators.parquet"
+  },
+  "qaacademia": {
+    "domain": "instruction",
+    "repo": "HuggingFaceH4/stack-exchange-preferences",
+    "revision": "c7bda74048748f55749cd663c3d8d1025a841fd9",
+    "path": "data/academia.stackexchange.com/train-00000-of-00002.parquet",
+    "size": 35622451,
+    "sha256": "7a21b3056b6e454de73ec27d331a641f57662a52e08a278ac302019c07d60de5",
+    "local": "qaacademia.parquet"
+  }
+}

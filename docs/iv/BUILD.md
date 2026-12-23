@@ -4,6 +4,23 @@
 
 **Active campaign.** Operator authorization was received December 23, 2026 at 03:20:43 UTC. The IV ceiling is 604,800 charged seconds through January 6, 2027 at 03:20:43 UTC. [III was retired](../iii/COMPOSITIONAL.md) before completion. Its balances and private assets confer no authority or prerequisite. The [original migration proposal](https://github.com/lukifer23/Cahokia-98M-MLX/blob/5ac96df5ec795e3e2ca1eb5599baa7a68352965f/docs/iv/BUILD.md) was cancelled.
 
+## Retirement and fresh inputs
+
+The [III closure](../figures/iii-compositional-retirement.json) reports a managed boundary at 55,494 with zero unsaved work. The public replay checked historical aggregates, including the first model's factorial bits per byte, II reports and the III training and retirement figures. Custody checks ran before cleanup. Historical private checkpoints can no longer be restored or rescored, including the revised 40,783 fallback. Only use published observations for old-model comparisons.
+
+The [storage measurements](../figures/iv-storage-retirement.json) cover the same project root immediately before and after unlinking 235 verified files on 191 unique inodes. Each candidate had an owner, canonical path, device, inode, complete link set, allocation, manifest and matching SHA-256. Upstream metadata also matched the public downloads. Directory and file identities were checked again at deletion. All 2,476 retained historical file records matched on rescan. The private archive includes original evidence, accounting, digests, configuration, validation files, protected assets and two decoder-only vocabulary maps for validation bytes. The archive supplies no IV vocabulary, merges or tensors.
+
+| Measurement | Before, bytes | After, bytes |
+| --- | ---: | ---: |
+| Allocated files by inode | 39,169,630,208 | 772,169,728 |
+| Free physical storage | 108,556,824,576 | 146,954,866,688 |
+
+The measured allocation drop was 38,397,460,480 bytes. Free disk rose by 38,398,042,112 bytes. Filesystem activity and the private removal log account for differences between measurements. These measurements precede IV acquisition.
+
+**Acquisition.** The [fresh snapshot catalog](../../configs/iv-sources.json) fixes repository, revision, path, length and SHA-256. Both acquisition jobs together verified all 46 public files, 7,517,275,610 compressed bytes. See [corpus and rights](DATA.md) for selection rules. A downloaded byte does not count as a training position.
+
+**Numerical input.** [The IV occurrence parser](../../src/cahokia/iv/spans.py) accepts all six operator examples, including both apostrophes, grammatical hyphens, corrected counts and dollar amounts. Four failed the unchanged historical parser. [Tests](../../tests/iv/test_spans.py) check independently chosen WASM tapes on those inputs. This is extraction and ABI evidence only. Each span has a distinct occurrence index and half-open codepoint offsets. Token alignment uses the encoding of the unmodified prompt. Unsupported forms invalidate the whole numeric list and leave prose available to the language path. An attempted call in that case remains an unavailable execution.
+
 ## Fresh start
 
 Build a new corpus, train a new byte BPE, initialize every learned tensor and optimizer group from scratch and use one training trajectory. The design target is 98,939,487 unique scalars, 214 model leaves and 352 optimizer leaves including rates and steps. No checkpoint import, tokenizer reuse or inherited cursor is permitted. No IV qualification or quality measurement has yet been recorded.

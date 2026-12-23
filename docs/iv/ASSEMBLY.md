@@ -4,11 +4,11 @@
 
 Start with the **first instruction**. Require the model to choose a compatible operation and ordered pair of actual addresses from the same facts under changes of wording, revision and display order. Use that same decision as step one of a causal, eight-write decoder. A sequential decoder can condition a later step on what it wrote. It cannot use an earlier step to explain a mistake on the first one.
 
-## What the current writer can see
+## What the III.2 writer could see
 
 In [Deliberation.forward](../../scripts/deliberation/model.py) both successors share one learned 768-dimensional state at the call marker. At depths two and three a learned skip connection forms `first + tanh(mix) ⊙ (second − first)` before normalization. A negative coefficient can extrapolate past the first state. A single 704 × 768 projection produces eight rows of 88 scores, each containing eight operations and two 40-way address vectors. The [inherited selector](../../scripts/confluence/model.py) adjusts literal choices. The newer refiner attends to prompt context from each literal and adjusts 16 sets of address scores using the commitment pass. Neither changes an operation. The [decoder](../../src/cahokia/compute/program.py) chooses each field greedily, constrains legal input addresses and stops at the first halt. There is no edge from an emitted decision to the next row of logits.
 
-The rows can coordinate through a shared representation. A parallel writer can in principle plan a whole fixed computation. The missing capability is to adapt the next distribution to the actual selected prefix, including a surprising choice or changed register. When reading the old model, capture the selected scores at the execution callback. The returned writer field during execution exposes the raw logits. A first-pass probe at depth three also misses the state that committed.
+The rows can coordinate through a shared representation. A parallel writer can in principle plan a whole fixed computation. The missing capability is to adapt the next distribution to the actual selected prefix, including a surprising choice or changed register. The historical measurement required the selected scores at the execution callback. The returned writer field during execution exposes the raw logits. A first-pass probe at depth three also misses the state that committed.
 
 | Published observation | Consequence for the design |
 | --- | --- |

@@ -6,11 +6,11 @@
 
 ## III.3 operator retirement
 
-[III.3](docs/iii/COMPOSITIONAL.md) closed at 55,494 before its registered endpoint. Its [observations](docs/iii/COMPOSITIONAL_TRAINING.md) cannot establish a scientific pass or failure. All earlier models below are historical. Their weight files are subject to authorized retirement.
+[III.3](docs/iii/COMPOSITIONAL.md) closed at 55,494 before its registered endpoint. Its [observations](docs/iii/COMPOSITIONAL_TRAINING.md) cannot establish a scientific pass or failure. All earlier models below are historical. [Authorized cleanup](docs/iv/BUILD.md#retirement-and-fresh-inputs) permanently removed the private weight files and optimizer states.
 
 ## III.2 Deliberation at 30% exposure
 
-**Keep the qualified 40,783 checkpoint as the fallback.** The [native evaluation](docs/iii/DELIBERATION_REVIEW.md) measured 523/896 clean Standard lookups and 54/128 correct current computations. Both missed the recovery targets. Against the equal-exposure control III.2 made fewer unnecessary calls and kept 896/896 crossed arithmetic results. On Standard it read 1,471/1,472 supplied numbers, yet solved no autonomous reduction with proven support and no complete clock transition. It can repeat the latest number in place of a second operand. These failures limit use for records, time-sensitive decisions and multi-step arithmetic.
+**The qualified 40,783 checkpoint was the fallback before retirement.** The [native evaluation](docs/iii/DELIBERATION_REVIEW.md) measured 523/896 clean Standard lookups and 54/128 correct current computations. Both missed the recovery targets. Against the equal-exposure control III.2 made fewer unnecessary calls and kept 896/896 crossed arithmetic results. On Standard it read 1,471/1,472 supplied numbers, yet solved no autonomous reduction with proven support and no complete clock transition. It can repeat the latest number in place of a second operand. These failures limit use for records, time-sensitive decisions and multi-step arithmetic.
 
 [Deliberation](docs/iii/DELIBERATION.md) combines a change to recurrent program commitment and learned addressing with new procedural supervision. It has 82,051,792 parameters. The [migration](docs/iii/DELIBERATION.md) copied 79,968,063 learned parameters exactly and initialized 2,083,729 more. The [incoming III.1 model](docs/iii/DELIBERATION_BASELINE.md) at 49,161 scored 686/896 for clean Standard numerical retrieval and 68/128 for current computation. Its 164 unnecessary transfer calls are a major practical weakness. The old model's measurements do not score the new architecture. The operator has directed early closure of the old comparison, so the partial Binding trajectory cannot establish its originally registered endpoint outcome.
 
