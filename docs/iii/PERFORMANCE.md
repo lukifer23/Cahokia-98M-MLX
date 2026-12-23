@@ -12,6 +12,12 @@ The registered investigation level is 95% of the incoming median. The safety sto
 
 Block eight covered 51,962 through 52,361 at 2,884.64 natural targets/s (91.09% of reference). This crossed the investigation threshold. It stayed above the 90% stop threshold. There were no cold calls in this block. The mean synchronized times on text and procedural applications were 1.3315 s and 0.7961 s, compared with 1.1974 s and 0.7355 s across the preceding seven blocks' warm calls. Both streams slowed. The [resource stop](COMPOSITIONAL_TRAINING.md#guard-stop-after-52688) happened later in block nine. That block must include its original recorded steps across the restart. Recovery work increases charged time and earns no extra targets.
 
+### Timing and numerical recovery
+
+The original block clock counts each registered position once. Timing includes the original 381 applications after 52,307. Recovery, including every failed attempt, increases charged time. Its synchronized time is shown separately. For training losses and gradients use the complete optimizer path that produced the saved weights. The earlier observations and the two original 1,600-step windows remain available for comparison. No original record is overwritten.
+
+A [prior fixed-state check](OPERATIONS.md#exact-reproduction-of-the-first-elementary-update) found a handful of changed embedding gradients in the earlier architecture even when the recorded component norms agreed. A [report to the MLX project](https://github.com/ml-explore/mlx/issues/5180) describes GPU scatter accumulation at repeated indices. These findings motivate a direct test of all gradient entries on the current model. They do not establish which operation caused a discrepancy here.
+
 ## Deliberation at 30%
 
 Training speed and response speed give different answers. In the [matched depth comparison](DELIBERATION_DIAGNOSTICS.md#depth-and-practical-language), the median depth-two response across 288 requests took 30.90 ms on III.2 and 23.75 ms on the control. The two models chose different routes. The median includes both the extra work per call and how often each model called. At depth three the new model improved text prediction, lost two direct answers relative to depth two and made no net gain in supported calculations. The separate [research assessment](DELIBERATION_RESULTS.md#independent-evaluation) at depth three measured 34.90 ms for the control and 43.22 ms for III.2 over 4,672 autonomous questions per checkpoint. The 23.8% increase exceeded the registered 10% limit.

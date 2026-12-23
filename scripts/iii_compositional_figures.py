@@ -218,10 +218,87 @@ def inference(record):
     )
 
 
+def recovery(data):
+    """Describe fixed-state variability separately from accumulated optimization differences."""
+    rust = typeset.RUST
+    heading = "Gradient repeatability on five native training batches"
+    art = title(
+        heading, "Each pair used one frozen state and compared all 82,051,792 gradient entries."
+    )
+    probes = data["probes"]
+    end = max(p["entries"] for p in probes)
+    require(end > 0 and len(probes) == 5)
+    for x, label, align in (
+        (12, "Update", "start"),
+        (113, "Task", "start"),
+        (215, "Entries that differed", "start"),
+        (578, "Tensors", "end"),
+        (688, "Max |Δ|", "end"),
+    ):
+        art += txt(x, 75, label, SOFT, 12, align, 600)
+    for j, pair in enumerate(probes):
+        y = 99 + j * 25
+        changed = pair["entries"]
+        stream = "Text" if not j else "Procedure"
+        art += txt(12, y, f"{pair['update']:,}", INK, 14)
+        art += txt(113, y, stream, SOFT, 13)
+        art += rect(215, y - 11, 236, 11, PAPER, 2)
+        if changed:
+            art += rect(215, y - 11, 236 * changed / end, 11, TEAL, 2)
+        art += txt(500, y, f"{changed:,}", TEAL, 14, "end", 600)
+        art += txt(578, y, pair["leaves"], INK, 14, "end")
+        largest = f"{pair['maximum']:.2e}" if changed else "0"
+        art += txt(688, y, largest, INK, 13, "end")
+    art += line(12, 216, 688, 216, LINE)
+    art += txt(12, 242, "Loss differences after applying updates", INK, 17, "start", 600)
+    art += txt(
+        12,
+        262,
+        "Mean absolute change from the interrupted journal by interval. Each row uses its own scale.",
+        SOFT,
+        12.5,
+    )
+    spans = data["intervals"]
+    require(len(spans) == 8 and spans[0]["first"] == 52308 and spans[-1]["last"] == 52688)
+    for k, (label, stream, color) in enumerate(
+        (("Text", "text", TEAL), ("Procedure", "event", rust))
+    ):
+        y = 342 + k * 75
+        values = [s[stream]["mean_absolute"] for s in spans]
+        maximum = max(values)
+        require(sum(s[stream]["n"] for s in spans) == data["summary"]["streams"][stream]["n"])
+        art += txt(12, y - 25, label, color, 14, "start", 600)
+        art += txt(12, y - 7, f"{sum(s[stream]['n'] for s in spans)} steps", SOFT, 12)
+        art += line(112, y, 688, y, LINE)
+        for j, m in enumerate(values):
+            x = 149 + j * 72
+            h = 44 * m / maximum if maximum else 0
+            if h:
+                art += rect(x - 22, y - h, 44, h, color, 2)
+            art += txt(x, y - h - 5, f"{m:.2g}", INK, 11.5, "middle")
+            if k:
+                art += txt(x, 436, f"{spans[j]['last']:,}", SOFT, 11, "middle")
+    art += txt(12, 436, "Through", SOFT, 11)
+    art += txt(
+        12,
+        462,
+        "Intervals cover 50 updates each, with 31 in the last. The 381 positions count once in exposure.",
+        SOFT,
+        12.5,
+    )
+    return canvas(
+        heading,
+        "Measured fixed-state gradient differences, then loss changes over 381 re-executed updates.",
+        475,
+        art,
+    )
+
+
 def figures():
     d = report.public("material")["data"]
     return {
         "routing": routing(d),
+        "recovery": recovery(report.public("recovery")["data"]),
         "capacity": capacity(d),
         "inference": inference(report.public("origin")["data"]),
     }

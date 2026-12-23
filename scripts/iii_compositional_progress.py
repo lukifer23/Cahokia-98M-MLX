@@ -106,8 +106,7 @@ def verify(r):
     m, t = r["memory"], r["resources"]
     require(
         r["run"] == report.LINEAGE
-        and r["window"] == report.WINDOW
-        and r["revision"] == report.REVISION
+        and (r["window"], r["revision"]) == report.executable(r["ledger"])[:2]
         and r["deadline"] == policy.DEADLINE
         and policy.RECEIVED < beginning <= instant < policy.DEADLINE
         and abs(instant + clock["elapsed_left"] - policy.DEADLINE) < 1e-5
@@ -176,8 +175,7 @@ def verify_stops(rows, items):
         require(
             r["job"] == "train"
             and r["outcome"] == "failed"
-            and r["source"] == report.REVISION
-            and r["window"] == report.WINDOW
+            and (r["window"], r["source"]) == report.executable(i)[:2]
             and all(
                 SHA.fullmatch(r[k])
                 for k in ("evidence", "checkpoint", "continuity", "tail_digest", "decision")

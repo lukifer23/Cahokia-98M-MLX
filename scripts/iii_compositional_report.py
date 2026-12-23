@@ -17,7 +17,7 @@ from cahokia.iii.protocol import validate, verify_scope
 from cahokia.iii.schedule import rate_fraction
 from scripts import iii_binding_training as timing, iii_extension_report as base
 from scripts import iii_deliberation_training as prior, iii_deliberation_review as review
-from scripts.compositional import custody, policy, release, teacher, judgement
+from scripts.compositional import custody, policy, release, teacher, judgement, reconstitution
 from scripts.confluence_analysis import concentration
 from scripts.deliberation import runtime, spec, material as old, judgement as historical
 from scripts.retention import judgment
@@ -27,6 +27,9 @@ from scripts.retention.custody import wire
 FIGURES = custody.ROOT / "docs/figures"
 THROUGH = {"qualification": policy.COVER, "midpoint": policy.SLICES[0], "training": spec.END}
 JOBS = {"material": "prepare", "origin": "baseline", "native": "review"}
+
+
+JOBS["recovery"] = "train"
 
 
 def require(condition, detail):
@@ -448,10 +451,20 @@ def training(x, through):
             health_checks.append(screens.measure(v, references))
         cursor = cursor.applied(x.parent.config)
         total.update(r["exposure"])
-    streams = progress.streams(suffix)
+    from scripts import iii_compositional_recovery as reconstruction
+
+    numerical = reconstruction.numerical_path(x, suffix)
+    extra = {}
+    if through > policy.COVER:
+        extra = dict(
+            early=screens.early(suffix, controls),
+            effective_early=screens.early(numerical, controls)["candidate"],
+            recovery=published("recovery")["identity"],
+        )
+    streams = progress.streams(numerical)
     seconds = sum(r["times"]["synchronized_seconds"] for r in streams.values())
     for k in streams:
-        mult = [r["clip_multiplier"] for r in suffix if r["stream"] == k]
+        mult = [r["clip_multiplier"] for r in numerical if r["stream"] == k]
         streams[k]["clip"] = dict(minimum=min(mult), median=median(mult), mean=fmean(mult))
     require(
         coverage["checkpoint"] == publications[-1]["state"]
@@ -525,25 +538,25 @@ def training(x, through):
         restarts=restarts(x, suffix),
         publications=saves,
         periodic=health_checks,
-        **({"early": screens.early(suffix, controls)} if through > policy.COVER else {}),
+        **extra,
         reference=x.origin["rate"]["rate"],
         streams=streams,
-        losses=measured(suffix),
+        losses=measured(numerical),
         charged=charge,
         charged_rate=total["natural"] / charge,
         synchronized_seconds=seconds,
         synchronized_rate=total["natural"] / seconds,
         blocks=blocks,
-        movement=timing.movement(suffix) if any("movement" in r for r in suffix) else None,
+        movement=timing.movement(numerical) if any("movement" in r for r in suffix) else None,
         timing=timing.timing(suffix),
-        depths=base.breakdown(suffix),
+        depths=base.breakdown(numerical),
         warm=timing.matched_warm(suffix, controls),
         validation_seconds=elapsed,
-        trends=trends(suffix),
+        trends=trends(numerical),
         previous_losses=measured(controls),
         paired=timing.compare_timing(suffix, controls),
-        rank=concentration.summarize({"candidate": suffix})["candidate"],
-        practice=prior.practice_strata(suffix),
+        rank=concentration.summarize({"candidate": numerical})["candidate"],
+        practice=prior.practice_strata(numerical),
         remaining=spec.TARGETS - cursor.text_steps * 4096,
     )
 
@@ -618,6 +631,17 @@ REVISION = "23d7e6ebed6097b6cbe15afeac5650217064c2b9"
 SOURCE = "f2cd609407fa22d0c154136c61828674d92cbf609cdaf9e4f0e8b8ba9786e421"
 
 
+RECOVERY_WINDOW = "bcb00c416cd8577a5d04db801a79b12ae174946273f7eed9188c39f3dd63c3c2"
+RECOVERY_REVISION = "dcbed7de19404176ebc48dca3b5283f51f38506c"
+RECOVERY_SOURCE = "a70c843ee0c2fb819eda296dedf16b358828daf562a18bea62c983349b3bf398"
+
+
+def executable(ledger):
+    if ledger <= reconstitution.LAST:
+        return WINDOW, REVISION, SOURCE
+    return RECOVERY_WINDOW, RECOVERY_REVISION, RECOVERY_SOURCE
+
+
 def verify_accounting(t, job):
     baseline = check(
         read_json(FIGURES / "iii-deliberation-result.json"),
@@ -636,7 +660,7 @@ def verify_accounting(t, job):
         and a[0]["prior"] == policy.PREFIX
         and a[0]["outcome"] == "failed"
         and a[1]["prior"] == release.FAILED_PREFIX
-        and all(r["source"] == REVISION and r["window"] == WINDOW for r in a[1:])
+        and all((r["window"], r["source"]) == executable(r["id"])[:2] for r in a[1:])
         and t["limit"] == policy.ACTIVE,
         "unmatched ledger prefix or tail",
     )
@@ -1020,6 +1044,9 @@ def verify_training(d, t, stage):
             iii_compositional_health as screens,
         )
 
+        from scripts import iii_compositional_recovery as reconstruction
+
+        reconstruction.continued(d, t)
         screens.check_series(d)
 
         predecessor = "qualification" if stage == "midpoint" else "midpoint"
@@ -1237,9 +1264,7 @@ def validate_report(obj, stage):
     require(
         obj["version"] == policy.VERSION
         and obj["stage"] == stage
-        and obj["window"] == WINDOW
-        and obj["revision"] == REVISION
-        and obj["source"] == SOURCE
+        and (obj["window"], obj["revision"], obj["source"]) == executable(t["tail"])
         and obj["material"] == MATERIAL
         and obj["lineage"] == (policy.LINEAGE if stage == "material" else LINEAGE)
         and obj["receipt"] == release.RECEIPT
@@ -1272,6 +1297,10 @@ def validate_report(obj, stage):
             )
         if stage in THROUGH:
             verify_training(d, t, stage)
+        elif stage == "recovery":
+            from scripts import iii_compositional_recovery as reconstruction
+
+            reconstruction.verify(d, t)
         elif stage in ("origin", "native"):
             verify_native(d, job)
         else:
@@ -1285,6 +1314,7 @@ PUBLISHED = {
     "qualification": "95838d6b6c3538a80ab365a4e2733b08339a4472f392bb1e51c2bdd09adf7148",
     "progress": "341e5808d1c76a7ed4dac2f5adb64753ec40a3f35e61c44580b08025b0de0b9e",
     "storage": "83ac2120bc06eddd4df91b2a6e3900d481faa3e02bca8d5388a3224dcbf4c905",
+    "recovery": "ad14f139217a840437fc8bdf13b83c9f0d02b67bb1b4b46a7b2c2c2fd77e11fa",
 }
 
 
@@ -1307,11 +1337,17 @@ def public(stage):
 def rebuild(rows, w, x, stage):
     if stage in THROUGH:
         tail, d = training(x, THROUGH[stage])
+    elif stage == "recovery":
+        from scripts import iii_compositional_recovery as reconstruction
+
+        tail, d = reconstruction.collect(x)
     else:
         job = JOBS[stage]
         tail = x.history.done[job]
         d = preparation(x) if stage == "material" else native(x, job)
     info = accounting(rows, tail)
+    if tail <= reconstitution.LAST:
+        w = release.preparation()
     return validate_report(
         sign(
             wire(

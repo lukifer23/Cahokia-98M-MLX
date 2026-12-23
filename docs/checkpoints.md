@@ -4,6 +4,8 @@
 
 Use the [current handoff](iii/COMPOSITIONAL.md) and [III.3 operations](iii/OPERATIONS.md#iii3-operations) before inspecting any active state. The [three identities at 49,161](iii/COMPOSITIONAL_TRAINING.md#three-identities-at-49161) distinguish the Binding checkpoint, migrated III.2 origin and independent III.3 fork. Never infer provenance from an update number. Treat prior endpoints and all historical releases as read-only. The ordinary legacy status and resume commands below do not select this lineage.
 
+The [52,307 recovery](iii/OPERATIONS.md#reconstructing-the-52307-checkpoint-suffix) carries two journal identities. The original journal binds scheduled exposure and elapsed validation time. The separate numerical journal authenticates the actual optimizer path used for the recovered state. Both are required to reproduce the evidence. The physical tensor and next-work proofs remain exact at every saved boundary.
+
 ## Cahokia II
 
 **Closed.** Preserve the broad [ii22-screen](#ii2-screen-boundary) endpoint, the separate [II.3 readout](#ii3-preservation) and [both II.3b adapters](#ii3b-isolation). No continuation is open.

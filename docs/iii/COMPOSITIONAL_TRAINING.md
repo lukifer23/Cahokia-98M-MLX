@@ -145,10 +145,27 @@ Both screens preceded the last durable checkpoint. The same 12 scenarios produce
 | III.2 at 51,903 | 9 | 0 | 18 | 14 | 24 |
 | III.3 at 51,922 | 9 | 4 | 20 | 14 | 24 |
 
-At the second pair, III.3 gained one reduction and one revised sum and lost both register questions. The four extra calls all came from one time scenario. Its mean marker probability increased from 0.094 at the first III.3 screen to 0.453 at the second. Three of the four direct responses in this scenario had also failed clean retrieval on III.2. Treat these four calls as one linked failure.
+At the second pair, III.3 gained one reduction and one revised sum and lost two of four register questions. The four extra calls all came from one time scenario. Its mean marker probability increased from 0.094 at the first III.3 screen to 0.453 at the second. Three of the four direct responses in this scenario had also failed clean retrieval on III.2. Treat these four calls as one linked failure.
 
 Across the 13,000,704 matching natural targets first processed through 52,688, mean training loss was 3.37397 for III.3 and 3.37384 for III.2. In successive windows of 1,600 updates, III.3 opcode loss declined from 0.87362 to 0.46344 and routing loss from 0.54953 to 0.51264. Label counts and task mix changed between windows. These measurements describe optimization. They establish neither improved transfer nor futility. Keep the original curriculum and decision rules.
 
 ### Exact replay investigation
 
 After swap stabilized the ordinary reconstruction check failed on rows 473 and 474. On the instrumented second attempt all checked quantities matched for 29 steps. At update 52,337 the procedural objective was 0.20327407121658325 both times. The original gradient norm was 0.9804465770721436 and the replay norm was 0.9804611802101135. Both clipping multipliers were one. Six component norms changed. The strict comparison rejected that replay. Neither attempt added a scheduled application or published weights. The old process had never written its final tensors. Preserve both outcomes and the original journal.
+
+### Physical reconstruction
+
+On row 475 a separate, [bounded operation](OPERATIONS.md#reconstructing-the-52307-checkpoint-suffix) restored 52,307, executed the 381 sealed updates once on that state, saved 52,688 and verified both rolls. It cost 472.306 seconds and added zero new positions. The original weights at 52,688 were lost when the first worker stopped. The new checkpoint is `5dc044da19d0a5ae7215dbfc84b9b08f2a44e90d194ca32c7340d8883c5b6993`. Its next text batch is stage-local 21,997 at depth two. The exact no-gradient next loss was 2.1307663917541504.
+
+![Fixed-state gradient differences and the subsequent changes in loss](../figures/iii-compositional-recovery.svg)
+
+On each of five batches the worker differentiated twice with fixed weights and optimizer. Both forward losses and both state digests agreed within each pair. All five norms matched within pair. Across the pairs, 1,480 gradient entries differed in the embedding, 12 in the selector and six in the refiner. The largest difference was 1.86 × 10⁻⁹. These are before-update comparisons. The differences between two evolving states can be much larger.
+
+The [two numerical records](../figures/iii-compositional-recovery.json) agree on every work identity, label count, recurrent depth, learning-rate fraction and clipping decision. Only 29 of 381 records match on all numerical summaries. Gradient norms first differed at 52,337. Losses first differed at 52,338. Clipping multipliers differed on 349 steps. Later training summaries use the numerical record that led to the saved state. The comparison cannot estimate the performance of the uninterrupted run.
+
+| Stream | Batches | Original mean loss | Re-executed mean loss | Mean absolute change | Largest absolute change |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Text | 343 | 3.383972 | 3.384142 | 0.001419 | 0.060493 |
+| Procedural | 38 | 0.512640 | 0.488454 | 0.040595 | 0.431185 |
+
+The small change in mean text loss does not establish trajectory equivalence. The reduction in procedural training loss says little about transfer. No model was selected by these values. [Timing and recovery](PERFORMANCE.md#timing-and-numerical-recovery) explains the cost convention and the limits of kernel attribution.

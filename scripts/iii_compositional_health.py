@@ -152,7 +152,10 @@ def check_series(d):
         previous >= 51922 and d["periodic"][0]["update"] == 50365, "missing interim observation"
     )
     require(set(d["early"]) == {"previous", "candidate"}, "missing control")
-    for model, windows in d["early"].items():
+    series = dict(d["early"])
+    if "effective_early" in d:
+        series["physical"] = d["effective_early"]
+    for model, windows in series.items():
         for part, count in zip(windows, (1440, 1440, 294, 3174), strict=True):
             require(
                 part["natural"]["n"] == 4096 * count
@@ -165,7 +168,7 @@ def check_series(d):
                 and isclose(sum(block[k]["nll"] for block in windows[:-1]), v["nll"]),
                 "inconsistent interim windows",
             )
-            if model == "candidate":
+            if model == ("physical" if "effective_early" in d else "candidate"):
                 for i, part in enumerate(windows[:2]):
                     group = d["trends"][4 * i : 4 * i + 4]
                     require(
