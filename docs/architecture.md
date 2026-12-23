@@ -1,5 +1,11 @@
 # Recurrent decoder
 
+## Cahokia IV
+
+[Assembly](iv/ASSEMBLY.md#implemented-data-path) starts fresh with 98,939,487 parameters. Its 768-wide recurrent backbone runs independently on natural text. Structured turns add two layers of learned memory over distinct number mentions, explicit clocks and a query. The [gate and direct path](../src/cahokia/iv/memory.py) share this memory. A call commits on pass one at depth one, or pass two at depths two and three. The [sequential decoder](../src/cahokia/iv/decoder.py) conditions each new write on previously selected instructions and register representations.
+
+[Tensor inventory](../src/cahokia/iv/spec.py) · [Execution](exact-computation.md#cahokia-iv) · [Qualification](iv/BUILD.md#native-qualification). All designs below are historical.
+
 ## Cahokia III.3
 
 [Compositional Generalization](iii/COMPOSITIONAL.md) restores the 82,051,792-parameter [Deliberation model](../scripts/deliberation/model.py). The comparison changes supervised examples and instruction labels. It adds no parameter, clock, register or inference rule.

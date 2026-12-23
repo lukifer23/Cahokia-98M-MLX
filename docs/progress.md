@@ -1,6 +1,6 @@
 # Campaign progress
 
-[Cahokia III.3](iii/COMPOSITIONAL.md) is the current research record. The [III progress log](iii/PROGRESS.md) and [operating procedure](iii/OPERATIONS.md) distinguish the qualified fallback and frozen controls from the current study.
+**[Cahokia IV — Assembly](iv/BUILD.md#current-execution) is training from scratch.** The [qualification report](iv/BUILD.md#native-qualification) records the first 512 applications and the selected schedule. Check the private IV ledger and committed head for live progress. [III.3 ended by operator retirement](iii/COMPOSITIONAL.md). All earlier operating instructions are historical.
 
 ## Historical record
 

@@ -1,0 +1,879 @@
+"""Cahokia IV Assembly. Rebuild the illustrated interim study from public measurements."""
+
+import argparse
+from datetime import datetime
+from html import escape
+from pathlib import Path
+
+from cahokia.iii.artifacts import check as archival
+from cahokia.iv.spec import MODEL, ACTIONS, SEED
+from scripts.iii_compositional_paper import LAYOUT
+from scripts.iii_paper import (
+    CSS,
+    TEAL,
+    INK,
+    SOFT,
+    RUST,
+    header,
+    reference,
+    load,
+    note,
+    stats,
+    caption,
+    table,
+    txt,
+    rect,
+    svg,
+    line,
+    print_pdf,
+    ratio,
+    require,
+)
+from scripts.iv_learning import figure
+from scripts.iv_health import validate as health_check
+from scripts.iv_forecast import forecast
+from scripts.iv_material_report import check_events, check_natural
+from scripts.iv_progress import FIGURES, NATURAL, read, check
+
+RETIREMENT = "e5dbb76007a67570a2d25e1b196244d6795442df50b5e9955a4799d0dca59e20"
+DOMAINS = {
+    "prose": "Explanatory prose",
+    "narrative": "Narrative and dialogue",
+    "technical": "Technical Q&amp;A",
+    "python": "Python",
+    "science": "Quantitative text",
+}
+
+
+def p(body):
+    return f"<p>{body}</p>"
+
+
+def topic(name, body):
+    return f"<h3>{name}</h3>" + p(body)
+
+
+def source(name, label):
+    return reference("docs/figures/" + name + ".json", label)
+
+
+def paper(key, label):
+    return f'<a href="https://arxiv.org/abs/{key}">{label}</a>'
+
+
+def percent(pair):
+    a, b = pair
+    return f"{a / b:.1%}"
+
+
+def date(d):
+    return datetime.fromisoformat(d["updated"]).strftime("%d %b %Y · %H:%M UTC")
+
+
+def cover(d):
+    latest = d["blocks"][-1]
+    score = d["health"][-1]["language"]
+    return (
+        f'<div class="tag">Interim study &nbsp; / &nbsp; {date(d)}</div>'
+        "<h1>Cahokia IV — Assembly</h1>"
+        '<p class="lead">Can a small language model learn which records to use, write an ordered program and report the result of one bounded computation?</p>'
+        + p(
+            f"We train a recurrent model with 98.94 million parameters from scratch on an 18 GB MacBook Pro. Through {d['position']:,} optimizer applications, the model has seen {d['labels'] / d['target']:.2%} of its planned natural exposure. On a fixed small language sample, cost fell from {d['baseline']['bpb']:.2f} to {score['bpb']:.2f} bits per byte."
+        )
+        + f"<figure>{figure(d)}</figure>"
+        + p(
+            f"<b>The operation is only part of a write.</b> In updates {latest['first']:,}–{latest['last']:,}, the model chose the correct operation on {percent(latest['operation_correct'])} of supervised writes. Requiring the correct addresses as well reduced that figure to {percent(latest['write_correct'])}. The difference identifies a binding problem even when earlier instructions are supplied."
+        )
+        + note(
+            "<strong>Scope.</strong> The charts measure a development language sample and training decisions. Autonomous success requires a separate test of routing, the exact selected program, execution, reading and termination on the same request."
+        )
+        + '<p class="keyline">Single trajectory &nbsp; / &nbsp; Native MLX and Metal &nbsp; / &nbsp; Fresh byte vocabulary &nbsp; / &nbsp; Private weights</p>'
+    )
+
+
+def motivation():
+    data = load("iii-deliberation-result")["research"]
+    closure = archival(read(FIGURES / "iii-compositional-retirement.json"), RETIREMENT)["data"]
+    axes = ("control", "candidate")
+
+    def counts(k):
+        arm = data[k]
+        whole = data["registered"]["summary"][k]
+        proof = arm["audit"]["all/autonomous"]
+        short = arm["audit"]["chain/autonomous"]
+        state = whole["autonomous"]
+        direct = whole["cells"]["all/direct"]
+        require(
+            proof["strict"] == proof["registered"] - proof["removed"]
+            and state["solved"] == arm["state"]["paired_displays"]["autonomous/all"]
+        )
+        return (
+            ratio(state["solved"], state["n"]),
+            ratio(direct["called"], direct["n"]),
+            ratio(short["strict"], short["n"]),
+            ratio(proof["registered"], proof["n"]),
+            ratio(proof["strict"], proof["n"]),
+        )
+
+    a, b = map(counts, axes)
+    names = (
+        "Revised state, all displays correct",
+        "Unnecessary calls",
+        "List calculations with proof",
+        "Computed under the original rule",
+        "Computed with semantic proof",
+    )
+    return (
+        header(
+            "Motivation",
+            "What an exact answer can hide",
+            "A model can execute a program correctly and still solve the wrong problem. Equal numbers attached to different records make the mistake easy to miss.",
+        )
+        + table(
+            ("Earlier independent development tests", "III.1 control", "III.2"),
+            list(zip(names, a, b, strict=True)),
+        )
+        + caption(
+            "Earlier models at update 76,369. The control and successor had matched exposure. For unnecessary calls, lower is better. "
+            + source("iii-deliberation-result", "Published comparison and proof audit")
+        )
+        + topic(
+            "Why the historical score changed",
+            "The old independent rule accepted 555 III.2 calculations. Input substitutions disproved 89 selected programs, leaving 466. Imagine a query about two distinct bins that both contain seven units. Subtracting the wrong bin can produce the correct zero. Changing just one count exposes the error.",
+        )
+        + topic(
+            "What the old writer lacked",
+            "The III.2 writer predicted eight operation and argument rows together from one contextual marker. Address refinement could change where a computation read, while the operation stayed fixed. It had no direct way to adapt a later decision to the instruction it actually selected.",
+        )
+        + topic(
+            "Why start over",
+            f"The operator retired III.3 after {closure['applied']:,} added applications at a durable total of {closure['through']:,}. Its planned endpoint was never assessed. The authorized cleanup preserved the public measurements and removed the old private weights. IV uses new sources, a fresh tokenizer, new parameters and new training clocks. "
+            + source("iii-compositional-retirement", "Retirement evidence"),
+        )
+        + note(
+            "<strong>Comparison limit.</strong> Historical observations motivate the design. Changes in vocabulary, data, optimization and architecture preclude attributing any difference to the decoder alone. No paired IV versus III claim is available."
+        )
+    )
+
+
+def path_diagram():
+    art = ""
+
+    def box(x, y, w, title, sub, tone=TEAL):
+        return (
+            rect(x, y, w, 54, "#edf6f3" if tone == TEAL else "#f9eee7", 6)
+            + txt(x + w / 2, y + 21, title, tone, 15, "middle", 650)
+            + txt(x + w / 2, y + 40, sub, INK, 12, "middle")
+        )
+
+    def arrow(a, b, c):
+        return (
+            line(a, c, b, c, SOFT, 1.7)
+            + f'<path d="M{b - 6} {c - 4} l6 4 -6 4" fill="none" stroke="{SOFT}" stroke-width="1.7"/>'
+        )
+
+    art += box(0, 10, 195, "Recurrent prompt", "Tokens and explicit clocks")
+    art += arrow(195, 227, 37) + box(
+        228, 10, 214, "Occurrence memory", "32 mentions, 3 clocks, 1 query"
+    )
+    art += arrow(442, 474, 37) + box(
+        475, 10, 225, "Learned decision", "Direct reply or call marker"
+    )
+    art += line(587, 64, 587, 88, SOFT, 1.7) + line(96, 88, 587, 88, SOFT, 1.7)
+    art += line(96, 88, 96, 110, SOFT, 1.7) + line(587, 88, 587, 110, SOFT, 1.7)
+    art += box(0, 110, 195, "Write in sequence", "One to eight instructions", RUST)
+    art += arrow(195, 227, 137) + box(
+        228, 110, 214, "Bounded execution", "Checked i32 result or status", RUST
+    )
+    art += box(475, 110, 225, "Direct generation", "Query the same memory")
+    art += line(334, 164, 334, 188, SOFT, 1.7) + line(587, 164, 587, 188, SOFT, 1.7)
+    art += box(228, 188, 214, "Numerical reading", "Learned sign, digits and end", RUST)
+    art += arrow(442, 474, 215) + box(475, 188, 225, "Response", "Tied vocabulary and end turn")
+    art += txt(108, 102, "Call", RUST, 12, "start", 600) + txt(
+        599, 102, "Direct", TEAL, 12, "start", 600
+    )
+    return svg(
+        249, art, "Two paths from one prompt. Only the computation path has access to a return."
+    )
+
+
+def architecture(eng):
+    inv = eng["inventory"]
+    groups = inv["groups"]
+    require(
+        inv == MODEL.summary() and sum(groups.values()) == inv["parameters"] and ACTIONS == 9640
+    )
+    return (
+        header(
+            "Architecture",
+            "Where the computation enters",
+            "The model makes its first decision from the prompt. A calculator result becomes available only after an actual call and program selection.",
+        )
+        + path_diagram()
+        + topic(
+            "Shared language computation",
+            "Twelve distinct blocks follow CSCGS · DG · SCGCG. C is gated convolution, S is sliding attention, G is global attention and D is gated delta memory. Only the middle pair repeats, one to three times. A learned channel gate passes normalized changes forward. Pass coordinates distinguish each invocation. The writer commits on pass one at depth one and pass two otherwise.",
+        )
+        + topic(
+            "Specialized computation",
+            "Two 512-wide layers represent occurrences and attend to prompt tokens. Two more form a causal instruction decoder. Each has eight 64-wide heads and a 1,280-wide gated feed-forward network. Ordinary text avoids all four layers. Tied input and output weights count once.",
+        )
+        + table(
+            ("Optimizer ownership", "Scalars", "Clock"),
+            [
+                ("Backbone matrices · Muon", f"{groups['muon']:,}", "Common"),
+                ("Tied embedding · AdamW", f"{groups['embedding']:,}", "Common"),
+                ("Norms and auxiliary weights · AdamW", f"{groups['auxiliary']:,}", "Common"),
+                (
+                    "Memory, program, bridge and reader · AdamW",
+                    f"{groups['event']:,}",
+                    "Structured",
+                ),
+                (
+                    "<b>Unique trainable parameters</b>",
+                    f"<b>{inv['parameters']:,}</b>",
+                    "Four groups",
+                ),
+            ],
+        )
+        + caption(
+            reference("src/cahokia/iv/model.py", "Model")
+            + " · "
+            + reference("src/cahokia/iv/spec.py", "Shape contract")
+            + " · "
+            + paper("1807.03819", "Dehghani et al., Universal Transformers")
+            + ". Assembly fixes recurrent depth by schedule and adds explicit binding objectives."
+        )
+    )
+
+
+def example():
+    return (
+        header(
+            "An illustrative reference",
+            "One correction, three questions",
+            "Suppose a packing sheet lists 18 units in one bin and 7 in another. A correction sets the first bin to 16. Another 4 units will arrive there.",
+        )
+        + '<div class="mentions">'
+        + "".join(
+            f"<div><small>{i} &nbsp; / &nbsp; {k}</small><b>{v}</b></div>"
+            for i, (k, v) in enumerate(
+                [("Original", 18), ("Other bin", 7), ("Revised", 16), ("Incoming", 4)]
+            )
+        )
+        + "</div>"
+        + table(
+            ("Requested quantity", "Reference choice", "Result"),
+            [
+                ("Original amount in the first bin", "Read occurrence 0 directly", "18"),
+                ("Current lead over the second bin", "SUB(2, 1)", "9"),
+                ("Lead after the arrival", "SUB(2, 1) then ADD(32, 3)", "13"),
+            ],
+        )
+        + caption(
+            "Illustrative reference trace with zero-based addresses. No model output is shown."
+        )
+        + topic(
+            "How a write works",
+            "The decoder scores one joint action over a unary load or six binary operations. With m available addresses, it scores m + 6m² legal choices, at most 9,640. Scores subtract log m for unary and twice that for binary choices. This equalizes operation mass at zero evidence. Greedy selection can still favor a single load, so the review reports calibration by literal count.",
+        )
+        + topic(
+            "The bank changes after the read",
+            "All eight registers start as usable constants. A selected action reads the old bank, combines the operation embedding with the chosen argument vectors and writes a learned representation to the next register. The second instruction reads register 32 without seeing the actual intermediate value.",
+        )
+        + topic(
+            "How sequences end",
+            "The first instruction must write. A shorter program learns an explicit halt. The eighth write ends implicitly. Training accepts proven local swaps for commutative operations and preserves order for subtraction and comparison. After one quarter of natural exposure, selected batches also use greedy prefixes. A conflicting prefix receives no contradictory reference suffix.",
+        )
+        + note(
+            "<strong>Model lineage.</strong> "
+            + paper("1506.03134", "Pointer Networks")
+            + " motivate selecting input locations. "
+            + paper("1511.06279", "Neural Programmer-Interpreters")
+            + " motivate supervised instruction histories. Assembly uses a finite register bank and one checked execution after selection."
+        )
+    )
+
+
+def grounding(corpus):
+    totals = corpus["instruction"]["totals"]
+    return (
+        header(
+            "Numerical grounding",
+            "What the host tells the model",
+            "The input path supplies original text, distinct numerical occurrences and requested clock inputs. It never labels the requested entity or chooses the operation.",
+        )
+        + topic(
+            "A deterministic input failure",
+            "The historical strict parser rejected four of six fixed stock and correction prompts. The IV scanner accepted all six, including a curly apostrophe, a grammatical hyphen and dollar amounts. A separately chosen test program exercised the actual WebAssembly interface. Six accepted strings establish a regression check only. "
+            + reference("tests/iv/test_spans.py", "Test cases"),
+        )
+        + table(
+            ("Instruction training prompts", "Count", "Treatment in tuning"),
+            [
+                ("Supported integer occurrences", f"{totals['ok']:,}", "No inferred route label"),
+                (
+                    "No detected occurrences",
+                    f"{totals['empty']:,}",
+                    "Low-weight no-call supervision",
+                ),
+                ("Unsupported notation", f"{totals['unsupported']:,}", "No inferred route label"),
+            ],
+        )
+        + caption(
+            "These are observed parser statuses before tuning. An unsupported prompt can still receive an ordinary language answer. The fractions depend on this particular source mixture."
+        )
+        + topic(
+            "Text and identity",
+            "The scanner retains half-open character spans and token ranges, including an attached sign or supported currency prefix. Each mention keeps its own address even when another value is equal. An unsupported number invalidates the whole operand list so later addresses cannot silently shift. Dates, decimals and ambiguous expressions are outside this integer interface.",
+        )
+        + topic(
+            "Numbers and clocks",
+            "The host encodes magnitude bytes, sign, zero, log magnitude, fractional distance and periodic features. Three temporal nodes represent elapsed seconds, Unix seconds and UTC time of day. Missing time has its own state. For each visible pair, the host subtracts in double precision before computing tanh and exponential closeness features at 1, 60, 3,600 and 86,400 seconds. This preserves adjacent modern timestamps.",
+        )
+        + note(
+            "<strong>Explicit inductive bias.</strong> Pairwise features expose ordering information. The model must still identify the relevant pair, interpret the predicate and select a branch. Removing comparisons, removing time and changing irrelevant clocks test different dependencies. "
+            + reference("src/cahokia/iv/features.py", "Host transforms")
+        )
+    )
+
+
+def materials(d, c):
+    order = c["balanced"]
+    train = c["collections"]
+    target = d["target"]
+    sft = c["instruction"]
+    return (
+        header(
+            "Fresh material",
+            "Where the language comes from",
+            f"We retained {c['curated']:,} records before the instruction length check. A fresh byte-level vocabulary was fitted on training data.",
+        )
+        + stats(
+            (f"{c['files']:,}", "Pinned public files"),
+            (f"{c['downloaded_bytes'] / 1e9:.2f} GB", "Downloaded"),
+            (f"{sum(c['bpe']['training_bytes'].values()) / 1e6:.2f} M", "Bytes for BPE"),
+        )
+        + table(
+            ("Natural domain", "Train records", "Balanced capacity", "Used so far"),
+            [
+                (
+                    label,
+                    f"{train[key]['train']['documents']:,}",
+                    f"{order['targets'][key]:,}",
+                    f"{d['domains'][key] * NATURAL:,}",
+                )
+                for key, label in DOMAINS.items()
+            ],
+        )
+        + caption(
+            "Capacity and use count shifted targets, including document boundaries. A text update scores 4,096 positions. "
+            + source("iv-corpus", "Corpus measurements")
+        )
+        + topic(
+            "Sources and exclusions",
+            "The mixture draws on textbooks, Wikipedia, public-domain books, parliamentary debate, technical and mathematical Q&amp;A, and Python repositories with permissive license labels. We retain source metadata and attribution privately. Technical manuals are scarce. Repository labels and syntax checks do not guarantee file-level permission or quality. "
+            + reference("docs/iv/DATA.md", "Source and license record"),
+        )
+        + p(
+            "Whole works, threads and repository groups determine the split. Exact document hashes, shingle comparisons and earlier validation exclusions reduce overlap. Similar phrasing and conceptual duplicates can still cross a boundary. The tokenizer preserves byte fallback and code indentation and isolates ASCII signs and digits. Decoding checks ran on the packed text."
+        )
+        + topic(
+            "A selected schedule and a separate instruction set",
+            f"The balanced capacity is {sum(order['targets'].values()):,} natural targets. Of these, {target:,} are scheduled. Every 80 text batches contain 24 prose, 16 narrative, 12 technical, 16 Python and 12 quantitative batches, with depths in a 1-to-2-to-1 ratio within each domain.",
+        )
+        + note(
+            f"<strong>Post-training material.</strong> {sft['totals']['pairs']:,} English question and answer pairs provide {sft['totals']['targets']:,} response targets. Public forum answers dominate these data. This narrows the evidence they can provide for dialogue and general instruction following."
+        )
+    )
+
+
+def procedural(e):
+    audit = e["coverage"]
+    counts = audit["exposure"]
+    tables = audit["tables"]
+    tests = audit["cross_validation"]
+    probes = [
+        ("No-call majority", "intercept"),
+        ("Directive opening", "opening"),
+        ("Literal count", "literal_count"),
+        ("Prompt length bin", "length"),
+        ("Combined nuisance features", "interactions"),
+        ("Arithmetic vocabulary", "keyword"),
+    ]
+    require(len(tables["length"]) == 8 and sum(tables["eighth_op"].values()) == counts["eighth"])
+    comparisons = []
+    for name, key in probes:
+        t = tests[key]
+        require(t["denominator"] == counts["route"])
+        score = t["correct"] / t["denominator"]
+        comparisons.append(
+            (
+                name,
+                ratio(t["correct"], t["denominator"]),
+                f"{score:.2%}",
+                '<div class="bar"><i style="width:' + f'{score * 100:.4f}%"></i></div>',
+            )
+        )
+    return (
+        header(
+            "Procedural material",
+            "Can wording give away a call?",
+            "Four related requests share a world. Names, fact order, original and corrected assignments, comparison direction and irrelevant information vary across worlds.",
+        )
+        + stats(
+            (f"{counts['presentations']:,}", "Prepared requests"),
+            (f"{counts['calls']:,}", "Required calls"),
+            (f"{counts['supplied']:,}", "Supplied returns"),
+        )
+        + table(("Routing shortcut", "Correct / eligible", "Accuracy", "0 to 100%"), comparisons)
+        + caption(
+            "Five-fold classification keeps all siblings in one fold. Combined features include opening, count, time availability, length and sign. These classifiers use the full prepared pool. "
+            + source("iv-events", "Material audit")
+        )
+        + topic(
+            "What remains predictable",
+            "Literal count alone ties the majority on routing. Arithmetic terms retain predictive value. The latter can convey genuine intent and can also provide an easy shortcut. Counting correct predictions over an entire pool cannot rule out an association within a family. We vary the question while holding facts fixed.",
+        )
+        + topic(
+            "Coverage of hard cases",
+            f"Programs contain {counts['action']:,} reference writes and {counts['halt']:,} legal halt labels. One-write cases dominate at {tables['length']['1'] / counts['calls']:.1%} of required requests. Only {counts['eighth']:,} fill all eight slots. The curriculum mixes reductions, registers, revised records, ordinary purchases, numerical comparison and time-conditioned operations. Among the temporal calculations, {tables['time_op']['4']:,} require multiplication.",
+        )
+        + p(
+            "Events start at one in eight updates, peak at one in four and end at one in seven. Supplied results exclude gate and writer labels. Templated longer prompts can be repetitive."
+        )
+        + note(
+            "<strong>Transfer test.</strong> Following "
+            + paper("1912.09713", "Keysers et al.")
+            + ", we separate familiar primitives from reserved combinations. New entity pools, revision syntax and expression structures test recombination. The split is specific to this project."
+        )
+    )
+
+
+def signals(d):
+    rows = d["blocks"]
+    first, last = rows[0], rows[-1]
+    latest = d["health"][-1]
+    a, b = d["baseline"], latest["language"]
+
+    def cell(row, key):
+        pair = row[key]
+        return f"{ratio(*pair)} &nbsp; {percent(pair)}" if pair[1] else "No eligible writes"
+
+    metrics = (
+        ("Required calls selected", "route_recall"),
+        ("Unnecessary calls", "false_calls"),
+        ("Correct operation", "operation_correct"),
+        ("Correct complete write", "write_correct"),
+        ("First write", "first_correct"),
+        ("Eighth write", "eighth_correct"),
+        ("Answer tokens", "token_correct"),
+    )
+    bounds = [f"{r['first']:,}–{r['last']:,}" for r in (first, last)]
+    return (
+        header(
+            "Results · supervised writing",
+            "The cost of choosing addresses",
+            "The first and last complete windows use different training examples. Each decision receives its reference prefix.",
+        )
+        + table(
+            ("Training measurement", *bounds),
+            [(label, cell(first, k), cell(last, k)) for label, k in metrics],
+        )
+        + caption(
+            "A complete write requires the operation and operand addresses, with equivalent local swaps permitted. A supplied marker bypasses routing. Accuracy on answer tokens includes the end of turn and can benefit from a supplied execution result."
+        )
+        + topic(
+            "Where the errors occur",
+            f"The final complete window has {last['operation_correct'][0] - last['write_correct'][0]:,} writes with the right operation but wrong arguments. Of {last['operation_correct'][0]:,} correct operation choices, {last['write_correct'][0] / last['operation_correct'][0]:.1%} also have correct addresses. The counters cannot distinguish wrong records, role reversals and register errors.",
+        )
+        + topic(
+            "Prediction on the same held-out bytes",
+            f"The {b['bytes']:,} bytes come from one 1,024-position window per domain at depth two. Fewer bits per byte indicate better prediction.",
+        )
+        + table(
+            ("Domain", "Bytes", "Initialization", f"Update {latest['update']:,}"),
+            [
+                (
+                    label,
+                    f"{b['domains'][key]['bytes']:,}",
+                    f"{a['domains'][key]['bpb']:.3f}",
+                    f"{b['domains'][key]['bpb']:.3f}",
+                )
+                for key, label in DOMAINS.items()
+            ]
+            + [("<b>Pooled</b>", f"{b['bytes']:,}", f"{a['bpb']:.3f}", f"{b['bpb']:.3f}")],
+            "compact",
+        )
+        + caption(
+            "The pooled value weights by original bytes. The same small samples recur for monitoring. They cannot establish effective context, code correctness or general language quality."
+        )
+    )
+
+
+def performance(d, eng):
+    q = read(FIGURES / "iv-qualification.json")
+    require(
+        check(q) == 512
+        and q["lineage"] == d["lineage"]
+        and q["qualification"] == d["qualification"]
+    )
+    h = d["blocks_of_400"]
+    s = d["saves"]
+    k = d["ledger"]
+    warm = []
+    for key, title in (("text", "Language"), ("events", "Procedural")):
+        for context in sorted(d["contexts"]["text" if key == "text" else "event"], key=int):
+            parts = [r for name, r in d[key]["by_shape"].items() if name.startswith(context + "/")]
+            n = sum(r["applications"] - r["cold"] for r in parts)
+            sec = sum(r["seconds"] - r["cold_seconds"] for r in parts)
+            warm.append(
+                (title, f"{int(context):,}", f"{n:,}", f"{sec / n:.3f}" if n else "First use only")
+            )
+    snapshot = (
+        "The timing row was still open. Its heartbeat can differ from the checkpoint time. We withhold an exact inclusive rate at this boundary."
+        if not k["closed_at_boundary"]
+        else f"Inclusive training speed reached {k['charged_targets_per_second']:,.0f} natural targets per charged second."
+    )
+    return (
+        header(
+            "Systems · native Metal",
+            "The cost of one trajectory",
+            "We measure the whole mixed optimizer loop on a single Apple M3 Pro. The numerator includes only natural targets. The synchronized denominator includes both streams.",
+        )
+        + stats(
+            (f"{d['targets_per_second']:,.0f}", "Synchronized targets/s"),
+            (f"{d['peak'] / 2**30:.2f} GiB", "Peak training allocation"),
+            (f"{s['seconds']:.1f} s", f"Across {s['count']:,} saves"),
+        )
+        + table(("Stream", "Positions", "Warm updates", "Seconds per update"), warm, "compact")
+        + caption(
+            f"Warm rows exclude first uses of a shape and branch at each process start. The minimum and median across {h['count']:,} complete 400-update blocks were {h['minimum']:,.0f} and {h['median']:,.0f} synchronized targets/s. The overall rate includes first uses."
+        )
+        + topic(
+            "Training versus charged time",
+            f"Qualification reached {q['ledger']['charged_targets_per_second']:,.0f} targets per charged second including restart and saves. The campaign ledger at row {d['ledger_row']} showed {k['campaign_seconds'] / 3600:.2f} active hours including preparation and failures. {snapshot}",
+        )
+        + topic(
+            "Optimization and memory",
+            f"We clip the active gradient at unit norm. Of {d['text']['applications']:,} text and {d['events']['applications']:,} event updates, {d['text']['clipped']:,} and {d['events']['clipped']:,} clipped respectively. Event multipliers averaged {d['events']['mean_clip']:.3f}. Natural updates leave the event optimizer untouched. The direct readout gain received a gradient on its first event and its downstream projection on the second.",
+        )
+        + p(
+            f"Before training we ran backward checks through 8,192 natural positions and 1,024 structured positions with peak allocation {eng['peak'] / 2**30:.2f} GiB. Those checks used no optimizer step. The table shows the shapes actually trained so far."
+        )
+        + note(
+            f"<strong>Recovery.</strong> Two verified generations rotate after 256 updates or 300 active seconds. Only the committed cursor advances exposure. Abandoned attempts remain charged. Through this checkpoint, {d['abandoned']:,} journaled applications fall outside the committed chain."
+        )
+    )
+
+
+def optimization(d):
+    h = read(FIGURES / "iv-health.json")
+    require(health_check(h, d) == d["position"])
+    groups = h["windows"]
+    event = groups["post"]["event"]
+    text = groups["post"]["text"]
+    first = groups["first_2048"]["event"]
+    recent = groups["recent_2048"]["event"]
+    comps = event["components"]
+    names = (
+        ("action", "Joint action"),
+        ("decoder", "Decoder"),
+        ("prefix", "Program prefix"),
+        ("memory", "Occurrence memory"),
+        ("binding", "Binding"),
+        ("compare", "Comparison"),
+        ("interface.carry", "Recurrent carry"),
+        ("answer.route", "Route vector"),
+        ("reader", "Numerical reader"),
+    )
+    return (
+        header(
+            "Optimization · after warmup",
+            "What did clipping leave active?",
+            "The shared warmup ended at application 1,024. The event clock reached 256 at application 2,048. The table covers all later procedural work in this report.",
+        )
+        + stats(
+            (f"{text['clipping']['fraction']:.1%}", "Text steps clipped"),
+            (f"{event['clipping']['fraction']:.1%}", "Event steps clipped"),
+            (f"{event['preclip']['median']:.2f}", "Median event norm"),
+        )
+        + table(
+            ("Event component", "Gradient share", "RMS per scalar", "Update / weight"),
+            [
+                (
+                    label,
+                    f"{comps[k]['share']:.3%}",
+                    f"{comps[k]['rms']:.2g}",
+                    f"{comps[k]['update_ratio']['mean']:.3%}",
+                )
+                for k, label in names
+            ],
+            "compact",
+        )
+        + caption(
+            f"Mean squared norm shares precede clipping. RMS pools gradients over applications and component scalars. The final column averages measured norm ratios over {comps['action']['update_ratio']['samples']:,} sampled updates. A small share need not imply little movement under adaptive optimization."
+        )
+        + topic(
+            "Changing optimization signals",
+            f"Across {event['applications']:,} events, mean preclip norm was {event['preclip']['mean']:.2f}, p95 was {event['preclip']['p95']:.2f} and the maximum was {event['preclip']['max']:.2f}. Mean multiplier was {event['clipping']['multiplier']['mean']:.3f}. The gate logit exceeded six in absolute value on {percent(event['teacher']['saturation'])} of eligible requests.",
+        )
+        + topic(
+            "Is the writer learning?",
+            f"Comparing the first and most recent 2,048 updates after warmup, complete supervised writes went from {percent(first['teacher']['write'])} to {percent(recent['teacher']['write'])}. Per-write joint loss went from {first['losses']['action']:.3f} to {recent['losses']['action']:.3f}. Predecessor loss went from {first['losses']['previous']:.3f} to {recent['losses']['previous']:.3f}, while role loss went from {first['losses']['role']:.3f} to {recent['losses']['role']:.3f}. The windows contain different examples.",
+        )
+        + note(
+            "<strong>Interpretation.</strong> Component motion alone cannot show that a learned pathway is causally useful. "
+            + source("iv-health", "Diagnostics by depth and context")
+            + " distinguish expected zero carry gradients at depth one from inactivity at later passes."
+        )
+    )
+
+
+def outlook(d):
+    f = read(FIGURES / "iv-forecast.json")
+    require(f == forecast(d, f["extended"]))
+    cases = f["scenarios"]
+    return (
+        header(
+            "Planning · single trajectory",
+            "How much time is left?",
+            f"The training ledger covers the saved generation and {f['heartbeat_offset_seconds']:.1f} additional seconds by wall time. Counting only committed labels makes the inclusive rates conservative.",
+        )
+        + stats(
+            (f"{f['charged_training_through_heartbeat']:,.0f}", "Charged training targets/s"),
+            (f"{f['charged_campaign_through_heartbeat']:,.0f}", "Including preparation"),
+            (f"{f['minimum_future_targets_per_second']:,.0f}", "Minimum future rate"),
+        )
+        + p(
+            f"{f['active_remaining'] / 3600:.1f} active hours remained at the recorded heartbeat. We retain {f['reserve'] / 3600:.0f} hours for assessment, recovery and delivery. At the original planning cost the remaining pretraining margin is {f['registered_margin_seconds'] / 3600:.1f} hours."
+        )
+        + topic(
+            "Allowing for changes in the work",
+            "We count each scheduled length, depth and prefix condition. Where available, we use production times after first use. Unseen lengths use the native gradient probes with measured optimizer time and depth scaling from the corresponding stream. The 4K and 8K probes were cold. These assumptions need checking at phase changes.",
+        )
+        + table(
+            ("Phase", "Text updates", "Event updates", "Event share"),
+            [
+                (str(i + 1), f"{v['text']:,}", f"{v['events']:,}", f"{v['event_fraction']:.1%}")
+                for i, v in enumerate(f["phase_plan"])
+            ],
+            "compact",
+        )
+        + topic(
+            "Sensitivity to generated prefixes",
+            f"{f['unpriced_prefix_updates']:,} planned prefix applications still lack eight warm timings for their shape. Each scenario adds the indicated seconds to the corresponding ordinary event cost, then allows {(f['training_overhead_factor'] - 1):.1%} for overhead.",
+        )
+        + table(
+            ("Extra / event", "Hours left to train", "Margin", "Training finish · UTC"),
+            [
+                (
+                    f"{extra} s",
+                    f"{row['seconds'] / 3600:.1f}",
+                    f"{row['margin_seconds'] / 3600:.1f} h",
+                    datetime.fromisoformat(row["uninterrupted_utc"]).strftime("%d %b %H:%M"),
+                )
+                for extra, row in sorted(cases.items())
+            ],
+            "compact",
+        )
+        + caption(
+            "These are conditional estimates for uninterrupted pretraining. Additional review time, a slowdown or downtime can delay completion. The "
+            + source("iv-forecast", "cost record")
+            + " retains the original schedule and separate reserve."
+        )
+        + p(
+            "After the opening review, compare the same 64 development roots with the main review. Evaluate the full 320 separately. The "
+            + reference("docs/iv/REVIEW.md", "supplementary decision policy")
+            + " tests for persistent computational failure even if language accuracy improves."
+        )
+    )
+
+
+def evaluation(e):
+    panels = e["panels"]
+    return (
+        header(
+            "Assessment protocol",
+            "What would count as success?",
+            "Freeze the decision policy before scoring a panel. For each autonomous response, retain the selected program, actual executor result, generated tokens and termination from that request.",
+        )
+        + stats(
+            (str(panels["calibrate"]["roots"]), "Calibration worlds"),
+            (str(panels["dev"]["roots"]), "Development worlds"),
+            (str(panels["blind"]["roots"]), "Independent blind worlds"),
+        )
+        + topic(
+            "1. Measure the decision",
+            'Fit a positive scalar temperature on calibration requests, following <a href="https://proceedings.mlr.press/v70/guo17a.html">Guo et al.</a> Select a threshold to maximize recall subject to at most 2% false calls on that split. Retain the default gate counts. A calibrated gate that almost always declines cannot establish successful computation.',
+        )
+        + topic(
+            "2. Prove the selected program",
+            "Execution uses a fixed, fuel-limited WebAssembly interpreter with an independent host check. The engine verifies each signed 32-bit write. Strict computation requires a call, semantic proof of the chosen program, correct execution, the exact answer and a proper stop. Only reference or structurally proven alternatives qualify. Finite agreement and counterexamples are separate outcomes.",
+        )
+        + topic(
+            "3. Locate failures with the same weights",
+            "Compare autonomous dispatch with a supplied marker, then measure reading with verified, swapped, missing and invalid returns. Vary depth, commitment, carry, time, comparisons and irrelevant clocks. Check binding, first instruction, overwritten registers, length and complete input dependence. Wrong calculations can be read faithfully.",
+        )
+        + table(
+            ("End-of-study goal", "Target"),
+            [
+                ("Strict autonomous computation", "At least 60%"),
+                ("Clean direct retrieval without calls", "At least 80%"),
+                ("Unnecessary calls", "At most 2%"),
+                ("Faithful reading of supplied, verified results", "At least 99%"),
+                ("Familiar register and edit calculations, separately", "At least 95%"),
+            ],
+            "compact",
+        )
+        + note(
+            "<strong>Uncertainty.</strong> Compare paired judgments by resampling whole worlds within family 2,000 times. Intervals describe scenario sampling for these weights. Training seed uncertainty remains unknown."
+        )
+    )
+
+
+def reproducibility(d):
+    remaining = d["target"] - d["labels"]
+    return (
+        header(
+            "Limitations and reproducibility",
+            "One model, one trajectory",
+            f"This is an interim record. At the reported checkpoint {remaining:,} scheduled natural labels remained before the end of pretraining.",
+        )
+        + topic(
+            "What we can conclude",
+            "The full-size model optimizes on the target laptop. A fresh process restored the model, grouped optimizer state and next input. Held-out byte prediction improved. The supervised writer still loses correct decisions when the task requires choosing addresses along with operations. These observations provide a reason to continue the registered comparison.",
+        )
+        + topic(
+            "What still needs testing",
+            "A short answer under teacher forcing can be easy to predict even when a model acting alone would choose an incorrect program. Templated counterfactual worlds can reward superficial rules. A high average score can hide failures on rare long programs, passive subtraction, negative values or missing time. The blind panel remains closed through supervised tuning.",
+        )
+        + topic(
+            "Practical use",
+            "The study reserves 47 practical prompts, including edited facts, rates, missing information, prose generation and short Python continuations. Final review requires real bounded generation on the private export. A clean startup test on initial weights establishes packaging only. No generated code is executed.",
+        )
+        + table(
+            ("Public record", "What can be checked"),
+            [
+                (
+                    reference("docs/iv/ASSEMBLY.md", "Architecture"),
+                    "Causal paths, tensor shapes and method attribution",
+                ),
+                (
+                    source("iv-corpus", "Corpus") + " · " + source("iv-events", "Procedural pool"),
+                    "Ordering, split sizes, coverage and shortcut counts",
+                ),
+                (
+                    source("iv-engineering", "Engineering")
+                    + " · "
+                    + source("iv-qualification", "Qualification"),
+                    "Memory, actual restart and measured exposure decision",
+                ),
+                (
+                    source("iv-progress", "Training observations"),
+                    "Counters, gradients, timings and language measurements",
+                ),
+                (
+                    reference("docs/figures/README.md#iv-assembly", "Reproduction guide"),
+                    "Regenerate the figure and paper from the aggregates",
+                ),
+            ],
+            "left",
+        )
+        + p(
+            f"Fresh initialization seed <b>{SEED}</b>. The executable is fixed at <code>{d['revision']}</code>. Raw text, private salts, model weights, optimizer state, prompts and generated replies stay local. Public replay checks the reported arithmetic and provenance links. It cannot independently repeat private inference."
+        )
+        + caption(
+            f"Lineage &nbsp; <code>{d['lineage']}</code><br>Generation &nbsp; <code>{d['generation']}</code>"
+        )
+    )
+
+
+STYLE = (
+    CSS
+    + """
+h2{font-size:35px}
+main{line-height:1.34}
+main p.lead{line-height:1.32}
+main th,main td{padding:5px 7px}
+main h3{margin-top:14px}
+svg{height:auto}
+.cover .lead{margin-top:15px;font-size:18px}
+.cover .tag{margin-top:26px}
+.cover figure{border:1px solid #c9d7cf}
+.cover .keyline{margin-top:12px}
+.stats b{font-size:30px}
+.bar{background:#e1edeb;height:11px;margin-top:3px;min-width:95px}
+.bar i{display:block;background:#087970;height:100%}
+.mentions{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0 16px}
+.mentions>div{padding:12px 16px;background:#edf4f1;border-top:2px solid #087970}
+.mentions small{color:#345563;font-weight:600}
+.mentions b{display:block;font-weight:500;font-size:30px;margin-top:4px}
+.mentions>div:first-child{background:#f7efe6;border-color:#b44923}
+code{font-size:12px}
+"""
+)
+
+
+def typeset(pages, d):
+    html = []
+    for i, (label, body) in enumerate(pages, 1):
+        kind = "cover" if i == 1 else ""
+        html.append(
+            f'<section class="{kind}" id="page-{i}"><header><strong><i></i>Cahokia IV</strong>'
+            f"<span>{escape(label)}</span><span>Research &nbsp; / &nbsp; Interim</span></header>"
+            f"<main>{body}</main><footer><span>Assembly &nbsp; / &nbsp; {date(d)}</span>"
+            f'<a href="#page-1">Overview</a><b>{i:02} &nbsp; / &nbsp; {len(pages):02}</b></footer></section>'
+        )
+    return (
+        '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+        "<title>Cahokia IV — Assembly</title>"
+        f"<style>{STYLE}</style></head><body>" + "".join(html) + LAYOUT + "</body></html>"
+    )
+
+
+def manuscript(d):
+    require(check(d) >= 4096)
+    corpus = read(FIGURES / "iv-corpus.json")
+    events = read(FIGURES / "iv-events.json")
+    eng = read(FIGURES / "iv-engineering.json")
+    require(check_natural(corpus) >= d["target"])
+    require(check_events(events, corpus) == d["planned_events"] * 16)
+    pages = [
+        ("Overview", cover(d)),
+        ("Historical evidence", motivation()),
+        ("The model", architecture(eng)),
+        ("Program construction", example()),
+        ("Input interface", grounding(corpus)),
+        ("Corpus", materials(d, corpus)),
+        ("Curriculum", procedural(events)),
+        ("Learning measurements", signals(d)),
+        ("Optimization", optimization(d)),
+        ("Training and recovery", performance(d, eng)),
+        ("Schedule and cost", outlook(d)),
+        ("Evaluation", evaluation(events)),
+        ("Interpretation", reproducibility(d)),
+    ]
+    return typeset(pages, d)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--html", type=Path)
+    parser.add_argument("--pdf", type=Path)
+    parser.add_argument("--browser", type=Path)
+    namespace = parser.parse_args()
+    if not (namespace.html or namespace.pdf) or (
+        namespace.html and namespace.pdf and namespace.html.resolve() == namespace.pdf.resolve()
+    ):
+        parser.error("supply distinct --html and/or --pdf destinations")
+    data = read(FIGURES / "iv-progress.json")
+    html = manuscript(data)
+    if namespace.html:
+        namespace.html.write_text(html, encoding="utf-8")
+    if namespace.pdf:
+        print_pdf(html, namespace.pdf, namespace.browser)
+
+
+if __name__ == "__main__":
+    main()

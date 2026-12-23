@@ -1,5 +1,7 @@
 # Evidence behind the Cahokia II design
 
+For the current generation see [Assembly and its sources](iv/ASSEMBLY.md).
+
 Review date **December 11, 2026**. This is the reading record for the [design and experiment plan](cahokia-ii.md). Results below belong to their authors. Cahokia measurements are in the [living paper](research-report.md). The component systems have not been replicated in full on this Mac. See [attribution and implemented adaptations](research-report.md#cahokia-ii-methods-and-attribution) for the local integration.
 
 ## Recurrence and sequence mixing

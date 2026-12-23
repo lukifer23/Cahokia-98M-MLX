@@ -1,0 +1,44 @@
+# Assembly development decisions
+
+[Training and custody](BUILD.md) · [Diagnostic code](../../scripts/iv_review.py) · [Frozen design](../figures/iv-review-design.json) · [Evidence guide](../figures/README.md#iv-assembly)
+
+## Before the first review
+
+This policy supplements the pinned evaluator. The native integrity checks and the main review's joint collapse condition remain in effect. The reporting code has no path to change a weight, stop a process, issue a ticket or open the blind panel. A person or agent supervising the run should read this report as soon as the scheduled receipt exists. No gate was added to the supervisor.
+
+**Opening** measures early progress, with no scientific stop for immature skills. **Main**, at 283,000,832 natural labels, is the continuation decision. The same first 64 development worlds occur in both panels. Report paired changes on those worlds separately from all 320 at main. Use the actual calibration and gate policy at each review. The default gate and the supplied marker help separate gate changes from writer changes.
+
+| Eligible judgments | Shared 64 worlds | All 320 worlds |
+| --- | ---: | ---: |
+| Required autonomous programs | 111 | 554 |
+| Direct responses | 121 | 606 |
+| Verified numerical returns, including supplied-only cases | 135 | 674 |
+| Programs requiring a previous write | 35 | 178 |
+| Unfamiliar ordered subtraction or comparison, distinct addresses | 17 | 89 |
+| Above, with revisions | 7 | 41 |
+| Clock-only changes with different lookup answers | 5 | 28 |
+| Clock-only changes with different calculation answers | 5 | 25 |
+
+These are eligible counts only. Pair by sealed root and request, never by marginal totals. Resample 2,000 times within family with whole roots kept together. Report gains, losses, ties, change and percentile interval. Few worlds and intervals with no discordant pairs offer limited evidence. They cannot quantify variation across training seeds. The language comparison uses identical dev bytes, 12 windows per domain where available, depth two and context 1,024. The single-window initialization sample is comparable to the monitoring series only.
+
+## What merits investigation
+
+* Check strict autonomous computation below 20%, false calls above 20% and faithful verified reading below 90% independently. Report strict success conditional on invocation, supplied marker results and any gap between forced and generated programs on the same called subset. Record correct execution without proof separately.
+* Examine first-instruction or opcode concentration of at least 90% under the supplied marker when the reference mode is below 75%. Require at least 10,000 supervised first-write labels to attribute persistence to a well-exposed path. Track actual reuse of an overwritten register where required, matching dependency edges and strict success separately. Flag zero reuse after at least 1,000 later writes. Reading a register's initial constant does not count.
+* Examine gains below five percentage points on ordered operand pairs in unfamiliar formulations, including the revision subset and subtraction separately. Retain declines in the autonomous denominator and inspect the same requests under a marker. Treat fewer than 16 matched roots or an upper confidence limit reaching five points as unresolved. The seven shared revised requests in particular cannot establish a general failure.
+* Match identical text within a world where only one **present** relevant clock changes and the correct answer changes. Flag zero change across both direct no-call outputs and marker programs. Count a change, a correct selection on both sides and a complete autonomous transition separately. Missing and equal-answer worlds remain in the native diagnostics.
+* Inspect pooled or Python bits per byte worsening by more than 5% on comparable bytes. Reconcile optimization, clipping, measured motion and losses per eligible label with the affected pathway. A large clipping fraction alone is insufficient evidence of starvation.
+
+Call a trigger persistent only when it occurs at opening, on the overlap at main and on the expanded main panel. When at least two persist, do one bounded root-cause investigation if a mechanism also shows collapse, if well-supported ordered progress is weak, or if the upper paired bounds for first action, strict computation **and** verified reading are all at most five points. Inspect the affected stage first using stored replies, action distributions, matched controls and the journal. For a new severe anomaly, investigate independently of that rule. Language learning cannot cancel a computational trigger.
+
+Continue healthy training while examining evidence. The triggers are diagnostic. Only a demonstrated defect, collapse, native hold or resource problem warrants intervention. Use the existing managed boundary and preserve provenance and a regression test for a genuine repair. Do not tune on these worlds.
+
+## Checking an actual review
+
+Use the reporting checkout with the frozen interpreter. Capture the journal and cost reports as described in the [guide](../figures/README.md#iv-assembly). Run `python -m scripts.iv_review opening --progress "$REPORT/iv-progress.json"`, replacing `opening` with `main`, `late` or `pretrained` as appropriate. The script checks the public design, private development seal, executable, generation, review receipt, private trace hash, case identities and recomputed counts. It can use a later authenticated progress capture. In that case, only complete windows ending by the review contribute to the training exposure floor. Keep private traces outside Git.
+
+## Completion protection
+
+Preserve the original exposure decision and the two independently verified endpoint pins. Check remaining charged and elapsed authority after the 34-hour reserve, completed 400-update blocks, scheduled shapes and actual warm costs at phase changes. If the measured forecast exceeds the available pretraining time across sustained blocks, first identify the costly shape, workload or recovery source. Reprice the exact remaining order. A prospective reduction would need a verified boundary, preserved receipts, a recorded revised endpoint and a continuous decay from the current optimizer rates. Include instruction tuning, comparison and final delivery before choosing any reduction. No reduction is active.
+
+Compare pretrained and supervised weights on **development** first. Evaluate language and Python on identical bytes, clean direct retrieval, false calls, strict computation, familiar edits and register tasks, and practical instruction usefulness. Keep both exports. The scheduled supervised export does not determine the preferred model. Make the selection without consulting blind scores or replies. The pinned final evaluator also records supervised blind performance. Report that as a separate measurement on those weights even if the pretrained model is preferred. Do not claim an unmeasured blind score for the preferred export.

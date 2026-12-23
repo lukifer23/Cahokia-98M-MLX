@@ -2,7 +2,9 @@
 
 ## IV Assembly
 
-[Assembly](docs/iv/ASSEMBLY.md) entered mixed pretraining from a fresh initialization. [Training status](docs/iv/BUILD.md). The implemented model has 98,939,487 trainable scalars. Its [fresh public-source corpus](docs/iv/DATA.md) and 16,384-entry byte vocabulary have been checked. The instruction set skews toward technical and community Q&A. No earlier model, tokenizer, optimizer state or corpus cursor is a dependency. [Engineering qualification](docs/iv/BUILD.md#native-qualification) at 512 updates confirmed optimization and restart. The small held-out language check improved, while first-instruction selection remained weak in training. Autonomous computation, instruction following and effective context remain unestablished.
+[Assembly](docs/iv/ASSEMBLY.md) entered mixed pretraining from a fresh initialization. [Training status](docs/iv/BUILD.md). The implemented model has 98,939,487 trainable scalars. Its [fresh public-source corpus](docs/iv/DATA.md) and 16,384-entry byte vocabulary have been checked. The instruction set skews toward technical and community Q&A. No earlier model, tokenizer, optimizer state or corpus cursor is a dependency. [Engineering qualification](docs/iv/BUILD.md#native-qualification) at 512 updates confirmed optimization and restart. The [interim study](docs/Cahokia-IV-Assembly.pdf) reports improving language prediction on a fixed small sample. Over updates 4,097–6,144 the writer selected the operation correctly on 84.2% of supervised writes. Requiring the right arguments reduced accuracy to 26.9%. Only 2/20 eighth writes were correct with the preceding instructions supplied. These are training measurements. Autonomous computation, instruction following and effective context remain unestablished.
+
+The [inference CLI](docs/export.md#cahokia-iv) handles one request at a time with explicit optional clocks. Numerical inputs are limited to unambiguous signed 32-bit integers. Unsupported quantities or more than 32 mentions make the numeric list unavailable. A successful execution can still use a wrong value or operation. The private export awaits endpoint testing.
 
 ## III.3 operator retirement
 

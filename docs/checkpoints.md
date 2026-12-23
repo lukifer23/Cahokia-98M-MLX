@@ -1,8 +1,14 @@
 # Checkpoints and milestones
 
+## Cahokia IV
+
+Use the [Assembly handoff and resume command](iv/BUILD.md#current-execution). One atomic head names two generations. Recover from the latest valid committed cursor. The [store](../src/cahokia/iv/checkpoint.py) verifies the full model and optimizer and the [journal](../src/cahokia/iv/journal.py) retains any abandoned attempts and differences after re-execution. The [worker](../src/cahokia/iv/worker.py) checks next-work identity, continuation and clocks before stepping. Follow [recovery](iv/BUILD.md#recovery-with-one-durable-cursor) with one exclusive owner.
+
+All earlier weight files and optimizers were [retired](iv/BUILD.md#retirement-and-fresh-inputs). The instructions below document prior custody and cannot restore those tensors.
+
 ## Cahokia III.3
 
-Use the [current handoff](iii/COMPOSITIONAL.md) and [III.3 operations](iii/OPERATIONS.md#iii3-operations) before inspecting any active state. The [three identities at 49,161](iii/COMPOSITIONAL_TRAINING.md#three-identities-at-49161) distinguish the Binding checkpoint, migrated III.2 origin and independent III.3 fork. Never infer provenance from an update number. Treat prior endpoints and all historical releases as read-only. The ordinary legacy status and resume commands below do not select this lineage.
+The [final handoff](iii/COMPOSITIONAL.md) closes [III.3 operations](iii/OPERATIONS.md#iii3-operations). The [three identities at 49,161](iii/COMPOSITIONAL_TRAINING.md#three-identities-at-49161) distinguish the Binding checkpoint, migrated III.2 origin and independent III.3 fork. Never infer provenance from an update number. Treat prior endpoints and all historical releases as read-only. The ordinary legacy status and resume commands below do not select this lineage.
 
 The [52,307 recovery](iii/OPERATIONS.md#reconstructing-the-52307-checkpoint-suffix) carries two journal identities. The original journal binds scheduled exposure and elapsed validation time. The separate numerical journal authenticates the actual optimizer path used for the recovered state. Both are required to reproduce the evidence. The physical tensor and next-work proofs remain exact at every saved boundary.
 

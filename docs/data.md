@@ -1,5 +1,11 @@
 # Data and tokenizer
 
+## Cahokia IV
+
+The [IV data record](iv/DATA.md) describes the pinned sources, rights and attribution decisions, cross-split exclusions, fresh 16,384-entry byte BPE and linked procedural worlds. Reproduce the [public counts](figures/README.md#iv-assembly) without weights or source downloads. Use the [selected exposure](iv/BUILD.md#native-qualification) to distinguish available labels from the scheduled trajectory.
+
+Earlier data plans below are archival. [Historical cleanup](iv/BUILD.md#retirement-and-fresh-inputs) removed earlier derived training sets and tokenizer builds.
+
 ## Cahokia III.3
 
 The [III data contract](iii/DATA.md) and [realized successor curriculum](iii/COMPOSITIONAL_DATA.md) govern this comparison. It retains the tokenizer, text batches in their original order and recurring depth schedule. The changed procedures use one update in ten. The signed [distribution](figures/iii-compositional-material.json) separates labels from presentations, counts the four remaining members of the inherited situation once and accounts for endings at full instruction capacity. The earlier corpus and schedules below belong to other lineages.

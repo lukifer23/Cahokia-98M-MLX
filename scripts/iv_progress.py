@@ -51,6 +51,7 @@ class Window:
         self.depths = Counter()
         self.contexts = Counter()
         self.domains = Counter()
+        self.timing = {}
 
     def observe(self, r):
         self.rows += 1
@@ -58,6 +59,14 @@ class Window:
         self.signals.update(r["signals"])
         self.depths[str(r["depth"])] += 1
         self.contexts[str(r["context"])] += 1
+        shape = f"{r['context']}/depth-{r['depth']}"
+        if "prefix_action" in r["counts"]:
+            shape += "/generated-prefix"
+        timing = self.timing.setdefault(shape, Counter())
+        timing["applications"] += 1
+        timing["cold"] += int(r["cold"])
+        timing["seconds"] += r["synchronized"]
+        timing["cold_seconds"] += r["synchronized"] * r["cold"]
         if r["domain"]:
             self.domains[r["domain"]] += 1
         s = self.stats
@@ -97,6 +106,7 @@ class Window:
         }
         return dict(
             applications=n,
+            by_shape=self.timing,
             counts=dict(counts),
             mean_loss=s["loss"] / n,
             losses={k: v / counts[k] for k, v in self.losses.items()},
@@ -120,7 +130,7 @@ class Window:
         )
 
 
-def aggregate(db, state, line, root):
+def aggregate(db, state, line, root, observe=None):
     streams = {"text": Window(), "event": Window()}
     n = state["update"]
     width = 128 if n <= 1024 else 2048
@@ -136,6 +146,8 @@ def aggregate(db, state, line, root):
     block = []
     speed = Counter()
     for r in history(db, state, line):
+        if observe is not None:
+            observe(r)
         i = r["update"]
         streams[r["stream"]].observe(r)
         key = i, r["job"]
@@ -143,11 +155,11 @@ def aggregate(db, state, line, root):
             health.append(dict(update=i, language=checks[key]))
         if r["stream"] == "event":
             first, second = r, first
-        if i <= n // width * width:
-            block.append(r)
-            if len(block) == width:
-                blocks.append(compact(block[::-1]))
-                block.clear()
+        # The trailing partial block stays separate from equal-window comparisons.
+        block.append(r)
+        if i % width == 1:
+            blocks.append(compact(block[::-1]))
+            block.clear()
         if i <= n // 400 * 400:
             speed["labels"] += r["counts"].get("natural", 0)
             speed["seconds"] += r["synchronized"]
@@ -194,7 +206,8 @@ def aggregate(db, state, line, root):
         inactive_verified=a.stats["inactive"],
         health=health[::-1],
         block_size=width,
-        blocks=blocks[::-1],
+        blocks=blocks[::-1][: n // width],
+        partial=blocks[0] if n % width else None,
     )
 
 
@@ -215,7 +228,15 @@ def compact(records):
         event=counts["presentations"],
         synchronized=sum(r["synchronized"] for r in records),
         clipped=sum(r["clip"] < 1 for r in records),
+        counts=dict(counts),
         losses={k: v / counts[k] for k, v in losses.items()},
+        operation_correct=[int(signals["operation_correct"]), counts["action"]],
+        eighth_correct=[int(signals["last_write_correct"]), counts["eighth"]],
+        saturated=[int(signals["route_saturated"]), counts["route"]],
+        event_clipped=sum(r["clip"] < 1 and r["stream"] == "event" for r in records),
+        clip_sum={
+            key: sum(r["clip"] for r in records if r["stream"] == key) for key in ("event", "text")
+        },
         route_recall=[int(signals["true_call"]), counts["calls"]],
         false_calls=[int(signals["false_call"]), counts["route"] - counts["calls"]],
         first_correct=[int(signals["first_correct"]), counts["calls"]],
@@ -257,6 +278,7 @@ def history(db, state, line):
             or not (item.context == r["context"] or (item.context, r["context"]) == (4096, 8192))
             or text
             and r["domain"] != work(item.index)[0]
+            or item.prefix != ("prefix_action" in r["counts"])
             or r["preclip"] <= 0
             or not math.isclose(min(1, 1 / r["preclip"]), r["clip"])
             or len(r["work"]) != 64
@@ -300,7 +322,7 @@ def samples(path, jobs, until):
     )
 
 
-def measurement(through=None):
+def measurement(through=None, *, observe=None):
     root = home()
     line = checked(root / "lineage.json")
     head = checked(root / "head.json")
@@ -329,7 +351,7 @@ def measurement(through=None):
         cost = db.execute(
             "select count(*),sum(seconds),max(seconds) from saves where id<=?", (ident,)
         ).fetchone()
-        stats = aggregate(db, state, line, root)
+        stats = aggregate(db, state, line, root, observe)
         # An immediately following work attempt may attest to restoration. Its
         # metrics, time and exposure are outside the requested boundary.
         next_row = db.execute(
@@ -392,7 +414,7 @@ def measurement(through=None):
     ):
         raise ValueError("exposure drift")
     return dict(
-        version=1,
+        version=2,
         revision=line["revision"],
         lineage=line["identity"],
         corpus=line["corpus"],
@@ -603,7 +625,82 @@ def check(data):
             and b["text"] // NATURAL + b["event"] // 16 == width,
             "block bounds",
         )
-    if n % width == 0:
+    if data["version"] == 2:
+        partial = data["partial"]
+        demand((partial is not None) == bool(n % width), "missing tail")
+        if partial:
+            demand(
+                partial["first"] == n // width * width + 1 and partial["last"] == n,
+                "partial window",
+            )
+        blocks = blocks + ([partial] if partial else [])
+        table = {
+            "route_recall": "recall",
+            "false_calls": "false_call",
+            "first_correct": "first",
+            "write_correct": "write",
+            "operation_correct": "operation",
+            "eighth_correct": "eighth",
+            "saturated": "saturation",
+            "token_correct": "token",
+        }
+        combined = Counter()
+        sums = Counter()
+        for b in blocks:
+            c = b["counts"]
+            combined.update(c)
+            demand(
+                b["text"] == c.get("natural", 0)
+                and b["event"] == c.get("presentations", 0)
+                and b["text"] % NATURAL == b["event"] % 16 == 0
+                and b["text"] // NATURAL + b["event"] // 16 == b["last"] - b["first"] + 1,
+                "window geometry",
+            )
+            for key, v in b["losses"].items():
+                demand(math.isfinite(v) and v >= -1e-5 and c[key] > 0, "loss value")
+                sums[key] += v * c[key]
+            demand(
+                all(0 <= b[key][0] <= b[key][1] for key in table)
+                and b["write_correct"][0] <= b["operation_correct"][0]
+                and b["write_correct"][1] == b["operation_correct"][1] == c.get("action", 0)
+                and b["first_correct"][1] == b["route_recall"][1] == c.get("calls", 0)
+                and b["first_correct"][0] <= b["write_correct"][0]
+                and b["eighth_correct"][1] == c.get("eighth", 0)
+                and b["saturated"][1]
+                == b["false_calls"][1] + b["route_recall"][1]
+                == c.get("route", 0)
+                and b["token_correct"][1] == c.get("answer", 0),
+                "window diagnostics",
+            )
+        demand(
+            combined == Counter(counts)
+            and sum(b["clipped"] for b in blocks) == data["clipping"]
+            and sum(b["event_clipped"] for b in blocks) == p["clipped"],
+            "window labels",
+        )
+        for key, metric in table.items():
+            demand(
+                [sum(b[key][i] for b in blocks) for i in (0, 1)]
+                == p["teacher"].get(metric, [0, 0]),
+                "diagnostic sum",
+            )
+        for key, stream in (("text", t), ("event", p)):
+            timing = list(stream["by_shape"].values())
+            demand(
+                sum(v["applications"] for v in timing) == stream["applications"]
+                and sum(v["cold"] for v in timing) == stream["cold"]
+                and near(sum(v["seconds"] for v in timing), stream["synchronized"])
+                and near(
+                    sum(b["clip_sum"][key] for b in blocks),
+                    stream["mean_clip"] * stream["applications"],
+                ),
+                "stream totals",
+            )
+            for term, v in stream["losses"].items():
+                demand(near(sums[term], v * counts[term]), "loss sum")
+    else:
+        demand(data["version"] == 1, "report format")
+    if n % width == 0 or data["version"] == 2:
         demand(
             sum(x["text"] for x in blocks) == clock.labels
             and sum(x["event"] for x in blocks) == counts["presentations"]

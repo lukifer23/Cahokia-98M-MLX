@@ -1,6 +1,6 @@
 # Cahokia II · A recurrent language model that can run a program between passes
 
-**Paused after [II.3b](research-report.md#ii3b-results).** Training began December 11, 2026. The [managed worker](../src/cahokia/training/ii.py) runs the [full architecture](../src/cahokia/model/ii.py) from a new initialization. The original run remains frozen. [Source review](research-sources.md) · [Component attribution](research-report.md#cahokia-ii-methods-and-attribution) · [Measured opening](research-report.md#cahokia-ii-opening-evidence).
+**Historical model, retired after [II.3b](research-report.md#ii3b-results).** [Current model](iv/ASSEMBLY.md). Training began December 11, 2026. The [managed worker](../src/cahokia/training/ii.py) runs the [full architecture](../src/cahokia/model/ii.py) from a new initialization. The original run remains frozen. [Source review](research-sources.md) · [Component attribution](research-report.md#cahokia-ii-methods-and-attribution) · [Measured opening](research-report.md#cahokia-ii-opening-evidence).
 
 The implemented stages are the opening curriculum, broad training, clock-conditioned event supervision, cached generation, program execution, periodic language and development evaluation, and full-state recovery. A read-only [long-document backward measurement](long-context.md#measured-backward-cost) reached 16K. Long-document optimizer steps, post-training and deployment remain future work. The description below distinguishes targets from demonstrated capabilities.
 

@@ -1,5 +1,22 @@
 # Local model export
 
+## Cahokia IV
+
+The [delivery code](../src/cahokia/iv/delivery.py) packages the private model, actual BPE, configuration, inference source, executor and dependency lock. The [qualification test](../tests/iv/integration.py) exercised clean-process loading at initialization. A trained export requires the scheduled endpoint review. Check the [active handoff](iv/BUILD.md#current-execution) and single-owner status before using Metal.
+
+From inside a verified Assembly bundle with the frozen interpreter in `PYTHON`, run the [CLI](../src/cahokia/iv/serve.py) as follows.
+
+```sh
+export PYTHONPATH="$PWD/src"
+"$PYTHON" -m cahokia.iv --interactive --depth 2 --trace
+"$PYTHON" -m cahokia.iv --elapsed 60 "A rate changes from 4 to 6 at 60 seconds. What is the current rate?"
+"$PYTHON" -m cahokia.iv --complete --max-new 48 "def running_total(values):"
+```
+
+Each interactive line starts a separate request. Use `/quit` to exit. Omit a clock for missing time. Zero is a valid explicit input. `--utc` takes Unix seconds. `--complete` bypasses the chat protocol. With `--trace`, private diagnostics go to standard error. Keep those traces outside Git. The examples show command syntax only.
+
+All earlier formats and workflows below are historical.
+
 ## Cahokia II
 
 The II schema requires its own decoder and program interface. The [deployment proposal](cahokia-ii.md#planned-edge-deployment-format) is inspired by PrismML and rotation-based quantization. Its 34.173 MiB payload is arithmetic only. The existing I export and demo commands below must not be used as II loaders.

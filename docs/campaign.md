@@ -1,8 +1,14 @@
 # Campaign plan
 
+## Cahokia IV
+
+[Assembly](iv/BUILD.md#current-execution) has one new trajectory, a 604,800-second active budget and a fixed 14-day deadline. The [campaign code](../src/cahokia/iv/campaign.py) charges preparation and failed attempts, takes the global and IV locks and enforces the 49 GiB project allowance. The 15 GiB physical floor and 2 GiB working reserve remain separate. Monitor power, low charge, thermal state, swap and memory on both AC and battery. [Routine recovery](iv/BUILD.md#recovery-with-one-durable-cursor) follows the committed cursor.
+
+All plans below are historical. The [retirement record](iii/COMPOSITIONAL.md) closes every III operation.
+
 ## Cahokia III.3
 
-Read [current status and custody](iii/COMPOSITIONAL.md) and the [master plan](iii/MASTER_PLAN.md). The III.3 allowance is charged against the existing III pools, preserving all previous expenditure. Its total allocated storage ceiling already includes the entire contingency. Check both global and III ownership before acting. The time and space limits below describe historical campaigns.
+The [last III study](iii/COMPOSITIONAL.md) and its [master plan](iii/MASTER_PLAN.md) drew on the III pools. The storage allowance included the entire contingency.
 
 ## Cahokia II
 

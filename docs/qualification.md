@@ -1,5 +1,9 @@
 # Preliminary qualification
 
+## Cahokia IV
+
+[Native qualification](iv/BUILD.md#native-qualification) passed on the real Assembly trajectory, including a process restart and four optimizer clocks. [Public evidence](figures/iv-qualification.json) · [Reproduction](figures/README.md#iv-assembly). Later capability goals are separate from qualification. The remaining observations describe retired models.
+
 ## Cahokia II
 
 The actual full model ran all three depth paths and a fixed set of causal and boundary checks, then learned the opening training events with the production optimizer. It retained every step. Its update-17 recovery generation restored exactly on a new PID. First text and fresh event checkpoints followed. [Numeric receipts](figures/ii-opening.json) · [Methods and limitations](research-report.md#cahokia-ii-opening-evidence).

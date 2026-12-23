@@ -1,0 +1,38 @@
+{
+  "counts": {
+    "320": {
+      "direct": 606,
+      "ordered": 89,
+      "ordered_revised": 41,
+      "reader": 674,
+      "register": 178,
+      "required": 554,
+      "temporal_calculation": 25,
+      "temporal_lookup": 28
+    },
+    "64": {
+      "direct": 121,
+      "ordered": 17,
+      "ordered_revised": 7,
+      "reader": 135,
+      "register": 35,
+      "required": 111,
+      "temporal_calculation": 5,
+      "temporal_lookup": 5
+    }
+  },
+  "dev": "2b25ab0b84f021c17b757a2a47b9f805c818c4beb80f1fdd577ed974e62ed34b",
+  "thresholds": {
+    "concentration": 0.9,
+    "false_calls": 0.2,
+    "first_exposure": 10000,
+    "language_regression": 0.05,
+    "later_exposure": 1000,
+    "minimum_ordered_roots": 16,
+    "ordered_gain": 0.05,
+    "reference_concentration": 0.75,
+    "strict": 0.2,
+    "upper_gain": 0.05,
+    "verified": 0.9
+  }
+}

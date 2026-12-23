@@ -1,5 +1,9 @@
 # Verifiable-reward gate and matched control
 
+## Cahokia IV
+
+Assembly uses [one bounded supervised phase](iv/BUILD.md#evaluation-and-delivery) after viable pretraining. Any use of generated answers needs strict verification and sufficient successful diversity inside the existing allocation. No general reinforcement-learning sweep is authorized. The methods below are historical.
+
 ## Cahokia II
 
 The [single trajectory](cahokia-ii.md#training-protocol-and-later-stages) has not reached reward learning. Require a verified outcome, observed reward variation within problems and a measured compute allowance before considering this stage. No separate SFT control or comparison claim is planned.

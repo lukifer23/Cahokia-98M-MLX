@@ -2,11 +2,32 @@
 
 **[Cahokia IV — Assembly](docs/iv/BUILD.md) is the active generation.** Luke authorized a fresh corpus, byte BPE, model, optimizer and training campaign. The [architecture](docs/iv/ASSEMBLY.md) combines a recurrent language model, learned occurrence memory and a causal program decoder with the bounded numerical executor. Native MLX uses Metal on AC or battery. No earlier weights or tokenizer are imported.
 
-[Verified material](docs/iv/DATA.md#verified-material) supplies up to 1,199,964,160 balanced natural targets and 6,623,156 separate answer targets. [IV passed native qualification](docs/iv/BUILD.md#native-qualification) on M3 Pro Metal at 512 updates. Mixed pretraining continued from that checkpoint toward 1,099,694,080 natural targets. The first independent development review is due at 10%.
+[Verified material](docs/iv/DATA.md#verified-material) supplies up to 1,199,964,160 balanced natural targets and 6,623,156 separate answer targets. [IV passed native qualification](docs/iv/BUILD.md#native-qualification) on M3 Pro Metal at 512 updates. Mixed pretraining continued from that checkpoint toward 1,099,694,080 natural targets. The [first development review](docs/iv/REVIEW.md) is due at 10%.
 
 **[III.3 retired](docs/iii/COMPOSITIONAL.md) at update 55,494.** Row 484 closed at operator request with all applied updates saved. The registered 76,369 comparison was never scored. [Training evidence](docs/iii/COMPOSITIONAL_TRAINING.md) · [Interim paper through row 478](docs/Cahokia-III-Compositional-Generalization.pdf) · [Public closure record](docs/figures/iii-compositional-retirement.json)
 
 **Historical availability.** The operator [retired all private I–III weights](docs/iv/BUILD.md#retirement-and-fresh-inputs), including the fallback. Prior results, reproduction from public aggregates and source definitions remain available. Historical operating instructions below are archival. For live status use `uv run --frozen python -m cahokia.iv.campaign`.
+
+### Review Assembly
+
+**At [7,166 saved updates](docs/iv/BUILD.md#sustained-pretraining)** the model had seen 25,686,016 natural labels. After both warmups all 639 procedural updates clipped. [Measured component changes](docs/figures/iv-health.json) and improving supervised writes support continuing the existing optimizer.
+
+**Early training signal.** Over updates 4,097–6,144 the learned gate selected 1,734 of 1,779 required calls and made 37 unnecessary calls on 1,933 direct requests. With the reference program prefix, the writer chose the right operation on 2,109 of 2,505 writes. Only 674 also chose the right operands. This gap makes address selection a priority for the independent review.
+
+[Illustrated interim study (PDF)](docs/Cahokia-IV-Assembly.pdf) · [Measurements and reproduction](docs/figures/README.md#iv-assembly) · [Operating guide](docs/iv/BUILD.md#current-execution) · [Export and CLI](docs/export.md#cahokia-iv)
+
+![Language prediction on fixed held-out bytes and operation versus full write accuracy in consecutive training windows](docs/figures/iv-learning.svg)
+
+To verify the public IV evidence without private data, use Python 3.12 and the locked dependencies. Run these checks in an independent checkout.
+
+```sh
+uv run --frozen python -m scripts.iv_budget
+uv run --frozen python -m scripts.iv_material_report
+uv run --frozen python -m scripts.iv_progress --check docs/figures/iv-progress.json
+uv run --frozen python -m unittest discover -s tests/iv -p 'test_*.py'
+```
+
+The procedures below describe earlier releases. Use [IV recovery](docs/iv/BUILD.md#recovery-with-one-durable-cursor) for the active trajectory.
 
 ## Previous results
 
@@ -217,6 +238,8 @@ The second pass improved 70 of 72 documents. The third improved eight. Standard 
 
 ## Environment and local tools
 
+**Historical commands for Cahokia I.** Use the [Assembly guide](docs/iv/BUILD.md#current-execution) for the current interpreter, locks, limits and restart path.
+
 Cahokia uses Python 3.12.12, native MLX 0.32.5 on Metal, and `uv` for its locked environment. Hugging Face Hub and PyArrow provide bounded Parquet reads. Hugging Face Tokenizers trains the byte-level BPE locally. Recovery writes SafeTensors and JSON, with SQLite for campaign compute accounting.
 
 ```sh
@@ -232,22 +255,26 @@ The following demo is for **Cahokia I** bundles. To compare a local export, run 
 
 | Document | Contents |
 | --- | --- |
-| [Cahokia II](docs/cahokia-ii.md) | Current implementation, data, deployment plans and open questions |
+| [Assembly](docs/iv/ASSEMBLY.md) | Current architecture, evidence and sources |
+| [IV operations](docs/iv/BUILD.md) | Pinned execution, training, recovery, evaluation and delivery |
+| [Fresh material](docs/iv/DATA.md) | Rights, tokenization, splits and procedural coverage |
+| [IV research paper](docs/Cahokia-IV-Assembly.pdf) | Illustrated methods, measured progress and limits |
+| [Cahokia II](docs/cahokia-ii.md) | Historical implementation, data and deployment plans |
 | [Source map](docs/research-sources.md) | Prior art, research scope and transfer limits |
 | [Experiment requirements](docs/requirements.md) | Research question, scope, constraints, and acceptance criteria |
-| [Full-run training plan](docs/training-plan.md) | Target count, source split, tokenizer, workers, optimizer, and schedule |
+| [I–II training plan](docs/training-plan.md) | Historical protocol preserved byte for byte |
 | [Campaign plan](docs/campaign.md) | Phase budgets, stop conditions, and primary-source decisions |
 | [Architecture](docs/architecture.md) | Parameter accounting, initialization, recurrent attention, and cache behavior |
 | [Model card](MODEL_CARD.md) | Checkpoint measurements, intended use, and current limitations |
-| [Reserved evaluation](docs/evaluation.md) | Separate development and final generator families, paired contexts, and scoring |
+| [I–II evaluation](docs/evaluation.md) | Historical development and final generator families, paired contexts and scoring |
 | [Checkpoints and milestones](docs/checkpoints.md) | Save cadence, rolling cleanup, and compare-ready pins |
 | [Exact computation](docs/exact-computation.md) | WebAssembly arithmetic, transcript masking, and experiment boundaries |
 | [Long-context continuation](docs/long-context.md) | Coherent windows, progressive context schedule, and cooldown |
 | [Campaign progress](docs/progress.md) | Verified training, checkpoint, machine and forecast evidence |
-| [Living research manuscript](docs/research-report.md) | Same-weight depth results, measured costs, and remaining questions |
+| [I–II research manuscript](docs/research-report.md) | Same-weight depth results, measured costs, and remaining questions |
 | [Research figures](docs/figures/README.md) | Validation and depth-cost charts, plotted data, and rebuild command |
-| [Local export](docs/export.md) | Reference BF16 format and independent loader |
+| [Local export](docs/export.md) | IV bundle integrity, interactive mode, traces and temporal inputs |
 | [Reward probe and supervised control](docs/reward.md) | Signal gate, matched branch, and recovery |
 | [Data](docs/data.md) | Source provenance, tokenizer, local shard format, and current coverage |
-| [Qualification](docs/qualification.md) | Runnable pilots, preliminary measurements, and current recovery behavior |
+| [Qualification](docs/qualification.md) | Production restart, measurements and historical checks |
 | [Operating contract](AGENTS.md) | Repository and machine limits |

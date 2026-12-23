@@ -1,5 +1,9 @@
 # Long-context continuation
 
+## Cahokia IV
+
+[Assembly](iv/BUILD.md#feasibility-on-an-18-gb-m3-pro) implements a 16,384-position backbone limit. Verified native backward passes reached 8,192 natural and 1,024 structured positions. The [training schedule](../src/cahokia/iv/schedule.py) starts shorter. A long text update still scores only 4,096 new targets. An 8,192-position example adds unscored history from the same document. Effective context needs evaluation. All continuation procedures below are historical.
+
 ## Cahokia II
 
 At a released checkpoint use the [numerical review](evaluation.md#released-checkpoint-diagnostics) before considering continuation. The [comparison](../src/cahokia/eval/ii_numerics.py) uses 2,053 positions from a verified training document and checks packed against activation-recomputed execution. It compares all gradient leaves, global relative norm, cosine, loss and hidden states at each depth. Investigate relative hidden error ≥2%, relative gradient error ≥5%, cosine ≤0.998 or loss gap ≥0.01 nats. These are discrepancy screens, not quality guarantees. The separate [delta test](../tests/test_delta.py) requires a final read to differentiate through earlier tile writes, including overwrite and reset cases.

@@ -1,6 +1,8 @@
 # Cahokia I and II · Recurrent language modeling and verified computation on Apple Silicon
 
-**Living research manuscript · December 13, 2026 · Two successive training lineages**
+**Historical research manuscript · December 13, 2026 · Two successive training lineages**
+
+[Illustrated IV interim study](Cahokia-IV-Assembly.pdf) · [Current IV research](iv/BUILD.md) · [Final III record](iii/COMPOSITIONAL.md)
 
 ## Abstract
 

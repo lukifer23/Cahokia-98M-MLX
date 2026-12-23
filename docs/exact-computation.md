@@ -1,5 +1,11 @@
 # Exact computation and instruction transcripts
 
+## Cahokia IV
+
+[Original-text spans](../src/cahokia/iv/spans.py) give each supported signed integer a separate address. Unsupported notation makes the operand list unavailable. [Request features](../src/cahokia/iv/features.py) expose explicit clocks and pairwise numerical differences. The model learns when to call and which values, comparisons and operations to use. Follow the [joint action contract](iv/ASSEMBLY.md#joint-operation-operands-and-direction).
+
+The [inference path](../src/cahokia/iv/inference.py) runs only the selected program, up to eight writes, inside the bounded interpreter. The reply must reproduce the result and stop. [Scoring](../src/cahokia/iv/scoring.py) also requires semantic proof of the selected program. Verified and counterfactual supplied results measure reading separately. The protocols below describe earlier releases.
+
 ## Cahokia III.3
 
 The [III.3 teacher](../scripts/compositional/teacher.py) and the [bounded decoder](../src/cahokia/compute/program.py) share an eight-instruction limit. A shorter program teaches an explicit halt. At capacity the eighth slot teaches an instruction with its actual argument fields and decoding ends at the bound. Unary writes mask the unused argument. Nine writes are invalid. Historical releases keep their original encoder.
