@@ -7,6 +7,7 @@ from scripts.iv_forecast import forecast, RESERVE
 from scripts.iv_health import validate
 from scripts.iv_review import THRESHOLDS, STAGES, language
 from scripts.iv_learning import figure
+from scripts.iv_usefulness import DOMAINS
 
 from scripts.iv_progress import check, FIGURES, read
 
@@ -117,6 +118,19 @@ class Progress(unittest.TestCase):
         last["domains"]["python"]["labels"] += 1
         with self.assertRaises(ValueError):
             language(start, last)
+
+    def test_extra_practical_reservation(self):
+        extra = read(FIGURES / "iv-practical-extra.json")
+        original = read(FIGURES / "iv-events.json")
+        self.assertEqual(extra["domains"], DOMAINS)
+        self.assertEqual(extra["requests"], sum(extra["domains"].values()))
+        self.assertEqual(extra["requests"], sum(extra["labels"].values()))
+        self.assertEqual(extra["roots"], extra["requests"] - DOMAINS["time"] // 2)
+        self.assertEqual(extra["lineage"], read(FIGURES / "iv-progress.json")["lineage"])
+        self.assertEqual(extra["prior"], original["practical"])
+        self.assertNotEqual(extra["prior"], extra["sha256"])
+        self.assertEqual(extra["checked"]["instruction_prompts"], 30310)
+        self.assertEqual(extra["labels"]["computation"], 16)
 
     def test_reject_changed_measurements(self):
         for field, key in (

@@ -26,6 +26,8 @@ The PDF requires Chromium or Chrome and `pdftotext`. Use `--html` alone for a de
 
 [Native qualification](iv-qualification.json) · [Training and limits](../iv/BUILD.md#native-qualification). Replay counts, optimizer clocks, exposure, gradient transitions, timing and held-out byte arithmetic with `uv run --frozen python -m scripts.iv_progress`. This reads public measurements only. On the private machine, `--live` follows the committed journal back to initialization and checks the work schedule without loading any tensors. `--through` selects a retained rolling position. A later attempt, when shown, is evidence of continuity only. The public record does not include raw examples, traces or restorable state.
 
+[Additional practical reservation](iv-practical-extra.json) · [Rubrics and comparison](../iv/REVIEW.md#separate-practical-development-set). The private command `python -m scripts.iv_usefulness verify` checks the panel seal, numerical references and overlap tests on training inputs. No raw prompts, outputs or answer keys are in this record.
+
 [Procedural pool and shortcut measurements](iv-events.json) · [Initial engineering measurements](iv-engineering.json) · [Fresh natural and instruction corpus](iv-corpus.json) · [Sources, vocabulary and ordering](../iv/DATA.md). Check the public aggregate and reproduce its deterministic schedule with `uv run --frozen python -m scripts.iv_material_report`.
 
 [Storage reclamation](iv-storage-retirement.json) · [Scope and limitations](../iv/BUILD.md#retirement-and-fresh-inputs) · [III.3 operator retirement](iii-compositional-retirement.json)

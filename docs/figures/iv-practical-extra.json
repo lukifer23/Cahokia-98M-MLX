@@ -1,0 +1,36 @@
+{
+  "checked": {
+    "instruction_prompts": 30310,
+    "natural_documents": 1017637
+  },
+  "domains": {
+    "calculation": 8,
+    "correction": 6,
+    "language": 6,
+    "python": 6,
+    "records": 6,
+    "time": 10,
+    "unsupported": 6
+  },
+  "labels": {
+    "computation": 16,
+    "lookup": 13,
+    "rubric": 12,
+    "unknown_empty": 1,
+    "unknown_ok": 3,
+    "unknown_unsupported": 3
+  },
+  "lineage": "0763b643fad9d1cf58232416ad44d3261236e1a4166c8532094ee7afd5aa3223",
+  "max_prompt_tokens": 54,
+  "policy": {
+    "depth": 2,
+    "greedy": true,
+    "open": 96,
+    "short": 16
+  },
+  "prior": "a732ac701ac458cdbf2188f90c89197a77623863b2b718400da0db953e5761af",
+  "requests": 48,
+  "roots": 43,
+  "sha256": "cd2841fb0d4bd991d126a95be0ff5e0921529ea9dae0d9a684d949866f077fc9",
+  "version": "assembly-practical-extra-1"
+}
