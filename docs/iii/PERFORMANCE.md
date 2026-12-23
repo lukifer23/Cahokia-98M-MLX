@@ -12,6 +12,18 @@ The registered investigation level is 95% of the incoming median. The safety sto
 
 Block eight covered 51,962 through 52,361 at 2,884.64 natural targets/s (91.09% of reference). This crossed the investigation threshold. It stayed above the 90% stop threshold. There were no cold calls in this block. The mean synchronized times on text and procedural applications were 1.3315 s and 0.7961 s, compared with 1.1974 s and 0.7355 s across the preceding seven blocks' warm calls. Both streams slowed. The [resource stop](COMPOSITIONAL_TRAINING.md#guard-stop-after-52688) happened later in block nine. That block must include its original recorded steps across the restart. Recovery work increases charged time and earns no extra targets.
 
+### Speed after recovery
+
+The first complete block after reopening cleared the incoming reference. Blocks eight and nine crossed the 95% investigation level. Both remained above the 90% stop level. The table assigns the original durations to each position, including the 327 positions in block nine recorded before interruption.
+
+| Block | Updates | Before stop | After recovery | Natural targets/s | Share of reference |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 8 | 51,962–52,361 | 400 | 0 | 2,884.64 | 91.09% |
+| 9 | 52,362–52,761 | 327 | 73 | 2,963.61 | 93.58% |
+| 10 | 52,762–53,161 | 0 | 400 | 3,204.77 | 101.20% |
+
+The new process published a covering checkpoint at 52,689. At 53,192, the [worker observation](../figures/iii-compositional-progress.json) showed AC, no thermal warning, 58% free memory and 2,111.69 MiB swap. The device peak in that process was 2,622,608,821 bytes. A complete block measures synchronized training speed. The wall time of the interruption and the ledger charges for re-execution are separate costs.
+
 ### Timing and numerical recovery
 
 The original block clock counts each registered position once. Timing includes the original 381 applications after 52,307. Recovery, including every failed attempt, increases charged time. Its synchronized time is shown separately. For training losses and gradients use the complete optimizer path that produced the saved weights. The earlier observations and the two original 1,600-step windows remain available for comparison. No original record is overwritten.

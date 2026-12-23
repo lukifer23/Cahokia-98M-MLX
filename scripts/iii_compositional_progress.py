@@ -248,6 +248,51 @@ def stopped_rows(ids):
         return jobs
 
 
+def verify_chronology(items):
+    """A new process has a fresh decision and clock. A rotation may only advance."""
+    recovery = report.published("recovery")["accounting"]
+    after = recovery["tail"] + 1
+    head = recovery["attempts"][-1]
+    for r in items:
+        if r["ledger"] == after:
+            require(
+                r["start"] == head["durable"] == head["applied"]
+                and r["start_utc"] >= head["finish_utc"]
+                and isclose(r["clock"]["spent"] - r["row_seconds"], recovery["charged"])
+                and r["checkpoint"] != head["checkpoint"]
+                and r["decision"] != head["decision"],
+                "different opening after physical recovery",
+            )
+    for a, b in zip(items, items[1:]):
+        require(
+            a["applied"] < b["applied"]
+            and a["utc"] < b["utc"]
+            and a["ledger"] <= b["ledger"]
+            and a["durable"] <= b["durable"]
+            and (a["durable"] == b["durable"]) == (a["checkpoint"] == b["checkpoint"])
+            and a["clock"]["spent"] <= b["clock"]["spent"]
+            and (a["blocks"] != b["blocks"] or a["rate"] == b["rate"]),
+            "nonmonotone observations or inconsistent saved state or speed",
+        )
+        if a["ledger"] == b["ledger"]:
+            require(
+                all(a[k] == b[k] for k in ("decision", "start", "start_utc", "end"))
+                and a["elapsed"] < b["elapsed"]
+                and a["row_seconds"] <= b["row_seconds"]
+                and isclose(
+                    a["clock"]["spent"] - a["row_seconds"], b["clock"]["spent"] - b["row_seconds"]
+                ),
+                "changed training decision or charge within a row",
+            )
+        else:
+            require(
+                a["decision"] != b["decision"]
+                and a["applied"] <= b["start"]
+                and a["utc"] < b["start_utc"],
+                "overlapping tickets or repeated decision",
+            )
+
+
 def verify_series(record):
     check(record)
     items = record["observations"]
@@ -256,12 +301,10 @@ def verify_series(record):
         record["version"] == "compositional-status-v1"
         and record["stage"] == "progress"
         and items
-        and all(
-            a["applied"] < b["applied"] and a["utc"] < b["utc"] for a, b in zip(items, items[1:])
-        )
         and all(verify(s)["reference"] == reference for s in items),
         "invalid reference or observation order",
     )
+    verify_chronology(items)
     verify_stops(record.get("stops", []), items)
     return record
 

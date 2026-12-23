@@ -1,6 +1,8 @@
 # Cahokia III.3 — Compositional Generalization
 
-**[Recovery through 52,688](COMPOSITIONAL_TRAINING.md#physical-reconstruction) verified on row 475.** The model and optimizer were re-executed from the last intact generation. All 381 scheduled updates matched the seal, and 29 matched every original numerical summary. Preserve both records. The next new position is 52,689 and the next scheduled milestone is 62,761. Always check live status before acting.
+**[Training resumed on row 476](PERFORMANCE.md#speed-after-recovery).** On December 23 at 01:00:28 UTC, 53,192 updates were applied and 52,689 were saved. The first complete block after recovery measured 3,204.77 natural targets/s. The next scheduled milestone is 62,761. Always check live status before acting.
+
+[Recovery through 52,688](COMPOSITIONAL_TRAINING.md#physical-reconstruction) was verified on row 475. All 381 scheduled updates matched the seal, and 29 matched every original numerical summary. Preserve both records.
 
 [Qualification passed](COMPOSITIONAL_TRAINING.md#qualification-at-49289) on row 470. The operator authorized a single matched successor on December 22, 2026 at 21:02:20 UTC. [Deliberation](DELIBERATION_RESULTS.md) remains closed. Both compute locks were free at the original III.2 handoff. The verified ledger through 465 had digest `685655831bbe1292771746bb111d6f8ebea97844ddb2789445d3e98468c74c8f`. The incoming campaign had 244,342.262 broad seconds and 173,991.795 other seconds left, including 26,314.477 data seconds.
 

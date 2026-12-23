@@ -118,3 +118,45 @@ class Observations(TestCase):
             record["stops"][1][key] += 1
             with self.assertRaises(ValueError):
                 status.verify_series(resign(record))
+
+    def test_same_process_and_new_decision(self):
+        recovery = report.public("recovery")["accounting"]
+        post = recovery["tail"] + 1
+        rows = self.series["observations"]
+        indices = [i for i, row in enumerate(rows) if row["ledger"] == post]
+        first, second = indices[:2]
+        head = recovery["attempts"][-1]
+        self.assertEqual(rows[first]["durable"], head["durable"] + 1)
+        self.assertEqual(rows[first]["checkpoint"], rows[second]["checkpoint"])
+        self.assertEqual(rows[first]["decision"], rows[second]["decision"])
+        self.assertNotEqual(rows[first]["checkpoint"], head["checkpoint"])
+        self.assertNotEqual(rows[first]["decision"], head["decision"])
+        for i, key, value in (
+            (first, "start", head["durable"] - 1),
+            (first, "decision", head["decision"]),
+            (second, "checkpoint", rows[0]["checkpoint"]),
+            (second, "decision", rows[0]["decision"]),
+            (second, "elapsed", rows[first]["elapsed"]),
+            (second, "row_seconds", rows[second]["row_seconds"] - 1),
+        ):
+            with self.subTest(key=key, value=value):
+                v = deepcopy(self.series)
+                v["observations"][i] = resign(dict(rows[i], **{key: value}))
+                with self.assertRaises(ValueError):
+                    status.verify_series(resign(v))
+
+    def test_speed_on_both_sides_of_the_interruption(self):
+        observed = {v["blocks"]: v for v in self.series["observations"]}
+        stop = self.series["stops"][0]["applied"]
+        page = (report.FIGURES.parent / "iii/PERFORMANCE.md").read_text()
+        for i in (8, 9, 10):
+            row = observed[i]
+            end = spec.BASE + 400 * i
+            post = min(400, max(0, end - stop))
+            self.assertEqual(post, {8: 0, 9: 73, 10: 400}[i])
+            ratio = row["rate"] / row["reference"]
+            self.assertIn(
+                f"| {i} | {end - 399:,}–{end:,} | {400 - post} | {post} | "
+                f"{row['rate']:,.2f} | {ratio:.2%} |",
+                page,
+            )
