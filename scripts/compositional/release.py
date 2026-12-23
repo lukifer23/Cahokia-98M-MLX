@@ -151,6 +151,12 @@ def read_window(*, pinned=True):
                 if newer["portable"]["previous"] != w["identity"] or w != portable.previous():
                     raise ValueError("different portable predecessor")
                 w = newer
+                path = c.folder() / portable.DEVICE
+                if path.exists():
+                    newer = check(read_json(path))
+                    if newer["restart"]["previous"] != w["identity"] or w != portable.registered():
+                        raise ValueError("different device restart predecessor")
+                    w = newer
     if (
         (pinned and clean_revision() != w["revision"])
         or w["source"] != source()
@@ -261,7 +267,7 @@ def decision(x, w, job, seconds, b, prefix, space, recover, pending):
     if job == "train" and "portable" in w:
         if b["durable"] < rebuild.POWER.applied:
             raise PermissionError("historical recovery already spent")
-        interval = portable.replacement(x, b, prefix["tail"])
+        interval = portable.replacement(x, b, prefix["tail"], device="restart" in w)
         if interval is not None:
             if seconds != rebuild.SECONDS or recover or pending:
                 raise PermissionError("separate numerical recovery decision required")
@@ -375,11 +381,12 @@ def context(rows, w, recover=False):
     if "power_recovery" in w:
         validate = rebuild.power_maintenance
     actual = window(x, w["revision"])
-    expected = (
-        portable.amendment(actual, rows, w["portable"]["ledger"])
-        if "portable" in w
-        else validate(actual, rows)
-    )
+    if "restart" in w:
+        expected = portable.device_amendment(actual, rows, w["restart"]["ledger"])
+    elif "portable" in w:
+        expected = portable.amendment(actual, rows, w["portable"]["ledger"])
+    else:
+        expected = validate(actual, rows)
     if expected != w:
         raise PermissionError("different release")
     return replay(rows, w, x, recover)
@@ -395,6 +402,8 @@ def registration_at(w, i):
         return rebuild.previous_registration()
     if "portable" in w and i <= w["portable"]["ledger"]:
         return portable.previous()
+    if "restart" in w and i <= w["restart"]["ledger"]:
+        return portable.registered()
     return w
 
 
@@ -510,12 +519,14 @@ def preflight(action, approval):
         runtime.allocation(x.folder)
         j = rules.JOBS["prepare"]
         rules.clock(rows, time(), j.cap, j.reserve)
-    elif action in ("portable-scope", "authorize-portable"):
-        path = c.folder() / portable.REGISTRATION
+    elif action in ("portable-scope", "authorize-portable", "device-scope", "authorize-device"):
+        device = action in ("device-scope", "authorize-device")
+        path = c.folder() / (portable.DEVICE if device else portable.REGISTRATION)
         if path.exists():
             raise PermissionError("portable amendment already registered")
         x = c.initial(rows)
-        result = portable.amendment(window(x, revision), rows, rows[-1]["id"])
+        amend = portable.device_amendment if device else portable.amendment
+        result = amend(window(x, revision), rows, rows[-1]["id"])
         replay(rows, result, x, False)
         if (
             x.intent
@@ -586,10 +597,10 @@ def preflight(action, approval):
         raise ValueError("the original registration has been spent")
     if clean_revision() != revision or entries() != rows:
         raise ValueError("source or ledger changed")
-    if action == "authorize-portable":
+    if action in ("authorize-portable", "authorize-device"):
         if approval != result["identity"]:
             raise PermissionError("exact portable amendment required")
-        write_json(c.folder() / portable.REGISTRATION, result)
+        write_json(path, result)
         read_window()
     if action == "authorize-power":
         if approval != result["identity"]:

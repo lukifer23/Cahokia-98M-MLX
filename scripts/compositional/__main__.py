@@ -37,9 +37,12 @@ def status():
         changed = d / release.AMENDMENT
         recovery = d / release.rebuild.REGISTRATION
         power = d / release.rebuild.POWER_REGISTRATION
+        device = d / portable.DEVICE
         latest = d / portable.REGISTRATION
         w = check(
-            read_json(next(p for p in (latest, power, recovery, changed, path) if p.exists()))
+            read_json(
+                next(p for p in (device, latest, power, recovery, changed, path) if p.exists())
+            )
         )
         result.update(revision=w["revision"], window=w["identity"], deadline=w["deadline"])
         i = rows[-1]["id"]
@@ -226,9 +229,17 @@ def execute(digest):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     sub = cli.add_subparsers(dest="action", required=True)
-    for a in ("status", "inspect", "correction", "settle", "power-scope", "portable-scope"):
+    for a in (
+        "status",
+        "inspect",
+        "correction",
+        "settle",
+        "power-scope",
+        "portable-scope",
+        "device-scope",
+    ):
         sub.add_parser(a)
-    for a in ("amend", "run", "authorize-power", "authorize-portable"):
+    for a in ("amend", "run", "authorize-power", "authorize-portable", "authorize-device"):
         sub.add_parser(a).add_argument("--approve", required=True)
     sp = sub.add_parser("propose")
     sp.add_argument("job", choices=policy.JOBS)

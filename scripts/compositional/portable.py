@@ -11,6 +11,8 @@ from cahokia.iii.manager import receipts
 from scripts.deliberation import spec
 from . import custody, policy, reconstitution as rebuild
 
+DEVICE = "device-restart.json"
+REGISTERED = "825cd5e038d4e099343f3ee736e33baad0141bd9f9ae9e694a277baeb07c9c29"
 REGISTRATION = "portable.json"
 PREVIOUS = "b44803e7d38fb2769d12c7480433e0f44e82de0ad8158538e5b725befced03ef"
 SUPPLY = "ac-or-battery-with-resource-guard-v1"
@@ -121,7 +123,70 @@ def guard_stop(record):
     return record["error"] == "LimitExceeded" and record["detail"] in STOPS
 
 
-def replacement(x, boundary, last):
+def registered():
+    return check(read_json(custody.folder() / REGISTRATION), REGISTERED)
+
+
+def device_reset(record):
+    """Accept only identified Metal command-buffer resets. Never catch model errors."""
+    return record["error"] == "RuntimeError" and record["detail"] in {
+        "[METAL] Command buffer execution failed: Discarded (victim of GPU error/recovery) (00000005:kIOGPUCommandBufferCallbackErrorInnocentVictim).",
+        "[METAL] Command buffer execution failed: Caused GPU Hang Error (00000003:kIOGPUCommandBufferCallbackErrorHang).",
+    }
+
+
+def device_amendment(candidate, rows, last):
+    """Bind the earlier portable source, the hardware failure and unchanged scientific authority."""
+    from . import release
+
+    old = registered()
+    prefix = [r for r in rows if r["id"] <= last]
+    previous_source, new = old["source"], check(candidate)["source"]
+    changed = sorted(k for k, v in new["files"].items() if previous_source["files"].get(k) != v)
+    baseline = sign(
+        dict(
+            {k: v for k, v in candidate.items() if k != "identity"},
+            revision=old["revision"],
+            source=previous_source,
+        )
+    )
+    failed = check(read_json(custody.folder() / "failed" / f"{last}.json"))
+    ticket = release.ticket(last)
+    if (
+        prefix[-1]["id"] != last
+        or prefix[-1]["outcome"] != "failed"
+        or not prefix[-1]["finish_utc"]
+        or failed["ledger"] != last
+        or failed["decision"] != ticket["identity"]
+        or ticket["window"] != REGISTERED
+        or not device_reset(failed)
+        or amendment(baseline, prefix, old["portable"]["ledger"]) != old
+        or candidate["revision"] == old["revision"]
+        or previous_source["inherited"] != new["inherited"]
+        or previous_source["files"].keys() != new["files"].keys()
+        or changed != [f"scripts/compositional/{k}.py" for k in ("__main__", "portable", "release")]
+    ):
+        raise PermissionError("device restart cannot amend treatment or resource limits")
+    restart = dict(
+        previous=REGISTERED,
+        ledger=last,
+        prefix=budget(prefix)["digest"],
+        failure=failed["identity"],
+        changes=changed,
+        approved_by=policy.DELEGATE,
+        purpose="Recognize Metal command-buffer resets as interruptions. Recheck the same full interval in a fresh process.",
+    )
+    return sign(
+        dict(
+            {k: v for k, v in old.items() if k != "identity"},
+            revision=candidate["revision"],
+            source=new,
+            restart=restart,
+        )
+    )
+
+
+def replacement(x, boundary, last, *, device=False):
     """Repropose from the preceding verified chain only. No update numbers in this rule."""
     if not boundary["tail"]:
         return None
@@ -130,7 +195,7 @@ def replacement(x, boundary, last):
     if not trial or trial["boundary"] != boundary or last not in h.partial:
         return None  # Ordinary exact replay from the latest durable checkpoint.
     failed = failure(x, last)
-    if guard_stop(failed):
+    if guard_stop(failed) or (device and device_reset(failed)):
         if "reconstitution" not in trial:
             return None
         section = rebuild.interval_for(trial)
@@ -175,8 +240,9 @@ def replacement(x, boundary, last):
     ):
         raise PermissionError("strict replay did not restore the registered tensors")
     stop = max(i for i, t in h.attempts.items() if i < last and t["start"] < applied)
-    if not guard_stop(failure(x, stop)):
-        raise PermissionError("original interruption lacks guard evidence")
+    cause = failure(x, stop)
+    if not (guard_stop(cause) or (device and device_reset(cause))):
+        raise PermissionError("original interruption lacks resource or device evidence")
     p = h.attempts[stop]
     path = x.folder / "steps" / f"{stop}.jsonl"
     rows = [r for r in receipts(path) if r["update"] > saved]
