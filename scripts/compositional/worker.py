@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 from math import isfinite
+import signal
 from time import monotonic
 
 import mlx.core as mx
@@ -173,6 +174,33 @@ def fork(plan, i, x, b, practice, p, guard, show):
     )
 
 
+def sustained(plan, i, x, practice, stepper, p, guard, limits, show):
+    """Ask the inherited worker to save at a boundary on the first pressure warning."""
+    previous = signal.getsignal(signal.SIGTERM)
+    warning = None
+
+    def monitor(margin=20):
+        nonlocal warning
+        memory = guard(margin)
+        if limits.guard.strikes and warning is None:
+            # The inherited train loop installs a managed pause handler for
+            # the duration of training. No signal is sent to another process.
+            pause = signal.getsignal(signal.SIGTERM)
+            if not callable(pause) or pause is previous:
+                raise RuntimeError("managed pause unavailable")
+            warning = limits.last_reading
+            pause(signal.SIGTERM, None)
+            show("resource-pause", memory=memory, reading=warning)
+        return memory
+
+    data, saved, rows = worker.train(plan, i, x, practice, stepper, p, monitor, limits, show)
+    if warning is not None:
+        data["pressure_warning"] = warning
+        if data["reason"] == "operator-pause":
+            data["reason"] = "resource-pause"
+    return data, saved, rows
+
+
 def execute(plan, i, x, b, guard, limits, show):
     job = plan["job"]
     if job == "repair":
@@ -191,8 +219,12 @@ def execute(plan, i, x, b, guard, limits, show):
         memory=guard(),
         reading=limits.last_reading,
     )
-    if job in book.TRAIN:
-        data, saved, rows = worker.train(plan, i, x, practice, stepper, p, guard, limits, show)
+    if "reconstitution" in plan:
+        from .reexecute import run
+
+        data = run(plan, i, x, b, practice, stepper, p, guard, limits, show)
+    elif job in book.TRAIN:
+        data, saved, rows = sustained(plan, i, x, practice, stepper, p, guard, limits, show)
         if job == "qualify" and data["applied"] == policy.COVER:
             show("qualification-reload", applied=policy.COVER, durable=policy.COVER)
             fresh, after = migration.reload(

@@ -15,7 +15,7 @@ from scripts.confluence_next import recovery
 from scripts.deliberation import custody as closed, runtime, spec, panel
 from scripts.retention import book
 from scripts.retention.custody import wire
-from . import custody as c, policy as rules, fresh, material
+from . import custody as c, policy as rules, fresh, material, reconstitution as rebuild
 
 RECEIPT = "2c813bff610bd7b4dd3d77154ed06615c6895d9af2b2bcb3bb032ede161fbc5e"
 
@@ -127,9 +127,18 @@ def correction(candidate, rows):
     )
 
 
+def preparation():
+    return check(read_json(c.folder() / AMENDMENT), rebuild.PRIOR)
+
+
 def read_window(*, pinned=True):
     original()
-    w = check(read_json(c.folder() / AMENDMENT))
+    w = preparation()
+    path = c.folder() / rebuild.REGISTRATION
+    if path.exists():
+        w = check(read_json(path))
+        if w["reconstitution"]["previous"] != rebuild.PRIOR:
+            raise ValueError("different predecessor")
     if (
         (pinned and clean_revision() != w["revision"])
         or w["source"] != source()
@@ -234,9 +243,16 @@ def decision(x, w, job, seconds, b, prefix, space, recover, pending):
     ):
         raise PermissionError("wrong checkpoint, interrupted intent or allocation")
     data = x.prepared
+    operation = {}
+    if "reconstitution" in w and job == "train" and b["durable"] == rebuild.SAVED:
+        if seconds != rebuild.SECONDS:
+            raise PermissionError("propose the dedicated reconstruction duration")
+        operation["reconstitution"] = rebuild.scope(b, data["work"])
+        end = start
     return sign(
         wire(
             dict(
+                **operation,
                 window=w["identity"],
                 authority=RECEIPT,
                 revision=w["revision"],
@@ -321,10 +337,15 @@ def accept(x, p, i, data):
 def context(rows, w, recover=False):
     """Replay all historical decisions and the current applied and durable histories."""
     x = c.initial(rows)
-    if correction(window(x, w["revision"]), rows) != w or recover != (
-        rows[-1]["finish_utc"] is None
-    ):
-        raise PermissionError("different release or abandoned row")
+    validate = rebuild.maintenance if "reconstitution" in w else correction
+    if validate(window(x, w["revision"]), rows) != w:
+        raise PermissionError("different release")
+    return replay(rows, w, x, recover)
+
+
+def replay(rows, w, x, recover):
+    if recover != (rows[-1]["finish_utc"] is None):
+        raise PermissionError("abandoned row")
     rules.clock(rows, time())
     h = x.history
     for row in rows:
@@ -338,7 +359,7 @@ def context(rows, w, recover=False):
             row["phase"] != p["phase"]
             or decision(
                 x,
-                original() if i == 466 else w,
+                original() if i == 466 else preparation() if i <= rebuild.LAST else w,
                 job,
                 p["seconds"],
                 p["boundary"],
@@ -365,6 +386,8 @@ def context(rows, w, recover=False):
         from .history import verify
 
         verify(x)
+        if "reconstitution" in w:
+            rebuild.audit(x)
     elif h.attempts or x.intent or (x.folder / "lineage.json").exists():
         raise ValueError("unbound training lineage")
     return x
@@ -428,6 +451,32 @@ def preflight(action, approval):
         runtime.allocation(x.folder)
         j = rules.JOBS["prepare"]
         rules.clock(rows, time(), j.cap, j.reserve)
+    elif action in ("recovery-scope", "authorize-recovery"):
+        path = c.folder() / rebuild.REGISTRATION
+        if path.exists() or rows[-1]["id"] != rebuild.LAST:
+            raise PermissionError("only the closed row 474 prefix can be amended")
+        x = c.initial(rows)
+        result = rebuild.maintenance(window(x, revision), rows)
+        replay(rows, result, x, False)
+        if (
+            x.intent
+            or x.history.done.get("qualify") != 470
+            or x.trail.describe() != ticket(rebuild.LAST)["boundary"]
+        ):
+            raise PermissionError("different qualification, checkpoint or intent")
+        j = rules.JOBS["train"]
+        rules.clock(rows, time(), rebuild.SECONDS, j.reserve)
+        decision(
+            x,
+            result,
+            "train",
+            rebuild.SECONDS,
+            x.trail.describe(),
+            budget(rows),
+            runtime.allocation(x.folder),
+            None,
+            None,
+        )
     elif action == "inspect":
         w = read_window()
         x = context(rows, w)
@@ -450,6 +499,11 @@ def preflight(action, approval):
         raise ValueError("the original registration has been spent")
     if clean_revision() != revision or entries() != rows:
         raise ValueError("source or ledger changed")
+    if action == "authorize-recovery":
+        if approval != result["identity"]:
+            raise PermissionError("exact reconstruction registration required")
+        write_json(c.folder() / rebuild.REGISTRATION, result)
+        read_window()
     if action == "amend":
         if approval != result["identity"]:
             raise PermissionError("exact preparation correction required")

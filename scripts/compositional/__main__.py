@@ -35,7 +35,10 @@ def status():
         result["clock"] = policy.clock(rows, time())
     if path.exists():
         changed = d / release.AMENDMENT
-        w = check(read_json(changed if changed.exists() else path))
+        recovery = d / release.rebuild.REGISTRATION
+        w = check(
+            read_json(recovery if recovery.exists() else changed if changed.exists() else path)
+        )
         result.update(revision=w["revision"], window=w["identity"], deadline=w["deadline"])
         i = rows[-1]["id"]
         if i > policy.TAIL:
@@ -205,9 +208,9 @@ def execute(digest):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     sub = cli.add_subparsers(dest="action", required=True)
-    for a in ("status", "inspect", "correction", "settle"):
+    for a in ("status", "inspect", "correction", "settle", "recovery-scope"):
         sub.add_parser(a)
-    for a in ("amend", "run"):
+    for a in ("amend", "run", "authorize-recovery"):
         sub.add_parser(a).add_argument("--approve", required=True)
     sp = sub.add_parser("propose")
     sp.add_argument("job", choices=policy.JOBS)
