@@ -1,0 +1,253 @@
+{
+  "capacity": 8192,
+  "clocks": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "corpus": "1aa399721187ece35048a13328ca8dadb553302d9110a25ef4d34e7ac2a168b8",
+  "familiar": "810f1f3c8e3107693bb1df7530d1df4fdd69f14f7436059d17b16749ca616c87",
+  "first_record": "4361c78c7ee5253152ccfffbd467cd6af3a9289f80bcae4a2dcd9913ff7a73e6",
+  "host": {
+    "device": "Apple M3 Pro",
+    "mlx": "0.32.5"
+  },
+  "initial": {
+    "bpb": 4.442529298359281,
+    "bytes": 16985,
+    "context": 1024,
+    "depth": 2,
+    "domains": {
+      "narrative": {
+        "bpb": 6.2991108670064015,
+        "bytes": 2403,
+        "labels": 1024,
+        "nll": 10492.0048828125
+      },
+      "prose": {
+        "bpb": 3.251411719002442,
+        "bytes": 4653,
+        "labels": 1024,
+        "nll": 10486.498046875
+      },
+      "python": {
+        "bpb": 4.810419923752625,
+        "bytes": 3134,
+        "labels": 1023,
+        "nll": 10449.787109375
+      },
+      "science": {
+        "bpb": 4.4374324421153135,
+        "bytes": 3412,
+        "labels": 1024,
+        "nll": 10494.6083984375
+      },
+      "technical": {
+        "bpb": 4.426367856092068,
+        "bytes": 3383,
+        "labels": 1024,
+        "nll": 10379.46484375
+      }
+    },
+    "seconds": 0.3641861249998328,
+    "split": "dev"
+  },
+  "instruction": "67b8ca4f955afaf8179b25750fc8366c642e198b9f5b1bb5c34f0f0daa44b371",
+  "inventory": {
+    "groups": {
+      "auxiliary": 34560,
+      "embedding": 12582912,
+      "event": 19671903,
+      "muon": 66650112
+    },
+    "leaves": 214,
+    "parameters": 98939487,
+    "state_bytes": 920673444
+  },
+  "material": "c6c4e05bbe35a2df5314ba21ea835f1b607d8839d6fee64c6cf286363ac6c352",
+  "note": "Fresh finite backward observations. No optimizer application. Timings include device synchronization and first-use compilation on cold shapes.",
+  "observations": [
+    {
+      "cold": true,
+      "context": 1024,
+      "depth": 3,
+      "eighth_labels": 0,
+      "index": 102,
+      "peak": 2812869010,
+      "preclip": 16.537691116333008,
+      "prefix": false,
+      "seconds": 1.248884041000565,
+      "stream": "text"
+    },
+    {
+      "cold": false,
+      "context": 1024,
+      "depth": 3,
+      "eighth_labels": 0,
+      "index": 102,
+      "peak": 2813506566,
+      "preclip": 16.537691116333008,
+      "prefix": false,
+      "seconds": 1.0885363749985117,
+      "stream": "text"
+    },
+    {
+      "cold": true,
+      "context": 2048,
+      "depth": 3,
+      "eighth_labels": 0,
+      "index": 102,
+      "peak": 3912155068,
+      "preclip": 16.844961166381836,
+      "prefix": false,
+      "seconds": 1.6014713750009832,
+      "stream": "text"
+    },
+    {
+      "cold": false,
+      "context": 2048,
+      "depth": 3,
+      "eighth_labels": 0,
+      "index": 102,
+      "peak": 3912055744,
+      "preclip": 16.844961166381836,
+      "prefix": false,
+      "seconds": 1.0807680420002725,
+      "stream": "text"
+    },
+    {
+      "cold": true,
+      "context": 4096,
+      "depth": 3,
+      "eighth_labels": 0,
+      "index": 102,
+      "peak": 2392643566,
+      "preclip": 17.008750915527344,
+      "prefix": false,
+      "seconds": 4.506882333000249,
+      "stream": "text"
+    },
+    {
+      "cold": true,
+      "context": 8192,
+      "depth": 3,
+      "eighth_labels": 0,
+      "index": 102,
+      "peak": 4258890108,
+      "preclip": 17.0935115814209,
+      "prefix": false,
+      "seconds": 4.7400313329999335,
+      "stream": "text"
+    },
+    {
+      "cold": true,
+      "context": 128,
+      "depth": 1,
+      "eighth_labels": 0,
+      "index": 1,
+      "peak": 2148781521,
+      "preclip": 354.6220703125,
+      "prefix": false,
+      "seconds": 19.639320999998745,
+      "stream": "event"
+    },
+    {
+      "cold": false,
+      "context": 128,
+      "depth": 1,
+      "eighth_labels": 0,
+      "index": 1,
+      "peak": 2148761801,
+      "preclip": 354.6220703125,
+      "prefix": false,
+      "seconds": 0.42384750000201166,
+      "stream": "event"
+    },
+    {
+      "cold": true,
+      "context": 256,
+      "depth": 3,
+      "eighth_labels": 0,
+      "index": 37,
+      "peak": 2882532190,
+      "preclip": 554.8277587890625,
+      "prefix": false,
+      "seconds": 3.954246334000345,
+      "stream": "event"
+    },
+    {
+      "cold": false,
+      "context": 256,
+      "depth": 3,
+      "eighth_labels": 0,
+      "index": 37,
+      "peak": 2882588230,
+      "preclip": 554.8277587890625,
+      "prefix": false,
+      "seconds": 1.0226161660029902,
+      "stream": "event"
+    },
+    {
+      "cold": true,
+      "context": 256,
+      "depth": 3,
+      "eighth_labels": 0,
+      "index": 37,
+      "peak": 2908201013,
+      "preclip": 602.0020141601562,
+      "prefix": true,
+      "seconds": 3.835700249997899,
+      "stream": "event"
+    },
+    {
+      "cold": true,
+      "context": 512,
+      "depth": 3,
+      "eighth_labels": 0,
+      "index": 78,
+      "peak": 2837712328,
+      "preclip": 319.2467041015625,
+      "prefix": false,
+      "seconds": 2.38899154200044,
+      "stream": "event"
+    },
+    {
+      "cold": true,
+      "context": 1024,
+      "depth": 3,
+      "eighth_labels": 0,
+      "index": 352,
+      "peak": 2965670135,
+      "preclip": 737.12451171875,
+      "prefix": false,
+      "seconds": 6.985947083998326,
+      "stream": "event"
+    },
+    {
+      "cold": true,
+      "context": 128,
+      "depth": 3,
+      "eighth_labels": 2,
+      "index": 11,
+      "peak": 2283619004,
+      "preclip": 288.1316833496094,
+      "prefix": false,
+      "seconds": 0.6073754169992753,
+      "stream": "event"
+    },
+    {
+      "cold": true,
+      "context": 1024,
+      "depth": 3,
+      "eighth_labels": 0,
+      "index": 14,
+      "peak": 3032440016,
+      "preclip": 47.98544692993164,
+      "prefix": false,
+      "seconds": 1.0509821250016103,
+      "stream": "instruction"
+    }
+  ],
+  "peak": 4258890108
+}

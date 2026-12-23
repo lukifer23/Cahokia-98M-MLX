@@ -214,7 +214,7 @@ class Session:
                 )
             if not record["on_ac"] and record["battery_percent"] <= 27:
                 self.pause = "low battery"
-            if training and self.resources.strikes:
+            if training and self.resources.strikes >= 2:
                 self.pause = "resource warning"
         if stop:
             raise RuntimeError(stop)

@@ -2,7 +2,7 @@
 
 ## IV Assembly
 
-[Fresh natural and instruction corpus](iv-corpus.json) · [Sources, vocabulary and ordering](../iv/DATA.md). Check the public aggregate and reproduce its deterministic schedule with `uv run --frozen python -m scripts.iv_material_report`.
+[Procedural pool and shortcut measurements](iv-events.json) · [Initial engineering measurements](iv-engineering.json) · [Fresh natural and instruction corpus](iv-corpus.json) · [Sources, vocabulary and ordering](../iv/DATA.md). Check the public aggregate and reproduce its deterministic schedule with `uv run --frozen python -m scripts.iv_material_report`.
 
 [Storage reclamation](iv-storage-retirement.json) · [Scope and limitations](../iv/BUILD.md#retirement-and-fresh-inputs) · [III.3 operator retirement](iii-compositional-retirement.json)
 

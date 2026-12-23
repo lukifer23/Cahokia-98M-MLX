@@ -4,6 +4,24 @@
 
 **Active campaign.** Operator authorization was received December 23, 2026 at 03:20:43 UTC. The IV ceiling is 604,800 charged seconds through January 6, 2027 at 03:20:43 UTC. [III was retired](../iii/COMPOSITIONAL.md) before completion. Its balances and private assets confer no authority or prerequisite. The [original migration proposal](https://github.com/lukifer23/Cahokia-98M-MLX/blob/5ac96df5ec795e3e2ca1eb5599baa7a68352965f/docs/iv/BUILD.md) was cancelled.
 
+## Current execution
+
+Status comes from `python -m cahokia.iv.campaign` under the frozen environment. The [material](DATA.md#the-procedural-pool), [initial native observations](../figures/iv-engineering.json) and [full-size export test](../../tests/iv/integration.py) cover preparation. The test reloads the fresh model with all optimizer clocks at zero and exercises the CLI in a new process. It does not establish answer quality. Check the private ledger and committed head for actual progress. The latest public observation may be older.
+
+Use the verified interpreter and a **clean detached checkout of the lineage revision**. From that checkout with the original private artifact home, these commands inspect and run the trajectory. `PYTHON` must be the absolute path to the frozen Python 3.12 interpreter. The owner records the package versions and lockfile identity. Never change a running checkout or install into its environment.
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$PWD:$PWD/src"
+"$PYTHON" -m cahokia.iv.campaign
+caffeinate -i "$PYTHON" -u -m cahokia.iv.run
+```
+
+The last command is also the resume command, only after the supervisor, global and IV locks are free and the resource issue has cleared. Inspect the recorded supervisor and worker PIDs, process command lines and checkout. Send SIGTERM to the verified live supervisor for a managed stop. The worker completes its optimizer boundary and publishes before exit when resources permit. Never remove a lock or kill a writer. With a power or pressure warning inspect both the last observation and current readings. An unplugged adapter alone causes no stop. On battery a reading at or below 27% requests a save. The existing 25% hard guard remains. Two consecutive pressure, swap or thermal warnings request a managed landing ahead of the sustained guard.
+
+[The supervisor](../../src/cahokia/iv/run.py) runs one child at a time. A clean restart follows update 32. The first 512 updates count toward the trajectory. Qualification checks finite active gradients, the direct gain and downstream projection, frozen event state over text, real learning, and the restored next microbatch. It selects a single natural target from the measured text and event times, including a conservative allowance for later shapes and overhead. Pretraining keeps 34 hours reserved for reviews, recovery, supervised work and delivery. The supervisor advances on durable boundaries only. An unexpected exit requires inspection of status, ledger, journal and head. No score selects a rolling generation.
+
+[Pretraining and supervised endpoints](../../src/cahokia/iv/delivery.py) retain independently checked files with hard links for tensor custody. An inference bundle includes its own model, BPE, configuration, fixed program interpreter, Python source and lockfile. From a verified bundle use `PYTHONPATH="$PWD/src" "$PYTHON" -m cahokia.iv --interactive` or pass one quoted prompt. Add `--trace`, `--depth 1`, `--utc` and `--elapsed` in seconds as needed. `--complete` requests plain text continuation. No host wall time enters the model. Keep bundles and output private.
+
 ## Retirement and fresh inputs
 
 The [III closure](../figures/iii-compositional-retirement.json) reports a managed boundary at 55,494 with zero unsaved work. The public replay checked historical aggregates, including the first model's factorial bits per byte, II reports and the III training and retirement figures. Custody checks ran before cleanup. Historical private checkpoints can no longer be restored or rescored, including the revised 40,783 fallback. Only use published observations for old-model comparisons.
@@ -73,7 +91,9 @@ Use teacher-forced verified returns for reading. Mask the call token from text l
 
 ## Feasibility on an 18 GB M3 Pro
 
-Use native MLX and Metal on either power source. The [III.2 reference](../iii/DELIBERATION_TRAINING.md) sustained 3,246 synchronized and 3,168 charged natural targets/s with one event per ten updates. Its mean warm application took 1.18054 seconds for text and 0.73019 seconds for an event. The [thirteenth III.3 block](../figures/iii-compositional-progress.json) measured 3,235 synchronized targets/s. Interruptions and replay increase the cost per unique target. None of these numbers measures Assembly.
+Use native MLX and Metal on either power source. [Real native backward checks](../figures/iv-engineering.json) reached 8,192 natural and 1,024 structured positions. The maximum measured MLX allocation was 4,258,890,108 bytes. The 128-position event shape took 19.639 s at first use and 0.424 s on the second call. The depth-three 1,024-position text update's gradient took 1.089 s warm. These are synchronized gradients before applying an optimizer. Longer contexts retain 4,096 scored labels with recomputation above 2,048. The longest shape adds the preceding 4,096 inputs from the same work. Training and effective context remain separate questions.
+
+The [III.2 reference](../iii/DELIBERATION_TRAINING.md) sustained 3,246 synchronized and 3,168 charged natural targets/s with one event per ten updates. Its mean warm application took 1.18054 seconds for text and 0.73019 seconds for an event. The [thirteenth III.3 block](../figures/iii-compositional-progress.json) measured 3,235 synchronized targets/s. Interruptions and replay increase the cost per unique target. None of these numbers measures Assembly.
 
 Set the trajectory from real post-compilation measurements. Initially reserve 12 hours for corpus and engineering, two for hardware qualification, 120 for pretraining, eight for interim assessment and recovery, 12 for supervised post-training and 14 for export, final review and contingency. Charge failures and repeated work. Preserve assessment and post-training capacity when adjusting allocations. An average of 2,315 natural targets per charged second would cover a billion labels in 120 hours. This is a planning rate.
 
@@ -94,6 +114,8 @@ Set the trajectory from real post-compilation measurements. Initially reserve 12
 Start with a save every 300 active seconds or 256 applications, whichever comes first. Review the measured save cost and the frequency of unsaved losses before adjusting. Separate power-source telemetry from the managed low-charge landing and hard resource guards.
 
 ## Evaluation and delivery
+
+Use [strict scoring](../../src/cahokia/iv/scoring.py) on the same request, including an exact terminated reply. Only reference and structurally proven programs receive computational credit. Keep unresolved finite agreement and counterexamples separate. Calibrate a positive scalar temperature on the 128 calibration worlds, maximizing recall within a 2% false-call cap with ties toward fewer calls. Report default and calibrated behavior. Use 2,000 whole-world resamples within families. The main review flags a joint collapse for investigation if pooled BPB has improved less than 2% over initialization, no strict computation succeeds and verified reading is below 5%. A missed final capability target alone cannot trigger this stop. The private blind set opens at final evaluation.
 
 Inspect progress at 10%, the earlier of 283M targets and 40%, 70%, end of pretraining and end of supervised tuning. The second review is the principal scientific continuation decision. Require finite, causally correct optimization and successful recovery for qualification. Judge semantic skill later.
 
