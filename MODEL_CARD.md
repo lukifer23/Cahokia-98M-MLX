@@ -6,6 +6,8 @@
 
 **First development review, 10% of planned natural exposure.** [At update 30,683](docs/iv/REVIEW.md#opening-results), the model solved 10/111 calculations autonomously with proof. It gave 60/111 exact numerical lookups without calling and made 4/121 unnecessary calls. It read 135/135 verified returns correctly. It also repeated all 87 incorrect results from its own selected programs. No versioned calculation or complete clock transition succeeded in the eligible subsets. The study has yet to establish instruction following, useful context length or generalization beyond development. These weights are unsuitable for decisions that depend on a correct answer.
 
+**Record matching remains unreliable.** The opening assignment and predecessor probes each passed 176/176 requests without revisions and 0/48 with revisions. Both probes score the entire request. The [follow-up audit](docs/iv/REVIEW.md#matching-records) through 58,630 found weak pair probabilities despite active optimizer state. No later autonomous replies have been scored.
+
 The [inference CLI](docs/export.md#cahokia-iv) handles one request at a time with explicit optional clocks. Numerical inputs are limited to unambiguous signed 32-bit integers. Unsupported quantities or more than 32 mentions make the numeric list unavailable. A successful execution can still use a wrong value or operation. The private export awaits endpoint testing.
 
 ## III.3 operator retirement

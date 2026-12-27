@@ -196,6 +196,16 @@ def forecast(d, extended):
     return dict(
         position=d["position"],
         generation=d["generation"],
+        **(
+            dict(
+                elapsed_training_seconds=sum(b["elapsed"] for b in d["blocks_of_400"]["windows"])
+                + (d["blocks_of_400"]["partial"] or {}).get("elapsed", 0),
+                elapsed_campaign_seconds=instant - AUTHORITY["received"],
+                wall_margin_at_registered_cost=wall - RESERVE - planning,
+            )
+            if "windows" in d["blocks_of_400"]
+            else {}
+        ),
         extended=extended,
         phase_plan=plan,
         prices=pricing,

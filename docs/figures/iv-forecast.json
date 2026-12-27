@@ -1,7 +1,9 @@
 {
-  "active_remaining": 565396.2879597933,
-  "charged_campaign_through_heartbeat": 2790.838789192997,
-  "charged_training_through_heartbeat": 3063.26272301582,
+  "active_remaining": 531965.4273067113,
+  "charged_campaign_through_heartbeat": 2833.9526184797605,
+  "charged_training_through_heartbeat": 2978.0978766206613,
+  "elapsed_campaign_seconds": 342369.6786661148,
+  "elapsed_training_seconds": 337957.54440927505,
   "extended": {
     "3/1": 26,
     "3/2": 59,
@@ -11,11 +13,11 @@
     "4/3": 22
   },
   "generated_prefix_updates": 0,
-  "generation": "867b7e031ed0791df57a004f2a9b3e18ade58350398810d70518bf4d116dffda",
-  "health_seconds": 5.543604831986158,
-  "heartbeat_offset_seconds": 0.004124879837036133,
-  "minimum_future_targets_per_second": 2234.160192533776,
-  "outside_synchronized_steps": 420.0118896688364,
+  "generation": "906d05d5bb572cfc9dea8992d8d34c036b19b2fb5412b1676bc6a5b12b999005",
+  "health_seconds": 10.79665962400395,
+  "heartbeat_offset_seconds": 61.39321804046631,
+  "minimum_future_targets_per_second": 2181.0540940289034,
+  "outside_synchronized_steps": 851.2418061466597,
   "phase_plan": [
     {
       "event_fraction": 0.12498981504114723,
@@ -164,241 +166,256 @@
       "text": 29533
     }
   ],
-  "position": 30683,
+  "position": 58630,
   "preceding_context_tokens": 0,
-  "prefix_break_even_extra_seconds": 6.151296934574665,
-  "pretraining_seconds": 442996.28795979335,
+  "prefix_break_even_extra_seconds": 5.339527455156276,
+  "pretraining_seconds": 409565.4273067113,
   "prices": {
     "event/1024/depth-1": {
       "observed": null,
-      "seconds": 5.48382540002884,
+      "seconds": 5.416606458781846,
       "source": "cold gradient"
     },
     "event/1024/depth-1/generated-prefix": {
       "observed": null,
-      "seconds": 5.48382540002884,
+      "seconds": 5.416606458781846,
       "source": "prefix sensitivity"
     },
     "event/1024/depth-2": {
       "observed": null,
-      "seconds": 6.5592271963745,
+      "seconds": 6.536945303724979,
       "source": "cold gradient"
     },
     "event/1024/depth-2/generated-prefix": {
       "observed": null,
-      "seconds": 6.5592271963745,
+      "seconds": 6.536945303724979,
       "source": "prefix sensitivity"
     },
     "event/1024/depth-3": {
       "observed": null,
-      "seconds": 7.265105331438733,
+      "seconds": 7.269559645647265,
       "source": "cold gradient"
     },
     "event/1024/depth-3/generated-prefix": {
       "observed": null,
-      "seconds": 7.265105331438733,
+      "seconds": 7.269559645647265,
       "source": "prefix sensitivity"
     },
     "event/128/depth-1": {
       "observed": {
-        "cold": 0.7733804443341796,
-        "cold_count": 3,
-        "warm": 0.7118226987084483,
-        "warm_count": 847
+        "cold": 0.7627270937518915,
+        "cold_count": 4,
+        "warm": 0.7150019139267495,
+        "warm_count": 1612
       },
-      "seconds": 0.7118226987084483,
+      "seconds": 0.7150019139267495,
       "source": "production"
     },
     "event/128/depth-1/generated-prefix": {
       "observed": null,
-      "seconds": 0.7118226987084483,
+      "seconds": 0.7150019139267495,
       "source": "prefix sensitivity"
     },
     "event/128/depth-2": {
       "observed": {
-        "cold": 0.835180263666795,
-        "cold_count": 3,
-        "warm": 0.8012209473317363,
-        "warm_count": 1691
+        "cold": 0.8614546457492906,
+        "cold_count": 4,
+        "warm": 0.8091579285913381,
+        "warm_count": 3222
       },
-      "seconds": 0.8012209473317363,
+      "seconds": 0.8091579285913381,
       "source": "production"
     },
     "event/128/depth-2/generated-prefix": {
       "observed": null,
-      "seconds": 0.8012209473317363,
+      "seconds": 0.8091579285913381,
       "source": "prefix sensitivity"
     },
     "event/128/depth-3": {
       "observed": {
-        "cold": 0.9581186246675012,
-        "cold_count": 3,
-        "warm": 0.8599006605613876,
-        "warm_count": 839
+        "cold": 0.9426139997503924,
+        "cold_count": 4,
+        "warm": 0.870728628413876,
+        "warm_count": 1597
       },
-      "seconds": 0.8599006605613876,
+      "seconds": 0.870728628413876,
       "source": "production"
     },
     "event/128/depth-3/generated-prefix": {
       "observed": null,
-      "seconds": 0.8599006605613876,
+      "seconds": 0.870728628413876,
       "source": "prefix sensitivity"
     },
     "event/256/depth-1": {
       "observed": {
-        "cold": 1.0151907920007943,
-        "cold_count": 1,
-        "warm": 0.9894800991294822,
-        "warm_count": 108
+        "cold": 1.017921667000337,
+        "cold_count": 2,
+        "warm": 0.9923258101311173,
+        "warm_count": 442
       },
-      "seconds": 0.9894800991294822,
+      "seconds": 0.9923258101311173,
       "source": "production"
     },
     "event/256/depth-1/generated-prefix": {
       "observed": null,
-      "seconds": 0.9894800991294822,
+      "seconds": 0.9923258101311173,
       "source": "prefix sensitivity"
     },
     "event/256/depth-2": {
       "observed": {
-        "cold": 1.1748871660020086,
-        "cold_count": 1,
-        "warm": 1.1542367173783818,
-        "warm_count": 222
+        "cold": 1.181148583000322,
+        "cold_count": 2,
+        "warm": 1.180273421074493,
+        "warm_count": 890
       },
-      "seconds": 1.1542367173783818,
+      "seconds": 1.180273421074493,
       "source": "production"
     },
     "event/256/depth-2/generated-prefix": {
       "observed": null,
-      "seconds": 1.1542367173783818,
+      "seconds": 1.180273421074493,
       "source": "prefix sensitivity"
     },
     "event/256/depth-3": {
       "observed": {
-        "cold": 1.3130644579978252,
-        "cold_count": 1,
-        "warm": 1.2732840427758267,
-        "warm_count": 116
+        "cold": 1.3336977289964125,
+        "cold_count": 2,
+        "warm": 1.2930016516904066,
+        "warm_count": 456
       },
-      "seconds": 1.2732840427758267,
+      "seconds": 1.2930016516904066,
       "source": "production"
     },
     "event/256/depth-3/generated-prefix": {
       "observed": null,
-      "seconds": 1.2732840427758267,
+      "seconds": 1.2930016516904066,
       "source": "prefix sensitivity"
     },
     "event/512/depth-1": {
       "observed": null,
-      "seconds": 2.0590036509279,
+      "seconds": 2.0389477879174986,
       "source": "cold gradient"
     },
     "event/512/depth-1/generated-prefix": {
       "observed": null,
-      "seconds": 2.0590036509279,
+      "seconds": 2.0389477879174986,
       "source": "prefix sensitivity"
     },
     "event/512/depth-2": {
       "observed": null,
-      "seconds": 2.4267599142993443,
+      "seconds": 2.422071220225525,
       "source": "cold gradient"
     },
     "event/512/depth-2/generated-prefix": {
       "observed": null,
-      "seconds": 2.4267599142993443,
+      "seconds": 2.422071220225525,
       "source": "prefix sensitivity"
     },
     "event/512/depth-3": {
       "observed": null,
-      "seconds": 2.6681497894408466,
+      "seconds": 2.672604103649378,
       "source": "cold gradient"
     },
     "event/512/depth-3/generated-prefix": {
       "observed": null,
-      "seconds": 2.6681497894408466,
+      "seconds": 2.672604103649378,
       "source": "prefix sensitivity"
     },
     "text/1024/depth-1": {
       "observed": {
-        "cold": 1.053949236000335,
-        "cold_count": 3,
-        "warm": 1.044688034043734,
-        "warm_count": 6712
+        "cold": 1.0512579790001837,
+        "cold_count": 4,
+        "warm": 1.0448571844430885,
+        "warm_count": 8051
       },
-      "seconds": 1.044688034043734,
+      "seconds": 1.0448571844430885,
       "source": "production"
     },
     "text/1024/depth-2": {
       "observed": {
-        "cold": 1.443627583665754,
-        "cold_count": 3,
-        "warm": 1.2040763638288325,
-        "warm_count": 13419
+        "cold": 1.4028142814986495,
+        "cold_count": 4,
+        "warm": 1.2041817070954557,
+        "warm_count": 16107
       },
-      "seconds": 1.2040763638288325,
+      "seconds": 1.2041817070954557,
       "source": "production"
     },
     "text/1024/depth-3": {
       "observed": {
-        "cold": 1.3963472920004278,
-        "cold_count": 3,
-        "warm": 1.3561498471880602,
-        "warm_count": 6708
+        "cold": 1.3900921877502697,
+        "cold_count": 4,
+        "warm": 1.3562767708187526,
+        "warm_count": 8047
       },
-      "seconds": 1.3561498471880602,
+      "seconds": 1.3562767708187526,
       "source": "production"
     },
     "text/2048/depth-1": {
-      "observed": null,
-      "seconds": 1.0396698767699348,
-      "source": "warm gradient"
+      "observed": {
+        "cold": 1.0613975419983035,
+        "cold_count": 1,
+        "warm": 1.0657395730818089,
+        "warm_count": 4542
+      },
+      "seconds": 1.0657395730818089,
+      "source": "production"
     },
     "text/2048/depth-2": {
-      "observed": null,
-      "seconds": 1.1980279387105002,
-      "source": "warm gradient"
+      "observed": {
+        "cold": 1.2556947910052259,
+        "cold_count": 1,
+        "warm": 1.2354571021390268,
+        "warm_count": 9084
+      },
+      "seconds": 1.2354571021390268,
+      "source": "production"
     },
     "text/2048/depth-3": {
-      "observed": null,
-      "seconds": 1.3491184365517643,
-      "source": "warm gradient"
+      "observed": {
+        "cold": 1.4282738749898272,
+        "cold_count": 1,
+        "warm": 1.409128756817066,
+        "warm_count": 4547
+      },
+      "seconds": 1.409128756817066,
+      "source": "production"
     },
     "text/4096/depth-1": {
       "observed": null,
-      "seconds": 3.484809442577567,
+      "seconds": 3.484703593772875,
       "source": "cold gradient"
     },
     "text/4096/depth-2": {
       "observed": null,
-      "seconds": 4.145174223837366,
+      "seconds": 4.146119371598474,
       "source": "cold gradient"
     },
     "text/4096/depth-3": {
       "observed": null,
-      "seconds": 4.7752327275517406,
+      "seconds": 4.777522957193865,
       "source": "cold gradient"
     },
     "text/8192/depth-1": {
       "observed": null,
-      "seconds": 3.6512025620730997,
+      "seconds": 3.650972759889438,
       "source": "cold gradient"
     },
     "text/8192/depth-2": {
       "observed": null,
-      "seconds": 4.345729182273843,
+      "seconds": 4.34660474656853,
       "source": "cold gradient"
     },
     "text/8192/depth-3": {
       "observed": null,
-      "seconds": 5.008381727551425,
+      "seconds": 5.01067195719355,
       "source": "cold gradient"
     }
   },
   "recovery_test_seconds": 15.996502919228078,
-  "registered_cost_to_date": 45233.22502343818,
-  "registered_margin_seconds": 28988.915654361015,
-  "registered_remaining_seconds": 414007.37230543233,
+  "registered_cost_to_date": 85574.75090134922,
+  "registered_margin_seconds": 35899.58087919006,
+  "registered_remaining_seconds": 373665.84642752126,
   "remaining": {
     "event/1024/depth-1": 25,
     "event/1024/depth-1/generated-prefix": 16,
@@ -406,17 +423,17 @@
     "event/1024/depth-2/generated-prefix": 19,
     "event/1024/depth-3": 28,
     "event/1024/depth-3/generated-prefix": 8,
-    "event/128/depth-1": 7461,
+    "event/128/depth-1": 6695,
     "event/128/depth-1/generated-prefix": 2077,
-    "event/128/depth-2": 15056,
+    "event/128/depth-2": 13524,
     "event/128/depth-2/generated-prefix": 4197,
-    "event/128/depth-3": 7542,
+    "event/128/depth-3": 6783,
     "event/128/depth-3/generated-prefix": 2038,
-    "event/256/depth-1": 3353,
+    "event/256/depth-1": 3018,
     "event/256/depth-1/generated-prefix": 943,
-    "event/256/depth-2": 6681,
+    "event/256/depth-2": 6012,
     "event/256/depth-2/generated-prefix": 1784,
-    "event/256/depth-3": 3375,
+    "event/256/depth-3": 3034,
     "event/256/depth-3/generated-prefix": 889,
     "event/512/depth-1": 516,
     "event/512/depth-1/generated-prefix": 165,
@@ -424,12 +441,12 @@
     "event/512/depth-2/generated-prefix": 314,
     "event/512/depth-3": 507,
     "event/512/depth-3/generated-prefix": 167,
-    "text/1024/depth-1": 1340,
-    "text/1024/depth-2": 2689,
-    "text/1024/depth-3": 1340,
-    "text/2048/depth-1": 57863,
-    "text/2048/depth-2": 115801,
-    "text/2048/depth-3": 57897,
+    "text/1024/depth-1": 0,
+    "text/1024/depth-2": 0,
+    "text/1024/depth-3": 0,
+    "text/2048/depth-1": 53320,
+    "text/2048/depth-2": 106716,
+    "text/2048/depth-3": 53349,
     "text/4096/depth-1": 1162,
     "text/4096/depth-2": 2223,
     "text/4096/depth-3": 1109,
@@ -437,35 +454,36 @@
     "text/8192/depth-2": 105,
     "text/8192/depth-3": 63
   },
-  "remaining_labels": 989724672,
+  "remaining_labels": 893284352,
   "reserve": 122400,
-  "review_seconds": 0,
-  "save_seconds": 94.85262991205309,
+  "review_seconds": 21.04869129099825,
+  "save_seconds": 179.13190236509035,
   "scenarios": {
     "0": {
-      "margin_seconds": 78529.6855300786,
-      "seconds": 364466.60242971475,
-      "uninterrupted_utc": "2026-12-27T19:45:56.260065+00:00"
+      "margin_seconds": 68206.5161692428,
+      "seconds": 341358.91113746853,
+      "uninterrupted_utc": "2026-12-31T01:16:11.589804+00:00"
     },
     "1": {
-      "margin_seconds": 65763.3231896938,
-      "seconds": 377232.96477009956,
-      "uninterrupted_utc": "2026-12-27T23:18:42.622405+00:00"
+      "margin_seconds": 55432.62995139463,
+      "seconds": 354132.7973553167,
+      "uninterrupted_utc": "2026-12-31T04:49:05.476022+00:00"
     },
     "3": {
-      "margin_seconds": 40230.59850892413,
-      "seconds": 402765.6894508692,
-      "uninterrupted_utc": "2026-12-28T06:24:15.347086+00:00"
+      "margin_seconds": 29884.857515698182,
+      "seconds": 379680.56979101314,
+      "uninterrupted_utc": "2026-12-31T11:54:53.248457+00:00"
     }
   },
-  "synchronized_targets_per_second": 3099.526184181172,
-  "trained_event_fraction": 0.12498777824854154,
+  "synchronized_targets_per_second": 3015.1290656707347,
+  "trained_event_fraction": 0.1404912161009722,
   "trained_long": {
     "4096": 0,
     "8192": 0
   },
-  "training_charge_after_qualification": 35296.206300541,
-  "training_overhead_factor": 1.0118381818486826,
+  "training_charge_after_qualification": 68706.018262332,
+  "training_overhead_factor": 1.0124345104104147,
   "unpriced_prefix_updates": 12617,
-  "wall_remaining": 1169353.3423650265
+  "wall_margin_at_registered_cost": 371164.47490636393,
+  "wall_remaining": 867230.3213338852
 }

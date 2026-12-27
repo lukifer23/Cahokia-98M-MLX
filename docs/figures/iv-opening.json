@@ -2488,6 +2488,132 @@
       "roots": 1,
       "total": 1
     },
+    "assignment_cohorts": {
+      "revised": {
+        "assignments": {
+          "count": 0,
+          "rate": 0.0,
+          "roots": 12,
+          "total": 48
+        },
+        "first": {
+          "count": 0,
+          "rate": 0.0,
+          "roots": 12,
+          "total": 24
+        },
+        "marker_pair": {
+          "count": 2,
+          "rate": 0.08333333333333333,
+          "roots": 12,
+          "total": 24
+        },
+        "operation": {
+          "count": 5,
+          "rate": 0.20833333333333334,
+          "roots": 12,
+          "total": 24
+        },
+        "pair": {
+          "count": 2,
+          "rate": 0.08333333333333333,
+          "roots": 12,
+          "total": 24
+        },
+        "pair_given_operation": {
+          "count": 0,
+          "rate": 0.0,
+          "roots": 3,
+          "total": 5
+        },
+        "predecessors": {
+          "count": 0,
+          "rate": 0.0,
+          "roots": 12,
+          "total": 48
+        },
+        "retrieval": {
+          "count": 7,
+          "rate": 0.2916666666666667,
+          "roots": 12,
+          "total": 24
+        },
+        "roles": {
+          "count": 9,
+          "rate": 0.1875,
+          "roots": 12,
+          "total": 48
+        },
+        "strict": {
+          "count": 0,
+          "rate": 0.0,
+          "roots": 12,
+          "total": 24
+        }
+      },
+      "unrevised": {
+        "assignments": {
+          "count": 176,
+          "rate": 1.0,
+          "roots": 44,
+          "total": 176
+        },
+        "first": {
+          "count": 18,
+          "rate": 0.20689655172413793,
+          "roots": 44,
+          "total": 87
+        },
+        "marker_pair": {
+          "count": 40,
+          "rate": 0.45977011494252873,
+          "roots": 44,
+          "total": 87
+        },
+        "operation": {
+          "count": 35,
+          "rate": 0.40229885057471265,
+          "roots": 44,
+          "total": 87
+        },
+        "pair": {
+          "count": 36,
+          "rate": 0.41379310344827586,
+          "roots": 44,
+          "total": 87
+        },
+        "pair_given_operation": {
+          "count": 18,
+          "rate": 0.5142857142857142,
+          "roots": 25,
+          "total": 35
+        },
+        "predecessors": {
+          "count": 176,
+          "rate": 1.0,
+          "roots": 44,
+          "total": 176
+        },
+        "retrieval": {
+          "count": 53,
+          "rate": 0.6091954022988506,
+          "roots": 44,
+          "total": 87
+        },
+        "roles": {
+          "count": 63,
+          "rate": 0.3620689655172414,
+          "roots": 44,
+          "total": 174
+        },
+        "strict": {
+          "count": 10,
+          "rate": 0.11494252873563218,
+          "roots": 44,
+          "total": 87
+        }
+      }
+    },
     "clock_pairs": {
       "calculation": {
         "call_changed": {

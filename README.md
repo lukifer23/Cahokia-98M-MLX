@@ -10,9 +10,11 @@
 
 ### Review Assembly
 
+**[Investigation at update 58,630](docs/iv/REVIEW.md#matching-records).** The model has seen 206,409,728 natural labels. The first review's aggregate assignment score hid a complete split. It labeled all versions correctly on 176/176 requests without revisions and 0/48 with revisions. On recent training examples, the auxiliary same-entity score still loses to a constant probability. Verified labels and measured parameter movement narrow the problem. The main review will test whether the writer can use corrected facts.
+
 **First autonomous results.** At [30,683 saved updates](docs/iv/BUILD.md#after-both-warmups) the model had seen 109,969,408 natural labels. It solved **10/111 calculations** with proven programs, gave 60/111 clean numerical lookups, made 4 unnecessary calls on 121 direct requests and read 135/135 supplied results correctly. Of 20 calculations with the right number, counterexamples disproved 10 programs.
 
-**The biggest obstacle is choosing the computation.** The first operation was wrong on 67 of 107 required calls. Of the 40 with the correct operation, only 18 used the correct addresses. The model solved no revised calculations in 24 tries. Supplying the call marker raised strict success to 14/111. The [opening evidence](docs/figures/iv-opening.json) supports continuing the registered trajectory and checking whether those errors persist on the same requests.
+**The biggest obstacle is choosing the computation.** The first operation was wrong on 67 of 107 required calls. Of the 40 with the correct operation, only 18 used the correct addresses. The model solved no revised calculations in 24 tries. Supplying the call marker raised strict success to 14/111. Compare the [opening evidence](docs/figures/iv-opening.json) with the same requests at the main review.
 
 [Illustrated interim study (PDF)](docs/Cahokia-IV-Assembly.pdf) · [Measurements and reproduction](docs/figures/README.md#iv-assembly) · [Operating guide](docs/iv/BUILD.md#current-execution) · [Export and CLI](docs/export.md#cahokia-iv)
 

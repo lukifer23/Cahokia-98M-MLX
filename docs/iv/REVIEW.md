@@ -59,6 +59,31 @@ The model produced 70/121 exact direct answers without calling, including 60/111
 
 **Language and continuity.** At depth two on 227,782 held-out bytes, pooled cost was 1.4825 bits per byte. Python cost was 1.2120 on 44,300 bytes. Match these same bytes at main. Row 42 used 21.05 seconds. Before rotation we verified matching tensor file digests, clocks, cursor and journal across the trained and accepted generations. Row 43 applied the recorded next input at 30,684. See [training cost and optimization](BUILD.md#after-both-warmups).
 
+## Matching records
+
+**An exploratory finding after opening.** Both assignment probes gave 176/224, exactly the success pattern of assuming that no value ever changes. The report retains whole-request correctness. It cannot tell us how often an individual revised occurrence was right. The [development breakdown](../figures/iv-opening.json) splits requests by whether a tracked entity actually occurred again.
+
+| Opening measurement | No revisions, 44 roots | Revisions, 12 roots |
+| --- | ---: | ---: |
+| All original and current flags correct | 176/176 | 0/48 |
+| All predecessors correct | 176/176 | 0/48 |
+| Clean numerical lookup | 53/87 | 7/24 |
+| Correct first operation | 35/87 | 5/24 |
+| Correct first operand pair | 36/87 | 2/24 |
+| Correct pair with the marker supplied | 40/87 | 2/24 |
+| Correct pair when operation was right | 18/35 | 0/5 |
+| Strict autonomous computation | 10/87 | 0/24 |
+
+The two groups contain different tasks. This split cannot isolate the causal effect of changing a fact. Even within the revised requests the errors span operation and address selection. A perfect gate alone would leave both problems.
+
+**Checking the training signal.** Across three [windows of committed work](../figures/iv-health.json), we checked the original pack hashes, matched each training input digest and independently reconstructed occurrence positions, assignments, previous references, versions and first-action roles. All 19,104 presentations and 143,156 pair labels reconciled. This checks consistency with the records, without asserting that every rendering is unambiguous.
+
+From 54,287 through 58,382, only 4,152 of 92,300 eligible pairs referred to the same entity. Their binary cross-entropy was 0.702 nats per pair. A constant 50% prediction costs 0.693. Using only the positive frequency from 2,049–4,096 gives 0.187 on the later labels. Even batches containing no positive pairs averaged 0.705 over 20,368 negatives. These aggregate losses establish poor probability estimates. Ranking would require per-pair scores, which the journal does not retain.
+
+The [pair scorer](../../src/cahokia/iv/memory.py) uses one shared projection and a symmetric dot product without a separate intercept. It contributes to attention alongside a distinct predecessor scorer. The decoder reads the resulting memory. The [identity projection](../figures/iv-binding-motion.json) moved 2.61% relative to its starting norm between 58,130 and 58,382 over 42 event steps. Both AdamW moments were nonzero on all 65,536 entries. The weak probability estimates coexist with active optimization. No evidence here establishes that a bias term would repair retrieval or that clipping killed this pathway.
+
+**At main**, compare the original 12 revised roots directly and report the full development subset separately. Pair the two assignment probes, direct retrieval, first action, marker pairs and strict success. Keep this analysis separate from the frozen decision. If failure persists, determine whether the writer fails despite correct bindings or whether earlier representations fail first. Restarting unchanged would preserve the label imbalance and the same matching objective.
+
 ## Checking an actual review
 
 Use the reporting checkout with the frozen interpreter. Capture the journal and cost reports as described in the [guide](../figures/README.md#iv-assembly). Run `python -m scripts.iv_review opening --progress "$REPORT/iv-progress.json"`, replacing `opening` with `main`, `late` or `pretrained` as appropriate. The script checks the public design, private development seal, executable, generation, review receipt, private trace hash, case identities and recomputed counts. Use `python -m scripts.iv_review opening --check` to reconcile the public arithmetic without private inputs. The private review can use a later authenticated progress capture. In that case, only complete windows ending by the review contribute to the training exposure floor. Keep private traces outside Git.

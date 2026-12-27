@@ -4,6 +4,7 @@ import unittest
 from xml.etree import ElementTree as ET
 
 from scripts.iv_forecast import forecast, RESERVE
+from cahokia.iv.spec import additions
 from scripts.iv_health import validate
 from scripts.iv_review import THRESHOLDS, STAGES, check_report, language
 from scripts.iv_learning import figure
@@ -85,6 +86,51 @@ class Progress(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate(h, d)
 
+    def test_assignment_exposure_and_motion(self):
+        from math import prod
+
+        d = read(FIGURES / "iv-progress.json")
+        h = read(FIGURES / "iv-health.json")
+        m = read(FIGURES / "iv-binding-motion.json")
+        self.assertEqual(m["lineage"], d["lineage"])
+        old, new = m["endpoints"]
+        self.assertEqual(new["event"] - old["event"], 42)
+        if d["position"] == 58630:
+            self.assertEqual(d["previous"], new["generation"])
+        for k, stats in m["components"].items():
+            self.assertEqual(stats["parameters"], prod(additions()[k]))
+            self.assertEqual(stats["nonzero_first"], stats["parameters"])
+            self.assertEqual(stats["nonzero_second"], stats["parameters"])
+            self.assertGreater(stats["net_change_over_weight"], 0)
+            self.assertGreater(stats["second_mean"], 0)
+        first, opening, latest = h["binding_windows"][:3]
+        self.assertEqual(
+            first["labels"]["same"], h["windows"]["first_2048"]["event"]["labels"]["same"]
+        )
+        self.assertEqual(first["first"], 2049)
+        self.assertEqual(opening["last"], 30683)
+        self.assertEqual(latest["last"], new["update"])
+        self.assertEqual((latest["positives"], latest["labels"]["same"]), (4152, 92300))
+        self.assertEqual(latest["repeated_assignments"], 3860)
+        latest["labels"]["version"] += 1
+        with self.assertRaises(ValueError):
+            validate(h, d)
+
+    def test_journal_elapsed_blocks(self):
+        d = read(FIGURES / "iv-progress.json")
+        t = d["blocks_of_400"]
+        slow = t["windows"][131]
+        self.assertEqual(slow["gaps_over_15s"], 95)
+        self.assertGreater(slow["elapsed"], slow["synchronized"])
+        for x in t["windows"][133:135]:
+            self.assertEqual(x["gaps_over_15s"], 0)
+        f = read(FIGURES / "iv-forecast.json")
+        self.assertAlmostEqual(f["elapsed_campaign_seconds"] + f["wall_remaining"], 14 * 86400)
+        self.assertGreater(f["elapsed_training_seconds"], d["application_seconds"])
+        slow["longest_interval"] = 0
+        with self.assertRaises(ValueError):
+            check(d)
+
     def test_cost_from_the_single_schedule(self):
         d = read(FIGURES / "iv-progress.json")
         f = read(FIGURES / "iv-forecast.json")
@@ -134,6 +180,12 @@ class Progress(unittest.TestCase):
         self.assertEqual(auto["numeric_agreement"]["count"], 20)
         self.assertEqual(auto["strict"]["count"], 10)
         self.assertEqual(auto["correct_by_chance"], 10)
+        groups = r["exploratory"]["assignment_cohorts"]
+        for k in ("assignments", "predecessors"):
+            self.assertEqual(groups["revised"][k], dict(count=0, total=48, roots=12, rate=0))
+            self.assertEqual(groups["unrevised"][k], dict(count=176, total=176, roots=44, rate=1))
+        self.assertEqual(groups["revised"]["pair"]["count"], 2)
+        self.assertEqual(groups["revised"]["pair_given_operation"]["count"], 0)
         self.assertEqual(
             r["diagnostics"]["verified"]["count"], r["diagnostics"]["verified"]["total"]
         )

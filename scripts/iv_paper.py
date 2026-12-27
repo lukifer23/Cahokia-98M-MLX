@@ -1,6 +1,7 @@
 """Cahokia IV Assembly. Rebuild the illustrated interim study from public measurements."""
 
 import argparse
+import math
 from datetime import datetime
 from html import escape
 from pathlib import Path
@@ -541,7 +542,7 @@ def performance(d, eng):
         header(
             "Systems · native Metal",
             "The cost of one trajectory",
-            "We measure the whole mixed optimizer loop on a single Apple M3 Pro. The numerator includes only natural targets. The synchronized denominator includes both streams.",
+            "We count natural targets over the entire mixed optimizer loop on a single M3 Pro. Synchronized time includes both streams. Elapsed time also includes sleep.",
         )
         + stats(
             (f"{d['targets_per_second']:,.0f}", "Synchronized targets/s"),
@@ -561,7 +562,7 @@ def performance(d, eng):
             f"We clip the active gradient at unit norm. Of {d['text']['applications']:,} text and {d['events']['applications']:,} event updates, {d['text']['clipped']:,} and {d['events']['clipped']:,} clipped respectively. Event multipliers averaged {d['events']['mean_clip']:.3f}. Natural updates leave the event optimizer untouched. The direct readout gain received a gradient on its first event and its downstream projection on the second.",
         )
         + p(
-            f"Before training we ran backward checks through 8,192 natural positions and 1,024 structured positions with peak allocation {eng['peak'] / 2**30:.2f} GiB. Those checks used no optimizer step. The table shows the shapes actually trained so far."
+            f"Backward checks through 8,192 text and 1,024 structured positions peaked at {eng['peak'] / 2**30:.2f} GiB. In training, block 52,401–52,800 had {h['windows'][131]['gaps_over_15s']} journal gaps over 15 seconds. Speed recovered to {h['windows'][134]['labels'] / h['windows'][134]['synchronized']:,.0f}/s by the block ending at 54,000."
         )
         + note(
             f"<strong>Recovery.</strong> Two verified generations rotate after 256 updates or 300 active seconds. Only the committed cursor advances exposure. Abandoned attempts remain charged. Through this checkpoint, {d['abandoned']:,} journaled applications fall outside the committed chain."
@@ -640,7 +641,7 @@ def outlook(d):
         header(
             "Planning · single trajectory",
             "How much time is left?",
-            f"The training ledger covers the saved generation and {f['heartbeat_offset_seconds']:.1f} additional seconds by wall time. Counting only committed labels makes the inclusive rates conservative.",
+            f"Through the ledger heartbeat, {f['elapsed_campaign_seconds'] / 3600:.2f} hours passed and {d['ledger']['campaign_seconds'] / 3600:.2f} were charged. Sleep consumes the elapsed window. The heartbeat covers {f['heartbeat_offset_seconds']:.1f} seconds beyond the save.",
         )
         + stats(
             (f"{f['charged_training_through_heartbeat']:,.0f}", "Charged training targets/s"),
@@ -851,6 +852,74 @@ def opening_diagnosis(report):
     )
 
 
+def assignment_result(report, d):
+    windows = read(FIGURES / "iv-health.json")["binding_windows"]
+    motion = read(FIGURES / "iv-binding-motion.json")
+    a, b = motion["endpoints"]
+    require(motion["lineage"] == d["lineage"] and b["update"] == windows[2]["last"])
+    cohorts = report["exploratory"]["assignment_cohorts"]
+    revised, untouched = cohorts["revised"], cohorts["unrevised"]
+    identity = motion["components"]["binding.identity"]
+    early, opening, recent = windows[:3]
+    n = recent["labels"]["same"]
+    prior = early["positives"] / early["labels"]["same"]
+    p = recent["positives"] / n
+    cost = -p * math.log(prior) - (1 - p) * math.log1p(-prior)
+    comparisons = [
+        ("All version flags correct", "assignments"),
+        ("All previous references correct", "predecessors"),
+        ("Clean numerical lookups", "retrieval"),
+        ("First operation correct", "operation"),
+        ("First pair correct", "pair"),
+        ("Pair with supplied marker", "marker_pair"),
+        ("Strict calculation", "strict"),
+    ]
+    return (
+        header(
+            "Follow-up · opening review and later training",
+            "A shortcut in the assignment score",
+            f"Assuming no value changes passes exactly the same {fraction(report['dev']['autonomous']['assignments'])} requests as the version probe. Each success requires every flag to be correct.",
+        )
+        + table(
+            ("Opening development measure", "No revisions", "With revisions"),
+            [(name, fraction(untouched[k]), fraction(revised[k])) for name, k in comparisons],
+            "compact",
+        )
+        + caption(
+            f"The groups contain {untouched['assignments']['roots']} and {revised['assignments']['roots']} worlds. They include different tasks. Their difference cannot isolate the effect of editing a fact."
+        )
+        + topic(
+            "Do the labels reach the right positions?",
+            f"Across {sum(w['presentations'] for w in windows[:3]):,} training presentations, we matched the packed inputs to the committed work and independently reconstructed the masks for {sum(w['labels']['same'] for w in windows[:3]):,} occurrence pairs, along with versions, predecessors and first-action roles. They agreed. "
+            + source("iv-health", "Training audit"),
+        )
+        + table(
+            ("Update window", "Same entity", "Pair loss", "Version loss"),
+            [
+                (
+                    f"{w['first']:,}–{w['last']:,}",
+                    ratio(w["positives"], w["labels"]["same"]),
+                    f"{w['losses']['same']:.3f}",
+                    f"{w['losses']['version']:.3f}",
+                )
+                for w in (early, opening, recent)
+            ],
+            "compact",
+        )
+        + caption(
+            f"Mean loss in nats per eligible binary label. In the third window, {p:.2%} of pairs matched. Using only the first window’s rate of {prior:.1%} as a constant prediction costs {cost:.3f} nats. Predicting 50% costs {math.log(2):.3f}. Pair rankings are unavailable."
+        )
+        + topic(
+            "A moving projection can still make poor predictions",
+            f"From {a['update']:,} to {b['update']:,}, the net change in the identity projection was {identity['net_change_over_weight']:.2%} of its initial norm across {b['event'] - a['event']} event steps. Both optimizer moments were active on all {identity['parameters']:,} elements. A separate head predicts previous mentions. "
+            + source("iv-binding-motion", "Checkpoint measurements"),
+        )
+        + note(
+            "<strong>Decision.</strong> Reassess the same revisions at main. Weak matching probabilities alone cannot establish why the writer failed."
+        )
+    )
+
+
 def reproducibility(d):
     extra = read(FIGURES / "iv-practical-extra.json")
     require(
@@ -986,6 +1055,7 @@ def manuscript(d):
         ("Evaluation", evaluation(events)),
         ("Autonomous results", opening_result(opening)),
         ("Development diagnostics", opening_diagnosis(opening)),
+        ("Record matching", assignment_result(opening, d)),
         ("Interpretation", reproducibility(d)),
     ]
     return typeset(pages, d)

@@ -381,7 +381,56 @@ def subset(data, panel, limit):
     return metrics
 
 
-def inspection(data):
+def revision_breakdown(data, panel, limit):
+    """Score revised worlds separately. A null predecessor everywhere passes all untouched ones."""
+    groups = defaultdict(list)
+    for s in data["scores"]:
+        if s["root"] >= limit:
+            continue
+        c = panel[key(s)]
+        entities = [v for v in c.entities if v < 50]
+        changed = len(entities) > len(set(entities))
+        if c.changed != changed or s["versioned"] != changed:
+            raise ValueError("assignment history disagreement")
+        if (s["predecessors"] is not None) != bool(entities) or (
+            s["assignments"] is not None
+        ) != bool(entities):
+            raise ValueError("wrong assignment cohort")
+        if entities:
+            groups["revised" if changed else "unrevised"].append(s)
+    result = {}
+    for group, records in groups.items():
+        calculations = [s for s in records if s["needed"]]
+        lookup = [s for s in records if s["direct"] and not s["needed"]]
+        result[group] = dict(
+            assignments=sample(records, "assignments"),
+            predecessors=sample(records, "predecessors"),
+            roles=sample([s for s in records if s["named_role"] is not None], "named_role"),
+            retrieval=sample(lookup, "clean"),
+            operation=sample(calculations, "opcode"),
+            pair=sample(calculations, "addresses"),
+            marker_pair=sample(calculations, "marker_pair"),
+            first=sample(calculations, "first"),
+            strict=sample(calculations, "strict"),
+            pair_given_operation=sample([s for s in calculations if s["opcode"]], "addresses"),
+        )
+    return result
+
+
+def revised_changes(left, right):
+    base = left["scores"]
+    overlap = [s for s in right["scores"] if s["root"] < STAGES["opening"] and s["versioned"]]
+    required = [s for s in overlap if s["needed"]]
+    measures = {k: paired(base, overlap, k) for k in ("assignments", "predecessors", "named_role")}
+    measures["retrieval"] = paired(
+        base, [s for s in overlap if s["direct"] and not s["needed"]], "clean"
+    )
+    for k in ("opcode", "addresses", "marker_pair", "first", "strict"):
+        measures[k] = paired(base, required, k)
+    return measures
+
+
+def inspection(data, panel):
     """Exploratory follow-up to the opening review. No effect on the predeclared decision."""
     signed = data["scores"]
     needed = [s for s in signed if s["needed"]]
@@ -391,6 +440,7 @@ def inspection(data):
         wording[s["wording"]].append(s)
     timed = data["temporal"]
     return dict(
+        assignment_cohorts=revision_breakdown(data, panel, STAGES[data["record"]["name"]]),
         clock_pairs={
             task: {
                 field: sample([s for s in timed if s["needed"] == need], field)
@@ -569,12 +619,16 @@ def review(name, d):
         seconds=r["seconds"],
         peak=r["peak"],
         diagnostics=sample_all,
-        exploratory=inspection(data),
+        exploratory=inspection(data, panel),
         screen=flags(sample_all),
     )
     if name in ("main", "late"):
         earlier = read_review("opening", panel, d)
         paired_changes = trend(earlier, data)
+        result["exploratory"]["assignment_overlap"] = revision_breakdown(
+            data, panel, STAGES["opening"]
+        )
+        result["exploratory"]["assignment_changes"] = revised_changes(earlier, data)
         delta = language(earlier["record"]["language"], r["language"])
         common = subset(data, panel, 64)
         result.update(shared_roots=common, versus_opening=paired_changes, relative_bpb_change=delta)
@@ -670,6 +724,26 @@ def check_report(report):
                     for k in ("count", "total")
                 )
             )
+    cohorts = x["assignment_cohorts"]
+    for k in ("assignments", "predecessors"):
+        for field in ("count", "total"):
+            require(sum(g[k][field] for g in cohorts.values()) == auto[k][field])
+    for g in cohorts.values():
+        require(g["assignments"]["total"] == g["predecessors"]["total"])
+        require(g["pair_given_operation"]["total"] == g["operation"]["count"])
+        require(g["pair_given_operation"]["count"] == g["first"]["count"])
+        require(g["first"]["count"] <= g["pair"]["count"] <= g["strict"]["total"])
+    require(all(cohorts["revised"]["strict"][k] == v for k, v in auto["correction"].items()))
+    if "assignment_changes" in x:
+        original = read(FIGURES / "iv-opening.json")["exploratory"]["assignment_cohorts"]["revised"]
+        current = x["assignment_overlap"]["revised"]
+        for field, change in x["assignment_changes"].items():
+            metric = {"named_role": "roles", "addresses": "pair", "opcode": "operation"}.get(
+                field, field
+            )
+            require(change["n"] == original[metric]["total"] == current[metric]["total"])
+            require(change["left"] == original[metric]["count"])
+            require(change["right"] == current[metric]["count"])
     require(auto["correct_by_chance"] == x["correct_number_disproved"])
     require(x["programs_equal_when_called"]["total"] == auto["recall"]["count"])
     for label, r in x["instructions"].items():

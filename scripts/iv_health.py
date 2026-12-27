@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 
 from cahokia.iv.spec import inventory, MODEL, GROUPS
-from scripts.iv_progress import FIGURES, Window, check, measurement, read
+from scripts.iv_progress import FIGURES, Window, check, checked, measurement, read
 
 SHARED = 1024
 BOTH = 2048  # Event application 256, checked against the committed clocks.
@@ -167,8 +167,112 @@ def event_tail(norms, peak):
     )
 
 
+def check_assignment_masks(examples, batch):
+    """Independent all-pairs construction on packed occurrence IDs, never supplied to the model."""
+    order = np.arange(32)
+    ids = np.full((len(examples), 32), 50, dtype=np.int32)
+    roles = np.full((len(examples), 3), -1, dtype=np.int32)
+    for i, row in enumerate(examples):
+        n = len(row.entities)
+        spans = row.request.extraction.spans
+        if (
+            n != len(spans)
+            or any(
+                s.index != j or s.token_end - 1 != batch["prompt"]["at"][i, j]
+                for j, s in enumerate(spans)
+            )
+            or not np.array_equal(batch["prompt"]["known"][i, :32], order < n)
+        ):
+            raise ValueError("unaligned occurrence")
+        ids[i, :n] = row.entities
+        if row.direct >= 0:
+            roles[i, 0] = row.direct
+        if row.program:
+            op, a, b = row.program[0]
+            roles[i, 1] = a if a < 32 else -1
+            roles[i, 2] = b if b < 32 and op != 1 else -1
+
+    live = ids < 50
+    eligible = live[:, :, None] & live[:, None, :] & (order[None, :] < order[:, None])
+    same = np.where(eligible, ids[:, :, None] == ids[:, None, :], -1)
+    prior = np.max(np.where(same == 1, order, -1), axis=-1)
+    previous = np.where(live, np.where(prior < 0, 32, prior), -1)
+    original = ~np.any(same == 1, axis=-1)
+    current = ~np.any(same == 1, axis=1)
+    version = np.where(live[:, :, None], np.stack((original, current), -1), -1)
+    for name, values in (
+        ("same", same),
+        ("previous", previous),
+        ("version", version),
+        ("role", roles),
+    ):
+        if not np.array_equal(values, batch[name]):
+            raise ValueError(f"assignment mask mismatch: {name}")
+    return int(np.sum(same == 1)), int(np.sum(prior >= 0))
+
+
+def check_binding(rows, material):
+    """Audit a small range of committed training events without a forward pass."""
+    from hashlib import sha256
+    from cahokia.iii.config import canonical
+    from cahokia.iv.batch import supervision
+    from cahokia.iv.campaign import file_hash
+    from cahokia.iv.material import event_batch, location, PACK
+    from cahokia.iv.schedule import Work
+
+    observed = Window()
+    files = set()
+    pos = repeats = negatives_only = 0
+    negative_loss = 0.0
+    for r in rows:
+        item = Work(
+            r["stream"],
+            r["phase"],
+            r["index"],
+            r["depth"],
+            r["context"],
+            "prefix_action" in r["counts"],
+        )
+        key = f"phase-{item.phase}-{item.index // PACK:04}.pack"
+        if key not in files:
+            if file_hash(location() / key) != material["files"][key]:
+                raise ValueError("changed event pack")
+            files.add(key)
+        examples = event_batch(item.phase, item.index)
+        h = sha256(canonical([item.identity, material["corpus"]]))
+        h.update(canonical([example.record() for example in examples]))
+        batch, counts = supervision(examples, item.context, depth=item.depth)
+        if h.hexdigest() != r["work"] or any(r["counts"][k] != v for k, v in counts.items()):
+            raise ValueError("different committed work or supervised counts")
+        pairs, changed = check_assignment_masks(examples, batch)
+        pos += pairs
+        repeats += changed
+        if not pairs and counts["same"]:
+            negatives_only += counts["same"]
+            negative_loss += counts["same"] * r["losses"]["same"]
+        observed.observe(r)
+    summary = observed.summary()
+    keys = ("same", "previous", "version", "role")
+    return dict(
+        event_updates=observed.rows,
+        packs=len(files),
+        presentations=observed.labels["presentations"],
+        positives=pos,
+        repeated_assignments=repeats,
+        all_negative_pairs=negatives_only,
+        all_negative_loss=negative_loss / negatives_only if negatives_only else None,
+        labels={k: observed.labels[k] for k in keys},
+        losses={k: summary["losses"][k] for k in keys},
+    )
+
+
 class Diagnostics:
-    def __init__(self):
+    def __init__(self, binding_windows=()):
+        self.binding = {}
+        for start, stop in binding_windows:
+            if start < 1 or stop < start:
+                raise ValueError("invalid binding window")
+            self.binding[start, stop] = []
         self.groups = defaultdict(Group)
         self.parameters = sizes()
         self.end = None
@@ -177,6 +281,10 @@ class Diagnostics:
         n, stream = r["update"], r["stream"]
         if self.end is None:
             self.end = n
+        if stream == "event":
+            for (first, last), group_rows in self.binding.items():
+                if first <= n <= last:
+                    group_rows.append(r)
         if n == BOTH and r["clocks"] != [BOTH, BOTH, BOTH, 256]:
             raise ValueError("unexpected event warmup")
         if n in (SHARED, BOTH):
@@ -208,7 +316,19 @@ class Diagnostics:
         groups = defaultdict(dict)
         for (key, stream), stat in self.groups.items():
             groups[key][stream] = stat.result(self.parameters)
+        stats = {}
+        if self.binding:
+            from cahokia.iv.material import location
+
+            material = checked(location() / "manifest.json", d["material"])
+            if material["corpus"] != d["corpus"] or any(b > self.end for _, b in self.binding):
+                raise ValueError("invalid binding inputs")
+            stats["binding_windows"] = [
+                dict(first=a, last=b, **check_binding(rows[::-1], material))
+                for (a, b), rows in self.binding.items()
+            ]
         return dict(
+            **stats,
             version=2,
             generation=d["generation"],
             position=self.end,
@@ -327,6 +447,19 @@ def validate(h, d):
     for name in ("first_2048", "recent_2048"):
         if sum(w["applications"] for w in groups[name].values()) != BOTH:
             raise ValueError("wrong window size")
+    for b in h.get("binding_windows", []):
+        w = b["labels"]
+        if not (
+            1 <= b["first"] <= b["last"] <= h["position"]
+            and 0 < b["event_updates"] <= b["last"] - b["first"] + 1
+            and b["presentations"] == 16 * b["event_updates"]
+            and w["version"] == 2 * w["previous"]
+            and 0 <= b["repeated_assignments"] <= min(w["previous"], b["positives"])
+            and b["positives"] + b["all_negative_pairs"] <= w["same"]
+            and (b["all_negative_loss"] is None) == (b["all_negative_pairs"] == 0)
+            and all(math.isfinite(v) and v >= 0 for v in b["losses"].values())
+        ):
+            raise ValueError("binding window")
     return h["position"]
 
 
@@ -335,9 +468,20 @@ def main():
     parser.add_argument(
         "--capture", type=Path, help="write reports to this existing private directory"
     )
+    parser.add_argument(
+        "--binding-window",
+        type=int,
+        nargs=2,
+        action="append",
+        default=[],
+        metavar=("FIRST", "LAST"),
+        help="audit assignment masks on this saved interval",
+    )
     args = parser.parse_args()
+    if args.binding_window and not args.capture:
+        parser.error("binding audit requires --capture")
     if args.capture:
-        analysis = Diagnostics()
+        analysis = Diagnostics(args.binding_window)
         d = measurement(observe=analysis.observe)
         h = analysis.report(d)
         validate(h, d)

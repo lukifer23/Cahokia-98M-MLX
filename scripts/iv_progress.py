@@ -4,7 +4,7 @@ No model loads or inference. Uncommitted applications do not enter exposure.
 """
 
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 from contextlib import closing
 from datetime import datetime, timezone
 import json
@@ -130,12 +130,19 @@ class Window:
         )
 
 
-def aggregate(db, state, line, root, observe=None):
+def aggregate(db, state, line, root, origin_utc, observe=None):
     streams = {"text": Window(), "event": Window()}
     n = state["update"]
     width = 128 if n <= 1024 else 2048
     blocks = []
-    speeds = []
+    timing = defaultdict(Counter)
+
+    def record_interval(position, duration):
+        lane = timing[(position - 1) // 400]
+        lane["elapsed"] += duration
+        lane["gaps_over_15s"] += int(duration > 15)
+        lane["longest_interval"] = max(lane["longest_interval"], duration)
+
     health = []
     checks = {}
     for p in (root / "health").glob("*.json"):
@@ -144,8 +151,8 @@ def aggregate(db, state, line, root, observe=None):
             checks[q["update"], q["job"]] = q["language"]
     first = second = None
     block = []
-    speed = Counter()
-    for r in history(db, state, line):
+    later = None
+    for r, utc in history(db, state, line, timestamps=True):
         if observe is not None:
             observe(r)
         i = r["update"]
@@ -160,14 +167,19 @@ def aggregate(db, state, line, root, observe=None):
         if i % width == 1:
             blocks.append(compact(block[::-1]))
             block.clear()
-        if i <= n // 400 * 400:
-            speed["labels"] += r["counts"].get("natural", 0)
-            speed["seconds"] += r["synchronized"]
-            if i % 400 == 1:
-                speeds.append(speed["labels"] / speed["seconds"])
-                speed.clear()
-    if block or speed or not first or not second:
+        # A UTC interval includes suspension, saves and any reviews or restarts.
+        # Charge only via the ledger. Keep the synchronized optimizer timer separate.
+        if later is not None:
+            record_interval(i + 1, later - utc)
+        later = utc
+        lane = timing[(i - 1) // 400]
+        lane["labels"] += r["counts"].get("natural", 0)
+        lane["synchronized"] += r["synchronized"]
+    if block or not first or not second:
         raise ValueError("incomplete aggregation")
+    record_interval(1, later - origin_utc)
+    windows = [dict(timing[i]) for i in range(n // 400)]
+    speeds = [w["labels"] / w["synchronized"] for w in windows]
     totals = Counter()
     for stat in streams.values():
         totals.update(stat.labels)
@@ -193,8 +205,10 @@ def aggregate(db, state, line, root, observe=None):
         targets_per_second=labels / synced,
         blocks_of_400=dict(
             count=len(speeds),
-            first=speeds[-1] if speeds else None,
-            last=speeds[0] if speeds else None,
+            windows=windows,
+            partial=dict(timing[n // 400]) if n % 400 else None,
+            first=speeds[0] if speeds else None,
+            last=speeds[-1] if speeds else None,
             minimum=min(speeds, default=None),
             median=statistics.median(speeds) if speeds else None,
         ),
@@ -245,7 +259,7 @@ def compact(records):
     )
 
 
-def history(db, state, line):
+def history(db, state, line, *, timestamps=False):
     ident, digest = state["journal"]
     cursor = Cursor(**state["cursor"])
     if cursor.update != state["update"] or state["clocks"] != cursor.clocks:
@@ -254,8 +268,8 @@ def history(db, state, line):
         raise ValueError("pretraining reporter only")
     while cursor.update:
         # Individual short-lived reads. Do not hold a read transaction over an owner's write.
-        position, parent, h, raw, job = db.execute(
-            "select position,parent,identity,detail,job from work where id=?", (ident,)
+        position, parent, h, raw, job, utc = db.execute(
+            "select position,parent,identity,detail,job,utc from work where id=?", (ident,)
         ).fetchone()
         r = json.loads(zlib.decompress(raw))
         if (
@@ -284,7 +298,7 @@ def history(db, state, line):
             or len(r["work"]) != 64
         ):
             raise ValueError("wrong work or optimizer")
-        yield r
+        yield (r, utc) if timestamps else r
         ident, digest = parent, r["previous"]
     if (ident, digest) != (0, ZERO):
         raise ValueError("wrong start")
@@ -351,7 +365,10 @@ def measurement(through=None, *, observe=None):
         cost = db.execute(
             "select count(*),sum(seconds),max(seconds) from saves where id<=?", (ident,)
         ).fetchone()
-        stats = aggregate(db, state, line, root, observe)
+        (origin_utc,) = db.execute(
+            "select utc from saves where generation=? and position=0", (commits[1][2],)
+        ).fetchone()
+        stats = aggregate(db, state, line, root, origin_utc, observe)
         # An immediately following work attempt may attest to restoration. Its
         # metrics, time and exposure are outside the requested boundary.
         next_row = db.execute(
@@ -599,8 +616,41 @@ def check(data):
         and near(duration * data["targets_per_second"], clock.labels),
         "synchronized speed",
     )
-    demand(data["blocks_of_400"]["count"] == n // 400, "speed blocks")
+    timing = data["blocks_of_400"]
+    demand(timing["count"] == n // 400, "speed blocks")
     ledger = data["ledger"]
+    if "windows" in timing:
+        complete = timing["windows"]
+        tail = timing["partial"]
+        demand(len(complete) == n // 400 and bool(tail) == bool(n % 400), "speed windows")
+        series = complete + ([tail] if tail else [])
+        for i, w in enumerate(series):
+            size = min(400, n - 400 * i)
+            largest = w["longest_interval"]
+            demand(
+                0 <= w["labels"] <= size * NATURAL
+                and w["labels"] % NATURAL == 0
+                and w["synchronized"] > 0
+                and 0 < largest <= w["elapsed"]
+                and 0 <= w["gaps_over_15s"] <= size
+                and bool(w["gaps_over_15s"]) == (largest > 15),
+                "timing interval",
+            )
+        demand(
+            sum(w["labels"] for w in series) == clock.labels
+            and near(sum(w["synchronized"] for w in series), duration)
+            and sum(w["elapsed"] for w in series) <= ledger["elapsed_wall_to_save"],
+            "timing totals",
+        )
+        if complete:
+            speeds = [w["labels"] / w["synchronized"] for w in complete]
+            for name, v in (
+                ("first", speeds[0]),
+                ("last", speeds[-1]),
+                ("minimum", min(speeds)),
+                ("median", statistics.median(speeds)),
+            ):
+                demand(near(timing[name], v), "speed summary")
     phases_cost = ledger["phase_seconds"]
     demand(
         near(sum(phases_cost.values()), ledger["campaign_seconds"])
