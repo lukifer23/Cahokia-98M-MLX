@@ -18,9 +18,23 @@ from cahokia.iii.config import fingerprint
 from cahokia.iv.campaign import AUTHORITY, home, read, rows
 from cahokia.iv.corpus import work, NATURAL
 from cahokia.iv.schedule import Cursor, phases
+from cahokia.iv.repair_material import BOUNDARY, ORIGINAL, REQUEST
 
 FIGURES = Path(__file__).resolve().parents[1] / "docs" / "figures"
 ZERO = "0" * 64
+CHANGE = dict(
+    after=BOUNDARY.update,
+    revision="5d8e428e80dc8f9c199ceb9319bad6f0c65ef54f",
+    parent="1a71b4998b93dcd3a0c3e27c9c04e113507ddc4877dd34c4ed9b8a476c6bfc1a",
+    transition="7fc164a4e935e6cc1a51608d8057026ddf8d398ced35602e3a65ea4329ae1932",
+    material="903212efba170135478a9aa5b39277c895b2895fed635b455c22d3529691304b",
+    validation="1fb57aab9f4660d1d102db9212153c7e8e2d63ba6521a5eb5961513508b20626",
+    first_job=58,
+)
+
+
+def executable(position):
+    return CHANGE["revision"] if position > BOUNDARY.update else ORIGINAL
 
 
 def checked(path, expected=None):
@@ -132,10 +146,12 @@ class Window:
 
 def aggregate(db, state, line, root, origin_utc, observe=None):
     streams = {"text": Window(), "event": Window()}
+    corrected = Window()
     n = state["update"]
     width = 128 if n <= 1024 else 2048
     blocks = []
     timing = defaultdict(Counter)
+    starts = {}
 
     def record_interval(position, duration):
         lane = timing[(position - 1) // 400]
@@ -156,7 +172,11 @@ def aggregate(db, state, line, root, origin_utc, observe=None):
         if observe is not None:
             observe(r)
         i = r["update"]
+        # Newest first. Keep the first committed work of each training process.
+        starts[r["job"]] = (i, utc, r["synchronized"], r["work"])
         streams[r["stream"]].observe(r)
+        if i > BOUNDARY.update and r["stream"] == "event":
+            corrected.observe(r)
         key = i, r["job"]
         if key in checks:
             health.append(dict(update=i, language=checks[key]))
@@ -190,6 +210,7 @@ def aggregate(db, state, line, root, origin_utc, observe=None):
     labels = totals["natural"]
     return dict(
         position=n,
+        starts=starts,
         clocks=state["clocks"],
         labels=labels,
         totals=dict(totals),
@@ -198,6 +219,7 @@ def aggregate(db, state, line, root, origin_utc, observe=None):
         contexts={k: dict(v.contexts) for k, v in streams.items()},
         text=a.summary(),
         events=b.summary(),
+        **(dict(grounded_events=corrected.summary()) if corrected.rows else {}),
         clipping=a.stats["clipped"] + b.stats["clipped"],
         peak=max(a.stats["peak"], b.stats["peak"]),
         application_seconds=synced,
@@ -279,6 +301,8 @@ def history(db, state, line, *, timestamps=False):
             or r["update"] != position
             or r["parent"] != parent
             or r["job"] != job
+            or (job >= CHANGE["first_job"]) != (position > BOUNDARY.update)
+            or r.get("repair") != (CHANGE["material"] if position > BOUNDARY.update else None)
             or cursor.clocks != r["clocks"]
             or (r["text"], r["events"]) != (cursor.text, cursor.events)
         ):
@@ -310,6 +334,7 @@ def samples(path, jobs, until):
     high = {}
     low = {}
     count = warnings = battery = 0
+    swap = {}
     with path.open("rb") as f:
         for line in f:
             if not line.endswith(b"\n"):
@@ -318,6 +343,9 @@ def samples(path, jobs, until):
             if row["job"] not in identifiers or row["at"] > until:
                 continue
             count += 1
+            used = row["swap_used_mib"]
+            s = swap.setdefault(str(row["job"]), dict(baseline=used, peak=used))
+            s["peak"] = max(s["peak"], used)
             warnings += int(row["thermal_warning"])
             battery += int(not row["on_ac"])
             for field in (
@@ -332,7 +360,12 @@ def samples(path, jobs, until):
     if count == 0:
         raise ValueError("missing telemetry")
     return dict(
-        samples=count, minimum=low, maximum=high, on_battery=battery, thermal_warnings=warnings
+        samples=count,
+        minimum=low,
+        maximum=high,
+        on_battery=battery,
+        thermal_warnings=warnings,
+        swap_mib_by_job=swap,
     )
 
 
@@ -409,8 +442,48 @@ def measurement(through=None, *, observe=None):
     # heartbeat may lag the save, so give the observed ledger position explicitly.
     charge = sum(r["seconds"] for r in ledger)
     jobs = [r for r in ledger if r["phase"] == "mixed-training"]
-    if not jobs or any(r["dirty"] or r["revision"] != line["revision"] for r in jobs):
+    amended = state["job"] >= CHANGE["first_job"]
+    if amended:
+        record = checked(root / "repair.json", CHANGE["validation"])
+        change = record["scope"]
+        prior = checked(root / "pins" / "before-repair" / "state.json", CHANGE["parent"])
+        if (
+            prior["lineage"] != line["identity"]
+            or prior["update"] != BOUNDARY.update
+            or change["lineage"] != line["identity"]
+            or change["request"] != REQUEST
+            or change["parent"] != prior["identity"]
+            or change["revision"] != CHANGE["revision"]
+            or change["repair"] != CHANGE["material"]
+            or state["run"]["repair"] != change["repair"]
+            or state["run"]["validation"] != record["identity"]
+            or state["revision"] != change["revision"]
+            or (CHANGE["first_job"], BOUNDARY.update, CHANGE["transition"]) not in commits
+        ):
+            raise ValueError("unverified mid-course change")
+    if not jobs or any(
+        r["dirty"]
+        or r["revision"] != (CHANGE["revision"] if r["id"] >= CHANGE["first_job"] else ORIGINAL)
+        for r in jobs
+    ):
         raise ValueError("unreconciled executable")
+    starts = stats.pop("starts")
+    restored = []
+    for job in jobs:
+        j = job["id"]
+        if j not in starts or starts[j][0] == 1:
+            continue
+        first, utc, seconds, work_id = starts[j]
+        # UTC includes verification, scheduler and first-use costs, not only loading.
+        restored.append(
+            dict(
+                job=j,
+                first=first,
+                work=work_id,
+                to_first_append=utc - job["start"],
+                step_seconds=seconds,
+            )
+        )
     train = sum(r["seconds"] for r in jobs)
     origin = checked(root / "origin.json")
     if (
@@ -432,7 +505,8 @@ def measurement(through=None, *, observe=None):
         raise ValueError("exposure drift")
     return dict(
         version=2,
-        revision=line["revision"],
+        revision=line["revision"],  # The historical initialization source.
+        **(dict(treatment=CHANGE.copy()) if amended else {}),
         lineage=line["identity"],
         corpus=line["corpus"],
         material=line["material"],
@@ -443,6 +517,7 @@ def measurement(through=None, *, observe=None):
         ledger_row=state["job"],
         next_attempt=continuation,
         job_count=len(jobs),
+        resumptions=restored,
         fresh=True,
         origin=origin["identity"],
         initial_model=origin["files"]["model.safetensors"],
@@ -516,6 +591,14 @@ def check(data):
         data["instruction"] == initial["instruction"] == natural["instruction"]["identity"], "SFT"
     )
     n = data["position"]
+    demand(data["revision"] == ORIGINAL, "initial production revision")
+    if n > BOUNDARY.update or "treatment" in data:
+        demand(
+            data.get("treatment") == CHANGE
+            and n >= BOUNDARY.update
+            and data["ledger_row"] >= CHANGE["first_job"],
+            "treatment revision",
+        )
     t = data["text"]
     p = data["events"]
     counts = data["totals"]
@@ -567,6 +650,35 @@ def check(data):
             and w["clipped"] <= w["applications"],
             "clipping",
         )
+    if clock.events > BOUNDARY.events:
+        after = data["grounded_events"]
+        new = after["counts"]
+        demand(
+            after["applications"] == clock.events - BOUNDARY.events
+            and new["presentations"] == after["applications"] * 16
+            and new["route"] + new["supplied"] == new["presentations"]
+            and new["linked"] + new["singleton_or_first"] == new["previous"]
+            and (new["revised"] + new["unchanged"]) * 2 == new["version"]
+            and new["action"] == new["eighth"] + new["halt"]
+            and new["read_ok"] + new["unavailable"] + new["invalid"]
+            == new["supplied"] + new["calls"]
+            and all(0 <= v <= counts[k] for k, v in new.items())
+            and after["synchronized"] <= p["synchronized"]
+            and after["optimizer"] <= p["optimizer"],
+            "corrected exposure",
+        )
+        shapes = after["by_shape"]
+        demand(
+            sum(s["applications"] for s in shapes.values()) == after["applications"]
+            and sum(s["cold"] for s in shapes.values()) == after["cold"]
+            and near(sum(s["seconds"] for s in shapes.values()), after["synchronized"])
+            and all(
+                0 <= s["cold"] <= s["applications"] <= p["by_shape"][k]["applications"]
+                and 0 <= s["cold_seconds"] <= s["seconds"] <= p["by_shape"][k]["seconds"]
+                for k, s in shapes.items()
+            ),
+            "corrected shape timings",
+        )
     demand(data["clipping"] == t["clipped"] + p["clipped"], "clipped total")
     demand(
         data["inactive_verified"] > 0
@@ -583,6 +695,27 @@ def check(data):
         "readings",
     )
     demand(all(value <= tele["maximum"][k] for k, value in tele["minimum"].items()), "extrema")
+    if "resumptions" in data:
+        resumes = data["resumptions"]
+        demand(len(resumes) < data["job_count"], "resume count")
+        demand(
+            [v["first"] for v in resumes] == sorted({v["first"] for v in resumes}), "resume cursor"
+        )
+        for item in resumes:
+            demand(
+                1 < item["first"] <= n
+                and 0 < item["step_seconds"] <= item["to_first_append"]
+                and len(item["work"]) == 64
+                and item["job"] <= data["ledger_row"],
+                "first application",
+            )
+        swap = tele["swap_mib_by_job"]
+        demand(
+            0 < len(swap) <= data["job_count"]
+            and all(0 <= v["baseline"] <= v["peak"] for v in swap.values())
+            and max(v["peak"] for v in swap.values()) == tele["maximum"]["swap_used_mib"],
+            "swap growth",
+        )
     commits = data["saves"]["through_qualification"]
     demand(
         commits[1] == [0, data["origin"]]

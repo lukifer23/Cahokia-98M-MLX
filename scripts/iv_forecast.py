@@ -99,7 +99,11 @@ def prices(d, shapes):
     probes = read(FIGURES / "iv-engineering.json")["observations"]
     observations = {}
     opt = {}
-    for stream, key in (("text", "text"), ("event", "events")):
+    # Separate the changed event graph even at shapes used on both sides of
+    # the transition. Retain lifetime measurements until eight new warm samples.
+    for stream, key in (("text", "text"), ("event", "events"), ("grounded", "grounded_events")):
+        if key not in d:
+            continue
         totals = d[key]
         opt[stream] = totals["optimizer"] / totals["applications"]
         for name, v in totals["by_shape"].items():
@@ -116,8 +120,14 @@ def prices(d, shapes):
         seen = observations.get(name)
         base, suffix = name.removesuffix("/generated-prefix"), name.endswith("/generated-prefix")
         stream, ctx, depth = base.split("/")
-        latency = opt[stream]
-        if seen and seen["warm_count"] >= 8:
+        corrected = (
+            observations.get(name.replace("event/", "grounded/")) if stream == "event" else None
+        )
+        latency = opt.get("grounded", opt[stream]) if stream == "event" else opt[stream]
+        if corrected and corrected["warm_count"] >= 8:
+            method = "grounded production"
+            seconds = corrected["warm"]
+        elif seen and seen["warm_count"] >= 8:
             method = "production"
             seconds = seen["warm"]
         elif suffix:
@@ -138,13 +148,23 @@ def prices(d, shapes):
             method = "cold gradient" if probe["cold"] else "warm gradient"
             # The depth scaling is derived separately per stream using a trained shape.
             ref = "text/1024/" if stream == "text" else "event/128/"
+            if stream == "event" and all(
+                observations.get("grounded/128/" + key, {}).get("warm_count", 0) >= 8
+                for key in (depth, "depth-3")
+            ):
+                ref = "grounded/128/"
             factor = (observations[ref + depth]["warm"] - latency) / (
                 observations[ref + "depth-3"]["warm"] - latency
             )
             seconds = latency + factor * probe["seconds"]
         if not math.isfinite(seconds) or seconds <= 0:
             raise ValueError("invalid cost")
-        result[name] = dict(observed=seen, source=method, seconds=seconds)
+        result[name] = dict(
+            observed=seen,
+            source=method,
+            seconds=seconds,
+            **(dict(grounded=corrected) if corrected else {}),
+        )
     return result
 
 

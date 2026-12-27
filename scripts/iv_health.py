@@ -9,7 +9,9 @@ from pathlib import Path
 import numpy as np
 
 from cahokia.iv.spec import inventory, MODEL, GROUPS
-from scripts.iv_progress import FIGURES, Window, check, checked, measurement, read
+from scripts.iv_progress import CHANGE, FIGURES, Window, check, checked, measurement, read
+from cahokia.iv.grounding import CONTRASTS, grounded
+from cahokia.iv.repair_material import event_rows, root as amended_folder, BOUNDARY
 
 SHARED = 1024
 BOTH = 2048  # Event application 256, checked against the committed clocks.
@@ -221,6 +223,7 @@ def check_binding(rows, material):
     from cahokia.iv.schedule import Work
 
     observed = Window()
+    amended = None
     files = set()
     pos = repeats = negatives_only = 0
     negative_loss = 0.0
@@ -234,14 +237,25 @@ def check_binding(rows, material):
             "prefix_action" in r["counts"],
         )
         key = f"phase-{item.phase}-{item.index // PACK:04}.pack"
-        if key not in files:
-            if file_hash(location() / key) != material["files"][key]:
+        revised = r["update"] > BOUNDARY.update
+        if revised and amended is None:
+            amended = checked(amended_folder() / "manifest.json", CHANGE["material"])
+            if amended["base"] != material["identity"]:
+                raise ValueError("mismatched original material")
+        source = amended if revised else material
+        path = (amended_folder() if revised else location()) / key
+        if path not in files:
+            if file_hash(path) != source["files"][key]:
                 raise ValueError("changed event pack")
-            files.add(key)
-        examples = event_batch(item.phase, item.index)
+            files.add(path)
+        examples = (event_rows if revised else event_batch)(item.phase, item.index)
         h = sha256(canonical([item.identity, material["corpus"]]))
+        if revised:
+            h.update(canonical(amended["identity"]))
         h.update(canonical([example.record() for example in examples]))
-        batch, counts = supervision(examples, item.context, depth=item.depth)
+        batch, counts = (grounded if revised else supervision)(
+            examples, item.context, depth=item.depth
+        )
         if h.hexdigest() != r["work"] or any(r["counts"][k] != v for k, v in counts.items()):
             raise ValueError("different committed work or supervised counts")
         pairs, changed = check_assignment_masks(examples, batch)
@@ -266,6 +280,64 @@ def check_binding(rows, material):
     )
 
 
+def grounding(w):
+    """Same-request counts on events with the corrected objective only."""
+    c, s = w.labels, w.signals
+    fields = dict(
+        predecessor_correct="linked",
+        false_link="singleton_or_first",
+        both_revised="revised",
+        original_revised="revised",
+        current_revised="revised",
+        both_unchanged="unchanged",
+        anchor_correct="named",
+        anchor_saturated="named",
+        lookup_correct="direct_address",
+        lookup_nonliteral="direct_address",
+        ordered_pair="ordered_first",
+        ordered_op_pair="ordered_first",
+        first_op="calls",
+        first_correct="calls",
+        unavailable_exact="unavailable",
+        invalid_exact="invalid",
+        ok_exact="read_ok",
+        true_call="calls",
+        last_write_correct="eighth",
+    )
+    rates = {k: [int(s[k]), c[name]] for k, name in fields.items()}
+    rates["false_call"] = [int(s["false_call"]), c["route"] - c["calls"]]
+    for kind in CONTRASTS:
+        total = c["contrast_" + kind]
+        if total % 2:
+            raise ValueError("unpaired contrast")
+        rates["both_" + kind] = [int(s["both_" + kind]), total // 2]
+    positives = int(s["positive_pairs"])
+    losses = {
+        "balanced_previous": "previous",
+        "balanced_version": "version",
+        "grounded_role": "role",
+        "grounded_same": "same",
+    }
+    return dict(
+        first=w.start["update"],
+        last=w.end["update"],
+        applications=w.rows,
+        rates=rates,
+        same_pairs=positives,
+        pairs=c["same"],
+        slot_cosine=s["slot_cosine_sum"] / c["same"],
+        positive_mean=s["positive_probability_sum"] / positives if positives else None,
+        negative_mean=(s["pair_probability_sum"] - s["positive_probability_sum"])
+        / (c["same"] - positives),
+        adjusted_losses={k: s[k] / c[target] for k, target in losses.items() if c[target]},
+        raw_losses=w.summary()["losses"],
+        clipped=w.stats["clipped"],
+        norm=distribution(w.norms),
+        synchronized=w.stats["synchronized"],
+        cold=w.stats["cold"],
+    )
+
+
 class Diagnostics:
     def __init__(self, binding_windows=()):
         self.binding = {}
@@ -275,12 +347,23 @@ class Diagnostics:
             self.binding[start, stop] = []
         self.groups = defaultdict(Group)
         self.parameters = sizes()
+        self.repair = defaultdict(Group)
         self.end = None
 
     def observe(self, r):
         n, stream = r["update"], r["stream"]
         if self.end is None:
             self.end = n
+        if stream == "event" and n > BOUNDARY.update:
+            self.repair["all"].add(r)
+            if n <= BOUNDARY.update + 256:
+                self.repair["first_256"].add(r)
+            elif n <= BOUNDARY.update + 512:
+                self.repair["second_256"].add(r)
+            if n <= BOUNDARY.update + BOTH:
+                self.repair["first_2048"].add(r)
+            if n > self.end - BOTH and self.end >= BOUNDARY.update + 2 * BOTH:
+                self.repair["recent_2048"].add(r)
         if stream == "event":
             for (first, last), group_rows in self.binding.items():
                 if first <= n <= last:
@@ -304,6 +387,10 @@ class Diagnostics:
         if group == "post":
             prefix = "/generated" if "prefix_action" in r["counts"] else ""
             shape = f"phase-{r['phase']}/{r['context']}/depth-{r['depth']}{prefix}"
+            if n > BOUNDARY.update and stream == "event":
+                self.groups["grounded", stream].add(r)
+                if r["phase"] == 1:
+                    shape = shape.replace("phase-1/", "phase-1-grounded/")
             self.groups[shape, stream].add(r)
             if n <= 2 * BOTH:
                 self.groups["first_2048", stream].add(r)
@@ -317,6 +404,8 @@ class Diagnostics:
         for (key, stream), stat in self.groups.items():
             groups[key][stream] = stat.result(self.parameters)
         stats = {}
+        if self.repair:
+            stats["grounding"] = {k: grounding(v) for k, v in self.repair.items()}
         if self.binding:
             from cahokia.iv.material import location
 
@@ -460,6 +549,79 @@ def validate(h, d):
             and all(math.isfinite(v) and v >= 0 for v in b["losses"].values())
         ):
             raise ValueError("binding window")
+    amended = d["events"]["applications"] - BOUNDARY.events
+    if amended > 0:
+        measures = h["grounding"]
+        c = d["totals"]
+        all_events = measures["all"]
+        event = d["grounded_events"]
+        after = groups["grounded"]["event"]
+        if after["labels"] != event["counts"] or after["applications"] != amended:
+            raise ValueError("wrong grounded exposure")
+        close(after["synchronized"], all_events["synchronized"])
+        close(event["synchronized"], after["synchronized"])
+        close(after["preclip"]["mean"], event["preclip_mean"])
+        close(after["clipping"]["count"], all_events["clipped"])
+        for name, share in event["mean_squared_gradient_share"].items():
+            close(after["components"][name]["share"], share)
+        for key, old in (
+            ("first_correct", "first"),
+            ("true_call", "recall"),
+            ("false_call", "false_call"),
+            ("last_write_correct", "eighth"),
+        ):
+            if all_events["rates"][key] != event["teacher"].get(old, [0, 0]):
+                raise ValueError("grounding disagrees with teacher measurements")
+        if all_events["applications"] != amended:
+            raise ValueError("wrong amended event coverage")
+        if d["position"] >= BOUNDARY.update + 512:
+            left, right = measures["first_256"], measures["second_256"]
+            if not (
+                left["last"] <= BOUNDARY.update + 256 < right["first"]
+                and right["last"] <= BOUNDARY.update + 512
+                and left["applications"] + right["applications"] == 85
+            ):
+                raise ValueError("overlapping restart windows")
+        if d["position"] >= BOUNDARY.update + 2 * BOTH:
+            if not measures["first_2048"]["last"] < measures["recent_2048"]["first"]:
+                raise ValueError("overlapping corrected training windows")
+        for name, w in measures.items():
+            r = w["rates"]
+            if (
+                not BOUNDARY.update < w["first"] <= w["last"] <= d["position"]
+                or any(not (0 <= a <= b) for a, b in r.values())
+                or not 0 <= w["same_pairs"] <= w["pairs"]
+                or not -1.00001 <= w["slot_cosine"] <= 1.00001
+                or r["both_revised"][0] > min(r["original_revised"][0], r["current_revised"][0])
+                or r["ordered_op_pair"][0] > r["ordered_pair"][0]
+                or r["lookup_correct"][0] + r["lookup_nonliteral"][0] > r["lookup_correct"][1]
+                or r["first_correct"][0] > r["first_op"][0]
+                or r["false_call"][1]
+                + r["invalid_exact"][1]
+                + r["unavailable_exact"][1]
+                + r["ok_exact"][1]
+                != 16 * w["applications"]
+                or not 0 <= w["clipped"] <= w["applications"]
+                or any(not math.isfinite(v) or v < -1e-5 for v in w["adjusted_losses"].values())
+            ):
+                raise ValueError("incorrect grounding tally " + name)
+        r = all_events["rates"]
+        for field, key in (
+            ("predecessor_correct", "linked"),
+            ("false_link", "singleton_or_first"),
+            ("both_revised", "revised"),
+            ("both_unchanged", "unchanged"),
+            ("lookup_correct", "direct_address"),
+            ("anchor_correct", "named"),
+            ("ordered_pair", "ordered_first"),
+            ("invalid_exact", "invalid"),
+            ("unavailable_exact", "unavailable"),
+            ("ok_exact", "read_ok"),
+        ):
+            if r[field][1] != c[key]:
+                raise ValueError("amended denominator " + field)
+        if any(2 * r["both_" + key][1] != c.get("contrast_" + key, 0) for key in CONTRASTS):
+            raise ValueError("inconsistent linked pairs")
     return h["position"]
 
 

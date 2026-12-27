@@ -166,12 +166,15 @@ def check_events(data, corpus):
         r = data["panels"][name]
         if r["roots"] != n or r["requests"] != 4 * n:
             raise ValueError("panel counts")
-    report = data["coverage"]
+    return check_coverage(data["coverage"], sum(data["events"]))
+
+
+def check_coverage(report, applications):
     exposure = report["exposure"]
     t = report["tables"]
     n = exposure["presentations"]
     if (
-        n != 16 * sum(data["events"])
+        n != 16 * applications
         or n != exposure["route"] + exposure["supplied"]
         or any(
             sum(t[k].values()) != n
@@ -196,6 +199,177 @@ def check_events(data, corpus):
     for k, r in report["cross_validation"].items():
         if not 0 <= r["correct"] <= r["denominator"] <= exposure["route"]:
             raise ValueError(k)
+    return n
+
+
+def check_repair(report, progress):
+    """Reconcile a single prospective change against the old schedule and actual exposure."""
+    from cahokia.iv.batch import AUX
+    from cahokia.iv.repair_material import BOUNDARY, ORIGINAL, start
+    from cahokia.iv.instruction import rehearsals
+    from scripts.iv_progress import CHANGE
+
+    base = json.loads(EVENTS.read_bytes())
+    incoming = report["incoming"]
+    if (
+        progress["treatment"] != report["change"]
+        or report["change"] != CHANGE
+        or progress["lineage"] != report["lineage"]
+        or incoming["clocks"] != BOUNDARY.clocks
+        or incoming["revision"] != ORIGINAL
+        or incoming["totals"]["natural"] != BOUNDARY.labels
+        or base["identity"] != progress["material"]
+        or base["identity"] != report["base"]
+        or report["remaining"] + BOUNDARY.events != sum(base["events"])
+    ):
+        raise ValueError("wrong incoming history")
+    future = report["coverage"]
+    n = check_coverage(future, report["remaining"])
+    table = future["tables"]
+    old = table["original_labels"]
+    labels = future["exposure"]
+    kept = incoming["totals"]
+    actual = progress["grounded_events"]["counts"]
+    if (
+        old.keys() != base["coverage"]["exposure"].keys()
+        or any(kept[k] + old[k] != v for k, v in base["coverage"]["exposure"].items())
+        or any(
+            old[k] != labels[k]
+            for k in (
+                "presentations",
+                "route",
+                "calls",
+                "supplied",
+                "action",
+                "eighth",
+                "halt",
+                "role",
+                "improve",
+            )
+        )
+        or labels["read_ok"] + labels["unavailable"] + labels["invalid"]
+        != labels["calls"] + labels["supplied"]
+        or labels["linked"] + labels["singleton_or_first"] != labels["previous"]
+        or 2 * (labels["revised"] + labels["unchanged"]) != labels["version"]
+        or sum(table["rewritten"].values()) != sum(table["new_first"].values())
+        or any(
+            not 0 < table["result_first"][k] <= table["new_first"][k] <= v
+            for k, v in table["initial_op"].items()
+        )
+        or any(v % 2 for k, v in labels.items() if k.startswith("contrast_"))
+        # Eligibility for generated prefixes depends on model decisions.
+        or any(v > labels[k] for k, v in actual.items() if k not in AUX)
+        or Counter(dict(kept, natural=0)) + Counter(actual) != Counter(progress["events"]["counts"])
+    ):
+        raise ValueError("incompatible replacement exposures")
+    primary = json.loads((FIGURES / "iv-main.json").read_bytes())["dev"]["reader"]
+    design = json.loads((FIGURES / "iv-review-design.json").read_bytes())
+    for size, counts in design["counts"].items():
+        controls = report["main_controls"][size]
+        if controls.keys() != primary.keys():
+            raise ValueError("missing return controls")
+        for name, values in controls.items():
+            field = "unknown" if name in ("missing", "invalid") else "faithful"
+            if not (
+                0 <= values[field]["count"] <= values["termination"]["count"] <= counts["reader"]
+                and values[field]["total"] == values["termination"]["total"] == counts["reader"]
+                and all(v["rate"] == v["count"] / v["total"] for v in values.values())
+                and all(
+                    v["count"] <= report["main_controls"]["320"][name][k]["count"]
+                    for k, v in values.items()
+                )
+                and (
+                    size != "320"
+                    or all(
+                        primary[name][k]["count"] == v["count"]
+                        for k, v in values.items()
+                        if k != "unknown"
+                    )
+                )
+            ):
+                raise ValueError("inconsistent response to a supplied return")
+    rehearsal = report["planned_rehearsal"]
+    units = json.loads(CORPUS.read_bytes())["instruction"]["batches"]
+    texts, events = rehearsals(progress["target"] // NATURAL, units)
+    if (
+        len(set(events)) != len(events)
+        or len(set(texts)) != len(texts)
+        or rehearsal["original"] != sum(i < start(phase) for phase, i in events)
+        or rehearsal["original"] + rehearsal["changed"] != len(events)
+        or rehearsal["replay"] != len(texts)
+        or rehearsal["event"] != len(events)
+        or rehearsal["presentations"] != 16 * len(events)
+        or rehearsal["instruction"] != units
+        or rehearsal["last"]
+        != progress["target"] // NATURAL
+        + progress["planned_events"]
+        + units
+        + len(texts)
+        + len(events)
+    ):
+        raise ValueError("rehearsal changed work order or exposure")
+    proof = report["resume"]
+    if (
+        incoming["files"] != proof["files"]
+        or incoming["journal"] != proof["journal"]
+        or proof["next_work"] != incoming["next_work"]
+        or proof["clocks"] != BOUNDARY.clocks
+        or proof["first"] != BOUNDARY.update + 1
+        or proof["tail"]
+        or proof["restart"] != BOUNDARY.update + 256
+        or proof["restored_work"] != proof["restart_work"]
+        or proof["first_restored"] != proof["restart"] + 1
+        or not proof["restart"] < proof["covered"] <= progress["position"]
+        or proof["restart_clocks"][:3] != [proof["restart"]] * 3
+        or proof["first_event_work"] != report["checks"][0]["work"]
+        or {r["context"] for r in report["checks"]} != {128, 256, 512, 1024}
+        or {r["depth"] for r in report["checks"]} != {1, 2, 3}
+        or {r["prefix"] for r in report["checks"]} != {True, False}
+        or not all(
+            0 < r["preclip"] < float("inf") and 0 < r["peak"] <= 11 << 30 for r in report["checks"]
+        )
+    ):
+        raise ValueError("discontinuous restoration")
+    if (
+        report["checks"][0]["preclip"] != report["matched"]["bounded_path"]["first_gradient"]
+        or report["checks"][0]["loss"] != report["matched"]["bounded_path"]["first_loss"]
+        or sum(report["matched"]["incoming_nonliteral"].values())
+        != report["matched"]["incoming_path"]["rates"]["nonliteral"][0]
+        or [r["row"] for r in report["costs"]] != list(range(46, 59))
+        or any(r["seconds"] <= 0 or not 0 <= r["peak"] <= 11 << 30 for r in report["costs"])
+    ):
+        raise ValueError("missing engineering evidence at repair")
+    if "resumptions" in progress:
+        restarts = {row["first"]: row["work"] for row in progress["resumptions"]}
+        if (
+            restarts.get(proof["first"]) != proof["next_work"]
+            or restarts.get(proof["first_restored"]) != proof["restored_work"]
+        ):
+            raise ValueError("different first work after restart")
+    for arm in ("incoming_path", "bounded_path"):
+        v = report["matched"][arm]
+        den = report["matched"]["labels"]
+        if (
+            den["presentations"] != 16 * 16
+            or den["linked"] + den["singleton_or_first"] != den["revised"] + den["unchanged"]
+            or len(v["heads"]) != 8
+            or not all(0 <= x[k] <= den["named"] for x in v["heads"] for k in ("saturated", "hits"))
+            or any(not 0 <= a <= b for a, b in v["rates"].values())
+            or any(
+                v["rates"][key][1] != den[k]
+                for key, k in (
+                    ("predecessor_correct", "linked"),
+                    ("false_link", "singleton_or_first"),
+                    ("both_revised", "revised"),
+                    ("both_unchanged", "unchanged"),
+                    ("first_correct", "calls"),
+                    ("ok_exact", "read_ok"),
+                    ("lookup_correct", "direct_address"),
+                )
+            )
+            or not -1 <= v["median_cosine"] <= 1
+        ):
+            raise ValueError("inconsistent frozen comparison")
     return n
 
 
@@ -229,6 +403,14 @@ def main():
         print(
             "Structured presentations available",
             check_events(json.loads(EVENTS.read_bytes()), data),
+        )
+
+    repair = FIGURES / "iv-repair.json"
+    if repair.exists():
+        progress = json.loads((FIGURES / "iv-progress.json").read_bytes())
+        print(
+            "Rechecked remaining presentations at repair",
+            check_repair(json.loads(repair.read_bytes()), progress),
         )
 
 

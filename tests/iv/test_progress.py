@@ -116,6 +116,50 @@ class Progress(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate(h, d)
 
+    def test_same_trajectory_grounding_repair(self):
+        from scripts.iv_progress import CHANGE, executable
+        from scripts.iv_material_report import check_repair
+
+        d = read(FIGURES / "iv-progress.json")
+        h = read(FIGURES / "iv-health.json")
+        report = read(FIGURES / "iv-repair.json")
+        self.assertEqual(check_repair(report, d), 749840)
+        resume = report["resume"]
+        self.assertEqual(executable(CHANGE["after"]), d["revision"])
+        self.assertEqual(executable(resume["first"]), CHANGE["revision"])
+        self.assertEqual(resume["first_restored"], 100613)
+        self.assertEqual(resume["first_event"], 100359)
+        starts = {r["job"]: r for r in d["resumptions"]}
+        self.assertEqual(starts[59]["work"], resume["restored_work"])
+        self.assertEqual(starts[60]["first"], 101880)
+        swap = d["resource_readings"]["swap_mib_by_job"]["59"]
+        self.assertGreater(swap["peak"] - swap["baseline"], 1024)
+        for n, total in (("64", 135), ("320", 674)):
+            for name in ("missing", "invalid"):
+                row = report["main_controls"][n][name]["unknown"]
+                self.assertEqual((row["count"], row["total"]), (0, total))
+        self.assertEqual(h["grounding"]["first_256"]["applications"], 43)
+        self.assertEqual(h["grounding"]["first_256"]["rates"]["first_correct"], [109, 296])
+        a = report["matched"]
+        self.assertEqual(a["incoming_path"]["rates"]["both_revised"], [0, 172])
+        self.assertEqual(a["bounded_path"]["rates"]["false_link"], [217, 877])
+        self.assertEqual(a["bounded_path"]["first_gradient"], report["checks"][0]["preclip"])
+        self.assertTrue(
+            any(
+                x["source"] == "grounded production"
+                for x in read(FIGURES / "iv-forecast.json")["prices"].values()
+            )
+        )
+        h["grounding"]["all"]["rates"]["both_revised"][1] += 1
+        with self.assertRaises(ValueError):
+            validate(h, d)
+        resume["restored_work"] = resume["next_work"]
+        with self.assertRaises(ValueError):
+            check_repair(report, d)
+        d["treatment"]["revision"] = d["revision"]
+        with self.assertRaises(ValueError):
+            check(d)
+
     def test_journal_elapsed_blocks(self):
         d = read(FIGURES / "iv-progress.json")
         t = d["blocks_of_400"]

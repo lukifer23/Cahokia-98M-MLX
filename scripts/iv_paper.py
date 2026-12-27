@@ -35,7 +35,7 @@ from scripts.iv_learning import figure
 from scripts.iv_review import check_report
 from scripts.iv_health import validate as health_check
 from scripts.iv_forecast import forecast
-from scripts.iv_material_report import check_events, check_natural
+from scripts.iv_material_report import check_events, check_natural, check_repair
 from scripts.iv_progress import FIGURES, NATURAL, read, check
 
 RETIREMENT = "e5dbb76007a67570a2d25e1b196244d6795442df50b5e9955a4799d0dca59e20"
@@ -89,7 +89,7 @@ def cover(d, review):
             f"<b>The operation is only part of a write.</b> In updates {latest['first']:,}–{latest['last']:,}, the model chose the correct operation on {percent(latest['operation_correct'])} of supervised writes. Requiring the correct addresses as well reduced that figure to {percent(latest['write_correct'])}. The difference identifies a binding problem even when earlier instructions are supplied."
         )
         + note(
-            f"<strong>Main review.</strong> The model solved {fraction(auto['strict'])} calculations under strict proof. It read {fraction(review['diagnostics']['verified'])} supplied results faithfully but solved only {fraction(auto['correction'])} revised calculations. On the same requests as opening it improved from 10 to 17 strict successes in 111."
+            f"<strong>Before the repair.</strong> The model solved {fraction(auto['strict'])} calculations under strict proof. It read {fraction(review['diagnostics']['verified'])} supplied results faithfully but solved only {fraction(auto['correction'])} revised calculations. On the same requests as opening it improved from 10 to 17 strict successes in 111."
         )
         + '<p class="keyline">Single trajectory &nbsp; / &nbsp; Native MLX and Metal &nbsp; / &nbsp; Fresh byte vocabulary &nbsp; / &nbsp; Private weights</p>'
     )
@@ -432,7 +432,7 @@ def procedural(e):
         )
         + table(("Routing shortcut", "Correct / eligible", "Accuracy", "0 to 100%"), comparisons)
         + caption(
-            "Five-fold classification keeps all siblings in one fold. Combined features include opening, count, time availability, length and sign. These classifiers use the full prepared pool. "
+            "Five-fold classification keeps all siblings in one fold. Combined features include opening, count, time availability, length and sign. These probes cover the original pool before the change at 100,356. "
             + source("iv-events", "Material audit")
         )
         + topic(
@@ -654,7 +654,7 @@ def outlook(d):
         )
         + topic(
             "Allowing for changes in the work",
-            "We count each scheduled length, depth and prefix condition. Where available, we use production times after first use. Unseen lengths use the native gradient probes with measured optimizer time and depth scaling from the corresponding stream. The 4K and 8K probes were cold. These assumptions need checking at phase changes.",
+            "We price each length, depth and prefix condition. We use the corrected event graph once eight warm measurements exist for that shape. Until then we use pooled production timings or gradient probes with optimizer cost and depth scaling. The 4K and 8K probes were cold.",
         )
         + table(
             ("Phase", "Text updates", "Event updates", "Event share"),
@@ -1105,6 +1105,117 @@ def main_binding(report):
     )
 
 
+def repair_result(report):
+    matched = report["matched"]
+    raw, scaled = (matched[k] for k in ("incoming_path", "bounded_path"))
+    a, b = (v["median_rms"] for v in (raw, scaled))
+    n = matched["labels"]["named"]
+    heads = raw["heads"]
+    measures = (
+        ("Correct earlier assignment", "predecessor_correct"),
+        ("False earlier assignment", "false_link"),
+        ("Both version bits, revised", "both_revised"),
+        ("Both version bits, unchanged", "both_unchanged"),
+        ("Correct direct pointer", "lookup_correct"),
+        ("Correct first instruction", "first_correct"),
+        ("Required calls", "true_call"),
+        ("False calls", "false_call"),
+        ("Exact valid return including stop", "ok_exact"),
+    )
+    return (
+        header(
+            "Intervention · update 100,356",
+            "When attention runs out of range",
+            "On frozen incoming weights we traced the same 16 upcoming event batches before and after limiting the scale of literal memory. No optimizer step separates these measurements.",
+        )
+        + stats(
+            (f"{min(h['saturated'] for h in heads) / n:.1%}", "Least saturated head"),
+            (ratio(max(h["hits"] for h in heads), n), "Best head on owner names"),
+            (ratio(*raw["rates"]["nonliteral"]), "Lookups pointing off record"),
+        )
+        + p(
+            "In the first pass and first layer, all eight heads put over 99.99% of their prompt attention on one token in nearly every named case. The direct read peaked at the readout or a clock. The backbone can still generate an answer."
+        )
+        + topic(
+            "Bounding memory updates",
+            f"We divide each affected vector by the square root of one plus its mean square. This bounds literal seeds and residuals, query and key vectors for literal attention, and the direct query. Median live-slot RMS after the two layers fell from {a['output0']:.1f} and {a['output1']:.1f} to {b['output0']:.2f} and {b['output1']:.2f}. Median final literal cosine fell from {raw['median_cosine']:.6f} to {scaled['median_cosine']:.6f}, still very high.",
+        )
+        + table(
+            ("Training probe", "Incoming path", "Bounded path"),
+            [(label, ratio(*raw["rates"][k]), ratio(*scaled["rates"][k])) for label, k in measures],
+            "compact",
+        )
+        + caption(
+            "Teacher-forced counts use a zero-logit gate and supplied program prefixes. Each revised occurrence must identify whether it was first and whether it is current. "
+            + source("iv-repair", "Matched measurements")
+        )
+        + note(
+            f"<b>Immediate cost.</b> Limiting the scale recovered some predecessor links and created false ones. With the proposed supervision on the first batch, the gradient norm before clipping fell from {raw['first_gradient']:.1f} to {scaled['first_gradient']:.2f}. This was an engineering check on future training examples. The next scheduled development review tests transfer."
+        )
+    )
+
+
+def repair_learning(report, d):
+    exposure = report["coverage"]["exposure"]
+    tables = report["coverage"]["tables"]
+    original = report["coverage"]["cross_validation"]["keyword"]
+    signed = report["resume"]
+    records = read(FIGURES / "iv-health.json")["grounding"]
+    first = d["treatment"]["after"] + 1
+    last = d["position"]
+    require(last - first + 1 >= 4096)
+    columns = [
+        (f"{first:,}–{first + 2047:,}", records["first_2048"]),
+        (f"{last - 2047:,}–{last:,}", records["recent_2048"]),
+    ]
+
+    def cell(pair):
+        return f"{ratio(*pair)} &nbsp; {percent(pair)}" if pair[1] else "No examples"
+
+    metrics = (
+        ("Owner token selected", "anchor_correct"),
+        ("Correct earlier link", "predecessor_correct"),
+        ("False link", "false_link"),
+        ("Revised flags correct", "both_revised"),
+        ("Unchanged flags correct", "both_unchanged"),
+        ("Direct pointer correct", "lookup_correct"),
+        ("First operation correct", "first_op"),
+        ("First instruction correct", "first_correct"),
+        ("Both argument orders", "both_direction"),
+        ("Both version pointers", "both_version"),
+        ("Both clock-driven writes", "both_clock_write"),
+        ("Valid reading with stop", "ok_exact"),
+        ("Unavailable with stop", "unavailable_exact"),
+        ("Invalid with stop", "invalid_exact"),
+    )
+    return (
+        header(
+            "Continuation · training evidence",
+            "Learning to link changes",
+            f"We preserved the weights, moments, clocks and work order. A new worker restored update {signed['restart']:,} and applied the expected next input. The save at {signed['covered']:,} covered the restart. The language stream did not change.",
+        )
+        + topic(
+            "The same model with new supervision",
+            f"For {exposure['presentations']:,} remaining requests, the builder added fact-name spans, linked contrasts and failure replies. It reworded {sum(tables['rewritten'].values()):,} computation requests. The phrase “the result” now occurs with all seven initial operations. A vocabulary shortcut still gets {original['correct'] / original['denominator']:.1%} of routing labels right.",
+        )
+        + p(
+            "The loss balances real links against absent ones, and revised occurrences against unchanged ones. We train one head to find the owner name. Paired requests reward the right address or first action over its rival. These labels enter the loss only."
+        )
+        + table(
+            ("Training diagnostic", *(label for label, _ in columns)),
+            [(label, *(cell(c["rates"][key]) for _, c in columns)) for label, key in metrics],
+            "compact",
+        )
+        + caption(
+            f"The two windows contain {columns[0][1]['applications']} and {columns[1][1]['applications']} event batches with different examples. Pairs require both pointers or both first writes. Reading uses teacher forcing. "
+            + source("iv-health", "Training diagnostics")
+        )
+        + note(
+            "<b>Trade-off.</b> Flags improved on revisions and regressed on unchanged facts. Correct first instructions barely moved. Additional training and several simultaneous changes limit attribution. Development wording informed the intervention. Blind evaluation remains sealed."
+        )
+    )
+
+
 def reproducibility(d):
     extra = read(FIGURES / "iv-practical-extra.json")
     require(
@@ -1159,7 +1270,7 @@ def reproducibility(d):
             "left",
         )
         + p(
-            f"Fresh initialization seed <b>{SEED}</b>. The executable is fixed at <code>{d['revision']}</code>. Raw text, private salts, model weights, optimizer state, prompts and generated replies stay local. Public replay checks the reported arithmetic and provenance links. It cannot independently repeat private inference."
+            f"Fresh initialization seed <b>{SEED}</b>. Source through {d['treatment']['after']:,} <code>{d['revision']}</code>. Continuation <code>{d['treatment']['revision']}</code>. Public replay checks arithmetic and provenance. Private inference requires local data and weights."
         )
         + caption(
             f"Lineage &nbsp; <code>{d['lineage']}</code><br>Generation &nbsp; <code>{d['generation']}</code>"
@@ -1236,6 +1347,8 @@ def manuscript(d):
             reviewed["generation"] == d["generation"]
             and reviewed["continuity"]["clocks"] == d["clocks"]
         )
+    repair = read(FIGURES / "iv-repair.json")
+    require(check_repair(repair, d) == 16 * repair["remaining"])
     pages = [
         ("Overview", cover(d, reviewed)),
         ("Historical evidence", motivation()),
@@ -1255,6 +1368,8 @@ def manuscript(d):
         ("Continuation decision", main_change(opening, reviewed)),
         ("Development outcomes", main_programs(reviewed)),
         ("Version and wording", main_binding(reviewed)),
+        ("Memory scale", repair_result(repair)),
+        ("The continued trajectory", repair_learning(repair, d)),
         ("Interpretation", reproducibility(d)),
     ]
     return typeset(pages, d)

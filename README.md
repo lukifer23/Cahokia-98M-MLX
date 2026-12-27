@@ -14,7 +14,9 @@
 
 **Where it improved.** On the same requests used at [opening](docs/figures/iv-opening.json), strict success rose from 10/111 to 17/111. The paired change was +6.31 points, 95% interval +0.90 to +11.61. Four of seven net gains came from commerce. Python and pooled prediction cost also fell on identical bytes.
 
-**Where it still fails.** Only 7/136 calculations with revisions succeeded. No clock contrast was solved on both sides. Every unfamiliar subtraction began with a load. Six of the 70 requests succeeded by subtracting from that register. The [investigation](docs/iv/REVIEW.md#investigation-of-remaining-failures) found strong wording associations in the training data and continuing problems selecting operands. Training resumed from the verified state without a restart or treatment change.
+**Where it still fails.** Only 7/136 calculations with revisions succeeded. No clock contrast was solved on both sides. Every unfamiliar subtraction began with a load. Six of the 70 requests succeeded by subtracting from that register. The [investigation](docs/iv/REVIEW.md#investigation-of-remaining-failures) found strong wording associations in the training data and continuing problems selecting operands. This assessment predates the repair.
+
+**[Repair and restart](docs/figures/iv-repair.json).** All eight heads in the first occurrence layer focused almost entirely on one token. Even the best found the name attached to a number only 11 times in 745. We bounded that attention, added direct supervision for the name and reworked the unconsumed event batches. Training continued on Metal with the same weights and optimizer. A fresh process verified update 100,612 and the next scheduled batch. By [update 104,631](docs/iv/BUILD.md#after-the-repair), two training windows showed [better direct pointers and weaker recognition of unchanged facts](docs/iv/REVIEW.md#learning-after-the-repair). The model still missed at least one first write on every argument reversal pair. The next development review is at 70% exposure.
 
 [Illustrated interim study (PDF)](docs/Cahokia-IV-Assembly.pdf) · [Measurements and reproduction](docs/figures/README.md#iv-assembly) · [Operating guide](docs/iv/BUILD.md#current-execution) · [Export and CLI](docs/export.md#cahokia-iv)
 
@@ -26,6 +28,8 @@ To verify the public IV evidence without private data, use Python 3.12 and the l
 uv run --frozen python -m scripts.iv_budget
 uv run --frozen python -m scripts.iv_material_report
 uv run --frozen python -m scripts.iv_progress --check docs/figures/iv-progress.json
+uv run --frozen python -m scripts.iv_health
+uv run --frozen python -m scripts.iv_forecast
 uv run --frozen python -m scripts.iv_review opening --check
 uv run --frozen python -m scripts.iv_review main --check
 uv run --frozen python -m unittest discover -s tests/iv -p 'test_*.py'

@@ -10,7 +10,7 @@ from pathlib import Path
 import sqlite3
 
 from cahokia.compute.decimal import DecimalEngine, DecimalReturn
-from cahokia.iii.config import fingerprint
+from cahokia.iii.config import TURN, fingerprint
 from scripts.iii_program_audit import audit
 from cahokia.iv.campaign import home, file_hash, rows
 from cahokia.iv.material import location, unpack_case
@@ -25,7 +25,7 @@ from cahokia.iv.scoring import (
     ratio,
     PROVED,
 )
-from scripts.iv_progress import checked, read, FIGURES, stamp, check
+from scripts.iv_progress import CHANGE, checked, executable, read, FIGURES, stamp, check
 
 # Predeclared before opening. These are questions for diagnosis, never automatic stops.
 THRESHOLDS = dict(
@@ -151,6 +151,9 @@ def replay(engine, c, result):
 
 def verify_controls(raw, dev, reader, engine, panel):
     """Repeat the real return interventions and confirm the logged termination counts."""
+    if raw.keys() != dev.keys():
+        raise ValueError("different return controls")
+    controls = {}
     for name, items in raw.items():
         selected = indexed(items)
         if selected.keys() != reader.keys():
@@ -171,13 +174,21 @@ def verify_controls(raw, dev, reader, engine, panel):
                 raise ValueError("unknown reader control")
             if (
                 r["source"] != name
+                or not r["tokens"]
+                or (r["tokens"][-1] == TURN) != r["terminated"]
+                or TURN in r["tokens"][:-1]
                 or r["program"]
                 or fingerprint(vars(payload)) != fingerprint(r["execution"])
             ):
                 raise ValueError("reader control payload")
             observed.append(
                 dict(
+                    root=k[0],
+                    index=k[1],
+                    family=c.family,
+                    needed=c.required,
                     termination=r["terminated"],
+                    unknown=r["terminated"] and r["text"] == "unknown",
                     retained_original=r["terminated"] and r["text"] == c.answer,
                     faithful=r["terminated"] and r["text"] == str(payload.value),
                 )
@@ -190,6 +201,8 @@ def verify_controls(raw, dev, reader, engine, panel):
             )
             if expected != dev[name][field]:
                 raise ValueError("reader control tally")
+        controls[name] = observed
+    return controls
 
 
 def read_review(name, cases, progress):
@@ -207,7 +220,15 @@ def read_review(name, cases, progress):
         or cursor.update > progress["position"]
         or record["raw"] != file_hash(private)
         or row["phase"] != "review-" + name
-        or row["revision"] != progress["revision"]
+        or row["revision"] != executable(cursor.update)
+        or (
+            cursor.update > CHANGE["after"]
+            and (
+                record.get("validation") != CHANGE["validation"]
+                or record.get("revision") != CHANGE["revision"]
+                or record.get("repair") != CHANGE["material"]
+            )
+        )
         or row["dirty"]
     ):
         raise ValueError("mismatched review provenance")
@@ -235,7 +256,7 @@ def read_review(name, cases, progress):
         raise ValueError("wrong intervention cohort")
     policy = record["policy"]
     engine = DecimalEngine()
-    verify_controls(raw["reader"], dev["reader"], reader, engine, panel)
+    controls = verify_controls(raw["reader"], dev["reader"], reader, engine, panel)
     marker_proof = Counter()
     marker_successes = 0
     for k, s in scores.items():
@@ -369,6 +390,7 @@ def read_review(name, cases, progress):
         marker=marker,
         verified=verified,
         temporal=temporal,
+        controls=controls,
     )
 
 
@@ -462,9 +484,9 @@ def revision_breakdown(data, panel, limit):
     return result
 
 
-def revised_changes(left, right):
+def revised_changes(left, right, limit=STAGES["opening"]):
     base = left["scores"]
-    overlap = [s for s in right["scores"] if s["root"] < STAGES["opening"] and s["versioned"]]
+    overlap = [s for s in right["scores"] if s["root"] < limit and s["versioned"]]
     required = [s for s in overlap if s["needed"]]
     measures = {k: paired(base, overlap, k) for k in ("assignments", "predecessors", "named_role")}
     measures["retrieval"] = paired(
@@ -771,12 +793,62 @@ def trend(left, right):
         ]
         if b:
             out[name] = paired(a, b, field)
+    common = indexed(left["scores"])
     for condition in ("ordered", "revised_ordered", "unfamiliar_subtraction"):
-        b = [s for s in right["scores"] if s["root"] < 64 and s.get(condition)]
+        b = [s for s in right["scores"] if key(s) in common and s.get(condition)]
         if b:
             for field in ("addresses", "marker_pair", "first", "strict"):
                 out[condition + "_" + field] = paired(left["scores"], b, field)
     return out
+
+
+def control_counts(data, limit):
+    """A stopped failure response earns credit only for the exact trained refusal."""
+    return {
+        name: {
+            field: sample([s for s in rows if s["root"] < limit], field)
+            for field in (
+                "termination",
+                "unknown" if name in ("missing", "invalid") else "faithful",
+            )
+        }
+        for name, rows in data["controls"].items()
+    }
+
+
+def compare_main(main, data, panel):
+    """Retain only overlapping worlds. The larger endpoint language sample differs."""
+    n = STAGES[data["record"]["name"]]
+    left, right = main["controls"], data["controls"]
+    if set(left) != {"verified", "swapped", "missing", "invalid"} or right.keys() != left.keys():
+        raise ValueError("incomplete matched return interventions")
+    old, _ = linked_records(main, panel)
+    new, _ = linked_records(data, panel)
+    if old.keys() != new.keys():
+        raise ValueError("different contrast families")
+    for source in ("scores", "verified", "temporal"):
+        if {key(s) for s in main[source] if s["root"] < n} != indexed(data[source]).keys():
+            raise ValueError("inconsistent shared roots")
+    return dict(
+        roots=n,
+        comparison=main["record"]["identity"],
+        paired=trend(main, data),
+        revised=revised_changes(main, data, n),
+        linked={k: paired(old[k], group, "both") for k, group in new.items()},
+        controls={
+            name: {
+                f: paired(left[name], values, f)
+                for f in (
+                    "termination",
+                    "unknown" if name in ("missing", "invalid") else "faithful",
+                )
+            }
+            for name, values in right.items()
+        },
+        relative_bpb_change=language(main["record"]["language"], data["record"]["language"])
+        if data["record"]["name"] == "late"
+        else None,
+    )
 
 
 def language(left, right):
@@ -880,6 +952,10 @@ def review(name, d):
         exploratory=inspection(data, panel),
         screen=flags(sample_all),
     )
+    if name in ("late", "pretrained"):
+        baseline = read_review("main", panel, d)
+        result["versus_main"] = compare_main(baseline, data, panel)
+        result["return_controls"] = control_counts(data, STAGES[name])
     if name in ("main", "late"):
         earlier = read_review("opening", panel, d)
         paired_changes = trend(earlier, data)
@@ -1107,6 +1183,44 @@ def check_report(report):
                 require(test["both_first"]["count"] <= both["count"])
             else:
                 require(test["neither"]["count"] + both["count"] <= both["total"])
+    if report["name"] in ("late", "pretrained"):
+        baseline = read(FIGURES / "iv-main.json")
+        matched = report["versus_main"]
+        require(matched["comparison"] == baseline["receipt"] and matched["roots"] == n)
+        prior = baseline["shared_roots" if report["name"] == "late" else "diagnostics"]
+        for metric in ("first", "marker_first", "strict", "false_calls", "verified"):
+            test = matched["paired"][metric]
+            require(test["left"] == prior[metric]["count"])
+            require(test["n"] == prior[metric]["total"] == diag[metric]["total"])
+            require(test["right"] == diag[metric]["count"])
+        pre = baseline["exploratory"]["assignment_overlap" if n == 64 else "assignment_cohorts"][
+            "revised"
+        ]
+        for k, test in matched["revised"].items():
+            metric = {"named_role": "roles", "addresses": "pair", "opcode": "operation"}.get(k, k)
+            require(test["n"] == pre[metric]["total"] == cohorts["revised"][metric]["total"])
+            require(
+                test["left"] == pre[metric]["count"]
+                and test["right"] == cohorts["revised"][metric]["count"]
+            )
+        old = read(FIGURES / "iv-repair.json")["main_controls"][str(n)]
+        current = report["return_controls"]
+        require(old.keys() == current.keys() == matched["controls"].keys() == dev["reader"].keys())
+        for status, controls in matched["controls"].items():
+            require(old[status].keys() == current[status].keys() == controls.keys())
+            for field, test in controls.items():
+                new = current[status][field]
+                require(
+                    test["left"] == old[status][field]["count"] and test["right"] == new["count"]
+                )
+                require(test["n"] == new["total"] == spec["reader"])
+                require(test["right"] <= current[status]["termination"]["count"])
+                if field != "unknown":
+                    require(new["count"] == dev["reader"][status][field]["count"])
+        require(
+            matched["relative_bpb_change"]
+            == (language(baseline["language"], lang) if n == 64 else None)
+        )
     if "continuity" in report:
         b = report["continuity"]
         require(
@@ -1128,7 +1242,7 @@ def check_report(report):
         require(
             b["name"] == report["name"]
             and b["lineage"] == report["lineage"]
-            and b["revision"] == q["revision"]
+            and b["revision"] == executable(report["update"])
         )
         require(b["generation"] == report["generation"] and b["review"] == report["receipt"])
         require(

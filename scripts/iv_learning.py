@@ -86,7 +86,7 @@ def figure(data):
     def chart(x, heading, unit, steps, series, labels, top, percent):
         top_y, bottom_y = 201, 338
         x0, x1 = x + 53, x + 387
-        last = steps[-1]
+        last = n if "treatment" in data else steps[-1]
         scale = top / 4 if percent else 1
         text(x, 118, heading, 20, INK, 700)
         text(x, 139, unit, 14, SLATE)
@@ -99,6 +99,18 @@ def figure(data):
             y = round(bottom_y - value / top * (bottom_y - top_y), 2)
             line(x0, y, x1, y)
             text(x0 - 11, y + 4, f"{value:.0%}" if percent else str(j), 13, SLATE, 400, "end")
+        if "treatment" in data:
+            u = round(x0 + data["treatment"]["after"] / last * (x1 - x0), 2)
+            add(
+                "line",
+                x1=u,
+                x2=u,
+                y1=top_y - 4,
+                y2=bottom_y,
+                stroke=INK,
+                stroke_width=1.4,
+                stroke_dasharray="3 3",
+            )
         for a in (0, 0.5, 1):
             x_tick = x0 + a * (x1 - x0)
             line(x_tick, bottom_y, x_tick, bottom_y + 5)
@@ -153,7 +165,9 @@ def figure(data):
     text(
         450,
         427,
-        "Each write sees the reference prefix. A full write needs the correct operation and operand addresses.",
+        f"Vertical marks show the repair after {data['treatment']['after']:,}. Writes require the operation and addresses given the reference prefix."
+        if "treatment" in data
+        else "Each write sees the reference prefix. A full write needs the correct operation and operand addresses.",
         15,
         INK,
         500,

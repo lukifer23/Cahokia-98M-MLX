@@ -57,7 +57,7 @@ The model produced 70/121 exact direct answers without calling, including 60/111
 
 **Time.** The comparison head classified all 32 temporal relations correctly when scored at the relevant pair. That test gives the evaluator the pair indices. It cannot establish that the model selected the right evidence. Changing one clock changed the gate logit on all ten eligible pairs. On five calculation pairs the supplied-marker programs never changed. One lookup pair changed the text alongside an unnecessary call. No lookup pair changed the answer while avoiding calls on both sides. Neither set had a complete transition. The predeclared clock flag describes the missing behavioral response under those conditions.
 
-**Language and continuity.** At depth two on 227,782 held-out bytes, pooled cost was 1.4825 bits per byte. Python cost was 1.2120 on 44,300 bytes. Match these same bytes at main. Row 42 used 21.05 seconds. Before rotation we verified matching tensor file digests, clocks, cursor and journal across the trained and accepted generations. Row 43 applied the recorded next input at 30,684. See [training cost and optimization](BUILD.md#after-both-warmups).
+**Language and continuity.** At depth two on 227,782 held-out bytes, pooled cost was 1.4825 bits per byte. Python cost was 1.2120 on 44,300 bytes. Match these same bytes at main. Row 42 used 21.05 seconds. Before rotation we verified matching tensor file digests, clocks, cursor and journal across the trained and accepted generations. Row 43 applied the recorded next input at 30,684. See [training cost and optimization](BUILD.md#at-the-main-review-after-both-warmups).
 
 ## Matching records
 
@@ -145,6 +145,39 @@ A [scale correction](ASSEMBLY.md#grounding-after-the-main-review) on those same 
 * At the scheduled 70% review keep the same 64 development roots. Include the existing swapped, missing and invalid return interventions. In addition to termination report the exact bounded response to failures. Compare with the overlapping roots at main. Preserve the existing full development and final blind assessments. No new training arm, early success threshold or checkpoint selection on the blind partition.
 
 This is one adaptive training history. Wording changes follow a published development failure. A later improvement could reflect additional exposure, the phase change, this intervention or their interaction. Results on these development forms carry less weight for generalization than the reserved blind partition.
+
+## Learning after the repair
+
+The [matched engineering checks](../figures/iv-repair.json) used the incoming tensors and prospective training records. On the first batch, adding the name target to the unbounded model gave a preclip norm of 937.105 and objective 574.825. The same target with bounded attention gave 5.245 and 3.626, reproduced on the clean executable. These were gradients without an update. The actual event at 100,359 followed two natural updates. Jobs 50–56 tested work in progress, including the unbounded path. Their code was separate from the final training checkout. Jobs 46–57 together used 583.91 active seconds.
+
+The first 512 continued updates included 85 procedural batches. Correct non-null predecessors rose from 32/215 in the first 256 updates to 83/253 in the next 256. False links fell from 111/2,514 to 16/2,405. The owner head selected the right name token on 319/2,057 then 494/1,976 occasions. Both revised flags were right on 120/418 then 212/494 occurrences. Unchanged occurrences retained both flags on 2,235/2,311 then 2,149/2,164. The model selected both correct first actions in 0/24 direction reversals and both correct lookup pointers in 0/45 version pairs. None of the 30 paired clock calculations had both first writes correct.
+
+**Two disjoint training windows.** We compare 341 and 342 procedural batches in the same phase. Each rate uses eligible labels. The examples differ, so these are descriptive training measurements. The [full counts](../figures/iv-health.json) are under `grounding`.
+
+| Diagnostic | 100,357–102,404 | 102,584–104,631 |
+| --- | ---: | ---: |
+| Owner name selected | 6,666/16,115 | 10,506/16,007 |
+| Correct earlier assignment | 709/1,966 | 757/2,056 |
+| False link | 331/19,697 | 128/19,658 |
+| Both flags on revised occurrences | 1,843/3,811 | 2,666/3,951 |
+| Both flags on unchanged occurrences | 17,318/17,852 | 16,035/17,763 |
+| Direct pointer | 668/2,363 | 985/2,378 |
+| Both original and current pointers | 10/190 | 25/181 |
+| Correct first operation | 2,261/2,363 | 2,322/2,378 |
+| Correct first instruction | 893/2,363 | 876/2,378 |
+| Both first writes with reversed arguments | 0/100 | 0/105 |
+| Both first writes with a clock change | 0/127 | 0/123 |
+| Valid return read exactly with stop | 2,702/2,709 | 2,715/2,718 |
+| Unavailable reply exactly with stop | 85/89 | 73/74 |
+| Invalid reply exactly with stop | 82/84 | 96/96 |
+
+**Trade-off.** Giving revised and unchanged cases equal weight, the mean accuracy of both flags rose from 72.7% to 78.9%. Pooling all occurrences instead shows a drop from 88.5% to 86.1% because unchanged facts are more common. No measured name decision saturated above 99.99%. Average final literal cosine was still 0.9975. In the later window, the first-pass same-entity score averaged 0.501 on true pairs and 0.509 on different entities. This head still shows poor separation. Unweighted predecessor and version losses fell from 0.194 and 0.177 to 0.150 and 0.150 nats per eligible label. The class-balanced losses used for optimization fell from 0.584 and 0.251 to 0.499 and 0.191.
+
+**Decision.** Preserve this trajectory. The pointer and reading results justify continued training. The revision trade-off, weak first instruction and lack of successful paired reversals or clock writes are material concerns. We have no new evidence of a broken training path. At the scheduled review test whether changes in role selection reach actual program choices and clean, terminated answers. Preserve the untouched-entity results and error counts separately.
+
+**Measuring return failures.** At main, neither the 17 terminated missing responses nor the 18 terminated invalid responses said exactly “unknown”. That gives zero correct out of 674 for each intervention. In the overlapping 64 worlds, both scored 0/135, with three stops apiece. The same 135 verified and swapped replies were each faithful. At 70%, compare these same requests using paired world resampling. Preserve the original termination counts alongside the exact response. Use the same 12 language blocks per domain for the comparison at 70%. The larger endpoint language sample is comparable between endpoints.
+
+**Limits of the probes.** The [training record](../figures/iv-health.json) counts predecessor and version predictions per occurrence at the commitment pass. The frozen development evaluator retains whole-request flags and predecessors from the first pass. It retains roles at both passes. The saved development traces omit the individual assignment matrices. The two kinds of counts answer different questions and cannot be pooled. The direct pointer is the highest-scoring memory slot, distinct from the generated answer. Failed-return training uses teacher forcing. No later checkpoint has yet been selected for usefulness.
 
 ## Checking an actual review
 
