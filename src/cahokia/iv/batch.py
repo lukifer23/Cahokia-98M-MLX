@@ -27,6 +27,8 @@ class Example:
     relation: tuple
     changed: bool
     family: str
+    # Optional half-open token spans for training-only fact-name attention targets.
+    names: tuple = ()
 
     @property
     def length(self):
@@ -34,7 +36,7 @@ class Example:
 
     @property
     def places(self):
-        if self.result is None:
+        if self.result is None or self.result.status != "ok":
             return ()
         value = self.result.value
         return (*([SIGN] if value < 0 else []), *reversed(range(len(str(abs(value))))), END)
@@ -64,7 +66,7 @@ class Example:
             self.family,
             q.extraction.status,
             q.extraction.reason,
-        ]
+        ] + ([self.names] if self.names else [])
 
     @classmethod
     def restore(cls, row):
@@ -83,7 +85,10 @@ class Example:
             family,
             status,
             reason,
+            *extra,
         ) = row
+        if len(extra) > 1:
+            raise ValueError("unrecognized event metadata")
         found = Extraction(status, tuple(Span(i, *s) for i, s in enumerate(spans)), reason)
         q = Request(tuple(ids), found, Clock(*clock))
         ret = None if result is None else DecimalReturn(*result[:3], tuple(result[3]), result[4])
@@ -98,6 +103,7 @@ class Example:
             tuple(relation),
             changed,
             family,
+            tuple(map(tuple, extra[0])) if extra else (),
         )
 
 
@@ -242,7 +248,16 @@ def supervision(rows, context, *, depth=2):
         answer[i, :n] = r.answer
         positions[i, :n] = np.arange(start, start + n)
         if result:
-            place[i, :n] = r.places
+            if r.result.status == "ok":
+                place[i, :n] = r.places
+            elif (
+                not r.supplied
+                or r.result.status not in ("invalid", "unavailable")
+                or r.result.value is not None
+                or r.program
+                or r.direct >= 0
+            ):
+                raise ValueError("invalid unavailable-return supervision")
             payload[i] = r.result.features()
         if r.program:
             k = len(r.program)

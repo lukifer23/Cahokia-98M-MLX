@@ -153,7 +153,7 @@ class Audit:
             t["prompt_bins"][str(r.request.decision // 32)] += 1
             count = len(c.values)
             route = int(c.required)
-            if not c.supplied:
+            if not r.supplied:
                 keyword = int(bool(KEYWORD.search(c.text)))
                 length = r.request.decision // 8
                 availability = c.clock.availability
@@ -278,7 +278,7 @@ def make_batch(t, engine, phase, index, deny, audit):
     return batch
 
 
-def write_pack(path, t, engine, phase, start, stop, reserved, tick):
+def write_pack(path, t, engine, phase, start, stop, reserved, tick, *, make=make_batch):
     tmp = path.with_suffix(".tmp")
     if tmp.is_symlink():
         raise ValueError("redirected pack")
@@ -288,7 +288,7 @@ def write_pack(path, t, engine, phase, start, stop, reserved, tick):
         f.write(bytes(8 * (stop - start + 1)))
         for i in range(start, stop):
             tick()
-            rows = make_batch(t, engine, phase, i, reserved, audit)
+            rows = make(t, engine, phase, i, reserved, audit)
             body = json.dumps([r.record() for r in rows], separators=(",", ":")).encode()
             compressed = zlib.compress(body, 1)
             if tuple(rows) != restore(compressed):
@@ -396,8 +396,12 @@ def page(path):
 def event_batch(phase, index):
     if not 0 <= phase < 5 or not 0 <= index < phases(MAX_TEXT)[phase]:
         raise ValueError("unprepared event index")
-    raw = page(location() / f"phase-{phase}-{index // PACK:04}.pack")
-    lo, hi = struct.unpack_from("<QQ", raw, (index % PACK) * 8)
+    return packed_batch(location() / f"phase-{phase}-{index // PACK:04}.pack", index % PACK)
+
+
+def packed_batch(path, slot):
+    raw = page(path)
+    lo, hi = struct.unpack_from("<QQ", raw, slot * 8)
     if not 0 < lo < hi <= len(raw):
         raise ValueError("bad event offset")
     batch = restore(raw[lo:hi])
