@@ -82,7 +82,55 @@ From 54,287 through 58,382, only 4,152 of 92,300 eligible pairs referred to the 
 
 The [pair scorer](../../src/cahokia/iv/memory.py) uses one shared projection and a symmetric dot product without a separate intercept. It contributes to attention alongside a distinct predecessor scorer. The decoder reads the resulting memory. The [identity projection](../figures/iv-binding-motion.json) moved 2.61% relative to its starting norm between 58,130 and 58,382 over 42 event steps. Both AdamW moments were nonzero on all 65,536 entries. The weak probability estimates coexist with active optimization. No evidence here establishes that a bias term would repair retrieval or that clipping killed this pathway.
 
-**At main**, compare the original 12 revised roots directly and report the full development subset separately. Pair the two assignment probes, direct retrieval, first action, marker pairs and strict success. Keep this analysis separate from the frozen decision. If failure persists, determine whether the writer fails despite correct bindings or whether earlier representations fail first. Restarting unchanged would preserve the label imbalance and the same matching objective.
+**Follow-up.** The [main comparison](#main-decision) keeps the original 12 revised worlds separate from the expanded sample. Restarting unchanged would preserve the label imbalance and the same matching objective.
+
+## Main decision
+
+**Continue the original trajectory.** At [81,068 updates](../figures/iv-main.json), the model had learned to solve more of the same computations. Strict success rose by 6.31 percentage points on the 111 required requests shared with opening. The paired 95% interval was +0.90 to +11.61 points. Commerce accounts for four of the seven net gains. On the other 95, strict success rose from 3 to 6 with six gains, three losses and 86 ties. That interval spans −2.13 to +8.52 points. This evidence supports continued learning on one trajectory. It offers little assurance of broad transfer.
+
+| Identical requests | Opening | Main | Gains / losses / ties | Change in points, paired 95% interval |
+| --- | ---: | ---: | ---: | ---: |
+| Strict calculation | 10/111 | 17/111 | 11 / 4 / 96 | +6.31 [+0.90, +11.61] |
+| First instruction | 18/111 | 25/111 | 13 / 6 / 92 | +6.31 [0.00, +12.61] |
+| First operand pair | 38/111 | 33/111 | 3 / 8 / 100 | −4.50 [−10.00, +0.90] |
+| Unfamiliar ordered pair | 1/17 | 1/17 | 1 / 1 / 15 | 0.00 [−15.79, +18.75] |
+| Clean numerical lookup | 60/111 | 67/111 | 22 / 15 / 74 | +6.31 [−1.80, +15.18] |
+| Correct register dependencies | 5/35 | 5/35 | 1 / 1 / 33 | 0.00 [−8.57, +8.57] |
+| Verified reading | 135/135 | 135/135 | 0 / 0 / 135 | 0.00 [0.00, 0.00] |
+
+These 64 roots are included in the 320 below. Each review calibrated its own threshold on the separate calibration panel. Among the 121 direct requests in common, unnecessary calls fell from four to one. At depth two, cost fell from 1.4825 to 1.4620 bits per byte on the same 227,782 bytes and from 1.2120 to 1.1769 on 44,300 Python bytes. Practical usefulness remains unmeasured.
+
+### All 320 development worlds
+
+| Computation | Autonomous | Supplied marker |
+| --- | ---: | ---: |
+| Invoked | 521/554 | 554/554 |
+| Correct first operation among calls | 217/521 | 223/554 |
+| Correct first pair among calls | 182/521 | 195/554 |
+| Complete first instruction | 137/554 | 142/554 |
+| Exact sequence up to permitted swaps | 76/554 | 80/554 |
+| Correct number from execution | 122/554 | 126/554 |
+| Strict success | 88/554 | 92/554 |
+
+All 521 selected programs on required calls executed. Strict proof accepted 65 reference and 23 structurally equivalent programs. Counterexamples disproved 34 other right numbers. The model faithfully repeated all 399 wrong returns. Among 217 right first operations, 80 used the wrong pair. Extraction covered 1,120/1,120 prompts with literals. The model gave 355/554 clean numerical lookups and 395/606 correct direct responses overall. It terminated 1,158/1,160 autonomous replies.
+
+**Gate and prefixes.** Calibration set temperature 1.1082 and threshold 0.89489. Relative to the zero-logit rule, false calls fell from 41 to 8 out of 606 and recall fell from 545 to 521 out of 554. The marker solved five of the 33 declines. On the 521 already called, 518 programs were identical across runs, with one gain and two losses. The batches differ between runs, so the net gain cannot all be assigned to routing. Across all 554 the marker gained six, lost two and tied 546, +0.72 points [−0.18, +1.64]. On autonomous calls, exact sequences under reference prefixes scored 74/521 versus 76/521 with generated prefixes. Forcing an earlier step cannot repair the first choice.
+
+**Execution and time.** The model reused a written register on 132/178 eligible requests, matched dependencies on 29 and achieved strict success on 31. It solved 0/80 in the held-out register family. It matched the eighth instruction on 2/16 full-length programs and solved two. Verified and swapped payloads each gave 674/674 faithful replies. Missing and invalid payloads terminated only 17/674 and 18/674 respectively within the cap. These controls are a practical failure. The procedural teacher supplies successful results on its return path.
+
+The comparison head was correct for 160/160 designated temporal pairs. Across 53 answer-changing clock contrasts, every gate logit changed. Only 1/28 pairs changed the direct answer without calls and 2/25 changed the supplied-marker program. No pair was solved on both sides. The clock flag thus cleared under the frozen definition even though the model still cannot reliably use the clock. Likewise, commitment helped 71 role predictions and hurt 68 out of 1,108, +0.27 points [−1.62, +2.08].
+
+### Investigation of remaining failures
+
+**Revised facts.** On the same 12 revised worlds, correct original/current flags remained 0/48 and complete predecessor assignments rose from 0 to 2. First-pair accuracy stayed 2/24 with two gains and two losses. Clean numerical lookup rose from 7/24 to 12/24 and strict calculation from 0/24 to 2/24. In the expanded set of 70 revised worlds, whole-request version and predecessor probes passed 0/280 and 3/280. Of 136 revised calculations the model chose the first operation correctly 27 times, the first pair 13 times and both five times. Seven computations passed strict proof, which permits valid alternative sequences. The latest [audit](../figures/iv-health.json) over updates 76,973–81,068 verified 10,912 presentations. Only 4,236/90,336 pairs shared an entity, with loss 0.709 nats per pair versus 0.693 at even odds. The mask and optimizer checks give no evidence of missing supervision.
+
+**Linked requests.** Within the revision family alone, 26 records require distinct original and current answers for the same name. The model answered both correctly on 10, including 3/6 shared with opening versus 0/6 previously. Auxiliary role choices were both right on 1/26. On 14 records where the named value stayed unchanged, the text changed on eight without calls. This suggests some useful retrieval alongside inappropriate sensitivity to wording. With a marker, 4/80 first pairs in this family were correct. Another 3 used the right names with at least one wrong version, 47 involved other entities and 26 used a register or unary load. Treating every failure as a stale value would miss the larger problem.
+
+**Wording.** Across the two record families, 36 pairs changed the operation on the same addresses. The marker produced a different first opcode in 31 and got both opcodes right in one. On 17 pairs reversing distinct arguments for subtraction or comparison, it changed addresses five times and got both ordered pairs right zero times. The 70 unfamiliar subtraction requests all started with a load. Fifteen stopped there. All 55 two-step programs subtracted from the new register. Six proved correct, five reversed distinct arguments and 44 used another pair. On the 67 distinct-address requests there were five strict successes despite zero reference first instructions. The unfamiliar multiplication and maximum formulations gave 0/63 and 0/48 strict success.
+
+The private replay decodes all 83,162 program requests through main from checked training packs. All 1,569 requests that began with a load contained the words “the result”. The other 674 occurrences led to multiplication. All 2,580 requests containing a word beginning with “deduct” began with subtraction. The development formulation combines the cues. This association is a plausible contributor. It does not prove what the model attended to. These analyses are exploratory and leave the sealed evaluation untouched.
+
+**Decision rationale.** Strict computation at 15.9% was the only persistent trigger. Ordered-address changes remained unresolved given the small overlap. There is serious local concentration by wording despite no global concentration flag. The paired computation gains, successful sequential alternatives, revised lookups and measured optimizer activity justify continuing. We found no implementation defect that a restart would fix. The next scheduled review measures progress at 70% exposure. No training change or development-driven adjustment was made.
 
 ## Checking an actual review
 

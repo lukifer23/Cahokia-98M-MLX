@@ -205,6 +205,81 @@ class Progress(unittest.TestCase):
         with self.assertRaises(ValueError):
             check_report(r)
 
+    def test_main_decision_and_overlap(self):
+        d = read(FIGURES / "iv-progress.json")
+        r = read(FIGURES / "iv-main.json")
+        self.assertEqual(check_report(r), 81068)
+        if d["position"] == r["update"]:
+            self.assertEqual(r["generation"], d["generation"])
+            self.assertEqual(r["continuity"]["clocks"], d["clocks"])
+            self.assertEqual(d["labels"], 283000832)
+            f = r["exposure_floor"]
+            self.assertEqual(
+                (f["first"], f["later"] + f["first"]), (d["totals"]["calls"], d["totals"]["action"])
+            )
+        self.assertEqual(r["continuity"]["first_resumed"]["clocks"], [81069] * 3 + [11977])
+        self.assertTrue(r["native_continue"])
+        self.assertEqual(r["supplement"]["persistent"], ["computation"])
+        delta = r["versus_opening"]["strict"]
+        self.assertEqual(
+            [delta[k] for k in ("left", "right", "gains", "losses", "ties")], [10, 17, 11, 4, 96]
+        )
+        self.assertGreater(delta["interval95"][0], 0)
+        x = r["exploratory"]
+        self.assertLess(x["investigation"]["strict_by_group"]["other"]["interval95"][0], 0)
+        self.assertEqual(x["assignment_overlap"]["revised"]["assignments"]["count"], 0)
+        self.assertEqual(x["assignment_cohorts"]["revised"]["assignments"]["total"], 280)
+        for section, key in (
+            (r["shared_roots"]["strict"], "count"),
+            (r["relative_bpb_change"], "pooled"),
+            (x["assignment_changes"]["retrieval"], "gains"),
+            (x["linked_records"]["marker_pairs"]["revision"], "version"),
+            (x["investigation"]["subtraction"]["programs"], "1"),
+            (r["exposure_floor"], "first"),
+        ):
+            original = section[key]
+            section[key] += 1
+            with self.subTest(field=key), self.assertRaises(ValueError):
+                check_report(r)
+            section[key] = original
+        r["supplement"]["persistent"].clear()
+        with self.assertRaises(ValueError):
+            check_report(r)
+
+    def test_main_semantic_alternatives_and_training_input(self):
+        r = read(FIGURES / "iv-main.json")
+        x = r["exploratory"]
+        a = x["investigation"]
+        result = a["training"]["contains"]["the result"]
+        self.assertEqual(result["1"], a["training"]["first_operations"]["1"])
+        self.assertNotIn("3", result)
+        self.assertEqual(x["instructions"]["op3.5"]["selected"], {"1": 70})
+        sub = a["subtraction"]
+        self.assertEqual(sub["programs"], {"1": 15, "1/3": 55})
+        self.assertEqual(sub["load_then_subtract"]["correct"], sub["strict_two_step"])
+        self.assertEqual(sub["strict_two_step"], 6)
+        self.assertEqual(x["linked_records"]["contrasts"]["version"]["both"]["count"], 10)
+        reader = r["dev"]["reader"]
+        for key in ("verified", "swapped"):
+            self.assertEqual(reader[key]["faithful"]["rate"], 1)
+        for key in ("invalid", "missing"):
+            self.assertLess(reader[key]["termination"]["rate"], 0.03)
+            self.assertIsNone(reader[key]["faithful"])
+
+    def test_generated_prefix_exposure(self):
+        d = read(FIGURES / "iv-progress.json")
+        f = read(FIGURES / "iv-forecast.json")
+        h = read(FIGURES / "iv-health.json")
+        groups = [v["event"] for k, v in h["windows"].items() if k.endswith("/generated")]
+        self.assertGreater(f["generated_prefix_updates"], 0)
+        self.assertEqual(sum(g["applications"] for g in groups), f["generated_prefix_updates"])
+        for key in ("prefix_action", "prefix_halt", "compatibility"):
+            self.assertGreater(d["totals"][key], 0)
+            self.assertEqual(sum(g["labels"].get(key, 0) for g in groups), d["totals"][key])
+        if d["position"] == 81068:
+            self.assertEqual(f["generated_prefix_updates"], 98)
+            self.assertEqual(f["unpriced_prefix_updates"], 1626)
+
     def test_extra_practical_reservation(self):
         extra = read(FIGURES / "iv-practical-extra.json")
         original = read(FIGURES / "iv-events.json")

@@ -2,7 +2,7 @@
 
 **[Cahokia IV — Assembly](docs/iv/BUILD.md) is the active generation.** Luke authorized a fresh corpus, byte BPE, model, optimizer and training campaign. The [architecture](docs/iv/ASSEMBLY.md) combines a recurrent language model, learned occurrence memory and a causal program decoder with the bounded numerical executor. Native MLX uses Metal on AC or battery. No earlier weights or tokenizer are imported.
 
-[Verified material](docs/iv/DATA.md#verified-material) supplies up to 1,199,964,160 balanced natural targets and 6,623,156 separate answer targets. [IV passed native qualification](docs/iv/BUILD.md#native-qualification) on M3 Pro Metal at 512 updates. Mixed pretraining continued from that checkpoint toward 1,099,694,080 natural targets. The [opening review](docs/iv/REVIEW.md#opening-results) is complete. The next major decision comes at 283,000,832 natural labels.
+[Verified material](docs/iv/DATA.md#verified-material) supplies up to 1,199,964,160 balanced natural targets and 6,623,156 separate answer targets. [IV passed native qualification](docs/iv/BUILD.md#native-qualification) on M3 Pro Metal at 512 updates. Mixed pretraining continued from that checkpoint toward 1,099,694,080 natural targets. The [main review](docs/iv/REVIEW.md#main-decision) supported continuing this trajectory. The blind evaluation remains sealed.
 
 **[III.3 retired](docs/iii/COMPOSITIONAL.md) at update 55,494.** Row 484 closed at operator request with all applied updates saved. The registered 76,369 comparison was never scored. [Training evidence](docs/iii/COMPOSITIONAL_TRAINING.md) · [Interim paper through row 478](docs/Cahokia-III-Compositional-Generalization.pdf) · [Public closure record](docs/figures/iii-compositional-retirement.json)
 
@@ -10,11 +10,11 @@
 
 ### Review Assembly
 
-**[Investigation at update 58,630](docs/iv/REVIEW.md#matching-records).** The model has seen 206,409,728 natural labels. The first review's aggregate assignment score hid a complete split. It labeled all versions correctly on 176/176 requests without revisions and 0/48 with revisions. On recent training examples, the auxiliary same-entity score still loses to a constant probability. Verified labels and measured parameter movement narrow the problem. The main review will test whether the writer can use corrected facts.
+**[Main review at 81,068 updates](docs/figures/iv-main.json).** After 283,000,832 natural labels, the model solved **88/554 calculations (15.9%)** with proof on 320 development worlds. It gave 355/554 clean numerical lookups, made 8/606 unnecessary calls and read 674/674 verified returns correctly. Counterexamples disproved 34 programs that produced the right number.
 
-**First autonomous results.** At [30,683 saved updates](docs/iv/BUILD.md#after-both-warmups) the model had seen 109,969,408 natural labels. It solved **10/111 calculations** with proven programs, gave 60/111 clean numerical lookups, made 4 unnecessary calls on 121 direct requests and read 135/135 supplied results correctly. Of 20 calculations with the right number, counterexamples disproved 10 programs.
+**Where it improved.** On the same requests used at [opening](docs/figures/iv-opening.json), strict success rose from 10/111 to 17/111. The paired change was +6.31 points, 95% interval +0.90 to +11.61. Four of seven net gains came from commerce. Python and pooled prediction cost also fell on identical bytes.
 
-**The biggest obstacle is choosing the computation.** The first operation was wrong on 67 of 107 required calls. Of the 40 with the correct operation, only 18 used the correct addresses. The model solved no revised calculations in 24 tries. Supplying the call marker raised strict success to 14/111. Compare the [opening evidence](docs/figures/iv-opening.json) with the same requests at the main review.
+**Where it still fails.** Only 7/136 calculations with revisions succeeded. No clock contrast was solved on both sides. Every unfamiliar subtraction began with a load. Six of the 70 requests succeeded by subtracting from that register. The [investigation](docs/iv/REVIEW.md#investigation-of-remaining-failures) found strong wording associations in the training data and continuing problems selecting operands. Training resumed from the verified state without a restart or treatment change.
 
 [Illustrated interim study (PDF)](docs/Cahokia-IV-Assembly.pdf) · [Measurements and reproduction](docs/figures/README.md#iv-assembly) · [Operating guide](docs/iv/BUILD.md#current-execution) · [Export and CLI](docs/export.md#cahokia-iv)
 
@@ -27,6 +27,7 @@ uv run --frozen python -m scripts.iv_budget
 uv run --frozen python -m scripts.iv_material_report
 uv run --frozen python -m scripts.iv_progress --check docs/figures/iv-progress.json
 uv run --frozen python -m scripts.iv_review opening --check
+uv run --frozen python -m scripts.iv_review main --check
 uv run --frozen python -m unittest discover -s tests/iv -p 'test_*.py'
 ```
 

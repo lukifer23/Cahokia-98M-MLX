@@ -149,6 +149,49 @@ def replay(engine, c, result):
     return finding.category, finding.trials
 
 
+def verify_controls(raw, dev, reader, engine, panel):
+    """Repeat the real return interventions and confirm the logged termination counts."""
+    for name, items in raw.items():
+        selected = indexed(items)
+        if selected.keys() != reader.keys():
+            raise ValueError("reader control cohort")
+        observed = []
+        for k, r in selected.items():
+            c = panel[k]
+            if name == "verified":
+                payload = engine.run(c.tape, c.supplied or c.values)
+            elif name == "swapped":
+                v = int(c.answer)
+                payload = engine.run(((1, 0, 32),), (-v if v not in (0, -(1 << 31)) else 7,))
+            elif name == "invalid":
+                payload = engine.run((), ())
+            elif name == "missing":
+                payload = DecimalReturn("unavailable")
+            else:
+                raise ValueError("unknown reader control")
+            if (
+                r["source"] != name
+                or r["program"]
+                or fingerprint(vars(payload)) != fingerprint(r["execution"])
+            ):
+                raise ValueError("reader control payload")
+            observed.append(
+                dict(
+                    termination=r["terminated"],
+                    retained_original=r["terminated"] and r["text"] == c.answer,
+                    faithful=r["terminated"] and r["text"] == str(payload.value),
+                )
+            )
+        for field in ("termination", "retained_original", "faithful"):
+            expected = (
+                count(observed, field)
+                if field != "faithful" or name in ("verified", "swapped")
+                else None
+            )
+            if expected != dev[name][field]:
+                raise ValueError("reader control tally")
+
+
 def read_review(name, cases, progress):
     """Check custody, then relate each judgment to its own autonomous trace."""
     root = home()
@@ -192,6 +235,7 @@ def read_review(name, cases, progress):
         raise ValueError("wrong intervention cohort")
     policy = record["policy"]
     engine = DecimalEngine()
+    verify_controls(raw["reader"], dev["reader"], reader, engine, panel)
     marker_proof = Counter()
     marker_successes = 0
     for k, s in scores.items():
@@ -321,6 +365,7 @@ def read_review(name, cases, progress):
         record=record,
         saved=stamp(saved[1]),
         scores=list(scores.values()),
+        primary=primary,
         marker=marker,
         verified=verified,
         temporal=temporal,
@@ -430,6 +475,119 @@ def revised_changes(left, right):
     return measures
 
 
+def linked_records(data, panel):
+    """Keep paired questions together. All comparisons use existing development replies."""
+    scores = indexed(data["scores"])
+    groups = defaultdict(list)
+    for k in scores:
+        if panel[k].family in ("operations", "revision"):
+            groups[k[0]].append(k)
+    tests = defaultdict(list)
+    pairs = defaultdict(Counter)
+    for members in groups.values():
+        c = panel[members[0]]
+        if len(members) != 4 or any(
+            (panel[k].entities, panel[k].values, panel[k].clock, panel[k].family)
+            != (c.entities, c.values, c.clock, c.family)
+            for k in members
+        ):
+            raise ValueError("different records in linked questions")
+        calls = [k for k in members if panel[k].required]
+        direct = [k for k in members if not panel[k].required]
+
+        def add(task, needed, changed, both, **other):
+            tests[task].append(
+                dict(
+                    root=members[0][0],
+                    index=0,
+                    family=c.family,
+                    needed=needed,
+                    changed=changed,
+                    both=both,
+                    **other,
+                )
+            )
+
+        a, b = (panel[k] for k in direct)
+        if min(a.direct, b.direct) < 0:
+            raise ValueError("missing direct address")
+        if c.family == "revision":
+            if {a.wording, b.wording} != {"current", "original"} or c.entities[
+                a.direct
+            ] != c.entities[b.direct]:
+                raise ValueError("unmatched version comparison")
+            task = "version" if a.direct != b.direct else "untouched"
+        else:
+            if c.entities[a.direct] == c.entities[b.direct]:
+                raise ValueError("unmatched name comparison")
+            task = "name"
+        if a.answer != b.answer or task == "untouched":
+            out = [data["primary"][k] for k in direct]
+            add(
+                task,
+                False,
+                not any(v["called"] for v in out) and out[0]["text"] != out[1]["text"],
+                all(scores[k]["clean"] for k in direct),
+                neither=all(not scores[k]["clean"] for k in direct),
+                both_roles=all(scores[k]["named_role"] for k in direct),
+            )
+
+        x, y = (panel[k].tape[0] for k in calls)
+        u, v = (data["marker"][k]["program"][0] for k in calls)
+        if x[0] != y[0] and x[1:] == y[1:]:
+            task = "operation"
+            changed = u[0] != v[0]
+            correct = x[0] == u[0] and y[0] == v[0]
+        elif x[0] == y[0] and x[0] in (3, 5) and x[1:] == y[:0:-1] and x[1] != x[2]:
+            task = "direction"
+            changed = u[1:] != v[1:]
+            correct = all(scores[k]["marker_pair"] for k in calls)
+        else:
+            task = None
+        if task:
+            add(
+                task,
+                True,
+                changed,
+                correct,
+                both_first=all(scores[k]["marker_first"] for k in calls),
+                both_strict=all(scores[k]["strict"] for k in calls),
+            )
+
+        for k in calls:
+            _, a, b = panel[k].tape[0]
+            _, i, j = data["marker"][k]["program"][0]
+            if scores[k]["marker_pair"]:
+                category = "exact"
+            elif max(i, j) >= 32:
+                category = "register_or_unary"
+            elif (i, j) == (b, a):
+                category = "reversed"
+            elif sorted([c.entities[i], c.entities[j]]) == sorted([c.entities[a], c.entities[b]]):
+                # Same names, wrong occurrence of at least one. Order may also be wrong.
+                category = "version"
+            else:
+                category = "other_entity"
+            pairs[c.family][category] += 1
+    return tests, pairs
+
+
+def record_changes(earlier, data, panel):
+    old, _ = linked_records(earlier, panel)
+    current, pairs = linked_records(data, panel)
+    metrics = {}
+    for name, group in current.items():
+        fields = ("both_first", "both_strict") if group[0]["needed"] else ("neither", "both_roles")
+        shared = [s for s in group if s["root"] < STAGES["opening"]]
+        if len(shared) != len(old[name]):
+            raise ValueError("unmatched linked questions")
+        metrics[name] = dict(
+            **{field: sample(group, field) for field in ("changed", "both", *fields)},
+            versus_opening=paired(old[name], shared, "both"),
+        )
+    return dict(marker_pairs=pairs, contrasts=metrics)
+
+
 def inspection(data, panel):
     """Exploratory follow-up to the opening review. No effect on the predeclared decision."""
     signed = data["scores"]
@@ -483,6 +641,106 @@ def inspection(data, panel):
                 "clean",
             )
             for name in ("original", "current")
+        },
+    )
+
+
+def training_phrases(progress, through):
+    """Count lexical associations on the actual event order through the main review only."""
+    import re
+
+    from cahokia.iv.corpus import directory
+    from cahokia.iv.material import event_batch, PACK
+    from cahokia.iv.schedule import phases
+    from cahokia.iv.tokenizer import load
+
+    events = checked(location() / "manifest.json", progress["material"])
+    corpus = checked(directory() / "manifest.json", progress["corpus"])
+    path = directory() / "tokenizer.json"
+    if events["corpus"] != progress["corpus"] or file_hash(path) != corpus["bpe"]["sha256"]:
+        raise ValueError("training input identity")
+    tokenizer = load(path)
+    metrics = {
+        q: Counter()
+        for q in ("the result", "deduct", "the total", "the yield", "the top", "the bottom")
+    }
+    patterns = {q: re.compile(r"\b" + q + (r"\w*\b" if q == "deduct" else r"\b")) for q in metrics}
+    remaining = through
+    programs = Counter()
+    for phase, capacity in enumerate(phases(progress["target"] // 4096)):
+        for index in range(min(capacity, remaining)):
+            if index % PACK == 0:
+                name = f"phase-{phase}-{index // PACK:04}.pack"
+                if file_hash(location() / name) != events["files"][name]:
+                    raise ValueError("training text changed")
+            for r in event_batch(phase, index):
+                if not r.program:
+                    continue
+                text = tokenizer.decode(
+                    list(r.request.tokens[1:-2]), skip_special_tokens=False
+                ).casefold()
+                op = str(r.program[0][0])
+                programs[op] += 1
+                for cue in metrics:
+                    if patterns[cue].search(text):
+                        metrics[cue][op] += 1
+        remaining -= min(capacity, remaining)
+        if not remaining:
+            break
+    if remaining:
+        raise ValueError("unavailable event batch")
+    return dict(events=through, first_operations=programs, contains=metrics)
+
+
+def subtraction_path(data, panel):
+    """An initial LOAD can be a valid alternative to a direct subtraction."""
+    outcomes = Counter()
+    programs = Counter()
+    n_proved = 0
+    for s in data["scores"]:
+        if s["wording"] != "op3.5":
+            continue
+        k = key(s)
+        tape = data["primary"][k]["program"]
+        shape = tuple(i[0] for i in tape)
+        programs["/".join(map(str, shape)) or "decline"] += 1
+        if shape != (1, 3):
+            continue
+        _, x, _ = tape[0]
+        _, left, y = tape[1]
+        _, a, b = panel[k].tape[0]
+        if left != 32:
+            outcome = "other_dependency"
+        elif (x, y) == (a, b):
+            outcome = "correct"
+        elif (x, y) == (b, a):
+            outcome = "reversed"
+        else:
+            outcome = "other_pair"
+        outcomes[outcome] += 1
+        n_proved += s["strict"]
+    return dict(programs=programs, load_then_subtract=outcomes, strict_two_step=n_proved)
+
+
+def main_investigation(earlier, data, panel, progress):
+    required = [s for s in data["scores"] if s["needed"]]
+    shared = [s for s in required if s["root"] < STAGES["opening"]]
+    return dict(
+        training=training_phrases(progress, Cursor(**data["record"]["cursor"]).events),
+        subtraction=subtraction_path(data, panel),
+        marker_on_declines=sample([s for s in required if not s["called"]], "marker_strict"),
+        marker_on_calls=paired(
+            [s for s in required if s["called"]],
+            [dict(s, strict=s["marker_strict"]) for s in required if s["called"]],
+            "strict",
+        ),
+        strict_by_group={
+            group: paired(
+                earlier["scores"],
+                [s for s in shared if (s["family"] == "commerce") == commerce],
+                "strict",
+            )
+            for group, commerce in (("commerce", True), ("other", False))
         },
     )
 
@@ -629,10 +887,12 @@ def review(name, d):
             data, panel, STAGES["opening"]
         )
         result["exploratory"]["assignment_changes"] = revised_changes(earlier, data)
+        result["exploratory"]["linked_records"] = record_changes(earlier, data, panel)
         delta = language(earlier["record"]["language"], r["language"])
         common = subset(data, panel, 64)
         result.update(shared_roots=common, versus_opening=paired_changes, relative_bpb_change=delta)
         if name == "main":
+            result["exploratory"]["investigation"] = main_investigation(earlier, data, panel, d)
             # An already-rotated generation may now be covered by a later
             # snapshot. Do not borrow any exposure after this review.
             windows = [
@@ -766,6 +1026,87 @@ def check_report(report):
             sum(v["nll"] for v in lang["domains"].values()),
         )
     )
+    if report["name"] in ("main", "late"):
+        original = read(FIGURES / "iv-opening.json")
+        opening = original["diagnostics"]
+        overlap = report["shared_roots"]
+        changes = report["versus_opening"]
+
+        def confirm(name, left, right):
+            delta = changes[name]
+            require(delta["n"] == left["total"] == right["total"])
+            require(delta["left"] == left["count"] and delta["right"] == right["count"])
+            require(delta["roots"] == left["roots"] == right["roots"])
+
+        for key in ("strict", "first", "marker_first", "false_calls", "verified"):
+            confirm(key, opening[key], overlap[key])
+        for key in ("registers", "marker_registers"):
+            confirm(key, opening["register"][key], overlap["register"][key])
+        for part in opening["ordered"]:
+            for key in ("addresses", "marker_pair", "first", "strict"):
+                confirm(
+                    part + "_" + key, opening["ordered"][part][key], overlap["ordered"][part][key]
+                )
+        diff = language(original["language"], lang)
+        require(report["relative_bpb_change"] == diff)
+        if report["name"] == "main":
+            floor = report["exposure_floor"]
+            require(
+                0 < floor["through"] <= report["update"] and min(floor["first"], floor["later"]) > 0
+            )
+            observed = dict(calls=floor["first"], action=floor["first"] + floor["later"])
+            require(
+                report["supplement"] == decision(diag, opening, overlap, changes, diff, observed)
+            )
+            audit = x["investigation"]
+            training = audit["training"]
+            n = sum(training["first_operations"].values())
+            require(
+                (n == floor["first"])
+                if floor["through"] == report["update"]
+                else n >= floor["first"]
+            )
+            require(
+                all(
+                    0 <= v <= training["first_operations"][k]
+                    for counts in training["contains"].values()
+                    for k, v in counts.items()
+                )
+            )
+            sub = audit["subtraction"]
+            require(sum(sub["programs"].values()) == x["instructions"]["op3.5"]["strict"]["total"])
+            require(sum(sub["load_then_subtract"].values()) == sub["programs"].get("1/3", 0))
+            require(sub["strict_two_step"] <= x["instructions"]["op3.5"]["strict"]["count"])
+            called = audit["marker_on_calls"]
+            declined = audit["marker_on_declines"]
+            require(
+                called["n"] + declined["total"] == spec["required"]
+                and called["n"] == auto["recall"]["count"]
+            )
+            require(
+                called["left"] == auto["strict"]["count"]
+                and called["right"] + declined["count"] == marker["strict"]["count"]
+            )
+            for field in ("n", "left", "right", "gains", "losses", "ties"):
+                require(
+                    sum(v[field] for v in audit["strict_by_group"].values())
+                    == changes["strict"][field]
+                )
+        linked = x["linked_records"]
+        for family in ("operations", "revision"):
+            cells = linked["marker_pairs"][family]
+            require(sum(cells.values()) == marker["by_family"][family]["total"])
+            require(all(type(v) is int and v >= 0 for v in cells.values()))
+        for task, test in linked["contrasts"].items():
+            both = test["both"]
+            require(test["versus_opening"]["n"] <= both["roots"] == both["total"])
+            require(all(z["total"] == both["total"] for z in test.values() if "total" in z))
+            if task != "untouched":
+                require(both["count"] <= test["changed"]["count"])
+            if task in ("operation", "direction"):
+                require(test["both_first"]["count"] <= both["count"])
+            else:
+                require(test["neither"]["count"] + both["count"] <= both["total"])
     if "continuity" in report:
         b = report["continuity"]
         require(
