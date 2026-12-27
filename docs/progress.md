@@ -1,6 +1,6 @@
 # Campaign progress
 
-**[Cahokia IV — Assembly](iv/BUILD.md#current-execution) is training from scratch.** The [qualification report](iv/BUILD.md#native-qualification) records the first 512 applications and the selected schedule. Check the private IV ledger and committed head for live progress. [III.3 ended by operator retirement](iii/COMPOSITIONAL.md). All earlier operating instructions are historical.
+**[Cahokia IV — Assembly](iv/BUILD.md#current-execution) is paused at the operator’s request.** Row 60 closed at 109,545 updates with no unsaved work. The [latest evidence](iv/REVIEW.md#learning-after-the-repair) covers training only. Leave the worker stopped. The [qualification report](iv/BUILD.md#native-qualification) records the first 512 applications and the selected schedule. Check the private IV ledger and committed head for live progress. [III.3 ended by operator retirement](iii/COMPOSITIONAL.md). All earlier operating instructions are historical.
 
 ## Historical record
 

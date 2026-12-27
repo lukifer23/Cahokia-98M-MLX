@@ -73,16 +73,21 @@ def date(d):
     return datetime.fromisoformat(d["updated"]).strftime("%d %b %Y · %H:%M UTC")
 
 
+def paused(d):
+    return any(s["job"] == d["ledger_row"] for s in d.get("managed_pauses", []))
+
+
 def cover(d, review):
+    status = "Training paused" if paused(d) else "Interim study"
     auto = review["dev"]["autonomous"]
     latest = d["blocks"][-1]
     score = d["health"][-1]["language"]
     return (
-        f'<div class="tag">Interim study &nbsp; / &nbsp; {date(d)}</div>'
+        f'<div class="tag">{status} &nbsp; / &nbsp; {date(d)}</div>'
         "<h1>Cahokia IV — Assembly</h1>"
         '<p class="lead">Can a small language model learn which records to use, write an ordered program and report the result of one bounded computation?</p>'
         + p(
-            f"We train a recurrent model with 98.94 million parameters from scratch on an 18 GB MacBook Pro. Through {d['position']:,} optimizer applications, the model has seen {d['labels'] / d['target']:.2%} of its planned natural exposure. On a fixed small language sample, cost fell from {d['baseline']['bpb']:.2f} to {score['bpb']:.2f} bits per byte."
+            f"We trained a recurrent model with 98.94 million parameters from scratch on an 18 GB MacBook Pro. Through {d['position']:,} optimizer applications, the model has seen {d['labels'] / d['target']:.2%} of its planned natural exposure. On a fixed small language sample, cost fell from {d['baseline']['bpb']:.2f} to {score['bpb']:.2f} bits per byte."
         )
         + f"<figure>{figure(d)}</figure>"
         + p(
@@ -641,7 +646,7 @@ def outlook(d):
     return (
         header(
             "Planning · single trajectory",
-            "How much time is left?",
+            "Budget at the pause" if paused(d) else "How much time is left?",
             f"Through the ledger heartbeat, {f['elapsed_campaign_seconds'] / 3600:.2f} hours passed and {d['ledger']['campaign_seconds'] / 3600:.2f} were charged. Sleep consumes the elapsed window. The heartbeat covers {f['heartbeat_offset_seconds']:.1f} seconds beyond the save.",
         )
         + stats(
@@ -650,7 +655,7 @@ def outlook(d):
             (f"{f['minimum_future_targets_per_second']:,.0f}", "Minimum future rate"),
         )
         + p(
-            f"{f['active_remaining'] / 3600:.1f} active hours remained at the recorded heartbeat. We retain {f['reserve'] / 3600:.0f} hours for assessment, recovery and delivery. At the original planning cost the remaining pretraining margin is {f['registered_margin_seconds'] / 3600:.1f} hours."
+            f"{f['active_remaining'] / 3600:.1f} active hours remained at the recorded heartbeat. The plan reserved {f['reserve'] / 3600:.0f} hours for assessment, recovery and delivery. At the original planning cost the remaining pretraining margin was {f['registered_margin_seconds'] / 3600:.1f} hours."
         )
         + topic(
             "Allowing for changes in the work",
@@ -669,7 +674,7 @@ def outlook(d):
             f"{f['unpriced_prefix_updates']:,} planned prefix applications still lack eight warm timings for their shape. Each scenario adds the indicated seconds to the corresponding ordinary event cost, then allows {(f['training_overhead_factor'] - 1):.1%} for overhead.",
         )
         + table(
-            ("Extra / event", "Hours left to train", "Margin", "Training finish · UTC"),
+            ("Extra / event", "Training hours left", "Margin", "If uninterrupted · UTC"),
             [
                 (
                     f"{extra} s",
@@ -682,7 +687,11 @@ def outlook(d):
             "compact",
         )
         + caption(
-            "These are conditional estimates for uninterrupted pretraining. Additional review time, a slowdown or downtime can delay completion. The "
+            (
+                "Training stopped. These dates assume uninterrupted work from the save. No restart is scheduled. The "
+                if paused(d)
+                else "Additional review time, a slowdown or downtime can delay completion. The "
+            )
             + source("iv-forecast", "cost record")
             + " retains the original schedule and separate reserve."
         )
@@ -848,7 +857,7 @@ def opening_diagnosis(report):
             f"At depth two and context 1,024, prediction cost was {lang['bpb']:.4f} bits per byte across {lang['bytes']:,} bytes. Python cost was {lang['domains']['python']['bpb']:.4f} on {lang['domains']['python']['bytes']:,} bytes. This sample is larger than the monitoring series. Compare identical bytes at the next review.",
         )
         + note(
-            "<strong>Decision.</strong> Continue. Strict computation and clock behavior triggered follow-up. Persistence requires the next review on the same worlds and the expanded panel."
+            "<strong>Opening decision.</strong> Continue. Strict computation and clock behavior triggered follow-up. Persistence requires the next review on the same worlds and the expanded panel."
         )
     )
 
@@ -979,7 +988,7 @@ def main_change(opening, report):
             f"<b>Language.</b> Across {language['bytes']:,} bytes at depth two, pooled prediction cost fell from {opening['language']['bpb']:.4f} to {language['bpb']:.4f} bits per byte. On {language['domains']['python']['bytes']:,} Python bytes the change was {opening['language']['domains']['python']['bpb']:.4f} to {language['domains']['python']['bpb']:.4f}.",
         )
         + note(
-            "<strong>Continue the original trajectory.</strong> Only low strict success persisted across all three screens. Ordered selection remains weak. Paired calculation gains justify continuing independently of language progress."
+            "<strong>Main decision.</strong> Continue. Only low strict success persisted across all three screens. Ordered selection remains weak. Paired calculation gains justify continuing independently of language progress."
         )
     )
 
@@ -1150,7 +1159,7 @@ def repair_result(report):
             + source("iv-repair", "Matched measurements")
         )
         + note(
-            f"<b>Immediate cost.</b> Limiting the scale recovered some predecessor links and created false ones. With the proposed supervision on the first batch, the gradient norm before clipping fell from {raw['first_gradient']:.1f} to {scaled['first_gradient']:.2f}. This was an engineering check on future training examples. The next scheduled development review tests transfer."
+            f"<b>Immediate cost.</b> Limiting the scale recovered some predecessor links and created false ones. With the proposed supervision on the first batch, the gradient norm before clipping fell from {raw['first_gradient']:.1f} to {scaled['first_gradient']:.2f}. This was an engineering check on future training examples. Transfer after the change remains unmeasured."
         )
     )
 
@@ -1168,6 +1177,8 @@ def repair_learning(report, d):
         (f"{first:,}–{first + 2047:,}", records["first_2048"]),
         (f"{last - 2047:,}–{last:,}", records["recent_2048"]),
     ]
+
+    all_rates = records["all"]["rates"]
 
     def cell(pair):
         return f"{ratio(*pair)} &nbsp; {percent(pair)}" if pair[1] else "No examples"
@@ -1207,11 +1218,11 @@ def repair_learning(report, d):
             "compact",
         )
         + caption(
-            f"The two windows contain {columns[0][1]['applications']} and {columns[1][1]['applications']} event batches with different examples. Pairs require both pointers or both first writes. Reading uses teacher forcing. "
+            f"The two windows contain {columns[0][1]['applications']} and {columns[1][1]['applications']} event batches. The two windows differ in curriculum and examples. Pairs require both decisions. Reading uses teacher forcing. "
             + source("iv-health", "Training diagnostics")
         )
         + note(
-            "<b>Trade-off.</b> Flags improved on revisions and regressed on unchanged facts. Correct first instructions barely moved. Additional training and several simultaneous changes limit attribution. Development wording informed the intervention. Blind evaluation remains sealed."
+            f"<b>First instructions remain weak.</b> Across all revised training batches, both first writes were right on {ratio(*all_rates['both_direction'])} reversals and {ratio(*all_rates['both_clock_write'])} clock contrasts. Revised flags improved while unchanged flags regressed. Development wording informed the changes. Blind evaluation remains sealed."
         )
     )
 
@@ -1226,7 +1237,11 @@ def reproducibility(d):
         header(
             "Limitations and reproducibility",
             "One model, one trajectory",
-            f"This is an interim record. At the reported checkpoint {remaining:,} scheduled natural labels remained before the end of pretraining.",
+            (
+                f"The operator paused training at {d['position']:,} updates. All applied work was saved. The schedule still had {remaining:,} natural labels left. No post-repair autonomous review or trained export was completed."
+                if paused(d)
+                else f"At the reported checkpoint {remaining:,} natural labels remained before the end of pretraining."
+            ),
         )
         + topic(
             "What we can conclude",

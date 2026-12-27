@@ -429,6 +429,14 @@ def measurement(through=None, *, observe=None):
         attempts = db.execute(
             "select count(*) from work where id<=?", (state["journal"][0],)
         ).fetchone()[0]
+        # A later worker's updates cannot enter an earlier job's stop record.
+        stops = db.execute(
+            """select job,reason,position,generation,
+                      (select max(position) from work where work.job=saves.job)
+               from saves where id<=? and reason in ('managed SIGTERM','managed SIGINT')
+               order by id""",
+            (ident,),
+        ).fetchall()
         if attempts < state["update"]:
             raise ValueError("missing attempts")
     ledger = rows()[: state["job"]]
@@ -438,6 +446,18 @@ def measurement(through=None, *, observe=None):
         raise ValueError("unclosed earlier job")
     live = ledger[-1]
     ended = live["end"] is not None and live["end"] - at < 2
+    pauses = []
+    for job, reason, durable, generation, applied in stops:
+        i = commits.index((job, durable, generation))
+        if not i or ledger[job - 1]["outcome"] != "paused" or applied != durable:
+            raise ValueError("pause disagrees with journal or ledger")
+        if generation == key and commits[i - 1][2] != state["parent"]:
+            raise ValueError("pause disagrees with rolling parent")
+        pauses.append(
+            dict(
+                job=job, reason=reason, applied=applied, durable=durable, previous=commits[i - 1][1]
+            )
+        )
     # Ledger-only charges are exact for closed jobs. For an active job the preceding
     # heartbeat may lag the save, so give the observed ledger position explicitly.
     charge = sum(r["seconds"] for r in ledger)
@@ -515,6 +535,7 @@ def measurement(through=None, *, observe=None):
         previous=state["parent"],
         updated=stamp(at),
         ledger_row=state["job"],
+        **(dict(managed_pauses=pauses) if pauses else {}),
         next_attempt=continuation,
         job_count=len(jobs),
         resumptions=restored,
@@ -791,6 +812,18 @@ def check(data):
         and ledger["campaign_seconds"] <= AUTHORITY["seconds"],
         "charged time",
     )
+    last_job = 0
+    for stop in data.get("managed_pauses", []):
+        demand(
+            set(stop) == {"job", "reason", "applied", "durable", "previous"}
+            and stop["reason"] in ("managed SIGTERM", "managed SIGINT")
+            and last_job < stop["job"] <= data["ledger_row"]
+            and 0 <= stop["previous"] <= stop["durable"] == stop["applied"] <= n,
+            "managed stop",
+        )
+        last_job = stop["job"]
+        if last_job == data["ledger_row"]:
+            demand(stop["durable"] == n and ledger["closed_at_boundary"], "managed stop")
     if ledger["closed_at_boundary"]:
         demand(
             near(ledger["charged_targets_per_second"] * ledger["training_seconds"], clock.labels),

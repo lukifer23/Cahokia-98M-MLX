@@ -2,7 +2,7 @@
 
 ## Cahokia IV
 
-[Assembly](iv/BUILD.md#feasibility-on-an-18-gb-m3-pro) implements a 16,384-position backbone limit. Verified native backward passes reached 8,192 natural and 1,024 structured positions. The [training schedule](../src/cahokia/iv/schedule.py) starts shorter. A long text update still scores only 4,096 new targets. An 8,192-position example adds unscored history from the same document. Effective context needs evaluation. All continuation procedures below are historical.
+[Assembly](iv/BUILD.md#feasibility-on-an-18-gb-m3-pro) implements a 16,384-position backbone limit. Verified native backward passes reached 8,192 natural and 1,024 structured positions. At the [operator pause](iv/BUILD.md#current-execution), actual training reached 2,048 natural and 512 structured positions. The [training schedule](../src/cahokia/iv/schedule.py) reserves longer examples for later stages. A long text update still scores only 4,096 new targets. An 8,192-position example adds unscored history from the same document. Effective context needs evaluation. All continuation procedures below are historical.
 
 ## Cahokia II
 

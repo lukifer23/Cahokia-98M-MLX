@@ -2,7 +2,7 @@
 
 ## Cahokia IV
 
-Use the [Assembly handoff and resume command](iv/BUILD.md#current-execution). One atomic head names two generations. Recover from the latest valid committed cursor. The [store](../src/cahokia/iv/checkpoint.py) verifies the full model and optimizer and the [journal](../src/cahokia/iv/journal.py) retains any abandoned attempts and differences after re-execution. The [worker](../src/cahokia/iv/worker.py) checks next-work identity, continuation and clocks before stepping. Follow [recovery](iv/BUILD.md#recovery-with-one-durable-cursor) with one exclusive owner.
+The [Assembly handoff](iv/BUILD.md#current-execution) records an operator pause. Preserve generations 109,545 and 109,494. Neither requires reconstruction. One atomic head names two generations. Recover from the latest valid committed cursor. The [store](../src/cahokia/iv/checkpoint.py) verifies the full model and optimizer and the [journal](../src/cahokia/iv/journal.py) retains any abandoned attempts and differences after re-execution. The [worker](../src/cahokia/iv/worker.py) checks next-work identity, continuation and clocks before stepping. Follow [recovery](iv/BUILD.md#recovery-with-one-durable-cursor) with one exclusive owner.
 
 All earlier weight files and optimizers were [retired](iv/BUILD.md#retirement-and-fresh-inputs). The instructions below document prior custody and cannot restore those tensors.
 

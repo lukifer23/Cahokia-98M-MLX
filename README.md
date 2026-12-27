@@ -1,6 +1,8 @@
 # Cahokia · Recurrent language modeling on Apple Silicon
 
-**[Cahokia IV — Assembly](docs/iv/BUILD.md) is the active generation.** Luke authorized a fresh corpus, byte BPE, model, optimizer and training campaign. The [architecture](docs/iv/ASSEMBLY.md) combines a recurrent language model, learned occurrence memory and a causal program decoder with the bounded numerical executor. Native MLX uses Metal on AC or battery. No earlier weights or tokenizer are imported.
+**[Cahokia IV — Assembly](docs/iv/BUILD.md#current-execution) is paused at update 109,545.** At Luke’s request the supervisor stopped on December 27, 2026. All 379,949,056 natural targets (34.55% of plan) and 268,544 procedural presentations are saved. Both rolling checkpoints passed verification. No worker remains active.
+
+IV started with a fresh corpus, byte BPE, model and optimizer. The [architecture](docs/iv/ASSEMBLY.md) combines a recurrent language model, learned occurrence memory and a causal program decoder with the bounded numerical executor. Native MLX uses Metal on AC or battery. No earlier weights or tokenizer are imported.
 
 [Verified material](docs/iv/DATA.md#verified-material) supplies up to 1,199,964,160 balanced natural targets and 6,623,156 separate answer targets. [IV passed native qualification](docs/iv/BUILD.md#native-qualification) on M3 Pro Metal at 512 updates. Mixed pretraining continued from that checkpoint toward 1,099,694,080 natural targets. The [main review](docs/iv/REVIEW.md#main-decision) supported continuing this trajectory. Luke directed a [targeted treatment change](docs/iv/REVIEW.md#treatment-change-at-100356) at 348,835,840 natural targets. It preserves learned state and the original schedule. The blind evaluation remains sealed.
 
@@ -16,7 +18,7 @@
 
 **Where it still fails.** Only 7/136 calculations with revisions succeeded. No clock contrast was solved on both sides. Every unfamiliar subtraction began with a load. Six of the 70 requests succeeded by subtracting from that register. The [investigation](docs/iv/REVIEW.md#investigation-of-remaining-failures) found strong wording associations in the training data and continuing problems selecting operands. This assessment predates the repair.
 
-**[Repair and restart](docs/figures/iv-repair.json).** All eight heads in the first occurrence layer focused almost entirely on one token. Even the best found the name attached to a number only 11 times in 745. We bounded that attention, added direct supervision for the name and reworked the unconsumed event batches. Training continued on Metal with the same weights and optimizer. A fresh process verified update 100,612 and the next scheduled batch. By [update 104,631](docs/iv/BUILD.md#after-the-repair), two training windows showed [better direct pointers and weaker recognition of unchanged facts](docs/iv/REVIEW.md#learning-after-the-repair). The model still missed at least one first write on every argument reversal pair. The next development review is at 70% exposure.
+**[Repair and restart](docs/figures/iv-repair.json).** All eight heads in the first occurrence layer focused almost entirely on one token. Even the best found the name attached to a number only 11 times in 745. We bounded that attention, added direct supervision for the name and reworked the unconsumed event batches. Training continued on Metal with the same weights and optimizer. A fresh process verified update 100,612 and the next scheduled batch. Across the first and last 2,048 updates after the repair, the model’s [direct pointer accuracy](docs/iv/REVIEW.md#learning-after-the-repair) rose from 28.3% to 46.1%. First-instruction accuracy moved from 37.8% to 38.8%. Across all 1,593 revised event batches, both first instructions were correct on 3/460 argument reversals and 0/599 clock contrasts. The examples and curriculum mix changed. Transfer after the repair remains unmeasured.
 
 [Illustrated interim study (PDF)](docs/Cahokia-IV-Assembly.pdf) · [Measurements and reproduction](docs/figures/README.md#iv-assembly) · [Operating guide](docs/iv/BUILD.md#current-execution) · [Export and CLI](docs/export.md#cahokia-iv)
 
@@ -35,7 +37,7 @@ uv run --frozen python -m scripts.iv_review main --check
 uv run --frozen python -m unittest discover -s tests/iv -p 'test_*.py'
 ```
 
-The procedures below describe earlier releases. Use [IV recovery](docs/iv/BUILD.md#recovery-with-one-durable-cursor) for the active trajectory.
+The procedures below describe earlier releases. Use [IV recovery](docs/iv/BUILD.md#recovery-with-one-durable-cursor) for the paused trajectory.
 
 ## Previous results
 

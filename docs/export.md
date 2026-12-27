@@ -2,7 +2,7 @@
 
 ## Cahokia IV
 
-The [delivery code](../src/cahokia/iv/delivery.py) packages the private model, actual BPE, configuration, inference source, executor and dependency lock. The [qualification test](../tests/iv/integration.py) exercised clean-process loading at initialization. A trained export requires the scheduled endpoint review. Check the [active handoff](iv/BUILD.md#current-execution) and single-owner status before using Metal.
+The [delivery code](../src/cahokia/iv/delivery.py) packages the private model, actual BPE, configuration, inference source, executor and dependency lock. The [qualification test](../tests/iv/integration.py) exercised clean-process loading at initialization. The operator [paused pretraining](iv/BUILD.md#current-execution) before endpoint review. There is no trained export. The following commands apply only to a verified bundle.
 
 From inside a verified Assembly bundle with the frozen interpreter in `PYTHON`, run the [CLI](../src/cahokia/iv/serve.py) as follows.
 

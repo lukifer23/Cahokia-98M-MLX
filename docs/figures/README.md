@@ -4,6 +4,8 @@
 
 [Illustrated interim study](../Cahokia-IV-Assembly.pdf) · [Learning figure](iv-learning.svg) · [Training](iv-progress.json) · [Gradients and motion](iv-health.json) · [Cost forecast](iv-forecast.json) · [Opening review](iv-opening.json) · [Main decision](iv-main.json) · [Grounding repair](iv-repair.json) · [Development review policy](../iv/REVIEW.md) · [Current handoff](../iv/BUILD.md#current-execution).
 
+The [operator pause](../iv/BUILD.md#current-execution) closed row 60 at 109,545. In `iv-progress.json`, `managed_pauses` records each signal-driven save with its own job’s final applied position, the published position and the preceding save. The first stop preceded the repair. The second ends this snapshot. The forecast’s UTC estimates assume uninterrupted work from that checkpoint and are no longer expected dates.
+
 The paper reads the committed training record, material summaries, engineering checks and historical aggregates. The learning figure uses completed, disjoint training windows and a fixed language sample. A trailing partial window appears separately in the data. To verify these reports without a checkpoint, run the following from the repository root.
 
 ```sh

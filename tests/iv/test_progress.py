@@ -160,6 +160,30 @@ class Progress(unittest.TestCase):
         with self.assertRaises(ValueError):
             check(d)
 
+    def test_managed_stop_matches_committed_exposure(self):
+        d = read(FIGURES / "iv-progress.json")
+        self.assertGreaterEqual(check(d), 109545)
+        repair, stop = d["managed_pauses"][:2]
+        self.assertEqual((repair["job"], repair["durable"]), (45, d["treatment"]["after"]))
+        self.assertEqual(
+            stop,
+            dict(job=60, reason="managed SIGTERM", applied=109545, durable=109545, previous=109494),
+        )
+        if d["ledger_row"] == stop["job"]:
+            self.assertIsNone(d["next_attempt"])
+            self.assertEqual(d["clocks"], [109545, 109545, 109545, 16784])
+            self.assertEqual(d["abandoned"], 0)
+        for key, value in (
+            ("applied", 109546),
+            ("durable", 109494),
+            ("previous", 109546),
+            ("job", 45),
+        ):
+            with self.subTest(key=key):
+                changed = dict(d, managed_pauses=[repair, {**stop, key: value}])
+                with self.assertRaisesRegex(ValueError, "managed stop"):
+                    check(changed)
+
     def test_journal_elapsed_blocks(self):
         d = read(FIGURES / "iv-progress.json")
         t = d["blocks_of_400"]

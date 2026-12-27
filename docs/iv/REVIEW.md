@@ -2,6 +2,8 @@
 
 [Training and custody](BUILD.md) · [Diagnostic code](../../scripts/iv_review.py) · [Frozen design](../figures/iv-review-design.json) · [Evidence guide](../figures/README.md#iv-assembly)
 
+**[Paused at 109,545](BUILD.md#current-execution) at the operator’s request.** The opening and main decisions below describe earlier checkpoints. The [post-repair diagnostics](#learning-after-the-repair) cover training only. The late review, both endpoints and the blind panel remain unscored.
+
 ## Before the first review
 
 This policy supplements the pinned evaluator. The native integrity checks and the main review's joint collapse condition remain in effect. The reporting code has no path to change a weight, stop a process, issue a ticket or open the blind panel. A person or agent supervising the run should read this report as soon as the scheduled receipt exists. No gate was added to the supervisor.
@@ -35,7 +37,7 @@ Continue healthy training while examining evidence. The triggers are diagnostic.
 
 ## Opening results
 
-**Continue the single trajectory.** [At update 30,683](../figures/iv-opening.json) the native evaluator and supplementary review used 64 development roots. The main concerns are transfer of the first instruction and use of clock information. The opening evidence does not establish persistent collapse or justify a training change.
+**Opening decision · continue.** [At update 30,683](../figures/iv-opening.json) the native evaluator and supplementary review used 64 development roots. The main concerns are transfer of the first instruction and use of clock information. The opening evidence does not establish persistent collapse or justify a training change.
 
 | Development judgment | Autonomous | Supplied marker |
 | --- | ---: | ---: |
@@ -86,7 +88,7 @@ The [pair scorer](../../src/cahokia/iv/memory.py) uses one shared projection and
 
 ## Main decision
 
-**Continue the original trajectory.** At [81,068 updates](../figures/iv-main.json), the model had learned to solve more of the same computations. Strict success rose by 6.31 percentage points on the 111 required requests shared with opening. The paired 95% interval was +0.90 to +11.61 points. Commerce accounts for four of the seven net gains. On the other 95, strict success rose from 3 to 6 with six gains, three losses and 86 ties. That interval spans −2.13 to +8.52 points. This evidence supports continued learning on one trajectory. It offers little assurance of broad transfer.
+**Main decision · continue.** At [81,068 updates](../figures/iv-main.json), the model had learned to solve more of the same computations. Strict success rose by 6.31 percentage points on the 111 required requests shared with opening. The paired 95% interval was +0.90 to +11.61 points. Commerce accounts for four of the seven net gains. On the other 95, strict success rose from 3 to 6 with six gains, three losses and 86 ties. That interval spans −2.13 to +8.52 points. This evidence supports continued learning on one trajectory. It offers little assurance of broad transfer.
 
 | Identical requests | Opening | Main | Gains / losses / ties | Change in points, paired 95% interval |
 | --- | ---: | ---: | ---: | ---: |
@@ -152,30 +154,30 @@ The [matched engineering checks](../figures/iv-repair.json) used the incoming te
 
 The first 512 continued updates included 85 procedural batches. Correct non-null predecessors rose from 32/215 in the first 256 updates to 83/253 in the next 256. False links fell from 111/2,514 to 16/2,405. The owner head selected the right name token on 319/2,057 then 494/1,976 occasions. Both revised flags were right on 120/418 then 212/494 occurrences. Unchanged occurrences retained both flags on 2,235/2,311 then 2,149/2,164. The model selected both correct first actions in 0/24 direction reversals and both correct lookup pointers in 0/45 version pairs. None of the 30 paired clock calculations had both first writes correct.
 
-**Two disjoint training windows.** We compare 341 and 342 procedural batches in the same phase. Each rate uses eligible labels. The examples differ, so these are descriptive training measurements. The [full counts](../figures/iv-health.json) are under `grounding`.
+**Two disjoint training windows.** The first 2,048 updates after the repair included 341 event batches and the last 2,048 before shutdown included 403. The later window crosses the curriculum transition at 107,698. The event fraction rose from one in six to one in five and the mix of tasks changed. Use the [earlier same-phase comparison](https://github.com/lukifer23/Cahokia-98M-MLX/blob/9a8623516d02d4e524df36bc8b1e72ef2a635be6/docs/iv/REVIEW.md#learning-after-the-repair) to separate the timing of the changes. Each rate below uses [eligible labels](../figures/iv-health.json) on different training examples.
 
-| Diagnostic | 100,357–102,404 | 102,584–104,631 |
+| Diagnostic | 100,357–102,404 | 107,498–109,545 |
 | --- | ---: | ---: |
-| Owner name selected | 6,666/16,115 | 10,506/16,007 |
-| Correct earlier assignment | 709/1,966 | 757/2,056 |
-| False link | 331/19,697 | 128/19,658 |
-| Both flags on revised occurrences | 1,843/3,811 | 2,666/3,951 |
-| Both flags on unchanged occurrences | 17,318/17,852 | 16,035/17,763 |
-| Direct pointer | 668/2,363 | 985/2,378 |
-| Both original and current pointers | 10/190 | 25/181 |
-| Correct first operation | 2,261/2,363 | 2,322/2,378 |
-| Correct first instruction | 893/2,363 | 876/2,378 |
-| Both first writes with reversed arguments | 0/100 | 0/105 |
-| Both first writes with a clock change | 0/127 | 0/123 |
-| Valid return read exactly with stop | 2,702/2,709 | 2,715/2,718 |
-| Unavailable reply exactly with stop | 85/89 | 73/74 |
-| Invalid reply exactly with stop | 82/84 | 96/96 |
+| Owner name selected | 6,666/16,115 | 16,302/18,664 |
+| Correct earlier assignment | 709/1,966 | 893/2,219 |
+| False link | 331/19,697 | 109/24,822 |
+| Both flags on revised occurrences | 1,843/3,811 | 3,199/4,217 |
+| Both flags on unchanged occurrences | 17,318/17,852 | 20,082/22,824 |
+| Direct pointer | 668/2,363 | 1,329/2,882 |
+| Both original and current pointers | 10/190 | 28/177 |
+| Correct first operation | 2,261/2,363 | 2,816/2,882 |
+| Correct first instruction | 893/2,363 | 1,119/2,882 |
+| Both first writes with reversed arguments | 0/100 | 2/87 |
+| Both first writes with a clock change | 0/127 | 0/171 |
+| Valid return read exactly with stop | 2,702/2,709 | 3,195/3,198 |
+| Unavailable reply exactly with stop | 85/89 | 82/82 |
+| Invalid reply exactly with stop | 82/84 | 76/76 |
 
-**Trade-off.** Giving revised and unchanged cases equal weight, the mean accuracy of both flags rose from 72.7% to 78.9%. Pooling all occurrences instead shows a drop from 88.5% to 86.1% because unchanged facts are more common. No measured name decision saturated above 99.99%. Average final literal cosine was still 0.9975. In the later window, the first-pass same-entity score averaged 0.501 on true pairs and 0.509 on different entities. This head still shows poor separation. Unweighted predecessor and version losses fell from 0.194 and 0.177 to 0.150 and 0.150 nats per eligible label. The class-balanced losses used for optimization fell from 0.584 and 0.251 to 0.499 and 0.191.
+**Trade-off.** With equal weight on revised and unchanged occurrences, accuracy on both flags rose from 72.7% to 81.9%. Pooling all occurrences gives a drop from 88.5% to 86.1%. Unchanged occurrences were more common and their accuracy fell from 97.0% to 88.0%. No measured name decision saturated above 99.99%. Average final literal cosine was still 0.9962. The first-pass same-entity score averaged 0.503 on true pairs and 0.494 on different entities. The raw predecessor and version losses fell from 0.194 and 0.177 to 0.123 and 0.130 nats per eligible label. The class-balanced losses fell from 0.584 and 0.251 to 0.461 and 0.159.
 
-**Decision.** Preserve this trajectory. The pointer and reading results justify continued training. The revision trade-off, weak first instruction and lack of successful paired reversals or clock writes are material concerns. We have no new evidence of a broken training path. At the scheduled review test whether changes in role selection reach actual program choices and clean, terminated answers. Preserve the untouched-entity results and error counts separately.
+**What remains unresolved.** Across all 1,593 revised event batches, the model selected the correct first operation 10,845 times in 11,141 attempts. Only 4,213 first instructions also used the correct arguments. Of 460 pairs that reversed the arguments, three had both first instructions correct. Of 599 pairs that changed the clock, none did. Direct pointers were correct on both sides of 2/599 clock pairs. These are linked decisions on training examples. The last measurement of strict autonomous calculation is still 88/554 at main, before the repair. The operator pause leaves the effect on generalization unknown.
 
-**Measuring return failures.** At main, neither the 17 terminated missing responses nor the 18 terminated invalid responses said exactly “unknown”. That gives zero correct out of 674 for each intervention. In the overlapping 64 worlds, both scored 0/135, with three stops apiece. The same 135 verified and swapped replies were each faithful. At 70%, compare these same requests using paired world resampling. Preserve the original termination counts alongside the exact response. Use the same 12 language blocks per domain for the comparison at 70%. The larger endpoint language sample is comparable between endpoints.
+**Measuring return failures.** At main, neither the 17 terminated missing responses nor the 18 terminated invalid responses said exactly “unknown”. That gives zero correct out of 674 for each intervention. In the overlapping 64 worlds, both scored 0/135, with three stops apiece. The same 135 verified and swapped replies were each faithful. The unrun 70% protocol compares these same requests using paired world resampling. Preserve the original termination counts alongside the exact response. Use the same 12 language blocks per domain for the comparison at 70%. The larger endpoint language sample is comparable between endpoints.
 
 **Limits of the probes.** The [training record](../figures/iv-health.json) counts predecessor and version predictions per occurrence at the commitment pass. The frozen development evaluator retains whole-request flags and predecessors from the first pass. It retains roles at both passes. The saved development traces omit the individual assignment matrices. The two kinds of counts answer different questions and cannot be pooled. The direct pointer is the highest-scoring memory slot, distinct from the generated answer. Failed-return training uses teacher forcing. No later checkpoint has yet been selected for usefulness.
 
@@ -197,4 +199,4 @@ The [checker](../../scripts/iv_usefulness.py) uses the actual tokenizer and occu
 
 Use each verified export's calibrated threshold, greedy decoding and depth two with a 16-token limit on short answers and 96 for open tasks. Score calculations by strict same-request proof, lookups and missing information by an exact terminated answer without a call. Keep both members of a timed pair in the same resampling unit. Judge each of the 12 open tasks against its two frozen criteria, one point per criterion. An empty, looping, unrequested tool-using or unterminated chat response earns zero. For Python require syntactically valid source before judging behavior by inspection. Never run generated code. Record who reviewed the private replies and retain failures along with successes.
 
-After the original supervisor has completed delivery and released ownership, run `python -m scripts.iv_usefulness evaluate` in the clean reporting checkout. It uses the IV ledger and guards, checks the pinned source and export identities, runs both bundles sequentially, and stores replies privately. Run `python -m scripts.iv_usefulness compare` for development aggregates and inspect the two private result files against the rubrics. Inspect no blind scores until the choice is recorded. Prefer the model with more useful responses when it also retains language, Python and computational skills. For mixed results, document actual gains and losses for each endpoint, uncertainty and why the selected tradeoff fits the intended use. If no useful advantage is established, retain the pretrained baseline as the default.
+This procedure requires completed delivery and released ownership. It is inactive during the pause. With both exports available, run `python -m scripts.iv_usefulness evaluate` in the clean reporting checkout. It uses the IV ledger and guards, checks the pinned source and export identities, runs both bundles sequentially, and stores replies privately. Run `python -m scripts.iv_usefulness compare` for development aggregates and inspect the two private result files against the rubrics. Inspect no blind scores until the choice is recorded. Prefer the model with more useful responses when it also retains language, Python and computational skills. For mixed results, document actual gains and losses for each endpoint, uncertainty and why the selected tradeoff fits the intended use. If no useful advantage is established, retain the pretrained baseline as the default.

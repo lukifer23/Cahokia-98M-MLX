@@ -2,7 +2,7 @@
 
 ## Cahokia IV
 
-[Assembly](iv/BUILD.md#current-execution) has one new trajectory, a 604,800-second active budget and a fixed 14-day deadline. The [campaign code](../src/cahokia/iv/campaign.py) charges preparation and failed attempts, takes the global and IV locks and enforces the 49 GiB project allowance. The 15 GiB physical floor and 2 GiB working reserve remain separate. Monitor power, low charge, thermal state, swap and memory on both AC and battery. [Routine recovery](iv/BUILD.md#recovery-with-one-durable-cursor) follows the committed cursor.
+[Assembly](iv/BUILD.md#current-execution) is paused by operator direction. The single trajectory used 133,618.80 of 604,800 active seconds through row 60. The original 14-day deadline still applies. Unspent time does not authorize a restart. The [campaign code](../src/cahokia/iv/campaign.py) charges preparation and failed attempts, takes the global and IV locks and enforces the 49 GiB project allowance. The 15 GiB physical floor and 2 GiB working reserve remain separate. Monitor power, low charge, thermal state, swap and memory on both AC and battery. [Routine recovery](iv/BUILD.md#recovery-with-one-durable-cursor) follows the committed cursor.
 
 All plans below are historical. The [retirement record](iii/COMPOSITIONAL.md) closes every III operation.
 
