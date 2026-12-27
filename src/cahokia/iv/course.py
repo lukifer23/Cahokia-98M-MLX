@@ -45,7 +45,7 @@ def inputs(tick):
     return corpus, material, schedule
 
 
-def lineage(owner, host, corpus, material, schedule):
+def lineage(owner, host, corpus, material, schedule, *, historical_revision=None):
     if owner.dirty:
         raise ValueError("production requires an immutable, clean checkout")
     checks = checked(home() / "engineering.json")
@@ -64,7 +64,7 @@ def lineage(owner, host, corpus, material, schedule):
         architecture=asdict(Config()),
         authority=fingerprint(AUTHORITY),
         environment=environment(),
-        revision=owner.rev,
+        revision=owner.rev if historical_revision is None else historical_revision,
         wasm=DIGEST,
         engineering=checks["identity"],
         practical=file_hash(home() / "practical.json"),
@@ -78,6 +78,8 @@ def lineage(owner, host, corpus, material, schedule):
         if line["identity"] != fingerprint(definition):
             raise ValueError("the production lineage changed")
         return line
+    if historical_revision is not None:
+        raise ValueError("missing original trajectory")
     if any((home() / k).exists() for k in ("head.json", "work.sqlite3", "rolls")):
         raise ValueError("a trajectory already exists")
     return publish(path, definition)
@@ -228,7 +230,7 @@ class Course:
         examples = (
             instruction.batch(self.schedule, item.index) if item.stream == "instruction" else None
         )
-        return prepare(self.corpus, item, examples=examples)
+        return prepare(self.corpus, item, examples=examples, repair=run.get("repair"))
 
 
 def continuation(model, data):

@@ -9,7 +9,8 @@ import mlx.core as mx
 from .assessment import assess, calibrate, comparison, panel, practical
 from .campaign import home, session, put, read, file_hash
 from .checkpoint import Store, checked, publish
-from .course import inputs, lineage, Course, due, check_continuation
+from .amendment import admitted, bind
+from .course import inputs, Course, due, check_continuation
 from .delivery import assemble, pin
 from .inference import Runtime
 from .journal import Journal
@@ -53,7 +54,7 @@ def evaluate(owner, name):
 
     host = device()
     corpus, material, schedule = inputs(tick)
-    line = lineage(owner, host, corpus, material, schedule)
+    line, validation = admitted(owner, host, corpus, material, schedule, tick)
     model = Assembly()
     opt = Hybrid(model)
     store = Store(owner, line["identity"])
@@ -62,7 +63,7 @@ def evaluate(owner, name):
     with Journal(home(), owner.id) as journal:
         if journal.seek(state):
             raise ValueError("review with unreconciled application tail")
-    run = state["run"]
+    run = bind(state, validation)
     next_data = Course(corpus, schedule, line["capacity"]).prepare(cursor, run)
     check_continuation(model, next_data, state["next"])
     if final:
@@ -107,7 +108,11 @@ def evaluate(owner, name):
         progress(split)
         n = None if endpoint or name == "main" else 64
         result, raw = assess(
-            runtime, panel(split, n), policy, full=endpoint, controls=endpoint or name == "main"
+            runtime,
+            panel(split, n),
+            policy,
+            full=endpoint,
+            controls=endpoint or name in ("main", "late"),
         )
         public[split] = result
         private[split] = raw
@@ -159,6 +164,9 @@ def evaluate(owner, name):
         job=owner.id,
         generation=state["identity"],
         lineage=line["identity"],
+        repair=run["repair"],
+        validation=validation["identity"],
+        revision=owner.rev,
         update=cursor.update,
         cursor=asdict(cursor),
         policy=policy,

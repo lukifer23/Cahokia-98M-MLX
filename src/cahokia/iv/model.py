@@ -76,6 +76,7 @@ class Assembly(CahokiaIII):
         carry=True,
         comparison=True,
         first=False,
+        observe=False,
         reference=False,
     ):
         """Initial prompt or teacher sequence, then optional cache continuations.
@@ -160,7 +161,9 @@ class Assembly(CahokiaIII):
             h = blocks(x, split + 2 * j, split + 2 * j + 2)
             if start and j < commit:
                 previous = memory["slots"] if carry and memory is not None else None
-                memory = remember(self, h, words, prompt, previous, comparison=comparison)
+                memory = remember(
+                    self, h, words, prompt, previous, comparison=comparison, observe=observe
+                )
                 history.append(memory["aux"])
             if j + 1 == commit:
                 writer = h[mx.arange(b), at].astype(mx.float32)
@@ -193,7 +196,14 @@ class Assembly(CahokiaIII):
             direct_now = (positions >= prompt["end"][:, None]) & (
                 mx.cumsum(marker.astype(mx.int32), 1) == 0
             )
-            h = mx.where(direct_now[..., None], direct(self, h, memory), h)
+            if observe:
+                if cache is not None:
+                    raise ValueError("attention observations require a full teacher sequence")
+                grounded, address = direct(self, h, memory, decision=prompt["end"])
+                history[-1]["lookup"] = address
+            else:
+                grounded = direct(self, h, memory)
+            h = mx.where(direct_now[..., None], grounded, h)
         if cache is not None:
             cache.signature = signature
             cache.slots = tuple(pending)

@@ -10,6 +10,8 @@
 
 **Record matching remains unreliable.** The model retrieved both versions on 10/26 records where an original and current answer differed, yet all version flags were simultaneously correct on 0/280 revised requests. It solved 7/136 revised calculations, 0/80 held-out register tasks and no complete answer-changing temporal contrasts. Held-out Python prediction cost fell 2.90% from opening. Test practical outputs separately at both endpoints before selecting the private model.
 
+**Treatment boundary.** After update 100,356 the same trajectory changes occurrence-memory scaling, assignment supervision, wording, clock contrasts and failed-return examples. The scale correction applies in training and inference. [Rationale and limitations](docs/iv/REVIEW.md#treatment-change-at-100356). The results above precede the change. They cannot establish its effect.
+
 The [inference CLI](docs/export.md#cahokia-iv) handles one request at a time with explicit optional clocks. Numerical inputs are limited to unambiguous signed 32-bit integers. Unsupported quantities or more than 32 mentions make the numeric list unavailable. A successful execution can still use a wrong value or operation. The private export awaits endpoint testing.
 
 ## III.3 operator retirement

@@ -5,6 +5,7 @@ import mlx.core as mx
 from cahokia.data.tokenizer import CONTROLS
 from cahokia.iii.config import TURN
 
+from .assignment import grounded_terms
 from .batch import TERMS, WEIGHTS
 from .decoder import decode, fields, matches, nll
 from .memory import MASK
@@ -98,12 +99,15 @@ def prefix_terms(model, event, batch):
 
 def structured(model, batch, depth, denom, *, instruction=False, recompute=False):
     """No generative hidden state consumes a label. Only the causal action input is shifted."""
+    observe = not instruction and "anchors" in batch
+    extra_stats = []
     out = model.event(
         batch["x"],
         depth,
         prompt=batch["prompt"],
         returns=None if instruction else batch["payload"],
         recompute=recompute,
+        observe=observe,
     )
     memory = out["memory"]
     route = memory["route"]
@@ -111,6 +115,7 @@ def structured(model, batch, depth, denom, *, instruction=False, recompute=False
     at = (mx.arange(y.shape[0])[:, None], batch["positions"])
     scores = conditional(model.logits(out["hidden"][at]))
     likelihood = ce(scores, y)
+    answer = mx.argmax(scores, -1)
     gate = binary(route, batch["route"])
     zero = mx.array(0.0)
     if instruction:
@@ -129,11 +134,14 @@ def structured(model, batch, depth, denom, *, instruction=False, recompute=False
         previous = ce(early["previous"], batch["previous"])
         order = ce(early["order"], batch["order"])
         version = binary(early["roles"][:, :, :2], batch["version"])
-        losses = [components(aux, memory, batch) for aux in history]
-        role = mx.sum(sum(losses) / len(losses))
+        losses_by_pass = [components(aux, memory, batch) for aux in history]
+        role = mx.sum(sum(losses_by_pass) / len(losses_by_pass))
         improve = (
-            total(mx.maximum(losses[-1] - mx.stop_gradient(losses[0]), 0), batch["improve"])
-            if len(losses) > 1
+            total(
+                mx.maximum(losses_by_pass[-1] - mx.stop_gradient(losses_by_pass[0]), 0),
+                batch["improve"],
+            )
+            if len(losses_by_pass) > 1
             else zero
         )
         terms = [
@@ -159,6 +167,20 @@ def structured(model, batch, depth, denom, *, instruction=False, recompute=False
             total(correct[:, 7], write[:, 7]),
         ]
     losses = mx.stack(terms)
+    optimized = losses
+    if observe:
+        adjusted, extra_stats, successes = grounded_terms(
+            history,
+            batch,
+            same,
+            sum(losses_by_pass) / len(history),
+            teacher["logits"][:, 0],
+            best[:, 0],
+            correct[:, 0],
+            answer,
+            memory["slots"],
+        )
+        optimized = mx.stack([*terms[:5], *adjusted, *terms[9:]])
     probability = mx.sigmoid(route)
     observed = batch["route"] >= 0
     stats = mx.stack(
@@ -167,15 +189,19 @@ def structured(model, batch, depth, denom, *, instruction=False, recompute=False
             total(route >= 0, batch["route"] == 0),
             total(mx.abs(route) > 6, observed),
             *diagnostics,
-            total(mx.argmax(scores, -1) == y, y >= 0),
+            total(answer == y, y >= 0),
             total(probability, observed),
+            *extra_stats,
         ]
     )
     # Supervised tuning uses the conditional answer likelihood and modest no-call pressure.
     weights = mx.array([0.1, 1.0] + [0.0] * 12 if instruction else COEFFICIENTS)
     if len(terms) != len(TERMS) + 3:
         raise ValueError("event statistics")
-    return mx.sum(weights * losses / denom), mx.concatenate([losses, stats])
+    measurements = [losses, stats]
+    if observe:
+        measurements.append(successes)
+    return mx.sum(weights * optimized / denom), mx.concatenate(measurements)
 
 
 def natural(model, batch, depth, denom, *, recompute=False):

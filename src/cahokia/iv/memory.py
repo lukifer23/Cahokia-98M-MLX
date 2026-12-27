@@ -70,19 +70,35 @@ def kv(layer, source):
     return heads(linear(source, layer["k"])), heads(linear(source, layer["v"]))
 
 
+def bounded(x):
+    """Unit RMS ceiling, linear at the origin and differentiable throughout."""
+    return mx.fast.rms_norm(x, None, 1.0)
+
+
+def literals(x):
+    """Protect the distinct input of each occurrence. Leave clock and readout rows intact."""
+    return mx.concatenate([bounded(x[:, :32]), x[:, 32:]], axis=1)
+
+
 def attend(query, keys, values, bias):
-    logits = (query @ keys.swapaxes(-1, -2)) * (1 / 8)
-    return mx.softmax(logits + bias, axis=-1) @ values
+    # The two literal attention paths use bounded per-head content scores.
+    # Apply positional/relationship bias and the original padding mask afterwards.
+    local = bounded(query[:, :, :32]) @ bounded(keys).swapaxes(-1, -2)
+    other = query[:, :, 32:] @ keys.swapaxes(-1, -2)
+    scores = mx.concatenate([local, other], axis=2) * (1 / 8) + bias
+    return mx.softmax(scores, axis=-1) @ values, scores
 
 
-def residual(x, update, layer):
+def residual(x, update, layer, *, memory=False):
     y = update.swapaxes(1, 2).reshape(x.shape)
-    return x + linear(y, layer["out"])
+    change = linear(y, layer["out"])
+    return x + (literals(change) if memory else change)
 
 
-def feed(x, layer):
+def feed(x, layer, *, memory=False):
     y = rms(x, layer["ff_norm"])
-    return x + linear(nn.silu(linear(y, layer["gate"])) * linear(y, layer["up"]), layer["down"])
+    change = linear(nn.silu(linear(y, layer["gate"])) * linear(y, layer["up"]), layer["down"])
+    return x + (literals(change) if memory else change)
 
 
 def relations(model, states, prompt, comparison):
@@ -128,7 +144,7 @@ def relations(model, states, prompt, comparison):
     ), bias
 
 
-def remember(model, h, words, prompt, previous=None, *, comparison=True):
+def remember(model, h, words, prompt, previous=None, *, comparison=True, observe=False):
     b, length = h.shape[:2]
     w = model.interface
     known = prompt["known"]
@@ -155,18 +171,36 @@ def remember(model, h, words, prompt, previous=None, *, comparison=True):
     relative = w["distance"].T[distance].transpose(0, 3, 1, 2)
     cross_bias = mx.pad(relative, [(0, 0), (0, 0), (0, 4), (0, 0)])
     cross_bias = mx.where(valid[:, None, None, :], cross_bias, MASK)
+    slots = literals(slots)
+    audit = {}
     for i in range(2):
         layer = model.memory[str(i)]
         a = layer["self"]
         z = rms(slots, a["norm"])
-        slots = residual(slots, attend(heads(linear(z, a["q"])), *kv(a, z), self_bias), a)
+        if observe == "audit":
+            audit["input" + str(i)] = slots
+        update, self_scores = attend(heads(linear(z, a["q"])), *kv(a, z), self_bias)
+        slots = residual(slots, update, a, memory=True)
+        if observe == "audit":
+            audit["self" + str(i)] = self_scores
+            audit["middle" + str(i)] = slots
         a = layer["cross"]
         q = heads(linear(rms(slots, a["norm"]), a["q"]))
-        slots = residual(slots, attend(q, *kv(a, context), cross_bias), a)
-        slots = feed(slots, layer)
+        keys, values = kv(a, context)
+        update, scores = attend(q, keys, values, cross_bias)
+        slots = residual(slots, update, a, memory=True)
+        if observe == "audit":
+            audit["projected" + str(i)] = slots
+        slots = feed(slots, layer, memory=True)
         if i == 0:
             labels, bias = relations(model, norm(slots), prompt, comparison)
             self_bias = self_bias + bias
+            if observe:
+                labels["mapping"] = scores[:, 0, :32]
+        if observe == "audit":
+            audit["output" + str(i)] = slots
+            audit["cross" + str(i)] = scores
+            labels.update(audit)
     slots = mx.where(live[..., None], rms(slots, model.memory["norm"]), 0)
     return dict(
         slots=slots,
@@ -176,11 +210,15 @@ def remember(model, h, words, prompt, previous=None, *, comparison=True):
     )
 
 
-def direct(model, h, memory):
+def direct(model, h, memory, *, decision=None):
     """Learn a prompt read for the first and every later direct token."""
     slots = memory["slots"]
-    query = linear(h.astype(mx.float32), model.interface["query"])
+    query = bounded(linear(h.astype(mx.float32), model.interface["query"]))
     scores = (query @ slots.swapaxes(1, 2)) * (WIDTH**-0.5)
-    probability = mx.softmax(mx.where(memory["live"][:, None, :], scores, MASK), -1)
+    scores = mx.where(memory["live"][:, None, :], scores, MASK)
+    probability = mx.softmax(scores, -1)
     update = linear(probability @ slots, model.answer["output"])
-    return h + (mx.tanh(model.answer["gain"]) * update).astype(h.dtype)
+    result = h + (mx.tanh(model.answer["gain"]) * update).astype(h.dtype)
+    if decision is None:
+        return result
+    return result, scores[mx.arange(h.shape[0]), decision]

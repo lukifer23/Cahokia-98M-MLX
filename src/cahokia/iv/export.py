@@ -5,6 +5,7 @@ from dataclasses import asdict
 import math
 
 from . import instruction
+from .amendment import admitted, bind, BOUNDARY
 from .campaign import home, session, put, file_hash
 from .checkpoint import Store, checked, publish
 from .course import Course, inputs
@@ -61,7 +62,10 @@ def reconcile(owner, state, line, corpus, schedule):
             fields[name] -= 1
             pos = Cursor(**fields)
             stage = "pretraining" if pos.update < target + sum(phases(target)) else "supervised"
-            expected = course.prepare(pos, dict(target=target, stage=stage))
+            change = run["repair"] if pos.update >= BOUNDARY.update else None
+            if r.get("repair") != change:
+                raise ValueError("unexpected treatment at update")
+            expected = course.prepare(pos, dict(target=target, stage=stage, repair=change))
             if expected.identity != r["work"] or pos.advance(expected.item).clocks != r["clocks"]:
                 raise ValueError("changed work order")
             if pos.update % 128 == 0:
@@ -86,19 +90,20 @@ def reconcile(owner, state, line, corpus, schedule):
 
 
 def finish(owner):
-    line = checked(home() / "lineage.json")
-    if owner.dirty or owner.rev != line["revision"]:
-        raise ValueError("changed delivery source")
+    from .training import device
+
+    corpus, material, schedule = inputs(owner.tick)
+    line, validation = admitted(owner, device(), corpus, material, schedule, owner.tick)
     final = checked(home() / "reviews" / "final.json")
     store = Store(owner, line["identity"])
     state = store.pair()
+    bind(state, validation)
     if state["identity"] != final["generation"]:
         raise ValueError("wrong endpoint")
     folder = home() / "exports" / "supervised"
     meta = verify(folder)
     if meta["identity"] != final["results"]["export"] or meta["generation"] != state["identity"]:
         raise ValueError("unmatched export")
-    corpus, material, schedule = inputs(owner.tick)
     if (
         line["instruction"] != schedule["identity"]
         or line["material"] != material["identity"]
@@ -120,6 +125,8 @@ def finish(owner):
         dict(
             lineage=line["identity"],
             review=final["identity"],
+            validation=validation["identity"],
+            revision=owner.rev,
             generation=state["identity"],
             exposure=exposure,
             export=meta["identity"],

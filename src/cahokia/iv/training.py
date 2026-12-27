@@ -13,7 +13,9 @@ from mlx.utils import tree_flatten, tree_map
 from cahokia.iii.config import canonical
 from cahokia.iii.device import activate
 
+from .assignment import MEASURES
 from .batch import TERMS, AUX, supervision, divide
+from .grounding import grounded, CONTRASTS
 from .campaign import GIB
 from .corpus import NATURAL, work
 from .material import event_batch
@@ -42,7 +44,7 @@ class Prepared:
     identity: str
 
 
-def prepare(corpus, item, *, examples=None):
+def prepare(corpus, item, *, examples=None, repair=None):
     digest = sha256(canonical([item.identity, corpus.receipt["identity"]]))
     if item.stream in ("text", "replay"):
         if item.context == 8192:
@@ -65,11 +67,21 @@ def prepare(corpus, item, *, examples=None):
         batches = tuple(dict(x=x[i : i + 1], y=y[i : i + 1]) for i in range(len(x)))
         counts = dict(natural=NATURAL)
     else:
+        revised = item.stream == "event" and repair is not None
+        if revised:
+            if examples is not None:
+                raise ValueError("unexpected data override")
+            from .repair_material import event_rows
+
+            examples = event_rows(item.phase, item.index)
+            digest.update(canonical(repair))
         if examples is None:
             if item.stream != "event":
                 raise ValueError("missing instruction material")
             examples = event_batch(item.phase, item.index)
-        batch, counts = supervision(examples, item.context, depth=item.depth)
+        batch, counts = (grounded if revised else supervision)(
+            examples, item.context, depth=item.depth
+        )
         digest.update(canonical([r.record() for r in examples]))
         micro = min(len(examples), {128: 4, 256: 4, 512: 2, 1024: 1}[item.context])
         while len(examples) % micro:
@@ -90,7 +102,8 @@ def observed(stats, names, counts):
     losses = {
         name: value / counts[name] for name, value in zip(names, totals) if counts.get(name, 0)
     }
-    acc = dict(zip(METRICS, totals[len(names) :]))
+    columns = (*METRICS, *MEASURES) if "named" in counts else METRICS if "route" in counts else ()
+    acc = dict(zip(columns, totals[len(names) :], strict=True))
     return losses, acc
 
 
@@ -185,10 +198,15 @@ class Stepper:
         self.shapes.add(key)
         loss = stats = grads = None
         times = []
+        outcomes = []
         for batch in batches:
             tick()
             begin = time.monotonic()
             (value, terms), part = gradient(batch, denom)
+            if "anchors" in batch:
+                n = batch["x"].shape[0]
+                outcomes.append(terms[-n:])
+                terms = terms[:-n]
             if grads is None:
                 loss, stats, grads = value, terms, part
             else:
@@ -205,6 +223,17 @@ class Stepper:
         if not math.isfinite(value) or not 0 < magnitude < math.inf:
             raise ArithmeticError("invalid objective or gradients")
         losses, acc = observed(stats, names, counts)
+        if outcomes:
+            correct = mx.concatenate(outcomes).tolist()
+            kind = np.concatenate([v["contrast"] for v in prepared.batches])
+            for i in range(0, len(kind), 4):
+                group = kind[i : i + 4]
+                for code in set(group) - {0}:
+                    pair = np.flatnonzero(group == code)
+                    if len(pair) != 2:
+                        raise ValueError("incomplete contrast pair")
+                    name = "both_" + CONTRASTS[code - 1]
+                    acc[name] = acc.get(name, 0) + int(all(correct[i + j] for j in pair))
         info = dict(
             loss=value,
             losses=losses,

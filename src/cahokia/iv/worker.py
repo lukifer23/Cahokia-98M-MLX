@@ -10,6 +10,7 @@ import sys
 import mlx.core as mx
 from mlx.utils import tree_flatten
 
+from .amendment import admitted, bind, BOUNDARY
 from .campaign import session, home, put, GIB
 from .checkpoint import Store, checked, exact
 from .course import (
@@ -20,7 +21,6 @@ from .course import (
     SAVE_SECONDS,
     Course,
     inputs,
-    lineage,
     provisional,
     due,
     plan,
@@ -124,12 +124,14 @@ def train(owner, post):
         owner.show(state="paused", reason=owner.pause)
         return PAUSE
     corpus, material, schedule = inputs(tick)
-    line = lineage(owner, host, corpus, material, schedule)
+    line, validation = admitted(owner, host, corpus, material, schedule, tick)
     course = Course(corpus, schedule, line["capacity"])
     model = Assembly()
     opt = Hybrid(model)
     store = Store(owner, line["identity"])
     stepper = Stepper(model, opt)
+    if not store.head.exists():
+        raise ValueError("missing committed trajectory")
     with Journal(home(), owner.id) as journal:
         cursor, run, state = preflight(
             owner, model, opt, journal, store, course, provisional(corpus), tick
@@ -177,6 +179,19 @@ def train(owner, post):
                 peak=owner.peak,
             )
 
+        run = bind(state, validation, transition=True)
+        if "repair" not in state["run"]:
+            old = state
+            commit("adopt verified grounding treatment")
+            if (
+                state["parent"] != old["identity"]
+                or state["files"] != old["files"]
+                or state["journal"] != old["journal"]
+                or state["clocks"] != old["clocks"]
+                or state["next"]["work"] != old["next"]["work"]
+            ):
+                raise ValueError("transition changed incoming state")
+            bind(state, validation)
         if run["stage"] == "supervised" and not post:
             raise ValueError("supervised reserve required")
         if post and run["stage"] == "pretraining":
@@ -234,12 +249,15 @@ def train(owner, post):
             n = cursor.update + 1
             journal.check(n, current.identity)
             check_inactive = item.stream in ("text", "replay") and (
-                n in (1, 9, 17, 33) or n % 4096 == 1 or (post and cursor.replay < 2)
+                n in (1, 9, 17, 33, BOUNDARY.update + 1)
+                or n % 4096 == 1
+                or (post and cursor.replay < 2)
             )
             before = frozen(model, opt) if check_inactive else None
             measure_update = (
                 n <= 2
-                or n in (8, 9, 16, 17, QUALIFY)
+                or n in (8, 9, 16, 17, QUALIFY, BOUNDARY.update + 1)
+                or (item.stream == "event" and cursor.events == BOUNDARY.events)
                 or n % 512 == 0
                 or (item.stream == "event" and cursor.events % 128 == 0)
             )
@@ -256,6 +274,7 @@ def train(owner, post):
                         raise ArithmeticError("unexpected zero-gain gradients")
                 if cursor.events == 2 and g["answer.output"] <= 0:
                     raise ArithmeticError("direct memory projection did not activate")
+            report["repair"] = run["repair"]
             journal.append(report)
             totals = Counter(run["totals"])
             totals.update(report["counts"])
@@ -280,6 +299,10 @@ def train(owner, post):
             if owner.elapsed - shown >= 10:
                 status("training")
 
+            if n == BOUNDARY.update + SAVE_STEPS and not owner.pause:
+                commit("grounded continuation restart")
+                status("restart")
+                return WAKE
             if n == RESTART:
                 commit("qualification restart")
                 status("restart")
